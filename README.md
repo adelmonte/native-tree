@@ -27,6 +27,8 @@ Base and desktop are the build files native's own systems are built from, and ar
 - `untested`: there is no record of it being built. Expect some to need a fix.
 - `needs-x11`: it uses X11, and no switch to turn that off is known. The tree is for Wayland, so it's here to be sorted out, not recommended.
 
+A `note` says what else stands in the way: some compilers are built with themselves, and have no first build here yet.
+
 ## Licence
 
 The build files are under 0BSD (`LICENSE`). That covers the packaging, not the programs, whose licences are in each build file's `license` field. Patches under another licence are listed in the `REUSE.toml` beside them, with the text in `LICENSES/`; keep those together. Base and desktop, and what they need to be built, don't have these lists yet: a patch there may be under the licence of the program it changes.

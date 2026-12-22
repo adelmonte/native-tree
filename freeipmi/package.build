@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: bmc-watchdog ipmidetectd ipmiseld
 
 pkgname=freeipmi
 pkgver=1.6.20
-pkgrel=1
+pkgrel=2
 pkgdesc='IPMI remote console and system management software'
 arch=(x86_64)
 url='https://www.gnu.org/software/freeipmi'
@@ -27,13 +26,19 @@ options=(!libtool)
 source=(
   "https://ftp.gnu.org/gnu/$pkgname/$pkgname-$pkgver.tar.gz"{,.sig}
   tmpfiles.conf
+  'bmc-watchdog.toml'
+  'ipmiseld.toml'
 )
 sha512sums=('fdb9884f40e4178d8d86f1ba2c68879791d640b247e5532c5b9d153571e96a28ddf9bac981c38401b6d4af52ed001064c6cf05b025b85cae65c9a13489886c5a'
             'SKIP'
-            '3516d972d0b078e2cdedc1362f98bd061fbee583c7ac97c1c728baf2dbe41b62847dbe04e0381422d70c55101240176443ce15e422dbc6d6a583321bb0d39b22')
+            '3516d972d0b078e2cdedc1362f98bd061fbee583c7ac97c1c728baf2dbe41b62847dbe04e0381422d70c55101240176443ce15e422dbc6d6a583321bb0d39b22'
+            'b92381f294bbfdf44a7fd418b72583f4a84858b132c63b2b0c0c91807422dc4ee9f5507525343577e13074e80fdb5cbdcc6b5c91219de239b79e47245dffdad8'
+            '91c1cedaf2af70b76d869fc55ba1418df92973b4a8aeb626d383f3c4a5be701fcb9ab2afc37c1d97aa1f2e02a91f7fae7337fc1c5d07187bc68dd3fc59c6dd8d')
 b2sums=('f7860113c6741e1c157c2556759c35149c531446032e5789712bc5c64bddc673b5976d712ceab106e891ca403d0814c941fa42b0d1a3c1418964507077ae5ac8'
         'SKIP'
-        '5354e0b716b0806ac6f82dbbae533cb86f302d1952b948df6b5ab5bd41bf194ec927c9c39fd4d5969c2f4de8cfdbf3b66a4a1c1faaee4e5768201eaef83ca991')
+        '5354e0b716b0806ac6f82dbbae533cb86f302d1952b948df6b5ab5bd41bf194ec927c9c39fd4d5969c2f4de8cfdbf3b66a4a1c1faaee4e5768201eaef83ca991'
+        '4e1b2f5da8d9418db996a678657ec03a8f38c1195c07788d2e973a37a5fcfc66091241a01f10560afef9c625310db5e87f24eaa4e9b92f34e59b07163db9ba5d'
+        '05dbd57de39bf7b3a1fa8ac12c768432c3d4c1b57300b57ea56966f41f281eb5552de0297e394630b845b077db459b4732e840bd6b4f6947f41beb0c7b4ce5b2')
 validpgpkeys=('A865A9FB6F0387624468543A3EFB7C4BE8303927') # Albert Chu
 
 prepare() {
@@ -67,4 +72,6 @@ package() {
 
   # delete cache
   rm -rf "$pkgdir/var/cache"
+
+  install -Dm644 "$srcdir/bmc-watchdog.toml" "$srcdir/ipmiseld.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

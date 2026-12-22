@@ -1,0 +1,59 @@
+# Maintainer: adelmonte
+
+pkgname=dante
+pkgver=1.4.4
+pkgrel=2
+pkgdesc="SOCKS v4 and v5 compatible proxy server and client"
+arch=(x86_64)
+url="https://www.inet.no/dante"
+license=('LicenseRef-Dante')
+depends=(
+  'e2fsprogs'
+  'glibc'
+  'krb5'
+  'libxcrypt'
+  'pam'
+)
+backup=(
+  'etc/socks.conf'
+  'etc/sockd.conf'
+)
+source=(
+  "https://www.inet.no/dante/files/dante-$pkgver.tar.gz"
+  "sockd.tmpfiles"
+  'sockd.toml'
+)
+sha512sums=('bf6b82fcad63d0920b77cebe360612a639c8532fbda6dc84f1bc88e89671e358f4819bf9759b1ba3bb7fbe703eec7e59d9cef620b6e65f177686d5b00e5f221a'
+            '6c7c3128eb1da82cdb89bc097793597f7a218ea31da5be71ef7cc1180fcac82eee43ae6fbaf9c6bc95782766974e34619a98d288f52e590c9b31503f1ace654d'
+            '0e9403e2d7c822f48e9543b108e73b866137c7ba3775153b0d8ea7d41f3436647078101594be43514c223233c72163c846b5a44bcb3e394fe759963353bb365a')
+
+prepare() {
+  cd $pkgname-$pkgver
+  autoreconf -fiv
+}
+
+build() {
+  cd $pkgname-$pkgver
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --sbindir=/usr/bin \
+    --disable-libwrap
+  sed -i -e 's/ -shared / -Wl,-O1,--as-needed\0/g' libtool
+  make
+}
+
+check() {
+  cd $pkgname-$pkgver
+  make check
+}
+
+package() {
+  cd $pkgname-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -vDm644 -t "$pkgdir/etc" example/{socks,sockd}.conf
+  install -vDm644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSE
+  install -vDm644 "$srcdir/sockd.tmpfiles" "$pkgdir/usr/lib/tmpfiles.d/sockd.conf"
+
+  install -Dm644 "$srcdir/sockd.toml" -t "$pkgdir/usr/lib/supervisor/"
+}

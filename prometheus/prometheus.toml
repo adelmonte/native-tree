@@ -1,0 +1,13 @@
+description = "Collects measurements from other machines (Prometheus)"
+run = ["sh", "-c", '''
+[ -r /etc/conf.d/prometheus ] && . /etc/conf.d/prometheus
+exec prometheus --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/var/lib/prometheus/data $PROMETHEUS_ARGS
+''']
+user = "prometheus"
+group = "prometheus"
+working-dir = "/usr/share/prometheus"
+needs = ["early"]
+wants = ["network"]
+reload-signal = "HUP"
+stop-timeout = 120
+max-open-files = 65535

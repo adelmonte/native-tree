@@ -1,0 +1,120 @@
+# Maintainer: adelmonte
+
+pkgname=matrix-appservice-irc
+pkgver=4.0.1
+pkgrel=1
+pkgdesc="Node.js IRC bridge for Matrix"
+arch=(x86_64)
+url="https://github.com/matrix-org/matrix-appservice-irc"
+license=(Apache-2.0)
+depends=(
+  glibc
+  libgcc
+  libstdc++
+  nodejs
+)
+makedepends=(
+  git
+  yarn
+)
+backup=(
+  etc/$pkgname/config.yaml
+  etc/$pkgname/registration.yaml
+)
+source=(
+  https://github.com/matrix-org/matrix-appservice-irc/archive/$pkgver/$pkgname-$pkgver.tar.gz
+  'matrix-appservice-irc.toml'
+  $pkgname.sysusers
+  $pkgname.tmpfiles
+)
+sha512sums=('73678a640c75a0bd28f7cc10c2cb67ef73b2367dcc85bf63ad2ef653acee11e4875d04bdba885f5bc024a99a426d7ed32035f4dbd2493e97d6efef07cf6c6293'
+            'f662e33b8c20819a63382a18ce153ee869e35e6f9eab7eefe4cbd0f5c1d51261c4404c0d6c8a422067b8d813927ccbd9c6bb2b4e7c398aaf2a029378dd6580c1'
+            '97863188f815be7bcfa89fbbe5a083a27c1d48e803a13ebe896afa0bb30f55a19bb9750aa245bf2fd874fb7e9c001c76debb00c707ecc0be51049072d7014ad9'
+            '60b7afdd68aaf2c8e47caf10efefb6c4dc54f40d187ad495a604786b30c00dac7e5c77a7b596d86c2a62a7cdbe3727e11f75494f86d26c9fc51ea7a1bf6ab7f0')
+b2sums=('13df363b17578ae7bc8bc8b30c5da6459b606bb96e8d0ddef436b35cc0883cf600c99036ab71ece10d63910d42c5ffd7fd971bfa5d9d37ec21668daf81e17261'
+        '0cde2e56ef3d2189c41ffa2de5f43c3e82e65bc4e9a942e74ba4ea471ff7d3e21d884abe489437dce627b2a6d6459dcd3813645ffa7f2d94fa715198674020eb'
+        '6543613b9a0261fded5361ec5b12a1d837f1ed2ba32146fb4f2c5607d505dad617cac43f075cecbab1a06ff441a19cd5fb2078a26d29a76e1304409092011bd3'
+        '2dbbf14f82d88418470f848a2d11c0feacb257026382513c2fa02ad7f605f47e4cc5e9bf05668da383a596bc81450e468288863cdbdde9f7c16b02561f0114a7')
+
+prepare() {
+  cd $pkgname-$pkgver
+  touch registration.yaml
+}
+
+build() {
+  cd $pkgname-$pkgver
+  yarn --strict-semver --frozen-lockfile
+  yarn build:app
+}
+
+package() {
+  cd $pkgname-$pkgver
+  # removing unneeded files and directories
+  find node_modules -type f \
+          \( \
+         -iname '*Makefile*' -o \
+         -iname '*appveyor.yml' -o \
+         -iname '*.babelrc' -o \
+         -iname '*.bak' -o \
+         -iname '*bower.json' -o \
+         -iname '*.c' -o \
+         -iname '*.cc' -o \
+         -iname '*.cpp' -o \
+         -iname '*.md' -o \
+         -iname '*.markdown' -o \
+         -iname '*.rst' -o \
+         -iname '*.nycrc' -o \
+         -iname '*.npmignore' -o \
+         -iname '*.editorconfig' -o \
+         -iname '*.el' -o \
+         -iname '*.eslintignore' -o \
+         -iname '*.eslintrc*' -o \
+         -iname '*.fimbullinter.yaml' -o \
+         -iname '*.gitattributes' -o \
+         -iname '*.gitmodules' -o \
+         -iname '*.h' -o \
+         -iname '*.html' -o \
+         -iname '*.jshintrc' -o \
+         -iname '*.jscs.json' -o \
+         -iname '*.log' -o \
+         -iname '*logo.svg' -o \
+         -iname '*.nvmrc' -o \
+         -iname '*.o' -o \
+         -iname '*package-lock.json' -o \
+         -iname '*.travis.yml' -o \
+         -iname '*.prettierrc' -o \
+         -iname '*.sh' -o \
+         -iname '*.tags*' -o \
+         -iname '*.tm_properties' -o \
+         -iname '*.wotanrc.yaml' -o \
+         -iname '*tsconfig.json' -o \
+         -iname '*yarn.lock' \
+         \) \
+         -delete
+  find node_modules -type d \
+          \( \
+         -iwholename '*.github' -o \
+         -iwholename '*.tscache' -o \
+         -iwholename '*/man' -o \
+         -iwholename '*/test' -o \
+         -iwholename '*/scripts' -o \
+         -iwholename '*/git-hooks' \
+         \) \
+         -exec rm -rvf {} +
+  find node_modules -empty -type d -delete
+  install -vdm 755 "$pkgdir/usr/lib/node_modules/$pkgname/"
+  # copy vendored modules, lib and entry point
+  cp -av {lib,node_modules,app.js,config.schema.yml,package.json} "$pkgdir/usr/lib/node_modules/$pkgname/"
+  # configuration
+  install -vDm 640 config.sample.yaml "$pkgdir/etc/$pkgname/config.yaml"
+  install -vDm 640 registration.yaml -t "$pkgdir/etc/$pkgname/"
+  # service
+  install -vDm 644 ../$pkgname.toml -t "$pkgdir/usr/lib/supervisor"
+  # tmpfiles.d and sysusers.d
+  install -vDm 644 ../$pkgname.sysusers "$pkgdir/usr/lib/sysusers.d/$pkgname.conf"
+  install -vDm 644 ../$pkgname.tmpfiles "$pkgdir/usr/lib/tmpfiles.d/$pkgname.conf"
+  # add scripts (which are location dependent)
+  install -vDm 755 scripts/*.sh -t "$pkgdir/usr/lib/node_modules/$pkgname/scripts"
+  # docs
+  install -vDm 644 {CHANGELOG,CONTRIBUTING,HOWTO,README}.md -t "$pkgdir/usr/share/doc/$pkgname"
+}

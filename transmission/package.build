@@ -1,11 +1,10 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: transmission-daemon
 
 pkgbase=transmission
 pkgname=(transmission-cli transmission-gtk transmission-qt)
 pkgdesc='Fast, easy, and free BitTorrent client'
 pkgver=4.1.4
-pkgrel=1
+pkgrel=2
 arch=(x86_64)
 url="http://www.transmissionbt.com/"
 license=(GPL-2.0-or-later)
@@ -29,10 +28,12 @@ makedepends=(cmake
 _archive="$pkgbase-$pkgver"
 source=("https://github.com/transmission/transmission/releases/download/$pkgver/$_archive.tar.xz"
         transmission-cli.sysusers
-        transmission-cli.tmpfiles)
+        transmission-cli.tmpfiles
+        'transmission-daemon.toml')
 sha256sums=('86e7aa020cdf64826447034bc85f4d3b7c848d8c0891d9dc9b9fddfb2c805d22'
             '641310fb0590d40e00bea1b5b9c843953ab78edf019109f276be9c6a7bdaf5b2'
-            '1266032bb07e47d6bcdc7dabd74df2557cc466c33bf983a5881316a4cc098451')
+            '1266032bb07e47d6bcdc7dabd74df2557cc466c33bf983a5881316a4cc098451'
+            '7fdf388673bf04c512e80f1233434283fd18e899aa1c53347e6022c420e53a8e')
 
 build() {
 	export CFLAGS+=' -ffat-lto-objects'
@@ -90,6 +91,8 @@ package_transmission-cli() {
 	install -Dm0644 -t "$pkgdir/usr/share/licenses/$pkgname/" COPYING
 	install -Dm0644 "$srcdir/$pkgname.sysusers" "$pkgdir/usr/lib/sysusers.d/$pkgbase.conf"
 	install -Dm0644 "$srcdir/$pkgname.tmpfiles" "$pkgdir/usr/lib/tmpfiles.d/$pkgbase.conf"
+
+	install -Dm644 "$srcdir/transmission-daemon.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 package_transmission-gtk() {

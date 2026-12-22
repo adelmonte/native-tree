@@ -1,0 +1,64 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: gitlab-runner
+
+pkgname=gitlab-runner
+pkgver=19.7.0
+pkgrel=1
+pkgdesc="The official GitLab CI runner written in Go"
+arch=(x86_64)
+url='https://gitlab.com/gitlab-org/gitlab-runner'
+license=('MIT')
+depends=('ca-certificates' 'curl' 'git' 'glibc' 'tar')
+optdepends=('inetutils: hostname command')
+makedepends=('git' 'go' 'git' 'mercurial' 'gox')
+install=gitlab-runner.install
+replaces=('gitlab-ci-multi-runner')
+backup=('etc/gitlab-runner/config.toml')
+case "$CARCH" in
+  x86_64)  _gobuild=amd64; _helperarch=x86_64 ;;
+  aarch64) _gobuild=arm64; _helperarch=arm64 ;;
+esac
+noextract=("prebuilt-alpine-x86_64-${pkgver}.tar.xz"
+           "prebuilt-ubuntu-x86_64-${pkgver}.tar.xz"
+           "prebuilt-alpine-arm64-${pkgver}.tar.xz"
+           "prebuilt-ubuntu-arm64-${pkgver}.tar.xz")
+source=("git+$url.git#tag=v${pkgver}"
+        "gitlab-runner.sysusers"
+        "gitlab-runner.tmpfiles"
+        "config.toml")
+sha512sums=('7c855323464e6f7235ea0cad99ca3c706b2eb29f40208fedc1be412343cf41d8389f8f2b3bc3388b61a0f055c89e7a8bcca4032c3e71d0ef134a5a2088149bb0'
+            '8aa7f08702e99053c696fcc2aaba83beb9e9cd6f31973d82862db9350ac46df3a095377625d31fe909677525290d2de922d7a97930ed235774cb8f0da8944d40'
+            '6751d9fa0b27172d1b419c4138f5ac15cbc7c9147653a7258cf1470216142c637210bb60608c7ed0974e0e4057e5ddeae32225df1bb36e7dd1f20fec71e33cc3'
+            '9718b94bd0ddb09095ffb8c1e60ca1e9649dabb1747e7fc95e58e404b2f9effdeb4cfd759f5b904443dc53a4e18c02003c38f85584713deb49f6a6d1007503de')
+sha512sums_x86_64=('0d381b5372258ba07408e51f010687dfb1e0055cce0bf69056d95c07f109a452b1991419eaa07b95de1b68a3fbb1663571f9672641bef3f0c378728abdb96bb7'
+                   '46097b61bb1583593fb94ca527e60b5b00c7c1ac210e3551349b2ff6486877355b8777ed04f760eae47af12d29d2e7b3ac08afe85f8933eda49ff1551dadebe4')
+source_x86_64=("prebuilt-alpine-x86_64-${pkgver}.tar.xz::https://gitlab-runner-downloads.s3.amazonaws.com/v${pkgver}/helper-images/prebuilt-alpine-x86_64.tar.xz"
+               "prebuilt-ubuntu-x86_64-${pkgver}.tar.xz::https://gitlab-runner-downloads.s3.amazonaws.com/v${pkgver}/helper-images/prebuilt-ubuntu-x86_64.tar.xz")
+
+build() {
+  export CGO_CPPFLAGS="${CPPFLAGS}"
+  export CGO_CFLAGS="${CFLAGS}"
+  export CGO_CXXFLAGS="${CXXFLAGS}"
+  export CGO_LDFLAGS="${LDFLAGS}"
+  export GOFLAGS="-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw"
+
+  cd gitlab-runner
+  make "out/binaries/gitlab-runner-linux-${_gobuild}"
+}
+
+package() {
+  cd gitlab-runner
+
+  install -Dm644 "${srcdir}/config.toml" "${pkgdir}/etc/gitlab-runner/config.toml"
+  install -Dm644 "${srcdir}/gitlab-runner.sysusers" "${pkgdir}/usr/lib/sysusers.d/gitlab-runner.conf"
+  install -Dm644 "${srcdir}/gitlab-runner.tmpfiles" "${pkgdir}/usr/lib/tmpfiles.d/gitlab-runner.conf"
+  install -Dm755 "out/binaries/gitlab-runner-linux-${_gobuild}" "${pkgdir}/usr/bin/gitlab-runner"
+  install -Dm755 packaging/root/usr/share/gitlab-runner/clear-docker-cache "${pkgdir}/usr/share/gitlab-runner/clear-docker-cache"
+
+  # Move prebuilt Docker images to hard-coded canonical location
+  for image in prebuilt-{alpine,ubuntu}-${_helperarch}; do
+    install -Dm644 "${srcdir}/${image}-${pkgver}.tar.xz" "${pkgdir}/usr/lib/gitlab-runner/helper-images/${image}.tar.xz"
+  done
+
+  install -Dm644 -t "${pkgdir}/usr/share/licenses/$pkgname/" LICENSE
+}

@@ -1,10 +1,9 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: firewalld
 
 pkgbase=firewalld
 pkgname=('firewalld' 'python-firewall' 'firewall-config' 'firewall-applet' 'firewalld-test')
 pkgver=2.5.2
-pkgrel=1
+pkgrel=2
 url="https://firewalld.org"
 arch=(any)
 license=('GPL-2.0-or-later')
@@ -12,11 +11,13 @@ makedepends=('docbook-xsl' 'git' 'intltool' 'python' 'iptables')
 source=("git+https://github.com/firewalld/firewalld.git#tag=v${pkgver}"
         'firewalld-sysconfigdir.patch'
         'fix_gettext_macros_path.patch'
-        'fix_gettext_domain.patch')
+        'fix_gettext_domain.patch'
+        'firewalld.toml')
 sha256sums=('cc9286db442cbaa9c2c0c6d73126ddbd9397199af8943e37960981e34eb04b2b'
             '3b2e00f67680c2e620804eb28620d7370b4096851bcb5f6fec22460a21941ad9'
             '49f793aeaf2e87c834c734b37dc926c9579cc2ec0782e5fe297ee286df6c7ef6'
-            'ead062334024680698aa3065bf1122b874e5dc9db41b504dcdc3befabeac1e09')
+            'ead062334024680698aa3065bf1122b874e5dc9db41b504dcdc3befabeac1e09'
+            '7d2a7622a55b4720280b7026f59a7bbd55b0556b17566886389138f14bd444de')
 
 prepare() {
 	cd "${pkgbase}"
@@ -87,6 +88,8 @@ package_firewalld() {
 	_install fakeinstall/usr/share/man/man1/firewalld.1
 	_install fakeinstall/usr/share/man/man5/*
 	_install fakeinstall/usr/share/polkit-1/*
+
+	install -Dm644 "$srcdir/firewalld.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 package_python-firewall() {

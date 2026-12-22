@@ -1,10 +1,9 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: libvirt-guests libvirtd virt-secret-init-encryption virtchd virtinterfaced virtlockd virtlogd virtlxcd virtnetworkd virtnodedevd virtnwfilterd virtproxyd virtqemud virtsecretd virtstoraged virtvboxd
 
 pkgname=(libvirt libvirt-storage-gluster libvirt-storage-iscsi-direct)
 epoch=1
 pkgver=12.10.0
-pkgrel=1
+pkgrel=2
 pkgdesc="API for controlling virtualization engines (openvz,kvm,qemu,virtualbox,xen,etc)"
 arch=(x86_64)
 url="https://libvirt.org/"
@@ -127,9 +126,17 @@ backup=(
 source=(
   "git+https://gitlab.com/libvirt/libvirt.git#tag=v${pkgver}"
   fix-dnsmasq-permissions.patch
+  'libvirt-guests.toml'
+  'libvirtd.toml'
+  'virtlockd.toml'
+  'virtlogd.toml'
 )
 sha256sums=('54339227d75d6149f789612ea1d7bbef50d247787eb67a852eb5233c18490d50'
-            '9d3e812c16d49d443c51b38d20a29c549b5ff647f57e8f878ac0422024607fb9')
+            '9d3e812c16d49d443c51b38d20a29c549b5ff647f57e8f878ac0422024607fb9'
+            'b850e149bc4a82195f9a858d8bcca143dc50a438289d71810eeed2ca446aba42'
+            '69734fcc679027b8d8bb0e4ecb7d12d71698b387a14701717716ea27f76d463d'
+            'ed8b662a1ae85d9339e6b532a067f3cc3627025c78e5381c689ee55f782f761f'
+            'b69ed39f68902f3d6c26255318f1fef83bbb936ee94452af02b1c411928c6287')
 
 prepare() {
   cd ${pkgname}
@@ -217,6 +224,8 @@ package_libvirt() {
   mv "${pkgdir}"/usr/lib/libvirt/storage-backend/libvirt_storage_backend_gluster.so "${pkgdir}"/../
   mv "${pkgdir}"/usr/lib/libvirt/storage-backend/libvirt_storage_backend_iscsi-direct.so "${pkgdir}"/../
   mv "${pkgdir}"/usr/lib/libvirt/storage-file/libvirt_storage_file_gluster.so "${pkgdir}"/../
+
+  install -Dm644 "$srcdir/libvirt-guests.toml" "$srcdir/libvirtd.toml" "$srcdir/virtlockd.toml" "$srcdir/virtlogd.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 package_libvirt-storage-gluster() {

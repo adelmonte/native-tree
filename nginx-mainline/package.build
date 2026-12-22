@@ -1,5 +1,4 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: nginx
 
 _pkgbase=nginx
 pkgbase=nginx-mainline
@@ -14,7 +13,7 @@ pkgname=(
   nginx-mainline-src
 )
 pkgver=1.31.11
-pkgrel=1
+pkgrel=2
 _tests_commit=032f56673765ece0547a26bd3d5c4d05bcee5c3e
 arch=(x86_64)
 pkgdesc='Lightweight HTTP server and IMAP/POP3 proxy server, mainline release'
@@ -51,6 +50,7 @@ source=(
   "git+https://github.com/nginx/nginx-tests.git#commit=${_tests_commit}"
   logrotate
   perl-io-socket-ssl-2.094-tests-fix.patch
+  'nginx.toml'
 )
 # https://nginx.org/en/pgp_keys.html
 validpgpkeys=(
@@ -62,7 +62,8 @@ validpgpkeys=(
 sha512sums=('edfa233fd6545c117afe5280481ff8e01dda6275db16643c860b7346578df137aa8a963ce9590ee304d3e157bb5bf57f6bd09e510359d793062e8346f225f8fb'
             'a8656aeb81700f5db0c94d021dad8a8bbfb844019b74785a8aebb155585848fd0f462627419ccec976fc82c104ba6bf3dbea51a83bdaf30f8ecb3dcf371e12c0'
             '2f4dfcfa711b8bcbc5918ba635f5e430ef7132e66276261ade62bb1cba016967432c8dce7f84352cb8b07dc7c6b18f09177aa3eb92c8e358b2a106c8ca142fe9'
-            '2d4ba6e53ee078bbf0921d0221ea7c7acf5a391ce8b3dc9d135cc4c68c1508569a00dedcfaca382f0f912d97e3ced71691573e0aef3b62b124099b33554fbdde')
+            '2d4ba6e53ee078bbf0921d0221ea7c7acf5a391ce8b3dc9d135cc4c68c1508569a00dedcfaca382f0f912d97e3ced71691573e0aef3b62b124099b33554fbdde'
+            'e322f9c490fbe74e80f1341d04a6535cc47e2dfa6769773e02f5afe9e97d24c6c7e3f8f93abae5fb2b333fac4a8d57df1cbae07af92a4161d006d6e0a54e2ef3')
 
 prepare() {
   cp -r $_pkgbase{,-src}
@@ -260,6 +261,8 @@ package_nginx-mainline() {
     install -Dm644 contrib/vim/$i/nginx.vim \
       "$pkgdir/usr/share/vim/vimfiles/$i/nginx.vim"
   done
+
+  install -Dm644 "$srcdir/nginx.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 package_nginx-mainline-src() {

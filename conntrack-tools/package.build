@@ -2,7 +2,7 @@
 
 pkgname=conntrack-tools
 pkgver=1.4.9
-pkgrel=1
+pkgrel=2
 pkgdesc='Userspace tools to interact with the Netfilter connection tracking system'
 arch=(x86_64)
 url='https://www.netfilter.org/projects/conntrack-tools/'
@@ -17,7 +17,7 @@ source=("https://www.netfilter.org/projects/$pkgname/files/$pkgname-$pkgver.tar.
         'conntrackd.toml')
 sha256sums=('c15afe488a8d408c9d6d61e97dbd19f3c591942f62c13df6453a961ca4231cae'
             'SKIP'
-            'f1af244f9752ae45875bac9eb3a4847d217cc2991b09c35339bb12ee885c3fc0')
+            'a2261ae0b29b1753068363677d7d14cadf674a8c9916612acbbac7de2e29e37f')
 
 prepare() {
   sed -i -e 's,/etc/conntrackd/,/etc/,' -e 's,/var/lock/,/run/lock/,' \
@@ -40,9 +40,10 @@ package() {
   cd $pkgname-$pkgver
   make DESTDIR="$pkgdir" install
   cd "$pkgdir"
-  install -D -m 644 "$srcdir/conntrackd.toml" usr/lib/supervisor/conntrackd.toml
   # install empty configuration files
   install -D -m 644 /dev/null etc/conntrackd.conf
+
+  install -Dm644 "$srcdir/conntrackd.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 # vim:set ts=2 sw=2 et:

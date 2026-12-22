@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: ibacm iwpmd rdma-load-modules@ rdma-ndd srp_daemon srp_daemon_port@
 
 pkgname=rdma-core
 pkgver=66.0
-pkgrel=1
+pkgrel=2
 pkgdesc="RDMA core userspace libraries and daemons"
 arch=(x86_64)
 url="https://github.com/linux-rdma/rdma-core"
@@ -62,8 +61,12 @@ provides=("${_provides[@]}")
 conflicts=("${_provides[@]}")
 replaces=("${_provides[@]}")
 backup=(etc/rdma/{rdma.conf,mlx4.conf})
-source=("https://github.com/linux-rdma/rdma-core/archive/v$pkgver/$pkgname-$pkgver.tar.gz")
-sha512sums=('dca8fbf643c500ce0ad1d8349ea1f9889d09e4e2afa5d19b77c75d5e1c01cbc1adce8aee21870182d9bb626c7d27669ad76b40eb2bf1e596eee0d4c6f7622251')
+source=("https://github.com/linux-rdma/rdma-core/archive/v$pkgver/$pkgname-$pkgver.tar.gz"
+        'ibacm.toml'
+        'rdma-ndd.toml')
+sha512sums=('dca8fbf643c500ce0ad1d8349ea1f9889d09e4e2afa5d19b77c75d5e1c01cbc1adce8aee21870182d9bb626c7d27669ad76b40eb2bf1e596eee0d4c6f7622251'
+            '26804723867987f930bccd5e90b88637cb6f651a38cd41c7c8c82e2c24f1e5f4f026781fbe5e0c830ff2fe17d745996d9a158c03ef4377457000bc9db1b17158'
+            '2ee657004e604262de344b424f6ad92c36088e1e317c569bd51093eb8e1a97fbb972b7f74a4af6d340797acb93d5ff302efe44d496bd7e24ecad889debe60666')
 
 prepare() {
     cd $pkgname-$pkgver
@@ -123,4 +126,6 @@ package() {
     install -vDm 644 providers/ipathverbs/COPYING -t "$pkgdir"/usr/share/licenses/$pkgname/providers/ipathverbs/
     install -vDm 644 ccan/LICENSE.CCO -t "$pkgdir"/usr/share/licenses/$pkgname/ccan/
     install -vDm 644 ccan/LICENSE.MIT -t "$pkgdir"/usr/share/licenses/$pkgname/ccan/
+
+    install -Dm644 "$srcdir/ibacm.toml" "$srcdir/rdma-ndd.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

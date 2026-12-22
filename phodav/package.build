@@ -1,0 +1,57 @@
+# Maintainer: adelmonte
+
+pkgname=phodav
+pkgver=3.2
+pkgrel=2
+pkgdesc='WebDav server implementation using libsoup (RFC 4918)'
+arch=(x86_64)
+url='https://gitlab.gnome.org/GNOME/phodav'
+license=(LGPL-2.1-or-later)
+depends=(
+  avahi
+  glib2
+  glibc
+  libgcc
+  libsoup3
+  libxml2
+)
+makedepends=(
+  gi-docgen
+  git
+  gobject-introspection
+  meson
+  scdoc
+)
+backup=(etc/conf.d/spice-webdavd)
+source=("git+https://gitlab.gnome.org/GNOME/phodav.git?signed#tag=v$pkgver"
+        'spice-webdavd.toml')
+b2sums=(013ac71eacebb779aecbfac5403acb6cf0b2291ce287441dc3732a6ca00d328a172656d2e05439d54db247045850f5ca978f5704ae42bd553a403500a92f0f32
+        'f5024634fafd8b8132778a0fd30af9fae6fc64047056d1751bc51e12515d5bab00bda117da4154a6363d46900660f005d60f26cb76a8837fbff1bd2e496f5949')
+validpgpkeys=(87A9BD933F87C606D276F62DDAE8E10975969CE5) # Marc-André Lureau
+
+prepare() {
+  cd $pkgname
+  sed -i 's|/etc/sysconfig/spice-webdavd|/etc/conf.d/spice-webdavd|
+          s|/usr/sbin/spice-webdavd|/usr/bin/spice-webdavd|' data/spice-webdavd.service
+}
+
+build() {
+  buildbot-meson $pkgname build \
+    -D litmus=disabled \
+    -D sysusersdir=/usr/lib/sysusers.d \
+    -D udevrulesdir=/usr/lib/udev/rules.d
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs --exclude test-spice-webdavd
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+
+  install -dm755 "$pkgdir/etc/conf.d/"
+  echo 'SPICE_WEBDAVD_EXTRA_ARGS=""' > "$pkgdir/etc/conf.d/spice-webdavd"
+
+  install -Dm644 "$srcdir/spice-webdavd.toml" -t "$pkgdir/usr/lib/supervisor/"
+}

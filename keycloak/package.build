@@ -1,0 +1,83 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: keycloak
+
+pkgname=keycloak
+pkgver=26.8.4
+_java=21
+pkgrel=1
+pkgdesc="Open Source Identity and Access Management For Modern Applications and Services"
+arch=(any)
+url="https://www.keycloak.org/"
+license=('Apache-2.0')
+# Built with ${_java} (bytecode targets 17), runs on 17-25; common.sh picks the JVM
+depends=('java-runtime-headless>=17' 'java-runtime-headless<26' 'grep' 'bash' 'coreutils' 'util-linux')
+makedepends=('maven' "java-environment=${_java}")
+backup=(
+  'etc/keycloak/keycloak.conf'
+)
+options=(emptydirs)
+source=(https://github.com/keycloak/keycloak/archive/$pkgver/$pkgname-$pkgver.tar.gz
+        keycloak.sysusers
+        keycloak.tmpfiles
+        common.sh
+        pin-java-version.patch
+)
+sha512sums=('6c6bfee41a102f5c2ff497fb5a325064b1e3502f7f1e9f2c61f097fb2435258fdac84543d1a4caa283c25dbdc830577c929907d2fabc951d4dd963823df59a92'
+            '545b4cafeb67866bf031bbf4e77a2dc14670801759e4a3d7be33aec397c92dea51eaf2e27fbd86b098e3a1bcccf4a83115f3ff4db525cb900b78c9513a96a73a'
+            '155db40105c08d0aaa810ca5533dc16fc9f82060280541ede6fafd754d30b4844f6d10ace1417a5ad68d89fc54e1b9e6d906ce7ccf973f4ac964422211ed9a72'
+            '0c097ba525310e5a6d2d1af84182910cb592f85d307591768387a0da50d7bc9076c6ca61a2924613af978a29f6f7dfbedbf48e8336143001bed4324ea8a595b0'
+            '8e19418e08f9301b95585dbeeb53ae868b660ad55a49b250375b5c9c1f099db9140f07dba43ed027c9584636e86f26b8e5ce9dc42ea2a0997bb860ccbd1abd03')
+
+prepare() {
+  cd $pkgname-$pkgver
+
+  patch -Np1 -i "$srcdir"/pin-java-version.patch
+}
+
+build() {
+  cd $pkgname-$pkgver
+
+  export PATH="/usr/lib/jvm/java-${_java}-openjdk/bin:$PATH"
+  mvn -am \
+    -s maven-settings.xml \
+    -DskipTestsuite \
+    -DskipExamples \
+    -DskipTests \
+    -Dproject.build.outputTimestamp="$(date -u -d @$SOURCE_DATE_EPOCH +%Y-%m-%dT%H:%M:%SZ)" \
+    clean install
+}
+
+package() {
+  cd $pkgname-$pkgver
+
+  install -vdm 755 "${pkgdir}"/{usr/share/java,var/log}/"${pkgname}"
+  install -vdm 755 "${pkgdir}"/var/lib/"${pkgname}"/{deployments,data}
+  install -vdm 755 "${pkgdir}"/usr/bin
+
+  tar xf quarkus/dist/target/${pkgname}-${pkgver}.tar.gz --strip 1 \
+    -C "${pkgdir}/usr/share/java/${pkgname}"
+  install -vDm 755 "${srcdir}/common.sh" "${pkgdir}/usr/share/java/${pkgname}/bin/common.sh"
+  # Clean up unwanted files
+  rm -rvf "${pkgdir}/usr/share/java/${pkgname}"/LICENSE.txt
+  rm -rvf "${pkgdir}/usr/share/java/${pkgname}"/bin/*.bat
+  # Fix permissions from untar
+  chown -R root:root "${pkgdir}/usr/share/java/${pkgname}"
+
+  install -vdm 755 "${pkgdir}/etc"
+  mv -v "${pkgdir}/usr/share/java/${pkgname}/conf" "${pkgdir}/etc/${pkgname}"
+
+  ln -svf /var/log/keycloak "${pkgdir}/usr/share/java/${pkgname}/log"
+  ln -svf /var/lib/keycloak/deployments "${pkgdir}/usr/share/java/${pkgname}/deployments"
+  ln -svf /var/lib/keycloak/data "${pkgdir}/usr/share/java/${pkgname}/data"
+
+  install -vDm 644 "${srcdir}"/keycloak.sysusers "${pkgdir}"/usr/lib/sysusers.d/keycloak.conf
+  install -vDm 644 "${srcdir}"/keycloak.tmpfiles "${pkgdir}"/usr/lib/tmpfiles.d/keycloak.conf
+
+  ln -svf /usr/share/java/keycloak/bin/kc.sh "${pkgdir}"/usr/bin/kc.sh
+  ln -svf /usr/share/java/keycloak/bin/kcadm.sh "${pkgdir}"/usr/bin/kcadm.sh
+  ln -svf /usr/share/java/keycloak/bin/kcreg.sh "${pkgdir}"/usr/bin/kcreg.sh
+
+  install -Dm 644 LICENSE.txt "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE.txt"
+}
+
+# vim: ts=2 sw=2 et:

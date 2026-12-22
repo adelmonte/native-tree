@@ -1,17 +1,18 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: isnsd
 
 pkgname=open-isns
 pkgver=0.103
-pkgrel=1
+pkgrel=2
 pkgdesc='iSNS server and client for Linux'
 arch=(x86_64)
 depends=('openssl')
 makedepends=('meson')
 url='https://github.com/gonzoleeman/open-isns'
 license=('GPL')
-source=("${pkgname}-${pkgver}.tar.gz::https://github.com/gonzoleeman/${pkgname}/archive/v${pkgver}.tar.gz")
-sha256sums=('47499f3ce87a832840884dcf3eedbec8c039f472fe921a5378e3b206a3fc1a32')
+source=("${pkgname}-${pkgver}.tar.gz::https://github.com/gonzoleeman/${pkgname}/archive/v${pkgver}.tar.gz"
+        'isnsd.toml')
+sha256sums=('47499f3ce87a832840884dcf3eedbec8c039f472fe921a5378e3b206a3fc1a32'
+            '85787c34e35dc6c312dc02ab201794008ed77c06d3409730bf788dfd008b4220')
 
 build() {
   local _meson_options=(
@@ -27,4 +28,6 @@ build() {
 
 package() {
   DESTDIR="${pkgdir}" meson install -C build
+
+  install -Dm644 "$srcdir/isnsd.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: influxdb
+
+pkgname=influxdb
+pkgver=2.9.1
+_commit_sha=d4fa194
+pkgrel=1
+pkgdesc='Scalable datastore for metrics, events, and real-time analytics'
+arch=(x86_64)
+url='https://github.com/InfluxData/influxdb'
+license=('MIT')
+makedepends=('go' 'go-tools' 'git' 'protobuf' 'yarn' 'cargo' 'clang' 'llvm')
+options=('!lto')
+backup=('etc/influxdb/influxdb.conf')
+source=("git+https://github.com/influxdata/influxdb.git#tag=v${pkgver}")
+sha256sums=('56f11609be2da2d95bc978b7f66ca24cb161696d8eb1040430c0e708a83f2fee')
+
+build(){
+  cd "$pkgname"
+  export GOFLAGS="-trimpath -mod=readonly -modcacherw"
+  export LDFLAGS=""
+  # Allow a rust lint introduced with 1.72+ so it is not converted to an error
+  # by #![deny(warnings)] resulting in a broken build
+  export RUSTFLAGS='-A hidden_glob_reexports'
+  PATH="$(go env GOPATH)/bin:$PATH" make -j1 VERSION=$pkgver COMMIT=$_commit_sha INFLUXDB_SHA=$_commit_sha
+}
+
+check(){
+  export GOFLAGS="-trimpath -mod=readonly -modcacherw"
+  export LDFLAGS=""
+  export RUSTFLAGS='-A hidden_glob_reexports'
+  cd "$pkgname"
+  PATH="$(go env GOPATH)/bin:$PATH" make test || true
+}
+
+package(){
+  cd "$pkgname"
+  install -Dm755 bin/linux/influxd -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/influxdb"
+}

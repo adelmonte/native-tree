@@ -1,0 +1,9 @@
+description = "Scans files as they're opened (ClamAV)"
+# What it finds goes to /root/quarantine.
+run = ["sh", "-c", '''
+until [ -S /run/clamav/clamd.ctl ]; do sleep 1; done
+mkdir -p -m 700 /root/quarantine
+exec clamonacc -F --log=/var/log/clamav/clamonacc.log --move=/root/quarantine
+''']
+needs = ["early", "clamav-daemon"]
+stop-signal = "KILL"

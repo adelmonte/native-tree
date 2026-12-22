@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+# The Go project's own binaries, to build the package go with and nothing else.
+pkgname=go-bootstrap
+pkgver=1.27.5
+pkgrel=1
+pkgdesc="Go as its project publishes it, built by them: only for building go"
+arch=(x86_64)
+url='https://go.dev/'
+license=(BSD-3-Clause)
+depends=(glibc)
+options=(!strip staticlibs)
+source=("https://go.dev/dl/go$pkgver.linux-amd64.tar.gz"{,.asc})
+sha256sums=('174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91'
+            'SKIP')
+# Google's key for its Linux packages, from https://www.google.com/linuxrepositories/.
+# go.dev names no key; a Go developer names this page in golang/go issue 38910.
+validpgpkeys=('EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796')
+
+package() {
+  install -d "$pkgdir/usr/lib"
+  cp -a go "$pkgdir/usr/lib/$pkgname"
+
+  install -Dm644 go/LICENSE go/PATENTS -t "$pkgdir/usr/share/licenses/$pkgname"
+}

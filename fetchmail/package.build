@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgname=fetchmail
+pkgver=6.6.10
+pkgrel=2
+pkgdesc='A remote-mail retrieval utility'
+arch=(x86_64)
+url='https://www.fetchmail.info'
+license=('GPL')
+depends=(
+  openssl
+)
+makedepends=(
+  asciidoc
+  git
+  htmldoc
+  meson
+  pandoc
+  python
+  python-docutils
+)
+optdepends=(
+  'tk: for using fetchmailconf'
+)
+source=(
+  "git+https://gitlab.com/fetchmail/fetchmail.git?tag=${pkgver}"
+  fetchmail.tmpfiles
+  fetchmail.sysusers
+  'fetchmail.toml'
+  'fetchmail@.toml'
+)
+b2sums=('SKIP'
+        'b4ffb99efe4ab24a5a9ed3a27ad5a4645ef8611d66ca380e6acd36e81b34d2619142d62854fa7bd7716b8013d3ccf75ea3e1e18151ae95ff6c37c839631a5733'
+        '0f413bcc148ce342036d780d321cd6303928903f22f819a9920ab5ec66304241f4ed340338042e625dc7c03b845e35b9c06aac566b46d64dfe614af3a9cdb2dc'
+        '04a4297eb64848785f0760ec5e597dc6634fc521b52acc49d43eef57886ba75cd972c2c02858e9cb0972b55ce85cf2fec4ce203d934437a1d8e5955bb8643b06'
+        'f73ee5bb792759a736f3df121b9372a44e4ea60062cad9840352861bb7f6b25c7fb9164dca38b351cdf44ce3d91d6b9221e99f319db903ed92c935fbbc043b55')
+
+build() {
+  local meson_options=(
+    -D tls_library=openssl
+  )
+
+  buildbot-meson ${pkgname} build "${meson_options[@]}"
+  meson compile -C build
+}
+
+package() {
+  install -D -m644 fetchmail.tmpfiles "${pkgdir}"/usr/lib/tmpfiles.d/fetchmail.conf
+  install -D -m644 fetchmail.sysusers "${pkgdir}"/usr/lib/sysusers.d/fetchmail.conf
+
+  meson install -C build --destdir "${pkgdir}"
+
+  install -Dm644 "$srcdir/fetchmail.toml" "$srcdir/fetchmail@.toml" -t "$pkgdir/usr/lib/supervisor/"
+}

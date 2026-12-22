@@ -1,0 +1,64 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: dcd
+
+pkgname=dcd
+pkgver=0.19.4
+pkgrel=1
+epoch=1
+_pkgcommit=61945c007df08af40b329baaad04c2b5b3e8a293
+pkgdesc="D Completion Daemon: auto-complete for the D programming language"
+arch=(x86_64)
+url="https://github.com/dlang-community/DCD"
+license=('GPL-3.0-only')
+groups=('dlang')
+makedepends=('ldc' 'git')
+depends=('liblphobos')
+source=("git+https://github.com/dlang-community/DCD#commit=$_pkgcommit"
+        "git+https://github.com/msgpack/msgpack-d"
+        "git+https://github.com/dlang-community/libdparse"
+        "git+https://github.com/dlang-community/d-test-utils"
+        "git+https://github.com/dlang-community/containers"
+        "dcd.conf")
+sha512sums=('4ed700187d95a94c52698d67bec1e29ed1c5811fd7038eae1a13bb3caea932ae2676c11b0f379e0065acf7611588079472bd607d44c14a1ead93a16c478b4254'
+            'SKIP'
+            'SKIP'
+            'SKIP'
+            'SKIP'
+            '1480d4d66b6732f198fcaae52861b06c8bfcee7f622a546d643a4e8fb259aa0350415fb2f87b1bc4d301ad11af866d7962faf2bcfc0587971a86a73265676703')
+
+prepare() {
+  cd "$srcdir/DCD"
+
+  git submodule init
+  git config submodule.msgpack-d.url "$srcdir/msgpack-d"
+  git config submodule.libdparse.url "$srcdir/libdparse"
+  git config submodule.d-test-utils.url "$srcdir/d-test-utils"
+  git config submodule.containers.url "$srcdir/containers"
+  git -c protocol.file.allow=always submodule update
+
+  # Only LDC have -O5
+  _ldFlags="$(echo -ne $LDFLAGS | sed -e 's/-Wl,/-L=/g' -e 's/=auto/=full/' -e 's/\(-L=-z\),\([a-z-]*\)/\1 -L=\2/g')"
+  sed -i "/-O5/ a -link-defaultlib-shared=false $_ldFlags\\\\" makefile
+}
+
+build() {
+  cd "$srcdir/DCD"
+
+  make ldc
+}
+
+package() {
+  # binaries
+  install -Dm755 "$srcdir/DCD/bin/dcd-server" "$pkgdir/usr/bin/dcd-server"
+  install -Dm755 "$srcdir/DCD/bin/dcd-client" "$pkgdir/usr/bin/dcd-client"
+
+  # documentation
+  install -d "$pkgdir/usr/share/man/man1/"
+  find "$srcdir/DCD/man1/" -type f -exec install -m 644 "{}" "$pkgdir/usr/share/man/man1/" \;
+
+  # license
+  install -Dm644 "$srcdir/DCD/License.txt" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+
+  # global config
+  install -Dm644 "$srcdir/dcd.conf" "$pkgdir/etc/dcd.conf"
+}

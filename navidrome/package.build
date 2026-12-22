@@ -1,0 +1,96 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: navidrome systemd
+
+pkgname=navidrome
+pkgver=0.65.0
+pkgrel=1
+pkgdesc='A web-based music collection server and streamer'
+arch=(x86_64)
+url='https://www.navidrome.org'
+license=(GPL-3.0-only)
+depends=(
+  zlib
+  ffmpeg
+  taglib
+  sqlite
+)
+makedepends=(
+  git
+  go
+  npm
+  nodejs
+)
+backup=(etc/navidrome/navidrome.toml)
+options=(!lto)
+source=(
+  "$pkgname::git+https://github.com/navidrome/navidrome#tag=v$pkgver"
+  sysusers.conf
+  tmpfiles.conf
+  config.toml
+)
+sha512sums=('cf4326aa0d5891315e7d46e1e8547aca4a411c4424fbd828443c06bf7c0adc09338a6d9b9fb90fc6b693ea7b7d66320e580b51abf9206e0173110852f60cf6a7'
+            '73bd6fa8cb54666dfbd14af1e290301d3393f98f54f94fa554ec24c1ff60f1055c2620a44a8d672e5ddfb5ace6825440e4912ef8e64d9c3fa285ecfb08d7a705'
+            '7cc7033219d87982e3f60216a68bedd5232ce8e1612cc4fea87fa8057ad5007014b11ecdabb01b0ee33541c0bd2690ec00a6657c05944dc1d8813440c99f5aff'
+            '96caf0c526b63d055ba64dfdb0236910c4740e05c97717b665c4c016f8ca8e96448cffa29067e558b0089a0adb8b535c35ede42ecbe1f8b787e83570efdad73d')
+b2sums=('531a76aff218d7d0543db8451a9be1b78e3956c217e94007c422477be8df3fd9d85fd0ce5fe141a03b96b425b0e465852cf622096a27df7f645f02cb4362bc55'
+        'd313232bf7baab8c24985a436cc7b445f98ffbf9ba424cc379e9cde789c67f29cc21ff8ec848adc9a59083798410aadad37b35ce8c8613fc51ae1eaccbaae11b'
+        'f0b2c04e069801cf6c30b9d9116cf8470d52b50aa18497a449aff5bd379e3f95369a287f207c347aa5cb75f22cc682b5d1ca9717b333fba8662563806508279c'
+        '3fdae76022dfc81d0d2fb2f975cca128fe018bd730a1acbf7ff5cfbd0faa3a147e8306520951a954b60f81c68982fc5518e6e1ed3c51bf328f5eeba7b271b6be')
+
+prepare() {
+  cd "$pkgname"
+
+  # create directory for build output
+  mkdir build
+
+  # download dependencies
+  export GOPATH="${srcdir}"
+  go mod download
+}
+
+build() {
+  cd "$pkgname"
+
+  # frontend
+  pushd ui
+  npm install
+  npm run build
+  popd
+
+  # backend
+
+  # set Go flags
+  export CGO_CPPFLAGS="${CPPFLAGS}"
+  export CGO_CFLAGS="${CFLAGS}"
+  export CGO_CXXFLAGS="${CXXFLAGS}"
+  export GOPATH="${srcdir}"
+  export CGO_CFLAGS_ALLOW=--define-prefix
+
+  go build -v \
+    -buildmode=pie \
+    -mod=readonly \
+    -modcacherw \
+    -ldflags "-compressdwarf=false \
+    -linkmode external \
+    -extldflags '${LDFLAGS}' \
+    -X github.com/navidrome/navidrome/consts.gitSha=$(git rev-parse HEAD) \
+    -X github.com/navidrome/navidrome/consts.gitTag=$pkgver" \
+    -tags=netgo,sqlite_fts5,libsqlite3 \
+    -o build \
+    .
+}
+
+package() {
+  depends+=(
+    glibc
+  )
+
+  install -vDm644 sysusers.conf "$pkgdir/usr/lib/sysusers.d/$pkgname.conf"
+  install -vDm644 tmpfiles.conf "$pkgdir/usr/lib/tmpfiles.d/$pkgname.conf"
+
+  # configuration
+  install -vDm644 config.toml "$pkgdir/etc/$pkgname/$pkgname.toml"
+
+  # binary
+  install -vDm755 -t "$pkgdir/usr/bin" "$pkgname/build/$pkgname"
+}

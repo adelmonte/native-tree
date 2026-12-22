@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+# Eclipse Temurin's binaries, to build the package java25-openjdk with and
+# nothing else. Its parts for X11 are there but unused, so what they link isn't
+# asked for.
+pkgname=java25-bootstrap
+pkgver=25.0.5.1.u2
+_tag=${pkgver/.u/+}
+pkgrel=1
+pkgdesc="OpenJDK 25 as Eclipse Temurin publishes it, built by them: only for building java25-openjdk"
+arch=(x86_64)
+url='https://adoptium.net/'
+license=('GPL-2.0-only WITH Classpath-exception-2.0')
+depends=(glibc)
+options=(!strip staticlibs)
+_file=OpenJDK25U-jdk_x64_linux_hotspot_${_tag/+/_}.tar.gz
+source=("https://github.com/adoptium/temurin25-binaries/releases/download/jdk-${_tag/+/%2B}/$_file"{,.sig})
+sha256sums=('760f91b22c3efc9bd1b64ff950598231be82928cc807e30691a0e7a2995a62c0'
+            'SKIP')
+# From https://packages.adoptium.net/artifactory/api/gpg/key/public, which
+# https://adoptium.net/installation/linux names.
+validpgpkeys=('3B04D753C9050D9A5D343F39843C48A565F8F04B') # Adoptium
+
+package() {
+  install -d "$pkgdir/usr/lib" "$pkgdir/usr/share/licenses/$pkgname"
+  cp -a "jdk-$_tag" "$pkgdir/usr/lib/$pkgname"
+
+  cp -a "jdk-$_tag"/{NOTICE,legal} "$pkgdir/usr/share/licenses/$pkgname"
+}

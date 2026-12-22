@@ -1,0 +1,33 @@
+Subject: [PATCH] support reproducible builds
+---
+--- a/gradle/globals.gradle
++++ b/gradle/globals.gradle
+@@ -179,4 +179,8 @@
+     minJavaVersion = isSolrJ ? rootProject.minJavaVersionSolrJ : rootProject.minJavaVersionDefault
+     minJavaTestVersion = rootProject.minJavaVersionDefault
+   }
++  tasks.withType(AbstractArchiveTask).configureEach {
++    preserveFileTimestamps = false
++    reproducibleFileOrder = true
++  }
+ }
+--- a/gradle/java/jar-manifest.gradle
++++ b/gradle/java/jar-manifest.gradle
+@@ -46,7 +46,7 @@
+           } else {
+             def sysProps = System.properties
+             def manifestUsername = sysProps.getOrDefault('manifest.username', sysProps['user.name'])
+-            return "${project.version} ${gitRev} - ${manifestUsername} - ${buildDate} ${buildTime}"
++            return "${project.version} ${gitRev} - ${manifestUsername}"
+           }
+         }
+ 
+@@ -67,7 +67,7 @@
+               "X-Compile-Target-JDK": "${-> project.java.targetCompatibility}",
+ 
+               "X-Build-JDK": "${System.properties['java.version']} (${System.properties['java.vendor']} ${System.properties['java.vm.version']})",
+-              "X-Build-OS": "${System.properties['os.name']} ${System.properties['os.arch']} ${System.properties['os.version']}"
++              "X-Build-OS": "${System.properties['os.name']} ${System.properties['os.arch']}"
+           ])
+         }
+ 

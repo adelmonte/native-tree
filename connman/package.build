@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: connman-vpn connman-wait-online connman
 
 pkgname=connman
 pkgver=2.0
-pkgrel=1
+pkgrel=2
 pkgdesc="Intel's modular network connection manager"
 arch=(x86_64)
 url="https://git.kernel.org/pub/scm/network/connman/connman.git/"
@@ -39,10 +38,12 @@ source=(
   "https://www.kernel.org/pub/linux/network/$pkgname/$pkgname-$pkgver.tar.xz"
   "https://www.kernel.org/pub/linux/network/$pkgname/$pkgname-$pkgver.tar.sign"
   "allow_group_network.diff"
+  'connman.toml'
 )
 b2sums=('205aebbd59f77c87e98c34774f3b727a8b2bbf2889c987406cc623e30e3fd7aa6229b2919a42936cd886a6bf2e71936e8dcedf6adb9b8a96627ea7d31da0d90a'
         'SKIP'
-        '07303d0ae544ca3e52ae7d2558dc5268115f4c3b370e170f0656b5b1948e3f4dcb20ae930b64dcb9e819ca7e0757e874e9c7a5412ee933bb1af58102c548e72b')
+        '07303d0ae544ca3e52ae7d2558dc5268115f4c3b370e170f0656b5b1948e3f4dcb20ae930b64dcb9e819ca7e0757e874e9c7a5412ee933bb1af58102c548e72b'
+        'e3206d0d45bfad772548cfa850dc7475c8d09ac1c4fa76f307a75c52207f16043bbc70c05fd4eb7d4ffe86d44c9549daded1aeea7a237bb1e7a51218fbb23c46')
 validpgpkeys=('E932D120BC2AEC444E558F0106CA9F5D1DCF2659') # Marcel Holtmann
 
 prepare() {
@@ -84,4 +85,6 @@ package() {
   make DESTDIR="$pkgdir" install
   install -vDm755 -t "$pkgdir/usr/bin" client/connmanctl
   install -vDm644 -t "$pkgdir/etc/connman" src/main.conf
+
+  install -Dm644 "$srcdir/connman.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

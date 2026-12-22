@@ -1,18 +1,21 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: asus-shutdown asusd
 
 pkgbase=asusctl
 pkgname=(asusctl rog-control-center)
 pkgver=6.5.0
-pkgrel=1
+pkgrel=2
 pkgdesc="Daemon and tools to control your ASUS ROG laptop"
 arch=(x86_64)
 url="https://asus-linux.org"
 license=('MPL-2.0')
 makedepends=('cargo' 'fontconfig')
 checkdepends=('clang' 'sdl2')
-source=("${pkgbase}-${pkgver}.tar.gz::https://github.com/OpenGamingCollective/asusctl/archive/${pkgver}.tar.gz")
-sha256sums=('edceeab080df670a3851af9815c082949e5c0d14be20fc41216d4a7e84d8fca8')
+source=("${pkgbase}-${pkgver}.tar.gz::https://github.com/OpenGamingCollective/asusctl/archive/${pkgver}.tar.gz"
+        'asus-shutdown.toml'
+        'asusd.toml')
+sha256sums=('edceeab080df670a3851af9815c082949e5c0d14be20fc41216d4a7e84d8fca8'
+            '16939b67d3793c58600aee116e51caa5551bf37b46767c01f1a2e7767a9c3fb2'
+            'f17ccfc73ff085c888746e5006b6ac79a26fd9d99bef12b9a7bad613217544bd')
 
 prepare() {
     cd "${pkgbase}-${pkgver}"
@@ -59,6 +62,8 @@ package_asusctl() {
         install-asus-shutdown \
         install-data-asusd \
         install-data-asusd_user
+
+    install -Dm644 "$srcdir/asus-shutdown.toml" "$srcdir/asusd.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 package_rog-control-center() {

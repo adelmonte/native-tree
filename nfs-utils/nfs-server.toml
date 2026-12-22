@@ -1,0 +1,13 @@
+description = "Shares the directories in /etc/exports (NFS server)"
+type = "oneshot"
+# The kernel does the serving; this turns it on and off.
+run = ["sh", "-c", '''
+modprobe -q nfsd
+mountpoint -q /proc/fs/nfsd || mount -t nfsd nfsd /proc/fs/nfsd || exit
+exportfs -r
+nfsdctl autostart || exec rpc.nfsd
+''']
+stop = "sh -c 'nfsdctl threads 0 || rpc.nfsd 0; exportfs -au; exportfs -f'"
+needs = ["early", "nfs-mountd"]
+wants = ["network", "rpcbind", "rpc-statd", "nfs-idmapd", "nfsdcld"]
+after = ["rpc-gssd", "gssproxy"]

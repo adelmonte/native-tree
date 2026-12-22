@@ -1,0 +1,11 @@
+description = "Monero node, as /etc/monerod.conf says"
+run = ["sh", "-c", '''
+install -d -o monero -g monero /var/lib/monero /var/log/monero
+cd /var/lib/monero
+exec setpriv --reuid=monero --regid=monero --init-groups monerod --config-file /etc/monerod.conf --non-interactive
+''']
+needs = ["early"]
+wants = ["network"]
+env = { HOME = "/var/lib/monero" }
+restart = "always"
+stop-timeout = 120

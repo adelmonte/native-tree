@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: spamassassin-update spamassassin
 
 pkgname=spamassassin
 pkgver=4.0.3
-pkgrel=1
+pkgrel=2
 pkgdesc='A mail filter to identify spam'
 arch=(x86_64)
 license=(Apache-2.0)
@@ -45,12 +44,14 @@ _archive="Mail-SpamAssassin-$pkgver"
 source=("https://ftp.fau.de/apache/$pkgname/source/$_archive.tar.gz"
         "https://www.apache.org/dist/$pkgname/source/$_archive.tar.gz.asc"
         spamassassin.sysusers
-        spamassassin.tmpfiles)
+        spamassassin.tmpfiles
+        'spamassassin.toml')
 validpgpkeys=(D8099BC79E17D7E49BC21E31FDE52F40F7D39814)
 sha256sums=('b741c964bc2a821d887cb6e18ea50f1c97756b8e28b51b92ccb50f8dc17e46fd'
             'SKIP'
             '219ffc09a3373a026f82073075de386dd4dc0b88449f93e41db353485f5be5f6'
-            '5b3137c7ccbe481bdad6f3cac585f728a5977378112f7f5191fe03ba745ab3e0')
+            '5b3137c7ccbe481bdad6f3cac585f728a5977378112f7f5191fe03ba745ab3e0'
+            'dc60afbc0beb76ef47bc158e0d9e8be8dd8e10b861c6a981d71815732944e095')
 
 prepare() {
 	cd "$_archive"
@@ -100,4 +101,6 @@ package() {
 	if ((backup_incomplete)); then
 		exit 1
 	fi
+
+	install -Dm644 "$srcdir/spamassassin.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

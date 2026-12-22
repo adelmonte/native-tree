@@ -1,0 +1,72 @@
+# Maintainer: adelmonte
+
+pkgname=dpkg
+pkgver=1.23.11
+pkgrel=1
+pkgdesc='The Debian Package Manager tools'
+arch=(x86_64)
+url="https://tracker.debian.org/pkg/dpkg"
+license=('GPL-2.0-or-later')
+depends=(
+  'bzip2'
+  'glibc'
+  'libgcc'
+  'libmd'
+  'libstdc++'
+  'ncurses'
+  'perl'
+  'xz'
+  'zlib-ng'
+  'zstd'
+)
+makedepends=(
+  'git'
+  'perl-io-string'
+  'perl-timedate'
+)
+checkdepends=(
+  'perl-io-string'
+  'perl-test-pod'
+)
+options=('!emptydirs')
+source=(
+  "git+https://git.dpkg.org/git/dpkg/dpkg.git?signed#tag=$pkgver"
+  'origin.native'
+)
+b2sums=('9e65912c25268dd00a54db9b0414055b611095bad1f82f6572864dcbe1c3d588f10af0fbaf5efedd5fe24bf01984117fa0359622ebd0a86a6b4b301bc4125595'
+        'a2cd7fb9b788d6af74477752082dcfb613dfccb55de6720c8209eb7cc98e6f7ec336ea96ed854756b10ed68750e9a5953e5017bd0bf5073f082b99328dd3c3e2')
+validpgpkeys=('4F3E74F436050C10F5696574B972BF3EA4AE57A3') # Guillem Jover
+
+prepare() {
+  cd $pkgname
+  sed -i 's|zsh/vendor-completions|zsh/site-functions|' configure.ac
+
+  ./autogen
+}
+
+build() {
+  cd $pkgname
+  CFLAGS+=' -ffat-lto-objects' \
+    ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var \
+    --sbindir=/usr/bin \
+    --libexecdir=/usr/lib \
+    --disable-start-stop-daemon
+  make
+}
+
+check() {
+  cd $pkgname
+  make check
+}
+
+package() {
+  cd $pkgname
+  make DESTDIR="$pkgdir" install
+  install -vDm644 /dev/null "$pkgdir/var/lib/dpkg/status"
+  install -vDm644 /dev/null "$pkgdir/var/lib/dpkg/available"
+  install -vDm644 "$srcdir/origin.native" "$pkgdir/etc/dpkg/origins/native"
+  ln -vsf native "$pkgdir/etc/dpkg/origins/default"
+}

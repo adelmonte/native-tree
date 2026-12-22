@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: nbd nbd@
 
 pkgname=nbd
 pkgver=3.27.1
-pkgrel=1
+pkgrel=2
 pkgdesc='tools for network block devices, allowing you to use remote block devices over TCP/IP'
 arch=(x86_64)
 url='https://github.com/NetworkBlockDevice/nbd/'
@@ -14,11 +13,15 @@ backup=('etc/nbd-server/config')
 source=("git+https://github.com/NetworkBlockDevice/nbd.git#tag=nbd-${pkgver}"
         '0000-dummy.keep'
         'config'
-        'sysusers.conf')
+        'sysusers.conf'
+        'nbd-server.toml'
+        'nbd@.toml')
 sha256sums=('6b8d0a8d9751b539ada025c925b35b34557b1b33ae507324b684f44353a02737'
             'd31f32b819c769a94843fa0efa1d2bae0342c5e7975ad422502e24401636c43a'
             'ee2e9fbbeb8a8b9b71d16b6f32eb41788f6def9d00cc4a47897ed3cb97cdde7c'
-            'c2259eba02b7e959476e4f7032f273c1972947dfdeb9019106e70ce8798b912d')
+            'c2259eba02b7e959476e4f7032f273c1972947dfdeb9019106e70ce8798b912d'
+            '78f050be7e38a453119111abb81ce3895a31188e98d718f2759436f34fb1e301'
+            '5bcb35e05020d8b261734178e9cf84ea256d9441c5fb8bf7c627f53c89e8c831')
 
 prepare() {
   cd "${srcdir}/${pkgname}"
@@ -66,4 +69,6 @@ package() {
   install -D -m0644 "${srcdir}"/sysusers.conf "${pkgdir}"/usr/lib/sysusers.d/nbd.conf
 
   install -D -m0644 doc/README "${pkgdir}"/usr/share/doc/nbd/README
+
+  install -Dm644 "$srcdir/nbd-server.toml" "$srcdir/nbd@.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

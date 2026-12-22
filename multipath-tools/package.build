@@ -1,0 +1,53 @@
+# Maintainer: adelmonte
+
+pkgname=multipath-tools
+pkgver=0.15.1
+pkgrel=2
+pkgdesc='Multipath tools for Linux (including kpartx)'
+arch=(x86_64)
+url='https://github.com/opensvc/multipath-tools'
+license=('GPL-2.0-or-later' 'GPL-3.0-or-later' 'LGPL-2.0-or-later' 'LGPL-2.1-or-later')
+depends=('glibc'
+         'device-mapper' 'libdevmapper.so'
+         'json-c' 'libjson-c.so'
+         'libaio' 'libaio.so'
+         'libgcc' 'libgcc_s.so'
+         'liburcu' #'liburcu.so'
+         libudev 'libudev.so'
+         'util-linux-libs' 'libmount.so')
+makedepends=('git' libudev)
+source=("multipath-tools::git+https://github.com/opensvc/multipath-tools#tag=${pkgver}"
+        'multipathd.toml')
+sha256sums=('86ac7493e49876914477f26854b040c5479e792c44a71cf6ca05d78ef053f6a2'
+            '1de391033d6017e6c6df8d780bc2f87eef19d6f71ba128c18dfc9c4f18e0b65c')
+
+_make_opts=(
+  prefix='/usr/'
+  bindir='/usr/bin'
+  etc_prefix=""
+  configfile='/etc/multipath.conf'
+  statedir='/etc/multipath'
+  LIB='lib'
+  SYSTEMD=
+)
+
+build() {
+  cd "${pkgname}"
+
+  make \
+    "${_make_opts[@]}" \
+    FORTIFY_OPT=''
+}
+
+package() {
+  cd "${pkgname}"
+
+  make -j1 \
+    "${_make_opts[@]}" \
+    DESTDIR="${pkgdir}" \
+    install
+
+  install -D -m0644 -t "${pkgdir}/usr/share/doc/${pkgname}" README*
+
+  install -Dm644 "$srcdir/multipathd.toml" -t "$pkgdir/usr/lib/supervisor/"
+}

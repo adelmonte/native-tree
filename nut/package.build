@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: nut-driver-enumerator-daemon-activator nut-driver-enumerator-daemon nut-driver-enumerator nut-driver@ nut-logger nut-monitor nut-server nut-udev-settle
 
 pkgname=nut
 pkgver=2.8.5
-pkgrel=1
+pkgrel=2
 pkgdesc='A collection of programs which provide a common interface for monitoring and administering UPS, PDU and SCD hardware'
 arch=(x86_64)
 url=https://networkupstools.org/
@@ -58,6 +57,10 @@ source=(
   nut-no-libdummy.patch
   nut-openssl-1.1.patch
   nut-snmp-usb-order.patch
+  'nut-driver.toml'
+  'nut-logger.toml'
+  'nut-monitor.toml'
+  'nut-server.toml'
 )
 b2sums=('bf2e9b70693f941a52c8499018a825d01bae4e642bf70fedb75b96ebc7204fdf6061419b8849fb15a317b62d9a2ad493014c5c8e67d03ff291d8a2710d641d2c'
         'f2c2d8f401977668919465af818ceed4ac79deecf2f92be85edb9b5549b03b07630e41bcb61cb3fa16a038d4b6a56aca0208773be3f8dca5f036c1fa0a7fd644'
@@ -65,7 +68,11 @@ b2sums=('bf2e9b70693f941a52c8499018a825d01bae4e642bf70fedb75b96ebc7204fdf6061419
         'cdd11335a8d60b2cada25a2cd9be2d0f1c911029a46e3adf8eda7d8687c1b2caf0fd66cd92c41ecbd660d44bc2606e92aa81d4a2c9746b2ef9e15c4048679487'
         '0314fe2358fab9d49a8bc5b939c2855151c4f35b2b51e6d1accf25469c9d55831960cd5f9b53ee151fb5a45ae7068c9bfcc91c84a7623b783f6c3c5d5da75d65'
         '17877276e46372aa17d357efc0851b9cdb33b14ac0c40913b47ea513a8ecaa6eebe3241ae8b324583070d76b6c12d3cf18c043778754b5774af846fb8a33b4d7'
-        'e39f049413cb3d393befe5795c895128271f4ca2791b5723eba5c5f20be0b770369ee6144a1e5d6793727709b1ba578d8ace6cbf91695a2771453047827e5334')
+        'e39f049413cb3d393befe5795c895128271f4ca2791b5723eba5c5f20be0b770369ee6144a1e5d6793727709b1ba578d8ace6cbf91695a2771453047827e5334'
+        'd49080815b78d1bd79f38b516a61112952ca6b898ba756f501f19efb2832ea1c13b6b992470421c9f121d747261b1bbe0f45ecf7b5770bb2922594bc401d662e'
+        '6992eb06681c43fabaa45390b8695367419378cb6971e025f3b4b561e630e81e56768e597b5fcce86a3f0761c6e4490bafcff601a360fcace3848287dd15312d'
+        '301c2414c131e5ec4b5e5b3ae96d00da92f7cf30f264fdd2afb740770a7df4ad4d4c4d91674450ef62c261c3532833df76e14eb8e395efaf1ea55c8ce787d18a'
+        'b0e8680945569a0b22c7a8342443cfa4e07cea03b858f7a8402aa343bb14e668d09046f6e5bf483655af2cd266d0fbe6660feea2126b8d2660c149728134ea9a')
 
 prepare() {
   cd nut
@@ -120,4 +127,6 @@ package() {
   find "${pkgdir}/etc/nut" -name '*.sample' -exec rename '.sample' '' {} \;
   install -vDm 644 nut.sysusers "${pkgdir}/usr/lib/sysusers.d/nut.conf"
   install -vDm 644 nut.tmpfiles "${pkgdir}/usr/lib/tmpfiles.d/nut.conf"
+
+  install -Dm644 "$srcdir/nut-driver.toml" "$srcdir/nut-logger.toml" "$srcdir/nut-monitor.toml" "$srcdir/nut-server.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

@@ -1,0 +1,87 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: matrix-authentication-service-worker matrix-authentication-service
+
+pkgname=matrix-authentication-service
+pkgver=1.31.1
+pkgrel=1
+pkgdesc="Authentication service for Matrix"
+url="https://github.com/element-hq/matrix-authentication-service"
+arch=(x86_64)
+license=("AGPL-3.0-only OR LicenseRef-Element-Commercial")
+depends=(
+  glibc
+  libgcc
+)
+makedepends=(
+  git
+  nodejs-lts-krypton
+  npm
+  open-policy-agent
+  pnpm
+  rust
+)
+options=(!lto)
+source=(
+  "git+$url#tag=v${pkgver/[a-z]/-&}"
+  0001-Arch-Linux-paths.patch
+  0002-Enforce-attribute-requirements-for-upstream-OIDC-aut.patch
+  0003-Preserve-OIDC-attribute-requirements-when-migrating-.patch
+  sysusers.conf
+  tmpfiles.conf
+)
+b2sums=('f20ac5f7294c2990afa22273f7d90584b85373531e23d58c46e266dd956afdae2c963a4972e623e0f7f89d5029aa9ba4ba984a8a324eb29c0f62900cca06de16'
+        '82775ed6b31f65ca9c61d367d52a1be6bd1179b46aa785f956bbbe4ca853bdbe67c8c30602351790035e37f0e3a50682e35e32a3fba5d1dd280b4da31450a21d'
+        '7d3eeeccce777ece6dceaada3726334a126dfe1065ab8bfdb9896bdbab0319cb314868b8cc40d375cf8423b77c10ce912f9be06f1d66eabc28f48eed41e02904'
+        '937f2ed8d18537b441c8f773cf2096ce358ef05073ad290945d0eabe25233f8d14f67635d2ec6d42f32a924587eda83e5f5be07170b87fb1dd7c07bf0358f3d1'
+        '5996147ed184e2f29e06148e36584462f81f12d5246c91f64eefbe0b82bf03b2509cd9d0c818b733f7d4fd820823095b11a04ff875bc9b996b1909e7925dff52'
+        '2474749318c7f9e5225c6a8d9ff58c2e92dba87ec499318b75888e2c6e30b4017e99f0e67c077c4cdbc168580e44c773e129e9945f4ae23777ae24cc42046605')
+
+# Use debug
+export CARGO_PROFILE_RELEASE_DEBUG=2 CARGO_PROFILE_RELEASE_STRIP=false
+
+# Use LTO
+export CARGO_PROFILE_RELEASE_LTO=true CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
+
+prepare() {
+  cd $pkgname
+
+  # Move 'docker' feature paths from /usr/local to /usr
+  git apply -3 ../0001-Arch-Linux-paths.patch
+
+  git apply -3 ../0002-Enforce-attribute-requirements-for-upstream-OIDC-aut.patch
+  git apply -3 ../0003-Preserve-OIDC-attribute-requirements-when-migrating-.patch
+
+  cargo fetch --locked --target host-tuple
+  pnpm install --frozen-lockfile
+}
+
+build() {
+  cd $pkgname
+  cargo build --release --frozen --features docker
+  pnpm --filter mas-frontend run build
+  make -C policies
+}
+
+package() {
+  cd $pkgname
+
+  install -D target/release/mas-cli -t "$pkgdir/usr/bin"
+
+  local sharedir="$pkgdir/usr/share/mas-cli"
+  install -Dm644 policies/policy.wasm frontend/dist/manifest.json -t "$sharedir"
+  cp -a templates translations -t "$sharedir"
+  cp -a frontend/dist -T "$sharedir/assets"
+  rm "$sharedir"/assets/manifest.json*
+
+  mkdir -p "$pkgdir/usr/share/doc"
+  cp -a docs -T "$pkgdir/usr/share/doc/$pkgname"
+
+  install -Dm644 LICENSE-COMMERCIAL -t "$pkgdir/usr/share/licenses/$pkgname"
+
+  cd ..
+  mkdir -p "$pkgdir/etc/matrix-authentication-service"
+  install -Dm644 sysusers.conf "$pkgdir/usr/lib/sysusers.d/$pkgname.conf"
+  install -Dm644 tmpfiles.conf "$pkgdir/usr/lib/tmpfiles.d/$pkgname.conf"
+}
+
+# vim:set sw=2 sts=-1 et:

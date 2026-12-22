@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: badvpn-ncd
+
+pkgname=badvpn
+pkgver=1.999.130
+pkgrel=1
+pkgdesc="Peer-to-peer VPN system, and NCD, a programming language for network interface configuration"
+arch=(x86_64)
+url="https://github.com/ambrop72/badvpn"
+license=('BSD-3-Clause')
+depends=('glibc' 'libgcc' 'nspr' 'nss' 'openssl' 'iproute2')
+makedepends=('cmake')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/ambrop72/badvpn/archive/$pkgver.tar.gz"
+        'badvpn-udpgw.toml'
+        'badvpn-ncd.conf.d')
+md5sums=('e65d8d298fc82eb9a6c12a9425a97e6d'
+         'e66a2fc7cf22426c22302b4bf5601979'
+         '19ea2de11e1623c5e91a363e72c329f1')
+sha256sums=('bfd4bbfebd7274bcec792558c9a2fd60e39cd92e04673825ade5d04154766109'
+            'c0d3008113cbc1a492ec101d0069d03e334e7948a206c894af144793e6a8f463'
+            '8596498d37454a137d2a3a5878e047d2f07bfa232f30ebb8e83b7d2f28f22a8b')
+
+build() {
+  cd $pkgname-$pkgver
+  cmake -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_POLICY_VERSION_MINIMUM=3.5 .
+  make
+}
+
+package() {
+  cd $pkgname-$pkgver
+  make DESTDIR="$pkgdir" install
+
+  install -Dm644 "$srcdir"/badvpn-udpgw.toml "$pkgdir"/usr/lib/supervisor/badvpn-udpgw.toml
+  install -Dm644 "$srcdir"/badvpn-ncd.conf.d "$pkgdir"/etc/conf.d/badvpn-ncd
+  install -Dm644 COPYING "$pkgdir"/usr/share/licenses/badvpn/LICENSE
+}

@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: dnsproxy
+
+pkgname=dnsproxy
+pkgver=0.87.1
+pkgrel=1
+pkgdesc="Simple DNS proxy with DoH, DoT, DoQ and DNSCrypt support"
+url="https://github.com/AdguardTeam/dnsproxy"
+arch=(x86_64)
+license=('Apache-2.0')
+depends=(
+  'glibc'
+)
+makedepends=(
+  'go'
+)
+backup=(etc/dnsproxy/dnsproxy.yaml)
+source=("https://github.com/AdguardTeam/dnsproxy/archive/v${pkgver}/dnsproxy-${pkgver}.tar.gz")
+sha256sums=('bfe77e8a543b390670dfefd9bdc70d764bb9f7233c2e3856611ac5b37f945c47')
+b2sums=('83788bddc869de3f862122e440fa24185c150d521c827932d5e7fbc45d6146d36a3bae7d89b5d5d695dd04f942b6d5cb5628e2226fb91152b123fd2f6369184a')
+
+build() {
+  cd "${pkgname}-${pkgver}"
+
+  go build \
+      -trimpath \
+      -buildmode=pie \
+      -mod=readonly \
+      -modcacherw \
+      -ldflags "-linkmode external -extldflags \"${LDFLAGS}\" -X github.com/AdguardTeam/dnsproxy/internal/version.version=${pkgver}"
+}
+
+check() {
+  cd "${pkgname}-${pkgver}"
+  go test ./... \
+    -skip TestPendingRequests \
+    -skip TestUpstreams \
+    -skip TestUpstream_plainDNS_badID \
+    -skip TestUpstream_plainDNS_fallbackToTCP
+}
+
+package() {
+  cd "${pkgname}-${pkgver}"
+  install -Dm755 dnsproxy -t "${pkgdir}/usr/bin"
+  install -Dm644 README.md -t "${pkgdir}/usr/share/doc/dnsproxy"
+  install -Dm644 config.dist.yaml "${pkgdir}/etc/dnsproxy/dnsproxy.yaml"
+}
+
+# vim: ts=2 sw=2 et:

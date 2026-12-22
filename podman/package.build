@@ -1,5 +1,4 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: podman-auto-update podman-clean-transient podman-kube@ podman-restart
 
 pkgbase=podman
 pkgname=(podman podman-docker)
@@ -27,6 +26,7 @@ makedepends=(
 options=(!lto)
 source=(
   "git+$url?signed#tag=v$pkgver"
+  'podman-restart.toml'
   'podman.toml'
 )
 # See the release-keys repository
@@ -38,8 +38,10 @@ validpgpkeys=(
   DE8B74AD67CA2C1D2F56C4EEEB145DD938A3CAF2  # Paul Holzinger
 )
 sha512sums=('4c7c9c04cf01a17e284c96b51d3f0fc9d91ac7141acb2ac2061c764d2bdf44b4972e662e97b1453dffa573ed913a77ba596389252f130d773f791ad0d3bbd3cb'
+            'd423cecf28a753ff366b5a3ec0fc0b4af58eeaacb8f87a363e0dd00656a18c8d6b4914640a3891b9563422a8c16dcdfbe9654a68104a80b4c00862f0f7a99738'
             '0987d2275ecac5ae7e09c064d90468caee66d7072f74995298abea4344d9a22e2aea3a9fba3294a7260a1b995508efdaaac982ed2e51a37fd5e70ede13ac7ca1')
 b2sums=('ec888fd91233f3519cbf347b4b04a521e2e08ef7a6c9d8925b76b8eed4b1a8ffb8340de9d2f4eafb615a241b2e540852c9d5331f1a299d72a8e83b2cc539634b'
+        'e66d038a119a301b75a2a09f2e204fe44ea458639c8dfeb58d34ae52e4f0f5cee41a712a97d65b79f8063581c85c28eaa7a7b6eb887c3827a8506a8accccfd50'
         'a83f94bdf9cd9353db45280b5fc3ede796e398b3737d18d7cb7ada4bf2a64a7dfb890ec8c816469d600728d795b48a390f8385d5178498ecf40d639803c5ae67')
 
 build() {
@@ -95,7 +97,7 @@ package_podman() {
 
   make install.bin install.remote install.man install.completions DESTDIR="$pkgdir" PREFIX=/usr LIBEXECDIR=/usr/lib -C $pkgbase
 
-  install -Dm644 "$srcdir/podman.toml" -t "$pkgdir/usr/lib/supervisor/"
+  install -Dm644 "$srcdir/podman-restart.toml" "$srcdir/podman.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 package_podman-docker() {

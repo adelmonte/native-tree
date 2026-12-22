@@ -17,7 +17,7 @@ backup=(etc/elogind/{logind,sleep}.conf)
 source=("git+$url#tag=v$pkgver?signed"
         'elogind.toml')
 sha512sums=('c377386dc5f227d79bc01fdf0e3daab3367984dbd4c20576d1a913ae7934e88cef98b0abe536aa3188b7e105ce2f390e0988da6f56b626ad1dbdd4d7bfeec4d1'
-            'a38a33cbae339bfaa677d47d69948ef556ee6f3d95ca70b46728016d54777903c6744bfd214c88ca3bf09f2b37fe9aef9547676f68e3d366455fae56db3b7090')
+            'a89ea18d7cee9289570b14e2e03cd090b95fd5ecfc2f34a48b09be4e0d643b60853b569a0c71b13333eba3b0a862fdd9e3d0b590855b1262ca39ee993f32c284')
 # This key came from a public key server. The tag's signature is good with it,
 # but no page of the project's was found that names it, and the key on the
 # author's GitHub account is another one.
@@ -57,6 +57,11 @@ check() {
 
 package() {
   meson install -C build --no-rebuild --destdir "$pkgdir"
+
+  # The init starts it. The message bus would start a second one the init
+  # doesn't know of, for a request that comes before the first is up.
+  sed -i 's|^Exec=.*|Exec=/bin/false|' "$pkgdir/usr/share/dbus-1/system-services/org.freedesktop.login1.service"
+  grep -qx 'Exec=/bin/false' "$pkgdir/usr/share/dbus-1/system-services/org.freedesktop.login1.service"
 
   install -Dm644 "$srcdir/elogind.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

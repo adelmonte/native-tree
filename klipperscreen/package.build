@@ -1,0 +1,52 @@
+# Maintainer: adelmonte
+
+pkgname=klipperscreen
+pkgver=0.4.7
+pkgrel=1
+pkgdesc='GUI for Klipper'
+arch=(any)
+url=https://github.com/KlipperScreen/KlipperScreen
+license=(AGPL-3.0-only)
+depends=(
+  bash
+  cairo
+  dbus-glib
+  glib2
+  gnu-free-fonts
+  gdk-pixbuf2
+  gtk3
+  librsvg
+  mpv
+  openjpeg2
+  pango
+  python
+  python-cairo
+  python-gobject
+  python-jinja
+  python-mpv
+  python-netifaces
+  python-numpy
+  python-requests
+  python-websocket-client
+  xorg-server
+  xorg-xinit
+  xorg-xset
+  xorg-xsetroot
+)
+makedepends=(git)
+source=(
+  git+https://github.com/jordanruthe/KlipperScreen.git#tag=v${pkgver}
+  'klipperscreen.toml'
+)
+b2sums=('0933e239968b36c055781b621d9980fbfb142151f856231390b4627cee13c15f959a49c4a49ad98681c44df1fed1179de0f2ffb2b95d7e3afda45c75d4f18564'
+        '7e6cdb3e0782323c5b03c27d4118ca734d9787d6f0e3e7e2c3ab104684f6a60c6b208e66a6a7bd5383910c280b18fb7388c49c03fc81f771276e5c832e3e59c1')
+
+build() {
+  python -m compileall KlipperScreen
+}
+
+package() {
+  install -dm 755 "${pkgdir}"/opt/klipperscreen
+  cp -dr --no-preserve=ownership KlipperScreen/{docs,ks_includes,panels,scripts,styles,screen.py} "${pkgdir}"/opt/klipperscreen/
+  install -Dm 644 klipperscreen.toml -t "${pkgdir}"/usr/lib/supervisor/
+}

@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: gitlab-pages
+
+# GitLab Pages without DNS wildcard
+# https://gitlab.com/gitlab-org/gitlab/issues/17584
+
+pkgname=gitlab-pages
+pkgver=19.7.0
+pkgrel=1
+pkgdesc='GitLab Pages daemon used to serve static websites for GitLab users'
+url="https://gitlab.com/gitlab-org/$pkgname"
+license=(MIT)
+arch=(x86_64)
+makedepends=(go)
+_archive="$pkgname-v$pkgver"
+source=("$url/-/archive/v$pkgver/$_archive.tar.bz2"
+        "$pkgname.env")
+backup=("etc/$pkgname/config.cfg"
+        "etc/$pkgname/service.env")
+sha256sums=('3d3e7de370f31a4283f232e06bcfd6024dd06486576ea1225939f474b7322ec9'
+            'fd8f9b60e2247077ad00765904237b6b1c36b11a952cd3b1ad88e74417b82a96')
+
+prepare() {
+	cd "$_archive"
+	cp ../$pkgname.env service.env
+}
+
+build() {
+	cd "$_archive"
+	export GOPATH="$srcdir"
+	export CGO_ENABLED=0
+	go build \
+		-trimpath \
+		-buildmode=exe \
+		-mod=readonly \
+		-modcacherw \
+		-ldflags "-extldflags \"$LDFLAGS\" -X main.VERSION=$pkgver" \
+		.
+	./$pkgname -help 2>&1 |
+		sed -ne '/=/{s/^  -//;s/\([^:]*\): \(.*\)/# \2\n#\1\n/;/config=/d;s/=""/=string/;p}' |
+		sed -e '/daemon-.id=/{s/^#//;s/=0/=105/}' \
+		> config.cfg
+}
+
+package() {
+	cd "$_archive"
+	install -Dm0755 -t "$pkgdir/usr/bin/" "$pkgname"
+	install -Dm0644 -t "$pkgdir/etc/$pkgname/" config.cfg service.env
+}

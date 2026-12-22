@@ -12,13 +12,14 @@ makedepends=(
   git
   jq
   ripgrep
-  yarn
+  yarn-bootstrap
 )
 source=("git+https://github.com/${pkgname}pkg/$pkgname.git#tag=v$pkgver")
 b2sums=('7099c5c6b409b10717a5d4811e62f79fb3b9cb4a9610d4081032ba2e27d6595a518a72070af3a32389dce44d555c68fc691cbb080b8b58bf8184e347828bde89')
 
 build() {
   cd $pkgname
+  export PATH="/usr/lib/yarn-bootstrap/bin:$PATH"
   yarn --frozen-lockfile
   yarn build
 }
@@ -30,6 +31,7 @@ package() {
   ln -s $mod_dir/bin/$pkgname.js "$pkgdir"/usr/bin/${pkgname}pkg
 
   cd $pkgname
+  export PATH="/usr/lib/yarn-bootstrap/bin:$PATH"
   # Prune unnecessary packages
   cp package.json{,.bak}
   read -ra devDependencies < <(jq -r '.devDependencies | keys | join(" ")' package.json)

@@ -2,22 +2,22 @@
 
 pkgname=netperf
 pkgver=2.7.0
-pkgrel=1
+pkgrel=2
 pkgdesc='Benchmarking tool for many different types of networking'
 url='https://github.com/HewlettPackard/netperf/'
 license=(MIT BSD-3-Clause BSD-4-Clause)
 arch=(x86_64)
 depends=('glibc' 'libsmbios' 'lksctp-tools')
 source=("https://github.com/HewlettPackard/netperf/archive/$pkgname-$pkgver.tar.gz"
-        'netserver.toml'
         '001-fix-inlining.patch'
         0b0cbbef75021134c83be0c3dd21878467e11144.patch
-        https://github.com/HewlettPackard/netperf/commit/358c13f4dd542f9d60afd454ffa48d02214b1e59.patch)
+        https://github.com/HewlettPackard/netperf/commit/358c13f4dd542f9d60afd454ffa48d02214b1e59.patch
+        'netserver.toml')
 sha224sums=('6ab49c94d6231d4848bc43c8d56ad4a2611862f800a61009f3b2f2fe'
-            'c5a6986e43d7c4cfc83eaa85bc8cdcfd95544619b6a678b5e7cabb94'
             '7a30925a46ab5e40ccc2b966a5d7e57a15967b9116c8773cd75030f5'
             'fb914387dbaf2620fb243bece5513ca56f15066ff9314a4f3ef76f51'
-            'c65ee34bb1464c4dacfcafc8165692cd8d9b934bcb55f573979b0aa8')
+            'c65ee34bb1464c4dacfcafc8165692cd8d9b934bcb55f573979b0aa8'
+            '3d0098b093b015c1c8f343e7b562ea83e3acd4c19a79b61bcf6e06cf')
 
 prepare() {
   cd netperf-netperf-$pkgver
@@ -50,7 +50,8 @@ package() {
   make DESTDIR="$pkgdir" install
   # license
   install -D -m 644 COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
-  install -D -m 644 {..,"$pkgdir"/usr/lib/supervisor}/netserver.toml
+
+  install -Dm644 "$srcdir/netserver.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 # vim:set ts=2 sw=2 et:

@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=interception-tools
+pkgver=0.6.8
+pkgrel=2
+pkgdesc='A minimal composable infrastructure on top of libudev and libevdev'
+arch=(x86_64)
+license=('GPL-3.0-only')
+url='https://gitlab.com/interception/linux/tools'
+depends=(
+    'libevdev' 'libevdev.so'
+    'yaml-cpp' 'libyaml-cpp.so'
+    libudev 'libudev.so'
+)
+makedepends=('cmake' libudev 'boost')
+source=(
+    "$pkgname-$pkgver.tar.gz::https://gitlab.com/interception/linux/tools/-/archive/v$pkgver/tools-v$pkgver.tar.gz"
+    'udevmon.toml'
+)
+sha256sums=('84ced1c10bef7f00660704685c651c4241096cc9848c31f5a04f166e1450949d'
+            'dcf1200b22dcb46a0a377b02c3ba2f02a10762ac4d69448631419f2d0dc52616')
+
+build() {
+    export CMAKE_POLICY_VERSION_MINIMUM=3.5
+    cmake -B build \
+          -S "tools-v${pkgver}" \
+          -DCMAKE_INSTALL_PREFIX=/usr \
+          -DCMAKE_BUILD_TYPE=None \
+          -Wno-dev
+    cmake --build build
+}
+
+package() {
+    export CMAKE_POLICY_VERSION_MINIMUM=3.5
+    install -dm755 "$pkgdir/etc/interception/udevmon.d"
+    install -Dm644 "tools-v$pkgver/README.md" -t "$pkgdir/usr/share/doc/$pkgname"
+
+    cd build
+    make DESTDIR="$pkgdir/" install
+
+    install -Dm644 "$srcdir/udevmon.toml" -t "$pkgdir/usr/lib/supervisor/"
+}

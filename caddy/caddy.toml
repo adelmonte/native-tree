@@ -1,0 +1,12 @@
+description = "Web server (Caddy), as /etc/caddy/Caddyfile says"
+# It speaks sd_notify by itself, without libsystemd. It runs as the user caddy,
+# who may open ports 80 and 443. caddy reload has it read its file again.
+run = "setpriv --reuid=caddy --regid=caddy --init-groups --inh-caps=+net_bind_service --ambient-caps=+net_bind_service caddy run --config /etc/caddy/Caddyfile"
+ready = "notify"
+working-dir = "/var/lib/caddy"
+needs = ["early"]
+wants = ["network"]
+env = { HOME = "/var/lib/caddy", XDG_DATA_HOME = "/var/lib", XDG_CONFIG_HOME = "/etc" }
+stop-timeout = 5
+max-open-files = 1048576
+max-processes = 512

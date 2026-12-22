@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: vnstat
 
 pkgname=vnstat
 pkgver=2.14
-pkgrel=1
+pkgrel=2
 pkgdesc="A console-based network traffic monitor"
 arch=(x86_64)
 url="https://humdi.net/vnstat/"
@@ -12,8 +11,10 @@ depends=('bash' 'sqlite')
 makedepends=('gd' 'git')
 optdepends=('gd: image output')
 backup=(etc/vnstat.conf)
-source=(git+https://github.com/vergoh/vnstat.git#tag=v${pkgver})
-sha256sums=('b6dc6919eaa25379e9f735eb15023d09957509f9109486621be33df72798babd')
+source=(git+https://github.com/vergoh/vnstat.git#tag=v${pkgver}
+        'vnstat.toml')
+sha256sums=('b6dc6919eaa25379e9f735eb15023d09957509f9109486621be33df72798babd'
+            '874d7b68ff963fa2bd9ad9ca788011b6f3b8cba3a012ca9b7745e7bb631572fd')
 #validpgpkeys=(23EF1DD76E65248FB055201ADAFE84E63D140114) # Teemu Toivola
 
 prepare() {
@@ -31,4 +32,6 @@ package() {
   cd $pkgname
   make DESTDIR="$pkgdir" install
   install -Dm0755 examples/vnstat.cgi -t "$pkgdir"/usr/share/doc/vnstat/examples
+
+  install -Dm644 "$srcdir/vnstat.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

@@ -1,0 +1,11 @@
+description = "Holds the Kerberos keys for other programs, such as NFS"
+run = ["sh", "-c", '''
+umask 077
+mkdir -p -m 711 /var/lib/gssproxy /var/lib/gssproxy/clients /var/lib/gssproxy/rcache
+umask 177
+exec gssproxy -i
+''']
+needs = ["early"]
+after = ["network"]
+env = { KRB5RCACHEDIR = "/var/lib/gssproxy/rcache" }
+reload-signal = "HUP"

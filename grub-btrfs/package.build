@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: grub-btrfsd
 
 pkgname=grub-btrfs
 pkgver=4.14
-pkgrel=1
+pkgrel=2
 pkgdesc='Include btrfs snapshots in GRUB boot options'
 arch=(any)
 url="https://github.com/Antynea/${pkgname}"
@@ -14,12 +13,16 @@ optdepends=(
     'inotify-tools: For grub-btrfsd daemon'
 )
 backup=('etc/default/grub-btrfs/config')
-source=("${pkgname}-${pkgver}.tar.gz::${url}/archive/v${pkgver}.tar.gz")
-b2sums=('361fabb41e603f84af096925db7498e24ff68436b9f32cc6d1fe81dd4db58826d02052181d577b6484290016c11009d0b138c4187fcedb76848ef7a52b55222f')
+source=("${pkgname}-${pkgver}.tar.gz::${url}/archive/v${pkgver}.tar.gz"
+        'grub-btrfsd.toml')
+b2sums=('361fabb41e603f84af096925db7498e24ff68436b9f32cc6d1fe81dd4db58826d02052181d577b6484290016c11009d0b138c4187fcedb76848ef7a52b55222f'
+        '2937f4bc8adb6dce5f09e47bc3ccdab3735677e33cf8ca588b7c0db8013b0c5bc337afa0c51da2c1fed795ae8ee9329b61efb243c0eadf41b390db5f7efd3e14')
 
 package() {
     cd "${pkgname}-${pkgver}"
     make DESTDIR="${pkgdir}" INITCPIO=true install
+
+    install -Dm644 "$srcdir/grub-btrfsd.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 # vim:set ts=4 sw=4 et:

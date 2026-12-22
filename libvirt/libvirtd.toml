@@ -1,0 +1,12 @@
+description = "Runs virtual machines and their networks (libvirt)"
+# systemd opens its sockets and it leaves after two idle minutes. Here it stays,
+# and opens them itself.
+run = ["sh", "-c", '''
+[ -r /etc/conf.d/libvirtd ] && . /etc/conf.d/libvirtd
+exec libvirtd $LIBVIRTD_ARGS
+''']
+needs = ["dbus", "virtlogd"]
+wants = ["virtlockd"]
+after = ["network", "iscsid", "apparmor", "polkitd", "firewalld"]
+reload-signal = "HUP"
+stop-children = false

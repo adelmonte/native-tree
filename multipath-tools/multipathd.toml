@@ -1,0 +1,9 @@
+description = "Several paths to the same disk, as one (multipath)"
+# It comes after the file systems in /etc/fstab: one that needs it can't be there.
+run = ["sh", "-c", '''
+modprobe -q dm_multipath
+exec multipathd -d -s
+''']
+stop = "sh -c 'multipathd disablequeueing maps; multipathd shutdown'"
+needs = ["early"]
+wants = ["udev-settle"]

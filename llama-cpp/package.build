@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: llama-server-system llama-server-user llama-server
 
 pkgname=llama-cpp
 pkgver=1.2.0
-pkgrel=1
+pkgrel=2
 pkgdesc='LLM inference in C/C++'
 arch=(x86_64)
 url=https://github.com/ggml-org/llama.cpp
@@ -27,8 +26,10 @@ makedepends=(
   ninja
   npm
 )
-source=(git+https://github.com/ggml-org/llama.cpp.git#tag=v${pkgver})
-b2sums=('5c454a82a37893d80418929a82150be6158c620e356312df85f9d51f3102c399e1c878b3c1a5de875b0dacf0890a10f23aec2a1d6d86737795d053d048a326fa')
+source=(git+https://github.com/ggml-org/llama.cpp.git#tag=v${pkgver}
+        'llama-server.toml')
+b2sums=('5c454a82a37893d80418929a82150be6158c620e356312df85f9d51f3102c399e1c878b3c1a5de875b0dacf0890a10f23aec2a1d6d86737795d053d048a326fa'
+        '455fb7e482036729c5cf460009a3272376a9b0f47c011b0ca56ba8b4c7781a23a7a19d42d3f741a06319a4843b14d4e23ca5b01365d62f68c10cca95721e9165')
 
 build() {
   (
@@ -54,4 +55,6 @@ package() {
   DESTDIR="${pkgdir}" cmake --install build
   install -Dm 644 llama.cpp/LICENSE -t "${pkgdir}"/usr/share/licenses/${pkgname}
   mkdir -p "${pkgdir}"/usr/share/llama/models
+
+  install -Dm644 "$srcdir/llama-server.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=ser2net
+pkgver=4.6.11
+pkgrel=1
+pkgdesc="A proxy that allows telnet/tcp connections to be made to serial ports"
+arch=(x86_64)
+url="https://sourceforge.net/projects/ser2net"
+license=('GPL')
+depends=('gensio' 'libyaml')
+backup=(etc/ser2net/ser2net.yaml)
+source=("$pkgname-$pkgver.tar.gz::https://github.com/cminyard/ser2net/archive/v$pkgver.tar.gz"
+	'ser2net.toml')
+sha256sums=('be9bff1bbe86421f3507e6a71cff82a80fcaf3b2e146ffb0a69e4ec067c1cc48'
+            '6422b40a6cf863977e6158fc952f76d758b842ca57b5b1920f9858cf3b682559')
+
+build() {
+  cd "$srcdir"/${pkgname}-${pkgver/rc/-rc}
+  test -x configure || ./reconf
+  ./configure --prefix=/usr --sbindir=/usr/bin --sysconfdir=/etc
+  make
+}
+
+package() {
+  cd "$srcdir"/${pkgname}-${pkgver/rc/-rc}
+  make DESTDIR="$pkgdir" install
+  install -Dm0644 ser2net.yaml "$pkgdir"/etc/ser2net/ser2net.yaml
+  install -Dm0644 "$srcdir"/ser2net.toml "$pkgdir"/usr/lib/supervisor/ser2net.toml
+}

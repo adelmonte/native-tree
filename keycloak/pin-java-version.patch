@@ -1,0 +1,51 @@
+From 5c5cfb1e110a34c64f274af861316054070e1698 Mon Sep 17 00:00:00 2001
+From: Frederik Schwan <frederik@tty42.de>
+Date: Tue, 1 Nov 2022 18:14:03 +0100
+Subject: [PATCH] Pin Java version
+
+Inject JAVA_HOME and JAVA variables into scripts that end up in /usr/bin
+to also pin the java version for the cli tools that otherwise would use
+the default system JAVA_HOME and JAVA var.
+---
+ integration/client-cli/admin-cli/src/main/bin/kcadm.sh | 1 +
+ integration/client-cli/admin-cli/src/main/bin/kcreg.sh | 2 ++
+ quarkus/dist/src/main/content/bin/kc.sh                | 1 +
+ 3 files changed, 4 insertions(+)
+
+diff --git a/integration/client-cli/admin-cli/src/main/bin/kcadm.sh b/integration/client-cli/admin-cli/src/main/bin/kcadm.sh
+index 92d5546..29b970c 100644
+--- a/integration/client-cli/admin-cli/src/main/bin/kcadm.sh
++++ b/integration/client-cli/admin-cli/src/main/bin/kcadm.sh
+@@ -19,6 +19,7 @@ esac
+ RESOLVED_NAME="${RESOLVED_NAME:-"$0"}"
+ 
+ DIRNAME="$(dirname "$RESOLVED_NAME")"
++. "$DIRNAME/common.sh"
+ 
+ if [ -z "$JAVA" ]; then
+     if [ -n "$JAVA_HOME" ]; then
+diff --git a/integration/client-cli/admin-cli/src/main/bin/kcreg.sh b/integration/client-cli/admin-cli/src/main/bin/kcreg.sh
+index 8fd510f..aebba8a 100644
+--- a/integration/client-cli/admin-cli/src/main/bin/kcreg.sh
++++ b/integration/client-cli/admin-cli/src/main/bin/kcreg.sh
+@@ -17,6 +17,8 @@ case "$(uname)" in
+ esac
+ 
+ RESOLVED_NAME="${RESOLVED_NAME:-"$0"}"
++DIRNAME="$(dirname "$RESOLVED_NAME")"
++. "$DIRNAME/common.sh"
+ 
+ if [ -z "$JAVA" ]; then
+     if [ -n "$JAVA_HOME" ]; then
+diff --git a/quarkus/dist/src/main/content/bin/kc.sh b/quarkus/dist/src/main/content/bin/kc.sh
+index 65d67bd..e4ffc7f 100644
+--- a/quarkus/dist/src/main/content/bin/kc.sh
++++ b/quarkus/dist/src/main/content/bin/kc.sh
+@@ -25,6 +25,7 @@ RESOLVED_NAME="${RESOLVED_NAME:-"$0"}"
+ 
+ GREP="grep"
+ DIRNAME="$(dirname "$RESOLVED_NAME")"
++. "$DIRNAME/common.sh"
+ 
+ abs_path () {
+   if [ -z "$IS_CYGWIN" ] ; then

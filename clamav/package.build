@@ -1,0 +1,140 @@
+# Maintainer: adelmonte
+
+pkgname=clamav
+pkgver=1.5.5
+pkgrel=2
+pkgdesc='Anti-virus toolkit for Unix'
+url='https://www.clamav.net/'
+license=(GPL-2.0-only)
+arch=(x86_64)
+depends=(
+  bash
+  bzip2
+  curl
+  glibc
+  json-c
+  libgcc
+  libltdl
+  libmspack
+  libmilter
+  libstdc++
+  libxml2
+  ncurses
+  openssl-3
+  pcre2
+  zlib
+)
+makedepends=(
+  cargo
+  cmake
+  ninja
+  python
+  python-pytest
+)
+checkdepends=(
+  check
+)
+backup=(
+  etc/clamav/clamd.conf
+  etc/clamav/freshclam.conf
+  etc/clamav/clamav-milter.conf
+  etc/logrotate.d/clamav
+)
+provides=(
+  libclamav.so
+  libclamunrar.so
+  libclamunrar_iface.so
+)
+source=(
+  https://www.clamav.net/downloads/production/${pkgname}-${pkgver}.tar.gz{,.sig}
+  clamav.logrotate
+  clamav.tmpfiles
+  clamav.sysusers
+  'clamav-clamonacc.toml'
+  'clamav-daemon.toml'
+  'clamav-freshclam.toml'
+)
+sha512sums=('5c9d2d83ca9615fa2f7bbc1347d7fc65dd044dc567a3e9b5058dae6bad8cdc06d8f1c643b42e0eb98eb9f59e8529c4845a91bfe62a370b03c2b996f6113fba1f'
+            'SKIP'
+            '9cb168c1c16bb43c99900d7ef34456e3f3b593d4d1943c875a0306bc86fd3872cb78e9e1413dcba93579e01b96d466c9eea1975e24190193663b7986c4525d48'
+            'c5443634399bd87fe0d0192518538ffdb7296a8437b5b0160a0fbd58696b01285de3237e3feb552c0095c49e576832dec2e2b2107eef2be42424ed7edd13cd19'
+            'b984836f6c34d97b90d81fa5d17361a2e3f8c0cc709e3350a4d25cf088dc04f7bf2504359980c8be489c96b1b8798c60e6da533069d3378d49d4f50f929a2c90'
+            'fe09a1f769396fad46a43fa6273118fd3ed0ce96e6b476b38abc8b8ab55c20f24d737ea3d67948bd1ee25ab1412b38c4116e3b55f4971829775af2818fe77260'
+            '898242b43c3457dfbd729277db121b2b32db1055070621f2263aa4bd9d54a1f395972c63795aa09d7ae154cdec9800b80b5c3c8907e528cf4ddbc842a7c00073'
+            '2058a29148569ed37a70a4b98534e3b4e4224ead2f68f384bdaae36fa46e84e7b7c44b3a1a1c23bf5a6f4805c44549fd4946b900b1dba7f6737c04070fdf4b22')
+validpgpkeys=(
+  5BADCA2665EF59DCF8A23D8B707F0DB480836771 # Talos (Talos, Cisco Systems Inc.) extracted from https://www.clamav.net/downloads#collapsePGP
+)
+
+prepare() {
+  cd ${pkgname}-${pkgver}
+  sed -E 's|^(Example)$|#\1|' -i etc/{clamd,freshclam,clamav-milter}.conf.sample
+  sed -E 's|#(User) .+|\1 clamav|' -i etc/{clamd,freshclam,clamav-milter}.conf.sample
+  sed -E 's|#(LogFile) .+|\1 /var/log/clamav/clamd.log|' -i etc/clamd.conf.sample
+  sed -E 's|#(LogTime) .+|\1 yes|' -i etc/clamd.conf.sample etc/clamav-milter.conf.sample
+  sed -E 's|#(PidFile) .+|\1 /run/clamav/clamd.pid|' -i etc/clamd.conf.sample
+  sed -E 's|#(TemporaryDirectory) .+|\1 /tmp|' -i etc/{clamd,clamav-milter}.conf.sample
+  sed -E 's|#(LocalSocket) .+|\1 /run/clamav/clamd.ctl|' -i etc/clamd.conf.sample
+  sed -E 's|#(UpdateLogFile) .+|\1 /var/log/clamav/freshclam.log|' -i etc/freshclam.conf.sample
+  sed -E 's|#(DatabaseMirror) .+|\1 database.clamav.net|' -i etc/freshclam.conf.sample
+  sed -E 's|#(NotifyClamd) .+|\1 /etc/clamav/clamd.conf|' -i etc/freshclam.conf.sample
+  sed -E 's|#(PidFile) .+|\1 /run/clamav/freshclam.pid|' -i etc/freshclam.conf.sample
+  sed -E 's|#(LogFile) .+|\1 /var/log/clamav/clamav-milter.log|' -i etc/clamav-milter.conf.sample
+  sed -E 's|#(PidFile) .+|\1 /run/clamav/clamav-milter.pid|' -i etc/clamav-milter.conf.sample
+}
+
+build() {
+  cd ${pkgname}-${pkgver}
+  # OpenSSL 4.1 hashing fixes are still unmerged upstream.
+  # CMake also forwards these OpenSSL paths to the Rust bindings.
+  cmake \
+    -DCMAKE_BUILD_TYPE='None' \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_SBINDIR=bin \
+    -DAPP_CONFIG_DIRECTORY=/etc/clamav \
+    -DDATABASE_DIRECTORY=/var/lib/clamav \
+    -DENABLE_EXTERNAL_MSPACK=ON \
+    -DOPENSSL_INCLUDE_DIR=/usr/include/openssl-3 \
+    -DOPENSSL_CRYPTO_LIBRARY=/usr/lib/openssl-3/libcrypto.so \
+    -DOPENSSL_SSL_LIBRARY=/usr/lib/openssl-3/libssl.so \
+    -DENABLE_SYSTEMD=OFF \
+    -Wno-dev \
+    -B build \
+    -G Ninja \
+    -S .
+  ninja -C build
+}
+
+check() {
+  cd ${pkgname}-${pkgver}
+  if ! ninja -C build test; then
+    error "test failure, rerun in verbose mode"
+    cat build/Testing/Temporary/LastTest.log
+    ctest --test-dir build --rerun-failed --output-on-failure --extra-verbose
+    exit 1
+  fi
+}
+
+package() {
+  depends+=(
+    libncursesw.so
+    libcurl.so
+    libjson-c.so
+    libbz2.so
+  )
+
+  cd ${pkgname}-${pkgver}
+  DESTDIR="${pkgdir}" ninja -C build install
+
+  mv "${pkgdir}"/etc/clamav/freshclam.conf{.sample,}
+  mv "${pkgdir}"/etc/clamav/clamd.conf{.sample,}
+  mv "${pkgdir}"/etc/clamav/clamav-milter.conf{.sample,}
+
+  install -Dm 644 ../clamav.sysusers "${pkgdir}"/usr/lib/sysusers.d/clamav.conf
+  install -Dm 644 ../clamav.tmpfiles "${pkgdir}"/usr/lib/tmpfiles.d/clamav.conf
+  install -Dm 644 ../clamav.logrotate "${pkgdir}"/etc/logrotate.d/clamav
+
+  install -Dm644 "$srcdir/clamav-clamonacc.toml" "$srcdir/clamav-daemon.toml" "$srcdir/clamav-freshclam.toml" -t "$pkgdir/usr/lib/supervisor/"
+}
+
+# vim: ts=2 sw=2 et:

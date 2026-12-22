@@ -1,0 +1,81 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: forgejo systemd
+
+pkgname=forgejo
+pkgver=17.0.4
+pkgrel=1
+pkgdesc='A lightweight software forge'
+arch=(x86_64)
+url='https://forgejo.org'
+license=(GPL-3.0-or-later)
+depends=(
+  glibc
+  git
+  sqlite
+)
+makedepends=(
+  go
+  nodejs
+  npm
+)
+checkdepends=(openssh)
+optdepends=(
+  'mariadb: MariaDB support'
+  'memcached: MemCached support'
+  'openssh: GIT over SSH support'
+  'pam: Authentication via PAM support'
+  'postgresql: PostgreSQL support'
+  'valkey: Redis support'
+)
+backup=(etc/forgejo/app.ini)
+options=(!lto !debug)
+source=(
+  "$pkgname::git+https://codeberg.org/forgejo/forgejo#tag=v$pkgver"
+  sysusers.conf
+  tmpfiles.conf
+  use-correct-variables.patch
+)
+sha512sums=('6c43ad6583a3570645c5d20a48ad8f654477193756a1ea30f913b1626bdce36d55d8a795ec04cf6b194ba7f9e9a6c0aa1ee4d96b8bd77874d3face94374db507'
+            '7eb2766c06bb0e104da5860c16fbb9743220b01eec2760a84353b315d0d91a03a10939a105a8b06c6e074782cb76d26e0af8bf8f10881fef6e942dc43300208a'
+            'f18cbfa60912221b29e3b3b824c77571797ac76b90cacd28f2014f295c90c964990d4d5079822d280681fa6b0bb80248cd98d0479a3ac6441a3eaf8179f640a3'
+            '95437d2e9a27320bde31fbe070c20832a7244552e4add2ee93172653b3717326b71d9f3608776564935f9e3cd182fcc02e88dd1baa70f67c1fd2dc3a32970664')
+b2sums=('2644f30a8a8451de1af0728156b95299d60d7cb9e0aedfd03e0123fc695244860d84a655490f48ac12dbbc42084297f6b535f2c64aa555e4822730c2c1a08477'
+        '939ba4a1cc6862cbe592b930a613694e79457a51c21c258ec01a0baa84d358286db2a457f78e8cc18daac1f8bb7df170d00e57ce877ab486a31a44e707f5e7e8'
+        '1e1b1fa2d31a87913625f0a235524d9131e26108414d06f91e61bc5134ebf8f570ee599ddb80956821dbbfa565dba09d4b046bafd336d4b0a097bb859da3e183'
+        'dcc93fc744d6791ea21c34a1ce8a4532f7a7f52118010445cae61c2030ec0c5adfbefe02fb0e912a1c8906455a6633928758b8bf90fe3076da0464dcd302290b')
+
+prepare() {
+  cd "$pkgname"
+
+  patch -p1 -i "$srcdir/use-correct-variables.patch"
+
+  make deps-frontend deps-backend deps-tools
+}
+
+build() {
+  cd "$pkgname"
+
+  export CGO_CPPFLAGS="${CPPFLAGS}"
+  export CGO_CFLAGS="${CFLAGS}"
+  export CGO_CXXFLAGS="${CXXFLAGS}"
+  export CGO_LDFLAGS="${LDFLAGS}"
+  export EXTRA_GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  export LDFLAGS="-X 'code.gitea.io/gitea/modules/setting.AppWorkPath=/var/lib/forgejo/' -X 'code.gitea.io/gitea/modules/setting.CustomConf=/etc/forgejo/app.ini'"
+  export TAGS="bindata sqlite sqlite_unlock_notify libsqlite3 pam"
+
+  make build
+}
+
+package() {
+  install -vDm644 sysusers.conf "$pkgdir/usr/lib/sysusers.d/$pkgname.conf"
+  install -vDm644 tmpfiles.conf "$pkgdir/usr/lib/tmpfiles.d/$pkgname.conf"
+
+  cd "$pkgname"
+
+  # binary
+  install -vDm755 gitea "$pkgdir/usr/bin/$pkgname"
+
+  # configuration
+  install -vdm750 "$pkgdir/etc/forgejo"
+  install -vDm660 custom/conf/app.example.ini "$pkgdir/etc/$pkgname/app.ini"
+}

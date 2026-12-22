@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+# Eclipse Temurin's binaries, to build the package java17-openjdk with and
+# nothing else. Its parts for X11 are there but unused, so what they link isn't
+# asked for.
+pkgname=java17-bootstrap
+pkgver=17.0.21.1.u2
+_tag=${pkgver/.u/+}
+pkgrel=1
+pkgdesc="OpenJDK 17 as Eclipse Temurin publishes it, built by them: only for building java17-openjdk"
+arch=(x86_64)
+url='https://adoptium.net/'
+license=('GPL-2.0-only WITH Classpath-exception-2.0')
+depends=(glibc)
+options=(!strip staticlibs)
+_file=OpenJDK17U-jdk_x64_linux_hotspot_${_tag/+/_}.tar.gz
+source=("https://github.com/adoptium/temurin17-binaries/releases/download/jdk-${_tag/+/%2B}/$_file"{,.sig})
+sha256sums=('0b0ac5eab6db6abaec68c9913bcddb31321e5da411c45073d520d9c125e6f7b4'
+            'SKIP')
+# From https://packages.adoptium.net/artifactory/api/gpg/key/public, which
+# https://adoptium.net/installation/linux names.
+validpgpkeys=('3B04D753C9050D9A5D343F39843C48A565F8F04B') # Adoptium
+
+package() {
+  install -d "$pkgdir/usr/lib" "$pkgdir/usr/share/licenses/$pkgname"
+  cp -a "jdk-$_tag" "$pkgdir/usr/lib/$pkgname"
+
+  cp -a "jdk-$_tag"/{NOTICE,legal} "$pkgdir/usr/share/licenses/$pkgname"
+}

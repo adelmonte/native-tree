@@ -8,7 +8,7 @@ url='https://maven.apache.org'
 arch=(any)
 license=('Apache-2.0')
 depends=('java-environment>=8' 'bash' 'procps-ng')
-makedepends=('maven' 'java-environment=25')
+makedepends=('maven-bootstrap' 'java-environment=25')
 backup=('usr/share/java/maven/conf/settings.xml')
 source=(https://downloads.apache.org/maven/maven-3/${pkgver}/source/apache-maven-${pkgver}-src.tar.gz{,.asc}
         # both bin artifacts are only used for reproducible builds from source
@@ -47,7 +47,7 @@ build() {
   export PATH="/usr/lib/jvm/java-25-openjdk/bin:$PATH"
   # Consult the link for JDK and line separator of buildpec for reproducible
   # https://github.com/jvm-repo-rebuild/reproducible-central/blob/master/content/org/apache/maven/maven/README.md
-  mvn package \
+  /usr/lib/maven-bootstrap/bin/mvn package \
     -DbuildNumber="$(_buildnumber)" \
     -Dline.separator=$'\n' \
     -Dproject.build.sourceEncoding=UTF-8 -e \
@@ -68,7 +68,7 @@ check() {
 
   export JAVA_HOME="/usr/lib/jvm/java-25-openjdk"
   export PATH="/usr/lib/jvm/java-25-openjdk/bin:$PATH"
-  mvn test \
+  /usr/lib/maven-bootstrap/bin/mvn test \
     -Dmaven.repo.local="${srcdir}/repo"
 }
 

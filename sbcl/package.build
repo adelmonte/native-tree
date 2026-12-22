@@ -8,7 +8,8 @@ arch=(x86_64)
 url='https://www.sbcl.org/'
 license=(BSD-2-Clause BSD-3-Clause Xerox LOOP)
 depends=(zlib zstd)
-makedepends=(sbcl)
+makedepends=(ecl sbcl)
+bootstrap_without=(sbcl)
 provides=(common-lisp cl-asdf)
 source=(
   "https://downloads.sourceforge.net/project/sbcl/sbcl/$pkgver/$pkgname-$pkgver-source.tar.bz2"
@@ -37,7 +38,7 @@ build() {
     makeflags+=(--with%-sb-simd)
   fi
 
-  sh make.sh sbcl "${makeflags[@]}"
+  sh make.sh "$( ((BOOTSTRAP)) && echo --xc-host=ecl || echo sbcl )" "${makeflags[@]}"
 
   make -C doc/manual info
 }

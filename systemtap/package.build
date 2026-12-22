@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: stap-exporter
 
 pkgname=systemtap
 pkgver=5.6
-pkgrel=1
+pkgrel=2
 pkgdesc="Infrastructure to simplify the gathering of information about the running Linux system"
 url="https://sourceware.org/systemtap/"
 arch=(x86_64)
@@ -13,10 +12,12 @@ makedepends=('python-pip' 'python-setuptools' 'xmlto' 'boost')
 optdepends=('sqlite3: for storing results in a database')
 options=('!emptydirs')
 source=("https://sourceware.org/ftp/systemtap/releases/${pkgname}-${pkgver}.tar.gz"{,.asc}
-        systemtap.sysusers)
+        systemtap.sysusers
+        'stap-exporter.toml')
 sha512sums=('24d8b6c0399050b1c86aebf3cf1acab3ec31c550e37bad454c3cbf3c183ddd278d013d2729a5d43949dd59f45630a5dd9bac403a4f2f14fb67c480702818a1e2'
             'SKIP'
-            'c1ed109ee35081665fcf44138adf76255e1b802506375b3b6bce1f2fad11366e807ed4d9204379cc53a64ab18af4e411e5cedbac36f4fa659cab196d376c777c')
+            'c1ed109ee35081665fcf44138adf76255e1b802506375b3b6bce1f2fad11366e807ed4d9204379cc53a64ab18af4e411e5cedbac36f4fa659cab196d376c777c'
+            'a6bb00bc01628f72f03ea735b47714fbf17caa0d0ddd51315345c3fe18fbb20f4dd51edf92137da6076fbd0a7e11868d58a68d81de6e2794b6dcfb536633a388')
 validpgpkeys=('C60CFE9F27405101D06DE3B86D8D01ADE253B252')
 
 build() {
@@ -51,4 +52,6 @@ package() {
   install -Dm644 "${srcdir}"/systemtap.sysusers "${pkgdir}"/usr/lib/sysusers.d/systemtap.conf
 
   rm -r "${pkgdir}/usr/include/sys"
+
+  install -Dm644 "$srcdir/stap-exporter.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

@@ -1,0 +1,9 @@
+description = "NFS server: answers who may mount what"
+run = ["sh", "-c", '''
+modprobe -q nfsd
+mountpoint -q /proc/fs/nfsd || mount -t nfsd nfsd /proc/fs/nfsd || exit
+exec rpc.mountd -F
+''']
+needs = ["early"]
+wants = ["rpcbind", "fsidd"]
+after = ["network"]

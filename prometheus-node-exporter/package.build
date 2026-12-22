@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: prometheus-node-exporter
 
 pkgname=prometheus-node-exporter
 pkgver=1.13.1
-pkgrel=1
+pkgrel=2
 
 pkgdesc='Exporter for machine metrics'
 url='https://github.com/prometheus/node_exporter'
@@ -18,11 +17,13 @@ backup=('etc/conf.d/prometheus-node-exporter')
 
 source=("$pkgname-$pkgver.tar.gz::https://github.com/prometheus/node_exporter/archive/v$pkgver.tar.gz"
         prometheus-node-exporter.conf
-        prometheus-node-exporter.sysusers)
+        prometheus-node-exporter.sysusers
+        'prometheus-node-exporter.toml')
 
 sha256sums=('329f02a71a0bb007e7e700f12ff724b019415730fb60bdf724bf2b28f3d5f223'
             'ce93e2b95bfc86a8a046e2f9175408e1cbffa784fd3b65dd141fde70b5bb2585'
-            'faa07af3dc481c3865cf45db2e79ac7153fa5d4ee5fa5196fa7c806339749802')
+            'faa07af3dc481c3865cf45db2e79ac7153fa5d4ee5fa5196fa7c806339749802'
+            '22882a99cc6ee4b13f26f7aea80e4303b53c17c6175f08145d979811be66b9d2')
 
 build() {
   cd node_exporter-$pkgver
@@ -54,4 +55,6 @@ package () {
   cd node_exporter-$pkgver
 
   install -Dm755 node_exporter "$pkgdir"/usr/bin/prometheus-node-exporter
+
+  install -Dm644 "$srcdir/prometheus-node-exporter.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

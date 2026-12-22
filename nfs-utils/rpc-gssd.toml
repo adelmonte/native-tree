@@ -1,0 +1,14 @@
+description = "NFS with Kerberos, for clients and servers"
+run = ["sh", "-c", '''
+if [ ! -e /etc/krb5.keytab ]; then
+  echo "/etc/krb5.keytab is missing"
+  exit 78
+fi
+modprobe -q auth_rpcgss
+modprobe -q sunrpc
+mountpoint -q /var/lib/nfs/rpc_pipefs || mount -t rpc_pipefs sunrpc /var/lib/nfs/rpc_pipefs || exit
+exec rpc.gssd -f
+''']
+needs = ["early"]
+after = ["gssproxy"]
+give-up-codes = [78]

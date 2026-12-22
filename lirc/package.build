@@ -1,10 +1,9 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: irexec lircd-setup lircd-uinput lircd lircmd
 
 pkgname=lirc
 _pkgver=0.10.2
 [[ $_pkgver =~ [a-z]$ ]] && pkgver="${_pkgver:0:-1}.${_pkgver: -1}" || pkgver="$_pkgver"
-pkgrel=1
+pkgrel=2
 epoch=1
 pkgdesc="Linux Infrared Remote Control utilities"
 arch=(x86_64)
@@ -22,10 +21,18 @@ replaces=('lirc-utils')
 backup=('etc/lirc/lirc_options.conf' 'etc/lirc/lircd.conf' 'etc/lirc/lircmd.conf')
 source=("https://prdownloads.sourceforge.net/${pkgname}/${pkgname}-${_pkgver}.tar.bz2"
         lirc.logrotate
-        lirc.tmpfiles)
+        lirc.tmpfiles
+        'irexec.toml'
+        'lircd-uinput.toml'
+        'lircd.toml'
+        'lircmd.toml')
 sha256sums=('3d44ec8274881cf262f160805641f0827ffcc20ade0d85e7e6f3b90e0d3d222a'
             'bd13ca00e30d85ff9166c03b8f7a20195ef89794e66d7e54f04ba1d014a73e7d'
-            'b8eb6ff2a542a9a3b20fe259fe36aece941db8d309598d2eeb1815b779e2f838')
+            'b8eb6ff2a542a9a3b20fe259fe36aece941db8d309598d2eeb1815b779e2f838'
+            '46be82f7d377826b398eec0ffbe371802ad7b5c7b5f35274dbce43e48ff905c7'
+            'f21161875ff753a2c43fe7003021ff6b1192f8e7658761270c27faf0d5b68879'
+            'b9d3618faaba02cf035f00a5ad5c7fb9aa8fd06862b764bd13700166d09eccdd'
+            '8ef1a09694c991e54f1e92c104bdddac7771cc5656c4bf46aa9c23541fe25b17')
 
 build() {
   cd lirc-${_pkgver}
@@ -50,4 +57,6 @@ package() {
   install -Dm644 "${srcdir}"/lirc.logrotate "${pkgdir}"/etc/logrotate.d/lirc
 
   rmdir "${pkgdir}"/var/{run/lirc/,run/}
+
+  install -Dm644 "$srcdir/irexec.toml" "$srcdir/lircd-uinput.toml" "$srcdir/lircd.toml" "$srcdir/lircmd.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
