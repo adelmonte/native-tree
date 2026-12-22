@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=chuck
+pkgver=1.5.5.9
+pkgrel=1
+pkgdesc='Concurrent, on-the-fly audio programming language'
+arch=(x86_64)
+url='https://chuck.cs.princeton.edu/'
+license=(GPL-2.0-or-later MIT)
+depends=(jack libsndfile)
+groups=(pro-audio)
+source=("https://chuck.cs.princeton.edu/release/files/$pkgname-$pkgver.tgz")
+b2sums=('e77ddf0e4c4de205d6f9c465dd5f4f6d7b6d1a761ad759aa9356bc04843e1d7ca91c1b4749d9c0df66fb41b7215657d67783b01daac953253aaedb44024a562d')
+
+build() {
+  make -C $pkgname-$pkgver/src linux-jack
+}
+
+package() {
+  cd $pkgname-$pkgver
+
+  # Executable
+  install -Dm755 src/$pkgname "$pkgdir/usr/bin/$pkgname"
+
+  # Examples
+  install -d "$pkgdir/usr/share/doc/$pkgname"
+  cp -r examples "$pkgdir/usr/share/doc/$pkgname"
+
+  # License (no need to package the GPL license)
+  install -Dm644 LICENSE.MIT "$pkgdir/usr/share/licenses/$pkgname/LICENSE.MIT"
+}

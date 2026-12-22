@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=bup
+pkgver=0.34.1
+pkgrel=1
+pkgdesc='Efficient backup system based on the git packfile format'
+arch=(x86_64)
+url='https://bup.github.io/'
+license=(GPL-2.0-only)
+depends=(acl
+         glibc
+         par2cmdline
+         python
+         python-fuse
+         python-pyxattr
+         readline
+         sh)
+optdepends=('python-tornado: for bup web')
+makedepends=(git
+             pandoc)
+source=(git+https://github.com/bup/bup#tag=$pkgver)
+sha256sums=('39515c922f579f990ab78ccf7d569b6998d319b0f240ec12483d3119bf82f01f')
+
+prepare() {
+  cd $pkgname
+  sed -e 's|-Werror||' -i configure GNUmakefile
+}
+
+build() {
+  cd $pkgname
+  ./configure
+  make
+}
+
+package() {
+  cd $pkgname
+  make DESTDIR="$pkgdir" PREFIX=/usr install
+}

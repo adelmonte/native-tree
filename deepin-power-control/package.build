@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=deepin-power-control
+pkgver=2.0.10
+pkgrel=1
+pkgdesc='Deepin power modes and adaptive Wi-Fi power saving'
+arch=(x86_64)
+url='https://www.deepin.org'
+license=('GPL-3.0-or-later' 'Apache-2.0')
+depends=('glibc' 'iw' 'tlp')
+makedepends=('git' 'go')
+backup=('etc/deepin-power-control/config.yaml')
+# Deepin shipped 2.0.10 from https://github.com/linuxdeepin/deepin-power-control/pull/3
+source=("git+https://github.com/linuxdeepin/deepin-power-control.git#commit=f5556ebded522520caf5d1cc8b7a7e7695d969cd")
+sha256sums=('8fda9feec10938904edfe5be329aff3697f768f160da5770787abf037accc730')
+
+prepare() {
+  cd deepin-power-control
+  go mod download -modcacherw
+}
+
+build() {
+  cd deepin-power-control
+  export CGO_CPPFLAGS="${CPPFLAGS}"
+  export CGO_CFLAGS="${CFLAGS}"
+  export CGO_CXXFLAGS="${CXXFLAGS}"
+  export CGO_LDFLAGS="${LDFLAGS}"
+  export GOFLAGS="-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw"
+
+  go build -o out/deepin-power-control ./cmd/deepin-power-control
+  out/deepin-power-control completion > out/deepin-power-control.bash
+}
+
+check() {
+  export CGO_CPPFLAGS="${CPPFLAGS}"
+  export CGO_CFLAGS="${CFLAGS}"
+  export CGO_CXXFLAGS="${CXXFLAGS}"
+  export CGO_LDFLAGS="${LDFLAGS}"
+  export GOFLAGS="-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw"
+  cd deepin-power-control
+  go test ./...
+}
+
+package() {
+  export GOFLAGS="-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw"
+  cd deepin-power-control
+  make DESTDIR="$pkgdir" BIN_DIR=/usr/bin install
+  install -Dm644 out/deepin-power-control.bash "$pkgdir/usr/share/bash-completion/completions/deepin-power-control"
+  install -Dm644 LICENSES/* -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=cloudflare-speed-cli
+pkgver=1.0.12
+pkgrel=1
+pkgdesc="CLI for internet speed test via Cloudflare "
+url="https://github.com/kavehtehrani/cloudflare-speed-cli"
+depends=('glibc' 'libgcc')
+makedepends=('cargo')
+arch=(x86_64)
+license=('GPL-3.0-only')
+source=("${pkgname}-${pkgver}.tar.gz::$url/archive/v$pkgver.tar.gz")
+sha512sums=('c086b7d4a02d9357ff1883a39104d83bfaf8a5a4c0584f24835c81043fe6cbb0b65025f00ef24bf5f6561befa6d1bccdc30a3c7c059a9c627d48705067585893')
+options=('!lto')
+
+prepare() {
+  cd "${pkgname}-${pkgver}"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "${pkgname}-${pkgver}"
+  cargo build --release --frozen
+}
+
+check() {
+  cd "${pkgname}-${pkgver}"
+  cargo test --frozen
+}
+
+package() {
+  cd "${pkgname}-${pkgver}"
+  install -Dm 755 "target/release/$pkgname" "${pkgdir}/usr/bin/${pkgname}"
+  install -Dm 644 README.md -t "${pkgdir}/usr/share/doc/${pkgname}"
+}
+
+# vim:set ts=2 sw=2 et:

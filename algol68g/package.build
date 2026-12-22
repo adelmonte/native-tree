@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgbase=algol68g
+pkgname=(algol68g algol68g-doc)
+pkgver=3.14.0
+pkgrel=1
+pkgdesc='Algol 68 compiler and interpreter'
+arch=(x86_64)
+_host='https://algol68genie.nl'
+url="$_host/en/algol-68-genie/"
+license=(GPL-3.0-or-later)
+depends=(curl gsl mpfr plotutils)
+optdepends=('postgresql-libs: for PostgreSQL support')
+source=("$_host/$pkgbase-$pkgver.tar.gz"
+        "$_host/learning-algol-68-genie.pdf")
+sha256sums=('4f3117d07f4314f1551ae0c865543466bcff7309f31b6f5819a297923f765737'
+            '82187b3e0ab96a16b389516bf271b752bf2ac491366e96479478475a786fc31a')
+b2sums=('c12b2118514f974d68c0a06639d6be53e4221a69be6f935c5089bade9cf6b89161f1facb29176931ce7f9516525381337ae0109a0180ec71fe930e57201537dc'
+        '94651d3adf34f57fc07e1bc1e36f2b89a104470428c09d52b3445dd66d5902ed07ca40435fb292df047d0b5dc14c62f3a8a4b63aabdfde2d2b750585bdad8b75')
+
+build() {
+  cd $pkgname-$pkgver
+  ./configure --prefix=/usr
+  make
+}
+
+package_algol68g() {
+  make -C $pkgname-$pkgver DESTDIR="$pkgdir" docdir=/usr/share/doc/$pkgname install
+}
+
+package_algol68g-doc() {
+  install -Dm644 learning-algol-68-genie.pdf "$pkgdir/usr/share/doc/algol68g/learning_algol.pdf"
+}

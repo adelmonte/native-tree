@@ -1,0 +1,62 @@
+# Maintainer: adelmonte
+
+pkgname=doctl
+pkgver=2.20.0
+pkgrel=1
+pkgdesc='The official command line interface for the DigitalOcean API'
+url='https://github.com/digitalocean/doctl'
+arch=(x86_64)
+license=('Apache-2.0')
+depends=('glibc')
+makedepends=('go')
+options=('!lto')
+source=(https://github.com/digitalocean/${pkgname}/archive/v${pkgver}/${pkgname}-${pkgver}.tar.gz)
+sha256sums=('bb65d9136d4d01f44ed9356e495c378a2632cccd6e07687d54e01b40040e1a98')
+b2sums=('a744736ca9b21f15dd0c5164010a23d29033f2df31f39c2a51051c144f9035ac072ba083d44f61953cc6ee92095bdab2cee4e7b9e54b4bd5e02e9e168d36eace')
+
+build() {
+  cd ${pkgname}-${pkgver}
+
+  export CGO_CPPFLAGS="${CPPFLAGS}"
+  export CGO_CFLAGS="${CFLAGS}"
+  export CGO_CXXFLAGS="${CXXFLAGS}"
+  export CGO_LDFLAGS="${LDFLAGS}"
+  export CGO_REQUIRED="1"
+
+  go build \
+    -buildmode=pie \
+    -mod=readonly \
+    -modcacherw \
+    -ldflags "-compressdwarf=false -linkmode=external
+      -X github.com/digitalocean/doctl.Major=$(echo $pkgver | cut -d. -f1)
+      -X github.com/digitalocean/doctl.Minor=$(echo $pkgver | cut -d. -f2)
+      -X github.com/digitalocean/doctl.Patch=$(echo $pkgver | cut -d. -f3)
+      -X github.com/digitalocean/doctl.Label=release
+    " \
+    ./cmd/...
+}
+
+check() {
+  export CGO_CPPFLAGS="${CPPFLAGS}"
+  export CGO_CFLAGS="${CFLAGS}"
+  export CGO_CXXFLAGS="${CXXFLAGS}"
+  export CGO_LDFLAGS="${LDFLAGS}"
+  export CGO_REQUIRED="1"
+  cd ${pkgname}-${pkgver}
+  ./doctl --help
+}
+
+package() {
+  cd ${pkgname}-${pkgver}
+  install -Dm 755 "${pkgname}" -t "${pkgdir}/usr/bin"
+
+  # setup completions
+  install -dm 755 "${pkgdir}/usr/share/bash-completion/completions" \
+                  "${pkgdir}/usr/share/zsh/site-functions" \
+                 "${pkgdir}/usr/share/fish/vendor_completions.d"
+  "${pkgdir}/usr/bin/${pkgname}" completion bash > "${pkgdir}/usr/share/bash-completion/completions/${pkgname}"
+  "${pkgdir}/usr/bin/${pkgname}" completion zsh > "${pkgdir}/usr/share/zsh/site-functions/_${pkgname}"
+  "${pkgdir}/usr/bin/${pkgname}" completion fish > "${pkgdir}/usr/share/fish/vendor_completions.d/${pkgname}.fish"
+}
+
+# vim: ts=2 sw=2 et:

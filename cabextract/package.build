@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=cabextract
+pkgver=1.12
+pkgrel=1
+pkgdesc='A program to extract Microsoft cabinet (.CAB) files'
+arch=(x86_64)
+license=(GPL-2.0-or-later)
+url=https://www.cabextract.org.uk/
+depends=(glibc)
+makedepends=(git)
+source=(git+https://github.com/kyz/libmspack.git#tag=v${pkgver})
+b2sums=('5a6a0eb630c30d2c135bc774dc007652b752e3af4c58c763b2e6c0a478862390893ef67578ce17d3a117d51058a3a3e9ee91af2d8f7f1d50ebb21b57cd566ea8')
+
+prepare() {
+  cd libmspack/cabextract
+  autoreconf -fiv
+}
+
+build() {
+  cd libmspack/cabextract
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --mandir=/usr/share/man
+  make
+}
+
+package() {
+  make DESTDIR="${pkgdir}" -C libmspack/cabextract install
+}

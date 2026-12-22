@@ -1,0 +1,73 @@
+# Maintainer: adelmonte
+
+pkgname=libsidplayfp
+pkgver=3.2.0
+pkgrel=1
+pkgdesc='Library to play Commodore 64 music'
+arch=(x86_64)
+url='https://github.com/libsidplayfp/libsidplayfp'
+license=(GPL-2.0-only)
+makedepends=(
+  git
+  vice
+  xa
+  libusb
+  libresidfp
+  libexsid
+  libgcrypt
+)
+optdepends=(
+  'vice: better SID support'
+  'libusb: USBSID support'
+)
+provides=(
+  libsidplayfp.so
+  libstilview.so
+)
+source=(
+  "$pkgname::git+$url#tag=v$pkgver"
+  'github.com-libsidplayfp-exsid-driver::git+https://github.com/libsidplayfp/exsid-driver'
+  'github.com-LouDnl-USBSID-Pico-driver::git+https://github.com/LouDnl/USBSID-Pico-driver'
+)
+sha512sums=('5e3fad06f602fa5807d04f987af11a37f0758f49dbb4f987fe186fa107645d659e09dd3b27e761684ab6d764ce4ec567b720140af819011997de0643455e351c'
+            'SKIP'
+            'SKIP')
+b2sums=('aab028cf26a35a15096bdd44946e0a34345adf2c92a13607adfe71108046348f2bbd21d89cc7823e8474b00b8bd9ba076f3a732ecd13831935e1caa047fed447'
+        'SKIP'
+        'SKIP')
+
+prepare() {
+  cd "$pkgname"
+
+  # prepare git submodule(s)
+  git submodule init
+  git config submodule.src/builders/exsid-builder/driver.url "$srcdir/github.com-libsidplayfp-exsid-driver"
+  git config submodule.src/builders/usbsid-builder/driver.url "$srcdir/github.com-LouDnl-USBSID-Pico-driver"
+  git -c protocol.file.allow=always submodule update
+}
+
+build() {
+  cd "$pkgname"
+
+  autoreconf -vfi
+
+  ./configure \
+    --prefix=/usr \
+    --with-exsid \
+    --with-usbsid
+
+  sed -i -e 's/ -shared / -Wl,-O1,--as-needed\0/g' libtool
+
+  make
+}
+
+package() {
+  depends+=(
+    glibc
+    libgcc libgcc_s.so
+    libstdc++ libstdc++.so
+    libresidfp libresidfp.so
+    libexsid libexsid.so
+  )
+  DESTDIR="$pkgdir" make -C "$pkgname" install
+}

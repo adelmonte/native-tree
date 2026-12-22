@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=deepin-desktop-theme
+pkgver=1.2.0
+pkgrel=1
+pkgdesc='Theme resources for Deepin desktop environment'
+arch=(any)
+url="https://github.com/linuxdeepin/deepin-desktop-theme"
+license=('CC-BY-4.0')
+makedepends=('git' 'cmake' 'ninja')
+optdepends=('adobe-source-han-sans-otc-fonts: theme standard font')
+groups=('deepin')
+source=("git+https://github.com/linuxdeepin/deepin-desktop-theme.git#tag=$pkgver")
+sha512sums=('267c8e2f074cf21fc64ef090a878472703776833358581654a190b7ef1b9c6b0c8cb484008514de2e6cb12e264060b82d56fcc1ff751f2401778a2702a0e8194')
+
+prepare() {
+  cd deepin-desktop-theme
+  # Remove bundled converter tools, suggested by upstream for theme-only packaging.
+  sed -i '/xdgicon2dci/d;/deepin-xdgicon-convert/d' tools/CMakeLists.txt
+}
+
+build() {
+  cd deepin-desktop-theme
+  cmake . -GNinja -DCMAKE_INSTALL_PREFIX=/usr
+  ninja
+}
+
+package() {
+  cd deepin-desktop-theme
+  DESTDIR="$pkgdir" ninja install
+}

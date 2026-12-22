@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=adbtop
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="Live performance monitoring for Android apps in your terminal and CI"
+arch=(x86_64)
+url="https://github.com/aabolfazl/adbtop"
+license=('MIT')
+depends=('gcc-libs' 'android-tools')
+makedepends=('cargo')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
+sha256sums=('4a5d0ca5af414c4401b6c7b7d32593d2b049ab235572f455dc25d2d0e55f341d')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  cargo build --release --frozen
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm 755 "target/release/$pkgname" "$pkgdir/usr/bin/$pkgname"
+  install -Dm 644 README.md -t "$pkgdir/usr/share/doc/$pkgname"
+  install -Dm 644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}
+
+# vim: ts=2 sw=2 et:

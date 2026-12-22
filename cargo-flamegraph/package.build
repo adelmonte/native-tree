@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-flamegraph
+pkgver=0.6.15
+pkgrel=1
+pkgdesc='Easy flamegraphs for Rust projects and everything else'
+url="https://github.com/flamegraph-rs/flamegraph"
+depends=(
+  'cargo'
+  'glibc'
+  'libgcc'
+  'perf'
+)
+arch=(x86_64)
+license=('MIT' 'Apache-2.0')
+source=(https://github.com/flamegraph-rs/flamegraph/archive/v${pkgver}/${pkgname}-${pkgver}.tar.gz)
+sha256sums=('794bf93418378a96358de2fcc6eeb82eed28b2fc7b8b019da0bd5b0427e452a5')
+b2sums=('c4c6d75b143f54439220fad119a2b05ef42454913d8325d3e06fff302673f4b5f745d4bb1c043909c2e7b6dface52bc3c0a72cf0520ffa6a6e19874b0f135ee1')
+
+build() {
+  cd "flamegraph-${pkgver}"
+  cargo build --release --locked
+
+  # Generate completion scripts
+  target/release/flamegraph --completions bash > flamegraph
+  target/release/flamegraph --completions zsh > _flamegraph
+  target/release/flamegraph --completions fish > flamegraph.fish
+}
+
+check() {
+  cd "flamegraph-${pkgver}"
+  cargo test --release --locked
+}
+
+package() {
+  cd "flamegraph-${pkgver}"
+  install -Dm755 -t "${pkgdir}/usr/bin" \
+    target/release/cargo-flamegraph \
+    target/release/flamegraph
+  install -Dm644 README.md -t "${pkgdir}/usr/share/doc/${pkgname}"
+  install -Dm644 LICENSE-MIT -t "${pkgdir}/usr/share/licenses/${pkgname}"
+  install -Dm644 flamegraph -t "${pkgdir}/usr/share/bash-completion/completions"
+  install -Dm644 _flamegraph -t "${pkgdir}/usr/share/zsh/site-functions"
+  install -Dm644 flamegraph.fish -t "${pkgdir}/usr/share/fish/vendor_completions.d"
+}
+
+# vim:set ts=2 sw=2 et:

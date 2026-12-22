@@ -1,0 +1,76 @@
+# Maintainer: adelmonte
+
+pkgname=bacon
+pkgver=3.27.0
+pkgrel=1
+pkgdesc='A background rust code checker'
+arch=(x86_64)
+url='https://dystroy.org/bacon'
+license=(AGPL-3.0-only)
+depends=(alsa-lib libasound.so
+         glibc # libc.so libm.so
+         libgcc libgcc_s.so)
+makedepends=(git cargo)
+optdepends=(
+  'cargo: for use with Rust'
+  'clang: for use with C++ via clang'
+  'gcc: for use with C++ via gcc'
+  'eslint: for use with JavaScript'
+  'python: for use with Python via unittest'
+  'python-pytest: for use with Python via pytest'
+)
+source=("$pkgname::git+https://github.com/Canop/bacon#tag=v$pkgver")
+sha512sums=('eb5b2f7213007298340b637a5048e3e1794dd0f3c025006af9d85db59305e2a71aba82dbc5e2f51aa5e9febdef9fe070e1f456b3f9f61bd97863d914d24af87f')
+b2sums=('5a5f84f8e8f595ebafa6592f86412db6cb27085bd898c2f2cad445c698e0097cb99bcdd065533e205c7fcf4aa524a2a894dc7b089e0e17ea4512025d1512e365')
+
+_srcenv() {
+    cd "$pkgname"
+    export CARGO_HOME="$srcdir"
+    export CARGO_PROFILE_RELEASE_DEBUG=2
+    export CARGO_PROFILE_RELEASE_STRIP=false
+    export CARGO_PROFILE_RELEASE_LTO=true
+    export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
+    export CARGO_PROFILE_RELEASE_OPT_LEVEL=3
+    CFLAGS+=' -ffat-lto-objects'
+}
+
+prepare() {
+  _srcenv
+
+  # download dependencies
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  _srcenv
+
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  _srcenv
+
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "$pkgname"
+
+  local _binary="target/release/$pkgname"
+
+  # binary
+  install -vDm755 -t "$pkgdir/usr/bin" "$_binary"
+
+  # documentation
+  install -vDm644 -t "$pkgdir/usr/share/doc/$pkgname" ./*.md
+  cp -vr doc img "$pkgdir/usr/share/doc/$pkgname"
+
+  # completions
+  install -vDm644 <(COMPLETE=bash   exec -a "$pkgname" "$_binary") "$pkgdir/usr/share/bash-completion/completions/$pkgname"
+  install -vDm644 <(COMPLETE=zsh    exec -a "$pkgname" "$_binary") "$pkgdir/usr/share/zsh/site-functions/_$pkgname"
+  install -vDm644 <(COMPLETE=fish   exec -a "$pkgname" "$_binary") "$pkgdir/usr/share/fish/vendor_completions.d/$pkgname.fish"
+  install -vDm644 <(COMPLETE=elvish exec -a "$pkgname" "$_binary") "$pkgdir/usr/share/elvish/lib/$pkgname.elv"
+
+  # license
+  install -vDm644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSE
+}

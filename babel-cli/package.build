@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=babel-cli
+pkgver=8.1.8
+pkgrel=1
+pkgdesc="A compiler for writing next generation JavaScript"
+arch=(any)
+url="https://babeljs.io/"
+license=('MIT')
+depends=('nodejs' 'babel-core')
+makedepends=('npm')
+provides=('nodejs-babel-cli')
+conflicts=('nodejs-babel-cli' 'openbabel<3')
+replaces=('nodejs-babel-cli')
+source=("$pkgname-$pkgver.tgz::https://registry.npmjs.org/@babel/cli/-/cli-$pkgver.tgz")
+noextract=($pkgname-$pkgver.tgz)
+sha512sums=('ec1eb4d869c9f0111c9222b2e3f22ea4ce72179482682ee5c474e735a4219404d5d2dd4d9c1a7782b8a36e89daed55228562738713209d96d84a06241dd1325e')
+
+package() {
+  npm install -g --legacy-peer-deps --prefix "$pkgdir"/usr "$srcdir"/$pkgname-$pkgver.tgz
+  tar xf $pkgname-$pkgver.tgz package/LICENSE
+  install -Dm644 package/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+
+  # Non-deterministic race in npm gives 777 permissions to random directories.
+  # See https://github.com/npm/npm/issues/9359 for details.
+  chmod -R u=rwX,go=rX "$pkgdir"
+
+  chown -R root:root "$pkgdir"
+}

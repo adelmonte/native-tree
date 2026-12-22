@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=cilium-cli
+pkgver=0.20.3
+pkgrel=1
+pkgdesc="install, manage & troubleshoot Kubernetes clusters running Cilium"
+arch=(x86_64)
+url="https://github.com/cilium/cilium-cli"
+license=("Apache-2.0")
+depends=("glibc")
+makedepends=("go")
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
+sha256sums=('bbb768efce3591d6f701b47dee9140dc4945c055e3626c98cfa670878e1c62e6')
+
+build() {
+	cd "$pkgname-$pkgver"
+	export CGO_CPPFLAGS="${CPPFLAGS}"
+	export CGO_CFLAGS="${CFLAGS}"
+	export CGO_CXXFLAGS="${CXXFLAGS}"
+	export CGO_LDFLAGS="${LDFLAGS}"
+	export GOPATH="${srcdir}"
+	export GOFLAGS="-buildmode=pie -mod=vendor -modcacherw"
+	go build \
+		-ldflags "-compressdwarf=false -linkmode external -X \"github.com/cilium/cilium-cli/internal/cli/cmd.Version=v${pkgver}\"" \
+		-o ${pkgname} ./cmd/cilium
+}
+
+package() {
+	export GOPATH="${srcdir}"
+	export GOFLAGS="-buildmode=pie -mod=vendor -modcacherw"
+	cd "$pkgname-$pkgver"
+	install -Dm755 ${pkgname} -t "$pkgdir/usr/bin"
+
+	./cilium-cli completion bash | install -Dm644 /dev/stdin "$pkgdir/usr/share/bash-completion/completions/cilium-cli"
+	./cilium-cli completion zsh | install -Dm644 /dev/stdin "$pkgdir/usr/share/zsh/site-functions/_cilium-cli"
+	./cilium-cli completion fish | install -Dm644 /dev/stdin "$pkgdir/usr/share/fish/vendor_completions.d/cilium-cli.fish"
+}

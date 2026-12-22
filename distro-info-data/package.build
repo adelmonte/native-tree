@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=distro-info-data
+pkgver=2026.10.12
+pkgrel=1
+pkgdesc="Information about all releases of Debian and Ubuntu (data files)"
+arch=(any)
+url="https://salsa.debian.org/debian/distro-info-data"
+license=('ISC')
+makedepends=('git')
+checkdepends=('python')
+options=(!emptydirs)
+source=("git+https://salsa.debian.org/debian/distro-info-data.git#tag=debian/$pkgver-1")
+sha256sums=('8e301af5ef18a15270474be3bc7c6ff084e1fe3949d91c3b50a4596867ecec14')
+
+check() {
+  cd $pkgname
+  make test
+}
+
+package() {
+  cd $pkgname
+  make DESTDIR="$pkgdir" install
+  install -Dm644 debian/copyright "$pkgdir"/usr/share/licenses/$pkgname/LICENSE
+  install -Dm644 -t "$pkgdir"/usr/share/doc/$pkgname README.md
+}
+
+# vim:set ts=2 sw=2 et:

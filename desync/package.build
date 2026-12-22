@@ -1,0 +1,55 @@
+# Maintainer: adelmonte
+
+pkgname=desync
+pkgver=1.2.1
+pkgrel=1
+pkgdesc="Alternative casync implementation"
+arch=(x86_64)
+url="https://github.com/folbricht/desync"
+license=(BSD-3-Clause)
+depends=(glibc)
+makedepends=(go)
+options=(!lto)
+source=($pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz)
+sha512sums=('8f719e822562c8fc352cff9b81df423d23e5ed43cff5fab3c55f074558af1ad8d6a573d3a1c0ebc903769e529b776b11c3fcaafd6cea40fbe077089d20ae8025')
+b2sums=('027506f0b99460bf38e01819b1a7c533f2926a21b7ab48cd0126a4084e93b14dc99110dd7c759bae9e4e0d8ac9d8b90c0b2d13ff8905b7b2c80e1c1b000819d0')
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOPATH="$srcdir"
+  export GOFLAGS="-buildmode=pie -mod=readonly -modcacherw"
+
+  cd $pkgname-$pkgver
+  go build -ldflags "-compressdwarf=false -linkmode external" -o $pkgname ./cmd/$pkgname
+
+  mkdir --parents --verbose completions manpage
+  ./$pkgname completion bash > completions/$pkgname
+  ./$pkgname completion fish > completions/$pkgname.fish
+  ./$pkgname completion zsh > completions/_$pkgname
+  ./$pkgname manpage --section 1 manpage/
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOPATH="$srcdir"
+  export GOFLAGS="-buildmode=pie -mod=readonly -modcacherw"
+  cd $pkgname-$pkgver
+  go test ./cmd/$pkgname
+}
+
+package() {
+  cd $pkgname-$pkgver
+  install -vDm 755 $pkgname -t "$pkgdir/usr/bin/"
+  install -vDm 644 completions/$pkgname -t "$pkgdir/usr/share/bash-completion/completions/"
+  install -vDm 644 completions/$pkgname.fish -t "$pkgdir/usr/share/fish/vendor_completions.d/"
+  install -vDm 644 completions/_$pkgname -t "$pkgdir/usr/share/zsh/site-functions/"
+  install -vDm 644 manpage/*.1 -t "$pkgdir/usr/share/man/man1/"
+  install -vDm 644 README.md -t "$pkgdir/usr/share/doc/$pkgname/"
+  install -vDm 644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

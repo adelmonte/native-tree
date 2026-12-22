@@ -1,0 +1,94 @@
+# Maintainer: adelmonte
+
+pkgname=asymptote
+pkgver=3.16
+pkgrel=1
+pkgdesc='A vector graphics language (like metapost)'
+arch=(x86_64)
+url='http://asymptote.sourceforge.net/'
+license=(GPL-3.0-only)
+depends=(
+  curl
+  fftw
+  glfw
+  glibc
+  gsl
+  libgcc
+  libglvnd
+  libsigsegv
+  libstdc++
+  libtirpc
+  ncurses
+  readline
+  texlive-basic
+  zlib
+)
+makedepends=(
+  boost
+  cmake
+  doxygen
+  ghostscript
+  git
+  glm
+  glslang
+  glu
+  imagemagick
+  python
+  texlive-binextra
+  texlive-fontutils
+  texlive-latexextra
+  texlive-plaingeneric
+  vulkan-headers
+  vulkan-icd-loader
+)
+optdepends=(
+  'ghostscript: PDF output'
+  'glslang: Vulkan backend'
+  'pyside6: for the xasy GUI'
+  'python-cson: for the xasy GUI'
+  'vulkan-icd-loader: Vulkan backend'
+)
+source=(
+  git+https://github.com/vectorgraphics/asymptote#tag=$pkgver
+  flex-2.6.10.patch
+)
+sha256sums=('13ecd605b5b2dd2d2266dddf966e69d14e516129c26ee489868ea62224323dd0'
+            '66cd04bf54a38e8cc8983ea763d830fcd10b03f17dd3615120d747bf23016bcc')
+
+prepare() {
+  cd $pkgname
+  patch -p1 -i ../flex-2.6.10.patch # Fix build with flex 2.6.10
+  ./autogen.sh
+}
+
+build() {
+  cd $pkgname
+  CXXFLAGS+=" -I$srcdir/$pkgname" \
+  ./configure --enable-gc=/usr \
+              --prefix=/usr \
+              --with-latex=/usr/share/texmf/tex/latex \
+              --with-context=/usr/share/texmf/tex/context
+  make asy asy-keywords.el base/webgl/asygl.js
+}
+
+check() {
+  cd $pkgname
+  make check
+}
+
+package() {
+  cd $pkgname
+  make DESTDIR="$pkgdir" install-asy
+  # this dir contains png files that are already embedded in the pdf documentation:
+  rm -rf "$pkgdir"/usr/share/info/asymptote
+
+  # copy some data files to their correct location
+  mkdir -p "$pkgdir"/usr/share/emacs/site-lisp
+  cp "$pkgdir"/usr/share/asymptote/*.el "$pkgdir"/usr/share/emacs/site-lisp
+  mkdir -p "$pkgdir"/usr/share/vim/vimfiles/syntax
+  cp "$pkgdir"/usr/share/asymptote/*.vim "$pkgdir"/usr/share/vim/vimfiles/syntax
+  mkdir -p "$pkgdir"/usr/share/org.kde.syntax-highlighting/syntax
+  cd "$pkgdir"/usr/share/asymptote/
+  sh asy-kate.sh
+  mv asymptote.xml "$pkgdir"/usr/share/org.kde.syntax-highlighting/syntax
+}

@@ -1,0 +1,56 @@
+# Maintainer: adelmonte
+
+pkgname=apprise
+pkgver=2.4.0
+pkgrel=1
+pkgdesc='Push Notifications that work with just about every platform'
+arch=(any)
+url=https://github.com/caronc/apprise
+license=(BSD-2-Clause)
+depends=(
+  python-certifi
+  python-click
+  python-markdown
+  python-requests-oauthlib
+  python-yaml
+)
+makedepends=(
+  git
+  python-babel
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+)
+checkdepends=(
+  dbus-python
+  python-paho-mqtt
+  python-pytest-mock
+)
+optdepends=(
+  'dbus-python: for Linux DBus Notifications'
+  'python-gobject: for Linux DBus Notifications'
+  'python-paho-mqtt: for MQTT support'
+)
+source=("git+$url.git#tag=v$pkgver")
+b2sums=('1f85849b28efcd4905e03e84980699d0f77fb92b33980a92fb93341073063022fefabac82e63a1c06220309ee144d181dad011e61e565c01d2100f05a6b42d5b')
+
+build(){
+  cd $pkgname
+  python -m build --wheel --no-isolation
+}
+
+check(){
+  cd $pkgname
+  PYTHONPATH="$pwd/$pkgname:$PYTHONPATH" pytest
+}
+
+package(){
+  local site_packages=$(python -c "import site; print(site.getsitepackages()[0])")
+  install -d "$pkgdir"/usr/share/licenses/$pkgname
+  ln -s "$site_packages"/$pkgname-$pkgver.dist-info/LICENSE \
+    "$pkgdir"/usr/share/licenses/$pkgname/LICENSE
+
+  cd $pkgname
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

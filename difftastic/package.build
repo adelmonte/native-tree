@@ -1,0 +1,81 @@
+# Maintainer: adelmonte
+
+pkgname=difftastic
+pkgver=0.72.0
+pkgrel=1
+pkgdesc='An experimental diff tool that compares files based on their syntax'
+arch=(x86_64)
+url='https://difftastic.wilfred.me.uk'
+license=(MIT)
+depends=(
+  glibc
+  libgcc
+  libstdc++
+  shared-mime-info
+)
+makedepends=(
+  git
+  rust
+  mdbook
+)
+source=(
+  "git+https://github.com/Wilfred/difftastic.git#tag=$pkgver"
+)
+sha512sums=('72bba1900f12b2d228e8ddfeb43335799a728f08185fb72065b482acb7da1c1b5fc14ce6c1b444e02e60b8edd123b6d233406f887208c0ef678f2922a527cb6d')
+b2sums=('faefdbe99e87e816e4851dcb03ea5a5e9fc7dcbe6176467b3de460d35ce6b457267dd47bc3e6b4aaea4ebf52cceef69ced38df62425f79c579c9cb50b813b872')
+
+_srcenv() {
+  cd "$pkgname"
+  export CARGO_HOME="$srcdir"
+  export CARGO_PROFILE_RELEASE_DEBUG=2
+  export CARGO_PROFILE_RELEASE_STRIP=false
+  export CARGO_PROFILE_RELEASE_LTO=thin
+  export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
+  export CARGO_PROFILE_RELEASE_OPT_LEVEL=3
+  CFLAGS+=' -ffat-lto-objects'
+}
+
+prepare() {
+  _srcenv
+
+  # download dependencies
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  _srcenv
+
+  # binary
+  cargo build --frozen --release
+
+  # documentation
+  cd manual
+  sed -i "s/DFT_VERSION_HERE/$pkgver/g" -i src/introduction.md
+  mdbook build
+}
+
+check() {
+  _srcenv
+
+  # Skip tests that expect to detect interactive terminal
+  # Run ignored tests that *are* expected to work if MIME database present
+  # c.f. https://github.com/Wilfred/difftastic/commit/34f21c6d
+  cargo test --frozen --all-features -- \
+    --ignored \
+    --skip 'options::tests::test_detect_display_width'
+}
+
+package() {
+  cd "$pkgname"
+
+  # binary
+  install -vDm755 -t "$pkgdir/usr/bin" target/release/difft
+
+  # documentation
+  install -vDm644 -t "$pkgdir/usr/share/doc/$pkgname" README.md
+  cp -vr manual/book "$pkgdir/usr/share/doc/$pkgname/manual"
+  install -vDm644 -t "$pkgdir/usr/share/man/man1" difft.1
+
+  # license
+  install -vDm644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSE
+}

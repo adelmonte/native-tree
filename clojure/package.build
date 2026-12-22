@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=clojure
+pkgver=1.12.8.1686
+pkgrel=1
+pkgdesc='Lisp dialect for the JVM'
+url='https://clojure.org/'
+arch=(any)
+license=(EPL-1.0)
+depends=(bash java-environment)
+makedepends=(setconf)
+optdepends=('leiningen: automate clojure projects'
+            'rlwrap: friendly shell with readline support')
+install=clojure.install
+source=("https://download.clojure.org/install/clojure-tools-$pkgver.tar.gz")
+b2sums=('5bd8a14d6dab9359e901b25e61e47c7d99886272220168e5db74021f51a522dc2e0926577c1c1b6306ff05b3e2243ae4ef8e7313f87e5bb878a87bf21de38d32')
+
+prepare() {
+  cd clojure-tools
+  setconf clj bin_dir=/usr/bin
+  setconf clojure install_dir=/usr/share/clojure
+  setconf -a clojure.sh 'export CLOJURE_HOME=/usr/share/clojure'
+}
+
+package() {
+  cd clojure-tools
+  install -Dm644 *.edn -t "$pkgdir/usr/share/clojure"
+  install -Dm644 *.jar -t "$pkgdir/usr/share/clojure/libexec"
+  install -Dm755 clj "$pkgdir/usr/bin/clj"
+  install -Dm755 clojure "$pkgdir/usr/bin/clojure"
+  install -Dm644 clojure.sh "$pkgdir/etc/profile.d/clojure.sh"
+  install -Dm644 clojure.1 "$pkgdir/usr/share/man/man1/clojure.1"
+  install -Dm644 clj.1 "$pkgdir/usr/share/man/man1/clj.1"
+}

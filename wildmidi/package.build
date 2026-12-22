@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=wildmidi
+pkgver=0.5.1
+pkgrel=1
+pkgdesc='Simple software MIDI player which has a core softsynth library'
+arch=(x86_64)
+url='https://github.com/Mindwerks/wildmidi'
+license=('GPL-3.0-or-later AND LGPL-3.0-or-later')
+depends=(
+  alsa-lib
+  glibc
+)
+makedepends=(
+  cmake
+  git
+  ninja
+)
+source=("git+https://github.com/Mindwerks/wildmidi.git#tag=$pkgname-$pkgver")
+b2sums=(936a82e0af33d987515f83e8643d6446721cc836079afa3ddc593095276294a924dd4ad8ec60262bc3ab0c35198b4de9bcfb8feffe29acbb09fbd860d98c525f)
+
+build() {
+  cmake -S $pkgname -B build -G Ninja \
+    -D CMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  ln -s wildmidi.pc "$pkgdir/usr/lib/pkgconfig/WildMIDI.pc"
+}

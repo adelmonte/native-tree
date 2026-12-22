@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=cadical
+pkgver=3.1.1
+pkgrel=1
+pkgdesc='A simplified, fast and reliable CDCL SAT solver'
+arch=(x86_64)
+url='https://github.com/arminbiere/cadical'
+license=('MIT')
+depends=('glibc' 'libgcc' 'libstdc++')
+makedepends=('git')
+optdepends=(
+  '7zip: 7z compressed input support'
+  'bzip2: bzip2 compressed input support'
+  'gzip: gzip compressed input support'
+  'xz: xz and LZMA compressed input support'
+)
+source=("git+https://github.com/arminbiere/cadical.git#tag=rel-$pkgver")
+sha256sums=('781a2adafc097515fb4697312eed51b23b23221fa7d1a7e565c2442547aaa8c0')
+
+build() {
+  cd cadical
+  ./configure --shared CXXFLAGS="$CXXFLAGS $LDFLAGS"
+  make
+}
+
+check() {
+  cd cadical
+  make test
+}
+
+package() {
+  cd cadical
+  install -Dm755 build/cadical-dynamic "$pkgdir/usr/bin/cadical"
+  install -Dm755 build/mobical -t "$pkgdir/usr/bin/"
+  install -Dm755 build/libcadical.so -t "$pkgdir/usr/lib/"
+  install -Dm644 src/{cadical.hpp,ccadical.h,ipasir.h,ipasir2.h,tracer.hpp} -t "$pkgdir/usr/include/cadical/"
+  install -Dm644 README.md BUILD.md -t "$pkgdir/usr/share/doc/$pkgname/"
+  install -Dm644 LICENSE contrib/craigtracer.LICENSE.MIT -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

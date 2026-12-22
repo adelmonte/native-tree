@@ -1,0 +1,91 @@
+# Maintainer: adelmonte
+
+pkgbase=duckdb
+pkgname=(duckdb python-duckdb)
+pkgver=2.0.1
+pkgrel=1
+pkgdesc='An analytical in-process SQL database management system'
+arch=(x86_64)
+url='https://www.duckdb.org'
+license=(MIT)
+depends=(glibc libgcc libstdc++)
+makedepends=(
+  git
+  cmake
+  ninja
+  pybind11
+  uv
+  python-installer
+  python-setuptools-scm
+  python-scikit-build-core
+  python-numpy
+  nanobind
+)
+source=(
+  "$pkgbase::git+https://github.com/duckdb/duckdb#tag=v$pkgver"
+  "python-duckdb::git+https://github.com/duckdb/duckdb-python#tag=v$pkgver"
+)
+sha512sums=('b9de7faf80d36b52012d670f927f771230a8dfe964dd530dd468859c617d89ad0c2c230d61701c45dafc95b11adc7bdedd0555e9f032a52f78ac2363fceccfcf'
+            '90c476596786dff93c9d884049e469b668c0e9ef79b11fb3f7687d92a4e1389a01a4d3cafde3f5f37a64c923c6a97706405d4c4c4117810b165cd69055c735a8')
+b2sums=('bef627f387ba3456397fcfc8c7dacc6bb984edd3372944c45e5365f0a1f1c43e2aa89be365ae9c548ef50a1d43161fddadd73d26e416745ae4cc7159de481793'
+        '3c3b9aa6a23a392323bff0e0f7ec06b1798b3fa92b2dfaa1e8f6b74b118f9327b012913e46128f00aa42bd4ab56e56d1d72b4a44a79710c8fa0b240612bcb418')
+
+prepare() {
+  cd python-duckdb
+  # python-duckdb requires a copy of the duckdb sourcetree *shrugs*
+  git submodule init
+  git config submodule.external/duckdb.url "$srcdir/$pkgbase"
+  git -c protocol.file.allow=always submodule update
+}
+
+build() {
+  local cmake_options=(
+    -S "$pkgbase"
+    -B build
+    -G Ninja
+    -D CMAKE_BUILD_TYPE=Release
+    -D CMAKE_INSTALL_PREFIX=/usr
+    -D OVERRIDE_GIT_DESCRIBE="v$pkgver"
+    -D ENABLE_EXTENSION_AUTOLOADING=1
+    -D ENABLE_EXTENSION_AUTOINSTALL=1
+  )
+  cmake "${cmake_options[@]}"
+
+  cmake --build build
+
+  # Python API
+  uv build \
+    --wheel \
+    --directory='python-duckdb' \
+    --no-build-isolation
+}
+
+package_duckdb() {
+  DESTDIR="$pkgdir" cmake --install build
+
+  # license
+  install -vDm644 -t "$pkgdir/usr/share/licenses/$pkgname" "$pkgname/LICENSE"
+}
+
+package_python-duckdb() {
+  pkgdesc+=' Python API'
+  depends+=(
+    python
+    python-typing_extensions
+  )
+  optdepends=(
+    'ipython: used in duckdb.query_graph'
+    'python-fsspec: used in duckdb.filesystem'
+    'python-numpy: used in duckdb.experimental.spark and in duckdb.fetchnumpy()'
+    'python-pandas: used for pandas dataframes all over the place'
+    'python-pyarrow: used for pyarrow support'
+    'python-arrow-adbc: for the adbc driver'
+  )
+
+  cd "$pkgname"
+
+  python -m installer --destdir="$pkgdir" dist/*.whl
+
+  # license
+  install -vDm644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSE
+}

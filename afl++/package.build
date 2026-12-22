@@ -1,0 +1,97 @@
+# Maintainer: adelmonte
+
+pkgname=afl++
+pkgver=5.03c
+pkgrel=1
+pkgdesc='instrumentation-driven fuzzer for binary format'
+url='https://aflplus.plus/'
+arch=(x86_64)
+license=(Apache-2.0)
+depends=(
+  bash
+  clang
+  compiler-rt
+  glib2
+  glibc
+  libgcc
+  libstdc++
+  lld
+  llvm
+  python
+  python-tqdm
+  zlib
+)
+makedepends=(
+  cpio
+  git
+  grep
+  pax-utils
+  python-jinja
+  python-msgpack
+  rust
+)
+checkdepends=(
+  cmake
+  cmocka
+  meson
+)
+provides=(
+  afl
+)
+conflicts=(
+  afl
+  aflplusplus
+)
+replaces=(
+  afl
+  aflplusplus
+)
+options=(!lto)
+source=(
+  "https://github.com/AFLplusplus/AFLplusplus/archive/refs/tags/v${pkgver}/${pkgname}-${pkgver}.tar.gz"
+  afl-5.03-fix-unit-test-for-frameshift.patch::https://github.com/AFLplusplus/AFLplusplus/commit/e045c646673f67628b3bbef2ee7306ac240a3c60.patch
+)
+sha256sums=('07f089e8591209862898c770a569d8e2b74b459fe967db323fc6a3924dcc82b5'
+            'a323863428fe263a70eeb96c780307e9c2eef6833976252cc5b295def3780d73')
+b2sums=('39b2ec8b31d01a18cbad78cc010d72b97c76ef9108b460b44f046b39798b40788f5af2dcc9c8aebc16633ce90bbf8fc968652d22b08e946273f8eb7606be96ce'
+        '777b5471c5d4f836b3be79d845932ed4edcf73a63c42d324b481004d58aba67737fe231071e85950592872a351193e0b406d4c3d8c29ba708ddf482310e30288')
+
+prepare() {
+  # https://github.com/AFLplusplus/AFLplusplus/issues/2643
+  # Drop afl+ +'s CFLAGS when building qemu due to broken escaping
+  sed -i 's|-cd qemu_mode && sh ./build_qemu_support.sh|-cd qemu_mode \&\& unset CFLAGS \&\& sh ./build_qemu_support.sh|' "AFLplusplus-${pkgver}"/GNUmakefile
+
+  cd "AFLplusplus-${pkgver}"
+
+  # handle patches
+  local src
+  for src in "${source[@]}"; do
+    src="${src%%::*}"
+    src="${src##*/}"
+    [[ $src = *.patch ]] || continue
+    msg2 "Applying patch $src..."
+    patch -Np1 < "../$src"
+  done
+}
+
+build() {
+  cd "AFLplusplus-${pkgver}"
+  CFLAGS=${CFLAGS/-fcf-protection/} make PREFIX=/usr
+}
+
+check() {
+  cd "AFLplusplus-${pkgver}"
+  # we don't need performance tests
+  rm -v test/test-performance.sh
+  # Unset our CFLAGS/CXXFLAGS for the tests since these may
+  # interact in unexpected ways with afl-cc instrumentation.
+  CFLAGS= CXXFLAGS= make ARCH= test
+}
+
+package() {
+  cd "AFLplusplus-${pkgver}"
+  CFLAGS=${CFLAGS/-fcf-protection/} make install PREFIX=/usr DESTDIR="${pkgdir}"
+  install -Dm 644 README.md -t "${pkgdir}/usr/share/doc/${pkgname}"
+}
+
+# vim: ts=2 sw=2 et:

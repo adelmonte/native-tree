@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-update
+pkgver=22.1.7
+pkgrel=1
+pkgdesc="A cargo subcommand for checking and applying updates to installed executables"
+arch=(x86_64)
+url="https://github.com/nabijaczleweli/cargo-update"
+license=('MIT')
+depends=('cargo' 'curl' 'glibc' 'libgcc' 'libgit2' 'openssl' 'zlib')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz"
+        "Cargo.lock")
+sha256sums=('4b660af764afb26fbb31f2a74d2ef353dda810ba629c421c0ace3ff693bc4fec'
+            '15c8f212e4e86ecc7368714b9064e354d3de4872640e1a1fd5d3f535904a8138')
+options=('!lto')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  cp "$srcdir/Cargo.lock" .
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  cargo build --release --frozen
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm755 "target/release/cargo-install-update" "$pkgdir/usr/bin/cargo-install-update"
+  install -Dm755 "target/release/cargo-install-update-config" "$pkgdir/usr/bin/cargo-install-update-config"
+
+  install -Dm644 "man/cargo-install-update.md" "$pkgdir/usr/share/doc/${pkgname}/cargo-install-update.md"
+  install -Dm644 "man/cargo-install-update-config.md" "$pkgdir/usr/share/doc/${pkgname}/cargo-install-update-config.md"
+  install -Dm644 "README.md" "$pkgdir/usr/share/doc/${pkgname}/README.md"
+  install -Dm644 "LICENSE" "$pkgdir/usr/share/licenses/${pkgname}/LICENSE"
+}
+
+# vim:set ts=2 sw=2 et:

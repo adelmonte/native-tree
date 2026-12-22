@@ -1,0 +1,59 @@
+# Maintainer: adelmonte
+
+pkgname=clonezilla
+pkgver=5.21.14
+pkgrel=1
+pkgdesc="ncurses partition and disk imaging/cloning program"
+arch=(x86_64)
+url="https://clonezilla.org"
+license=('GPL-2.0-only')
+depends=(
+        'drbl'
+        'partclone'
+        'ntfs-3g'
+        'ntfsprogs'
+        'partimage'
+        'pigz'
+        'sshfs'
+        'parted'
+        'gptfdisk'
+        'dosfstools'
+        'gzip'
+        'bzip2'
+        'pbzip2'
+        'lbzip2'
+        'lrzip'
+        'xz'
+        'pixz'
+        'lzop'
+        'python'
+        'libtorrent-rasterbar'
+        'ecryptfs-utils'
+        'screen'
+        'perl'
+        'cifs-utils'
+        'net-tools'
+        'which'
+        'jq'
+)
+makedepends=('git')
+optdepends=('netcat')
+backup=('etc/drbl/drbl-ocs.conf')
+source=(
+        "git+https://github.com/stevenshiau/clonezilla.git#tag=v${pkgver}"
+        usrbin.patch
+)
+sha256sums=('5c9b2d3a2367aaa3091f617843a005311af8ff24ecc0bcb759435d30d474340b'
+            '9340f18b27a1b3b41c4935c5831f6503e4cadf333f03433769906da40a6e38e6')
+
+prepare() {
+  cd $pkgname
+
+  patch -Np0 -i "$srcdir"/usrbin.patch
+}
+
+package() {
+  cd $pkgname
+
+  make DESTDIR="$pkgdir" install
+}

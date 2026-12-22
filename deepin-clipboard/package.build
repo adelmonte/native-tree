@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=deepin-clipboard
+pkgver=6.2.0
+pkgrel=1
+pkgdesc='DDE clipboard manager component'
+arch=(x86_64)
+url="https://github.com/linuxdeepin/dde-clipboard"
+license=('GPL-3.0-or-later' 'LGPL-3.0-or-later')
+depends=('dtk6core' 'dtk6gui' 'dtk6widget' 'gio-qt' 'qt6-base' 'qt6-declarative'
+         'deepin-shell' 'deepin-tray-loader')
+makedepends=('git' 'cmake' 'ninja' 'gtest' 'qt6-tools' 'extra-cmake-modules')
+groups=('deepin-extra')
+source=("git+https://github.com/linuxdeepin/dde-clipboard.git#tag=$pkgver")
+sha512sums=('3a9c30a4029d82235a18c18e10ce4fa1bf16c60262691037e88dc1a2754f15b331e486791def65e6faf436d91660765a59549da012832a5d0c5972c374306dd6')
+
+prepare() {
+  mkdir -p build
+}
+
+build() {
+  cd build
+  cmake -GNinja ../dde-clipboard
+  ninja
+}
+
+package() {
+  cd build
+  DESTDIR="$pkgdir" ninja install
+}

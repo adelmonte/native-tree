@@ -1,0 +1,51 @@
+# Maintainer: adelmonte
+
+pkgname=eslint
+pkgver=10.17.0
+pkgrel=1
+pkgdesc='An AST-based pattern checker for JavaScript'
+arch=(any)
+url=https://eslint.org
+license=(MIT)
+depends=(
+  acorn
+  nodejs
+)
+makedepends=(
+  git
+  jq
+  npm
+  python
+)
+options=(!emptydirs)
+source=("git+https://github.com/$pkgname/$pkgname.git#tag=v$pkgver")
+b2sums=('3599104b912013a2627311684b9120a7313c3446e133d60f3ca825bbf82acfce6183b0d9097bb2450acef86291178861fc9e18109af17bb62184b5b29b7dea18')
+
+prepare() {
+  cd $pkgname
+  npm install
+}
+
+check() {
+  cd $pkgname
+  node Makefile.js mocha
+}
+
+package() {
+  local mod_dir=/usr/lib/node_modules/$pkgname
+
+  install -d "$pkgdir"/{usr/{bin,share/{doc,licenses}/$pkgname},$mod_dir}
+  ln -s $mod_dir/bin/$pkgname.js "$pkgdir"/usr/bin/$pkgname
+  ln -s $mod_dir/README.md "$pkgdir"/usr/share/doc/$pkgname
+  ln -s $mod_dir/LICENSE "$pkgdir"/usr/share/licenses/$pkgname
+
+  cd $pkgname
+  npm prune --omit=dev
+
+  mapfile -t mod_files < <(jq -r '.files[]' package.json)
+  cp -r "${mod_files[@]}" node_modules package.json "$pkgdir"/$mod_dir
+  chmod +x "$pkgdir"/$mod_dir/bin/$pkgname.js
+
+  # Experimental dedup
+  rm -r "$pkgdir"/$mod_dir/node_modules/acorn
+}

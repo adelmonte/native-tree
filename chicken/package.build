@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=chicken
+pkgver=6.1.0
+pkgrel=1
+pkgdesc='Feature rich R5RS Scheme compiler and interpreter'
+arch=(x86_64)
+url='https://call-cc.org/'
+license=(BSD-3-Clause GPL-2.0-or-later custom:Public-Domain)
+makedepends=(chicken)
+optdepends=('tk: for the tcl/tk egg')
+options=(staticlibs)
+source=("https://code.call-cc.org/releases/$pkgver/$pkgname-$pkgver.tar.gz")
+b2sums=('4f3b91c86b72d46ed83c0a589a1ef88870fb399c58c5c4dd85cacbee50f4a6b4cb8e2510fb8878d650e4109584aadd82f740a035f4f8124d71cf9622933c4dfa')
+
+build() {
+  make -C $pkgname-$pkgver \
+    C_COMPILER_OPTIONS=" -fno-strict-aliasing -fwrapv -DHAVE_CHICKEN_CONFIG_H -Wl,--as-needed -ffat-lto-objects $CFLAGS -w" \
+    CSC_PROGRAM=chicken-csc \
+    CSI_PROGRAM=chicken-csi \
+    LINKER_OPTIONS=" -Wl,--as-needed $LDFLAGS" \
+    OPTIMIZE_FOR_SPEED=1 \
+    PLATFORM=linux \
+    PREFIX=/usr
+}
+
+package() {
+  cd $pkgname-$pkgver
+  make -j1 \
+    C_COMPILER_OPTIONS=" -fno-strict-aliasing -fwrapv -DHAVE_CHICKEN_CONFIG_H -Wl,--as-needed -ffat-lto-objects $CFLAGS -w" \
+    CSC_PROGRAM=chicken-csc \
+    CSI_PROGRAM=chicken-csi \
+    DESTDIR="$pkgdir" \
+    LINKER_OPTIONS=" -Wl,--as-needed $LDFLAGS" \
+    OPTIMIZE_FOR_SPEED=1 \
+    PLATFORM=linux \
+    PREFIX=/usr \
+    install
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

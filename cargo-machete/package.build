@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-machete
+pkgver=0.10.1
+pkgrel=1
+pkgdesc="Remove unused Rust dependencies"
+arch=(x86_64)
+url="https://github.com/bnjbvr/cargo-machete"
+license=('MIT')
+depends=('cargo')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
+sha256sums=('913be6da330551aa322d75aa3ccb8229b95902ce4098d6bedba66238b77a7e37')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  cargo build --release --frozen
+}
+
+# https://github.com/bnjbvr/cargo-machete/issues/140
+check() {
+  cd "$pkgname-$pkgver"
+  cargo test --release --locked -- --skip "test_ignore_target"
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm 755 "target/release/$pkgname" -t "$pkgdir/usr/bin"
+  install -Dm 644 README.md -t "$pkgdir/usr/share/doc/$pkgname"
+  install -Dm 644 LICENSE.md -t "$pkgdir/usr/share/licenses/$pkgname"
+}
+
+# vim:set ts=2 sw=2 et:

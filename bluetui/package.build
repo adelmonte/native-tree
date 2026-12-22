@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=bluetui
+pkgver=0.8.3
+pkgrel=1
+pkgdesc="TUI for managing bluetooth devices"
+arch=(x86_64)
+url="https://github.com/pythops/bluetui"
+license=('GPL-3.0-only')
+depends=('bluez' 'dbus' 'glibc' 'libgcc')
+makedepends=('cargo')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
+sha512sums=('07d4a89744aafedd60a0bef5acf749b7938de149d9b63694df16425675c9f0c331b5a0c3c29b1a464a08fc2e7c7d6c5f315d693ba3ea640b3520e65c3985b355')
+options=('!lto')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  cargo build --release --frozen
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm 755 "target/release/$pkgname" -t "$pkgdir/usr/bin"
+  install -Dm 644 Readme.md -t "$pkgdir/usr/share/doc/$pkgname"
+}
+
+# vim: ts=2 sw=2 et:

@@ -1,0 +1,56 @@
+# Maintainer: adelmonte
+
+pkgname=arti
+pkgver=2.9.0
+pkgrel=1
+pkgdesc="An implementation of Tor in Rust"
+arch=(x86_64)
+url="https://gitlab.torproject.org/tpo/core/arti"
+license=('MIT' 'Apache-2.0')
+depends=(
+  'glibc'
+  'libgcc'
+  'openssl' 'libssl.so'
+  'sqlite' 'libsqlite3.so'
+  'xz' 'liblzma.so'
+)
+makedepends=('cargo')
+backup=('etc/arti.d/arti.toml')
+options=('!lto')
+source=("$pkgname-$pkgver.tar.gz::$url/-/archive/$pkgname-v$pkgver/$pkgname-$pkgname-v$pkgver.tar.gz")
+sha256sums=('57e1cf074f96329ba610906d83cfa954455c4324d11d796e2df9db3bd3548989')
+b2sums=('3c09a3910d879c85b830d4a7800adcc6476b1efa96d0f354bf92e0bad7a6fa0fe1eb4a2cc7cec6e077943392a754d0e90fa3072619ec257ab20dd5967f122be9')
+
+prepare() {
+  mv "$pkgname-$pkgname-v$pkgver" "$pkgname-$pkgver"
+  cd "$pkgname-$pkgver"
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  cargo build --release --frozen --features full -p arti
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  cargo test --frozen
+  "target/release/$pkgname" --help
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm 755 "target/release/$pkgname" -t "$pkgdir/usr/bin"
+
+  # config
+  install -Dm 640 crates/arti/src/arti-example-config.toml "$pkgdir/etc/arti.d/arti.toml"
+
+  # docs
+  install -Dm 644 -t "$pkgdir/usr/share/doc/$pkgname" \
+    README.md \
+    crates/arti/src/arti-example-config.toml
+
+  install -Dm 644 LICENSE-MIT -t "$pkgdir/usr/share/licenses/$pkgname"
+}
+
+# vim:set ts=2 sw=2 et:

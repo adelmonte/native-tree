@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=cockpit-podman
+pkgver=135
+pkgrel=1
+pkgdesc='Cockpit UI for podman containers'
+arch=(any)
+url='https://github.com/cockpit-project/cockpit-podman'
+license=(LGPL-2.1-or-later)
+depends=(cockpit podman)
+makedepends=(nodejs esbuild)
+source=("https://github.com/cockpit-project/$pkgname/releases/download/$pkgver/$pkgname-$pkgver.tar.xz"
+	"https://github.com/cockpit-project/$pkgname/releases/download/$pkgver/$pkgname-node-$pkgver.tar.xz")
+sha256sums=('f2b288eceec8921f504bfb89b7cc1164cd04a1d6f8a05f0030633e83a6ed336d'
+            '6c28dda538f1dee0169b320a500b1898ecad29dbbf26afc4609d787eb79e14a1')
+
+prepare() {
+  cd $pkgname
+  ln -sf ../node_modules
+  rm -rf dist runtime-npm-modules.txt metafile.json
+}
+
+build() {
+  cd $pkgname
+  NODE_ENV=production NODE_PATH=/usr/lib/node_modules ./build.js
+}
+
+package() {
+  cd $pkgname
+  make PREFIX=/usr DESTDIR="$pkgdir" install
+}

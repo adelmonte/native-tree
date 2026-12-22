@@ -1,0 +1,64 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-outdated
+pkgver=0.20.0
+pkgrel=1
+pkgdesc="A cargo subcommand for displaying when Rust dependencies are out of date"
+url="https://github.com/kbknapp/cargo-outdated"
+arch=(x86_64)
+license=('MIT')
+depends=(
+  'cargo'
+  'curl'
+  'glibc'
+  'libgcc'
+  'libgit2'
+  'libssh2'
+  'openssl'
+  'sqlite'
+)
+makedepends=(
+  'openssl-3'
+)
+source=("${pkgname}-${pkgver}.tar.gz::https://github.com/kbknapp/cargo-outdated/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('dca410981933dff2021e4c7606c6a8aeb13bf67ed9efed6068cb8d6befab3b69')
+b2sums=('6b1ec7e8a737b2f9c17c3c4c09e903e008666b63c6d789e0cbf18beb0eb1849a5aa67249f574d71e0d30d91efed7e42f9e94781f08d4bbbd82adc3b8b5845c30')
+
+# Use debug
+export CARGO_PROFILE_RELEASE_DEBUG=2 CARGO_PROFILE_RELEASE_STRIP=false
+
+# Use LTO
+export CARGO_PROFILE_RELEASE_LTO=true CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
+
+# System packages
+export LIBGIT2_NO_VENDOR=1
+export LIBSSH2_SYS_USE_PKG_CONFIG=1
+export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
+
+prepare() {
+  cd "${pkgname}-${pkgver}"
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd "${pkgname}-${pkgver}"
+
+  PKG_CONFIG_PATH=/usr/lib/openssl-3/pkgconfig \
+    cargo build --frozen --release
+}
+
+package() {
+  depends+=(
+    'libcurl.so'
+    'libgit2.so'
+    'libsqlite3.so'
+    'libssh2.so'
+    'libssl.so'
+  )
+
+  cd "${pkgname}-${pkgver}"
+  install -Dm755 "target/release/${pkgname}" -t "${pkgdir}/usr/bin"
+  install -Dm644 LICENSE-MIT -t "${pkgdir}/usr/share/licenses/${pkgname}"
+}
+
+# vim:set sw=2 sts=-1 et:

@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=clap
+pkgver=1.2.11
+pkgrel=1
+pkgdesc="CLever Audio Plugin API"
+arch=(any)
+url="https://github.com/free-audio/clap"
+license=(MIT)
+makedepends=(cmake)
+source=($pkgname-$pkgver.tar.gz::$url/archive/refs/tags/$pkgver.tar.gz)
+sha512sums=('f872baaa62fc1e593b4b7992711159e20a4502ba1b87b91b0fe71da2f396716ae4b556ba8fe8e466ca1927507fa7e943babab5b5f30f0a6145c1554c03e817c8')
+b2sums=('40c0e18fc6e640832832e754328ae68231c1a038672cb5c0f32409f4b4fef69ec1131bde6e4b11aa58736d8e7fbcb92bb0b47bd3d87ae83baeabf862ade8f498')
+
+build() {
+  local cmake_options=(
+    -B build
+    -D CMAKE_BUILD_TYPE=None
+    -D CMAKE_INSTALL_PREFIX=/usr
+    -S $pkgname-$pkgver
+    -W no-dev
+  )
+
+  cmake "${cmake_options[@]}"
+  cmake --build build
+}
+
+check() {
+  ctest --test-dir build --output-on-failure
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -vDm 644 $pkgname-$pkgver/LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

@@ -1,0 +1,64 @@
+# Maintainer: adelmonte
+
+pkgname=diesel-cli
+pkgver=2.4.1
+pkgrel=1
+pkgdesc="CLI for the Diesel crate"
+arch=(x86_64)
+url="https://diesel.rs/"
+license=('MIT' 'Apache-2.0')
+replaces=('diesel_cli')
+depends=(
+  'glibc'
+  'libgcc'
+  'mariadb-libs' 'libmariadb.so'
+  'postgresql-libs' 'libpq.so'
+  'sqlite' 'libsqlite3.so'
+)
+makedepends=('cargo')
+source=(https://github.com/diesel-rs/diesel/archive/v${pkgver}/${pkgname}-${pkgver}.tar.gz
+        Cargo.lock)
+sha512sums=('2e2b607964a4c1a08cfa5de018985922fcc21aa90067a165216131788ce27f0c685c7537487cfa72236da67589e96bfb9d3abf2dc0acdb7b7070b35fe967b7f7'
+            '73c49b41204a6bee45a515110716ed2d4417eb2a6bd7b48b889a251a9216eb02288db77adc8da4b174a5080ffe2ac26fa2bc4b62b2faa20f173f6c3057972ece')
+b2sums=('27c02018aee85fc3ffb5917f2b5f7068a17214f8470f772ee50152838ca25d0e5bed65bbce5efd5e6a062129258bb7875ddf995aba6846f00fa204e072c356e0'
+        'aa479262a6008720c7557f987baf90f3f8f8196c1eead08319b0c5a9a29a1d70027c35531efe9273e567f0f9f58d3928e534018ab63dacce2d1b8e5ee0802554')
+
+prepare() {
+  cp Cargo.lock "diesel-${pkgver}"
+  cd "diesel-${pkgver}/diesel_cli"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+updlockfiles() {
+  cd "diesel-${pkgver}"
+  rm -f Cargo.lock rust-toolchain.toml
+  cargo update
+  cp Cargo.lock "${outdir}/"
+}
+
+build() {
+  cd "diesel-${pkgver}/diesel_cli"
+  RUSTFLAGS="--cap-lints allow" cargo build --frozen --release
+}
+
+check() {
+  cd "diesel-${pkgver}/diesel_cli"
+  # tests require a debug build to be present
+  RUSTFLAGS="--cap-lints allow" cargo test --no-default-features --features sqlite
+}
+
+package() {
+  cd "diesel-${pkgver}"
+  install -Dm755 "target/release/diesel" "${pkgdir}/usr/bin/diesel"
+
+  install -d "${pkgdir}/usr/share/bash-completion/completions" \
+             "${pkgdir}/usr/share/zsh/site-functions" \
+             "${pkgdir}/usr/share/fish/vendor_completions.d"
+  "${pkgdir}/usr/bin/diesel" completions bash > "${pkgdir}/usr/share/bash-completion/completions/diesel"
+  "${pkgdir}/usr/bin/diesel" completions zsh > "${pkgdir}/usr/share/zsh/site-functions/_diesel"
+  "${pkgdir}/usr/bin/diesel" completions fish > "${pkgdir}/usr/share/fish/vendor_completions.d/diesel.fish"
+
+  install -Dm644 LICENSE-MIT -t "${pkgdir}/usr/share/licenses/${pkgname}"
+}
+
+# vim:set ts=2 sw=2 et:

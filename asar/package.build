@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=asar
+pkgver=4.3.4
+pkgrel=1
+pkgdesc='Creating Electron app packages'
+arch=(any)
+url='https://github.com/electron/asar'
+license=('MIT')
+depends=('nodejs')
+makedepends=('npm' 'typescript')
+options=(!emptydirs)
+source=("${pkgname}-${pkgver}.tar.gz::https://github.com/electron/asar/archive/refs/tags/v${pkgver}.tar.gz")
+sha512sums=('14531125b87636034cd7bf8ff0ef941e7ad1febe6152557408603f622890cf6e90d394ec1a6a755fff2d370016777b5c9f338d6e206d089e05213996adda7d40')
+
+build() {
+  cd asar-$pkgver
+  # electron binary is unnecessary for building this package.
+  export ELECTRON_SKIP_BINARY_DOWNLOAD=1
+  npm i --force
+  npm run build
+}
+
+package() {
+  export ELECTRON_SKIP_BINARY_DOWNLOAD=1
+  npm install --install-links -g --prefix "${pkgdir}/usr" ./asar-${pkgver}
+  chown -R root:root "${pkgdir}"
+
+  install -Dm644 "${pkgdir}/usr/lib/node_modules/@electron/asar/LICENSE.md" "${pkgdir}/usr/share/licenses/asar/LICENSE.md"
+}

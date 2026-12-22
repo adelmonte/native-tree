@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-tarpaulin
+pkgver=0.38.1
+pkgrel=1
+pkgdesc="Tool to analyse test coverage of cargo projects"
+arch=(x86_64)
+url=https://github.com/xd009642/tarpaulin
+license=('Apache-2.0' 'MIT')
+depends=(
+  'cargo'
+  'glibc'
+  'libgcc'
+  'libcurl.so'
+  'openssl'
+  'libssh2'
+  'libgit2'
+  'zlib'
+)
+makedepends=('git')
+source=("$pkgname-$pkgver::git+$url.git#tag=$pkgver")
+b2sums=('8ea6944aa18438f977e20b0947ec31de0b2cfeabd64a875d4258c113f6b848f1c570e46978e048e947b7540838348faf46c8241a1ef3e9e0a86d2f2755241127')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  export LIBGIT2_NO_VENDOR=1
+  export LIBSSH2_SYS_USE_PKG_CONFIG=1
+  cargo build --release --frozen
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm 755 "target/release/${pkgname}" -t "${pkgdir}"/usr/bin/
+  install -Dm 644 README.md -t "${pkgdir}/usr/share/doc/${pkgname}"
+  install -Dm 644 LICENSE-MIT -t "${pkgdir}/usr/share/licenses/${pkgname}"
+}
+
+# vim: ts=2 sw=2 et:

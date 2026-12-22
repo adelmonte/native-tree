@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=coffeescript
+pkgver=2.7.1
+pkgrel=1
+pkgdesc='CoffeeScript is a little language that compiles into JavaScript'
+arch=(any)
+url='https://coffeescript.org'
+license=('MIT')
+depends=('nodejs')
+makedepends=('git' 'npm')
+provides=("coffee-script=$pkgver")
+conflicts=('coffee-script')
+replaces=('coffee-script')
+source=("git+https://github.com/jashkenas/coffeescript.git#tag=$pkgver")
+sha512sums=('8cdb3ed2f2152a90ce4cb2bbc2dbc57e3b5b98107b0dc511471d1a7a1f4446c6d0bba07e7a7b18166a72b00a54ce6759f7bdf9d1dbf49ee26ab56b25eeee624e')
+
+build() {
+  cd $pkgname
+  npm pack
+}
+
+package() {
+  npm install -g --prefix "$pkgdir"/usr "$srcdir"/$pkgname/$pkgname-$pkgver.tgz
+
+  # Non-deterministic race in npm gives 777 permissions to random directories.
+  # See https://github.com/npm/npm/issues/9359 for details.
+  chmod -R u=rwX,go=rX "$pkgdir"
+
+  chown -R root:root "$pkgdir"
+
+  mkdir -p "$pkgdir/usr/share/licenses/$pkgname"
+  ln -s "../../../lib/node_modules/$pkgname/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/"
+}

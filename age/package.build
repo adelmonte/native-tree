@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=age
+pkgver=1.4.0
+pkgrel=1
+pkgdesc='A simple, modern and secure file encryption tool'
+arch=(x86_64)
+url="https://github.com/FiloSottile/$pkgname"
+license=('BSD-3-Clause')
+depends=('glibc')
+makedepends=('go')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
+sha512sums=('0483f0760f39ad1bf67df8dd34e7f231e26ef71e7d9770ea6796cca67417ea174f7d9ac20b24b8178c48b0675a15056f1dd98abc7c9fb560b7f324a8322968d2')
+
+build() {
+    cd "$pkgname-$pkgver"
+    go build \
+      -trimpath \
+      -buildmode=pie \
+      -mod=readonly \
+      -modcacherw \
+      -ldflags "-X main.Version=$pkgver -linkmode external -extldflags \"$LDFLAGS\"" \
+      -o . ./...
+}
+
+check() {
+    cd "$pkgname-$pkgver"
+    go test ./...
+}
+
+package() {
+    cd "$pkgname-$pkgver"
+    for b in age age-keygen age-plugin-batchpass age-inspect; do
+        install -Dm755 -t "$pkgdir/usr/bin/" "$b"
+        install -Dm644 -t "$pkgdir/usr/share/man/man1/" "doc/$b.1"
+    done
+
+    install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname/" LICENSE
+}

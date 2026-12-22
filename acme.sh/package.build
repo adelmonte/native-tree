@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=acme.sh
+pkgver=3.1.8
+pkgrel=1
+pkgdesc='An ACME Shell script, an acme client alternative to certbot'
+arch=(any)
+url='https://github.com/acmesh-official/acme.sh'
+license=('GPL-3.0-only')
+depends=('bash')
+makedepends=('git')
+optdepends=('socat: for standalone mode'
+            'python: for standalone mode without socat'
+            'oath-toolkit: Used to compute the OTP for some DNS providers')
+source=("git+$url.git#tag=$pkgver")
+sha512sums=('d976ebd72f7785988d5c45534da5220a6742942f482e4472803bc20e3f586fb0bad6859b382d9e4315a8871d0036bf783cce3ea6ecc8f1e31729161d74c13937')
+
+package() {
+  cd $pkgname
+
+  install -dm755 "$pkgdir"/usr/share/acme.sh/deploy
+  install -dm755 "$pkgdir"/usr/share/acme.sh/dnsapi
+  install -dm755 "$pkgdir"/usr/share/acme.sh/notify
+  install -dm755 "$pkgdir"/usr/share/bash-completion/completions
+  install -dm755 "$pkgdir"/usr/bin
+
+  install -m755 acme.sh "$pkgdir"/usr/share/acme.sh/
+  install -m644 acme.sh.completion "$pkgdir"/usr/share/bash-completion/completions/acme.sh
+  install -m644 deploy/*.sh "$pkgdir"/usr/share/acme.sh/deploy/
+  install -m644 dnsapi/*.sh "$pkgdir"/usr/share/acme.sh/dnsapi/
+  install -m644 notify/*.sh "$pkgdir"/usr/share/acme.sh/notify/
+
+  install -Dm755 /dev/stdin "$pkgdir"/usr/bin/acme.sh <<'EOF'
+#!/bin/sh
+export ACME_PACKAGED=1
+exec /usr/share/acme.sh/acme.sh "$@"
+EOF
+}

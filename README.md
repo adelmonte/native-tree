@@ -15,15 +15,15 @@ $ buildbot build hyperfine
 
 | Tier | Holds | Packages |
 |---|---|---|
-| `base` | What a text-mode install is made of, and what that needs to run | 196 |
-| `desktop` | What the native desktop adds, and what that needs to run | 133 |
-| `catalogue` | Everything else, and what the other two need only to be built | 2446 |
+| `base` | What a text-mode install is made of, and what that needs to run | 197 |
+| `desktop` | What the native desktop adds, and what that needs to run | 141 |
+| `catalogue` | Everything else, and what the other two need only to be built | 3238 |
 
 Base and desktop are owned: they're the build files native's own systems are built from, and meant to be reviewed. That review hasn't been done yet. The catalogue isn't reviewed.
 
-A catalogue package with `system = true` does more than put a program on the system: it has a daemon, a part of the login, session or boot, udev rules, kernel module settings, PAM files or a setuid program. Look at those before you use them. There are 198.
+A catalogue package with `system = true` does more than put a program on the system: it has a daemon, a part of the login, session or boot, udev rules, kernel module settings, PAM files or a setuid program. Look at those before you use them. There are 223.
 
-Both owned tiers are incomplete. Some of native's own programs (`native`, `buildbot`, `init-sv` and most of the desktop's among them) aren't here, because their build files take the source from an archive that isn't published. `mesa` isn't either: the one there is makes drivers for Intel GPUs only.
+Both owned tiers are incomplete. Some of native's own programs (`native`, `buildbot` and the core daemons among them) aren't here, because their build files take the source from an archive that isn't published. `mesa` isn't either: the one there is makes drivers for Intel GPUs only.
 
 ## Status
 
@@ -35,9 +35,9 @@ Both owned tiers are incomplete. Some of native's own programs (`native`, `build
 
 Some of the desktop's packages (`dbus`, `libglvnd` and `libxkbcommon`, for example) still depend on X11 libraries, so those are in the desktop tier too. A package that needs an X server only for its tests is built without running them, and its build file says so.
 
-The catalogue's build files were generated from existing packaging and checked by a program, not by a person, except the 143 that base and desktop need to be built, which come from the same place as those. The checks are static: bash and `package-build info` can read it, its fields, checksums and files are there, and nothing in it refers to tools a native system doesn't have. The owned tiers are copied as they are, and only read.
+The catalogue's build files were generated from existing packaging and checked by a program, not by a person, except the 143 that base and desktop need to be built, which come from the same place as those. The checks are static: bash and `package-build info` can read it, its fields, checksums and files are there, and nothing in it refers to tools a native system doesn't have. The owned tiers are copied with few changes, and only read. Some of their packages have a service file added here, for init-sv; `package-build` makes the ones for the other inits from it.
 
-Many packages aren't complete yet: 1645 of these 2775 need at least one package that isn't here, so it has to be in your own tree first. 530 were built. This covers only part of what's planned.
+Many packages aren't complete yet: 1927 of these 3576 need at least one package that isn't here, so it has to be in your own tree first. 581 were built. This covers only part of what's planned.
 
 A package without a `release-check.toml` isn't updated by itself.
 

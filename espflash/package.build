@@ -1,0 +1,59 @@
+# Maintainer: adelmonte
+
+pkgname=espflash
+pkgver=4.7.0
+pkgrel=1
+pkgdesc="Cargo subcommand for flashing Espressif devices over serial"
+url='https://github.com/esp-rs/espflash'
+arch=(x86_64)
+license=('Apache-2.0' 'MIT')
+depends=(
+  'glibc'
+  'libgcc'
+)
+makedepends=(
+  'cargo'
+)
+provides=('cargo-espflash')
+conflicts=('cargo-espflash')
+replaces=('cargo-espflash')
+options=(!lto)
+source=(https://github.com/esp-rs/${pkgname}/archive/v${pkgver}/${pkgname}-${pkgver}.tar.gz)
+sha256sums=('c8ded03faad091d502b9c4d755e4b04636a7a9ee721baa6bf1492075fc8224c4')
+b2sums=('31c59fb9d0040cf77438a702cbc2ab8c5bb847581899a3cc6556153311513b964e946601826f1a8ded6daeead740d60b9387dcb8311e7d1009b683e8fe8e4a19')
+
+prepare() {
+  cd ${pkgname}-${pkgver}
+
+  cargo fetch --target "$(rustc --print host-tuple)" --locked
+}
+
+build() {
+  cd ${pkgname}-${pkgver}
+  cargo build --frozen --release
+}
+
+check() {
+  cd ${pkgname}-${pkgver}
+  cargo test --frozen --workspace
+}
+
+package() {
+  cd ${pkgname}-${pkgver}
+  install -Dm 755 -t "${pkgdir}/usr/bin" \
+    target/release/espflash \
+    target/release/cargo-espflash
+
+  # install completions
+  install -d "${pkgdir}/usr/share/bash-completion/completions" \
+    "${pkgdir}/usr/share/zsh/site-functions" \
+    "${pkgdir}/usr/share/fish/vendor_completions.d"
+  "${pkgdir}/usr/bin/${pkgname}" completions bash >"${pkgdir}/usr/share/bash-completion/completions/${pkgname}"
+  "${pkgdir}/usr/bin/${pkgname}" completions zsh >"${pkgdir}/usr/share/zsh/site-functions/_${pkgname}"
+  "${pkgdir}/usr/bin/${pkgname}" completions fish >"${pkgdir}/usr/share/fish/vendor_completions.d/${pkgname}.fish"
+
+  # licenses
+  install -Dm 644 -t "${pkgdir}/usr/share/licenses/${pkgname}" LICENSE-*
+}
+
+# vim: ts=2 sw=2 et:

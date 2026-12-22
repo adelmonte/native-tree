@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=deepin-launchpad
+pkgver=6.3.1
+pkgrel=1
+pkgdesc='The "launcher" or "start menu" component for DDE - next generation'
+arch=(x86_64)
+url="https://github.com/linuxdeepin/dde-launchpad"
+license=('BSL-1.0' 'CC-BY-4.0' 'CC0-1.0' 'GPL-3.0-or-later' 'LGPL-2.0-or-later' 'MIT')
+groups=('deepin')
+# dtk6declarative: qml: org.deepin.dtk
+depends=('qt6-base' 'qt6-declarative' 'qt6-svg' 'dtk6core' 'dtk6gui' 'dtk6declarative'
+         'glib2' 'appstream-qt' 'deepin-application-manager' 'deepin-shell' 'glibc' 'libgcc' 'libstdc++'
+         'qt6-wayland' 'wayland')
+makedepends=('git' 'cmake' 'ninja' 'gtest' 'qt6-tools' 'clang')
+provides=('deepin-launcher')
+conflicts=('deepin-launcher')
+replaces=('deepin-launcher')
+source=("git+https://github.com/linuxdeepin/dde-launchpad.git#tag=$pkgver")
+sha512sums=('fd237209bbae5034525e29a6b5f3a1d2a57482a812c2ae91165386e74cfc3f9f8114bffb02f3a5793c192c7748700babafe45ee3e95fc711b3666d06f8432783')
+
+build() {
+  cd dde-launchpad
+  cmake . -GNinja -DCMAKE_INSTALL_PREFIX=/usr
+  ninja
+}
+
+package() {
+  cd dde-launchpad
+  DESTDIR="$pkgdir" ninja install
+}

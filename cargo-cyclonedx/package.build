@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+_upstream_name=cyclonedx-rust-cargo
+pkgname=cargo-cyclonedx
+pkgver=0.5.10
+pkgrel=1
+pkgdesc="Creates CycloneDX Software Bill of Materials (SBOM) from Rust (Cargo) projects"
+arch=(x86_64)
+url="https://github.com/CycloneDX/cyclonedx-rust-cargo"
+license=(Apache-2.0)
+depends=(
+  cargo
+  glibc
+  libgcc
+)
+makedepends=(rust)
+source=(
+  $pkgname-$pkgver.tar.gz::$url/archive/refs/tags/$pkgname-$pkgver.tar.gz
+)
+sha512sums=('55b334566fc49c54198cb80ac745bb9bda7a0094d5052f8e518ef3d0d4bd6145fe53d2b6b5394c6c5ec774da5a2645599591cb42910a6fe06df6639a41be7180')
+b2sums=('b743c0564b5a7998ea1365515dfa0a5969f5b0223c0cca6233903daf4393460401ebb86efe579d291be8981bfcede1fa50b6cecba92d3a8215552d7fd7d23a40')
+
+prepare() {
+  cd $_upstream_name-$pkgname-$pkgver
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd $_upstream_name-$pkgname-$pkgver
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  cd $_upstream_name-$pkgname-$pkgver
+  # NOTE: use different target dir to have reproducible executable
+  export CARGO_TARGET_DIR=target_test
+  cargo test --frozen --all-features --workspace
+}
+
+package() {
+  cd $_upstream_name-$pkgname-$pkgver
+  install -vDm 755 "target/release/$pkgname" -t "$pkgdir/usr/bin/"
+  install -vDm 644 $pkgname/README.md -t "$pkgdir/usr/share/doc/$pkgname/"
+}

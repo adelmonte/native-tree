@@ -1,0 +1,57 @@
+# Maintainer: adelmonte
+
+pkgname=liblouis
+pkgver=3.40.0
+pkgrel=1
+pkgdesc='Braille translator and back-translator library'
+arch=(x86_64)
+url='https://liblouis.io/'
+license=('GPL-3.0-or-later AND LGPL-2.1-or-later')
+depends=(
+  glibc
+  libyaml
+)
+makedepends=(
+  git
+  help2man
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+)
+optdepends=('python: Python bindings')
+source=("git+https://github.com/liblouis/liblouis.git#tag=v$pkgver")
+b2sums=(348306e4d5ea0a5c8d439c41cc996512f919c4f673fea2333c43d6ddce39177acbe2185cd7dbd34bbe50adfd74b0d2c4d7c3bd5f03950110b66c87b1e9e15053)
+validpgpkeys=(E9DDC8901A42F78B79CDC46042A55BD5EA40AB1A) # Christian Egli
+
+prepare() {
+  cd $pkgname
+  autoreconf -fiv
+}
+
+build() {
+  cd $pkgname
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var \
+    --enable-ucs4
+  sed -i -e 's/ -shared / -Wl,-O1,--as-needed\0/g' libtool
+  make
+
+  cd python
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd $pkgname
+  make check
+}
+
+package() {
+  cd $pkgname
+  make DESTDIR="$pkgdir" install
+
+  cd python
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=chrono
+pkgver=1.0.3
+pkgrel=1
+pkgdesc='Natural language date and time parser library for Vala/GLib applications'
+arch=(x86_64)
+url='https://github.com/alainm23/chrono'
+license=(GPL-3.0-or-later)
+depends=(
+  glib2
+  glibc
+  libgee
+)
+makedepends=(
+  git
+  meson
+  vala
+)
+source=("git+https://github.com/alainm23/chrono.git#tag=$pkgver")
+b2sums=('4bdbd36d87c1cac542da31139ef6b24989381d790cad52670c8ee21b0da735e6799320b06f31136af8c11a226b909cb04fef4a7a1275d01947e20f73208272dd')
+
+build() {
+  buildbot-meson $pkgname build \
+    -D tests=true
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=wasm-pack
+pkgver=0.15.1
+pkgrel=1
+pkgdesc="Your favorite rust -> wasm workflow tool!"
+arch=(x86_64)
+url="https://github.com/rustwasm/wasm-pack"
+license=('MIT' 'Apache-2.0')
+depends=('bzip2' 'glibc' 'libgcc' 'xz' 'zstd')
+makedepends=('cargo')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
+sha384sums=('863133a9ce3990d7ad16f4919c7558a5b5e26a12ecd196665b285f5dacf1ca5a0a5e63ace2efb9ecb3818df9fae3dc81')
+options=('!lto')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  ZSTD_SYS_USE_PKG_CONFIG=1 cargo build --frozen --release
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm 755 "target/release/$pkgname" -t "$pkgdir/usr/bin"
+  install -Dm 644 README.md -t "$pkgdir/usr/share/doc/$pkgname"
+  install -Dm 644 LICENSE-MIT -t "$pkgdir/usr/share/licenses/$pkgname"
+}
+
+# vim: ts=2 sw=2 et:

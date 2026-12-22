@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-semver-checks
+pkgver=0.52.0
+pkgrel=1
+pkgdesc='Scan your Rust crate for semver violations'
+url='https://github.com/obi1kenobi/cargo-semver-checks'
+license=('Apache-2.0' 'MIT')
+arch=(x86_64)
+depends=('cargo' 'glibc' 'libgcc' 'openssl' 'zlib')
+makedepends=('git' 'cmake')
+options=('!lto')
+source=("$pkgname-$pkgver::git+$url.git#tag=v$pkgver")
+sha256sums=('5addc1051a3eed6670c9d0005d8a2e75b71395ecaa87a7f02f112090871a8800')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  cargo build --release --frozen
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  ./scripts/regenerate_test_rustdocs.sh
+  cargo test --frozen
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm 755 "target/release/$pkgname" -t "$pkgdir/usr/bin"
+  install -Dm 644 README.md -t "$pkgdir/usr/share/doc/$pkgname"
+  install -Dm 644 LICENSE-MIT -t "$pkgdir/usr/share/licenses/$pkgname"
+}
+
+# vim:set ts=2 sw=2 et:

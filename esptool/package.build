@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=esptool
+pkgver=5.7.0
+pkgrel=1
+pkgdesc='Espressif SoC serial bootloader utility'
+arch=(any)
+url='https://github.com/espressif/esptool'
+license=('GPL-2.0-or-later AND BSD-3-Clause AND MIT AND (Apache-2.0 OR MIT)')
+makedepends=(git python-build python-installer python-wheel)
+depends=(
+  python
+  python-pyserial
+  python-reedsolo
+  python-cryptography
+  python-yaml
+  python-intelhex
+  python-click
+  python-rich-click
+  python-esp-pylib
+  python-rich
+)
+optdepends=(
+  'python-python-pkcs11: Support for HSM devices'
+  'python-websockets: IDE integration (ESP_IDE_WS)'
+)
+source=("git+$url.git#tag=v$pkgver"
+        "pyserial-LICENSE.txt::https://raw.githubusercontent.com/pyserial/pyserial/v3.5/LICENSE.txt")
+b2sums=('42fa33087cd7da15b4dacf2c6219221a8f200fbcb85a8aa881b48d3fd7a462b9df7a90c8afc276ead0a0628e8576c2d1ed65afa0f0485fe96cc616ddba2e1af4'
+        '40dabd96de3160b6754146e97774d8f545410486ad1350c9a4d42248c2aea1f79df7e4bde681aa32926009707827dc6e438968d7a02bf86126561db46cb26f44')
+
+build() {
+  cd $pkgname
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd $pkgname
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 esptool/targets/stub_flasher/2/LICENSE-{APACHE,MIT} -t "$pkgdir"/usr/share/licenses/$pkgname/
+  # esp_rfc2217_server derives from pyserial's rfc2217_server.py
+  install -Dm644 ../pyserial-LICENSE.txt "$pkgdir"/usr/share/licenses/$pkgname/LICENSE-pyserial
+  sed -n '/^# The MIT License/,/^# THE SOFTWARE\.$/s/^# \?//p' espefuse/efuse/bitstring.py \
+    | install -Dm644 /dev/stdin "$pkgdir"/usr/share/licenses/$pkgname/LICENSE-bitstring
+}

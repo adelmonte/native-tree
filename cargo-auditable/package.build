@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-auditable
+pkgver=0.7.8
+pkgrel=1
+pkgdesc="A cargo-subcommand to make production Rust binaries auditable"
+arch=(x86_64)
+url="https://github.com/rust-secure-code/cargo-auditable"
+license=('Apache-2.0' 'MIT')
+depends=('cargo' 'glibc' 'libgcc')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
+sha512sums=('12719f53a2a0c274738a1bdb382867a0b4992f5a52e6db96b80bf4037bcbda64bb72bb35f2c46c8941523a5d6891a257a7547c25789486bf75a4d7a81f1f4b90')
+
+prepare() {
+  cd "$srcdir/$pkgname-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "$srcdir/$pkgname-$pkgver"
+  cargo build --release --frozen --features wasm
+}
+
+check() {
+  cd "$srcdir/$pkgname-$pkgver"
+  cargo test --frozen -- --skip "test_wasm"
+}
+
+package() {
+  cd "$srcdir/$pkgname-$pkgver"
+  install -Dm755 "target/release/$pkgname" "$pkgdir/usr/bin/$pkgname"
+  install -Dm644 LICENSE-MIT -t "$pkgdir/usr/share/licenses/$pkgname"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/$pkgname"
+  install -Dm644 "$pkgname/$pkgname.1" -t "$pkgdir/usr/share/man/man1"
+}
+
+# vim: ts=2 sw=2 et:

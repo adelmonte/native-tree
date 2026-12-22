@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=dux-gop
+_pkgname=dgop
+pkgver=2.2.1
+pkgrel=1
+pkgdesc='System monitoring CLI + REST API'
+arch=(x86_64)
+url="https://github.com/duxlabs-dev/$pkgname"
+license=(MIT)
+depends=(glibc)
+provides=("dgop=$pkgver")
+conflicts=(dgop)
+replaces=(dgop)
+makedepends=(go)
+_archive="$pkgname-$pkgver"
+source=("$url/archive/v$pkgver/$_archive.tar.gz")
+sha256sums=('d21cf48a3e62925347d8d98932f9570f29622bd30703d7baedeb85a5a03bb695')
+
+prepare() {
+	cd "$_archive"
+	export CGO_CPPFLAGS="$CPPFLAGS"
+	export CGO_CFLAGS="$CFLAGS"
+	export CGO_CXXFLAGS="$CXXFLAGS"
+	export CGO_LDFLAGS="$LDFLAGS"
+	export GOFLAGS="-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw"
+	go build "./cmd/$_pkgname"
+}
+
+package() {
+	cd "$_archive"
+	install -Dm0755 -t "$pkgdir/usr/bin/" "$_pkgname"
+	install -Dm0644 -t "$pkgdir/usr/share/licenses/$pkgname/" LICENSE
+}

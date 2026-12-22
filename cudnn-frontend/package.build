@@ -1,0 +1,79 @@
+# Maintainer: adelmonte
+
+pkgbase=cudnn-frontend
+pkgname=(${pkgbase} python-${pkgbase})
+pkgver=1.35.1
+pkgrel=1
+pkgdesc="Modern, open-source entry point to the cuDNN library"
+arch=(x86_64)
+url="https://docs.nvidia.com/deeplearning/cudnn/latest/"
+license=("MIT")
+makedepends=(
+	git
+	cmake
+	ninja
+	cuda
+	cudnn
+	catch2
+	nanobind
+	python
+	python-build
+	python-installer
+	python-wheel
+	python-setuptools
+)
+source=("$pkgname-$pkgver.tar.gz::https://github.com/NVIDIA/cudnn-frontend/archive/refs/tags/${pkgver}.tar.gz"
+	pyproject.patch)
+sha256sums=('786298536840f163aee4ec1e76d3e9419b7862d4372e489d440cb01e33c25836'
+            '9fa9afab152caf6f11dbf850aecfafa18d8cb3d24c298c682a779bcb22a1159f')
+
+prepare() {
+	cd ${pkgname}-${pkgver}
+	# Drop cmake, ninja, and pybind11 dependencies from pyproject.toml
+	patch -p1 < ../pyproject.patch
+}
+
+build() {
+	local cmake_args=(
+		-Wno-dev
+		-G Ninja
+		-B build
+		-S ${pkgbase}-${pkgver}
+		-D CMAKE_BUILD_TYPE=None
+		-D CMAKE_INSTALL_PREFIX=/usr
+	)
+	echo "Build C++ library"
+	cmake "${cmake_args[@]}"
+	cmake --build build
+
+	echo "Build python wrapper"
+	cd ${pkgbase}-${pkgver}
+	python -m build --wheel --no-isolation
+}
+
+package_cudnn-frontend() {
+	depends+=(
+		glibc
+		libstdc++
+		libgcc
+		cuda
+		cudnn
+	)
+	DESTDIR="${pkgdir}" cmake --install build
+	cd ${pkgbase}-${pkgver}
+	install -Dm644 LICENSE.txt "${pkgdir}"/usr/share/licenses/${pkgname}/LICENSE
+}
+
+package_python-cudnn-frontend() {
+	depends+=(
+		glibc
+		libstdc++
+		libgcc
+		python
+		cuda
+		cudnn
+	)
+	cd ${pkgbase}-${pkgver}
+	python -m installer --destdir="${pkgdir}" dist/*.whl
+	install -Dm644 LICENSE.txt "${pkgdir}"/usr/share/licenses/${pkgname}/LICENSE
+}

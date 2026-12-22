@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-audit
+pkgver=0.23.0
+pkgrel=1
+pkgdesc="Audit Cargo.lock for crates with security vulnerabilities"
+url="https://github.com/RustSec/cargo-audit"
+arch=(x86_64)
+license=('Apache-2.0' 'MIT')
+depends=(
+  'cargo'
+  'glibc'
+  'libgcc'
+)
+options=(!lto)
+source=("https://github.com/RustSec/rustsec/archive/${pkgname}/v${pkgver}/${pkgname}-${pkgver}.tar.gz")
+sha256sums=('9d3950c98058e14c3ee82d73632581dc12d2e0f655c270169ce95ab3bc9d0cc7')
+b2sums=('bc0e498e06c2abf0872832819a048e3701331addb327d40384473c5cc054e4a017dee6f7f37f0c45bfbb817b900b5cb150489ab2a14df204eaf8e7c5267f5b36')
+
+prepare() {
+  cd rustsec-${pkgname}-v${pkgver}/${pkgname}
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd rustsec-${pkgname}-v${pkgver}
+  cargo build --release --locked --features fix
+}
+
+check() {
+  cd rustsec-${pkgname}-v${pkgver}/${pkgname}
+  cargo test --release --locked --features fix
+}
+
+package() {
+  cd rustsec-${pkgname}-v${pkgver}/${pkgname}
+  install -Dm755 "../target/release/${pkgname}" -t "${pkgdir}"/usr/bin
+  install -Dm644 LICENSE-MIT -t "${pkgdir}"/usr/share/licenses/${pkgname}
+}
+
+# vim: ts=2 sw=2 et:

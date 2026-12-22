@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=drm-info
+pkgver=2.11.0
+pkgrel=1
+pkgdesc='Small utility to dump info about DRM devices'
+url='https://gitlab.freedesktop.org/emersion/drm_info'
+arch=(x86_64)
+license=('MIT')
+depends=(
+  'glibc'
+  'json-c' 'libjson-c.so'
+  'libdisplay-info' 'libdisplay-info.so'
+  'libdrm'
+  'pciutils'
+)
+makedepends=(
+  'meson'
+  'scdoc'
+)
+source=(https://gitlab.freedesktop.org/emersion/drm_info/-/archive/v${pkgver}/drm_info-v${pkgver}.tar.gz)
+sha256sums=('42742c8fe311473eea5ff9d69c3887151f31c02eec5643abf3da09996f674a87')
+b2sums=('422364047906b63336709ef9e5b8f9a579e4305796ffe7a9fef94e3042e70fb9a1597cdc86386045fe4ea2600f0ebfeaf3a253ff6eb1321549952b39bf907cbc')
+
+build() {
+  cd "drm_info-v${pkgver}"
+  buildbot-meson build
+  ninja -C build
+}
+
+package() {
+  cd "drm_info-v${pkgver}"
+  DESTDIR="${pkgdir}" ninja -C build install
+  install -Dm644 -t "${pkgdir}/usr/share/licenses/${pkgname}" LICENSE
+}
+
+# vim: ts=2 sw=2 et:
