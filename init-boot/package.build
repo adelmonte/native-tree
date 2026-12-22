@@ -1,0 +1,84 @@
+# Maintainer: adelmonte
+# What a machine needs to boot with an init other than init-sv: /usr/bin/init,
+# the power commands and the early boot, made from init-sv's examples (make).
+
+pkgbase=init-boot
+pkgname=('dinit-init' 'openrc-init' 'runit-init' 's6-init')
+pkgver=1
+pkgrel=1
+arch=('any')
+url='https://github.com/adelmonte/init-sv'
+license=('GPL-3.0-or-later')
+makedepends=('init-sv' 'package-build')
+_files=(make power services pseudo-filesystems.toml udevd-early runit-1 runit-2 runit-3 runit-ctrlaltdel
+        s6-init s6-rc.init s6-runlevel s6-rc.shutdown s6-rc.shutdown.final s6-services s6-setup)
+source=("${_files[@]}")
+sha256sums=('ac470721add1a5cef1ac50683d77555d795422124f7df4ca66dcc57ee162452a'
+            '6e00ccfd20eaa49ccaa87103da8c1315df3243b2ef1834e0f5ed57a104ca72c4'
+            '4ce492ed0a42b27bf45ed76c954b90ea6e594010bae583467cd7a43c19101cb8'
+            'f6d8ee5be4abada6be49edc899e73ce51b2157abb5e4a224a6122fe08d3b45c3'
+            '6fb66579eb352ff5b875035c0bbea684b89c84e32f1333c97d2ce852afcb3271'
+            '5d5fe4f1d7eff1c6c01ce468425a3a54209ec2424498cbcf86d035d551128d97'
+            '4ddc0e556ee5adf185d393f71eee0b2b9cb2cce6a71eb229e50e8858ff8bde53'
+            '230770d410017e30a9aadee29b50944db6ce8a0520ec56a33843c50268fff048'
+            '8cdf06c239767657e65628dada4f3d5b856128c6fc1c89ee99ff7b40b27193d9'
+            '30ab82790f75faf17ef74429ada90f08e4d3b2434c1e518dcae420886221cd56'
+            '5dde264225bc3d497b693916a06189ef2f6f9e0fbd22d7ed8529cc85834d22a5'
+            '9ec5074ddf3ebe2972f142914d59fd247f4b781b9f64e4088b1ec281f9a5c667'
+            'cb9c357f1f7b26548a274dda700a6024eb978315f893ffe134b4f728882af68c'
+            '54f975562b0830e58c01599c7dec0241f5eac1bb0e6e7df911620efe6550f245'
+            '8fa1091935a8217318690153425028c5feb873887e362594bea22a7460353e05'
+            '42c948961fdd19a7cb0ef089688bfa2b309c2f55c20dffd8962489b00c7673bd')
+
+_init() { # INIT
+    "$srcdir/make" "$1" /usr/share/init-sv/examples/system "$pkgdir"
+    # Your changes in /etc have to be kept: each file there is in backup.
+    diff <(cd "$pkgdir" && find etc -type f ! -path '*/enabled/*' | sort) <(printf '%s\n' "${backup[@]}" | sed '/^$/d' | sort)
+}
+
+package_dinit-init() {
+    pkgdesc="Use dinit as the system's init"
+    depends=('dinit' 'sh')
+    provides=('svc-manager' 'init-rc' 'init-udev' 'init-dbus' 'init-logind' 'init-elogind')
+    conflicts=('svc-manager' 'systemd-sysvcompat')
+    backup=(etc/dinit/environment)
+    _init dinit
+}
+
+package_openrc-init() {
+    pkgdesc="Use OpenRC as the system's init"
+    depends=('openrc' 'sh')
+    provides=('svc-manager' 'init-rc' 'init-udev' 'init-dbus' 'init-logind' 'init-elogind')
+    conflicts=('svc-manager' 'systemd-sysvcompat')
+    backup=(etc/init.d/{console-font,crypttab,device-nodes,getty@,iwd,keymap,lvm,sysusers,tmpfiles,udev-trigger,udevd})
+    _init openrc
+}
+
+package_runit-init() {
+    pkgdesc="Use runit as the system's init"
+    depends=('runit' 'sh')
+    provides=('svc-manager' 'init-rc' 'init-udev' 'init-dbus' 'init-logind' 'init-elogind')
+    conflicts=('svc-manager' 'systemd-sysvcompat')
+    backup=(etc/runit/{1,2,3,ctrlaltdel}
+            etc/sv/getty@/control/t
+            etc/sv/getty@/{finish,run}
+            etc/sv/iwd/{check,finish,run}
+            etc/sv/iwd/control/t
+            etc/sv/iwd/log/run
+            etc/sv/rc-local/{check,down,finish,run,up}
+            etc/sv/rc-local/log/run
+            etc/sv/udevd/{check,finish,run}
+            etc/sv/udevd/control/t
+            etc/sv/udevd/log/run)
+    _init runit
+}
+
+package_s6-init() {
+    pkgdesc="Use s6, s6-rc and s6-linux-init as the system's init"
+    depends=('s6-linux-init' 's6-rc' 'sh')
+    provides=('svc-manager' 'init-rc' 'init-udev' 'init-dbus' 'init-logind' 'init-elogind')
+    conflicts=('svc-manager' 'systemd-sysvcompat')
+    install=s6-init.install
+    backup=()
+    _init s6
+}

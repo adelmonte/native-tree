@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=s6
+pkgver=2.15.1.1
+pkgrel=1
+pkgdesc='Process supervision: s6-svscan, s6-supervise and their tools'
+arch=('x86_64')
+url='https://skarnet.org/software/s6/'
+license=('ISC')
+depends=('glibc' 'skalibs' 'execline')
+source=("https://skarnet.org/software/$pkgname/$pkgname-$pkgver.tar.gz")
+sha256sums=('62080839eb5b04d51efd4ef6e7b43e29b5d0576efce9eb319ace32ea90c05931')
+
+build() {
+    cd "$pkgname-$pkgver"
+    ./configure --prefix=/usr --sysconfdir=/etc --with-dynlib=/usr/lib --enable-shared --disable-allstatic
+    make
+}
+
+package() {
+    cd "$pkgname-$pkgver"
+    make DESTDIR="$pkgdir" install
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+    install -dm755 "$pkgdir/usr/share/doc"
+    cp -r doc "$pkgdir/usr/share/doc/$pkgname"
+}

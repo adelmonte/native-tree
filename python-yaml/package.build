@@ -1,0 +1,52 @@
+# Maintainer: adelmonte
+
+_name=pyyaml
+pkgname=python-yaml
+pkgver=6.0.5
+pkgrel=2
+pkgdesc='Python bindings for YAML, using fast libYAML library'
+arch=(x86_64)
+url='https://github.com/yaml/pyyaml'
+license=(MIT)
+depends=(
+  glibc
+  libyaml
+  python
+)
+makedepends=(
+  cython
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+)
+checkdepends=(
+  python-pytest
+)
+provides=(python-pyyaml)
+source=($_name-$pkgver.tar.gz::$url/archive/refs/tags/$pkgver.tar.gz)
+sha512sums=('23b6374cef8e53a308220dc0fda64cb8e35003c90a58fecce7eebd19c68497e87791108a19855a04a6c9a09d369176b0065102b59f04f4074e06b6836bb6eea9')
+b2sums=('8e8e974799b6c715e5f0b0aa9511782096577b7b8aadc87323816da7be895e691084426447f1e1780d23eca687ff419aed99c3fcc5d3f0b7ac04e7eec7a82310')
+
+build() {
+  cd $_name-$pkgver
+  python -m build --wheel --no-isolation --config-setting=--with-libyaml
+}
+
+check() {
+  local site_packages=$(python -c "import site; print(site.getsitepackages()[0])")
+
+  cd $_name-$pkgver
+  # install to temporary location, as importlib is used
+  python -m installer --destdir=test_dir dist/*.whl
+  PYTHONPATH="$PWD/test_dir/$site_packages:$PYTHONPATH" pytest "${pytest_options[@]}"
+}
+
+package() {
+  cd $_name-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm 644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname/
+  install -Dm 644 CHANGES README.md -t "$pkgdir"/usr/share/doc/$pkgname/
+}
+
+# vim: ts=2 sw=2 et:

@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgname=kmod
+pkgver=34.4
+pkgrel=2
+pkgdesc="Linux kernel module management tools and library"
+arch=('x86_64')
+url='https://git.kernel.org/pub/scm/utils/kernel/kmod/kmod.git'
+license=('LGPL-2.1-or-later' 'GPL-2.0-or-later')
+depends=('glibc' 'zlib' 'openssl' 'xz' 'zstd')
+makedepends=('git' 'meson' 'scdoc')
+options=('strip')
+provides=('libkmod.so')
+validpgpkeys=('EAB33C9690013C733916AC839BA2A5A630CBEA53')  # Lucas DeMarchi
+source=("git+https://git.kernel.org/pub/scm/utils/kernel/kmod/kmod.git?signed#tag=v${pkgver}"
+        'depmod-search.conf'
+        'depmod.toml'
+        'depmod.script')
+sha256sums=('cf2657be284d0d116b5f2a679b1391e3bbbeaf3c815d1e92291585cecccdaada'
+            '1a92bfeae870f61ce814577e69d2a147a9c0caf6aed1131243e4179241fcc4a8'
+            '84bb07cb0afc90a1e17ddb10314e471fbc91960591b0fdbff4deea36c52c4c35'
+            '18661aa40c25580f04d2ac3f32e54c2997c0994d1c829905537b413a9d291ac6')
+
+build() {
+  buildbot-meson 'kmod' 'build' \
+    -Dbuild-tests=false \
+    -Dmanpages=true \
+    -Dopenssl=enabled \
+    -Dxz=enabled \
+    -Dzlib=enabled \
+    -Dzstd=enabled
+
+  meson compile -C build
+}
+
+
+package() {
+  meson install -C 'build' --destdir "$pkgdir"
+
+  # extra directories
+  install -dm0755 "${pkgdir}"/{etc,usr/lib}/{depmod,modprobe}.d
+
+  # install depmod.d file for search/ dir
+  install -Dm0644 "${srcdir}/depmod-search.conf" "${pkgdir}/usr/lib/depmod.d/search.conf"
+
+  # hook
+  install -Dm0644 "${srcdir}/depmod.toml" "${pkgdir}/usr/share/native/hooks/60-depmod.toml"
+  install -Dm0755 "${srcdir}/depmod.script" "${pkgdir}/usr/share/native/scripts/depmod"
+}

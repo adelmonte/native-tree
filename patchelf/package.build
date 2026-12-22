@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=patchelf
+pkgver=0.19.3
+pkgrel=2
+pkgdesc='Changes the dynamic linker and RPATH of ELF executables'
+arch=('x86_64')
+url='https://github.com/NixOS/patchelf'
+license=('GPL-3.0-or-later')
+depends=('glibc' 'libgcc' 'libstdc++')
+makedepends=('meson')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/NixOS/patchelf/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('c424c782c525ee0961006bec370cbdb19714fd4690c6552cc48ca21860ce4df3')
+
+build() {
+  buildbot-meson "patchelf-$pkgver" build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

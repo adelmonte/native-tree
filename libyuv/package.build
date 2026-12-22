@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=libyuv
+pkgver=r3181+03c710c9a
+pkgrel=1
+pkgdesc="Library for YUV scaling"
+arch=(x86_64)
+url="https://chromium.googlesource.com/libyuv/libyuv/"
+license=(custom)
+depends=(
+  libgcc
+  libstdc++
+  libjpeg-turbo
+)
+makedepends=(cmake git)
+_commit=03c710c9ad77b00a15032f3df1a66240721d5906
+source=(git+${url}#commit=${_commit})
+b2sums=('b1375530c60408497628911bea9e3c17e74c160dd819d30621ea9a5bac3f0ac10ad7e0242833fa52e4c3eb184c30a351d65aed54c17e04a641ace89aac3070ef')
+
+pkgver() {
+  cd ${pkgname}
+  printf "r%s+%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+prepare() {
+  sed -i 's|yuvconvert ${JPEG_LIBRARY}|${ly_lib_shared} ${JPEG_LIBRARY}|' ${pkgname}/CMakeLists.txt
+}
+
+build() {
+  cmake -B build -S ${pkgname} \
+    -DCMAKE_INSTALL_PREFIX=/usr
+  make -C build
+}
+
+package() {
+  make -C build DESTDIR="${pkgdir}" install
+  install -Dm644 ${pkgname}/LICENSE -t "${pkgdir}"/usr/share/licenses/${pkgname}/
+}

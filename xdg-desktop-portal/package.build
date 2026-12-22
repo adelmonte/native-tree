@@ -1,0 +1,78 @@
+# Maintainer: adelmonte
+
+pkgname=xdg-desktop-portal
+pkgver=1.22.2
+pkgrel=2
+pkgdesc="Desktop integration portals for sandboxed apps"
+url="https://flatpak.github.io/xdg-desktop-portal/"
+arch=(x86_64)
+license=(LGPL-2.1-or-later)
+depends=(
+  fuse3
+  gdk-pixbuf2
+  glib2
+  glibc
+  gst-plugins-base-libs
+  gstreamer
+  json-glib
+  libgcc
+  libgudev
+  libpipewire
+  pipewire
+)
+makedepends=(
+  git
+  glib2-devel
+  meson
+  python-docutils
+)
+optdepends=(
+  'gamemode: GameMode portal'
+  'rtkit: Realtime portal'
+  'xdg-desktop-portal-impl: Portal backends'
+)
+source=(
+  "git+https://github.com/flatpak/xdg-desktop-portal?signed#tag=$pkgver"
+  "git+https://gitlab.gnome.org/GNOME/gvdb.git#commit=c6f2359cc1d00f16e0a0e2527fa0bc1882b8b5ab"
+  "git+https://gitlab.gnome.org/GNOME/libglnx.git#commit=ff64d52116ae74f0d25e24f089db28921ea171ff"
+  allow-no-graphical-session-target.patch
+)
+b2sums=('f84e083c2d5ce9642739bf38b90d5b913a31e0de3808291efa806e0f34fee4711f415657d52f0bcc210cbcac6caa35feb664cc9786952137a7b13c034676c051'
+        'd8637ce7c2887fbf34b1d0788d04c9afefbbaa03252360639ee097fc075356876e0800ba9c5eb26c85f9265dcf05d0281aaedce70a953a38530203b7bcc09a9c'
+        '9d4bcd5c69a82fe19fef70d467d07e03daa97d640e1f1fd5bcaef28cb7f3d476b4bb0fdc4b4b7d584c4408082e110dc977cc40a046b1d1ce8e93c34eddd5795c'
+        '02e34f42afde2aee3ce48b30636e9ec5a4697f268778dd8ada88761f1d0c724208c70215eb0f8914c313d7364eb2e88b0dbb402d592bc6ae5b37f950b1086610')
+validpgpkeys=(
+  9038F70CA72FAC9D10C6327B89AFE307C861D158 # Georges Basile Stavracas Neto (Primary Key) <georges.stavracas@gmail.com>
+  8307C0A224BABDA1BABD0EB9A6EEEC9E0136164A # Jonas Ådahl <jadahl@gmail.com>
+  6B0266175A1A8BC8892D3DF79E4D520F7EC588CF # Sebastian Wick <sebastian.wick@redhat.com>
+)
+
+prepare() {
+  cd $pkgname
+
+  # Allow service's start even if graphical-session is not reached
+  # https://github.com/flatpak/xdg-desktop-portal/issues/1983
+  # https://github.com/flatpak/xdg-desktop-portal/pull/2027
+  git apply -3 ../allow-no-graphical-session-target.patch
+}
+
+build() {
+  # Inject subprojects
+  export MESON_PACKAGE_CACHE_DIR="$srcdir"
+
+  # tests need gst-plugins-good (wavparse), which buildbot doesn't build
+  buildbot-meson $pkgname build -Dsystemd=disabled -Dtests=disabled -Ddocumentation=disabled -Dgeoclue=disabled -Dflatpak-interfaces=disabled
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+
+  rm -r $pkgdir/usr/lib/systemd
+
+  # bus-daemon has its own rules and starts services through supervisor
+  rm -rf "$pkgdir"/usr/share/dbus-1/{system.d,system-services,services} "$pkgdir"/etc/dbus-1
+  rmdir --ignore-fail-on-non-empty "$pkgdir"/usr/share/dbus-1 2>/dev/null || true
+}
+
+# vim:set sw=2 sts=-1 et:

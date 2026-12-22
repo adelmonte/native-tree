@@ -1,0 +1,19 @@
+# Maintainer: adelmonte
+
+pkgname=publicsuffix-list
+pkgver=20261221.224322.gd729554e29b6
+_commit=${pkgver##*.g}
+pkgrel=1
+pkgdesc="The list of domain suffixes under which anyone can register a name"
+arch=(any)
+url="https://publicsuffix.org/"
+license=(MPL-2.0)
+source=("publicsuffix-list-$_commit.tar.gz::https://github.com/publicsuffix/list/archive/$_commit.tar.gz")
+sha256sums=('fc3b674362f5c4600fa2798bb5d4f18e06fd9fcf40e40be9ab12a5b43393f521')
+
+package() {
+  cd list-$_commit*
+  install -Dm644 public_suffix_list.dat tests/test_psl.txt -t "$pkgdir/usr/share/publicsuffix"
+  ln -s public_suffix_list.dat "$pkgdir/usr/share/publicsuffix/effective_tld_names.dat"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

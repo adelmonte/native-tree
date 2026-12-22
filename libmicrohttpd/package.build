@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=libmicrohttpd
+pkgver=1.0.11
+pkgrel=2
+pkgdesc=''
+arch=('x86_64')
+url='https://ftp.gnu.org/gnu/libmicrohttpd'
+license=(LGPL-2.1-or-later)
+depends=(glibc gnutls)
+provides=(libmicrohttpd.so)
+makedepends=()
+source=("libmicrohttpd-$pkgver.tar.gz::https://ftp.gnu.org/gnu/libmicrohttpd/libmicrohttpd-$pkgver.tar.gz")
+sha256sums=('f227a044b75688e449b58ddedf0582255cc562899ff69f173a8ef76439744b4e')
+
+prepare() {
+  cd "libmicrohttpd-$pkgver"
+  [[ -x configure ]] || autoreconf -fi
+}
+
+build() {
+  cd "libmicrohttpd-$pkgver"
+  ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-static
+  make
+}
+
+
+package() {
+  cd "libmicrohttpd-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

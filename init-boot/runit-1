@@ -1,0 +1,12 @@
+#!/bin/sh
+# The early boot: what /usr/lib/init-boot/up has, in order. One that fails
+# is named and passed over, so that there is a login to repair things from.
+export PATH=/usr/local/bin:/usr/bin
+for f in /usr/lib/init-boot/up/*; do
+	"$f" || echo "runit: ${f##*/} failed"
+done
+mkdir -p /run/runit
+udevadm control --exit
+: >/etc/runit/stopit
+chmod 0 /etc/runit/stopit
+exit 0

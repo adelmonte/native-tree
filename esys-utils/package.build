@@ -1,0 +1,288 @@
+# Maintainer: adelmonte
+
+_pkgbase=systemd
+
+_tag='263'
+
+pkgbase=esys-utils
+pkgname=(
+    'esysusers'
+    'etmpfiles'
+)
+
+pkgdesc='System utils extracted from systemd'
+pkgver="${_tag/[-~]/}"
+pkgrel=3
+arch=('x86_64')
+url='https://www.github.com/systemd/systemd'
+license=(
+    'GPL-2.0-or-later'
+    'LGPL-2.1-or-later'
+)
+depends=(
+    'glibc'
+    'libgcc'
+)
+makedepends=(
+    'acl'
+    'audit'
+    'gperf'
+    'kmod'
+    'util-linux'
+    'docbook-xsl'
+    'git'
+    'meson'
+    'python-jinja'
+    'rsync'
+    'bash-completion'
+)
+validpgpkeys=('63CDA1E5D3FC22B998D20DD6327F26951A015CC4'  # Lennart Poettering <lennart@poettering.net>
+              'A9EA9081724FFAE0484C35A1A81CEA22BC8C7E2E'  # Luca Boccassi <luca.boccassi@gmail.com>
+              '9A774DB5DB996C154EBBFBFDA0099A18E29326E1'  # Yu Watanabe <watanabe.yu+github@gmail.com>
+              '5C251B5FC54EB2F80F407AAAC54CA336CFEB557E') # Zbigniew Jędrzejewski-Szmek <zbyszek@in.waw.pl>
+source=("git+https://github.com/systemd/systemd#tag=v${_tag}?signed"
+        20-esysusers.toml
+        21-etmpfiles.toml
+)
+sha512sums=('37a59de78dc0b27b5a21e5ff0c747f30b11887ca07ce119cea3b2c80faf44e6b579d4ea05344757286654a826c2528784d92cfef7216ca74327e58b9113f2b23'
+            'f670d7f39a001cfd46357c616b78232d4080049af90c425946a3f3bae5f6b5ab4f6a0d4bd641603b312fa134064cec88dc6c2f5eeb3ac8c1a35f028399123a1a'
+            '77376630f0b6c0ca541d322d950ca43bd69aea9816ea3a3759835b07371c0c31ba8bf155faac18f289b46134368e88641b03ba8bea27a73c519afe489fa981f8')
+
+_backports=(
+)
+
+_reverts=(
+)
+
+prepare() {
+    cd "$_pkgbase"
+
+    local _c
+    for _c in "${_backports[@]}"; do
+        git log --oneline -1 "${_c}"
+        git cherry-pick -n "${_c}"
+    done
+    for _c in "${_reverts[@]}"; do
+        git log --oneline -1 "${_c}"
+        git revert -n "${_c}"
+    done
+
+    # Replace cdrom/dialout/tape groups with optical/uucp/storage
+    # Device groups by the names this system's /etc/group has: optical,
+    # uucp and storage (upstream: cdrom, dialout, tape).
+    sed -i "s/'cdrom-gid'/'optical-gid'/; s/'dialout-gid'/'uucp-gid'/; s/'tape-gid'/'storage-gid'/" meson.build
+    sed -i 's/cdrom-gid/optical-gid/; s/"cdrom" group/"optical" group/; s/dialout-gid/uucp-gid/; s/"dialout" group/"uucp" group/; s/tape-gid/storage-gid/; s/"tape" group/"storage" group/' meson_options.txt
+    sed -i 's/GROUP="dialout"/GROUP="uucp"/; s/GROUP="cdrom"/GROUP="optical"/; s/GROUP="tape"/GROUP="storage"/' rules.d/50-udev-default.rules.in
+    sed -i -E 's/^g cdrom +\{\{CDROM_GID *\}\}/g optical {{OPTICAL_GID}}/; s/^g dialout +\{\{DIALOUT_GID *\}\}/g uucp    {{UUCP_GID   }}/; s/^g tape +\{\{TAPE_GID *\}\}/g storage {{STORAGE_GID}}/' sysusers.d/basic.conf.in
+    ! grep -qE 'GROUP="(dialout|cdrom|tape)"' rules.d/50-udev-default.rules.in
+    ! grep -qE '^g (cdrom|dialout|tape) ' sysusers.d/basic.conf.in
+}
+
+build() {
+    local _meson_options=() _targets=()
+
+    local _meson_ver="${pkgver}-${pkgrel}"
+
+    _meson_options+=(
+        -Dversion-tag="${_meson_ver}"
+        -Dshared-lib-tag="${_meson_ver/~/}"
+        -Dmode=release
+        -Drust=disabled
+        -Dmeasure=disabled
+        -Dintegritysetup=disabled
+        -Dveritysetup=disabled
+        -Dvalidatefs=disabled
+
+        -Dstandalone-binaries=true
+        -Dsysusers=true
+        -Dtmpfiles=true
+
+        -Dhwdb=false
+
+        -Dblkid=enabled
+        -Dacl=enabled
+
+        -Dkmod=enabled
+
+        -Dgshadow=true
+
+        -Dsbat-distro='native'
+        -Dsbat-distro-summary='native'
+        -Dsbat-distro-pkgname="${pkgbase}"
+        -Dsbat-distro-version="${pkgver}"
+        -Dsbat-distro-url='https://github.com/adelmonte/native'
+
+        -Dtests=true
+
+        -Daudit=enabled
+
+        -Ddefault-keymap='us'
+
+        -Dman=enabled
+
+        -Dhtml=disabled
+
+        -Ddns-servers=''
+        -Dntp-servers=''
+
+        -Ddefault-dnssec=no
+
+        -Ddefault-llmnr=no
+        -Ddefault-mdns=no
+
+        -Dsshconfdir=no
+
+        -Dadm-group=false
+        -Danalyze=false
+        -Dapparmor=disabled
+
+        -Dbacklight=false
+        -Dbinfmt=false
+        -Dbzip2=disabled
+        -Dcoredump=false
+        -Ddbus=disabled
+        -Delfutils=disabled
+        -Denvironment-d=false
+        -Dfdisk=disabled
+        -Dgcrypt=disabled
+        -Dglib=disabled
+        -Dgnutls=disabled
+        -Dhibernate=false
+        -Dhostnamed=false
+        -Didn=false
+        -Dima=false
+        -Dinitrd=false
+        -Dfirstboot=false
+        -Dldconfig=false
+        -Dlibcryptsetup=disabled
+        -Dlibcurl=disabled
+        -Dlibfido2=disabled
+        -Dlibidn2=disabled
+        -Dlocaled=false
+        -Dlogind=false
+        -Dlz4=disabled
+        -Dmachined=false
+        -Dmicrohttpd=disabled
+        -Dnetworkd=false
+        -Dnss-myhostname=false
+        -Dnss-resolve=disabled
+        -Dnss-systemd=false
+        -Doomd=false
+        -Dopenssl=disabled
+        -Dp11kit=disabled
+        -Dpam=disabled
+        -Dpcre2=disabled
+        -Dpolkit=disabled
+        -Dportabled=false
+        -Dpstore=false
+        -Dpwquality=disabled
+        -Drandomseed=false
+        -Dresolve=false
+        -Drfkill=false
+        -Dseccomp=disabled
+        -Dsmack=false
+        -Dstoragetm=false
+        -Dsysext=false
+        -Dtimedated=false
+        -Dtimesyncd=false
+        -Dtpm=false
+        -Dqrencode=disabled
+        -Dquotacheck=false
+        -Duserdb=false
+        -Dutmp=false
+        -Dvconsole=false
+        -Dvmspawn=disabled
+        -Dwheel-group=false
+        -Dxdg-autostart=false
+        -Dxkbcommon=disabled
+        -Dxz=disabled
+        -Dzlib=disabled
+        -Dzstd=disabled
+        -Dbpf-framework=disabled
+        -Dpasswdqc=disabled
+        -Dselinux=disabled
+        -Dxenctrl=disabled
+        -Dlibcryptsetup-plugins=disabled
+        -Drepart=disabled
+        -Dsysupdate=disabled
+        -Dimportd=disabled
+        -Dhomed=disabled
+        -Dremote=disabled
+        -Dnss-mymachines=disabled
+        -Dtpm2=disabled
+        -Dshellprofiledir=no
+        -Dimds=disabled
+
+        -Dmountfsd=false
+        -Dnspawn=disabled
+        -Dnsresourced=false
+        -Dsysinstall=false
+    )
+
+    _meson_options+=(
+        -Defi=false
+        -Dbootloader=disabled
+        -Dkernel-install=false
+        -Dukify=disabled
+    )
+
+    buildbot-meson "$_pkgbase" build "${_meson_options[@]}"
+
+    # The source is all of systemd; with everything else switched off, what's
+    # left to build is small.
+    meson compile -C build
+}
+
+check() {
+    meson test -C build --print-errorlogs test-systemd-tmpfiles.standalone test-sysusers.standalone
+}
+
+# A man page, under the name its program has here.
+_inst_man() {
+    local x="$1" y=${1##*.}
+    install -Dm644 build/man/"$x" "$pkgdir/usr/share/man/man$y/${x/systemd-/e}"
+}
+
+# A sysusers.d or tmpfiles.d file: the built one where the build makes it.
+_inst_conf() {
+    local dir=$1 f; shift
+    for f; do
+        if [[ -f build/$dir/$f ]]; then
+            install -Dm644 "build/$dir/$f" -t "$pkgdir/usr/lib/$dir"
+        else
+            install -Dm644 "$_pkgbase/$dir/$f" -t "$pkgdir/usr/lib/$dir"
+        fi
+    done
+}
+
+package_esysusers() {
+    pkgdesc='Creates system users and groups from sysusers.d'
+
+    # systemd's own sysusers, built to stand alone, under the name used here.
+    install -Dm755 build/systemd-sysusers.standalone "$pkgdir/usr/bin/esysusers"
+    _inst_conf sysusers.d README basic.conf
+    _inst_man sysusers.d.5
+    _inst_man systemd-sysusers.8
+    install -Dm644 "$_pkgbase"/LICENSE.{GPL2,LGPL2.1} -t "$pkgdir/usr/share/doc/esysusers"
+
+    # package manager hook
+    install -Dm644 20-esysusers.toml -t "$pkgdir/usr/share/native/hooks"
+}
+
+package_etmpfiles() {
+    pkgdesc='Creates, removes and cleans files and directories from tmpfiles.d'
+
+    install -Dm755 build/systemd-tmpfiles.standalone "$pkgdir/usr/bin/etmpfiles"
+    _inst_conf tmpfiles.d README credstore.conf etc.conf home.conf legacy.conf provision.conf \
+        root.conf static-nodes-permissions.conf tmp.conf var.conf x11.conf
+    local f
+    for f in locale.conf vconsole.conf; do
+        install -Dm644 "build/factory/templates/$f" -t "$pkgdir/usr/share/factory/etc"
+    done
+    _inst_man tmpfiles.d.5
+    _inst_man systemd-tmpfiles.8
+    install -Dm644 "$_pkgbase"/LICENSE.{GPL2,LGPL2.1} -t "$pkgdir/usr/share/doc/etmpfiles"
+
+    # package manager hook
+    install -Dm644 21-etmpfiles.toml -t "$pkgdir/usr/share/native/hooks"
+}

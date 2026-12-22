@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=nlohmann-json
+pkgver=3.12.0
+pkgrel=2
+pkgdesc='JSON for modern C++ (header only)'
+arch=('any')
+url='https://github.com/nlohmann/json'
+license=('MIT')
+depends=()
+makedepends=('cmake')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/nlohmann/json/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187')
+
+build() {
+  cmake -B build -S "json-$pkgver" \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DJSON_BuildTests=OFF \
+    -DJSON_MultipleHeaders=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

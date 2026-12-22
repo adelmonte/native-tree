@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=gawk
+pkgver=5.4.2
+pkgrel=2
+pkgdesc="GNU version of awk"
+arch=('x86_64')
+url="https://www.gnu.org/software/gawk/"
+license=('GPL-3.0-or-later')
+depends=('sh' 'glibc' 'mpfr')
+provides=('awk')
+source=(https://ftp.gnu.org/pub/gnu/${pkgname}/${pkgname}-${pkgver}.tar.gz{,.sig}
+)
+validpgpkeys=('D1967C63788713177D861ED7DF597815937EC0D2') # Arnold Robbins
+b2sums=('4fc61fbf65dffe94ebae338313fc5d0f7f45604859ba8b6cdaadd78c772120ca3f71813c1a63b771ca0bbe4fe84d4bd5a79d1deeeaf7a4bbef5c400aa258a8d3'
+        'SKIP')
+
+build() {
+  cd ${pkgname}-${pkgver}
+  ./configure --prefix=/usr --libexecdir=/usr/lib --sysconfdir=/etc --without-libsigsegv
+  make
+}
+
+check() {
+  cd ${pkgname}-${pkgver}
+  make check
+}
+
+package() {
+  cd ${pkgname}-${pkgver}
+  make DESTDIR="${pkgdir}" install
+}

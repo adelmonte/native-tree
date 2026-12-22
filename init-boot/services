@@ -1,0 +1,72 @@
+#!/bin/sh
+# Which services start at boot, for dinit (dinit-services) and runit
+# (runit-services): a link for each, one directory for each NAME@ARG, and the
+# other names that a package's service file provides, which neither init has.
+#   dinit-services enable|disable NAME...
+#   dinit-services list
+set -eu
+init=$(basename "$0" -services)
+case $init in
+dinit) enabled=/etc/dinit.d/boot.d dirs="/etc/dinit.d /usr/lib/dinit.d" own=/etc/dinit.d ;;
+runit) enabled=/etc/service dirs=/etc/sv own=/etc/sv ;;
+*) echo "services: call it dinit-services or runit-services" >&2; exit 1 ;;
+esac
+
+find_file() { # NAME: where its file or directory is; dinit has no @ in a template's
+	n=$1
+	case $init-$n in dinit-*@?*) n=${n%%@*} ;; runit-*@?*) n=${n%%@*}@ ;; esac
+	for d in $dirs; do [ ! -e "$d/$n" ] || { echo "$d/$n"; return; }; done
+	echo "$0: there is no service $1 for $init" >&2
+	return 1
+}
+
+provides() {
+	for f in "/usr/lib/supervisor/$1.toml" "/etc/supervisor/$1.toml"; do
+		[ ! -f "$f" ] || { sed -n 's/^provides *= *\[\(.*\)\].*/\1/p' "$f" | tr -d "\"' " | tr ',' '\n'; return; }
+	done
+}
+
+# runit keeps what it knows of a service in its directory, so an instance
+# has one of its own, with links to the template's files.
+instance() { # NAME TEMPLATE
+	mkdir -p "$own/$1"
+	for f in run finish check up down control; do [ ! -e "$2/$f" ] || ln -sfn "$2/$f" "$own/$1/$f"; done
+	ln -sfn "/run/runit/supervise.$1" "$own/$1/supervise"
+	[ -d "$2/log" ] || return 0
+	mkdir -p "$own/$1/log"
+	ln -sfn "$2/log/run" "$own/$1/log/run"
+	ln -sfn "/run/runit/supervise.$1.log" "$own/$1/log/supervise"
+}
+
+act=${1:-list}
+[ $# = 0 ] || shift
+mkdir -p "$enabled"
+case $act in
+enable)
+	for n; do
+		from=$(find_file "$n")
+		case $init-$n in runit-*@?*) instance "$n" "$from"; from=$own/$n ;; esac
+		for a in $(provides "$n"); do
+			[ ! -e "$own/$a" ] && [ ! -L "$own/$a" ] || continue
+			case $init in
+			dinit) printf '# Another name for %s, made by dinit-services.\ntype = internal\ndepends-on: %s\n' "$n" "$n" >"$own/$a" ;;
+			runit) ln -s "$n" "$own/$a" ;;
+			esac
+		done
+		ln -sfn "$from" "$enabled/$n"
+	done
+	;;
+disable)
+	for n; do
+		rm -f "$enabled/$n"
+		for a in $(provides "$n"); do
+			case $init in
+			dinit) ! grep -qs "^# Another name for $n, made by" "$own/$a" || rm "$own/$a" ;;
+			runit) [ "$(readlink "$own/$a")" != "$n" ] || rm "$own/$a" ;;
+			esac
+		done
+	done
+	;;
+list) ls "$enabled" ;;
+*) sed -n '2,7s/^# \{0,1\}//p' "$0"; exit 1 ;;
+esac

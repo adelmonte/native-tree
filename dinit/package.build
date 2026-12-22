@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=dinit
+pkgver=0.23.0
+pkgrel=1
+pkgdesc='A service manager with dependencies, and an init'
+arch=('x86_64')
+url='https://davmac.org/projects/dinit/'
+license=('Apache-2.0')
+depends=('glibc' 'libgcc' 'libstdc++' 'libcap')
+makedepends=('m4')
+source=("https://github.com/davmac314/dinit/releases/download/v$pkgver/dinit-$pkgver.tar.xz")
+sha256sums=('b99067eb85f6e69c7e1411b6e0956ea1ae0831598bae5a4361ebef87317c326e')
+
+build() {
+    cd "dinit-$pkgver"
+    # dinit-init (from init-boot) has the plain names: reboot, poweroff...
+    # Upstream's own flags have this, which CXXFLAGS from outside replace.
+    export CXXFLAGS="$CXXFLAGS -std=c++11"
+    ./configure --prefix=/usr --sbindir=/usr/bin --enable-shutdown --shutdown-prefix=dinit-
+    make
+}
+
+check() {
+    cd "dinit-$pkgver"
+    make check
+}
+
+package() {
+    cd "dinit-$pkgver"
+    make DESTDIR="$pkgdir" install
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/dinit/LICENSE"
+}

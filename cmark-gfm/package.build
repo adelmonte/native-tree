@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=cmark-gfm
+pkgver=0.29.0.gfm.14
+pkgrel=1
+pkgdesc="GitHub's fork of cmark, a CommonMark parsing and rendering library and program in C"
+arch=(x86_64)
+url="https://github.com/github/cmark-gfm"
+license=('BSD-2-Clause')
+depends=('glibc')
+makedepends=('cmake' 'git' 'python')
+source=(
+  "git+$url.git#tag=$pkgver"
+  'fix-footnote-labels.patch'
+)
+sha512sums=('1fcd8dfee158af981974a85ac0060c22c2296cc59b76e9d2606689c941dfcbd07b37617dcb87f011daf29b30746375c80fe6cfab0a079f369cb40db0e81a2003'
+            '498a219470a4c2fab785743ccef067645b986caa5679b4f41bd5e40e5783e9c6fe206f9c731ac1c7b5c7cf286d268394610379f6c62b9767f5488882a4aa832d')
+
+prepare() {
+  # Footnote lookups need the full raw label, including non-text inlines.
+  git -C "$pkgname" apply "$srcdir/fix-footnote-labels.patch"
+  mkdir -p build
+}
+
+build() {
+  cd build
+  cmake \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=/usr/lib \
+    -DCMARK_STATIC=off \
+    "../$pkgname"
+  make
+}
+
+check() {
+  cd build
+  make test
+}
+
+package() {
+  cd build
+  make install DESTDIR="$pkgdir"
+  install -Dm0644 -t "$pkgdir"/usr/share/licenses/$pkgname/ "$srcdir/$pkgname/COPYING"
+}

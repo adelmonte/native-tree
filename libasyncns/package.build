@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=libasyncns
+pkgver=0.8+r3+g68cd5af
+pkgrel=4
+epoch=1
+pkgdesc="A C library for executing name service queries asynchronously"
+url="https://0pointer.net/lennart/projects/libasyncns/"
+arch=(x86_64)
+license=(LGPL)
+depends=(glibc)
+makedepends=()
+# git.0pointer.net's certificate no longer covers that name, so this builds
+# the 0.8 release from the author's site with the two fixes Fedora ships.
+source=("https://0pointer.de/lennart/projects/libasyncns/libasyncns-0.8.tar.gz"
+        pkg-config-multiarch.patch
+        equality_in_assert.patch)
+sha256sums=('4f1a66e746cbe54ff3c2fbada5843df4fbbbe7481d80be003e8d11161935ab74'
+            'f634116001bd77611548401082e5b5343059242b00af68a8760e94431b090821'
+            'd0f58f7151ded11b4bbddd6ad2bfac56b1d8134ba8271e030f26036341e715a7')
+
+prepare() {
+  cd libasyncns-0.8
+  patch -p1 < ../pkg-config-multiarch.patch
+  patch -p1 < ../equality_in_assert.patch
+}
+
+build() {
+  cd libasyncns-0.8
+  ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var \
+      --disable-static
+  sed -i -e 's/ -shared / -Wl,-O1,--as-needed\0/g' libtool
+  make
+}
+
+package() {
+  cd libasyncns-0.8
+  make DESTDIR="$pkgdir" install
+}
+
+# vim:set sw=2 sts=-1 et:

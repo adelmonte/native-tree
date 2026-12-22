@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=iucode-tool
+pkgver=2.3.1
+pkgrel=2
+pkgdesc='Tool to manipulate Intel microcode update collections'
+arch=('x86_64')
+url='https://gitlab.com/iucode-tool/iucode-tool'
+license=(GPL-2.0-or-later)
+depends=(glibc)
+makedepends=()
+source=("$pkgname-$pkgver.tar.gz::https://gitlab.com/iucode-tool/iucode-tool/-/archive/v$pkgver/iucode-tool-v$pkgver.tar.gz")
+sha256sums=('e24951098b5753293e43689bd8e0a61c4fd2e68870672d20bb89b093dfd8b255')
+
+prepare() {
+  cd "iucode-tool-v$pkgver"
+  [[ -x configure ]] || autoreconf -fi
+}
+
+build() {
+  cd "iucode-tool-v$pkgver"
+  ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var
+  make
+}
+
+
+package() {
+  cd "iucode-tool-v$pkgver"
+  make DESTDIR="$pkgdir" install
+}

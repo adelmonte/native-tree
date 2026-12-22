@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=libsass
+pkgver=3.6.6
+pkgrel=2
+pkgdesc='A C/C++ implementation of a Sass compiler'
+arch=('x86_64')
+url='https://github.com/sass/libsass'
+license=(MIT)
+depends=(glibc libgcc libstdc++)
+makedepends=()
+source=("$pkgname-$pkgver.tar.gz::https://github.com/sass/libsass/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('11f0bb3709a4f20285507419d7618f3877a425c0131ea8df40fe6196129df15d')
+
+prepare() {
+  cd "libsass-$pkgver"
+  export LIBSASS_VERSION=$pkgver
+  autoreconf -fi
+}
+
+build() {
+  cd "libsass-$pkgver"
+  ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var
+  make
+}
+
+
+package() {
+  cd "libsass-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

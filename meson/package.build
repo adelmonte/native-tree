@@ -1,0 +1,75 @@
+# Maintainer: adelmonte
+
+pkgname=meson
+pkgver=1.13.0
+pkgrel=1
+pkgdesc="High productivity build system"
+url="https://mesonbuild.com/"
+arch=(any)
+license=(Apache-2.0)
+depends=(
+  bash
+  ninja
+  python
+  python-tqdm
+)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-strictyaml
+  python-wheel
+)
+source=(
+  "git+https://github.com/mesonbuild/meson?signed#tag=$pkgver"
+  buildbot-meson
+  buildbot-meson-check-wraps
+  cross-lib32
+  native-clang
+)
+b2sums=('4173c14a67cd2e786778af991f2fe68c9a57f39027c273a1488417ecbae0a90d40993c5566a7f02c7fcc0412bbbe72b8b780aa24ae8fb0bc781b6411fc5951f8'
+        '4376233cc7d50992d9593477f6619ee1795095913dc5083f346c932e2e51bb487c9d01b95fd5e7d53e9308cb4386d71464d4b72a3dbef098f93c00f997d0d2da'
+        '1d810102755d6d8b712848f39ef3097cd67f1948a545a8659829cf2efb9a8e9751d7b800e678989ff972cb63a5b57b4ea84fe011b291279a967a3660240cc1f2'
+        'e0c54558b3cf06992a59e4df0a66e51e51ba360f8ac44ca6ad6fbd62f9f8890e575db2773dd221438b220a09560af7f60582472fda1df292a3f0697040c9bd58'
+        '7d88929d5a3b49d91c5c9969f19d9b47f3151706526b889515acaeda0141257d5115875ac84832e9ea46f83a7700d673adcc5db84b331cd798c70ae6e90eac1e')
+validpgpkeys=(
+  19E2D6D9B46D8DAA6288F877C24E631BABB1FE70 # Jussi Pakkanen <jpakkane@gmail.com>
+  BD27B07A5EF45C2ADAF70E0484818A6819AF4A9B # Eli Schwartz <eschwartz93@gmail.com>
+)
+
+prepare() {
+  cd meson
+
+  # Remove flaky test
+  # https://github.com/mesonbuild/meson/issues/10104
+  rm -r "test cases/linuxlike/13 cmake dependency"
+}
+
+build() {
+  cd meson
+  python -m build --wheel --no-isolation
+  ./meson.py setup docs docs.build --prefix /usr -D html=false
+  ./meson.py compile -C docs.build
+}
+
+package() {
+  cd meson
+  python -m installer --destdir="$pkgdir" dist/*.whl
+
+  ./meson.py install -C docs.build --destdir "$pkgdir"
+  install -Dm644 docs.build/reference_manual.json -t "$pkgdir/usr/share/doc/$pkgname"
+
+  install -d "$pkgdir/usr/share/vim/vimfiles"
+  cp -rt "$pkgdir/usr/share/vim/vimfiles" data/syntax-highlighting/vim/*/
+
+  install -Dm644 data/shell-completions/bash/* -t "$pkgdir/usr/share/bash-completion/completions"
+  install -Dm644 data/shell-completions/zsh/*  -t "$pkgdir/usr/share/zsh/site-functions"
+
+  install -D ../buildbot-meson* -t "${pkgdir}/usr/bin"
+
+  install -Dm644 ../cross-lib32 "$pkgdir/usr/share/meson/cross/lib32"
+  install -Dm644 ../native-clang "$pkgdir/usr/share/meson/native/clang"
+}
+
+# vim:set sw=2 sts=-1 et:

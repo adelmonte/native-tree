@@ -1,0 +1,119 @@
+# Maintainer: adelmonte
+
+pkgbase=libinput
+pkgname=(
+  libinput
+  libinput-tools
+)
+pkgver=1.33.1
+pkgrel=5
+pkgdesc="Input device management and event handling library"
+url="https://wayland.freedesktop.org/libinput/doc/latest/"
+arch=(x86_64)
+license=(MIT)
+depends=(
+  glibc
+  libevdev
+  libgcc
+  lua54
+  mtdev
+  udev
+)
+makedepends=(
+  cairo
+  check
+  git
+  glib2
+  gtk4
+  meson
+  python
+  python-libevdev
+  python-pyudev
+  python-yaml
+  wayland
+  wayland-protocols
+)
+checkdepends=(python-pytest)
+source=(
+  "git+https://gitlab.freedesktop.org/libinput/libinput.git?signed#tag=$pkgver"
+  multi-finger-tap-hold.patch
+)
+b2sums=('726972626bed74834a47c614012d1b86fa2305b57a28a48d62334dd388dd683f3d23ac1fc7f482782ceb4c800d713c3ba5c987eb48568f1df174f817325e9627'
+        '5ada28a07b9739b29e82f760269e071308e76cd0aeeb85516ff3a2c68092d4e5672f26cc35d786d56f7488bd1b499f8a7d000c8d3bc36d64d0ee3e5097438f3f')
+validpgpkeys=(
+  3C2C43D9447D5938EF4551EBE23B7E70B467F0BF # Peter Hutterer (Who-T) <office@who-t.net>
+  0365461DD812EA3A40C43C62D7D87F1F4D766DC1 # Peter Hutterer <peter.hutterer@who-t.net>
+)
+
+prepare() {
+  cd libinput
+  patch -Np1 -i ../multi-finger-tap-hold.patch
+}
+
+build() {
+  local meson_options=(
+    # upstream recommends not building docs
+    -D documentation=false
+    -D libwacom=false
+  )
+
+  buildbot-meson libinput build "${meson_options[@]}"
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+_pick() {
+  local p="$1" f d; shift
+  for f; do
+    d="$srcdir/$p/${f#$pkgdir/}"
+    mkdir -p "$(dirname "$d")"
+    mv "$f" "$d"
+    rmdir -p --ignore-fail-on-non-empty "$(dirname "$f")"
+  done
+}
+
+package_libinput() {
+  optdepends=('libinput-tools: debug utilities')
+  provides=(libinput.so)
+
+  meson install -C build --destdir "$pkgdir"
+
+  (
+    cd "$pkgdir"
+
+    _pick tools usr/bin
+    _pick tools usr/lib/libinput
+    _pick tools usr/share/man
+    _pick tools usr/share/zsh
+  )
+
+  install -Dm644 libinput/COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}
+
+package_libinput-tools() {
+  pkgdesc+=" (debug utilities)"
+  depends=(
+    cairo
+    glib2
+    glibc
+    gtk4
+    libevdev
+    libgcc
+    libinput
+    python
+    python-libevdev
+    python-pyudev
+    python-yaml
+    udev
+    wayland
+  )
+
+  mv tools/* "$pkgdir"
+
+  install -Dm644 libinput/COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}
+
+# vim:set sw=2 sts=-1 et:

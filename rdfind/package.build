@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=rdfind
+pkgver=1.8.0
+pkgrel=3
+pkgdesc="Finds duplicate files by their content"
+arch=(x86_64)
+url="https://github.com/pauldreik/rdfind"
+license=(GPL-2.0-or-later)
+depends=('xxhash' glibc libgcc libstdc++ nettle)
+makedepends=(autoconf-archive)
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/releases/$pkgver.tar.gz")
+sha256sums=('6651603138cb91872d3e1628af5b89992f1937a86201645e8387fa42f98bc206')
+
+prepare() {
+  cd rdfind-releases-$pkgver
+  autoreconf -fi
+}
+
+build() {
+  cd rdfind-releases-$pkgver
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd rdfind-releases-$pkgver
+  make DESTDIR="$pkgdir" install
+}

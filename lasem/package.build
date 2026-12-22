@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgbase=lasem
+pkgname=(
+  lasem
+)
+pkgver=0.6.0
+pkgrel=1
+pkgdesc='SVG and MathML rendering library'
+arch=(x86_64)
+url='https://github.com/LasemProject/lasem'
+license=(LGPL-2.1-or-later)
+depends=(
+  cairo
+  gdk-pixbuf2
+  glib2
+  glibc
+  libxml2
+  pango
+)
+makedepends=(
+  git
+  glib2-devel
+  gobject-introspection
+  meson
+)
+checkdepends=(librsvg)
+source=("git+https://github.com/LasemProject/lasem.git#tag=$pkgver")
+b2sums=(721f335c94878ad788851d0d0e48a6beb6717bf3f7bc9980f1cac696491fd57623219112e548071b2f201d354aa450c3450009fcb325dd0810f90af94084f518)
+
+build() {
+  buildbot-meson $pkgbase build \
+    -D documentation=disabled
+  meson compile -C build
+}
+
+package_lasem() {
+  meson install -C build --destdir "$pkgdir"
+}

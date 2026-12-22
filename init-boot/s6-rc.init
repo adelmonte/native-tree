@@ -1,0 +1,8 @@
+#!/bin/sh
+# The boot, once: early first, so that what fails later can't take it along.
+rescue() { exec setsid -c sulogin </dev/console >/dev/console 2>&1; }
+s6-rc-init -c /etc/s6-rc/compiled/current /run/service || rescue
+s6-rc -v1 -up change early || echo "the early boot failed: s6-rc -da list" >/dev/console
+/etc/s6-linux-init/current/scripts/runlevel "${1:-default}"
+# s6-rc has hard dependencies only: a failed early boot takes the logins along.
+[ -n "$(s6-rc -a list | grep -x early)" ] || s6-rc -a list | grep -q '^getty@' || rescue

@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=libinih
+pkgver=63
+pkgrel=2
+pkgdesc='Simple .INI file parser written in C'
+arch=(x86_64)
+url='https://github.com/benhoyt/inih'
+license=(BSD-3-Clause)
+depends=(glibc gcc-libs)
+makedepends=(meson)
+source=("inih-r$pkgver.tar.gz::$url/archive/refs/tags/r$pkgver.tar.gz")
+sha256sums=('5d7967de62c5bfdc4f9f5ab06ce44c9e498bae021c7dac5792c0696e76aa9963')
+
+build() {
+  buildbot-meson inih-r$pkgver build -Ddefault_library=shared -Ddistro_install=true -Dwith_INIReader=true
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  install -Dm644 inih-r$pkgver/LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

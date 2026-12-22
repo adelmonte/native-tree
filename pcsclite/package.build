@@ -1,0 +1,73 @@
+# Maintainer: adelmonte
+
+pkgname=pcsclite
+pkgver=2.5.5
+pkgrel=4
+pkgdesc="PC/SC Architecture smartcard middleware library"
+arch=('x86_64')
+url='https://pcsclite.apdu.fr/'
+# https://salsa.debian.org/rousseau/PCSC/-/blob/2.0.3/COPYING
+license=(
+  'BSD-3-Clause'        # Most of it
+  'GPL-3.0-or-later'    # doc/example/pcsc_demo.c, src/spy/, UnitaryTests/
+  'BSD-2-Clause'        # src/auth.c, src/auth.h
+  '0BSD'                # src/simclist.c, src/simclist.h
+)
+depends=(
+  'libudev.so'
+)
+makedepends=(
+  'git'
+  'meson'
+  'udev'
+)
+optdepends=(
+  'python: API call trace logging with the pcsc-spy'
+  'ccid: USB Chip/Smart Card Interface Devices driver'
+)
+provides=(
+  'libpcsclite.so'
+  'libpcsclite_real.so'
+  'libpcscspy.so'
+)
+backup=(
+  'etc/default/pcscd'
+)
+validpgpkeys=('F5E11B9FFE911146F41D953D78A1B4DFE8F9C57E') # Ludovic Rousseau <rousseau@debian.org>
+source=(
+  "git+https://github.com/LudovicRousseau/PCSC.git?signed#tag=${pkgver}"
+  pcsclite-sysusers.patch)
+sha256sums=('ea3a15257e02680b247e7ad60c4f91c8bd520a112b2fd70539c239607f21556b'
+            '0c222b26b3e82c1209644980f1bcfc308e5e787bd1ccdf43a80de321c4bcfdfc')
+
+prepare() {
+  patch -d PCSC -Np1 < "$srcdir/pcsclite-sysusers.patch"
+}
+
+build() {
+  local meson_options=(
+    -D libsystemd=false
+    -D libudev=true
+    -D polkit=false
+    -D serial=true
+  )
+  buildbot-meson PCSC build "${meson_options[@]}"
+  meson compile -C build
+
+  # namcap requires separate files for each "uncommon" license (ex: BSD* ones), so splitting the upstream COPYING file
+  awk '/David Corcoran/{flag=1} /GNU GPL v3/ {flag=0} flag' PCSC/COPYING > LICENSE.BSD-3-Clause
+  awk '/GNU GPL v3/    {flag=1} /auth.c/     {flag=0} flag' PCSC/COPYING > LICENSE.GPL-3.0-or-later
+  awk '/auth.c/        {flag=1} /simclist.c/ {flag=0} flag' PCSC/COPYING > LICENSE.BSD-2-Clause
+  awk '/simclist.c/    {flag=1} flag'                       PCSC/COPYING > LICENSE.0BSD
+}
+
+package() {
+  meson install -C build --destdir "${pkgdir}"
+
+  install -D -m0644 LICENSE.* -t "${pkgdir}"/usr/share/licenses/$pkgname
+  install -d "${pkgdir}"/usr/lib/pcsc/drivers
+
+  rm -r $pkgdir/usr/lib/systemd
+}
+
+# vim:set sw=2 sts=-1 et:

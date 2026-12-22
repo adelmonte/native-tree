@@ -1,0 +1,68 @@
+# Maintainer: adelmonte
+
+pkgname=libpsl
+pkgver=0.23.3
+pkgrel=4
+pkgdesc='Public Suffix List library'
+url='https://github.com/rockdaboot/libpsl'
+arch=('x86_64')
+license=('MIT')
+depends=(
+  libidn2
+  libunistring
+)
+makedepends=(
+  libxslt
+  publicsuffix-list
+  python
+)
+provides=('libpsl.so')
+source=(https://github.com/rockdaboot/libpsl/releases/download/${pkgver}/${pkgname}-${pkgver}.tar.gz{,.sig}
+        psl-merge-duplicate-rules.patch)
+sha512sums=('536abf5c713e879daf49a78813d39637c78de1cebb93be841adc0a733fc3fd708dad03acac4a5cf8d3bfd06ab2b6bf3e9b0cb7881367de1c471c4c49dab28465'
+            'SKIP'
+            '9c281416e625f988eed072115e0f048385c8d6a04e1e9c85454ef2a43fb2bd86708977389e23941e84513f1e578bb4119bc0542599e73dd6da591e2d7429ce01')
+b2sums=('c569106cf1b9d3d8a21acddbf905378e186f732d9075f6287868dc3da15bf737e74af4c16faf81182f5bdb88d557973e0ae331a1342fbb15972a1adce99459c6'
+        'SKIP'
+        'a7e8a9cb08d5e5568f62ba256f9bbb8ccaddbcd677d739209cecad17235fa2227a76efcb2078e7e175953070f546326ad5296dac97ff7e00b94ba55944f16866')
+validpgpkeys=('1CB27DBC98614B2D5841646D08302DB6A2670428') # Tim Rühsen <tim.ruehsen@gmx.de>
+
+prepare() {
+  cd ${pkgname}-${pkgver}
+  rm -frv list
+  # upstream b762433: psl-make-dafsa dropped rules listed twice (and their
+  # punycode copies), so the builtin data missed ~100 suffixes
+  patch -Np1 -i ../psl-merge-duplicate-rules.patch
+  # the tarball ships test DAFSAs made by the unfixed script from an old list
+  rm -fv tests/psl.dafsa tests/psl_ascii.dafsa src/suffixes_dafsa.h
+  autoreconf -fiv
+}
+
+build() {
+  cd ${pkgname}-${pkgver}
+  ./configure \
+    --prefix=/usr \
+    --disable-static \
+    --disable-dependency-tracking \
+    --enable-man \
+    --disable-gtk-doc \
+    --enable-{builtin,runtime}=libidn2 \
+    --with-psl-file=/usr/share/publicsuffix/effective_tld_names.dat \
+    --with-psl-testfile=/usr/share/publicsuffix/test_psl.txt
+  LC_CTYPE=en_US.UTF-8 make
+}
+
+check() {
+  cd ${pkgname}-${pkgver}
+  make check
+}
+
+package() {
+  depends+=('libidn2.so' 'libunistring.so')
+
+  cd ${pkgname}-${pkgver}
+  make DESTDIR="${pkgdir}" install
+  install -Dm 644 COPYING -t "${pkgdir}/usr/share/licenses/${pkgname}"
+}
+
+# vim: ts=2 sw=2 et:

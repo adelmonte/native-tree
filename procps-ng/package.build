@@ -1,0 +1,66 @@
+# Maintainer: adelmonte
+
+pkgname=procps-ng
+pkgver=4.0.8
+pkgrel=4
+pkgdesc='Utilities for monitoring your system and its processes'
+url='https://gitlab.com/procps-ng/procps'
+license=(GPL LGPL)
+arch=(x86_64)
+depends=(glibc ncurses libncursesw.so)
+makedepends=(gettext git)
+conflicts=(procps sysvinit-tools)
+provides=(procps sysvinit-tools libproc2.so)
+replaces=(procps sysvinit-tools)
+options=('!emptydirs')
+validpgpkeys=('5D2FB320B825D93904D205193938F96BDF50FEA5') # Craig Small <csmall@debian.org>
+source=("git+https://gitlab.com/procps-ng/procps.git?signed#tag=v${pkgver}")
+sha256sums=('12ec83bfa9bf16ffc0a0794e9d26d5a1922033a52226b83f99e6ff0c25fd18f7')
+b2sums=('8e9c645bb1742aeafcb22e72c3702e174ad676d2fef2b09622958063c676cf4ca5671f5ba1e8c1cdfc7bc9079fae92f950cfcf168484967a29fd7826349b5fc7')
+
+_backports=(
+)
+
+_reverts=(
+)
+
+prepare() {
+  cd procps
+
+  local _c _l
+  for _c in "${_backports[@]}"; do
+    if [[ "${_c}" == *..* ]]; then _l='--reverse'; else _l='--max-count=1'; fi
+    git log --oneline "${_l}" "${_c}"
+    git cherry-pick --mainline 1 --no-commit "${_c}"
+  done
+  for _c in "${_reverts[@]}"; do
+    if [[ "${_c}" == *..* ]]; then _l='--reverse'; else _l='--max-count=1'; fi
+    git log --oneline "${_l}" "${_c}"
+    git revert --mainline 1 --no-commit "${_c}"
+  done
+
+  ./autogen.sh
+}
+
+build() {
+  cd procps
+
+  ./configure \
+    --prefix=/usr \
+    --exec-prefix=/ \
+    --sysconfdir=/etc \
+    --libdir=/usr/lib \
+    --bindir=/usr/bin \
+    --sbindir=/usr/bin \
+    --enable-watch8bit \
+    --disable-modern-top \
+    --disable-kill
+
+  make
+}
+
+package() {
+  cd procps
+
+  make DESTDIR="$pkgdir" install
+}

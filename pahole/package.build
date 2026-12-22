@@ -1,0 +1,66 @@
+# Maintainer: adelmonte
+
+pkgbase=pahole
+pkgname=(
+  pahole
+)
+pkgver=1.32
+pkgrel=4
+epoch=1
+pkgdesc="Type info tools"
+url="https://git.kernel.org/pub/scm/devel/pahole/pahole.git"
+arch=(x86_64)
+license=(GPL-2.0-only)
+depends=(
+  bash
+  glibc
+  libelf
+  zlib
+)
+makedepends=(
+  cmake
+  git
+  ninja
+)
+source=(
+  "git+$url?signed#tag=v$pkgver"
+  "git+https://github.com/libbpf/libbpf"
+)
+b2sums=('b9c66497f467bd5640738f3afc424bc3b9dd1646de50e778f17162e13965c7ef7ffe90cd31f163659b46a11d78cc59b07fbffa6cc5d476b418a3c34701bbc187'
+        'SKIP')
+validpgpkeys=(
+  2DBF5BAA46FB4DED338A335BD65016F35352AA40  # Arnaldo Carvalho de Melo <acme@kernel.org>
+)
+
+prepare() {
+  cd pahole
+
+  git submodule init
+  git submodule set-url lib/bpf "$srcdir/libbpf"
+  git -c protocol.file.allow=always -c protocol.allow=never submodule update
+}
+
+build() {
+  local cmake_options=(
+    -D CMAKE_BUILD_TYPE=None
+    -D CMAKE_DISABLE_FIND_PACKAGE_Python3=ON
+    -D CMAKE_INSTALL_PREFIX=/usr
+    -D GIT_SUBMODULE=OFF
+    -D LIBBPF_EMBEDDED=ON
+  )
+
+  cmake -S pahole -B build -G Ninja "${cmake_options[@]}"
+  cmake --build build
+}
+
+check() {
+  ctest --test-dir build --output-on-failure --stop-on-failure -j$(nproc)
+}
+
+package_pahole() {
+  provides=(libdwarves{,_emit,_reorganize}.so)
+
+  DESTDIR="$pkgdir" cmake --install build
+}
+
+# vim:set sw=2 sts=-1 et:

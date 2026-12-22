@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=btrfs-progs
+pkgver=7.3
+pkgrel=1
+pkgdesc='Btrfs filesystem utilities'
+arch=('x86_64')
+url='https://github.com/kdave/btrfs-progs'
+license=('GPL-2.0-only')
+depends=('glibc' 'libudev' 'lzo' 'util-linux-libs' 'zlib' 'zstd')
+makedepends=('autoconf' 'automake' 'e2fsprogs' 'linux-api-headers' 'pkgconf')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('509230b18507ea955ec886ab27e74a924e02fcd88a38de82011f50bc7e123768')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  ./autogen.sh
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  ./configure --prefix=/usr --sbindir=/usr/bin --disable-documentation \
+    --disable-python --disable-convert
+  make
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

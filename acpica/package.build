@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=acpica
+pkgver=20261217
+pkgrel=2
+pkgdesc="ACPI tools, including Intel ACPI Source Language compiler"
+arch=(x86_64)
+url="https://acpica.org"
+license=(GPL-2.0-only)
+depends=(glibc)
+makedepends=(flex bison)
+provides=(iasl)
+conflicts=(iasl)
+replaces=(iasl)
+options=(!makeflags)
+source=(https://github.com/acpica/acpica/releases/download/$pkgver/acpica-unix-$pkgver.tar.gz)
+sha512sums=('46eecacbcad8ed169c775697f5365e32afa2e8a87c7e17f17161200ff53028b133a2982e378ab29e795fe4d1e41983058ede80b31fd5c6b4ce2fcfa3f94f219e')
+b2sums=('e5b4ab11875190c966b8d9da5ae357a292c619108bcaa62a6765490e9f82050ee9d2b3594b82df24cc4cd8918154e4d59cbecd0da6e407231d800ebcce3de96d')
+
+build() {
+  NOWERROR=TRUE make -C $pkgname-unix-$pkgver
+}
+
+package() {
+  make DESTDIR="$pkgdir" install -C $pkgname-unix-$pkgver
+}

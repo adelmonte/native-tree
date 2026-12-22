@@ -1,0 +1,109 @@
+diff --git a/src/evdev-mt-touchpad-tap.c b/src/evdev-mt-touchpad-tap.c
+index f31fdf1..c7efd71 100644
+--- a/src/evdev-mt-touchpad-tap.c
++++ b/src/evdev-mt-touchpad-tap.c
+@@ -766,6 +766,16 @@ tp_tap_dragging_or_doubletap_handle_event(struct tp_dispatch *tp,
+ {
+ 	switch (event) {
+ 	case TAP_EVENT_TOUCH: {
++		if (nfingers_tapped >= 2 && tp->tap.nfingers_down <= nfingers_tapped) {
++			enum tp_tap_state dest[3] = {
++				TAP_STATE_1FGTAP_DRAGGING_2,
++				TAP_STATE_2FGTAP_DRAGGING_2,
++				TAP_STATE_3FGTAP_DRAGGING_2,
++			};
++			tp->tap.state = dest[nfingers_tapped - 1];
++			tp->tap.retap = true;
++			break;
++		}
+ 		tp_tap_notify(tp,
+ 			      tp->tap.saved_release_time,
+ 			      nfingers_tapped,
+@@ -844,6 +854,27 @@ tp_tap_dragging_handle_event(struct tp_dispatch *tp,
+ 		break;
+ 	}
+ 	case TAP_EVENT_RELEASE:
++		if (tp->tap.retap) {
++			enum tp_tap_state dest[3] = {
++				TAP_STATE_1FGTAP_TAPPED,
++				TAP_STATE_2FGTAP_TAPPED,
++				TAP_STATE_3FGTAP_TAPPED,
++			};
++			assert(nfingers_tapped >= 1 && nfingers_tapped <= 3);
++			tp->tap.retap = false;
++			tp_tap_notify(tp,
++				      tp->tap.saved_release_time,
++				      nfingers_tapped,
++				      LIBINPUT_BUTTON_STATE_RELEASED);
++			tp_tap_notify(tp,
++				      tp->tap.saved_press_time,
++				      nfingers_tapped,
++				      LIBINPUT_BUTTON_STATE_PRESSED);
++			tp->tap.state = dest[nfingers_tapped - 1];
++			tp->tap.saved_release_time = time;
++			tp_tap_set_drag_timer(tp, time, nfingers_tapped);
++			break;
++		}
+ 		if (tp->tap.drag_lock != LIBINPUT_CONFIG_DRAG_LOCK_DISABLED ||
+ 		    (at_edge = tp_touch_near_any_edge(tp, t))) {
+ 			enum tp_tap_state dest[3] = {
+@@ -867,7 +898,7 @@ tp_tap_dragging_handle_event(struct tp_dispatch *tp,
+ 		break;
+ 	case TAP_EVENT_MOTION:
+ 	case TAP_EVENT_TIMEOUT:
+-		/* noop */
++		tp->tap.retap = false;
+ 		break;
+ 	case TAP_EVENT_BUTTON:
+ 		tp->tap.state = TAP_STATE_DEAD;
+@@ -1007,6 +1038,8 @@ tp_tap_dragging2_handle_event(struct tp_dispatch *tp,
+ 
+ 	switch (event) {
+ 	case TAP_EVENT_RELEASE: {
++		if (tp->tap.nfingers_down > 1)
++			break;
+ 		enum tp_tap_state dest[3] = {
+ 			TAP_STATE_1FGTAP_DRAGGING,
+ 			TAP_STATE_2FGTAP_DRAGGING,
+@@ -1017,6 +1050,8 @@ tp_tap_dragging2_handle_event(struct tp_dispatch *tp,
+ 		break;
+ 	}
+ 	case TAP_EVENT_TOUCH:
++		if (nfingers_tapped >= 2 && tp->tap.nfingers_down <= nfingers_tapped)
++			break;
+ 		tp->tap.state = TAP_STATE_DEAD;
+ 		tp_tap_notify(tp,
+ 			      time,
+@@ -1025,7 +1060,7 @@ tp_tap_dragging2_handle_event(struct tp_dispatch *tp,
+ 		break;
+ 	case TAP_EVENT_MOTION:
+ 	case TAP_EVENT_TIMEOUT:
+-		/* noop */
++		tp->tap.retap = false;
+ 		break;
+ 	case TAP_EVENT_BUTTON:
+ 		tp->tap.state = TAP_STATE_DEAD;
+@@ -1178,8 +1213,10 @@ tp_tap_handle_event(struct tp_dispatch *tp,
+ 		break;
+ 	}
+ 
+-	if (tp->tap.state == TAP_STATE_IDLE || tp->tap.state == TAP_STATE_DEAD)
++	if (tp->tap.state == TAP_STATE_IDLE || tp->tap.state == TAP_STATE_DEAD) {
+ 		tp_tap_clear_timer(tp);
++		tp->tap.retap = false;
++	}
+ 
+ 	if (current != tp->tap.state)
+ 		evdev_log_debug(tp->device,
+diff --git a/src/evdev-mt-touchpad.h b/src/evdev-mt-touchpad.h
+index b118eb4..f8c049d 100644
+--- a/src/evdev-mt-touchpad.h
++++ b/src/evdev-mt-touchpad.h
+@@ -476,6 +476,7 @@ struct tp_dispatch {
+ 		enum tp_tap_state state;
+ 		uint32_t buttons_pressed;
+ 		usec_t saved_press_time, saved_release_time;
++		bool retap;
+ 
+ 		enum libinput_config_tap_button_map map;
+ 		enum libinput_config_tap_button_map want_map;

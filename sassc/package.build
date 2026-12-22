@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=sassc
+pkgver=3.6.2
+pkgrel=2
+pkgdesc='libsass command line driver'
+arch=('x86_64')
+url='https://github.com/sass/sassc'
+license=(MIT)
+depends=(glibc libsass)
+makedepends=()
+source=("$pkgname-$pkgver.tar.gz::https://github.com/sass/sassc/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('608dc9002b45a91d11ed59e352469ecc05e4f58fc1259fc9a9f5b8f0f8348a03')
+
+prepare() {
+  cd "sassc-$pkgver"
+  export SASSC_VERSION=$pkgver
+  autoreconf -fi
+}
+
+build() {
+  cd "sassc-$pkgver"
+  ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var
+  make
+}
+
+
+package() {
+  cd "sassc-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

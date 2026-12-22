@@ -1,0 +1,66 @@
+# Maintainer: adelmonte
+
+pkgbase=pygobject
+pkgname=(
+  python-gobject
+)
+pkgver=3.58.2
+pkgrel=3
+pkgdesc="Python bindings for GLib/GObject/GIO/GTK"
+url="https://pygobject.gnome.org/"
+arch=(x86_64)
+license=(LGPL-2.1-or-later)
+depends=(
+  glib2
+  glibc
+  gobject-introspection-runtime
+  libffi
+  python
+)
+makedepends=(
+  git
+  gobject-introspection
+  meson
+  python-cairo
+  python-setuptools
+)
+optdepends=('python-cairo: Cairo bindings')
+source=(
+  "git+https://gitlab.gnome.org/GNOME/pygobject.git?signed#tag=$pkgver"
+  "git+https://gitlab.gnome.org/GNOME/gobject-introspection-tests.git#commit=702a3040905140c66216f98bdc9cdd62f82c2c6b"
+  "git+https://github.com/python/pythoncapi-compat#commit=22811c3f0e69908894d2bd724f572b32667f2141"
+)
+b2sums=('f71cdd6dc5e820024e826233f81ef594cb57afdf6210e21737742f2c2c36121c2908ed49fb198962070a27ecb6fdc1107f179f78c571e1b88dda7a0dea08fff5'
+        '2099f0ad7fb11cb88ec9aa2aed84d1dbf68119d1e5a0902063ce47148855348c2b382fb7e0eb5b9598c51fc3d1f7dbbef6ad96379631cd09d24e42de3d26d0db'
+        '6ff1699812c68bbfe129906da84cec73102d9f1a83975a13a8325341808a71fc73b75e0a8cb532b68dbb7f174bca6d0fb83d48f834e72e74b28fb71a51a8491b')
+validpgpkeys=(
+  0EBF782C5D53F7E5FB02A66746BD761F7A49B0EC # Christoph Reiter <reiter.christoph@gmail.com>
+  12B7C9847B4AD5787318A831A61779569ADCE5E6 # Arjan Molenaar <gaphor@gmail.com>
+)
+
+prepare() {
+  cd pygobject
+}
+
+build() {
+  # Inject subprojects
+  export MESON_PACKAGE_CACHE_DIR="$srcdir"
+
+  buildbot-meson pygobject build
+  meson compile -C build
+}
+
+package_python-gobject() {
+  depends+=('cairo')
+  provides=("pygobject-devel=$pkgver")
+  conflicts=(pygobject-devel)
+  replaces=('pygobject-devel<=3.36.1-1')
+
+  meson install -C build --destdir "$pkgdir"
+  python -m compileall -d /usr/lib "$pkgdir/usr/lib"
+  python -O -m compileall -d /usr/lib "$pkgdir/usr/lib"
+}
+
+
+
+# vim:set sw=2 sts=-1 et:

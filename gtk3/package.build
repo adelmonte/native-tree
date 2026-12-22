@@ -1,0 +1,127 @@
+# Maintainer: adelmonte
+
+pkgbase=gtk3
+pkgname=(
+  gtk3
+)
+pkgver=3.24.52
+pkgrel=5
+epoch=1
+pkgdesc="GObject-based multi-platform GUI toolkit"
+url="https://www.gtk.org/"
+arch=(x86_64)
+license=(LGPL-2.1-or-later)
+depends=(
+  adwaita-fonts
+  adwaita-icon-theme
+  at-spi2-core
+  cairo
+  dconf
+  desktop-file-utils
+  fontconfig
+  fribidi
+  gdk-pixbuf2
+  glib2
+  glibc
+  harfbuzz
+  iso-codes
+  libcups
+  libegl
+  libepoxy
+  libgl
+  librsvg
+  libxkbcommon
+  pango
+  shared-mime-info
+  wayland
+  zlib
+)
+makedepends=(
+  docbook-xsl
+  libxslt
+  git
+  glib2-devel
+  gobject-introspection
+  hicolor-icon-theme
+  meson
+  sassc
+  wayland-protocols
+)
+source=(
+  "git+https://gitlab.gnome.org/GNOME/gtk.git#tag=$pkgver"
+  gtk-query-immodules-3.0.toml
+  gtk-remove-immodules-cache.toml
+)
+b2sums=('b351d0e48b074ea0b6d75dd8b47bd5ff5897dce01b2c69894a5d20fff0205b8cfc4603ce556331fdf3afe4f0380c58212ebac7cd832c9b6d3fd05cbf822250d8'
+        'b121f2afbca2de14cf68d13ecd2d8623a5dacff7a0104a2bd010278597a5ce1c7563700aec58fd51426a4ddae048e12a76b282b1ab3dcdcd0f758b74f97d96fc'
+        '9f6424d05a912c955eb242f7ea0cf1b25edeb568516adb542ac250239980417323e151440622900c98a78db5dcc9667d1c813bc4c2102b1e54e3d89f7b6fd322')
+
+prepare() {
+  cd gtk
+
+}
+
+build() {
+  local meson_options=(
+    -D broadway_backend=false
+    -D x11_backend=false
+    -D cloudproviders=false
+    -D colord=no
+    -D demos=false
+    -D gtk_doc=false
+    -D introspection=true
+    -D man=true
+  )
+
+  CFLAGS+=" -DG_DISABLE_CAST_CHECKS"
+  buildbot-meson gtk build "${meson_options[@]}"
+  meson compile -C build
+}
+
+_pick() {
+  local p="$1" f d; shift
+  for f; do
+    d="$srcdir/$p/${f#$pkgdir/}"
+    mkdir -p "$(dirname "$d")"
+    mv "$f" "$d"
+    rmdir -p --ignore-fail-on-non-empty "$(dirname "$f")"
+  done
+}
+
+package_gtk3() {
+  depends+=(gtk-update-icon-cache)
+  optdepends=(
+    'papers: default print previewer'
+    'evince: legacy print previewer'
+  )
+  provides=(
+    gtk3-print-backends
+    libgailutil-3.so
+    libgdk-3.so
+    libgtk-3.so
+  )
+  conflicts=(gtk3-print-backends)
+  replaces=("gtk3-print-backends<=3.22.26-1")
+
+  meson install -C build --destdir "$pkgdir"
+
+  install -Dm644 /dev/stdin "$pkgdir/usr/share/gtk-3.0/settings.ini" <<END
+[Settings]
+gtk-icon-theme-name = Adwaita
+gtk-theme-name = Adwaita
+gtk-font-name = Adwaita Sans 11
+END
+
+  install -Dm644 gtk-*.toml -t "$pkgdir/usr/share/native/hooks"
+
+  cd "$pkgdir"
+
+  rm -f usr/share/glib-2.0/schemas/org.gtk.exampleapp.gschema.xml
+
+
+  # Built by GTK 4, shared with GTK 3
+  rm usr/bin/gtk-update-icon-cache
+  rm usr/share/man/man1/gtk-update-icon-cache.1
+}
+
+# vim:set sw=2 sts=-1 et:

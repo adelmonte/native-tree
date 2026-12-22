@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=texinfo
+pkgver=7.3
+pkgrel=5
+pkgdesc='GNU documentation system for on-line information and printed output'
+arch=(x86_64)
+url='https://www.gnu.org/software/texinfo/'
+license=(GPL3)
+depends=('libunistring' ncurses gzip perl sh)
+optdepends=('perl-archive-zip: EPUB file output via texi2any')
+source=(https://ftp.gnu.org/pub/gnu/$pkgname/$pkgname-$pkgver.tar.xz{,.sig}
+        texinfo-install.toml
+        texinfo-remove.toml)
+sha256sums=('51f74eb0f51cfa9873b85264dfdd5d46e8957ec95b88f0fb762f63d9e164c72e'
+            'SKIP'
+            '66a8b5246a0d9766668d515254a1e338dbffc1775e54445dc129612216e68d74'
+            'efdfe645eabdea51fe139e82d4a54fcaec1c775b00964c3834d2ba8a0238db05')
+validpgpkeys=('EAF669B31E31E1DECBD11513DDBC579DAB37FBA9') # Gavin Smith
+
+build() {
+  cd $pkgname-$pkgver
+  ./configure --prefix=/usr
+  make
+}
+
+check() {
+  make -C $pkgname-$pkgver check
+}
+
+package() {
+  make -C $pkgname-$pkgver DESTDIR="$pkgdir" install
+
+  install -dm755 "$pkgdir"/usr/share/native/hooks/
+  install -m644 texinfo-{install,remove}.toml "$pkgdir"/usr/share/native/hooks/
+}

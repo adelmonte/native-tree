@@ -1,0 +1,133 @@
+# Maintainer: adelmonte
+
+pkgbase=curl
+pkgname=(curl)
+pkgver=8.24.0
+pkgrel=3
+pkgdesc='command line tool and library for transferring data with URLs'
+arch=('x86_64')
+url='https://curl.se/'
+license=('curl')
+makedepends=(
+  # for building
+  'git'
+  # actual package dependencies
+  'ca-certificates'
+  'brotli'
+  'krb5'
+  'libidn2'
+  'libnghttp2'
+  'libnghttp3'
+  'libngtcp2'
+  'libpsl'
+  'libssh2'
+  'zlib'
+  'zstd')
+validpgpkeys=('27EDEAF22F3ABCEB50DB9A125CC908FDB71E12C2') # Daniel Stenberg
+source=("git+https://github.com/curl/curl.git?signed#tag=curl-${pkgver//./_}")
+sha512sums=('e6d611d9a604b46b883187d3323ab4dce09e6aca5b5399a14cc3670f13ad858555428056fab116734e5dba4b4aa8dc96a56499e72e4fdd919332cfcea68197ba')
+
+_backports=(
+)
+
+_reverts=(
+)
+
+prepare() {
+  cd "$pkgbase"
+
+  local _c
+  for _c in "${_backports[@]}"; do
+    if [[ $_c == *..* ]]; then
+      git log --oneline --reverse "${_c}"
+    else
+      git log --oneline -1 "${_c}"
+    fi
+    git cherry-pick -n -m1 "${_c}"
+  done
+  for _c in "${_reverts[@]}"; do
+    git log --oneline -1 "${_c}"
+    git revert -n "${_c}"
+  done
+
+  # no '-DEV' in version, release date from tagged commit...
+  sed -i \
+    -e "/\WLIBCURL_VERSION\W/c #define LIBCURL_VERSION \"${pkgver}\"" \
+    -e "/\WLIBCURL_TIMESTAMP\W/c #define LIBCURL_TIMESTAMP \"$(git log -1 --format=%cs "curl-${pkgver//./_}")\"" \
+    include/curl/curlver.h
+
+  autoreconf -fi
+}
+
+build() {
+  local _configure_options=(
+    --prefix='/usr'
+    --mandir='/usr/share/man'
+    --disable-ldap
+    --disable-ldaps
+    --disable-manual
+    --enable-ipv6
+    --enable-threaded-resolver
+    --enable-websockets
+    --with-gssapi
+    --with-libssh2
+    --with-nghttp3
+    --with-ngtcp2
+    --with-ca-bundle='/etc/ssl/certs/ca-certificates.crt'
+  )
+
+  mkdir build-curl
+
+  # build curl
+  cd "${srcdir}"/build-curl
+
+  "${srcdir}/${pkgbase}"/configure \
+    "${_configure_options[@]}" \
+    --enable-versioned-symbols \
+    --without-gnutls \
+    --with-openssl \
+    --with-fish-functions-dir=/usr/share/fish/vendor_completions.d/ \
+    --with-zsh-functions-dir=/usr/share/zsh/site-functions/
+  sed -i -e 's/ -shared / -Wl,-O1,--as-needed\0/g' libtool
+  make
+}
+
+check() {
+  cd build-curl
+  # -v: verbose
+  # -a: keep going on failure (so we see everything which breaks, not just the first failing test)
+  # -am: automake style TAP output
+  # -p: print logs if test fails
+  # -j: parallelization
+  # disable test 433, since it requires the glibc debug info
+  make TFLAGS="-v -a -p -j$(nproc) -n !433" test-nonflaky
+}
+
+package_curl() {
+  depends=(
+    'ca-certificates'
+    'brotli' 'libbrotlidec.so'
+    'krb5' 'libgssapi_krb5.so'
+    'libidn2' 'libidn2.so'
+    'libnghttp2' 'libnghttp2.so'
+    'libnghttp3' 'libnghttp3.so'
+    'libngtcp2' 'libngtcp2.so'
+    'libpsl' 'libpsl.so'
+    'libssh2' 'libssh2.so'
+    'openssl' 'libcrypto.so' 'libssl.so'
+    'zlib' 'libz.so'
+    'zstd' 'libzstd.so')
+  provides=('libcurl.so')
+  replaces=('wcurl')
+  conflicts=('wcurl')
+
+  cd build-curl
+
+  make DESTDIR="${pkgdir}" install
+  make DESTDIR="${pkgdir}" install -C scripts
+
+  cd "${srcdir}/${pkgname}"
+
+  # license
+  install -Dt "${pkgdir}/usr/share/licenses/${pkgname}" -m0644 COPYING
+}

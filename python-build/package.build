@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-build
+pkgver=1.6.1
+pkgrel=3
+pkgdesc="A simple, correct Python build frontend"
+arch=(any)
+url="https://github.com/pypa/build"
+license=('MIT')
+depends=(python python-packaging python-pyproject-hooks)
+makedepends=(python-flit-core python-installer)
+source=("https://files.pythonhosted.org/packages/source/b/build/build-$pkgver.tar.gz")
+sha256sums=('51cc11666391ab6f092070437ac747002ff46f3e4113a3622177ee6b488bfc53')
+
+build() {
+  cd "build-$pkgver"
+  # Built by flit_core itself, so a new Python series needs nothing older.
+  python -m flit_core.wheel
+}
+
+package() {
+  cd "build-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

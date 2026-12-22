@@ -1,0 +1,69 @@
+# Maintainer: adelmonte
+
+pkgname=fish
+pkgver=4.10.0
+pkgrel=1
+pkgdesc='Smart and user friendly shell intended mostly for interactive use'
+url='https://fishshell.com/'
+arch=(x86_64)
+license=('GPL-2.0-only AND BSD-3-Clause AND ISC AND MIT AND PSF-2.0')
+depends=(glibc libgcc pcre2)
+makedepends=(cmake git jq rust python-sphinx)
+checkdepends=(procps-ng python-pexpect)
+optdepends=(
+  'python: man page completion parser / web config tool'
+  'pkgfile: command-not-found hook'
+  'groff: --help for built-in commmands'
+  'mandoc: --help for built-in commmands (alternative)'
+  'xsel: X11 clipboard integration'
+  'xclip: X11 clipboard integration (alternative)'
+  'wl-clipboard: Wayland clipboard integration'
+)
+install=fish.install
+backup=(etc/fish/config.fish)
+source=("${pkgname}::git+https://github.com/fish-shell/fish-shell#tag=${pkgver}")
+#validpgpkeys=(003837986104878835FA516D7A67D962D88A709A) # David Adam <zanchey@gmail.com>
+sha512sums=('5b3630ff3b99b360853aa335cb3e74716a1e9a490fb24d8a3d66126449cd2b4aabc02d0150f67c4716aa9ea3439ff404b01b55d0da2fb298f8d8b49dcaa9caa2')
+b2sums=('bd54d2d39cce27b91424c15f84bbad59088bf41dcbebcad6f940348191a64faf874bfd6ee00856cee67ed2cd1b5df43efe1fd18809539667a521a9e42a86c77d')
+
+prepare() {
+  cd ${pkgname}
+  # CMake 4.5 rejects install(SCRIPT CODE ...): SCRIPT needs a file
+  sed -i 's/install(SCRIPT CODE "/install(CODE "/' cmake/Install.cmake
+  # keep `fish --version` from saying 4.x.y-dirty because of the edit above
+  git update-index --assume-unchanged cmake/Install.cmake
+}
+
+build() {
+  cd ${pkgname}
+
+  export CXXFLAGS+=" ${CPPFLAGS}"
+
+  local cmake_options=(
+    -B build
+    -D CMAKE_INSTALL_PREFIX=/usr
+    -D CMAKE_INSTALL_SYSCONFDIR=/etc
+    -D CMAKE_BUILD_TYPE=Release
+    -D WITH_DOCS=ON
+    -D FISH_USE_SYSTEM_PCRE2=ON
+    -D WITH_MESSAGE_LOCALIZATION=ON
+    -W no-dev
+  )
+  cmake "${cmake_options[@]}"
+
+  make -C build VERBOSE=1
+}
+
+check() {
+  cd ${pkgname}
+
+  cmake --build build --target fish_run_tests
+}
+
+package() {
+  cd ${pkgname}
+
+  DESTDIR="$pkgdir" cmake --install build
+}
+
+# vim: ts=2 sw=2 et:

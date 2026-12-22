@@ -1,0 +1,310 @@
+# Maintainer: adelmonte
+
+_pkgbase=systemd
+
+_tag='263'
+
+pkgbase=udev
+pkgname=(
+    'udev'
+    'libudev'
+)
+pkgdesc='Userspace device file manager'
+pkgver="${_tag/[-~]/}"
+pkgrel=3
+arch=('x86_64')
+url='https://www.github.com/systemd/systemd'
+license=(
+    'GPL-2.0-or-later'
+    'LGPL-2.1-or-later'
+)
+depends=(
+    'glibc'
+    'libgcc'
+)
+makedepends=(
+    'acl'
+    #'audit'
+    'gperf'
+    'hwdata'
+    'kbd'
+    'kmod'
+    'util-linux'
+    'docbook-xsl'
+    'git'
+    'meson'
+    'python-jinja'
+    'rsync'
+    'tpm2-tss'
+    'bash-completion'
+    'python-pyelftools'
+    'python-pefile'
+)
+validpgpkeys=('63CDA1E5D3FC22B998D20DD6327F26951A015CC4'  # Lennart Poettering <lennart@poettering.net>
+              'A9EA9081724FFAE0484C35A1A81CEA22BC8C7E2E'  # Luca Boccassi <luca.boccassi@gmail.com>
+              '9A774DB5DB996C154EBBFBFDA0099A18E29326E1'  # Yu Watanabe <watanabe.yu+github@gmail.com>
+              '5C251B5FC54EB2F80F407AAAC54CA336CFEB557E') # Zbigniew Jędrzejewski-Szmek <zbyszek@in.waw.pl>
+source=("git+https://github.com/systemd/systemd#tag=v${_tag}?signed"
+        25-udev-hwdb.toml
+        35-udev-reload.toml
+        udev-hook
+)
+sha512sums=('37a59de78dc0b27b5a21e5ff0c747f30b11887ca07ce119cea3b2c80faf44e6b579d4ea05344757286654a826c2528784d92cfef7216ca74327e58b9113f2b23'
+            'd2dceeb10b075f4a0bdf85bcd40ebd52ef026d50347a0483a22503e53fb57ca1af43438b9c4c4fa96dad0d5fb66c8cff5f7e9636851b0445ae5e631ee0e5309c'
+            'aa264a90b32cbd3956cf91aa39337487486b6a4f048754aa81508163ece941b8c56618fe0b6b5fa0a86fb3179aaca58509a3be7a559cb95c2120a606ccdd3ac8'
+            '9ef6665295c5e83f7dd9134dc5e8a211cafdad53e5057b0ede480f8137e6d0b8065373ba96511c13f2be34b5b4c59db4ae78fae4e7681334a33ca8eacde7dffa')
+
+_backports=(
+)
+
+_reverts=(
+)
+
+prepare() {
+    cd "$_pkgbase"
+
+    local _c
+    for _c in "${_backports[@]}"; do
+        git log --oneline -1 "${_c}"
+        git cherry-pick -n "${_c}"
+    done
+    for _c in "${_reverts[@]}"; do
+        git log --oneline -1 "${_c}"
+        git revert -n "${_c}"
+    done
+
+    # Replace cdrom/dialout/tape groups with optical/uucp/storage
+    # Device groups by the names this system's /etc/group has: optical,
+    # uucp and storage (upstream: cdrom, dialout, tape).
+    sed -i "s/'cdrom-gid'/'optical-gid'/; s/'dialout-gid'/'uucp-gid'/; s/'tape-gid'/'storage-gid'/" meson.build
+    sed -i 's/cdrom-gid/optical-gid/; s/"cdrom" group/"optical" group/; s/dialout-gid/uucp-gid/; s/"dialout" group/"uucp" group/; s/tape-gid/storage-gid/; s/"tape" group/"storage" group/' meson_options.txt
+    sed -i 's/GROUP="dialout"/GROUP="uucp"/; s/GROUP="cdrom"/GROUP="optical"/; s/GROUP="tape"/GROUP="storage"/' rules.d/50-udev-default.rules.in
+    sed -i -E 's/^g cdrom +\{\{CDROM_GID *\}\}/g optical {{OPTICAL_GID}}/; s/^g dialout +\{\{DIALOUT_GID *\}\}/g uucp    {{UUCP_GID   }}/; s/^g tape +\{\{TAPE_GID *\}\}/g storage {{STORAGE_GID}}/' sysusers.d/basic.conf.in
+    ! grep -qE 'GROUP="(dialout|cdrom|tape)"' rules.d/50-udev-default.rules.in
+    ! grep -qE '^g (cdrom|dialout|tape) ' sysusers.d/basic.conf.in
+}
+
+build() {
+    local _meson_options=()
+
+    local _meson_ver="${pkgver}-${pkgrel}"
+
+    _meson_options+=(
+        -Dversion-tag="${_meson_ver}-native"
+        -Dshared-lib-tag="${_meson_ver/~/}"
+        -Dmode=release
+        -Drust=disabled
+        -Dmeasure=disabled
+        -Dintegritysetup=disabled
+        -Dveritysetup=disabled
+        -Dvalidatefs=disabled
+
+        -Dhwdb=true
+
+        -Dblkid=enabled
+        -Dkmod=enabled
+        -Dtpm2=enabled
+        -Dacl=enabled
+        -Dman=enabled
+
+
+
+        -Dsbat-distro='native'
+        -Dsbat-distro-summary='native'
+        -Dsbat-distro-pkgname="${pkgname}"
+        -Dsbat-distro-version="${pkgver}"
+
+        -Dtests=true
+
+        -Dlink-udev-shared=false
+        -Dlink-boot-shared=false
+
+        -Ddefault-keymap='us'
+
+        -Dstandalone-binaries=''
+        -Dsysusers=false
+        -Dtmpfiles=false
+
+        -Dgshadow=false
+
+        -Dhtml=disabled
+
+        -Ddns-servers=''
+        -Dntp-servers=''
+        -Defi=false
+
+        -Dbootloader=disabled
+        -Dkernel-install=false
+        -Dukify=disabled
+
+        -Ddefault-dnssec=no
+        -Ddefault-llmnr=no
+        -Ddefault-mdns=no
+        -Dsshconfdir=no
+
+        -Dadm-group=false
+        -Danalyze=false
+        -Dapparmor=disabled
+        -Daudit=disabled
+        -Dbacklight=false
+        -Dbinfmt=false
+        -Dbzip2=disabled
+        -Dcoredump=false
+        -Ddbus=disabled
+        -Delfutils=disabled
+        -Denvironment-d=false
+        -Dfdisk=disabled
+        -Dgcrypt=disabled
+        -Dglib=disabled
+        -Dgnutls=disabled
+        -Dhibernate=false
+        -Dhostnamed=false
+        -Didn=false
+        -Dima=false
+        -Dinitrd=false
+        -Dfirstboot=false
+        -Dldconfig=false
+        -Dlibcryptsetup=disabled
+        -Dlibcurl=disabled
+        -Dlibfido2=disabled
+        -Dlibidn2=disabled
+        -Dlocaled=false
+        -Dlogind=false
+        -Dlz4=disabled
+        -Dmachined=false
+        -Dmicrohttpd=disabled
+        -Dnetworkd=false
+        -Dnss-myhostname=false
+        -Dnss-resolve=disabled
+        -Dnss-systemd=false
+        -Doomd=false
+        -Dopenssl=disabled
+        -Dp11kit=disabled
+        -Dpam=disabled
+        -Dpcre2=disabled
+        -Dpolkit=disabled
+        -Dportabled=false
+        -Dpstore=false
+        -Dpwquality=disabled
+        -Drandomseed=false
+        -Dresolve=false
+        -Drfkill=false
+        -Dseccomp=disabled
+        -Dsmack=false
+        -Dstoragetm=false
+        -Dsysext=false
+        -Dtimedated=false
+        -Dtimesyncd=false
+        -Dtpm=false
+        -Dqrencode=disabled
+        -Dquotacheck=false
+        -Duserdb=false
+        -Dutmp=false
+        -Dvconsole=false
+        -Dvmspawn=disabled
+        -Dwheel-group=false
+        -Dxdg-autostart=false
+        -Dxkbcommon=disabled
+        -Dxz=disabled
+        -Dzlib=disabled
+        -Dzstd=disabled
+        -Dbpf-framework=disabled
+        -Dpasswdqc=disabled
+        -Dselinux=disabled
+        -Dxenctrl=disabled
+        -Dlibcryptsetup-plugins=disabled
+        -Drepart=disabled
+        -Dsysupdate=disabled
+        -Dimportd=disabled
+        -Dhomed=disabled
+        -Dremote=disabled
+        -Dnss-mymachines=disabled
+        -Dshellprofiledir=no
+        -Dnsresourced=false
+        -Dmountfsd=false
+        -Dnspawn=disabled
+        -Dimds=disabled
+        -Dsysinstall=false
+    )
+
+    buildbot-meson "$_pkgbase" build "${_meson_options[@]}"
+
+    meson compile -C build
+}
+
+check() {
+    local _tests=()
+    _tests+=(
+        udev-rules-check
+        hwdb-test
+
+        test-libudev
+        test-libudev-sym
+
+        test-udev
+        test-udev-builtin
+        test-udev-device-thread
+        test-udev-format
+        test-udev-manager
+        test-udev-node
+        test-udev-rules
+        test-udev-spawn
+
+        test-fido-id-desc
+
+        dmidecode_HP-Z600
+        dmidecode_Lenovo-ThinkPad-X280
+        dmidecode_Lenovo-Thinkcentre-m720s
+    )
+
+    meson test -C build --print-errorlogs "${_tests[@]}"
+}
+
+_inst_man() {
+    local page
+    for page; do
+        install -Dm644 "build/man/$page" "$pkgdir/usr/share/man/man${page##*.}/${page/systemd-hwdb/udev-hwdb}"
+    done
+}
+
+package_udev() {
+    pkgdesc='Userspace device file manager'
+    depends+=(
+        'acl' #'libacl.so'
+        'bash'
+        'hwdata'
+        'kbd'
+        'kmod'
+        "libudev=${pkgver}"
+        'util-linux' #'libblkid.so'
+    )
+    optdepends=('tpm2-tss: unlocking LUKS2 volumes with TPM2')
+    backup=(etc/udev/iocost.conf
+            etc/udev/udev.conf)
+
+    # The source is all of systemd; what it marks as udev's is what's installed.
+    meson install -C build --destdir "$pkgdir" --no-rebuild --tags udev,hwdb
+    # No systemd here: its units go, and the programs take their plain names.
+    rm -r "$pkgdir/usr/lib/systemd"
+    rm "$pkgdir/usr/lib/udev/rules.d/99-systemd.rules"
+    install -dm755 "$pkgdir"/etc/udev/{rules.d,hwdb.d}
+    install -Dm644 "$_pkgbase"/LICENSE.{GPL2,LGPL2.1} -t "$pkgdir/usr/share/doc/udev"
+    mv "$pkgdir/usr/bin/systemd-hwdb" "$pkgdir/usr/bin/udev-hwdb"
+    ln -s /usr/bin/udevadm "$pkgdir/usr/bin/udevd"
+    install -Dm644 build/src/udev/udev.pc -t "$pkgdir/usr/share/pkgconfig"
+    _inst_man udev.conf.5 iocost.conf.5 udev.7 udevadm.8 systemd-hwdb.8
+
+    # package manager hooks
+    install -Dm644 -t "$pkgdir/usr/share/native/hooks" 25-udev-hwdb.toml 35-udev-reload.toml
+    install -Dm755 -t "$pkgdir/usr/share/native/scripts" udev-hook
+}
+
+package_libudev() {
+    pkgdesc='udev library for enumerating and introspecting local devices'
+    provides=('libudev.so')
+
+    meson install -C build --destdir "$pkgdir" --no-rebuild --tags libudev
+    install -Dm644 "$_pkgbase/src/libudev/libudev.h" -t "$pkgdir/usr/include"
+    install -Dm644 build/src/libudev/libudev.pc -t "$pkgdir/usr/lib/pkgconfig"
+    _inst_man libudev.3
+}

@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgbase=sysprof
+pkgname=(
+  libsysprof-capture
+)
+pkgver=51.0
+pkgrel=3
+pkgdesc="Kernel based performance profiler - capture library"
+url="https://apps.gnome.org/Sysprof/"
+license=(BSD-2-Clause-Patent)
+arch=(x86_64)
+makedepends=(
+  git
+  meson
+)
+source=(
+  "git+https://gitlab.gnome.org/GNOME/sysprof.git#tag=${pkgver/[a-z]/.&}"
+)
+b2sums=('fa2b9621ba867609eec782b6e8cd9690ceb42d2a6fade139a49a908adfb5c35fb0dac38997a0c835871711b38336c935b2284d8965af27efa675f7ee9684084a')
+
+build() {
+  # Ensure static library is non-LTO compatible
+  CFLAGS+=" -ffat-lto-objects"
+
+  # only the capture library: the profiler and its window are not built
+  local meson_options=(
+    -D debuginfod=disabled
+    -D examples=false
+    -D gtk=false
+    -D help=false
+    -D libsysprof=false
+    -D polkit-agent=disabled
+    -D sysprofd=none
+    -D tests=false
+    -D tools=false
+  )
+
+  buildbot-meson sysprof build "${meson_options[@]}"
+  meson compile -C build
+}
+
+package_libsysprof-capture() {
+  meson install -C build --no-rebuild --destdir "$pkgdir"
+
+  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 \
+    sysprof/src/libsysprof-capture/COPYING
+}
+
+# vim:set sw=2 sts=-1 et:

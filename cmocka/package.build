@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=cmocka
+pkgver=2.0.5
+pkgrel=2
+pkgdesc='A unit testing framework for C with mock objects'
+arch=('x86_64')
+url='https://cmocka.org'
+license=('Apache-2.0')
+depends=('glibc')
+makedepends=('cmake')
+source=("$pkgname-$pkgver.tar.gz::https://gitlab.com/cmocka/cmocka/-/archive/cmocka-$pkgver/cmocka-cmocka-$pkgver.tar.gz")
+sha256sums=('23d358a6313c831b600a7ef0d148c85133c072032dbaa942ddc42d8c17c9586f')
+
+build() {
+  cmake -B build -S "cmocka-cmocka-$pkgver" \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DUNIT_TESTING=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+check() {
+  # the --wrap example doesn't hold under LTO
+  ctest --test-dir build --output-on-failure -E waiter_test_wrap
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

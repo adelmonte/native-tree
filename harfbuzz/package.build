@@ -1,0 +1,169 @@
+# Maintainer: adelmonte
+
+pkgbase=harfbuzz
+pkgname=(
+  harfbuzz
+  harfbuzz-cairo
+  harfbuzz-icu
+  harfbuzz-utils
+)
+pkgver=15.2.0
+pkgrel=6
+pkgdesc="OpenType text shaping engine"
+url="https://harfbuzz.github.io/"
+arch=(x86_64)
+license=(MIT)
+makedepends=(
+  cairo
+  freetype2
+  git
+  glew
+  glfw
+  glib2
+  glib2-devel
+  glibc
+  gobject-introspection
+  graphite
+  icu
+  libgl
+  libglvnd-glx
+  libpng
+  libstdc++
+  meson
+  python
+  zlib
+)
+checkdepends=(
+  python-fonttools
+  python-setuptools
+)
+source=(
+  "git+https://github.com/harfbuzz/harfbuzz?signed#tag=$pkgver"
+)
+b2sums=('21cab6154cf3c6c8c0c4dc8efe6b40b7124de98efec7adcf0c4926f2cd40708dfc3e5fcc375389abfda3cc26277c4b5e583786bc366e8fd7abd312239c791fdb')
+validpgpkeys=(
+  053D20F17CCCA9651B2C6FCB9AB24930C0B997A2 # Khaled Hosny <khaled@aliftype.com> (@khaledhosny)
+  9F377DDB6D3153A48EB3EB1E63CC496475267693 # Caleb Maclennan <caleb@alerque.com> (@alerque)
+  2277650A4E8BDFE4B7F6BE419FEE04E5D3531115 # Ebrahim Byagowi <ebrahim@gnu.org> (@ebraminio)
+  EACF64F53455E2771BA661A4803B21859F015E4E # Behdad Esfahbod <behdad@behdad.org> (@behdad)
+)
+
+prepare() {
+  cd harfbuzz
+}
+
+build() {
+  local meson_options=(
+    -D cpp_std=c++17
+    -D graphite2=enabled
+    -D chafa=disabled
+    -D docs=disabled
+  )
+
+  # Harfbuzz wants no exceptions
+  CFLAGS="${CFLAGS/-fexceptions/}"
+  CXXFLAGS="${CXXFLAGS/-fexceptions/}"
+
+  buildbot-meson harfbuzz build "${meson_options[@]}"
+  meson compile -C build
+}
+
+check() {
+  mkdir -p tmp
+  TMPDIR="$PWD/tmp" meson test -C build --print-errorlogs --no-rebuild
+  rm -r tmp
+}
+
+_pick() {
+  local p="$1" f d; shift
+  for f; do
+    d="$srcdir/$p/${f#$pkgdir/}"
+    mkdir -p "$(dirname "$d")"
+    mv "$f" "$d"
+    rmdir -p --ignore-fail-on-non-empty "$(dirname "$f")"
+  done
+}
+
+package_harfbuzz() {
+  depends=(
+    freetype2 libfreetype.so
+    glib2 libg{lib,object}-2.0.so
+    glibc
+    graphite libgraphite2.so
+    libpng libpng16.so
+    zlib libz.so
+  )
+  optdepends=('harfbuzz-utils: utilities')
+  provides=(libharfbuzz{,-{subset,gobject,raster,vector}}.so)
+
+  meson install -C build --destdir "$pkgdir" --no-rebuild
+
+  ( cd "$pkgdir"
+
+    _pick hb-cairo usr/lib/libharfbuzz-cairo*
+    _pick hb-cairo usr/lib/pkgconfig/harfbuzz-cairo.pc
+    _pick hb-cairo usr/include/harfbuzz/hb-cairo.h
+
+    _pick hb-icu usr/lib/libharfbuzz-icu*
+    _pick hb-icu usr/lib/pkgconfig/harfbuzz-icu.pc
+    _pick hb-icu usr/include/harfbuzz/hb-icu.h
+
+    _pick hb-utils usr/bin
+  )
+
+  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 harfbuzz/COPYING
+}
+
+package_harfbuzz-cairo() {
+  pkgdesc+=" - Cairo integration"
+  depends=(
+    cairo libcairo.so
+    freetype2
+    glib2
+    glibc
+    graphite
+    harfbuzz libharfbuzz.so
+  )
+  provides=(libharfbuzz-cairo.so)
+
+  mv hb-cairo/* "$pkgdir"
+
+  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 harfbuzz/COPYING
+}
+
+package_harfbuzz-icu() {
+  pkgdesc+=" - ICU integration"
+  depends=(
+    glibc
+    harfbuzz libharfbuzz.so
+    icu libicuuc.so
+  )
+  provides=(libharfbuzz-icu.so)
+
+  mv hb-icu/* "$pkgdir"
+
+  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 harfbuzz/COPYING
+}
+
+package_harfbuzz-utils() {
+  pkgdesc+=" - Utilities"
+  depends=(
+    cairo libcairo.so
+    freetype2 libfreetype.so
+    glew libGLEW.so
+    glfw
+    glib2 libg{lib,object}-2.0.so
+    glibc
+    harfbuzz libharfbuzz{,-gobject,-subset}.so
+    harfbuzz-cairo libharfbuzz-cairo.so
+    libgl libGL.so
+    libglvnd-glx
+    libstdc++ libstdc++.so
+  )
+
+  mv hb-utils/* "$pkgdir"
+
+  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 harfbuzz/COPYING
+}
+
+# vim:set sw=2 sts=-1 et:

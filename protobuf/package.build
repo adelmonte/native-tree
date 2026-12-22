@@ -1,0 +1,74 @@
+# Maintainer: adelmonte
+
+pkgbase='protobuf'
+pkgname=('protobuf')
+pkgver=37.1
+pkgrel=2
+pkgdesc="Protocol Buffers - Google's data interchange format"
+arch=('x86_64')
+url='https://developers.google.com/protocol-buffers/'
+license=('BSD-3-Clause')
+depends=(
+  'abseil-cpp'
+  'glibc'
+  'libgcc'
+  'libstdc++'
+  'zlib'
+)
+makedepends=(
+  'cmake'
+  'git'
+  'gtest'
+)
+source=(
+  git+https://github.com/protocolbuffers/protobuf.git#tag=v$pkgver
+)
+sha512sums=('3c4c35bbe59e0c694311fbaad35b6898c89a7c539e17c49f1bf84a67f7f72296d34bd0835b4777f5c1b6b844ab6e99c2d5e567ee139f338a2274b8f837e9c708')
+
+options=(!lto)
+
+
+prepare() {
+  cd "$pkgname"
+
+  # A build type of None: protoc is found under that name too.
+  sed -i '/IMPORTED_LOCATION_NOCONFIG)/{n;a\  if(NOT EXISTS "${Protobuf_PROTOC_EXECUTABLE}")\n    get_target_property(Protobuf_PROTOC_EXECUTABLE protobuf::protoc\n      IMPORTED_LOCATION_NONE)\n  endif()
+}' cmake/protobuf-module.cmake.in
+  grep -q 'IMPORTED_LOCATION_NONE)' cmake/protobuf-module.cmake.in
+}
+
+build() {
+  local cmake_options=(
+    -B build
+    -D CMAKE_BUILD_TYPE=None
+    -D CMAKE_INSTALL_PREFIX=/usr
+    -D CMAKE_C_FLAGS="$CFLAGS -ffat-lto-objects"
+    -D CMAKE_CXX_FLAGS="$CXXFLAGS -ffat-lto-objects"
+    -D protobuf_BUILD_SHARED_LIBS=ON
+    -D protobuf_USE_EXTERNAL_GTEST=ON
+    -D protobuf_LOCAL_DEPENDENCIES_ONLY=ON
+    -S "$pkgbase"
+    -W no-dev
+  )
+
+  cmake "${cmake_options[@]}"
+  cmake --build build --verbose
+}
+
+check() {
+  ctest --test-dir build
+}
+
+package_protobuf() {
+  replaces=('protobuf-cpp')
+  provides=('libprotoc.so' 'libprotobuf.so' 'libprotobuf-lite.so')
+
+  DESTDIR="$pkgdir" cmake --install build
+
+  cd $pkgbase
+  install -vDm 644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+  install -vDm 644 editors/protobuf-mode.el \
+    -t "$pkgdir/usr/share/emacs/site-lisp/"
+  install -vDm 644 editors/proto.vim \
+    -t "${pkgdir}/usr/share/vim/vimfiles/syntax"
+}

@@ -32,10 +32,6 @@ makedepends=(
   'python-wheel'
   'rtl-sdr'
 )
-checkdepends=(
-  'python-pytest-xdist'
-  'xorg-server-xvfb'
-)
 optdepends=(
   'airspy: Airspy backend'
   'bladerf: BladeRF backend'
@@ -71,17 +67,9 @@ build() {
   python -m build --wheel --no-isolation --skip-dependency-check
 }
 
-check() {
-  cd $pkgname-$pkgver
-  python -m venv --system-site-packages test-env
-  test-env/bin/python -m installer dist/*.whl
-  export QT_QPA_PLATFORM=xcb
-  xvfb-run test-env/bin/python -m pytest \
-    --deselect tests/awre/test_generated_protocols.py::TestGeneratedProtocols::test_without_preamble
-}
+# check() is off: its tests need an X server (xorg-server-xvfb), which this tree doesn't have.
 
 package() {
-  export QT_QPA_PLATFORM=xcb
   cd $pkgname-$pkgver
   python -m installer --destdir="$pkgdir" dist/*.whl
   install -vDm644 data/urh.desktop "$pkgdir/usr/share/applications/urh.desktop"

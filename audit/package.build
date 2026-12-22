@@ -1,0 +1,116 @@
+# Maintainer: adelmonte
+
+pkgbase=audit
+_name=audit-userspace
+pkgname=(
+  audit
+)
+pkgver=4.2.2
+pkgrel=4
+pkgdesc='Userspace components of the audit framework'
+url="https://github.com/linux-audit/audit-userspace"
+arch=(x86_64)
+license=(
+  GPL-2.0-or-later
+  LGPL-2.0-or-later
+)
+makedepends=(
+  glibc
+  krb5
+  libcap-ng
+  linux-api-headers
+)
+options=(emptydirs)
+source=(
+  $url/archive/v$pkgver/$_name-v$pkgver.tar.gz
+  $pkgbase.tmpfiles
+  $pkgbase-4.1.2-executable_paths.patch
+)
+sha512sums=('a6cbca4769cc08f9db3093c9c72227fe38bc4975e60b71e73a004454334849863e840b870784d331d2898ff7701a3f3ab1aada0b494c865dcc6e86a76fe1403b'
+            'b9738cd89710e8cc7a3a2104bbd586f3643a66b3b4f0bbe323a3d20f7c7352ca074ca1018e872589309a7dd80503a9a33372387ef6e8af42185934f073114b78'
+            'e61c7aa747eeb6ea996c051304ae898f3d107e7988cf05adbeff436b39d090395de52fdcf013a2c315d85a83ceff57ceaa403b573c9986771c95f6222cc58f13')
+b2sums=('baeb7104a5ea8e61c5e2c1aebdbf5cbaf0354b1884a89e467c82a8324be08002824c3c452196a3888d1b0b759c1ec7186f375969bd268a140c518046ec18b083'
+        'b9b688027c837973c5e0639e8cf22292209af25b60f53de1031edbad4dda2005a4032a8697966e6f23eda26973cdb629eb82ea63ff5ca92e5b3bb52ad9215f6c'
+        'ce17316485e197e277997f9b3e61fd73be45fff3c911eb439ee90c68436fc79ba49b62f5fa0ebc93036f03b8e8e84dcd6b8658a9bc63481f031b8a6be5415965')
+
+prepare() {
+  # use /usr and /bin merge compatible paths in configs
+  patch -Np1 -d $pkgbase-userspace-$pkgver -i ../$pkgbase-4.1.2-executable_paths.patch
+
+  cd $_name-$pkgver
+  autoreconf -fiv
+}
+
+build() {
+  local configure_options=(
+    --enable-systemd=no
+    --enable-experimental
+    --enable-gssapi-krb5=yes
+    --disable-zos-remote
+    --libexecdir=/usr/lib/audit
+    --prefix=/usr
+    --runstatedir=/run
+    --sbindir=/usr/bin
+    --sysconfdir=/etc
+    --with-aarch64
+    --with-apparmor=no
+    --with-arm
+    --with-io_uring=yes
+    --with-libcap-ng=yes
+    --with-nftables
+    --with-python3=no
+  )
+
+  cd $_name-$pkgver
+  ./configure "${configure_options[@]}"
+  # prevent excessive overlinking due to libtool
+  sed -i -e 's/ -shared / -Wl,-O1,--as-needed\0/g' libtool
+  make
+}
+
+package_audit() {
+  depends=(
+    bash
+    glibc
+    krb5 libkrb5.so libgssapi_krb5.so
+    libcap-ng libcap-ng.so
+  )
+  provides=(
+    libaudit.so
+    libauparse.so
+  )
+  backup=(
+    etc/libaudit.conf
+    etc/audit/audit-stop.rules
+    etc/audit/auditd.conf
+  )
+
+  make DESTDIR="$pkgdir" install -C $_name-$pkgver
+
+  install -vDm 644 $_name-$pkgver/{{README,SECURITY}.md,ChangeLog} -t "$pkgdir/usr/share/doc/$pkgname/"
+
+  # add tmpfiles.d integration for factory files and file permissions
+  install -vDm 644 $pkgbase.tmpfiles "$pkgdir/usr/lib/tmpfiles.d/$pkgbase.conf"
+
+  # remove legacy files
+  rm -frv "$pkgdir/usr/lib/audit"
+
+  (
+    cd "$pkgdir"
+    # the event dispatcher plugins are not packaged
+    rm -fv etc/audit/{audisp-{filter,remote,statsd},ids}.conf
+    rm -fv etc/audit/plugins.d/{af_unix,au-{remote,statsd},audisp-ids,filter,syslog}.conf
+    rmdir --ignore-fail-on-non-empty etc/audit/plugins.d
+    rm -fv usr/bin/audisp-{af_unix,filter,ids,remote,statsd,syslog}
+    rm -fv usr/share/man/man5/{audisp-remote,zos-remote}.conf.5
+    rm -fv usr/share/man/man8/{audisp-{af_unix,filter,remote,statsd,syslog},audispd-zos-remote}.8
+  )
+
+  # add factory files
+  install -vdm 755 "$pkgdir/usr/share/factory/"
+  cp -av "$pkgdir/etc" "$pkgdir/usr/share/factory/"
+
+  rm -r $pkgdir/usr/lib/systemd
+}
+
+# vim: ts=2 sw=2 et:

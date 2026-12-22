@@ -1,0 +1,36 @@
+_cat() {
+  xmlcatalog --noout "$@" etc/xml/catalog
+}
+
+_add() {
+  local v=${1%-*} at kind
+  local dir=/usr/share/xml/docbook/xsl-stylesheets-$v
+  [ -e etc/xml/catalog ] || _cat --create
+  for at in $v current; do
+    for kind in rewriteSystem rewriteURI; do
+      _cat --add $kind http://cdn.docbook.org/release/xsl/$at $dir
+      _cat --add $kind http://cdn.docbook.org/release/xsl-nons/$at $dir-nons
+      _cat --add $kind http://docbook.sourceforge.net/release/xsl-ns/$at $dir
+      _cat --add $kind http://docbook.sourceforge.net/release/xsl/$at $dir-nons
+    done
+  done
+}
+
+_del() {
+  local v=${1%-*}
+  _cat --del /usr/share/xml/docbook/xsl-stylesheets-$v
+  _cat --del /usr/share/xml/docbook/xsl-stylesheets-$v-nons
+}
+
+post_install() {
+  _add $1
+}
+
+post_upgrade() {
+  _del $2
+  _add $1
+}
+
+post_remove() {
+  _del $1
+}

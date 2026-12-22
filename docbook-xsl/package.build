@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=docbook-xsl
+pkgver=1.79.2
+pkgrel=12
+pkgdesc="XSL stylesheets for DocBook, with and without namespaces"
+arch=(any)
+url="https://github.com/docbook/xslt10-stylesheets"
+license=(MIT)
+depends=(docbook-xml libxml2 libxslt)
+install=docbook-xsl.install
+source=("$url/releases/download/release/$pkgver/docbook-xsl-$pkgver.tar.gz"
+        "$url/releases/download/release/$pkgver/docbook-xsl-nons-$pkgver.tar.gz"
+        string-subst.patch)
+sha256sums=('966188d7c05fc76eaca115a55893e643dd01a3486f6368733c9ad974fcee7a26'
+            'f89425b44e48aad24319a2f0d38e0cb6059fdc7dbaf31787c8346c748175ca8e'
+            'c255ed05bbec251b8610ce6cbf9065e7927ab09c875dce37a21f88ccba26fd54')
+
+prepare() {
+  # string.subst recurses once per match and overflows xsltproc's template
+  # depth on long documents: use EXSLT's str:replace where there is one
+  patch -Np0 -i string-subst.patch
+}
+
+package() {
+  local d dest
+  for d in docbook-xsl-$pkgver docbook-xsl-nons-$pkgver; do
+    dest="$pkgdir/usr/share/xml/docbook/xsl-stylesheets-$pkgver"
+    [[ $d == *-nons-* ]] && dest+=-nons
+    install -d "$dest"
+    install -m644 $d/VERSION $d/VERSION.xsl "$dest"
+    cp -r $d/{assembly,common,eclipse,epub,epub3,fo,highlighting,html,htmlhelp,javahelp,lib,manpages,params,profiling,roundtrip,template,website,xhtml,xhtml-1_1,xhtml5} "$dest"
+  done
+  ln -s xsl-stylesheets-$pkgver "$pkgdir/usr/share/xml/docbook/xsl-stylesheets"
+  ln -s xsl-stylesheets-$pkgver-nons "$pkgdir/usr/share/xml/docbook/xsl-stylesheets-nons"
+  find "$pkgdir" -type d -exec chmod 755 {} + -o -type f -exec chmod 644 {} +
+
+  install -Dm644 docbook-xsl-$pkgver/COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}

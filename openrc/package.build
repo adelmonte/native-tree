@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=openrc
+pkgver=0.64.4
+pkgrel=1
+pkgdesc='A service manager of shell scripts, with a boot of its own'
+arch=('x86_64')
+url='https://github.com/OpenRC/openrc'
+license=('BSD-2-Clause')
+depends=('glibc' 'libcap' 'sh')
+makedepends=('git' 'meson' 'ninja')
+backup=(etc/rc.conf
+        etc/conf.d/{agetty,bootmisc,consolefont,devfs,dmesg,fsck,hostname,hwclock,keymaps,killprocs,localmount,modules,mtab,net-online,netmount,seedrng,swap,swclock})
+source=("git+$url.git#tag=$pkgver?signed")
+sha256sums=('SKIP')
+validpgpkeys=('7205404C6138AEDCED73886043E128E98F48A2A2') # navi
+
+build() {
+    # The plain names of reboot, poweroff and init come from init-boot's openrc-init.
+    meson setup build openrc --prefix=/usr --bindir=bin --sbindir=bin --libdir=lib \
+        --libexecdir=lib --sysconfdir=/etc --localstatedir=/var --buildtype=plain \
+        -Dshell=/bin/sh -Dpam=false -Dnewnet=false -Dsysvinit=false
+    ninja -C build
+}
+
+check() {
+    meson test -C build
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C build
+    # The keymap of /etc/vconsole.conf is loaded by init-boot's keymap instead.
+    rm -f "$pkgdir"/etc/runlevels/boot/{keymaps,save-keymaps}
+    install -Dm644 openrc/LICENSE "$pkgdir/usr/share/licenses/openrc/LICENSE"
+}

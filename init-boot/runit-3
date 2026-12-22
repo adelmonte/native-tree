@@ -1,0 +1,13 @@
+#!/bin/sh
+# Shutdown: services, then what the early boot set up, then the disks.
+export PATH=/usr/local/bin:/usr/bin
+sv -w 60 force-stop /etc/service/*
+sv exit /etc/service/*
+for f in /usr/lib/init-boot/down/*; do [ ! -x "$f" ] || "$f"; done
+pkill -TERM --inverse -s 0,1
+sleep 3
+pkill -KILL --inverse -s 0,1
+swapoff -a
+umount -a -r -t nosysfs,noproc,nodevtmpfs,notmpfs
+mount -o remount,ro /
+sync

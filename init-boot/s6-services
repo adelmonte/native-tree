@@ -1,0 +1,119 @@
+#!/bin/sh
+# Which s6-rc services start at boot, and the database they are compiled into.
+# s6-rc has no weak dependencies, other names or templates: this fills in what
+# package-build left in wants.d and provides, then calls s6-rc-compile.
+#   s6-services enable|disable NAME...   NAME@ARG: one of a template
+#   s6-services list
+#   s6-services update                   after a service definition changed
+set -eu
+etc=${S6_SERVICES_ETC:-/etc/s6-rc} stores=${S6_SERVICES_STORES:-"/etc/s6-rc/sources /usr/share/s6-rc/sources"}
+work=${S6_SERVICES_WORK:-/var/lib/s6-services} live=${S6_SERVICES_LIVE:-/run/s6-rc}
+enabled=$etc/enabled compiled=$etc/compiled
+
+names() { [ ! -d "$1" ] || ls "$1"; }
+store() { for s in $stores; do [ ! -f "$s/$1/type" ] || { echo "$s/$1"; return; }; done; return 1; }
+
+# A service's definition, with an instance's {arg} filled in.
+add() {
+	[ ! -d "$new/$1" ] || return 0
+	if from=$(store "$1"); then
+		cp -r "$from" "$new/$1"
+	elif [ "${1#*@}" != "$1" ] && from=$(store "${1%%@*}@"); then
+		cp -r "$from" "$new/$1"
+		find "$new/$1" -type f -exec sed -i "s/{arg}/${1#*@}/g" {} +
+	else
+		return 1
+	fi
+	chmod -R u+w "$new/$1"
+	rm -f "$new/$1/dependencies"
+	[ ! -f "$new/$1/producer-for" ] || add "$(cat "$new/$1/producer-for")"
+}
+
+# The service a name stands for: itself, or the one that provides it, an
+# enabled one first.
+real() {
+	if [ -d "$new/$1" ] || store "$1" >/dev/null; then echo "$1"; return; fi
+	case $1 in *@?*) store "${1%%@*}@" >/dev/null && { echo "$1"; return; } ;; esac
+	for f in "$new"/*/provides; do [ -f "$f" ] && grep -qxF "$1" "$f" && { basename "${f%/provides}"; return; }; done
+	for s in $stores; do
+		for f in "$s"/*/provides; do [ -f "$f" ] && grep -qxF "$1" "$f" && { basename "${f%/provides}"; return; }; done
+	done
+	return 1
+}
+
+build() {
+	new=$work/sources.new
+	rm -rf "$new" "$work/needed"
+	mkdir -p "$new" "$work/needed"
+	for n in $(names "$enabled"); do add "$n" || echo "s6-services: there is no service $n for s6" >&2; done
+	# What the enabled ones need and want comes with them, and so on.
+	again=1
+	while [ $again = 1 ]; do
+		again=0
+		for d in "$new"/*/; do
+			[ ! -e "$d/seen" ] || continue
+			again=1
+			: >"$d/seen"
+			mkdir -p "$d/dependencies.d"
+			for n in $(names "$d/dependencies.d") $(names "$d/wants.d/needs"); do
+				n=$(real "$n") && add "$n" && : >"$d/dependencies.d/$n" && : >"$work/needed/$n" || :
+			done
+			for n in $(names "$d/wants.d/wants"); do
+				n=$(real "$n") && add "$n" && : >"$d/dependencies.d/$n" || :
+			done
+		done
+	done
+	for d in "$new"/*/; do
+		for n in $(names "$d/wants.d/after"); do
+			[ "$1" = after ] && n=$(real "$n") && [ -d "$new/$n" ] && : >"$d/dependencies.d/$n" || :
+		done
+	done
+	# A oneshot that is only wanted may fail: the ones after it still start.
+	for d in "$new"/*/; do
+		n=$(basename "$d")
+		rm -f "$d/seen"
+		if [ "$(cat "$d/type")" = oneshot ] && [ ! -e "$work/needed/$n" ]; then
+			{ echo "ifelse -n {"; cat "$d/up"; printf '}\n{ echo "%s failed, going on without it" }\ntrue\n' "$n"; } >"$d/up.new"
+			mv "$d/up.new" "$d/up"
+		fi
+	done
+	mkdir -p "$new/default/contents.d"
+	echo bundle >"$new/default/type"
+	for n in $(names "$enabled"); do [ ! -d "$new/$n" ] || : >"$new/default/contents.d/$n"; done
+	# A bundle can't be empty.
+	mkdir -p "$new/nothing" && echo oneshot >"$new/nothing/type" && echo true >"$new/nothing/up" && : >"$new/default/contents.d/nothing"
+	rm -rf "$db"
+	s6-rc-compile "$db" "$new"
+}
+
+update() {
+	mkdir -p "$work" "$compiled" "$enabled"
+	db=$compiled/$(date +%Y%m%d%H%M%S)-$$
+	# "after" can close a circle, which init-sv lets pass and s6-rc doesn't.
+	build after || { echo "s6-services: trying again without the order \"after\" asks for" >&2; build no; }
+	old=$(readlink "$compiled/current" || :)
+	[ ! -d "$live" ] || s6-rc-update -l "$live" "$db"
+	ln -sfn "${db##*/}" "$compiled/current.new"
+	mv -T "$compiled/current.new" "$compiled/current"
+	[ -z "$old" ] || rm -rf "${compiled:?}/$old"
+}
+
+act=${1:-list}
+[ $# = 0 ] || shift
+case $act in
+enable)
+	mkdir -p "$enabled"
+	for n; do
+		store "$n" >/dev/null || case $n in *@?*) store "${n%%@*}@" >/dev/null ;; *) false ;; esac || { echo "s6-services: there is no service $n for s6" >&2; exit 1; }
+		: >"$enabled/$n"
+	done
+	update
+	;;
+disable)
+	for n; do rm -f "$enabled/$n"; done
+	update
+	;;
+update) update ;;
+list) names "$enabled" ;;
+*) sed -n '2,8s/^# \{0,1\}//p' "$0"; exit 1 ;;
+esac

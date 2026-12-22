@@ -1,0 +1,13 @@
+#!/bin/sh
+# reboot, poweroff, halt and shutdown for an init that has only its own.
+#   shutdown [-r|-h|-P|-H] [now]: right away, whatever time is given
+act=${0##*/}
+if [ "$act" = shutdown ]; then
+	act=poweroff
+	for a; do case $a in -r) act=reboot ;; -H) act=halt ;; -c) echo "shutdown: there is nothing to cancel" >&2; exit 1 ;; now | -*) ;; *) echo "shutdown: it can only shut down now" >&2; exit 1 ;; esac; done
+fi
+case $act in
+reboot) exec @reboot@ ;;
+halt) exec @halt@ ;;
+*) exec @poweroff@ ;;
+esac

@@ -1,0 +1,13 @@
+description = "The kernel's own filesystems, those the initramfs didn't mount"
+type = "oneshot"
+run = ["sh", "-c", '''
+m() { mountpoint -q "$3" || { mkdir -p "$3"; mount -t "$1" "$2" "$3" -o "$4"; }; }
+m proc     proc     /proc          nosuid,noexec,nodev
+m sysfs    sysfs    /sys           nosuid,noexec,nodev
+m devtmpfs devtmpfs /dev           nosuid,mode=0755
+m devpts   devpts   /dev/pts       nosuid,noexec,gid=5,mode=0620,ptmxmode=0666
+m tmpfs    shm      /dev/shm       nosuid,nodev,mode=1777
+m tmpfs    run      /run           nosuid,nodev,mode=0755
+m cgroup2  cgroup2  /sys/fs/cgroup nosuid,noexec,nodev,nsdelegate
+mount --make-rshared /
+''']

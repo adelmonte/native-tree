@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgbase=libglvnd
+pkgname=(libglvnd libglvnd-glx)
+pkgver=1.7.1
+pkgrel=6
+pkgdesc="The GL Vendor-Neutral Dispatch library"
+arch=('x86_64')
+url="https://gitlab.freedesktop.org/glvnd/libglvnd"
+license=('custom:BSD-like')
+makedepends=('libxext' 'libx11' 'xorgproto' 'python' 'meson')
+source=("https://gitlab.freedesktop.org/glvnd/libglvnd/-/archive/v$pkgver/libglvnd-v$pkgver.tar.gz"
+        license-from-upstream)
+sha512sums=('9b64cf0a09a6b02f93e9d6a4eb610dc37375eb47df240f3383bf709a10b2e68333a4e5af58257942776b439e3c0a2faf831f38ead5e7d9c1c538e5f6eb59432f'
+            'bf0f4a7e04220a407400f89226ecc1f798cc43035f2538cc8860e5088e1f84140baf0d4b0b28f66e4b802d4d6925769a1297c24e1ba39c1c093902b2931781a5')
+
+build() {
+  buildbot-meson $pkgbase-v$pkgver build \
+    -D gles1=false
+
+  meson compile -C build
+}
+
+# The X11 half (GLX and the libGL built on it) is a package of its own, so
+# a system that never runs X11 programs carries no X11 libraries for it.
+package_libglvnd() {
+  pkgdesc="The GL Vendor-Neutral Dispatch library: EGL, OpenGL and GLES"
+  depends=('mesa' 'opengl-driver')
+  provides=('libgl' 'libegl' 'libgles' libEGL.so libGLESv2.so libGLdispatch.so libOpenGL.so)
+
+  meson install -C build --destdir "$pkgdir"
+
+  mkdir -p "$srcdir/glx/usr/lib/pkgconfig"
+  mv "$pkgdir"/usr/lib/libGLX.so* "$pkgdir"/usr/lib/libGL.so* "$srcdir/glx/usr/lib/"
+  # gl.pc stays here with the GL headers: epoxy.pc (so gtk) requires it.
+  mv "$pkgdir"/usr/lib/pkgconfig/glx.pc "$srcdir/glx/usr/lib/pkgconfig/"
+
+  install -Dm644 license-from-upstream -t "$pkgdir"/usr/share/licenses/$pkgname/
+}
+
+package_libglvnd-glx() {
+  pkgdesc="The GL Vendor-Neutral Dispatch library: GLX and libGL, for X11 programs"
+  # Its files were in libglvnd before the split: that one is upgraded with it.
+  depends=('libglvnd>=1.7.1-3' 'libxext' 'libx11' 'glibc')
+  provides=(libGL.so libGLX.so)
+
+  mv "$srcdir/glx/usr" "$pkgdir/usr"
+  install -Dm644 license-from-upstream -t "$pkgdir"/usr/share/licenses/$pkgname/
+}

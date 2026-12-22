@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=libassuan
+pkgver=3.0.2
+pkgrel=2
+pkgdesc='IPC library used by some GnuPG related software'
+arch=(x86_64)
+url="https://www.gnupg.org/related_software/libassuan/"
+license=(
+  FSFULLR
+  GPL-2.0-or-later
+  LGPL-2.1-or-later
+)
+depends=(
+  glibc
+  libgpg-error
+  sh
+)
+provides=(libassuan.so)
+source=(https://gnupg.org/ftp/gcrypt/${pkgname}/${pkgname}-${pkgver}.tar.bz2{,.sig})
+sha512sums=('a591eda350ecbf4fe8568b5087f69830df31f36ec67e2a50672aacea9bee16020f374a0bface459aeac1897c048072415ab5962a97034ce6fa413100b2a427fb'
+            'SKIP')
+b2sums=('1ce087f02f64dcae13a90c329010c08a4779b6e86fc5d019326d0d38ff125caea56a1db873ab083db8a762e548d1b5a6f0e2eba8480288d61a98a13b08e19173'
+        'SKIP')
+validpgpkeys=(
+  6DAA6E64A76D2840571B4902528897B826403ADA  # "Werner Koch (dist signing 2020)"
+  AC8E115BF73E2D8D47FA9908E98E9B2D19C6C8BD  # Niibe Yutaka (GnuPG Release Key)
+)
+
+build() {
+  cd $pkgname-$pkgver
+  ./configure --prefix=/usr
+  make
+}
+
+check() {
+  make check -C $pkgname-$pkgver
+}
+
+package() {
+  make DESTDIR="$pkgdir" install -C $pkgname-$pkgver
+  install -vDm 644 $pkgname-$pkgver/{AUTHORS,NEWS,README,ChangeLog} -t "$pkgdir/usr/share/doc/$pkgname/"
+}

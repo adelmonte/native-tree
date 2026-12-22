@@ -1,0 +1,75 @@
+# Maintainer: adelmonte
+
+pkgname=gdbm
+pkgver=1.26
+# latest, versioned translation from https://translationproject.org/domain/gdbm.html
+_translation_version=1.26
+pkgrel=3
+pkgdesc="GNU database library"
+arch=(x86_64)
+url="https://www.gnu.org/software/gdbm/gdbm.html"
+license=(GPL-3.0-or-later)
+depends=(
+  glibc
+  sh
+)
+makedepends=(
+  git
+  readline
+)
+provides=(
+  libgdbm_compat.so
+  libgdbm.so
+)
+source=(
+  # git.gnu.org.ua answers HTTP 500 (since 2026-12-10); the signed dist tarball is the same release
+  https://ftp.gnu.org/gnu/gdbm/gdbm-$pkgver.tar.gz{,.sig}
+)
+sha512sums=('44aafe254f0950a8f5215d8f1337674f07b19f2a375f6eb19a7e39690028c80c3774b705c2b76b470ae74042b21f2ca77d02f6f57aa2ee50296db801220a3352'
+            'SKIP')
+b2sums=('9423ea16ee3e8f1ce57ea32371f49919e2a3819a206a61ce927676a08a71a6a495d3949714bff7be789dfce75bf0ab0ac76f07ec673b71a84ae32bd8cd483781'
+        'SKIP')
+validpgpkeys=(
+  4BE4E62655488EB92ABB468F79FFD94BFCE230B1  # Sergey Poznyakoff <gray@gnu.org>
+)
+
+prepare() {
+  cd $pkgname-$pkgver
+  autoreconf -fiv
+}
+
+build() {
+  local configure_options=(
+    --prefix=/usr
+    --enable-libgdbm-compat
+  )
+
+  cd $pkgname-$pkgver
+  ./configure "${configure_options[@]}"
+  make
+
+  # Generate gdbm mo files from dist tarball
+  cd "$srcdir/$pkgname-$pkgver/po"
+  for po in *.po; do
+    msgfmt $po -o "${po%.po}.mo"
+  done
+}
+
+check() {
+  make check -C $pkgname-$pkgver
+}
+
+package() {
+  depends+=(
+    readline libreadline.so
+  )
+
+  make DESTDIR="$pkgdir" install -C $pkgname-$pkgver
+  install -vDm 644 $pkgname-$pkgver/{NOTE-WARNING,AUTHORS,NEWS,README} -t "$pkgdir/usr/share/doc/$pkgname"
+
+  # Install gdbm mo files from dist tarball
+  cd "$srcdir/$pkgname-$pkgver/po"
+  for mo in *.mo; do
+    install -Dm 644 $mo "$pkgdir/usr/share/locale/${mo%.mo}/LC_MESSAGES/$pkgname.mo"
+  done
+}

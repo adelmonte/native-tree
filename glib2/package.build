@@ -1,0 +1,174 @@
+# Maintainer: adelmonte
+
+pkgbase=glib2
+pkgname=(
+  glib2
+  glib2-devel
+)
+pkgver=2.90.3
+pkgrel=2
+pkgdesc="Low level core library"
+url="https://gitlab.gnome.org/GNOME/glib"
+license=(LGPL-2.1-or-later)
+arch=(x86_64)
+depends=(
+  bash
+  glibc
+  libffi
+  libsysprof-capture
+  pcre2
+  util-linux-libs
+  zlib
+)
+makedepends=(
+  dbus
+  dconf
+  gettext
+  git
+  gobject-introspection
+  libelf
+  meson
+  python
+  python-docutils
+  python-packaging
+  shared-mime-info
+  util-linux
+)
+checkdepends=(
+  desktop-file-utils
+  glib2
+)
+source=(
+  "git+https://gitlab.gnome.org/GNOME/glib.git?signed#tag=$pkgver"
+  "git+https://gitlab.gnome.org/GNOME/gvdb.git"
+  0002-gdesktopappinfo-Add-more-known-terminals.patch
+  gio-querymodules.toml
+  gio-remove-module-cache.toml
+  glib-compile-schemas.toml
+  glib-remove-compiled-schemas.toml
+)
+b2sums=('d5e9aabc413ce51dafafdabdc26df34af337b25cf68d67d9ff30540a2d7d2ee04944492c97bcda38a2f89369c3f3ef4328f3417589399f774dc68259df73641c'
+        'SKIP'
+        '85c76f7b649eb16c63d318c9646b88caea64cadb4706ff6e56ff2384f018e58f939c9b66e7ed360197ba00c548a8020b42880e0fcfc73af0e0d75bcda07c85e6'
+        '867b43eb7133a014d36a497d13f15e8f21863b941ad4ea1e7f56fd6b44a4b13907ef21f759047675d5d23f35e3a8c2b861c34189589a70863a3886c8910d03a3'
+        '48e1b74067254ac85048acae06c9f5e081387b59b2bb9e9eeeec066676ee58a8bbd445b74b4ab09d8bd377cf2837351a3959690ea7c1087395e17c7e16182776'
+        '908d3884a1e85241f9943e68979fc19a039fb28b9c3341aece0bc4362f6fb3b3ed3ffe24443fa85624204a1773c81287d3cb32a70b221690fd0ece01055f9d63'
+        '5202406f75589cf734671766024cf33235da14dcf5c11770abda4e9cb44d92745ebdc9a2722873476980286e982a851a93916cf1672738974f5f006362f4be7e')
+validpgpkeys=(
+  53EF3DC3B63E2899271BD26322E8091EEA11BBB7 # Emmanuele Bassi <ebassi@gnome.org>
+  923B7025EE03C1C59F42684CF0942E894B2EAFA0 # Philip Withnall <pwithnall@gnome.org>
+)
+
+prepare() {
+  cd glib
+
+  # Suppress noise from glib-compile-schemas.toml
+  # glib-compile-schemas runs at every install: no deprecation notes about other packages' schema paths.
+  sed -i '/^  if (path && (g_str_has_prefix (path, "\/apps\/") ||$/,/^    }$/d' gio/glib-compile-schemas.c
+  ! grep -q 'are deprecated\."),' gio/glib-compile-schemas.c
+
+  # Add ghostty and ptyxis to known terminals list
+  # This is a downstream only patch; GNOME will not add new terminal emulators.
+  # https://gitlab.gnome.org/GNOME/glib/-/issues/338#note_1076172
+  git apply -3 ../0002-gdesktopappinfo-Add-more-known-terminals.patch
+
+  git submodule init
+  git submodule set-url subprojects/gvdb "$srcdir/gvdb"
+  git -c protocol.file.allow=always -c protocol.allow=never submodule update
+}
+
+build() {
+  local meson_options=(
+    --default-library both
+    -D documentation=false
+    -D dtrace=disabled
+    -D glib_debug=disabled
+    -D introspection=enabled
+    -D man-pages=enabled
+    -D selinux=disabled
+    -D sysprof=enabled
+    -D systemtap=disabled
+  )
+
+  # Produce more debug info: GLib has a lot of useful macros
+  CFLAGS+=" -g3"
+  CXXFLAGS+=" -g3"
+
+  # use fat LTO objects for static libraries
+  CFLAGS+=" -ffat-lto-objects"
+  CXXFLAGS+=" -ffat-lto-objects"
+
+  buildbot-meson glib build "${meson_options[@]}"
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --no-suite flaky --no-suite slow --print-errorlogs
+}
+
+_pick() {
+  local p="$1" f d; shift
+  for f; do
+    d="$srcdir/$p/${f#$pkgdir/}"
+    mkdir -p "$(dirname "$d")"
+    mv "$f" "$d"
+    rmdir -p --ignore-fail-on-non-empty "$(dirname "$f")"
+  done
+}
+
+package_glib2() {
+  depends+=(
+    libffi.so
+    libmount.so
+  )
+  provides+=(libg{lib,io,irepository,module,object,thread}-2.0.so)
+  optdepends=(
+    'dconf: GSettings storage backend'
+    'glib2-devel: development tools'
+    'gvfs: most gio functionality'
+  )
+  options+=(staticlibs)
+
+  meson install -C build --no-rebuild --destdir "$pkgdir"
+
+  install -Dt "$pkgdir/usr/share/native/hooks" -m644 *.toml
+  touch "$pkgdir/usr/lib/gio/modules/.keep"
+
+  python -m compileall -d /usr/share/glib-2.0/codegen \
+    "$pkgdir/usr/share/glib-2.0/codegen"
+  python -O -m compileall -d /usr/share/glib-2.0/codegen \
+    "$pkgdir/usr/share/glib-2.0/codegen"
+
+  cd "$pkgdir"
+
+  # Split devel
+  _pick devel usr/bin/gdbus-codegen
+  _pick devel usr/bin/glib-{mkenums,genmarshal}
+  _pick devel usr/bin/gresource
+  _pick devel usr/bin/gtester{,-report}
+
+  _pick devel usr/share/gdb/
+  _pick devel usr/share/glib-2.0/gdb/
+  _pick devel usr/share/glib-2.0/codegen/
+
+  _pick devel usr/share/bash-completion/completions/gresource
+
+  _pick devel usr/share/man/man1/gdbus-codegen.1
+  _pick devel usr/share/man/man1/glib-{mkenums,genmarshal}.1
+  _pick devel usr/share/man/man1/gresource.1
+  _pick devel usr/share/man/man1/gtester{,-report}.1
+}
+
+package_glib2-devel() {
+  pkgdesc+=" - development tools"
+  depends=(
+    glib2
+    glibc
+    libelf
+    python
+    python-packaging
+  )
+  mv devel/* "$pkgdir"
+}
+
+# vim:set sw=2 sts=-1 et:

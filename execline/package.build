@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=execline
+pkgver=2.10.0.0
+pkgrel=1
+pkgdesc='A small language for scripts without a shell, that s6 uses'
+arch=('x86_64')
+url='https://skarnet.org/software/execline/'
+license=('ISC')
+depends=('glibc' 'skalibs')
+source=("https://skarnet.org/software/$pkgname/$pkgname-$pkgver.tar.gz")
+sha256sums=('561be2ce578604644e2263a889bbdf4736e7980401ee88556a7f9017c166dbab')
+
+build() {
+    cd "$pkgname-$pkgver"
+    ./configure --prefix=/usr --sysconfdir=/etc --with-dynlib=/usr/lib --enable-shared --disable-allstatic
+    make
+}
+
+package() {
+    cd "$pkgname-$pkgver"
+    make DESTDIR="$pkgdir" install
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+    install -dm755 "$pkgdir/usr/share/doc"
+    cp -r doc "$pkgdir/usr/share/doc/$pkgname"
+}

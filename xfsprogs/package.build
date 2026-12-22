@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=xfsprogs
+pkgver=7.3.0
+pkgrel=2
+pkgdesc='XFS filesystem utilities'
+arch=(x86_64)
+url='https://xfs.wiki.kernel.org'
+license=(GPL-2.0-only LGPL-2.1-only)
+depends=(device-mapper libedit libinih liburcu sh util-linux-libs)
+makedepends=(icu)
+source=("https://mirrors.edge.kernel.org/pub/linux/utils/fs/xfs/xfsprogs/xfsprogs-$pkgver.tar.xz")
+sha256sums=('310c11e9e1d336064921cc123de5c84a331d5abe3c3b82aeadb89a191d34b449')
+
+build() {
+  cd $pkgname-$pkgver
+  export OPTIMIZER=" "
+  ./configure --prefix=/usr --sbindir=/usr/bin --libexecdir=/usr/lib \
+    --localstatedir=/var --enable-editline \
+    --disable-scrub --disable-healer --with-systemd-unit-dir=no --with-crond-dir=no
+  make
+}
+
+package() {
+  cd $pkgname-$pkgver
+  make PKG_USER=root PKG_GROUP=root DIST_ROOT="$pkgdir" PKG_ROOT_SBIN_DIR=/usr/bin install
+  make PKG_USER=root PKG_GROUP=root DIST_ROOT="$pkgdir" PKG_ROOT_SBIN_DIR=/usr/bin install-dev
+  rm -rf "$pkgdir"/usr/lib/systemd
+}

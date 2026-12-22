@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-flit-core
+pkgver=4.2.0
+pkgrel=3
+pkgdesc="A PEP 517 build backend for packages using Flit"
+arch=(any)
+url="https://github.com/pypa/flit/tree/main/flit_core"
+license=('BSD-3-Clause')
+depends=(python)
+makedepends=()
+source=("https://files.pythonhosted.org/packages/source/f/flit-core/flit_core-$pkgver.tar.gz")
+sha256sums=('84e4e4d8fdd45ba2613800a3ebc6834de26d47ec9746efc3719f94181137b460')
+
+build() {
+  cd "flit_core-$pkgver"
+  # Built by flit_core itself, so a new Python series needs nothing older.
+  python -m flit_core.wheel
+}
+
+package() {
+  cd "flit_core-$pkgver"
+  python bootstrap_install.py --install-root "$pkgdir" dist/*.whl
+  python -m compileall -q -s "$pkgdir" -p / "$pkgdir"/usr/lib
+}

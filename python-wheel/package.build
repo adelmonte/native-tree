@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-wheel
+pkgver=0.48.0
+pkgrel=3
+pkgdesc="A built-package format for Python"
+arch=(any)
+url="https://pypi.python.org/pypi/wheel"
+license=('MIT')
+depends=(python python-packaging)
+makedepends=(python-flit-core python-installer)
+source=("https://files.pythonhosted.org/packages/source/w/wheel/wheel-$pkgver.tar.gz")
+sha256sums=('94800765601e9171bf5d58d066e640662842bcedcbab982b2c90787a2c987322')
+
+build() {
+  cd "wheel-$pkgver"
+  # Built by flit_core itself, so a new Python series needs nothing older.
+  python -m flit_core.wheel
+}
+
+package() {
+  cd "wheel-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

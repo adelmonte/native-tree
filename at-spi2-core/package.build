@@ -1,0 +1,84 @@
+# Maintainer: adelmonte
+
+pkgbase=at-spi2-core
+pkgname=(
+  at-spi2-core
+)
+pkgver=2.62.2
+pkgrel=6
+pkgdesc="Protocol definitions and daemon for D-Bus at-spi"
+url="https://gitlab.gnome.org/GNOME/at-spi2-core"
+arch=(x86_64)
+license=(LGPL-2.1-or-later)
+depends=(
+  bash
+  dbus
+  glib2
+  glibc
+  gsettings-desktop-schemas
+  libgcc
+)
+makedepends=(
+  git
+  glib2-devel
+  gobject-introspection
+  libxml2
+  meson
+)
+checkdepends=(
+  at-spi2-core
+)
+source=("git+https://gitlab.gnome.org/GNOME/at-spi2-core.git?signed#tag=$pkgver")
+b2sums=('2dea3cddb4e08b82f2c671e52b74e1371b451a296bdcf8056487b9596141daa43cfdc4f9964a4a885ce74270421e7cb285e69ac4963b54330ebff2ddb30a458e')
+validpgpkeys=(
+  276BFDAFB36212F8DB095E2140823A056FD6D4B3 # Mike Gorse <mgorse@suse.com>
+)
+
+prepare() {
+  cd at-spi2-core
+}
+
+build() {
+  local meson_options=(
+    -D use_systemd=false
+    -D default_bus=dbus-daemon
+    -D docs=false
+    -D gtk2_atk_adaptor=false
+    -D x11=disabled
+  )
+
+  buildbot-meson at-spi2-core build "${meson_options[@]}"
+  meson compile -C build
+}
+
+check() {
+  dbus-run-session meson test -C build --print-errorlogs
+}
+
+package_at-spi2-core() {
+  provides=(
+    "at-spi2-atk=$pkgver-$pkgrel"
+    "atk=$pkgver-$pkgrel"
+    libatk-1.0.so
+    libatk-bridge-2.0.so
+    libatspi.so
+  )
+  conflicts=(
+    'at-spi2-atk<=2.38.0-2'
+    'atk<=2.38.0-2'
+  )
+  replaces=(
+    'at-spi2-atk<=2.38.0-2'
+    'atk<=2.38.0-2'
+  )
+
+  meson install -C build --no-rebuild --destdir "$pkgdir"
+
+  # library only: no accessibility bus launcher, registry or their bus files
+  rm -rf "$pkgdir"/usr/share/dbus-1 "$pkgdir"/usr/share/defaults "$pkgdir"/etc/xdg \
+    "$pkgdir"/usr/lib/systemd "$pkgdir"/usr/lib/gnome-settings-daemon-3.0
+  rm -f "$pkgdir"/usr/lib/at-spi-bus-launcher "$pkgdir"/usr/lib/at-spi2-registryd
+  rmdir --ignore-fail-on-non-empty "$pkgdir"/etc 2>/dev/null || true
+}
+
+# vim:set sw=2 sts=-1 et:

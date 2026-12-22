@@ -1,0 +1,149 @@
+# Maintainer: adelmonte
+
+pkgbase=libcamera
+pkgname=(
+  libcamera
+  libcamera-ipa
+)
+pkgver=0.8.0
+pkgrel=6
+pkgdesc="A complex camera support library for Linux, Android, and ChromeOS"
+arch=(x86_64)
+url="https://libcamera.org/"
+_url=https://git.libcamera.org/libcamera/libcamera.git
+makedepends=('libglvnd-glx' 
+  mesa
+  cmake
+  git
+  glib2
+  libdrm
+  libgcc
+  libjpeg-turbo
+  libstdc++
+  libtiff
+  libunwind
+  libyaml
+  libyuv
+  meson
+  python-jinja
+  python-ply
+  python-pyyaml
+  udev
+)
+source=(
+  "git+$_url#tag=v$pkgver"
+)
+sha512sums=('8afd6af63d062c534b4e071707770260ae9417856256d6cd49315153efbed474a8d29496bda4f2dca1b14b4aa7bfad4dd0b001a6ba0d18898e7bec8cb99b0436')
+b2sums=('fd2d1438bd40c47fee4593281a09299bdf178f721a7171de5a949d9bd26098f820c56912a212e67a8cd5eb5ab48b0856d9be07a85266a4ec1f760660262fd2a8')
+
+_pick() {
+  local p="$1" f d; shift
+  for f; do
+    d="$srcdir/$p/${f#$pkgdir/}"
+    mkdir -p "$(dirname "$d")"
+    mv "$f" "$d"
+    rmdir -p --ignore-fail-on-non-empty "$(dirname "$f")"
+  done
+}
+
+prepare() {
+  cd $pkgbase
+  sed -i "s/    '-fvisibility=hidden',/    '-fvisibility=hidden',\n    '-Wp,-U_FORTIFY_SOURCE',/" src/v4l2/meson.build
+
+  # add version, so that utils/gen-version.sh may rely on it
+  printf "%s\n" "$pkgver" > .tarball-version
+}
+
+build() {
+  local meson_options=(
+    -D v4l2=enabled
+    -D tracing=disabled
+    -D test=true
+    -D qcam=disabled
+    -D cam=disabled
+    -D lc-compliance=disabled
+    -D documentation=disabled
+    -D pycamera=disabled
+    -D gstreamer=disabled
+  )
+
+  buildbot-meson $pkgbase build "${meson_options[@]}"
+  meson compile -C build
+}
+
+package_libcamera() {
+  license=(
+    Apache-2.0
+    CC0-1.0
+    'GPL-2.0-only WITH Linux-syscall-note'
+    GPL-2.0-or-later
+    LGPL-2.1-or-later
+    'GPL-2.0-or-later WITH Linux-syscall-note OR BSD-3-Clause'
+    'GPL-2.0-or-later WITH Linux-syscall-note OR MIT'
+  )
+  depends=(
+    glibc
+    gnutls
+    libcamera-ipa
+    libelf
+    libgcc
+    libglvnd
+    libstdc++
+    libunwind
+    libyaml
+    libyuv
+    sh
+    libudev libudev.so
+  )
+  provides=(libcamera.so libcamera-base.so)
+
+  meson install -C build --destdir "$pkgdir"
+  install -vDm 644 $pkgbase/LICENSES/{BSD-3-Clause,Linux-syscall-note,MIT}.txt -t "$pkgdir/usr/share/licenses/$pkgname/"
+
+  (
+    cd "$pkgdir"
+    _pick $pkgbase-ipa usr/lib/libcamera/
+    rm -f usr/bin/libcamera-bug-report
+  )
+}
+
+package_libcamera-docs() {
+  pkgdesc+=" - documentation"
+  license=(
+    CC-BY-4.0
+    CC-BY-SA-4.0
+    CC0-1.0
+  )
+
+  mv -v $pkgname/* "$pkgdir"
+  mv -v "$pkgdir/usr/share/doc/$pkgbase-$pkgver/" "$pkgdir/usr/share/doc/$pkgbase/"
+  rm -vr "$pkgdir/usr/share/doc/$pkgbase/html/.buildinfo"
+  rm -vr "$pkgdir/usr/share/doc/$pkgbase/html/.doctrees"
+}
+
+package_libcamera-ipa() {
+  pkgdesc+=" - signed IPA"
+  license=(
+    BSD-2-Clause
+    CC-BY-SA-4.0
+    CC0-1.0
+    GPL-2.0-or-later
+    LGPL-2.1-or-later
+  )
+  depends=(
+    glibc
+    libcamera libcamera.so libcamera-base.so
+    libgcc
+    libstdc++
+  )
+  # stripping requires re-signing of IPA libs, so we do it manually
+  options=(!strip)
+
+  strip $pkgname/usr/lib/libcamera/*{.so,proxy}
+  for _lib in $pkgname/usr/lib/libcamera/*.so; do
+    $pkgbase/src/ipa/ipa-sign.sh "$(find build -type f -iname "*ipa-priv-key.pem")" "$_lib" "$_lib.sign"
+  done
+  mv -v $pkgname/* "$pkgdir"
+  install -vDm 644 $pkgbase/LICENSES/BSD-2-Clause.txt -t "$pkgdir/usr/share/licenses/$pkgname/"
+}
+

@@ -1,0 +1,70 @@
+# Maintainer: adelmonte
+
+pkgbase=java-common
+pkgname=('java-runtime-common' 'java-environment-common')
+pkgver=3
+pkgrel=8
+pkgdesc='Common files for Java Runtime Environments'
+url='https://github.com/adelmonte/native'
+arch=('any')
+license=('GPL')
+makedepends=('bash' 'findutils' 'coreutils')
+checkdepends=('wget')
+_shunitver=2.1.7
+source=(profile_jre.csh
+        profile_jre.sh
+        bin_java-default
+        test_java-default
+        https://github.com/kward/shunit2/archive/v${_shunitver}/shunit2-${_shunitver}.tar.gz)
+sha256sums=('c1f09fb9a0cf274b47e36f8ae6e11afdb65cafda6e62a68559c5b2e0d976a231'
+            '5fc38534fcd107f61d876a9ed1685e54e3ed4fc153b08315029ba562869ec72f'
+            '3c955c5cf3171b478d4edd5b632f0a16148de75969f66522a13032f5ec218579'
+            '8f0981fd147a418db5a4ee99f0359d9dbb8a03b691986faa1b6e95595806eb4c'
+            '41a103aa984bfdeea3fec426edb0b3dda19153a5ce448d4b4bbe52a85c4d7fee')
+
+check() {
+  ln -s shunit2-${_shunitver} shunit2
+  ./test_java-default
+}
+
+package_java-runtime-common() {
+  pkgdesc='Common files for Java Runtime Environments'
+  backup=(etc/profile.d/jre.sh
+          etc/profile.d/jre.csh)
+  depends=('bash' 'findutils' 'coreutils')
+  install=install_java-runtime-common.sh
+
+  install -d -m 755 "${pkgdir}/usr/lib/jvm/"
+  ln -s /dev/null "${pkgdir}/usr/lib/jvm/default"
+  ln -s /dev/null "${pkgdir}/usr/lib/jvm/default-runtime"
+
+  install -D -m 644 profile_jre.sh  "${pkgdir}/etc/profile.d/jre.sh"
+  install -D -m 644 profile_jre.csh "${pkgdir}/etc/profile.d/jre.csh"
+  install -D -m 755 bin_java-default "${pkgdir}/usr/bin/java-default"
+
+  install -d -m 755 "${pkgdir}/usr/bin/"
+  # Official list of binaries that Java headless runtime packages MUST provide
+  # This list is based on Arch Linux' default Java implementation: "OpenJDK 7 Icedtea"
+  for b in \
+    java keytool orbd pack200 rmid rmiregistry servertool tnameserv unpack200;
+  do
+    ln -s /usr/lib/jvm/default-runtime/bin/${b} "${pkgdir}/usr/bin/${b}"
+  done
+}
+
+package_java-environment-common() {
+  pkgdesc='Common files for Java Development Kits'
+
+  install -d "${pkgdir}/usr/bin"
+  # Official list of supplementary binaries that Java environment packages MUST provide
+  # This list is based on Arch Linux' default Java implementation: "OpenJDK 7 Icedtea"
+  for b in \
+    jar jarsigner javac javadoc javah javap jcmd \
+    jconsole jdb jinfo jmap jps jstack jstat \
+    jstatd rmic schemagen serialver wsgen wsimport xjc;
+  do
+    ln -s /usr/lib/jvm/default/bin/${b} "${pkgdir}/usr/bin/${b}"
+  done
+}
+
+# vim: ts=2 sw=2 et:

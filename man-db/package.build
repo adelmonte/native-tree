@@ -1,0 +1,56 @@
+# Maintainer: adelmonte
+
+pkgname=man-db
+pkgver=2.13.3
+pkgrel=4
+pkgdesc="A utility for reading man pages"
+arch=('x86_64')
+url="https://gitlab.com/man-db/man-db"
+license=('GPL-2.0-or-later AND GPL-3.0-or-later')
+depends=( 'bash' 'gdbm' 'zlib' 'groff' 'libpipeline' 'less' 'libseccomp' 'glibc')
+makedepends=()
+optdepends=('gzip') # covered by virtual "base" package
+backup=('etc/man_db.conf')
+conflicts=('man')
+provides=('man')
+replaces=('man')
+source=(#https://savannah.nongnu.org/download/man-db/$pkgname-$pkgver.tar.xz{,.asc}
+        # fallback should be used within first 24h after a release
+        https://download-mirror.savannah.gnu.org/releases/man-db/$pkgname-$pkgver.tar.xz{,.asc}
+        $pkgname-remove-cache.toml
+)
+validpgpkeys=('AC0A4FF12611B6FCCF01C111393587D97D86500B') # Colin Watson <cjwatson@debian.org>
+sha512sums=('e97bf13f0e37e4f7cb3d7ee7c32cf87874d311e17c4658ff050bfe34ec1cf5028dee254afa97aa6e49f096099f6b0a82266f277d1465edc416bb139e0fef474f'
+            'SKIP'
+            'e68e4ca9496662cb786e65e47ad851619f445a47556e46fc44de17fe0ad38359a44b4fb8989acce95469c800009ab1c65e098a965b643328e9bad7521f042f4d')
+
+build() {
+  cd ${pkgname}-${pkgver}
+  ./configure --prefix=/usr \
+    --sbindir=/usr/bin \
+    --sysconfdir=/etc \
+    --libexecdir=/usr/lib \
+    --with-systemdsystemunitdir='' \
+    --with-snapdir=/var/lib/snapd/snap \
+    --with-db=gdbm \
+    --disable-setuid \
+    --enable-cache-owner=root \
+    --enable-mandirs=GNU \
+    --with-sections="1 1p n l 8 3 3p 0 0p 2 3type 5 4 9 6 7"
+  make
+}
+
+check() {
+  cd ${pkgname}-${pkgver}
+  make check
+}
+
+package() {
+  cd ${pkgname}-${pkgver}
+  make DESTDIR=${pkgdir} install
+
+  # part of groff pkg
+  rm -f "${pkgdir}/usr/bin/zsoelim"
+
+  install -vDm 644 ../$pkgname-remove-cache.toml -t "$pkgdir/usr/share/native/hooks/"
+}

@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=libaio
+pkgver=0.3.113
+pkgrel=8
+pkgdesc="Linux kernel asynchronous I/O (AIO) library"
+depends=('glibc')
+arch=(x86_64)
+url="https://pagure.io/libaio"
+license=(LGPL-2.1-or-later)
+makedepends=(git)
+provides=(libaio.so)
+# the symbol versions are set in assembly, which LTO loses
+options=(!lto)
+source=("git+https://pagure.io/libaio.git#tag=libaio-$pkgver")
+sha256sums=('29e9615b10e64b63ca70d1f8df1a5924fec7753a9c4eba2d1f90f3d317cbc64f')
+
+build() {
+  cd libaio
+  make
+}
+
+package() {
+  cd libaio
+  make prefix="$pkgdir/usr" install
+}

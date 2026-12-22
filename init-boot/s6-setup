@@ -1,0 +1,11 @@
+# After the package is installed or updated: s6-linux-init's own directory
+# has pipes and exact permissions in it, so its tool makes it here.
+new=/etc/s6-linux-init/new
+rm -rf $new
+mkdir -p /etc/s6-linux-init
+s6-linux-init-maker -1 -n -c /etc/s6-linux-init/current -f /usr/lib/init-boot -p /usr/local/bin:/usr/bin $new
+# Your own changes to the scripts stay.
+[ ! -d /etc/s6-linux-init/current/scripts ] || cp -a /etc/s6-linux-init/current/scripts/. $new/scripts/
+rm -rf /etc/s6-linux-init/current
+mv $new /etc/s6-linux-init/current
+s6-services update

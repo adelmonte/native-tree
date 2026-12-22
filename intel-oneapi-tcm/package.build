@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=intel-oneapi-tcm
+pkgver=1.7.0_142
+_pkgver=$(echo $pkgver | sed 's/_/-/')
+_majmin=$(echo $pkgver | cut -d. -f1,2)
+pkgrel=1
+pkgdesc="Thread Composability Manager"
+arch=(x86_64)
+url="https://www.intel.com/content/www/us/en/developer/tools/oneapi/overview.html"
+license=('LicenseRef-Intel-Simplified')
+depends=(
+  'intel-oneapi-common'
+  'glibc'
+  'libgcc'
+  'libstdc++'
+  'hwloc'
+)
+source=("https://apt.repos.intel.com/oneapi/pool/main/${pkgname}-${_majmin}-${_pkgver}_amd64.deb")
+b2sums=('e7142b405cee1d3d2f3ce74b637bc2d4f132629c68498a405f16190a1c553f4b9ae6e873a325b9775431190275ff47aac6fde736bdcd4a4cce221d25369203df')
+noextract=("${pkgname}-${_majmin}-${_pkgver}_amd64.deb")
+conflicts=('intel-oneapi-basekit')
+
+package() {
+	ar x "${pkgname}-${_majmin}-${_pkgver}_amd64.deb"
+	tar xvf data.tar.xz -C "${pkgdir}"
+	rm data.tar.xz
+
+	local _prefix=/opt/intel/oneapi/tcm
+	ln -vs "${_prefix}/${_majmin}" "${pkgdir}/${_prefix}/latest"
+
+	# Bundled copy of the hwloc package, would shadow it via ld.so.conf
+	rm -v "${pkgdir}/${_prefix}/${_majmin}"/lib/libhwloc.so*
+
+	# libtbb loads libtcm.so.1 by soname
+	install -d "${pkgdir}"/etc/ld.so.conf.d
+	echo "${_prefix}/latest/lib" > "${pkgdir}/etc/ld.so.conf.d/${pkgname}.conf"
+
+	install -d "${pkgdir}"/usr/share/licenses/"${pkgname}"
+	ln -vs /usr/share/licenses/intel-oneapi "${pkgdir}"/usr/share/licenses/"${pkgname}"/oneapi
+}

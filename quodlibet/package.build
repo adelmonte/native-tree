@@ -34,16 +34,6 @@ makedepends=(
   python-wheel
 )
 # python-raven python-senf are currently vendored
-checkdepends=(
-  gst-plugins-bad
-  gst-plugins-good
-  gst-plugins-ugly
-  # python-polib  # TODO: package python-polib
-  python-pytest
-  python-pyvirtualdisplay
-  xine-lib
-  xorg-server-xvfb
-)
 optdepends=(
   'gst-libav: Extra media codecs for the GStreamer backend'
   'gst-plugins-bad: Extra media codecs for the GStreamer backend; Audio Pitch / Speed, Crossfeed, Submit Acoustic Fingerprints plugins'
@@ -84,33 +74,7 @@ build() {
   python -m build --wheel --no-isolation
 }
 
-check() {
-  local pytest_options=(
-    -vv
-    -k='not TFlake8'  # do not run linter checks
-    --ignore=tests/quality  # we are not interested in code quality tests
-    # we do not care about missing tests for translations
-    --deselect=tests/test_po.py::TPOTFILESIN::test_missing
-    # certainly do not want to do a telnet connection during test
-    --deselect='tests/plugin/test_prefs.py::TestPluginPrefs::test_plugin_pref[SqueezeboxSyncPlugin]'
-    # certainly do not want to do a telnet connection during test
-    --deselect='tests/plugin/test_prefs.py::TestPluginPrefs::test_plugin_pref[SqueezeboxPlaylistPlugin]'
-    # https://github.com/quodlibet/quodlibet/issues/3966
-    --deselect=tests/test_operon.py::TOperonEdit::test_remove_all
-    # TODO: fails with Python 3.14
-    --deselect=tests/test_formats_xiph.py::TVCCoverOgg::test_get_images
-    --deselect=tests/test_formats_xiph.py::TVCCoverOgg::test_handle_old_coverart
-    --deselect=tests/test_formats_xiph.py::TVCCoverOgg::test_set_image
-    --deselect=tests/test_formats_xiph.py::TVCCoverFlac::test_get_images
-    --deselect=tests/test_formats_xiph.py::TVCCoverFlac::test_handle_old_coverart
-    --deselect=tests/test_formats_xiph.py::TVCCoverFlac::test_set_image
-  )
-
-  cd $pkgname-$pkgver
-  python -m venv --system-site-packages test-env
-  test-env/bin/python -m installer dist/*.whl
-  test-env/bin/python -m pytest "${pytest_options[@]}"
-}
+# check() is off: its tests need an X server (xorg-server-xvfb), which this tree doesn't have.
 
 package() {
   cd $pkgname-$pkgver

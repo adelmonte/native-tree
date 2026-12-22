@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=s6-rc
+pkgver=0.8.0.2
+pkgrel=1
+pkgdesc='Service manager for s6: dependencies, oneshots and bundles'
+arch=('x86_64')
+url='https://skarnet.org/software/s6-rc/'
+license=('ISC')
+depends=('glibc' 'skalibs' 'execline' 's6')
+source=("https://skarnet.org/software/$pkgname/$pkgname-$pkgver.tar.gz")
+sha256sums=('2fc0fcfe1e74b404b132a978eb316668c8bcdbc1104b3b0fe702a3d2d76caef5')
+
+build() {
+    cd "$pkgname-$pkgver"
+    ./configure --prefix=/usr --sysconfdir=/etc --with-dynlib=/usr/lib --enable-shared --disable-allstatic
+    make
+}
+
+package() {
+    cd "$pkgname-$pkgver"
+    make DESTDIR="$pkgdir" install
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+    install -dm755 "$pkgdir/usr/share/doc"
+    cp -r doc "$pkgdir/usr/share/doc/$pkgname"
+}

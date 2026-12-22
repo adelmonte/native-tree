@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-c
+pkgver=0.10.28
+pkgrel=4
+pkgdesc='Cargo commands that build and install C-compatible libraries'
+arch=('x86_64')
+url='https://github.com/lu-zero/cargo-c'
+license=('MIT')
+depends=('cargo' 'curl' 'glibc' 'libgcc' 'libgit2' 'openssl' 'zlib')
+makedepends=('cargo')
+options=('!lto')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/lu-zero/cargo-c/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('1069764333ff3ef36b8822be6a058d5241b4d12884ac003e7d66695a8a1238e9')
+
+prepare() {
+  cd "cargo-c-$pkgver"
+  cargo generate-lockfile
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "cargo-c-$pkgver"
+  cargo build --frozen --release
+}
+
+package() {
+  cd "cargo-c-$pkgver"
+  install -Dm755 "target/${CARGO_BUILD_TARGET:-.}/release/cargo-capi" -t "$pkgdir/usr/bin"
+  install -Dm755 "target/${CARGO_BUILD_TARGET:-.}/release/cargo-cbuild" -t "$pkgdir/usr/bin"
+  install -Dm755 "target/${CARGO_BUILD_TARGET:-.}/release/cargo-cinstall" -t "$pkgdir/usr/bin"
+  install -Dm755 "target/${CARGO_BUILD_TARGET:-.}/release/cargo-ctest" -t "$pkgdir/usr/bin"
+}

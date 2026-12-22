@@ -28,7 +28,6 @@ makedepends=(
   meson
   rust
 )
-checkdepends=(xorg-server-xvfb)
 options=(!lto)
 source=(
   "git+https://gitlab.gnome.org/World/Health.git#tag=$pkgver"
@@ -75,11 +74,7 @@ build() {
     meson compile -C build
 }
 
-check() {
-  dbus-run-session xvfb-run \
-    -s '-screen 0 1920x1080x24 -nolisten local' \
-    meson test -C build --print-errorlogs --no-rebuild
-}
+# check() is off: its tests need an X server (xorg-server-xvfb), which this tree doesn't have.
 
 package() {
   meson install -C build --destdir "$pkgdir" --no-rebuild

@@ -1,0 +1,106 @@
+#!/bin/bash
+# The boot of one init, made from init-sv's examples into a package's directory:
+#   make dinit|openrc|runit|s6 <init-sv's examples/system> <directory>
+set -euo pipefail
+here=$(dirname "$(realpath "$0")") init=$1 from=$(realpath "$2") to=$(realpath -m "$3")
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+# In an order in which each comes after what it needs: runit runs them so.
+boot=(pseudo-filesystems kernel-filesystems hostname device-nodes udevd udev-trigger loopback keymap console-font kernel-modules
+	fsck-root root-rw lvm crypttab filesystems swap sysusers tmpfiles hardware-clock random-seed sysctl binfmt login-records)
+services=("${boot[@]}" early getty@ iwd rc-local)
+# OpenRC has a boot of its own, but nothing for udev and what comes with it.
+[ "$init" = openrc ] && services=(device-nodes udevd udev-trigger keymap console-font lvm crypttab sysusers tmpfiles getty@ iwd)
+
+mkdir "$work/init-sv"
+for s in "${services[@]}"; do
+	f=$from/$s.toml
+	[ "$s" = pseudo-filesystems ] && f=$here/$s.toml
+	# LVM is a package of its own, that not every machine has.
+	# fsck-root runs before / is writable, so a plain restart loses nothing.
+	sed -e "s/^run = \"vgchange \(.*\)\"/run = 'sh -c \"command -v vgchange >\/dev\/null || exit 0; exec vgchange \1\"'/" \
+		-e 's|svctrl reboot|{ sync; echo b >/proc/sysrq-trigger; sleep 60; }|' \
+		-e '/^#/d' -e 's|^exec svctrl login-records boot|true|' -e '/^stop = "svctrl login-records/d' "$f" >"$work/init-sv/$s.toml"
+done
+set_key() { # NAME KEY VALUE: only if the example has none
+	! grep -q "^$2 = " "$work/init-sv/$1.toml" || { echo "make: $1.toml has $2 now, see to it here" >&2; exit 1; }
+	sed -i "1i $2 = $3" "$work/init-sv/$1.toml"
+}
+if [ "$init" = openrc ]; then
+	set_key device-nodes after '["devfs", "sysfs"]'
+	# What OpenRC's fsck and localmount come after.
+	set_key udev-trigger provides '["dev"]'
+	set_key crypttab provides '["dmcrypt"]'
+else
+	set_key kernel-filesystems needs '["pseudo-filesystems"]'
+	set_key hostname needs '["pseudo-filesystems"]'
+fi
+if grep -v "^#" "$work"/init-sv/* | grep svctrl; then echo "make: only init-sv has svctrl" >&2; exit 1; fi
+
+# All of them in one package, so that each finds the others.
+mkdir -p "$to"
+cd "$work"
+for s in "${services[@]}"; do ${PACKAGE_BUILD:-package-build} services "init-sv/$s.toml" "$to" --init "$init" --config /dev/null >/dev/null; done
+
+power() { # REBOOT HALT POWEROFF: the init's own commands
+	install -D "$here/power" "$to/usr/bin/reboot"
+	sed -i -e "s/@reboot@/$1/" -e "s/@halt@/$2/" -e "s/@poweroff@/$3/" "$to/usr/bin/reboot"
+	for n in poweroff halt shutdown; do ln -s reboot "$to/usr/bin/$n"; done
+}
+
+case $init in
+dinit)
+	mkdir -p "$to/etc/dinit.d/boot.d" "$to/etc/dinit" "$to/usr/bin"
+	cat >"$to/usr/lib/dinit.d/boot" <<-'EOF'
+		# What dinit starts: the early boot, then a link in boot.d for each service
+		# (dinit-services enable NAME). A failed early boot still leaves the logins.
+		type = internal
+		waits-for: early
+		waits-for.d: /etc/dinit.d/boot.d
+	EOF
+	# /run is there from here on, and with it dinitctl's socket.
+	echo "options: starts-rwfs" >>"$to/usr/lib/dinit.d/pseudo-filesystems"
+	echo "PATH=/usr/local/bin:/usr/bin" >"$to/etc/dinit/environment"
+	ln -s dinit "$to/usr/bin/init"
+	install "$here/services" "$to/usr/bin/dinit-services"
+	for n in reboot poweroff halt shutdown; do ln -s "dinit-$n" "$to/usr/bin/$n"; done
+	;;
+openrc)
+	mkdir -p "$to"/etc/runlevels/{sysinit,boot,default}
+	for s in device-nodes udevd udev-trigger; do ln -s "/etc/init.d/$s" "$to/etc/runlevels/sysinit/$s"; done
+	for s in keymap console-font lvm crypttab sysusers tmpfiles; do ln -s "/etc/init.d/$s" "$to/etc/runlevels/boot/$s"; done
+	power 'openrc-shutdown --reboot now' 'openrc-shutdown --halt now' 'openrc-shutdown --poweroff now'
+	ln -s openrc-init "$to/usr/bin/init"
+	;;
+runit)
+	# runit has no oneshots: /etc/runit/1 runs these, and 3 undoes them.
+	mkdir -p "$to/usr/lib/init-boot/up" "$to/usr/lib/init-boot/down" "$to/etc/service"
+	i=10
+	for s in "${boot[@]}"; do
+		if [ "$s" != udevd ]; then
+			mv "$to/etc/sv/$s/up" "$to/usr/lib/init-boot/up/$i-$s"
+			[ ! -e "$to/etc/sv/$s/down" ] || mv "$to/etc/sv/$s/down" "$to/usr/lib/init-boot/down/$((99 - i))-$s"
+			rm -r "$to/etc/sv/$s"
+		fi
+		i=$((i + 1))
+	done
+	rm -rf "$to/etc/sv/early"
+	ln -s /etc/sv/udevd "$to/etc/service/udevd"
+	install -D "$here/udevd-early" "$to/usr/lib/init-boot/up/$((10 + 4))-udevd"
+	for n in 1 2 3 ctrlaltdel; do install -D "$here/runit-$n" "$to/etc/runit/$n"; done
+	# runit halts and switches off alike.
+	power 'runit-init 6' 'runit-init 0' 'runit-init 0'
+	ln -s runit-init "$to/usr/bin/init"
+	install "$here/services" "$to/usr/bin/runit-services"
+	;;
+s6)
+	mkdir -p "$to/etc/s6-rc/enabled" "$to/etc/s6-rc/sources"
+	: >"$to/etc/s6-rc/enabled/early"
+	install -D "$here/s6-services" "$to/usr/bin/s6-services"
+	install -D "$here/s6-init" "$to/usr/bin/init"
+	for n in rc.init runlevel rc.shutdown rc.shutdown.final; do install -D "$here/s6-$n" "$to/usr/lib/init-boot/$n"; done
+	install -Dm644 "$here/s6-setup" "$to/usr/lib/init-boot/s6-setup"
+	for n in reboot poweroff halt shutdown telinit; do ln -s "/etc/s6-linux-init/current/bin/$n" "$to/usr/bin/$n"; done
+	;;
+esac

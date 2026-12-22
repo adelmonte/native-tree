@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+# x86_64 only, headless: runs the ISO tests. Its share/qemu holds the
+# UEFI firmware (edk2) that the QEMU release ships.
+
+pkgname=qemu
+pkgver=11.2.0
+pkgrel=1
+pkgdesc='Virtual machines for x86_64, without a display window'
+arch=('x86_64')
+url='https://www.qemu.org/'
+license=('GPL-2.0-only')
+depends=('glib2' 'glibc' 'libgcc' 'pixman' 'zlib' 'zstd')
+makedepends=('bison' 'flex' 'meson' 'ninja' 'pkgconf' 'python')
+options=('!lto')
+source=("https://download.qemu.org/qemu-$pkgver.tar.xz"{,.sig})
+sha256sums=('baae6eac4a6dbeffaff194e23f0fe7f72514480071bb2d0f0e9b70c3b4aaded5'
+            'SKIP')
+validpgpkeys=('CEACC9E15534EBABB82D3FA03353C9CEF108B584') # Michael Roth
+
+build() {
+  mkdir -p build
+  cd build
+  ../qemu-$pkgver/configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var \
+    --libexecdir=/usr/lib/qemu --target-list=x86_64-softmmu --without-default-features \
+    --enable-kvm --enable-tcg --enable-tools --enable-pixman --enable-zstd --enable-system \
+    --enable-install-blobs --disable-docs --disable-werror
+  ninja
+}
+
+package() {
+  cd build
+  DESTDIR="$pkgdir" ninja install
+}

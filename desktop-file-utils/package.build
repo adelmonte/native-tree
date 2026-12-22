@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgname=desktop-file-utils
+pkgver=0.29
+pkgrel=2
+pkgdesc="Command line utilities for working with desktop entries"
+url="https://www.freedesktop.org/wiki/Software/desktop-file-utils"
+arch=(x86_64)
+license=(GPL-2.0-or-later)
+depends=(
+  glib2
+  glibc
+  libgcc
+)
+makedepends=(
+  git
+  meson
+)
+source=(
+  "git+https://gitlab.freedesktop.org/xdg/desktop-file-utils.git#tag=$pkgver"
+  update-desktop-database.toml
+)
+b2sums=('129cfa9da9c2e848152017fd161e6bf1b507c274f33f56f90d18030761c70dfc91e9b5e5ce36ce234faf8b5bb225ce437fb15a2003141357f79469b80a3e12a4'
+        '11560d8e861593b2f5ec26ce598a0a6c2e95041f407033ddddbb3af04ad4eb261cf2b6c3aaa1233954cb1591c065ffed69ef0116e329dd813b0ace73a7177f85')
+validpgpkeys=(
+  C01EDE5BB0D91E26D003662EC76BB9FEEAD12EA7 # Hans Petter Jansson <hpj@cl.no>
+)
+
+prepare() {
+  cd $pkgname
+}
+
+build() {
+  buildbot-meson $pkgname build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  depends+=(libglib-2.0.so)
+
+  meson install -C build --destdir "$pkgdir"
+  install -Dt "$pkgdir/usr/share/native/hooks" -m644 *.toml
+}
+
+# vim:set sw=2 sts=-1 et:

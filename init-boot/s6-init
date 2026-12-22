@@ -1,0 +1,6 @@
+#!/bin/sh
+# Process 1 until s6-linux-init takes over, which wants /run mounted: the
+# initramfs may have done that, and left files there.
+export PATH=/usr/bin
+mountpoint -q /run || mount -t tmpfs -o nosuid,nodev,mode=0755 run /run
+exec /etc/s6-linux-init/current/bin/init "$@"

@@ -1,0 +1,72 @@
+# Maintainer: adelmonte
+
+pkgname=docbook-xml
+pkgver=4.5
+pkgrel=13
+pkgdesc="DocBook XML DTDs 4.1.2 to 4.5, with their XML catalog"
+arch=(any)
+url="https://docbook.org/"
+license=(MIT)
+depends=(libxml2)
+install=docbook-xml.install
+source=(https://archive.docbook.org/xml/4.1.2/docbkx412.zip
+        https://archive.docbook.org/xml/4.2/docbook-xml-4.2.zip
+        https://archive.docbook.org/xml/4.3/docbook-xml-4.3.zip
+        https://archive.docbook.org/xml/4.4/docbook-xml-4.4.zip
+        https://archive.docbook.org/xml/4.5/docbook-xml-4.5.zip)
+noextract=(docbkx412.zip docbook-xml-4.{2,3,4,5}.zip)
+sha256sums=('30f0644064e0ea71751438251940b1431f46acada814a062870f486c772e7772'
+            'acc4601e4f97a196076b7e64b368d9248b07c7abf26b34a02cca40eeebe60fa2'
+            '23068a94ea6fd484b004c5a73ec36a66aa47ea8f0d6b62cc1695931f5c143464'
+            '02f159eb88c4254d95e831c51c144b1863b216d909b5ff45743a1ce6f5273090'
+            '4e4e037a2b83c98c6c94818390d4bdd3f6e10f6ec62dd79188594e26190dc7b4')
+
+prepare() {
+  local v zip
+  for v in 4.1.2 4.2 4.3 4.4 4.5; do
+    zip=docbook-xml-$v.zip
+    [[ $v == 4.1.2 ]] && zip=docbkx412.zip
+    mkdir -p $v
+    bsdtar -xf $zip -C $v
+  done
+}
+
+package() {
+  local v d x cat="$pkgdir/etc/xml/docbook-xml"
+  local base=http://www.oasis-open.org/docbook/xml
+
+  _public() {
+    xmlcatalog --noout --add public "$1" "$base/$2" "$cat"
+  }
+
+  install -d "$pkgdir/etc/xml"
+  xmlcatalog --noout --create "$cat"
+
+  for v in 4.1.2 4.2 4.3 4.4 4.5; do
+    d="$pkgdir/usr/share/xml/docbook/xml-dtd-$v"
+    install -d "$d/ent"
+    install -m644 $v/docbook.cat $v/*.dtd $v/*.mod "$d"
+    install -m644 $v/ent/* "$d/ent"
+
+    # only 4.1.2 has "XML" in these names
+    x=
+    [[ $v == 4.1.2 ]] && x=' XML'
+    _public "-//OASIS//DTD DocBook XML V$v//EN" $v/docbookx.dtd
+    _public "-//OASIS//DTD DocBook$x CALS Table Model V$v//EN" $v/calstblx.dtd
+    _public "-//OASIS//ELEMENTS DocBook$x Information Pool V$v//EN" $v/dbpoolx.mod
+    _public "-//OASIS//ELEMENTS DocBook$x Document Hierarchy V$v//EN" $v/dbhierx.mod
+    _public "-//OASIS//ENTITIES DocBook$x Additional General Entities V$v//EN" $v/dbgenent.mod
+    _public "-//OASIS//ENTITIES DocBook$x Notations V$v//EN" $v/dbnotnx.mod
+    _public "-//OASIS//ENTITIES DocBook$x Character Entities V$v//EN" $v/dbcentx.mod
+    if [[ -e $v/htmltblx.mod ]]; then
+      _public "-//OASIS//ELEMENTS DocBook XML HTML Tables V$v//EN" $v/htmltblx.mod
+    fi
+    xmlcatalog --noout --add rewriteSystem "$base/$v" "/usr/share/xml/docbook/xml-dtd-$v" "$cat"
+    xmlcatalog --noout --add rewriteURI "$base/$v" "/usr/share/xml/docbook/xml-dtd-$v" "$cat"
+  done
+  _public "-//OASIS//DTD XML Exchange Table Model 19990315//EN" 4.5/soextblx.dtd
+
+  # the DTDs carry their terms in the header of docbookx.dtd
+  sed -n '/Permission to use/,/for more information/p' 4.5/docbookx.dtd |
+    install -Dm644 /dev/stdin "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

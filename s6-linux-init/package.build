@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=s6-linux-init
+pkgver=1.2.0.2
+pkgrel=1
+pkgdesc='Makes an init that has s6 as process 1'
+arch=('x86_64')
+url='https://skarnet.org/software/s6-linux-init/'
+license=('ISC')
+depends=('glibc' 'skalibs' 'execline' 's6')
+source=("https://skarnet.org/software/$pkgname/$pkgname-$pkgver.tar.gz")
+sha256sums=('6fad014da162c0c81924197c57d16e1a75c133b34a20e423431a1b741e907b1d')
+
+build() {
+    cd "$pkgname-$pkgver"
+    ./configure --prefix=/usr --sysconfdir=/etc --with-dynlib=/usr/lib --enable-shared --disable-allstatic
+    make
+}
+
+package() {
+    cd "$pkgname-$pkgver"
+    make DESTDIR="$pkgdir" install
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+    install -dm755 "$pkgdir/usr/share/doc"
+    cp -r doc "$pkgdir/usr/share/doc/$pkgname"
+}

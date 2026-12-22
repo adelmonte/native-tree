@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=xmlto
+pkgver=0.0.29
+pkgrel=3
+pkgdesc="Turns DocBook XML into man pages, HTML and other formats with XSL stylesheets"
+arch=(x86_64)
+url="https://pagure.io/xmlto"
+license=(GPL-2.0-or-later)
+depends=(bash docbook-xsl glibc libxslt)
+makedepends=(git)
+source=("git+https://pagure.io/xmlto.git#tag=$pkgver")
+sha256sums=('70cd7bab616010140374f2d7949783089e2c6c2a07fe425687efc5e14ee4aa46')
+
+prepare() {
+  cd xmlto
+  autoreconf -fi
+}
+
+build() {
+  cd xmlto
+  ./configure --prefix=/usr BASH=/usr/bin/bash
+  make
+}
+
+package() {
+  cd xmlto
+  make DESTDIR="$pkgdir" install
+}

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=check
+pkgver=0.15.2
+pkgrel=3
+pkgdesc='A unit testing framework for C'
+arch=('x86_64')
+url='https://github.com/libcheck/check'
+license=('LGPL-2.1-or-later')
+depends=('libgcc' 'glibc')
+makedepends=('cmake')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/libcheck/check/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('998d355294bb94072f40584272cf4424571c396c631620ce463f6ea97aa67d2e')
+
+build() {
+  cmake -B build -S "check-$pkgver" \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DBUILD_SHARED_LIBS=ON \
+    -DCHECK_ENABLE_TIMEOUT_TESTS=OFF \
+    -Wno-dev
+  cmake --build build
+}
+
+check() {
+  # the output-format scripts expect an in-tree autotools build
+  ctest --test-dir build --output-on-failure -E 'test_.*\.sh'
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}
