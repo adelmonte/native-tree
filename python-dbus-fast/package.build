@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=python-dbus-fast
+pkgver=5.2.0
+pkgrel=1
+pkgdesc='A faster version of dbus-next'
+arch=(x86_64)
+url=https://github.com/bluetooth-devices/dbus-fast
+license=(MIT)
+depends=(
+  cython
+  dbus
+  glib2
+  glibc
+  python
+)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-poetry-core
+  python-setuptools
+  python-wheel
+)
+checkdepends=(
+  python-pytest
+  python-pytest-asyncio
+  python-pytest-codspeed
+  python-pytest-timeout
+)
+source=(git+https://github.com/Bluetooth-Devices/dbus-fast.git#tag=v${pkgver})
+b2sums=('f95d2a9ceee5243cac16ffb2120b5ce68d242289ce66a60fe506d78f697c61ac1d599013a8b829a44167b2814ec94e5ad807c5bdbd82dc8099af2dedc99b04e0')
+
+build() {
+  cd dbus-fast
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd dbus-fast
+  PYTHONPATH="$PWD" \
+  dbus-run-session -- pytest -v --override-ini="addopts="
+}
+
+package() {
+  python -m installer --destdir="${pkgdir}" dbus-fast/dist/*.whl
+  install -Dm 644 dbus-fast/LICENSE -t "${pkgdir}"/usr/share/licenses/python-dbus-fast/
+}
+
+# vim: ts=2 sw=2 et:

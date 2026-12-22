@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=python-audioop-lts
+pkgver=0.3.1
+pkgrel=1
+pkgdesc="A LTS port of Python's 'audioop' module"
+arch=(x86_64)
+url='https://github.com/AbstractUmbra/audioop'
+license=(PSF-2.0)
+depends=(glibc python)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+)
+checkdepends=(python-pytest)
+provides=(python-audioop)
+source=("$pkgname::git+$url#tag=$pkgver")
+sha512sums=('314f85df2c4f4af5ed7b57a334bf2790833021c3b17aaafa3c884af394ea04a2ee0aee73e44292ed29a6f880a22a46e5929ce59affd5fa779594af2015ce8883')
+b2sums=('35f39c5ae0ebd9349f0014ca71a6d279a7184bd28e8ea910d53a4e93e4eddd5845cd8186e711c0a66f7c00d5e8055a0874f826f7fd3d4db91c170e16f133c20f')
+
+build() {
+  cd "$pkgname"
+
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "$pkgname"
+
+  local site_packages=$(python -c "import site; print(site.getsitepackages()[0])")
+
+  # install to temporary directory
+  python -m installer --destdir="$PWD/tmp_install" dist/*.whl
+
+  PYTHONPATH="$PWD/tmp_install$site_packages" pytest -v
+}
+
+package() {
+  cd "$pkgname"
+
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

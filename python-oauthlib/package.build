@@ -1,0 +1,51 @@
+# Maintainer: adelmonte
+
+pkgname=python-oauthlib
+_name=${pkgname#python-}
+pkgver=4.0.1
+pkgrel=1
+pkgdesc="A generic, spec-compliant, thorough implementation of the OAuth request-signing logic"
+arch=(any)
+url="https://github.com/oauthlib/oauthlib"
+license=('BSD-3-Clause')
+depends=(python)
+makedepends=(
+	python-build
+	python-installer
+	python-setuptools
+	python-wheel
+)
+checkdepends=(
+	python-blinker
+	python-cryptography
+	python-pyjwt
+	python-pytest
+)
+optdepends=(
+	'python-blinker: for signals support'
+	'python-cryptography: for RSA and signed token support'
+	'python-pyjwt: for signed token support'
+)
+source=($_name-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz)
+sha256sums=('dd4ed75f6e2e9d5e7e3a3cef3eb86b5864ed5b2e8daf9d7137c049b6a87a7445')
+
+build() {
+	cd "$_name-$pkgver"
+	python -m build --wheel --no-isolation
+}
+
+check() {
+	local pytest_options=(
+		-vv
+	)
+
+	cd "$_name-$pkgver"
+	pytest "${pytest_options[@]}"
+}
+
+package_python-oauthlib() {
+	cd "$_name-$pkgver"
+	python -m installer --destdir="$pkgdir" dist/*.whl
+	install -m0644 -D "LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+	chmod -R a+r "$pkgdir/usr/lib"
+}
