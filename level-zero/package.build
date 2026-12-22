@@ -1,0 +1,55 @@
+# Maintainer: adelmonte
+
+pkgbase=level-zero
+pkgname=(
+    'level-zero-headers'
+    'level-zero-loader')
+pkgver=1.34.0
+pkgrel=1
+pkgdesc='API for accessing low level interfaces in oneAPI platform devices'
+arch=(x86_64)
+url='https://github.com/oneapi-src/level-zero/'
+license=('MIT')
+makedepends=(
+    'cmake'
+    'git'
+    'opencl-headers')
+source=("https://github.com/oneapi-src/level-zero/archive/v${pkgver}/${pkgbase}-${pkgver}.tar.gz")
+sha256sums=('5856f6ff3ad465f8ea5dc7b7dc4f8b3d436d826f2751f91896d204b638fdc0d9')
+
+prepare() {
+    printf '%s\n' "${pkgver##*.}" > "${pkgbase}-${pkgver}/VERSION_PATCH"
+}
+
+build() {
+    cmake -B build -S "${pkgbase}-${pkgver}" \
+        -G 'Unix Makefiles' \
+        -DCMAKE_BUILD_TYPE='None' \
+        -DCMAKE_INSTALL_PREFIX='/usr' \
+        -Wno-author
+    cmake --build build
+}
+
+package_level-zero-headers() {
+    pkgdesc+=' (headers)'
+    #arch=(any) # Not supported for now, maybe later
+
+    DESTDIR="$pkgdir" cmake --install build
+    install -D -m644 "${pkgbase}-${pkgver}/LICENSE" -t "${pkgdir}/usr/share/licenses/${pkgname}"
+
+    # remove loader files
+    [ -d 'loader' ] && rm -rf loader
+    install -d loader/lib
+    mv "${pkgdir}/usr/lib"/*so* loader/lib
+}
+
+package_level-zero-loader() {
+    pkgdesc+=' (loader)'
+    depends=(
+        'glibc'
+        'libgcc'
+        'libstdc++')
+
+    mv loader "${pkgdir}/usr"
+    install -D -m644 "${pkgbase}-${pkgver}/LICENSE" -t "${pkgdir}/usr/share/licenses/${pkgname}"
+}

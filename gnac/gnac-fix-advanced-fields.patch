@@ -1,0 +1,103 @@
+From 192fb9e89958b84c867d5e5afd18d1909b901981 Mon Sep 17 00:00:00 2001
+From: Balló György <ballogyor@gmail.com>
+Date: Thu, 3 Dec 2026 02:06:29 +0100
+Subject: Fix handling advanced field
+
+
+diff --git a/src/profiles/formats/gnac-profiles-aac.c b/src/profiles/formats/gnac-profiles-aac.c
+index f5fa64d..e416e6e 100755
+--- a/src/profiles/formats/gnac-profiles-aac.c
++++ b/src/profiles/formats/gnac-profiles-aac.c
+@@ -113,6 +113,7 @@ gnac_profiles_aac_set_fields(gpointer data)
+   }
+ 
+   AudioProfileAAC *profile = (AudioProfileAAC *) data;
++  gnac_profiles_default_init_fields(profile->generic, &aac_bfi);
+   gnac_profiles_utils_set_values(&aac_bfi,
+       "combo-bitrate", profile->bitrate,
+       "checkbutton-tns", profile->tns,
+diff --git a/src/profiles/formats/gnac-profiles-flac.c b/src/profiles/formats/gnac-profiles-flac.c
+index ddc6f7c..e72aef6 100755
+--- a/src/profiles/formats/gnac-profiles-flac.c
++++ b/src/profiles/formats/gnac-profiles-flac.c
+@@ -100,6 +100,7 @@ gnac_profiles_flac_set_fields(gpointer data)
+   }
+ 
+   AudioProfileFlac *profile = (AudioProfileFlac *) data;
++  gnac_profiles_default_init_fields(profile->generic, &flac_bfi);
+   gnac_profiles_utils_set_values(&flac_bfi,
+       "slider-compression", profile->quality, NULL);
+ }
+diff --git a/src/profiles/formats/gnac-profiles-lame.c b/src/profiles/formats/gnac-profiles-lame.c
+index 661e609..7972cd2 100755
+--- a/src/profiles/formats/gnac-profiles-lame.c
++++ b/src/profiles/formats/gnac-profiles-lame.c
+@@ -194,6 +194,7 @@ gnac_profiles_lame_generate_pipeline(void)
+ static void
+ gnac_profiles_lame_reset_ui(void)
+ {
++  gnac_profiles_default_reset_ui(&lame_bfi);
+   gnac_profiles_utils_reset_values(&lame_bfi,
+       "combo-mono", "combo-bitrate", "combo-target", "slider-vbr-quality",
+       NULL);
+@@ -209,6 +210,7 @@ gnac_profiles_lame_set_fields(gpointer data)
+   }
+ 
+   AudioProfileLame *profile = (AudioProfileLame *) data;
++  gnac_profiles_default_init_fields(profile->generic, &lame_bfi);
+   gnac_profiles_utils_set_values(&lame_bfi,
+       "combo-target", profile->target,
+       "combo-mono", profile->mono, NULL);
+diff --git a/src/profiles/formats/gnac-profiles-wav.c b/src/profiles/formats/gnac-profiles-wav.c
+index c80ad9c..481ce55 100755
+--- a/src/profiles/formats/gnac-profiles-wav.c
++++ b/src/profiles/formats/gnac-profiles-wav.c
+@@ -69,10 +69,23 @@ gnac_profiles_wav_generate_pipeline(void)
+ }
+ 
+ 
++static void
++gnac_profiles_wav_reset_ui(void)
++{
++  gnac_profiles_default_reset_ui(&wav_bfi);
++}
++
++
+ static void
+ gnac_profiles_wav_set_fields(gpointer data)
+ {
+-  /* nothing to do */
++  if (!data) {
++    gnac_profiles_wav_reset_ui();
++    return;
++  }
++
++  AudioProfileGeneric *profile = (AudioProfileGeneric *) data;
++  gnac_profiles_default_init_fields(profile->generic, &wav_bfi);
+ }
+ 
+ 
+diff --git a/src/profiles/formats/gnac-profiles-wavpack.c b/src/profiles/formats/gnac-profiles-wavpack.c
+index cb3ea97..792243c 100644
+--- a/src/profiles/formats/gnac-profiles-wavpack.c
++++ b/src/profiles/formats/gnac-profiles-wavpack.c
+@@ -276,6 +276,7 @@ gnac_profiles_wavpack_set_fields(gpointer data)
+   }
+ 
+   AudioProfileWavpack *profile = (AudioProfileWavpack *) data;
++  gnac_profiles_default_init_fields(profile->generic, &wavpack_bfi);
+   gnac_profiles_utils_set_values(&wavpack_bfi,
+       "combo-mode", profile->mode,
+       "slider-extra-processing", profile->extra_processing,
+diff --git a/src/profiles/gnac-profiles-properties.c b/src/profiles/gnac-profiles-properties.c
+index 4a2fc3e..11b0838 100644
+--- a/src/profiles/gnac-profiles-properties.c
++++ b/src/profiles/gnac-profiles-properties.c
+@@ -421,6 +421,7 @@ gnac_profiles_properties_on_save(GtkWidget *widget,
+   GtkWidget *window = gnac_profiles_properties_get_widget("window1");
+   
+   GError *error = NULL;
++  current_format_module->funcs.generate_pipeline();
+   gpointer profile = current_format_module->funcs.generate_audio_profile(&error);
+   if (!profile) {
+     if (error) {

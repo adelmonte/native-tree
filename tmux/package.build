@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=tmux
+pkgver=3.8_a
+pkgrel=1
+pkgdesc='Terminal multiplexer'
+url='https://github.com/tmux/tmux/wiki'
+arch=(x86_64)
+license=('BSD')
+depends=('libevent' 'libevent_core-2.1.so'
+         'libutempter'
+         'ncurses' 'libncursesw.so')
+makedepends=('git')
+source=("git+https://github.com/tmux/tmux.git#tag=${pkgver/_/}")
+sha256sums=('9f40b84ff7b706901730c0b0dfe38695bf781083ce73809b09047046506a1656')
+
+prepare() {
+	cd "$pkgname"
+
+	sh autogen.sh
+}
+
+build() {
+	cd "$pkgname"
+
+	./configure \
+		--prefix=/usr \
+		--enable-sixel \
+		--disable-systemd \
+		--enable-utempter
+	make
+}
+
+package() {
+	cd "$pkgname"
+
+	make install DESTDIR="$pkgdir"
+	install -D -m0644 COPYING "$pkgdir/usr/share/licenses/tmux/LICENSE"
+}

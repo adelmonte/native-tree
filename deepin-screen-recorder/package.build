@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=deepin-screen-recorder
+pkgver=6.6.36
+pkgrel=1
+pkgdesc='Deepin Screen Recorder'
+arch=(x86_64)
+url="https://github.com/linuxdeepin/deepin-screen-recorder"
+license=('GPL-3.0-or-later')
+depends=('deepin-qt6integration' 'deepin-tray-loader' 'dtk6core' 'dtk6gui' 'dtk6widget'
+         'qt6-base' 'qt6-multimedia' 'qt6-svg' 'qt6-wayland' 'deepin-turbo' 'ffmpeg4.4' 'ffmpegthumbnailer' 'libxtst' 'opencv'
+         'dconf' 'libdrm' 'libprocps' 'libxext' 'libx11' 'libxfixes' 'libxinerama' 'mesa' 'portaudio'
+         'glibc' 'libgcc' 'libstdc++' 'wayland' 'hicolor-icon-theme')
+makedepends=('git' 'qt6-tools')
+optdepends=('deepin-shortcut-viewer: for shortcut display')
+provides=('deepin-screenshot')
+conflicts=('deepin-screenshot')
+groups=('deepin-extra')
+source=("git+https://github.com/linuxdeepin/deepin-screen-recorder.git#tag=$pkgver")
+sha512sums=('b308e716f3bfa192dcd37e5d57b4612d15d2d62030317f8a25e38b0e3678f3a79d2f26ebecc2ab57f090c936d754a8a4236c31c33f63115cc7bed65a07552b11')
+
+prepare() {
+  cd deepin-screen-recorder
+
+  sed -i 's|opencv_mobile|opencv5|;s|-lopencv_small|-lopencv_core -lopencv_imgproc|' src/src.pro
+  # OpenCV 5 removed these old C API compatibility aliases/helpers.
+  sed -i -e '/opencv2\/imgproc\/types_c.h/d' \
+         -e 's|CV_BGR2GRAY|cv::COLOR_BGR2GRAY|g' \
+         -e 's|CV_TM_CCOEFF_NORMED|cv::TM_CCOEFF_NORMED|g' \
+         -e 's|CV_THRESH_TOZERO|cv::THRESH_TOZERO|g' \
+         -e 's|cvSize(|cv::Size(|g' \
+         src/utils/pixmergethread.cpp
+
+  # https://github.com/linuxdeepin/developer-center/issues/3035
+  sed -i "s|/etc/os-version|/etc/uos-version|" src/src.pro
+}
+
+build(){
+  cd deepin-screen-recorder
+  export PKG_CONFIG_PATH='/usr/lib/ffmpeg4.4/pkgconfig'
+  qmake6 PREFIX=/usr
+  CFLAGS+=" -Wno-implicit-function-declaration -I/usr/include/ffmpeg4.4/" \
+  make
+}
+
+package() {
+  export PKG_CONFIG_PATH='/usr/lib/ffmpeg4.4/pkgconfig'
+  cd deepin-screen-recorder
+  make INSTALL_ROOT="$pkgdir" install
+}

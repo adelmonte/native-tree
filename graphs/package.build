@@ -1,0 +1,59 @@
+# Maintainer: adelmonte
+
+pkgname=graphs
+pkgver=2.0.10
+pkgrel=1
+pkgdesc='Tool to plot and manipulate data'
+arch=(x86_64)
+url='https://apps.gnome.org/Graphs/'
+license=(GPL-3.0-or-later)
+groups=(gnome-circle)
+depends=(
+  dconf
+  glib2
+  glibc
+  gtk4
+  hicolor-icon-theme
+  libadwaita
+  libgee
+  pango
+  python
+  python-cairo
+  python-cycler
+  python-gio-pyio
+  python-gobject
+  python-matplotlib
+  python-numexpr
+  python-numpy
+  python-scipy
+  python-sympy
+  sqlite
+)
+makedepends=(
+  appstream
+  blueprint-compiler
+  git
+  gobject-introspection
+  itstool
+  meson
+  vala
+)
+source=("git+https://gitlab.gnome.org/World/Graphs.git#tag=v$pkgver")
+b2sums=(2a91e50a2cd4d513f75f4ec2cf5359f89f06babc041653b00f92e1afc8cee310fda070a1259d269708049b298cb5570f3b11c9994e41d24541cb935b3e669497)
+
+prepare() {
+  cd Graphs
+}
+
+build() {
+  buildbot-meson Graphs build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs --no-rebuild
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir" --no-rebuild
+}

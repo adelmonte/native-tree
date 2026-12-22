@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=zutty
+pkgver=0.19
+pkgrel=1
+pkgdesc='Terminal emulator'
+arch=(x86_64)
+url='https://tomscii.sig7.se/zutty'
+license=(GPL-3.0-or-later)
+depends=(freetype2 hicolor-icon-theme libglvnd libxmu xorg-fonts-misc)
+makedepends=(git python waf)
+source=("git+https://git.hq.sig7.se/zutty.git#tag=$pkgver")
+b2sums=('9b4a0e26bf17d8c37ab28548b214cc22ec1c10d8fdd63c6b4c2215fef8c434a692d6b9847d6cd80c4a4c4df0ef201d531a07e8c4a79d49a134ab9c1641786d4b')
+
+prepare() {
+  cd $pkgname
+  rm -rv waf
+}
+
+build() {
+  cd $pkgname
+  CXXFLAGS+=' -w'
+  waf configure --prefix=/usr
+  waf -v build
+}
+
+package() {
+  cd $pkgname
+  waf --destdir="$pkgdir" install
+  install -d "$pkgdir/usr/share/doc/$pkgname"
+  cp -v doc/* "$pkgdir/usr/share/doc/$pkgname"
+  cd icons
+  install -Dm644 zutty.desktop "$pkgdir/usr/share/applications/zutty.desktop"
+  install -Dm644 zutty.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/zutty.svg"
+  for res in 16 32 48 64 96 128; do
+    install -Dm644 zutty_${res}x$res.png "$pkgdir/usr/share/icons/hicolor/${res}x$res/apps/zutty.png"
+  done
+}

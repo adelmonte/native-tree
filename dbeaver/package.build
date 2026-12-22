@@ -1,0 +1,178 @@
+# Maintainer: adelmonte
+
+pkgname=dbeaver
+pkgver=26.3.0
+pkgrel=1
+pkgdesc="Free universal SQL Client for developers and database administrators (community edition)"
+arch=(x86_64)
+url="https://dbeaver.io/"
+license=("Apache-2.0")
+depends=('java-runtime>=21' 'gtk3' 'gtk-update-icon-cache' 'libsecret')
+makedepends=('maven' 'java-environment>=21')
+conflicts=('dbeaver-plugin-sshj-lib' 'dbeaver-plugin-apache-poi' 'dbeaver-plugin-office')
+replaces=('dbeaver-plugin-sshj-lib' 'dbeaver-plugin-apache-poi' 'dbeaver-plugin-office')
+source=("${pkgname}-${pkgver}.tar.gz"::"https://github.com/dbeaver/dbeaver/archive/${pkgver}.tar.gz"
+        "dbeaver-common-${pkgver}.tar.gz"::"https://github.com/dbeaver/dbeaver-common/archive/${pkgver}.tar.gz"
+        "dbeaver-jdbc-libsql-${pkgver}.tar.gz"::"https://github.com/dbeaver/dbeaver-jdbc-libsql/archive/${pkgver}.tar.gz"
+        "datadam-api-${pkgver}.tar.gz"::"https://github.com/dbeaver/datadam-api/archive/${pkgver}.tar.gz"
+        "io.${pkgname}.DBeaver.desktop"
+        "${pkgname}.sh"
+        "${pkgname}.profile.gz"
+        'dbeaver.toml'
+        'dbeaver-remove.toml')
+sha256sums=('15ca2e3421a884f8d5efafd6aef25b8bd49f285735ef3f6926231d2289548b92'
+            '916a235477681f58c02e8c0da18bd92119b5dc03b53d946a29e15d79cf7df638'
+            'b3633a6dc60b427fc11c36613bd4589e448b82e7696e5fe080bddda12edcbee3'
+            '77da9df792fd0303e77921966d20174e691ea450504e866901208d422987c350'
+            '9480a7d08f680e10c399db070c5a04cbabf282442602a2ef83d1159fe7c3e88b'
+            '406a2980806c394670e88b1ae70134900be376c2ea4a4216610591cc8b557526'
+            '1863e74bdcf22b7328e6e8487cbebff7d5360e34bde85c1dd226b168b4737034'
+            'c042c9be569b4d297def5639ae417fe90a3254654b4088aac0fa1550a8ddb17d'
+            'cb97087a2b07880945c05a3982047b1fd942301574c300a25c959ab5c0883f7d')
+
+prepare() {
+  # Fix version number in profile file
+  gzip --decompress --keep --stdout "${pkgname}.profile.gz" |
+    sed "s/DBEAVER_VERSION/${pkgver}/g" |
+    gzip -9 > "${pkgname}.profile-${pkgver}.gz"
+
+  # Fix dependencies path
+  ln -sf "dbeaver-common-${pkgver}" dbeaver-common
+  ln -sf "dbeaver-jdbc-libsql-${pkgver}" dbeaver-jdbc-libsql
+  ln -sf "datadam-api-${pkgver}" datadam-api
+
+  cd "${srcdir}/${pkgname}-${pkgver}"
+
+  export MAVEN_OPTS="-Xmx2048m"
+  mvn --batch-mode -T 1C validate
+}
+
+build() {
+  export MAVEN_OPTS="-Xmx2048m"
+  cd "${pkgname}-${pkgver}"
+  pushd "product/aggregate"
+  mvn --batch-mode -Pproduct-dbeaver-ce,product-dbeaver-eclipse-ce -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Dmaven.resolver.validation=MILD -T 1C package
+  popd
+}
+
+package() {
+  cd "${pkgname}-${pkgver}/product/community"
+  # Install icons into /usr/share/icons/hicolor
+  for _size in 16 32 48 64 128 256 512
+  do
+    install -m 644 -D "icons-sources/icon_${_size}x${_size}.png" \
+      "${pkgdir}/usr/share/icons/hicolor/${_size}x${_size}/apps/dbeaver.png"
+  done
+
+  # Move into the target directory
+  cd "target/products/org.jkiss.dbeaver.core.product/linux/gtk/${CARCH}"
+
+  # Removed different architectures libraries
+  for _dir in aix-ppc aix-ppc64 darwin-aarch64 darwin-x86-64 \
+    dragonflybsd-x86-64 freebsd-aarch64 freebsd-x86 freebsd-x86-64 \
+    linux-aarch64 linux-arm linux-armel linux-loongarch64 linux-mips64el \
+    linux-ppc linux-ppc64le linux-riscv64 linux-s390x linux-x86 \
+    openbsd-x86-64 \
+    sunos-sparc sunos-sparcv9 sunos-x86 sunos-x86-64 \
+    win32 win32-aarch64 win32-x86 win32-x86-64
+  do
+    rm -r "dbeaver/plugins/com.sun.jna_5.19.1.v20260612-1000/com/sun/jna/${_dir}"
+  done
+  # Initially install everything into /usr/lib/dbeaver
+  install -m 755 -d "${pkgdir}/usr/lib"
+  cp -r "dbeaver" "${pkgdir}/usr/lib/${pkgname}"
+
+  # Move shared data to /usr/share/dbeaver
+  cd "${pkgdir}/usr/lib/${pkgname}"
+  install -m 755 -d "${pkgdir}/usr/share/${pkgname}"
+  for _file in configuration features p2 .eclipseproduct artifacts.xml dbeaver.ini readme.txt
+  do
+    mv "${_file}" "${pkgdir}/usr/share/${pkgname}"
+    ln -s "/usr/share/${pkgname}/${_file}" .
+  done
+
+  # Install additional licenses
+  install -m 755 -d "${pkgdir}/usr/share/licenses"
+  mv licenses "${pkgdir}/usr/share/licenses/${pkgname}"
+  ln -s "/usr/share/licenses/${pkgname}" "${pkgdir}/usr/lib/${pkgname}/licenses"
+
+  # Install icons
+  install -m 755 -d "${pkgdir}/usr/share/pixmaps"
+  mv dbeaver.png "${pkgdir}/usr/share/pixmaps/${pkgname}.png"
+  mv icon.xpm "${pkgdir}/usr/share/pixmaps/${pkgname}.xpm"
+
+  # Install executable script into /usr/bin
+  install -m 755 -d "${pkgdir}/usr/bin"
+  install -m 755 "${srcdir}/dbeaver.sh" "${pkgdir}/usr/bin/${pkgname}"
+
+  # Install application launcher into /usr/share/applications
+  install -m 755 -d "${pkgdir}/usr/share/applications"
+  install -m 755 -t "${pkgdir}/usr/share/applications" "${srcdir}/io.${pkgname}.DBeaver.desktop"
+
+  # Clean up and install new profile
+  rm -rf "${pkgdir}/usr/share/${pkgname}/p2/org.eclipse.equinox.p2.core"
+  cd "${pkgdir}/usr/share/${pkgname}/p2/org.eclipse.equinox.p2.engine/profileRegistry/DefaultProfile.profile"
+  find . -name "*.profile.gz" -delete
+  install -m 644 "${srcdir}/${pkgname}.profile-${pkgver}.gz" "1502633007017.profile.gz"
+  cd "${pkgdir}/usr/share/${pkgname}/p2/org.eclipse.equinox.p2.engine"
+  rm -f ".settings/org.eclipse.equinox.p2.artifact.repository.prefs"
+  rm ".settings/org.eclipse.equinox.p2.metadata.repository.prefs"
+  rmdir ".settings"
+
+  # Install system hook
+  install -m 755 -d "${pkgdir}/usr/share/native/hooks"
+  install -m 644 "${srcdir}/${pkgname}.toml" "${pkgdir}/usr/share/native/hooks"
+  install -m 644 "${srcdir}/${pkgname}-remove.toml" "${pkgdir}/usr/share/native/hooks"
+
+  # Create configuration file (handled by the hook)
+  cd "${pkgdir}/usr/share/dbeaver/configuration/org.eclipse.equinox.simpleconfigurator"
+  install -m 755 -d "${pkgdir}/etc/${pkgname}/bundles.d"
+  mv "bundles.info" "${pkgdir}/etc/${pkgname}/bundles.d/00-${pkgname}.info"
+  ln -s "/etc/${pkgname}/bundles.info" .
+
+  # Add extra plugins
+  cd "${srcdir}/${pkgname}-${pkgver}/product/repositories/org.jkiss.dbeaver.ce.repository/target/repository"
+  _install_plugin "dbeaver-plugin-apache-poi" "org.apache.commons.commons-collections4"
+  _install_plugin "dbeaver-plugin-apache-poi" "org.apache.commons.commons-compress"
+  _install_plugin "dbeaver-plugin-apache-poi" "org.apache.commons.commons-io"
+  _install_plugin "dbeaver-plugin-apache-poi" "org.apache.commons.lang3"
+  _install_plugin "dbeaver-plugin-apache-poi" "org.apache.commons.text"
+  _install_plugin "dbeaver-plugin-apache-poi" "org.jkiss.bundle.apache.poi"
+  _install_plugin "dbeaver-plugin-office" "org.jkiss.dbeaver.data.office"
+  _install_plugin "dbeaver-plugin-office" "org.jkiss.dbeaver.data.office.ui"
+  _install_plugin "dbeaver-plugin-wmi" "org.jkiss.dbeaver.ext.wmi"
+  _install_plugin "dbeaver-plugin-ssh" "org.jkiss.bundle.sshj"
+  _install_plugin "dbeaver-plugin-ssh" "org.apache.sshd.osgi"
+  _install_plugin "dbeaver-plugin-ssh" "org.apache.sshd.sftp"
+  _install_plugin "dbeaver-plugin-git" "org.eclipse.egit"
+  _install_plugin "dbeaver-plugin-git" "org.eclipse.egit.core"
+  _install_plugin "dbeaver-plugin-git" "org.eclipse.egit.doc"
+  _install_plugin "dbeaver-plugin-git" "org.eclipse.egit.ui"
+  _install_plugin "dbeaver-plugin-git" "org.eclipse.jgit"
+  _install_plugin "dbeaver-plugin-git" "org.eclipse.jgit.archive"
+  _install_plugin "dbeaver-plugin-git" "org.eclipse.jgit.gpg.bc"
+  _install_plugin "dbeaver-plugin-git" "org.eclipse.jgit.http.apache"
+  _install_plugin "dbeaver-plugin-git" "org.eclipse.jgit.ssh.apache.agent"
+  _install_plugin "dbeaver-plugin-git" "org.eclipse.jgit.ssh.apache"
+  _install_plugin "dbeaver-plugin-git" "org.jkiss.dbeaver.team.git.ui"
+  _install_plugin "dbeaver-plugin-javaewah" "com.googlecode.javaewah.JavaEWAH"
+  _install_plugin "dbeaver-plugin-other" "jcl.over.slf4j"
+  _install_plugin "dbeaver-plugin-other" "org.apache.httpcomponents.httpclient"
+  _install_plugin "dbeaver-plugin-other" "org.apache.httpcomponents.httpcore"
+  _install_plugin "dbeaver-plugin-other" "org.jkiss.bundle.gis"
+  _install_plugin "dbeaver-plugin-other" "org.jkiss.bundle.jfreechart"
+  _install_plugin "dbeaver-plugin-other" "org.jkiss.dbeaver.ui.app.eclipse"
+}
+
+_install_plugin() {
+  _bundle="$1"
+  _plugin="$2"
+  _file="$(echo plugins/${_plugin}_*.jar)"
+  # Find plugin version from filename
+  _version="${_file##*_}"
+  _version="${_version%.jar}"
+  # Install plugin
+  install -m 644 ${_file} "${pkgdir}/usr/lib/${pkgname}/plugins"
+  # Add plugin information to bundles
+  echo "${_plugin},${_version},${_file},4,false" >> "${pkgdir}/etc/dbeaver/bundles.d/20-${_bundle}.info"
+}

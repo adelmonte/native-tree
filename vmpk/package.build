@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=vmpk
+pkgver=0.9.3
+pkgrel=1
+pkgdesc="Virtual MIDI Piano Keyboard"
+arch=(x86_64)
+url="https://vmpk.sourceforge.io/"
+license=(GPL-3.0-or-later)
+groups=(pro-audio)
+depends=(
+  glibc
+  hicolor-icon-theme
+  libgcc
+  libstdc++
+  qt6-base
+)
+makedepends=(
+  cmake
+  docbook-xsl
+  drumstick
+  qt6-tools
+)
+source=(https://downloads.sourceforge.net/project/$pkgname/$pkgname/${pkgver/a/}/$pkgname-$pkgver.tar.bz2)
+sha512sums=('37893e529d4534f6842f9c3a424843785e488a3d4c91e23b783e780febab663dba6dfeeeb9606f4b5c094d7dd32858cb93fa9303e55004a3b4d6a20197144b41')
+b2sums=('aeb33c427483950d1096987ab5720803fcc0b7484753d75f7602b1eaa352475527a318f9d84a5f56266627bf393a6fdae609b3bbe3c80ac2c4b39ca7a6a7a4eb')
+
+build() {
+  local cmake_options=(
+    -B build
+    -D CMAKE_BUILD_TYPE=None
+    -D CMAKE_INSTALL_PREFIX=/usr
+    -S $pkgname-$pkgver
+    -W no-dev
+  )
+
+  cmake "${cmake_options[@]}"
+  cmake --build build --verbose
+}
+
+package() {
+  depends+=(
+    drumstick libdrumstick-rt.so libdrumstick-widgets.so
+  )
+
+  DESTDIR="$pkgdir" cmake --install build
+  install -vDm 644 $pkgname-$pkgver/{AUTHORS,ChangeLog,NEWS,README.md,TODO} -t "$pkgdir/usr/share/doc/$pkgname"
+}

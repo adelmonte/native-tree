@@ -1,0 +1,106 @@
+# Maintainer: adelmonte
+
+pkgname=phosh
+pkgver=0.59.0
+pkgrel=1
+pkgdesc='A Wayland shell for GNOME on mobile devices'
+arch=(x86_64)
+url='https://gitlab.gnome.org/World/Phosh/phosh'
+license=(GPL-3.0-or-later)
+depends=(
+  appstream
+  at-spi2-core
+  bash
+  cairo
+  callaudiod
+  dconf
+  evince
+  evolution-data-server
+  feedbackd
+  fribidi
+  gcr
+  gdk-pixbuf2
+  glib2
+  glibc
+  gnome-bluetooth-3.0
+  gnome-desktop
+  gnome-session
+  gnome-shell
+  gsettings-desktop-schemas
+  gtk3
+  gtk4
+  hicolor-icon-theme
+  iio-sensor-proxy
+  json-glib
+  libadwaita
+  libgcc
+  libgmobile
+  libgudev
+  libhandy
+  libical
+  libmm-glib
+  libnm
+  libpipewire
+  libpulse
+  libsecret
+  libsoup3
+  pam
+  pango
+  phoc
+  phosh-osk-provider
+  polkit
+  qrcodegen
+  libudev
+  upower
+  wayland
+  xdg-desktop-portal-gtk
+  xdg-desktop-portal-phosh
+  xdg-desktop-portal-wlr
+)
+makedepends=(
+  git
+  glib2-devel
+  meson
+  python-docutils
+  wayland-protocols
+)
+checkdepends=(
+  xmlstarlet
+  xorg-server-xvfb
+)
+source=(
+  "git+https://gitlab.gnome.org/World/Phosh/phosh.git?signed#tag=v$pkgver"
+  git+https://gitlab.gnome.org/World/Phosh/libcall-ui.git
+  guidog-gvc::git+https://gitlab.gnome.org/guidog/libgnome-volume-control.git
+  phosh.pam
+)
+b2sums=(
+  7489d3abb39cbca748ed7691a5d67de1238f206786bcfbc19c2c31e0aae9a5f0fc5379958dcbcc3198a7d663b2d9347c9d6aceec982119a6868869629b22e009
+  SKIP
+  SKIP
+  d89e16605e2e8e29834f9537bd09ef3f76f1cf6420cdd99346a760cab8c7217f86898be66c24b206b464239fc8b5277150abd19bae81af72187a435bd8c2f869
+)
+validpgpkeys=(0DB3932762F78E592F6522AFBB5A2C77584122D3) # Guido Günther
+
+prepare() {
+  ln -s "$srcdir/libcall-ui" "$pkgname/subprojects/libcall-ui"
+  ln -s "$srcdir/guidog-gvc" "$pkgname/subprojects/gvc"
+  meson subprojects checkout --sourcedir $pkgname
+}
+
+build() {
+  buildbot-meson $pkgname build \
+    --libexecdir=/usr/lib/phosh \
+    -D phoc_tests=disabled \
+    -D man=true
+  meson compile -C build
+}
+
+check() {
+  xvfb-run meson test -C build --print-errorlogs
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  install -Dm644 "$srcdir"/phosh.pam "$pkgdir"/etc/pam.d/phosh
+}

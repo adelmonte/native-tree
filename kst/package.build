@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=kst
+pkgver=3.2.1
+pkgrel=1
+pkgdesc='Fast real-time plotting program with light data analysis capabilities'
+arch=(x86_64)
+url='https://kst-plot.kde.org/'
+license=(GPL-2.0-or-later)
+depends=(
+  cfitsio
+  glibc
+  gsl
+  hdf5
+  hicolor-icon-theme
+  libgcc
+  libmatio
+  libstdc++
+  libtiff
+  netcdf-cxx
+  qt6-base
+  qt6-svg
+)
+makedepends=(
+  cmake
+  git
+  ninja
+  qt6-tools
+)
+source=("git+https://invent.kde.org/graphics/kst-plot.git#tag=$pkgver")
+b2sums=(7359339592caa3ea2cdd569912fb0531663a1d45ea424dd99cfe3d2829585de549289573bb8e2342b86fefd56286751eb4f555e5b35b712eb9d65394ab7c8872)
+
+build() {
+  cmake -S kst-plot -B build -G Ninja \
+    -D CMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

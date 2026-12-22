@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgname=deepin-scanner
+pkgver=0.1.27
+pkgrel=1
+pkgdesc='Document scanning tool for Deepin'
+arch=(x86_64)
+url="https://github.com/linuxdeepin/deepin-scanner"
+license=('CC-BY-4.0' 'CC0-1.0' 'GPL-3.0-or-later' 'LGPL-3.0-or-later' 'MIT')
+depends=(
+  'dtk6core'
+  'dtk6gui'
+  'dtk6widget'
+  'glibc'
+  'hicolor-icon-theme'
+  'libgcc'
+  'libpng'
+  'libstdc++'
+  'qt6-5compat'
+  'qt6-base'
+  'qt6-imageformats'
+  'qt6-svg'
+  'quazip-qt6'
+  'sane'
+)
+optdepends=('sane-airscan: eSCL and WSD network scanner support')
+makedepends=(
+  'cmake'
+  'git'
+  'ninja'
+  'qt6-declarative'
+  'qt6-tools'
+)
+groups=('deepin-extra')
+source=("git+https://github.com/linuxdeepin/deepin-scanner.git#tag=$pkgver")
+sha512sums=('2c2926a34a2a66af4f48831ddf5079707fa3d7ff201d33b5f61cd96f737a926dddaf44f34eebc726212434a747796393e5ba47ca6a668485f15887686797130e')
+
+prepare() {
+  cd deepin-scanner
+  # Fix missing Qt include exposed by current Qt/GCC headers.
+  sed -i '/#include <QDateTime>/a #include <QElapsedTimer>' src/device/webcamdevice.cpp
+}
+
+build() {
+  cmake -B build -S deepin-scanner -GNinja \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DVERSION=$pkgver
+  ninja -C build
+}
+
+package() {
+  DESTDIR="$pkgdir" ninja -C build install
+}

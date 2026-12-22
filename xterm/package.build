@@ -1,0 +1,80 @@
+# Maintainer: adelmonte
+
+pkgname=xterm
+pkgver=414
+pkgrel=1
+pkgdesc="X Terminal Emulator"
+arch=(x86_64)
+url="https://invisible-island.net/xterm/"
+license=('MIT AND X11 AND HPND AND CC-BY-4.0')
+depends=(
+  'fontconfig'
+  'freetype2'
+  'glibc'
+  'libice'
+  'libutempter'
+  'libx11'
+  'libxaw'
+  'libxext'
+  'libxft'
+  'libxmu'
+  'libxpm'
+  'libxt'
+  'ncurses'
+)
+makedepends=('git')
+optdepends=(
+  'luit: locale converter for -lc option'
+  'xorg-mkfontscale: font scaling'
+)
+source=("$pkgname::git+https://github.com/ThomasDickey/xterm-snapshots.git?signed#tag=xterm-$pkgver")
+b2sums=('658ce886745b21292ed1d4ecb9a5663c8611e039e38170610ac89a6830f84e01cede4ea0db7b9214f59b8e45969c68f7de3cfdfb35caf0fdb9660e3ba331bfff')
+validpgpkeys=('19882D92DDA4C400C22C0D56CC2AF4472167BE03') # "Thomas E. Dickey (self-signed w/o SHA1)"
+
+build() {
+  cd $pkgname
+  ./configure --prefix=/usr \
+    --libdir=/etc \
+    --mandir=/usr/share/man \
+    --with-app-defaults=/usr/share/X11/app-defaults/ \
+    --with-x \
+    --disable-full-tgetent \
+    --disable-imake \
+    --enable-ansi-color \
+    --enable-88-color \
+    --enable-256-color \
+    --enable-broken-osc \
+    --enable-broken-st \
+    --enable-load-vt-fonts \
+    --enable-i18n \
+    --enable-wide-chars \
+    --enable-doublechars \
+    --enable-warnings \
+    --enable-tcap-query \
+    --enable-logging \
+    --enable-dabbrev \
+    --enable-freetype \
+    --enable-luit \
+    --enable-mini-luit \
+    --enable-narrowproto \
+    --enable-exec-xterm \
+    --enable-sixel-graphics \
+    --enable-regis-graphics \
+    --enable-block-select \
+    --with-tty-group=tty \
+    --with-utempter
+  sed -i '/^LIBS\s*=/ s/$/ -lfreetype/' Makefile
+  make
+}
+
+check() {
+  cd $pkgname
+  make -k check
+}
+
+package() {
+  cd $pkgname
+  make DESTDIR="$pkgdir" install
+  install -vDm644 -t "$pkgdir/usr/share/licenses/$pkgname" COPYING
+  install -vDm644 -t "$pkgdir/usr/share/applications" {xterm,uxterm}.desktop
+}

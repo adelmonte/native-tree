@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=sc-controller
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="User-mode driver, mapper, and GTK 4 based GUI for game controllers, including but not limited to Steam Controller (2015 & 2026)"
+arch=(x86_64) # "aarch64"
+url="https://github.com/C0rn3j/sc-controller"
+license=("GPL-2.0-only")
+depends=(
+	"gtk4"
+	"gtk4-layer-shell"
+	"python-cairo"
+	"python-evdev"
+	"python-gobject"
+	"python-ioctl-opt" # TODO(Martin): Delete after hidraw-pure gets added back
+	#"python-hidraw-pure" TODO(Martin): Disabled until this issue is resolved: https://github.com/vpelletier/python-hidraw/issues/8
+	"python-libusb1"
+	"python-pylibacl"
+	"python-setuptools"
+	"python-vdf"
+	"xorg-xinput"
+)
+makedepends=(
+	"git"
+	"python-build"
+	"python-installer"
+)
+optdepends=(
+	"python-hidapi: Experimental HIDAPI backend support"
+)
+conflicts=("scc")
+source=("${pkgname}-${pkgver}::git+https://github.com/C0rn3j/sc-controller.git#tag=v${pkgver}")
+sha256sums=('af019bdd101bc59c4b262dfc79f17d2fc8d75831226ea475b3550f9fc31e994c')
+
+build() {
+	cd "${srcdir}/${pkgname}-${pkgver}"
+	python -m build --wheel
+}
+
+package() {
+	cd "${srcdir}/${pkgname}-${pkgver}"
+	python -m installer --destdir="${pkgdir}" dist/*.whl
+}

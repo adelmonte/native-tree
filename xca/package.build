@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=xca
+pkgver=2.9.0
+pkgrel=1
+pkgdesc='Graphical user interface to OpenSSL, RSA/DSA public keys, certificates, signing requests and revokation lists'
+arch=(x86_64)
+url='https://hohnstaedt.de/xca/'
+license=('BSD-3-Clause')
+depends=('qt6-tools')
+makedepends=('cmake' 'python-sphinx')
+source=("https://github.com/chris2511/${pkgname}/releases/download/RELEASE.${pkgver}/${pkgname}-${pkgver}.tar.gz"
+        "${pkgname}-openssl-4.patch::https://github.com/chris2511/${pkgname}/commit/8d399d574abe4a552b4bf22b18eacd6d90dac13b.patch")
+sha512sums=('e635b83668d0053acb1ad5a8a20a2a1854de90a1e2a8806ecd38e83528d17bc87042d44fcea0f75f2e17df1ed135cc473449547fe273e7e3ea1fe175a4ddf054'
+            '0f64fb3a8fbbbdc56dfde22ceff19600b1f49d922649c530f4c7b5c1d75af1d6228412c55fba2df3bcefb15703ffa2922dee7ee08e828d2022d555f98f2d2915')
+
+prepare() {
+  cd "${pkgname}-${pkgver}"
+  # Adapt to OpenSSL 4's opaque ASN.1 types, const APIs, and engine removal.
+  # https://github.com/chris2511/xca/pull/732
+  patch -Np1 -i "${srcdir}/${pkgname}-openssl-4.patch"
+}
+
+build () {
+  cd "${pkgname}-${pkgver}"
+  cmake -DCMAKE_INSTALL_PREFIX=/usr .
+  cmake --build .
+}
+
+package() {
+  cd "${pkgname}-${pkgver}"
+  cmake --install . --prefix "${pkgdir}/usr"
+  install -m 644 -D COPYRIGHT "${pkgdir}/usr/share/licenses/${pkgname}/COPYRIGHT"
+}

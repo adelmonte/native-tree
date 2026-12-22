@@ -1,0 +1,96 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: sid <sidtosh4@gmail.com>
+Date: Wed, 13 Sep 2023 00:31:17 +0000
+Subject: [PATCH] app-window: Fix Ctrl+N shortcut not working
+
+We now show "OS Download" dialog for Ctrl+N shortcut, and
+"FileChooser" dialog for Ctrl+O shortcut.
+
+Refer https://gitlab.gnome.org/GNOME/gnome-boxes/-/merge_requests/614
+---
+ src/app-window.vala         |  7 ++++++-
+ src/collection-toolbar.vala | 15 +++++++++++++--
+ src/topbar.vala             |  8 ++++++++
+ 3 files changed, 27 insertions(+), 3 deletions(-)
+
+diff --git a/src/app-window.vala b/src/app-window.vala
+index 088f14c92f8b..66ffd9283b6b 100644
+--- a/src/app-window.vala
++++ b/src/app-window.vala
+@@ -360,7 +360,12 @@ public bool on_key_pressed (Widget widget, Gdk.EventKey event) {
+             return true;
+         } else if (event.keyval == Gdk.Key.n &&
+                    (event.state & default_modifiers) == Gdk.ModifierType.CONTROL_MASK) {
+-            show_vm_assistant ();
++            topbar.show_downloads_dialog ();
++
++            return true;
++        } else if (event.keyval == Gdk.Key.o &&
++                   (event.state & default_modifiers) == Gdk.ModifierType.CONTROL_MASK) {
++            topbar.show_filechooser_dialog ();
+ 
+             return true;
+         } else if (event.keyval == Gdk.Key.f &&
+diff --git a/src/collection-toolbar.vala b/src/collection-toolbar.vala
+index 8b725a3d57ca..24ed251e80a5 100644
+--- a/src/collection-toolbar.vala
++++ b/src/collection-toolbar.vala
+@@ -49,26 +49,37 @@ public void setup_ui (AppWindow window) {
+         {"open-downloads-dialog", open_downloads_dialog }
+     };
+ 
+-    [GtkCallback]
+-    private void open_filechooser () {
++    private void open_filechooser_dialog () {
+         var file_chooser = new Gtk.FileChooserNative (_("Select a device or OS media file"),
+                                                       window,
+                                                       Gtk.FileChooserAction.OPEN,
+                                                       _("Open"), _("Cancel"));
+         file_chooser.set_filter (MediaManager.get_default ().content_types_filter);
+         if (file_chooser.run () == Gtk.ResponseType.ACCEPT) {
+             new Boxes.Assistant (window, file_chooser.get_filename ()).present ();
+         }
++    }
+ 
++    [GtkCallback]
++    private void open_filechooser () {
++        open_filechooser_dialog ();
+         new_vm_popover.popdown ();
+     }
+ 
+     [GtkCallback]
+     private void open_downloads_dialog () {
+         new Boxes.OsDownloader (window).present ();
+         new_vm_popover.popdown ();
+     }
+ 
++    public void show_downloads_dialog () {
++        new Boxes.OsDownloader (window).present ();
++    }
++
++    public void show_filechooser_dialog () {
++        open_filechooser_dialog ();
++    }
++
+     public void click_back_button () {
+         back_btn.clicked ();
+     }
+diff --git a/src/topbar.vala b/src/topbar.vala
+index bf873460b251..8b26b5b94208 100644
+--- a/src/topbar.vala
++++ b/src/topbar.vala
+@@ -33,6 +33,14 @@ public void pop_main_menu () {
+         collection_toolbar.hamburger_btn.clicked ();
+     }
+ 
++    public void show_downloads_dialog () {
++        collection_toolbar.show_downloads_dialog ();
++    }
++
++    public void show_filechooser_dialog () {
++        collection_toolbar.show_filechooser_dialog ();
++    }
++
+     public string? _status;
+     public string? status {
+         get { return _status; }

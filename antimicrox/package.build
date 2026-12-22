@@ -1,0 +1,52 @@
+# Maintainer: adelmonte
+
+pkgname=antimicrox
+pkgver=3.6.2
+pkgrel=1
+pkgdesc='Graphical program used to map keyboard buttons & mouse controls to a gamepad'
+arch=(x86_64)
+url='https://github.com/AntiMicroX/antimicrox'
+license=(GPL-3.0-only)
+depends=(
+  glibc
+  hicolor-icon-theme
+  libxtst
+  libxi
+  libx11
+  libgcc
+  libstdc++
+  sdl2-compat
+  qt6-base
+)
+makedepends=(
+  git
+  cmake
+  extra-cmake-modules
+  ninja
+  itstool
+  qt6-tools
+)
+source=("$pkgname::git+$url#tag=$pkgver")
+sha512sums=('c8e8f75f5e0ab88bd58de50feca2fc97d957c567b56282c79dcfabfe8764e9ad0a79a41b4bfd1570c6ba14f3c47cb8b7aa622b222c3915105a99bb55fd15f25a')
+b2sums=('6e3eff77c51d7065125749cae91a7a7251fcf2e9b90779a64988a8a797e027d2600ee0a811345ad05acebd5ae19c7e0e747f7a9fb99cd0039e2545e850bd486f')
+
+build() {
+  local cmake_options=(
+    -B build
+    -S "$pkgname"
+    -W no-dev
+    -G Ninja
+    -D CMAKE_BUILD_TYPE=None
+    -D CMAKE_INSTALL_PREFIX=/usr
+    -D ANTIMICROX_PKG_VERSION="$pkgver"
+    -D USE_QT6_BY_DEFAULT=ON
+  )
+
+  cmake "${cmake_options[@]}"
+
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

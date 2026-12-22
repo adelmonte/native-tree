@@ -1,0 +1,123 @@
+# Maintainer: adelmonte
+
+pkgbase=synthv1
+pkgname=(
+  synthv1
+  synthv1-common
+  synthv1-lv2
+  synthv1-standalone
+)
+pkgver=1.5.3
+pkgrel=1
+pkgdesc="Old-school all-digital 4-oscillator subtractive polyphonic synthesizer with stereo fx"
+arch=(x86_64)
+url="https://synthv1.sourceforge.io/synthv1-index.html"
+license=(GPL-2.0-or-later)
+makedepends=(
+  alsa-lib
+  cmake
+  jack
+  liblo
+  lv2
+  qt6-base
+  qt6-svg
+  qt6-tools
+)
+source=(https://download.sourceforge.net/$pkgname/$pkgname-$pkgver.tar.gz)
+sha512sums=('52041a7d6d82abc62db70dc9ccbe24d9844dca94cf1205d29f3f37b301624acbc16e128f46d59ccdc65f05a4cfd74f60128855f7ec148e26e03f22c0f9509ad0')
+b2sums=('9fd3f71a2a528bd5662378e9ae77ba8d7e80651c9e84ca0bfde336e158db5aad70b77abf6c8fb872e5ec6bdd11c7ba107345fb95922bfe019ba94da9377bd232')
+
+_pick() {
+  local p="$1" f d; shift
+  for f; do
+    d="$srcdir/$p/${f#$pkgdir/}"
+    mkdir -p "$(dirname "$d")"
+    mv "$f" "$d"
+    rmdir -p --ignore-fail-on-non-empty "$(dirname "$f")"
+  done
+}
+
+build() {
+  local cmake_options=(
+    -B build
+    -D CMAKE_BUILD_TYPE=None
+    -D CMAKE_INSTALL_PREFIX=/usr
+    -D CONFIG_QT6=ON
+    -S $pkgname-$pkgver
+    -W no-dev
+  )
+
+  cmake "${cmake_options[@]}"
+  cmake --build build --verbose
+}
+
+package_synthv1() {
+  depends=(
+    $pkgbase-{lv2,standalone}=$pkgver
+  )
+
+  DESTDIR="$pkgdir" cmake --install build
+
+  (
+    cd "$pkgdir"
+
+    find usr/lib -type f -iname "*.so" -exec chmod +x {} \;
+
+    _pick $pkgbase-common usr/share/$pkgbase
+    _pick $pkgbase-lv2 usr/lib/lv2
+    _pick $pkgbase-standalone usr/{bin,share}
+  )
+}
+
+package_synthv1-common() {
+  pkgdesc+=" - common files"
+
+  mv -v $pkgname/* "$pkgdir"
+  install -vDm 644 $pkgbase-$pkgver/{ChangeLog,README} -t "$pkgdir/usr/share/doc/$pkgname/"
+}
+
+package_synthv1-lv2() {
+  pkgdesc+=" - LV2 plugin"
+  groups=(
+    lv2-plugins
+    pro-audio
+  )
+  depends=(
+    glibc
+    libgcc
+    libstdc++
+    lv2-host
+    qt6-base
+    qt6-svg
+    synthv1-common
+  )
+
+  mv -v $pkgname/* "$pkgdir"
+  install -vDm 644 $pkgbase-$pkgver/{ChangeLog,README} -t "$pkgdir/usr/share/doc/$pkgname/"
+}
+
+package_synthv1-standalone() {
+  pkgdesc+=" - standalone"
+  groups=(
+    pro-audio
+  )
+  depends=(
+    alsa-lib
+    glibc
+    hicolor-icon-theme
+    jack
+    libgcc
+    liblo
+    libstdc++
+    qt6-base
+    qt6-svg
+    synthv1-common
+  )
+  optdepends=(
+    'new-session-manager: for session management using the standalone application'
+  )
+
+  mv -v $pkgname/* "$pkgdir"
+  install -vDm 644 $pkgbase-$pkgver/{ChangeLog,README} -t "$pkgdir/usr/share/doc/$pkgname/"
+}
+# vim:set ts=2 sw=2 et:

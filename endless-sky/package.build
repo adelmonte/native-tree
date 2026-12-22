@@ -1,0 +1,89 @@
+# Maintainer: adelmonte
+
+pkgname=endless-sky
+pkgver=0.11.4
+pkgrel=1
+pkgdesc='A sandbox-style space exploration and combat game'
+arch=(x86_64)
+url='https://endless-sky.github.io/'
+# licenses obtained via following script:
+# grep "^License:" copyright | sed -e "s/License: //" -e "s/ /-/" | sort | uniq
+license=(
+  CC0-1.0
+  CC-BY-2.0
+  CC-BY-3.0
+  CC-BY-4.0
+  CC-BY-SA-3.0
+  CC-BY-SA-4.0
+  GPL-3.0-only
+  LicenseRef-public-domain
+  LicenseRef-Unsplash
+)
+depends=(
+  glibc
+  libgcc
+  libstdc++
+  openal
+  libpng
+  glew
+  hicolor-icon-theme
+  libjpeg-turbo
+  sdl2
+  libmad
+  util-linux-libs
+  libglvnd
+  minizip
+  libavif
+  flac
+)
+makedepends=(
+  git
+  cmake
+  ninja
+)
+optdepends=(
+  'endless-sky-high-dpi: high resolution graphics assets'
+)
+source=(
+  "$pkgname::git+https://github.com/endless-sky/endless-sky#tag=v$pkgver"
+  fix-binary-install.patch
+  no-compress-manfile.patch
+)
+sha512sums=('054454735f384b0bef024a0a2d47a149e7fe30ec585fd64a80faac8dec504e5fb4af3d952ea7e3d81aa0c28fa3fd2d84a07f18b67a82dbfbc414f08bfc3b1e10'
+            '454a48ade614f30469a5d45271fb96b7e9d34cba40a5771e4b170213435cbce2c8aee07aad60ddb0e9b8e8f0c4963469b98a92ce6f1173be8100484ce4fc9252'
+            '3012ffaa0e5f9754518d4620b0bf09de8b205f9e6147625aded8ea5eb58728e135abfa29d9d4660bd6ce11cf8e6366ddebb374b7762a0bc6fb67531b3b2a8414')
+b2sums=('66e5773e3d62826c9cb847ee57d927434528fc50a9dfe0bc32d75e6e046cb72bff52f9eaead535454da7ea77710d646119e9366ddad36f832d06f88ef393663f'
+        '551192e7c8b3d90609e1556f91bbb0a5930cd136082051ba0c054b0acb0d77fc3c6aaffc60ab65755345083f5ed5f76013f0cb4abaf720c4cf8da2d213618c7a'
+        'a4b4aececeea00fcf4a18b8bc4e56ba2049f9d8fc7ff4d533daf7e4d2c05f74c7b05eef4bf89046c57aa90532afd74d3f8228b402e1dec66edd8e7df604a6072')
+
+prepare() {
+  cd "$pkgname"
+
+  # binary is installed to /usr/games instead of /usr/bin
+  patch -p1 -i "$srcdir/fix-binary-install.patch"
+
+  patch -p1 -i "$srcdir/no-compress-manfile.patch"
+}
+
+build() {
+    local cmake_options=(
+    -B build
+    -S "$pkgname"
+    -G Ninja
+    -D CMAKE_BUILD_TYPE=Release
+    -D CMAKE_INSTALL_PREFIX=/usr
+    -D BUILD_TESTING=OFF
+    -D ES_GLES=ON
+    -D ES_USE_SYSTEM_LIBRARIES=ON
+    -W no-dev
+  )
+  cmake "${cmake_options[@]}"
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+
+  # license
+  install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" "$pkgname/copyright"
+}

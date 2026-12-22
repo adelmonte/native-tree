@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=unfold
+pkgver=1.0.8
+pkgrel=1
+pkgdesc='Archive manager for Linux desktops'
+arch=(any)
+url='https://github.com/xapp-project/unfold'
+license=(GPL-3.0-or-later)
+groups=(x-apps)
+depends=(
+  7zip
+  gdk-pixbuf2
+  glib2
+  gtk3
+  hicolor-icon-theme
+  pango
+  python
+  python-gobject
+  python-setproctitle
+  python-xapp
+)
+makedepends=(
+  git
+  meson
+)
+source=("git+https://github.com/xapp-project/unfold.git#tag=$pkgver")
+b2sums=(782cd44cf1930d2f5ee80aa0acf09761cc93dd542bb99181bb7b16ccbc203f00bef504b567919391e1398a063cf62798b8fea16402545ee6a15fb7cf2f644915)
+
+build() {
+  buildbot-meson $pkgname build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+
+  python -m compileall -d /usr/lib "$pkgdir/usr/lib"
+  python -O -m compileall -d /usr/lib "$pkgdir/usr/lib"
+}

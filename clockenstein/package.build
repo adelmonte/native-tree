@@ -1,0 +1,60 @@
+# Maintainer: adelmonte
+
+pkgname=clockenstein
+pkgver=2.0.9
+pkgrel=1
+pkgdesc='Calendar application for Linux desktops'
+arch=(any)
+url='https://github.com/xapp-project/clockenstein'
+license=(GPL-3.0-only)
+groups=(x-apps)
+depends=(
+  bash
+  dconf
+  glib2
+  gsound
+  gtk3
+  hicolor-icon-theme
+  libgoa
+  libsecret
+  pango
+  python
+  python-babel
+  python-caldav
+  python-gobject
+  python-google-api-python-client
+  python-google-auth
+  python-google-auth-httplib2
+  python-google-auth-oauthlib
+  python-httplib2
+  python-icalendar
+  python-pycurl
+  python-requests
+  python-rich
+  python-setproctitle
+  python-xapp
+)
+makedepends=(
+  git
+  meson
+)
+source=("git+https://github.com/xapp-project/clockenstein.git#tag=$pkgver")
+b2sums=(1aa1684a58e4783ba7f2bbf53eb0088c029764bb5d478e8ee07fc1d3a37810ff32efb20835dfe2f6f20e44cd63112dc0fb64e0a47058f58eed57601f6a94779e)
+
+prepare() {
+  cd $pkgname
+}
+
+build() {
+  buildbot-meson $pkgname build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+
+  python -m compileall -d /usr/lib "$pkgdir/usr/lib"
+  python -O -m compileall -d /usr/lib "$pkgdir/usr/lib"
+  python -m compileall -d /usr/share "$pkgdir/usr/share"
+  python -O -m compileall -d /usr/share "$pkgdir/usr/share"
+}

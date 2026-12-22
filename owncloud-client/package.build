@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=owncloud-client
+pkgver=7.2.0.20063
+pkgrel=1
+pkgdesc='ownCloud client based on mirall'
+arch=(x86_64)
+url='http://owncloud.org/'
+license=(GPL-2.0-or-later)
+depends=(glibc
+         kdsingleapplication
+         libre-graph-api
+         libstdc++
+         qt6-base
+         qt6-declarative
+         qt6-svg
+         qtkeychain-qt6
+         sqlite
+         zlib)
+makedepends=(doxygen
+             extra-cmake-modules
+             python-sphinx
+             qt6-tools)
+optdepends=('nemo-python: integration with Nemo'
+            'python-caja: integration with Caja'
+            'python-nautilus: integration with Nautilus')
+backup=('etc/ownCloud/sync-exclude.lst')
+source=(https://download.owncloud.com/desktop/ownCloud/stable/$pkgver/source/ownCloud-$pkgver.tar.xz)
+sha256sums=('05df28f95abc0d2d664b41c4d4e4abfb72f6a4f9fdf9769c46a223e1b74122ab')
+validpgpkeys=(F05F7DD7953A07DF36579DAA498C45EBE94E7B37) # ownCloud Client Team (Signing Key)
+
+build() {
+  cmake -B build -S ownCloud-$pkgver \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -DBUILD_TESTING=OFF \
+    -DKDE_INSTALL_SYSCONFDIR=/etc
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

@@ -1,0 +1,52 @@
+# Maintainer: adelmonte
+
+pkgname=vokoscreen
+_pkgname=vokoscreenNG
+pkgver=4.11.1
+pkgrel=1
+pkgdesc="Easy to use screencast creator"
+arch=(x86_64)
+url="https://linuxecke.volkoh.de/${pkgname}/${pkgname}.html"
+license=('GPL-2.0-or-later')
+depends=(
+	'glib2'
+	'glibc'
+	'gst-plugins-bad'
+	'gst-plugins-base'
+	'gst-plugins-base-libs'
+	'gst-plugins-good'
+	'gstreamer'
+	'hicolor-icon-theme'
+	'libgcc'
+	'libpulse'
+	'libstdc++'
+	'libx11'
+	'qt6-base'
+	'qt6-multimedia'
+	'qt6-webengine'
+	'qt6-websockets'
+	'wayland'
+)
+makedepends=('qt6-tools')
+optdepends=('gst-plugin-pipewire: Wayland support')
+source=("${pkgname}-${pkgver}.tar.gz::https://github.com/vkohaupt/${_pkgname}/archive/${pkgver}.tar.gz"
+	"vokoscreenNG.appdata.xml")
+sha256sums=('b9f6afa43e2ab013ed9b71c314cdeb942eee2f515e2485d9ad8e5c2e7c4f356b'
+            '7ca66de57de1bb0eb15794656ae340864f0ce7d377cf2902466cc8a976aeddfe')
+
+build() {
+	cd "${_pkgname}-${pkgver}/"
+	qmake6 PREFIX=/usr src/vokoscreenNG.pro
+	make
+}
+
+package() {
+	install -Dm644 "${_pkgname}.appdata.xml" -t "${pkgdir}/usr/share/metainfo/"
+
+	cd "${_pkgname}-${pkgver}/"
+	install -Dm755 "${_pkgname}" -t "${pkgdir}/usr/bin/"
+
+	cd src/applications
+	install -Dm644 "${_pkgname}.png" -t "${pkgdir}/usr/share/icons/hicolor/256x256/apps/"
+	install -Dm644 "${_pkgname}.desktop" -t "${pkgdir}/usr/share/applications/"
+}

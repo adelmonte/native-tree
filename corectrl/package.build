@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=corectrl
+pkgver=1.5.3
+pkgrel=1
+pkgdesc="Core control application"
+url="https://gitlab.com/corectrl/corectrl"
+license=('GPL-3.0-or-later')
+arch=(x86_64)
+depends=(procps-ng hwdata quazip-qt6 qt6-charts qt6-base spdlog
+         botan qt6-svg dbus polkit fmt pugixml hicolor-icon-theme)
+makedepends=(cmake qt6-tools extra-cmake-modules ninja)
+checkdepends=(catch2 trompeloeil)
+optdepends=(
+	'vulkan-tools: For vulkaninfo'
+	'mesa-utils: For glxinfo'
+	'util-linux: For lscpu'
+)
+source=("https://gitlab.com/corectrl/corectrl/-/archive/v${pkgver}/${pkgname}-v${pkgver}.tar.bz2")
+sha256sums=('51e8c0f57119dcf849c460a8d271ea1a9114acb6d7695f375ea2763180ba5847')
+b2sums=('d8c8a3334aaa69bfcdbc0783ea169bf7c7908a2455ca42c307b0d68aa5060985353f76fb51ca15ac2d8f3d8959b329f56325eaae137adc60c9f0198d8181e424')
+
+build() {
+  cmake \
+    -Bbuild \
+    -GNinja \
+    -S "${pkgname}-v${pkgver}" \
+    -DCMAKE_BUILD_TYPE='None' \
+    -DCMAKE_INSTALL_PREFIX='/usr' \
+    -DCMAKE_INSTALL_LIBDIR='lib' \
+    -DCMAKE_INSTALL_LIBEXECDIR='lib' \
+    -DBUILD_TESTING=ON \
+    -Wno-dev
+  cmake --build build --verbose
+}
+
+check () {
+  CTEST_OUTPUT_ON_FAILURE=1 ninja -C build test
+}
+
+package() {
+  depends+=(
+    fmt libfmt.so
+  )
+  DESTDIR="${pkgdir}" cmake --install build
+}
+
+# vim:set ts=2 sw=2 et:

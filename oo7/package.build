@@ -1,0 +1,77 @@
+# Maintainer: adelmonte
+
+pkgname=oo7
+pkgver=0.7.3
+pkgrel=1
+pkgdesc='A Secret Service provider'
+arch=(x86_64)
+url='https://linux-credentials.github.io/oo7/oo7/'
+license=(MIT)
+depends=(
+  glibc
+  libgcc
+  pam
+)
+makedepends=(
+  git
+  meson
+  python-build
+  python-installer
+  python-maturin
+  rust
+)
+provides=(
+  org.freedesktop.secrets
+)
+source=(
+  git+https://github.com/linux-credentials/oo7#tag=$pkgver
+)
+sha256sums=('9c4f305f73a14d98ba052b89c05be40fef0628b260adfd8a551bf0011ce41258')
+
+export CARGO_PROFILE_RELEASE_DEBUG=2 \
+       CARGO_PROFILE_RELEASE_STRIP=false \
+       CARGO_PROFILE_RELEASE_LTO=true \
+       CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
+
+prepare() {
+  cd oo7
+# https://github.com/linux-credentials/oo7/issues/712
+  git cherry-pick -n 74c4d5446ce3ad4d669caff8054937a732cc2111
+
+  rm -fr .git
+  export CARGO_HOME="$srcdir"/cargo-home
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd oo7
+  export CARGO_HOME="$srcdir"/cargo-home
+  cargo build --release --frozen
+
+  for _dir in server portal pam; do
+    meson build-$_dir $_dir --prefix=/usr --libexecdir=lib
+    # Each meson project build Rust sources with 'cargo --target-dir ${build}/src', which
+    # doesn't allow sharing built artifacts between projects. This symlink fixes that.
+    rmdir build-$_dir/src
+    ln -sr target build-$_dir/src
+    meson compile -C build-$_dir
+  done
+
+  export MATURIN_PEP517_ARGS="--target $(rustc --print host-tuple)"
+  python -m build --wheel --no-isolation python
+}
+
+package() {
+  export CARGO_HOME="$srcdir"/cargo-home
+  cd oo7
+  for _dir in server portal pam; do
+    meson install -C build-$_dir --destdir="$pkgdir"
+  done
+
+  install -Dm755 -t "$pkgdir"/usr/bin \
+    target/release/cargo-credential-oo7 \
+    target/release/oo7-cli
+  python -m installer --destdir="$pkgdir" python/dist/*.whl
+
+  install -Dm644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname
+}

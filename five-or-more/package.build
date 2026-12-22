@@ -1,0 +1,60 @@
+# Maintainer: adelmonte
+
+pkgname=five-or-more
+pkgver=48.1
+pkgrel=1
+pkgdesc="Remove colored balls from the board by forming lines"
+url="https://gitlab.gnome.org/GNOME/five-or-more"
+arch=(x86_64)
+license=(GPL-2.0-or-later)
+depends=(
+  cairo
+  dconf
+  glib2
+  glibc
+  gtk3
+  hicolor-icon-theme
+  libgee
+  libgnome-games-support
+  librsvg
+)
+makedepends=(
+  git
+  gobject-introspection
+  meson
+  vala
+  yelp-tools
+)
+source=(
+  "git+$url.git#tag=${pkgver/[a-z]/.&}"
+  five-or-more-fix-window-size.patch
+)
+b2sums=('ee37da668f7411c2f31efb38d9735fb71c53364eac7f6e2741d07b9891259de725d0f47f0020680eaadc38044aae83a420da9c9ff7f1c03ce163edca78d48eb3'
+        '82eb5b1e2e918e74f748c8cf1bbb5cf64a9792859b349b2602275ddc79d92bc9e44c9d07154b1d53ad0b87dfdb3d3bf8ef5ba68e8ec139390b398abd92a3cdc6')
+
+prepare() {
+  cd $pkgname
+
+  # Fix window state handling
+  # https://gitlab.gnome.org/GNOME/five-or-more/-/work_items/33
+  git cherry-pick -n 5925b2be3540989294d0d65db30204b8f62a40f8
+
+  # Fix window size growing with client-side decorations
+  # https://gitlab.gnome.org/GNOME/five-or-more/-/merge_requests/35
+  git apply -3 ../five-or-more-fix-window-size.patch
+}
+
+build() {
+  buildbot-meson $pkgname build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}
+
+# vim:set sw=2 sts=-1 et

@@ -1,0 +1,132 @@
+# Maintainer: adelmonte
+
+pkgbase=samplv1
+pkgname=(
+  samplv1
+  samplv1-common
+  samplv1-lv2
+  samplv1-standalone
+)
+pkgver=1.5.3
+pkgrel=1
+pkgdesc="Polyphonic sampler synthesizer with stereo fx"
+arch=(x86_64)
+url="https://samplv1.sourceforge.io/"
+license=(GPL-2.0-or-later)
+makedepends=(
+  alsa-lib
+  cmake
+  fftw
+  hicolor-icon-theme
+  jack
+  libgcc
+  liblo
+  libsndfile
+  libstdc++
+  lv2
+  qt6-base
+  qt6-svg
+  qt6-tools
+)
+source=(https://download.sourceforge.net/$pkgname/$pkgname-$pkgver.tar.gz)
+sha512sums=('77d8174a2bad5452b207513745c3d07ba2db3ac4f32e84c496d919dd9f5fcb8ce3c3bed0041d0d7ab82ed5454b977aa95e9a9c6111fdaaa740bedc30765bdcd5')
+b2sums=('f6fdabdfaf2db50027b25e3fd5dbbda9d0f9f5e20302df1f0194f8772fc23d9e99db02ed006b2ce20c3afc8d238397a8782892231dc1e18f945e4654be9efb44')
+
+_pick() {
+  local p="$1" f d; shift
+  for f; do
+    d="$srcdir/$p/${f#$pkgdir/}"
+    mkdir -p "$(dirname "$d")"
+    mv "$f" "$d"
+    rmdir -p --ignore-fail-on-non-empty "$(dirname "$f")"
+  done
+}
+
+build() {
+  local cmake_options=(
+    -B build
+    -D CMAKE_BUILD_TYPE=None
+    -D CMAKE_INSTALL_PREFIX=/usr
+    -D CONFIG_QT6=ON
+    -S $pkgname-$pkgver
+    -W no-dev
+  )
+
+  cmake "${cmake_options[@]}"
+  cmake --build build --verbose
+}
+
+package_samplv1() {
+  depends=(
+    $pkgbase-{lv2,standalone}=$pkgver
+  )
+
+  DESTDIR="$pkgdir" cmake --install build
+
+  (
+    cd "$pkgdir"
+
+    find usr/lib -type f -iname "*.so" -exec chmod +x {} \;
+
+    _pick $pkgbase-common usr/share/$pkgbase
+    _pick $pkgbase-lv2 usr/lib/lv2
+    _pick $pkgbase-standalone usr/{bin,share}
+  )
+}
+
+package_samplv1-common() {
+  pkgdesc+=" - common files"
+
+  mv -v $pkgname/* "$pkgdir"
+  install -vDm 644 $pkgbase-$pkgver/{ChangeLog,README} -t "$pkgdir/usr/share/doc/$pkgname/"
+}
+
+package_samplv1-lv2() {
+  pkgdesc+=" - LV2 plugin"
+  groups=(
+    lv2-plugins
+    pro-audio
+  )
+  depends=(
+    fftw libfftw3f.so
+    glibc
+    libgcc
+    libsndfile libsndfile.so
+    libstdc++
+    lv2-host
+    qt6-base
+    qt6-svg
+    samplv1-common
+  )
+
+  mv -v $pkgname/* "$pkgdir"
+  install -vDm 644 $pkgbase-$pkgver/{ChangeLog,README} -t "$pkgdir/usr/share/doc/$pkgname/"
+}
+
+package_samplv1-standalone() {
+  pkgdesc+=" - standalone"
+  groups=(
+    pro-audio
+  )
+  depends=(
+    alsa-lib
+    fftw libfftw3f.so
+    glibc
+    hicolor-icon-theme
+    jack
+    libgcc
+    liblo
+    libsndfile libsndfile.so
+    libstdc++
+    qt6-base
+    qt6-svg
+    samplv1-common
+  )
+  optdepends=(
+    'new-session-manager: for session management using the standalone application'
+  )
+
+  mv -v $pkgname/* "$pkgdir"
+  install -vDm 644 $pkgbase-$pkgver/{ChangeLog,README} -t "$pkgdir/usr/share/doc/$pkgname/"
+}
+# vim:set ts=2 sw=2 et:

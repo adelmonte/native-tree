@@ -1,0 +1,123 @@
+# Maintainer: adelmonte
+
+pkgbase=intel-oneapi-openmp
+pkgname=("${pkgbase}" "${pkgbase}-offload")
+pkgver=2026.3.0_625
+_pkgver=$(echo $pkgver | sed 's/_/-/')
+_majmin=$(echo $pkgver | cut -d. -f1,2)
+pkgrel=1
+pkgdesc="Intel oneAPI OpenMP runtime library"
+arch=(x86_64)
+url='https://software.intel.com/content/www/us/en/develop/tools/oneapi.html'
+license=("LicenseRef-Intel-EULA-Developer-Tools")
+source=("https://apt.repos.intel.com/oneapi/pool/main/${pkgbase}-${_majmin}-${_pkgver}_amd64.deb"
+        "https://apt.repos.intel.com/oneapi/pool/main/${pkgbase}-common-${_majmin}-${_pkgver}_all.deb")
+b2sums=('5dbba0c0469eea7dd46dfc84817fc33e73cd76ff3ec9543b11a1a517f0636e75448d6101e1f1df2df7a7dd064910fb73e0e9847afbd6265cdb7b731d878d69d7'
+        'c5da95362834805dc3945d43d14e82b0486c8b1c267639d12428fb2281063fa9d00e6559230b764ce8b6f265122654338f7932bd7d6174197f9a609a2e1b5c42')
+noextract=(
+    "${pkgbase}-${_majmin}-${_pkgver}_amd64.deb"
+    "${pkgbase}-common-${_majmin}-${_pkgver}_all.deb"
+)
+_prefix=/opt/intel/oneapi/compiler
+
+# Device runtime and compiler toolchain, relative to ${_prefix}/${_majmin}
+_offload_files=(
+    bin/compiler
+    lib/clang
+    lib/libarcher.so
+    lib/libomptarget.so
+    lib/libomptarget.sycl.wrap.so
+    lib/libur_*
+    opt/compiler/lib
+    share/clang
+)
+
+build() {
+    mkdir -p host offload
+    local _deb
+    for _deb in "${noextract[@]}"; do
+        ar x "${srcdir}/${_deb}"
+        tar xf data.tar.xz -C host
+        rm data.tar.xz
+    done
+
+    cd "${srcdir}/host/${_prefix}/${_majmin}"
+
+    # Separate debug info of libiomp5.so, invalid after strip
+    rm lib/libiomp5.dbg
+
+    # Upstream ships the unversioned names as copies, not symlinks
+    local _lib _real
+    for _lib in libur_loader libur_sanitizer_layer; do
+        _real=$(basename lib/${_lib}.so.0.*)
+        ln -sf "${_real}" lib/${_lib}.so.0
+        ln -sf ${_lib}.so.0 lib/${_lib}.so
+    done
+
+    local _dest="${srcdir}/offload/${_prefix}/${_majmin}"
+    local _file
+    for _file in ${_offload_files[@]}; do
+        install -d "${_dest}/$(dirname ${_file})"
+        mv ${_file} "${_dest}/$(dirname ${_file})"
+    done
+    find . -type d -empty -delete
+}
+
+package_intel-oneapi-openmp() {
+    depends=(
+      'intel-oneapi-common'
+      'intel-oneapi-tcm'
+      'sh'
+      'glibc'
+      'libgcc'
+    )
+    conflicts=('intel-oneapi-basekit')
+
+    cp -a host/opt "${pkgdir}"
+
+    # latest symlink
+    ln -s "${_prefix}/${_majmin}" "${pkgdir}/${_prefix}/latest"
+
+    # fix permissions
+    find "${pkgdir}" -type f \( -iname '*.so' -o -iname '*.so.*' \) -exec chmod +x '{}' \;
+
+    # fix pkgconfig
+    sed -e "s@prefix=.*@prefix=${_prefix}/latest@g" \
+        -i "${pkgdir}/${_prefix}/${_majmin}"/lib/pkgconfig/openmp.pc
+    install -d "${pkgdir}"/usr/share/pkgconfig
+    ln -s {"${_prefix}"/latest/lib/pkgconfig/,"${pkgdir}"/usr/share/pkgconfig/}openmp.pc
+
+    # ldconfig
+    install -d "${pkgdir}"/etc/ld.so.conf.d
+    echo "${_prefix}"/${_majmin}/"$(sed -n 's/libdir=${prefix}\///p' "${pkgdir}/${_prefix}/${_majmin}"/lib/pkgconfig/openmp.pc)" \
+        > "${pkgdir}/etc/ld.so.conf.d/${pkgname}.conf"
+
+    install -d "${pkgdir}"/usr/share/licenses/"${pkgname}"
+    ln -s /usr/share/licenses/intel-oneapi "${pkgdir}"/usr/share/licenses/"${pkgname}"/oneapi
+    ln -s "${_prefix}/${_majmin}"/share/doc/compiler/licensing/openmp "${pkgdir}"/usr/share/licenses/"${pkgname}"/openmp
+}
+
+package_intel-oneapi-openmp-offload() {
+    pkgdesc="Intel oneAPI OpenMP offload runtime, Unified Runtime and compiler tools"
+    depends=(
+      'intel-oneapi-openmp'
+      'intel-oneapi-umf'
+      'intel-oneapi-compiler-shared-runtime-libs'
+      'level-zero-loader'
+      'glibc'
+      'libgcc'
+      'libstdc++'
+      'zlib'
+    )
+    optdepends=('intel-oneapi-compiler-dpcpp-cpp-runtime-libs: OpenMP and SYCL interoperability')
+    conflicts=('intel-oneapi-basekit')
+
+    cp -a offload/opt "${pkgdir}"
+
+    # fix permissions
+    find "${pkgdir}" -type f \( -iname '*.so' -o -iname '*.so.*' \) -exec chmod +x '{}' \;
+
+    install -d "${pkgdir}"/usr/share/licenses/"${pkgname}"
+    ln -s /usr/share/licenses/intel-oneapi "${pkgdir}"/usr/share/licenses/"${pkgname}"/oneapi
+    ln -s "${_prefix}/${_majmin}"/share/doc/compiler/licensing/openmp "${pkgdir}"/usr/share/licenses/"${pkgname}"/openmp
+}

@@ -1,0 +1,77 @@
+# Maintainer: adelmonte
+
+pkgname=swayimg
+pkgver=5.7
+pkgrel=1
+pkgdesc='A lightweight image viewer for Wayland display servers'
+arch=(x86_64)
+license=('MIT')
+makedepends=(
+    'bash-completion'  # Meson requirement
+    'meson'
+    'ninja'
+    'wayland-protocols'
+)
+depends=(
+    'cairo'
+    'ffmpeg'
+    'glibc'
+    'hicolor-icon-theme'
+    'imath'
+    'libavif'
+    'libdrm'
+    'libexiv2.so'
+    'libfontconfig.so'
+    'libfreetype.so'
+    'libgcc'
+    'libgif.so'
+    'libgobject-2.0.so'
+    'libheif'
+    'libjpeg.so'
+    'libjxl.so'
+    'libpng'
+    'libraw'
+    'librsvg-2.so'
+    'libsixel'
+    'libstdc++'
+    'libtiff.so'
+    'libwayland-client.so'
+    'libwebp.so'
+    'libwebpdemux.so'
+    'libxkbcommon'
+    'luajit'
+    'minizip-ng'
+    'openexr'
+    'openjpeg2'
+)
+url='https://github.com/artemsen/swayimg'
+source=("$pkgname-$pkgver.tar.gz::https://github.com/artemsen/swayimg/archive/v$pkgver.tar.gz")
+sha256sums=('22e602cba022972ccc6e9701827135282679a5a8efc818132fdf56ce40a7d6fa')
+
+build() {
+    buildbot-meson build ${pkgname}-${pkgver} \
+        -D bash=enabled \
+        -D desktop=true \
+        -D exif=enabled \
+        -D gif=enabled \
+        -D heif=enabled \
+        -D jpeg=enabled \
+        -D jxl=enabled \
+        -D man=true \
+        -D png=enabled \
+        -D sixel=enabled \
+        -D svg=enabled \
+        -D tiff=enabled \
+        -D version="$pkgver" \
+        -D webp=enabled \
+        -D zsh=enabled
+    ninja -C build
+}
+
+package(){
+    DESTDIR="$pkgdir" ninja -C build install
+
+    cd "$pkgname-$pkgver"
+    install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+    install -Dm644 README.md -t "$pkgdir/usr/share/doc/$pkgname/"
+}

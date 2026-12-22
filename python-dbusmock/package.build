@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=python-dbusmock
+pkgver=0.39.0
+pkgrel=1
+pkgdesc="Mock D-Bus objects for tests"
+url="https://github.com/martinpitt/python-dbusmock"
+arch=(any)
+license=(LGPL-3.0-or-later)
+depends=(
+  glib2
+  python
+  python-dbus
+  python-gobject
+)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+source=("git+https://github.com/martinpitt/python-dbusmock#tag=$pkgver")
+b2sums=('2a8b64dd21959db81f0c37670ff47931060e6bc5b3604ed254859c78609bfae56d45acc7a5c53b9ae4035f6bbe34eefbed49a4638d69609df6629d4d9191fc8c')
+validpgpkeys=(
+  3DB46B55EFA59D40E6232148D14EF15DAFE11347 # Martin Pitt
+)
+
+prepare() {
+  cd $pkgname
+}
+
+build() {
+  # Suppress local version
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+
+  python -m build --wheel --no-isolation $pkgname
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  python -m installer --destdir="$pkgdir" $pkgname/dist/*.whl
+}
+
+# vim:set sw=2 sts=-1 et:

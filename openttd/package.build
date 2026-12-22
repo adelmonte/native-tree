@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=openttd
+pkgver=16.0
+pkgrel=1
+pkgdesc='Engine for running Transport Tycoon Deluxe'
+arch=(x86_64)
+url='https://www.openttd.org'
+# squirrel (bundled) is licensed under the Zlib license
+# fmt (bundled) is licensed under the MIT license
+license=('GPL-2.0-only' 'BSD-3-Clause' 'LGPL-2.1-or-later' 'MIT' 'Zlib')
+depends=(fluidsynth sdl2-compat fontconfig hicolor-icon-theme)
+makedepends=(cmake)
+optdepends=('openttd-opengfx: free graphics'
+            'openttd-opensfx: free soundset')
+source=("https://cdn.$pkgname.org/$pkgname-releases/$pkgver/$pkgname-$pkgver-source.tar.xz")
+b2sums=('86b038c1813b0d23a1d92c1550584f1604f5c1aa693f775956ce1a1d9adcebb5675dbf88747878a1daf4b0d13cea42f09781ab96a1770472e19b9474bf6529a8')
+
+build() {
+  cmake \
+    -B build \
+    -D CMAKE_BUILD_TYPE=Release \
+    -D CMAKE_INSTALL_BINDIR=bin \
+    -D CMAKE_INSTALL_DATADIR=/usr/share \
+    -D CMAKE_INSTALL_PREFIX=/usr \
+    -S $pkgname-$pkgver
+  make -C build
+}
+
+package() {
+  DESTDIR="$pkgdir" make -C build install
+  cd $pkgname-$pkgver
+  install -Dm644 COPYING.md "$pkgdir/usr/share/licenses/$pkgname/COPYING.md"
+  for f in CREDITS.md known-bugs.md; do
+    install -Dm644 $f "$pkgdir/usr/share/doc/$pkgname/$f"
+  done
+}

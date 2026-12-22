@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=asio
+pkgver=1.39.0
+pkgrel=1
+pkgdesc='Cross-platform C++ library for ASynchronous network I/O'
+url='https://think-async.com/Asio/'
+arch=(any)
+license=('BSL-1.0')
+makedepends=('boost' 'git')
+source=(git+https://github.com/chriskohlhoff/asio.git#tag=asio-${pkgver//./-})
+sha512sums=('23b27c4c4d0c704cc20e3609ecefed62f86e6e29b1809ea0001a39e308220c2c33f4566fb665c849068140d4a329895448c76e8605e8bb228f752002af5c4a16')
+b2sums=('d1db20d65d3afd564b1ddae9458f851e783da79613bccd88fabb2387db644c5e4816120ccb3d0305aa9f0ad5242cbc68bc74e320250e3fa174610af7a0d129e0')
+
+prepare() {
+  cd ${pkgname}
+  autoreconf -fiv
+}
+
+build() {
+  cd ${pkgname}
+  ./configure \
+    --prefix=/usr
+  make
+}
+
+check() {
+  cd ${pkgname}
+  make check
+}
+
+package() {
+  cd ${pkgname}
+  make DESTDIR="${pkgdir}" install
+  install -Dm 644 COPYING LICENSE_1_0.txt -t "${pkgdir}/usr/share/licenses/${pkgname}"
+}
+
+# vim: ts=2 sw=2 et:

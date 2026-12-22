@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=rofi
+pkgver=2.1.2
+pkgrel=1
+pkgdesc="A window switcher, application launcher and dmenu replacement"
+url="https://davatorium.github.io/rofi"
+arch=(x86_64)
+license=('MIT')
+depends=('bash' 'cairo' 'gdk-pixbuf2' 'glib2' 'glibc' 'hicolor-icon-theme' 'libxcb' 'libxkbcommon' 'libxkbcommon-x11'
+         'pango' 'startup-notification' 'wayland' 'xcb-imdkit' 'xcb-util' 'xcb-util-cursor' 'xcb-util-keysyms' 'xcb-util-wm')
+makedepends=('check' 'git' 'meson' 'pandoc' 'wayland-protocols')
+provides=('rofi-wayland')
+replaces=('rofi-wayland')
+source=("git+https://github.com/davatorium/rofi.git#tag=${pkgver}"
+        'git+https://github.com/sardemff7/libgwater.git'
+        'git+https://github.com/sardemff7/libnkutils.git'
+        'fix_xfce4-terminal_binary_name.patch')
+sha256sums=('fca68e0c5234e059d850e16a55480f0821d5c961f27c4545ec0e221899e8432b'
+            'SKIP'
+            'SKIP'
+            '0cd6f1360580f49647ceb7d169ab015f4998e778fd750ce3ad2e861f333824e3')
+
+prepare() {
+	cd "${pkgname}"
+
+	git submodule init
+	git config submodule.subprojects/libgwater.url "${srcdir}/libgwater"
+	git config submodule.subprojects/libnkutils.url "${srcdir}/libnkutils"
+	git -c protocol.file.allow=always submodule update
+
+	patch -Np1 -i "${srcdir}/fix_xfce4-terminal_binary_name.patch"
+}
+
+build() {
+	buildbot-meson "${pkgname}" build
+	meson compile -C build
+}
+
+check() {
+	meson test -C build --print-errorlogs
+}
+
+package() {
+	meson install -C build --destdir "${pkgdir}"
+
+	cd "${pkgname}"
+	install -Dm 644 COPYING "${pkgdir}/usr/share/licenses/${pkgname}/COPYING"
+	install -Dm 755 Examples/*.sh -t "${pkgdir}/usr/share/doc/${pkgname}/examples"
+}

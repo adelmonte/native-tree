@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=puzzles
+pkgver=20261129.8291b01
+pkgrel=1
+_commit=${pkgver##*.}
+pkgdesc="Simon Tatham's Portable Puzzle Collection"
+arch=(x86_64)
+url='https://www.chiark.greenend.org.uk/~sgtatham/puzzles/'
+license=(MIT)
+depends=(cairo
+         gdk-pixbuf2
+         glib2
+         glibc
+         gtk3
+         pango)
+makedepends=(cmake
+             git
+             halibut
+             imagemagick)
+source=(git+https://git.tartarus.org/simon/puzzles.git#commit=$_commit)
+sha256sums=('e92e8ae0171070264a43eca0c4cdec4bad148fe5a1755ef035e2b43b5183c9f3')
+
+build() {
+  cmake -B build -S puzzles \
+   -DCMAKE_INSTALL_PREFIX=/usr \
+   -DNAME_PREFIX=puzzles-
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 puzzles/LICENCE "$pkgdir"/usr/share/licenses/$pkgname/LICENSE
+}

@@ -1,0 +1,68 @@
+# Maintainer: adelmonte
+
+pkgname=xdg-desktop-portal-phosh
+pkgver=0.59.0
+pkgrel=1
+pkgdesc='Backend implementation for xdg-desktop-portal that is using GTK/GNOME/Phosh'
+arch=(x86_64)
+url='https://gitlab.gnome.org/World/Phosh/xdg-desktop-portal-phosh'
+license=(GPL-3.0-or-later)
+depends=(
+  dconf
+  fontconfig
+  gdk-pixbuf2
+  glib2
+  glibc
+  gnome-desktop-4
+  gtk4
+  libadwaita
+  libgcc
+  xdg-desktop-portal
+)
+makedepends=(
+  git
+  glib2-devel
+  meson
+  python-docutils
+  rust
+)
+provides=(xdg-desktop-portal-impl)
+source=(
+  "git+https://gitlab.gnome.org/World/Phosh/xdg-desktop-portal-phosh.git?signed#tag=v$pkgver"
+  git+https://gitlab.gnome.org/World/Phosh/pfs.git
+)
+b2sums=(
+  b8467ede91d78cd5c43db1c6c353e9845f676e2820eed91ff1d9c5aa2552f9a385476ac6b3901267ee536d0e06cf4d97fb754cb223c26e18ac8f56506a4f478d
+  SKIP
+)
+validpgpkeys=(0DB3932762F78E592F6522AFBB5A2C77584122D3) # Guido Günther
+
+prepare() {
+  ln -s "$srcdir/pfs" "$pkgname/subprojects/pfs"
+  meson subprojects checkout --sourcedir $pkgname
+
+  cd $pkgname
+  CARGO_HOME="$srcdir/build/cargo" \
+    cargo fetch --locked --target "$(rustc --print host-tuple)"
+
+  cd subprojects/pfs
+  CARGO_HOME="$srcdir/build/subprojects/pfs/cargo-home" \
+    cargo fetch --locked --target "$(rustc --print host-tuple)"
+
+  # Don't do debug build unless requested
+  sed -i "s/if get_option('buildtype') == 'release'/if not get_option('debug')/" src/meson.build
+}
+
+build() {
+  buildbot-meson $pkgname build
+
+  CARGO_PROFILE_RELEASE_LTO=true \
+    CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 \
+    CARGO_PROFILE_RELEASE_DEBUG=2 \
+    CARGO_PROFILE_RELEASE_STRIP=false \
+    meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir" --no-rebuild
+}

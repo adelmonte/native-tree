@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=shotwell
+epoch=2
+pkgver=33.2
+_basever=${pkgver%.*}
+pkgrel=1
+pkgdesc="A digital photo organizer designed for the GNOME desktop environment"
+arch=(x86_64)
+url="https://gitlab.gnome.org/GNOME/shotwell"
+license=('LGPL-2.1-or-later')
+depends=('libgee' 'gexiv2' 'libraw' 'libsoup3'
+	 'dconf' 'hicolor-icon-theme' 'json-glib' 'gcr-4'
+	 'gst-plugins-base' 'libgphoto2' 'libgudev'
+	 'gtk4' 'libportal-gtk4')
+makedepends=('vala' 'itstool' 'meson' 'ninja' 'git')
+optdepends=('gst-libav: encoders, decoders, muxers, and demuxers provided by FFmpeg')
+source=("git+https://gitlab.gnome.org/GNOME/shotwell.git#tag=$pkgver")
+sha256sums=('76fd28fa92c389cab4fb67c9fe9de8ec77b02381e8033bebca6bc24adf2d9e77')
+
+build() {
+  buildbot-meson ${pkgname} build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  meson install -C build --destdir "${pkgdir}"
+}

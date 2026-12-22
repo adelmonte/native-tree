@@ -1,0 +1,103 @@
+# Maintainer: adelmonte
+
+_pkgname='intel-oneapi-compiler-shared'
+pkgbase="${_pkgname}-runtime"
+pkgname=("${_pkgname}-runtime" "${_pkgname}-runtime-libs")
+pkgver=2026.3.0_625
+_pkgver=$(echo $pkgver | sed 's/_/-/')
+_majmin=$(echo $pkgver | cut -d. -f1,2)
+pkgrel=1
+_pkgdesc="Intel oneAPI compiler runtime libraries"
+arch=(x86_64)
+url='https://software.intel.com/content/www/us/en/develop/tools/oneapi.html'
+license=("LicenseRef-Intel-EULA-Developer-Tools")
+depends=('level-zero-loader')
+source=("https://apt.repos.intel.com/oneapi/pool/main/${pkgname}-${_majmin}-${_pkgver}_amd64.deb"
+        "https://apt.repos.intel.com/oneapi/pool/main/${_pkgname}-common-${_majmin}-${_pkgver}_all.deb")
+b2sums=('763037068b94cd34f2d613bb8bf5199660cc60814b3244e7a0aacd52b7d2d7944106b66c63aff1d87550e302f518f134a900d87d2bcaade4d904635b2d68c9d7'
+        '091d776ec9acee89b2c3d52d828367f6fb9fdcd7c7789c774a575c252353b9f286dc0d8c94a8b38a597556ed7622e0825192cb7244ceee1238dcffa64005cfb9')
+
+noextract=(
+    "${pkgname}-${_majmin}-${_pkgver}_amd64.deb"
+    "${_pkgname}-common-${_majmin}-${_pkgver}_all.deb"
+)
+_lib_path='/opt/intel/oneapi/compiler'
+
+prepare() {
+    mkdir -p "${_pkgname}-${pkgver}"
+    ar x "${srcdir}/${pkgname}-${_majmin}-${_pkgver}_amd64.deb"
+    tar xvf data.tar.xz -C "${_pkgname}-${pkgver}"
+    rm data.tar.xz
+    ar x "${srcdir}/${_pkgname}-common-${_majmin}-${_pkgver}_all.deb"
+    tar xvf data.tar.xz -C "${_pkgname}-${pkgver}"
+    rm data.tar.xz
+}
+
+build() {
+    mkdir -p libs
+    install -d "libs/${_lib_path}/${_majmin}/bin"
+
+    local _bin
+    for _bin in compiler icx-cc icx-cl sycl-ls sycl-trace; do
+        mv "${_pkgname}-${pkgver}/${_lib_path}/${_majmin}/bin/${_bin}" \
+           "libs/${_lib_path}/${_majmin}/bin"
+    done
+
+    local _lib
+    install -d "libs/${_lib_path}/${_majmin}/lib"
+    for _lib in libsvml.so libirng.so libimf.so libintlc.so libintlc.so.5; do
+        mv "${_pkgname}-${pkgver}/${_lib_path}/${_majmin}/lib/${_lib}" \
+           "libs/${_lib_path}/${_majmin}/lib"
+    done
+
+    mkdir -p most
+    cp -a "${_pkgname}-${pkgver}"/* most
+}
+
+package_intel-oneapi-compiler-shared-runtime-libs() {
+    depends=(
+      'intel-oneapi-common'
+      'intel-oneapi-openmp'
+      'glibc'
+      'libgcc'
+      'libstdc++'
+      'zlib'
+    )
+    conflicts=('intel-oneapi-basekit')
+    pkgdesc="${_pkgdesc}: Minimal compiler libraries"
+
+    cp -a libs/* "${pkgdir}"
+
+    # allow libs to be found
+    local _ldso_conf="${pkgdir}"/etc/ld.so.conf.d
+    install -d "${_ldso_conf}"
+    echo "${_lib_path}/latest/lib" >> "${_ldso_conf}/${pkgname}.conf"
+
+    install -d "${pkgdir}"/usr/share/licenses/"${pkgname}"
+    ln -s /usr/share/licenses/intel-oneapi "${pkgdir}"/usr/share/licenses/"${pkgname}"/oneapi
+}
+
+package_intel-oneapi-compiler-shared-runtime() {
+    depends=(
+      'intel-oneapi-openmp'
+      'intel-oneapi-common'
+      'intel-oneapi-compiler-shared-runtime-libs'
+      'libxml2'
+      'glibc'
+      'libgcc'
+      'libstdc++'
+      'level-zero-loader'
+      'zlib'
+    )
+    provides=("${_pkgname}-common" "opencl-driver")
+    conflicts=('intel-oneapi-basekit')
+    pkgdesc="${_pkgdesc}"
+
+    cp -a most/* "${pkgdir}"
+
+    echo '/opt/intel/oneapi/compiler/latest/lib/libintelocl.so' > 'intelocl.icd'
+    install -Dm644 'intelocl.icd' "$pkgdir/etc/OpenCL/vendors/intelocl.icd"
+
+    install -d "${pkgdir}"/usr/share/licenses/"${pkgname}"
+    ln -s /usr/share/licenses/intel-oneapi "${pkgdir}"/usr/share/licenses/"${pkgname}"/oneapi
+}

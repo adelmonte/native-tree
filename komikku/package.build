@@ -1,0 +1,80 @@
+# Maintainer: adelmonte
+
+pkgname=komikku
+pkgver=51.8.0
+pkgrel=1
+pkgdesc='Manga and comics reader for GNOME'
+arch=(any)
+url='https://apps.gnome.org/Komikku/'
+license=(GPL-3.0-or-later)
+groups=(gnome-circle)
+depends=(
+  dconf
+  gdk-pixbuf2
+  glib2
+  graphene
+  gtk4
+  gtksourceview5
+  hicolor-icon-theme
+  libadwaita
+  libsoup3
+  pango
+  python
+  python-beautifulsoup4
+  python-brotli
+  python-cairo
+  python-colorlog
+  python-colorthief
+  python-cryptography
+  python-dateparser
+  python-ebooklib
+  python-emoji
+  python-gobject
+  python-jxlpy
+  python-keyring
+  python-lxml
+  python-magic
+  python-natsort
+  python-piexif
+  python-pillow
+  python-pyjwt
+  python-pypdf
+  python-pytz
+  python-rarfile
+  python-requests
+  python-tzlocal
+  python-unidecode
+  python-urllib3
+  webkitgtk-6.0
+)
+makedepends=(
+  appstream
+  blueprint-compiler
+  git
+  meson
+  python-curl_cffi
+  python-pytesseract
+)
+optdepends=(
+  'python-curl_cffi: for impersonating browser requests'
+  'python-pytesseract: OCR translator'
+)
+source=("git+https://codeberg.org/valos/Komikku.git#tag=v$pkgver")
+b2sums=(a8400c69e1a1933f54305cbd41808d98f7af816cfd6a0f09c8a8ce528cf131f6bd40710a91757697b266f7c4f21524149dfe3c4b5006044246da2082295457ff)
+
+prepare() {
+  cd Komikku
+}
+
+build() {
+  buildbot-meson Komikku build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

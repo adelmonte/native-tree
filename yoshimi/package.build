@@ -1,0 +1,147 @@
+# Maintainer: adelmonte
+
+pkgbase=yoshimi
+pkgname=(yoshimi{,-{data,docs,lv2,standalone}})
+pkgver=2.3.6.6
+pkgrel=1
+pkgdesc="A sophisticated soft-synth originally forked from ZynAddSubFX"
+arch=(x86_64)
+url="https://yoshimi.github.io/"
+_url="https://github.com/yoshimi/yoshimi"
+license=(GPL-2.0-or-later)
+makedepends=(
+  alsa-lib
+  cairo
+  cmake
+  fftw
+  fltk
+  jack
+  lv2
+  mxml
+  ncurses
+  readline
+  zlib
+)
+checkdepends=(
+  kxstudio-lv2-extensions
+  lv2lint
+)
+# plugin exposes symbols globally if built with LTO:
+# https://github.com/Yoshimi/yoshimi/issues/164
+options=(!lto)
+source=(
+  $pkgname-$pkgver.tar.gz::$_url/archive/refs/tags/$pkgver.tar.gz
+)
+sha512sums=('88c59bb4a09b6e68f7afacbd824f3082cf38f1108575ab2f06b5004ea8336ca7b39f368b7fb797364738ecdf22ab22f5e059dd4aa936402598ebca4e28466c7f')
+b2sums=('33c43ee0e40fe9dba100eef59311fca8b33732848aa6c51fc8509e03fee5dc7a01c69c16125378f583b546989e66bc63590d52c04f10c247b95fce9624db6f9b')
+
+_pick() {
+  local p="$1" f d; shift
+  for f; do
+    d="$srcdir/$p/${f#$pkgdir/}"
+    mkdir -p "$(dirname "$d")"
+    mv "$f" "$d"
+    rmdir -p --ignore-fail-on-non-empty "$(dirname "$f")"
+  done
+}
+
+build() {
+  local cmake_options=(
+    -DCMAKE_INSTALL_PREFIX=/usr
+    -DCMAKE_BUILD_TYPE=None
+    -Wno-dev
+    -B build
+    -S $pkgbase-$pkgver/src
+  )
+
+  cmake "${cmake_options[@]}"
+  cmake --build build --verbose
+}
+
+check() {
+  cp -v build/LV2_Plugin/${pkgbase}_lv2.so $pkgbase-$pkgver/src/LV2_Plugin/
+  lv2lint -Mpack -I $pkgbase-$pkgver/src/LV2_Plugin/ "http://yoshimi.sourceforge.net/lv2_plugin"
+  rm -v $pkgbase-$pkgver/src/LV2_Plugin/${pkgbase}_lv2.so
+  ctest --test-dir build --output-on-failure
+}
+
+package_yoshimi() {
+  depends=($pkgbase-{data,docs,lv2,standalone})
+
+  DESTDIR="$pkgdir" cmake --install build
+
+  (
+    cd "$pkgdir"
+    _pick $pkgbase-data usr/share/$pkgbase/
+    _pick $pkgbase-docs usr/share/doc/$pkgbase/
+    _pick $pkgbase-lv2 usr/lib/lv2/
+    _pick $pkgbase-standalone usr/bin/
+    _pick $pkgbase-standalone usr/share/applications/
+    _pick $pkgbase-standalone usr/share/icons/
+    _pick $pkgbase-standalone usr/share/man/
+    _pick $pkgbase-standalone usr/share/metainfo/
+    _pick $pkgbase-standalone usr/share/pixmaps/
+  )
+}
+
+package_yoshimi-data() {
+  pkgdesc+=" - data files"
+
+  mv -v $pkgname/* "$pkgdir"
+}
+
+package_yoshimi-docs() {
+  pkgdesc+=" - documentation"
+
+  mv -v $pkgname/* "$pkgdir"
+  install -vDm 644 $pkgbase-$pkgver/{Changelog,Dependencies,README.md,Yoshimi_Helpers} -t "$pkgdir/usr/share/doc/$pkgbase/"
+}
+
+package_yoshimi-lv2() {
+  pkgdesc+=" - LV2 plugin"
+  groups=(
+    lv2-plugins
+    pro-audio
+  )
+  depends=(
+    cairo
+    fftw
+    fltk
+    glibc
+    libgcc
+    libstdc++
+    lv2-host
+    mxml
+    yoshimi-data
+    zlib
+  )
+  optdepends=('yoshimi-docs: for documentation')
+
+  mv -v $pkgname/* "$pkgdir"
+}
+
+package_yoshimi-standalone() {
+  pkgdesc+=" - standalone"
+  groups=(pro-audio)
+  depends=(
+    alsa-lib
+    cairo
+    fftw
+    fltk
+    glibc
+    hicolor-icon-theme
+    jack
+    libgcc
+    libstdc++
+    mxml
+    ncurses
+    readline
+    yoshimi-data
+    zlib
+  )
+  optdepends=('yoshimi-docs: for documentation')
+
+  mv -v $pkgname/* "$pkgdir"
+}
+
+# vim:set ts=2 sw=2 et:

@@ -1,0 +1,99 @@
+# Maintainer: adelmonte
+
+pkgname=rosegarden
+pkgver=26.12
+pkgrel=1
+pkgdesc="MIDI/audio sequencer and notation editor"
+arch=(x86_64)
+url="https://www.rosegardenmusic.com/"
+license=(GPL-2.0-or-later)
+groups=(pro-audio)
+depends=(
+  glibc
+  lilv
+  hicolor-icon-theme
+  libgcc
+  libstdc++
+  qt5-base
+  zlib
+)
+makedepends=(
+  alsa-lib
+  cmake
+  dssi
+  fftw
+  git
+  jack
+  ladspa
+  liblrdf
+  liblo
+  libsamplerate
+  libsndfile
+  qt5-tools)
+checkdepends=(
+  lilypond
+  python
+  tex-gyre-fonts
+  ttf-dejavu
+  xorg-server-xvfb
+)
+optdepends=(
+  'cups: Printing support'
+  'evince: Print preview support'
+  'flac: FLAC support'
+  'lilypond: Notation display support'
+  'mupdf: Print preview support'
+  'okular: Print preview support'
+  'timidity++: Softsynth support'
+  'wavpack: Lossless audio codec support'
+)
+provides=(
+  dssi-host
+  ladspa-host
+  lv2-host
+)
+source=(
+  $pkgname::git+https://git.code.sf.net/p/rosegarden/git#tag=$pkgver
+)
+sha512sums=('5f69f99268bbd3c9513ed9d05280be12bc9f30e5aa1e4a00ec7b937698d9bd1458fcafd5237fe2be30acaea9eb74e11c126f1af90b70949bdab16b840169ac38')
+b2sums=('4fc65d7cc3b45cca9765645850a2e20804f69306dc451506513de605862d01712a80f9e38db4942284eebcfbfb86c2ca7b7099240cb7ed123d468b662f046557')
+
+build() {
+  local cmake_options=(
+    -B build
+    -D BUILD_TESTING=ON
+    -D CMAKE_BUILD_TYPE=None
+    -D CMAKE_INSTALL_PREFIX=/usr
+    -D CMAKE_POLICY_VERSION_MINIMUM=3.5
+    -S $pkgname
+    -W no-dev
+  )
+
+  cmake "${cmake_options[@]}"
+  cmake --build build --verbose
+}
+
+check() {
+  mkdir -p test-tmp
+  chmod 700 test-tmp
+  export XDG_RUNTIME_DIR="$(pwd)/test-tmp"
+  # disable broken lilypond_export_test: https://sourceforge.net/p/rosegarden/bugs/1640/
+  # disable tests incompatible with debug symbols: https://sourceforge.net/p/rosegarden/bugs/1641/
+  xvfb-run ctest --output-on-failure --test-dir build/test -E '^(lilypond_export_test|test_notationview_selection|convert)$'
+}
+
+package() {
+  depends+=(
+    alsa-lib libasound.so
+    fftw libfftw3f.so
+    jack libjack.so
+    liblrdf liblrdf.so
+    liblo liblo.so
+    libsamplerate libsamplerate.so
+    libsndfile libsndfile.so
+  )
+
+  DESTDIR="$pkgdir" cmake --install build
+  install -vDm 644 $pkgname/{AUTHORS,CHANGELOG,README.md} -t "$pkgdir/usr/share/doc/$pkgname/"
+}
+# vim:set ts=2 sw=2 et:

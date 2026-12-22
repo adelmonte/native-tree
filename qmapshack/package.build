@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=qmapshack
+pkgver=1.22.0
+pkgrel=1
+pkgdesc='Consumer grade GIS software'
+arch=(x86_64)
+url='https://github.com/Maproom/qmapshack'
+license=('GPL-3.0-only')
+depends=(
+  'gdal'
+  'glibc'
+  'hicolor-icon-theme'
+  'libgcc'
+  'libjpeg-turbo'
+  'libstdc++'
+  'proj'
+  'qt6-5compat'
+  'qt6-base'
+  'qt6-declarative'
+  'qt6-svg'
+  'qt6-tools'
+  'qt6-webengine'
+  'routino'
+)
+makedepends=(
+  'clang'
+  'cmake'
+  'git'
+)
+source=("git+$url.git#tag=V_$pkgver")
+b2sums=('ec51c50eea7f0fa14c5776d8cf3466489ce2a8110c66b24067c1e53409e1eca782e0630d72bab7955eedd7f302a390af9aa5709e07b5838fb2c5363b9293cc1f')
+
+build() {
+  cmake -B build -S $pkgname \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

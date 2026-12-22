@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=fast_float
+pkgver=9.0.1
+pkgrel=1
+pkgdesc='Fast and exact implementation of the C++ from_chars functions for float and double types'
+arch=(any)
+url="https://github.com/fastfloat/fast_float"
+license=('Apache-2.0 OR BSL-1.0 OR MIT')
+makedepends=(
+  'cmake'
+  'doctest'
+  'git'
+)
+source=("git+$url.git#tag=v$pkgver")
+b2sums=('0f5aba89ea01553f0aeaa4b335c4e37f4836c9d2433f3af6cd1f63bacafc496a4e88da1e67eb5e374eeb57e6875c90c89b5a3e91b498c01ed8d7254d421e65fa')
+
+build() {
+  cmake -B build -S $pkgname \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -Wno-dev \
+    -DFASTFLOAT_TEST=ON \
+    -DSYSTEM_DOCTEST=ON
+  cmake --build build
+}
+
+check() {
+  cmake --build build --target test
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -vDm644 -t "$pkgdir/usr/share/licenses/$pkgname" $pkgname/LICENSE-MIT
+}

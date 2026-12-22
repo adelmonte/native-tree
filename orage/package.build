@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=orage
+pkgver=4.20.4
+pkgrel=1
+pkgdesc="A simple calendar application with reminders for Xfce"
+arch=(x86_64)
+url="https://docs.xfce.org/apps/orage/start"
+license=('GPL-2.0-or-later')
+depends=('glib2' 'libxfce4ui' 'libnotify' 'libical')
+makedepends=('git' 'xfce4-dev-tools')
+source=("git+https://gitlab.xfce.org/apps/orage.git#tag=$pkgname-$pkgver")
+sha256sums=('4959cf814ce6c2861312d92060b99bad20fbee1929e89b65669b463514372315')
+
+prepare() {
+  cd $pkgname
+  NOCONFIGURE=1 ./autogen.sh
+}
+
+build() {
+  cd $pkgname
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --libexecdir=/usr/lib/xfce4 \
+    --localstatedir=/var \
+    --disable-static \
+    --disable-debug
+  make
+}
+
+package() {
+  cd $pkgname
+  make DESTDIR="$pkgdir" install
+}
+
+# vim:set ts=2 sw=2 et:

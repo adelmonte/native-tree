@@ -1,0 +1,56 @@
+# Maintainer: adelmonte
+
+_pkgname=SongRec
+pkgname=songrec
+pkgver=0.8.3
+pkgrel=1
+pkgdesc='An open-source, unofficial Shazam client for Linux'
+arch=(x86_64)
+url='https://github.com/marin-m/SongRec'
+license=('GPL-3.0-only')
+depends=(
+  'gtk4'
+  'alsa-lib'
+  'openssl'
+  'ffmpeg'
+  'libpulse'
+  'pulse-native-provider'
+  'glib2'
+  'pango'
+  'cairo'
+  'glibc'
+  'dbus'
+  'libgcc'
+  'hicolor-icon-theme'
+  'gdk-pixbuf2'
+  'libadwaita'
+  'libpipewire'
+  'libsoup3'
+)
+makedepends=('cargo' 'pkgconf' 'meson' 'git' 'clang')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/$pkgver.tar.gz")
+sha256sums=('0e3264ee77994970b2d1276de0affaea993c9a72373d329ff33e9db107270821')
+options=('!lto')
+
+prepare() {
+  cd "$_pkgname-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  meson setup --prefix /usr "$_pkgname-$pkgver" build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+
+  cd "$_pkgname-$pkgver"
+  install -Dm 644 README.md -t "$pkgdir/usr/share/doc/$pkgname"
+}
+
+# vim: ts=2 sw=2 et:

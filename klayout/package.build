@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=klayout
+pkgver=0.30.14
+pkgrel=1
+pkgdesc="High Performance Layout Viewer And Editor. Support of GDS and OASIS files."
+arch=(x86_64)
+url="https://www.klayout.de"
+license=('GPL-3.0-or-later')
+depends=('libgit2' 'qt6-base' 'qt6-tools' 'qt6-multimedia' 'qt6-svg' 'qt6-5compat' 'python' 'ruby')
+source=("${url}/downloads/source/${pkgname}-${pkgver}.tar.bz2"
+        "klayoutEditor.desktop" "klayoutViewer.desktop")
+sha512sums=('2c14a3bdc4a771ec41d55f7312b5383aa35311b0bc90874d3c3c747dbe4aa74150bc3ca8e617c60a2eef9ecd45b3c712fd59ee1015c36f28de2563bea4025692'
+            '4f0f51788f17e12b13cace9232ad2e418cd3a0f95813b0fa6510669fd90fe25248dc3823c633e28406cd828aca65edb52f08fbe960ead67daeaf93f8d16ef303'
+            '850a47e716386be2edcff175533368f1317eed110159ac25ce99069aead0f3581d2ccc91b054e9e44e4d3e87b30d3ea224f69fd2d7bbe005bf75821e4d17072c')
+
+build() {
+  cd klayout-$pkgver
+  ./build.sh \
+    -rpath "/usr/lib/klayout" \
+    -qmake qmake6
+}
+
+package() {
+  install -D -m 644 klayoutEditor.desktop "$pkgdir"/usr/share/applications/klayoutEditor.desktop
+  install -D -m 644 klayoutViewer.desktop "$pkgdir"/usr/share/applications/klayoutViewer.desktop
+  cd klayout-$pkgver
+  install -D -m 644 etc/logo.png "$pkgdir"/usr/share/icons/hicolor/256x256/apps/klayout.png
+  install -D -m 755 bin-release/{klayout,strm*} -t "$pkgdir"/usr/bin/
+  install -d "$pkgdir"/usr/lib/"$pkgname"/
+  cp -a bin-release/* "$pkgdir"/usr/lib/"$pkgname"/
+
+  # Remove ELF executables and Python modules in /usr/lib/klayout
+  rm -r "$pkgdir"/usr/lib/"$pkgname"/{klayout,strm*,pymod}
+
+  local site="$(python -c 'import site; print(site.getsitepackages()[0])')"
+  install -d "$pkgdir/$site"
+
+  # pya is included for compatibility reasons, but will be deprecated in the future
+  # See upstream: https://github.com/KLayout/klayout/issues/2072
+  cp -a bin-release/pymod/{klayout,pya} "$pkgdir/$site/"
+}

@@ -1,0 +1,134 @@
+From 19d6d1863f546f7d1492e367bbd1b6b7350e60f8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Ball=C3=B3=20Gy=C3=B6rgy?= <ballogyor@gmail.com>
+Date: Sat, 28 Nov 2026 19:12:14 +0100
+Subject: [PATCH] thumbnailer: Render PDF thumbnails at reduced size
+
+Render large PDF pages directly to a scaled Cairo surface instead
+of rendering them at full size and scaling them afterwards.
+
+This removes the temporary PNG files and the GdkPixbuf dependency
+from the thumbnailing path.
+---
+ src/DocumentThumbnail.vala    |  3 +-
+ src/Services/Thumbnailer.vala | 76 ++++++++---------------------------
+ 2 files changed, 17 insertions(+), 62 deletions(-)
+
+diff --git a/src/DocumentThumbnail.vala b/src/DocumentThumbnail.vala
+index 26b336b..c2ed907 100644
+--- a/src/DocumentThumbnail.vala
++++ b/src/DocumentThumbnail.vala
+@@ -49,9 +49,8 @@ public class PaperClip.DocumentThumbnail : Adw.Bin {
+     private async void generate_png () {
+         try {
+             Poppler.Page page = document.get_page_for_index (0);
+-            string basename = document.original_file.get_basename ();
+             thumbnail_image.clear ();
+-            Gdk.Texture thumbnail_texture = yield thumbnailer.create_thumbnail (page, basename);
++            Gdk.Texture thumbnail_texture = yield thumbnailer.create_thumbnail (page);
+             thumbnail_image.paintable = scale_thumbnail (thumbnail_texture);
+         }
+         catch (Error e) {
+diff --git a/src/Services/Thumbnailer.vala b/src/Services/Thumbnailer.vala
+index 20d9b6c..84a556f 100644
+--- a/src/Services/Thumbnailer.vala
++++ b/src/Services/Thumbnailer.vala
+@@ -42,74 +42,35 @@ public class PaperClip.Services.Thumbnailer {
+     protected Thumbnailer () {
+     }
+ 
+-    public async Gdk.Texture create_thumbnail (Poppler.Page page, string basename) throws Error {
++    public async Gdk.Texture create_thumbnail (Poppler.Page page) throws Error {
+         float max_area = max_size * max_size * area_threshold;
+         double height, width, image_area;
+         page.get_size (out width, out height);
+         image_area = width * height;
+ 
+-        var surface = new Cairo.ImageSurface (Cairo.Format.ARGB32, (int) width, (int) height);
+-        var context = new Cairo.Context (surface);
+-        // Lets render in a separate thread, it is expensive.
+-        yield ThreadManager.run_in_thread<void> (() => page.render (context));
+-
+-        Gdk.Texture retval;
++        double scale_factor = 1.0;
+         if (image_area >= max_area) {
+-            debug ("Image is too big! Loading it in a reduced size");
+-            retval = yield ThreadManager.run_in_thread<Gdk.Texture> (
+-                    () => load_scaled (surface, basename));
+-        } else {
+-            debug ("Loading image in its default size");
+-            retval = yield ThreadManager.run_in_thread<Gdk.Texture> (() => load_memory (surface));
++            scale_factor = Math.sqrt (max_area / image_area);
+         }
+ 
+-        return retval;
+-    }
++        int scaled_width = int.max (1, (int) Math.ceil (width * scale_factor));
++        int scaled_height = int.max (1, (int) Math.ceil (height * scale_factor));
+ 
+-    private Gdk.Texture load_scaled (Cairo.ImageSurface surface, string basename) throws Error {
+-        float max_area = max_size * max_size * area_threshold;
+-        int width = surface.get_width (), height = surface.get_height ();
+-        string save_path = create_cache_file (basename);
+-        Cairo.Status status = surface.write_to_png (save_path);
+-
+-        if (status != SUCCESS) {
+-            throw new ThumbnailError.FAILED_EXPORT (@"Failed to export $save_path: $status");
+-        }
+-
+-        float scale_factor = 0.1f;
+-        for (; scale_factor < 0.8f; scale_factor+=0.1f) {
+-            float scaled_area = height * width * scale_factor;
+-            if (scaled_area >= max_area) {
+-                break;
+-            }
+-        }
+-
+-        debug (@"Loading image at scale $scale_factor");
+-        float scaled_height = height * scale_factor, scaled_width = width * scale_factor;
++        debug (@"Rendering thumbnail at scale $scale_factor");
+         debug (@"Height: $height -> $scaled_height. Width: $width -> $scaled_width");
+ 
+-        var pixbuf = new Gdk.Pixbuf.from_file_at_size (save_path, (int) scaled_width, (int) scaled_height);
+-        var texture = Gdk.Texture.for_pixbuf (pixbuf);
+-        return texture;
+-    }
+-
+-    private string? create_cache_file (string basename) throws Error {
+-        string destination_path = Path.build_path (Path.DIR_SEPARATOR_S,
+-                                                   Environment.get_tmp_dir (),
+-                                                   "thumbnails");
+-        int result = DirUtils.create_with_parents (destination_path, 0777);
+-        if (result < 0) {
+-            throw new ThumbnailError.FAILED_TO_CACHE (@"Unable to create tmp path $destination_path");
+-        }
++        var surface = new Cairo.ImageSurface (
++            Cairo.Format.ARGB32,
++            scaled_width,
++            scaled_height
++        );
++        var context = new Cairo.Context (surface);
++        context.scale (scale_factor, scale_factor);
+ 
+-        string destination_file = Path.build_filename (destination_path,
+-                                                       "%s.png".printf (basename));
++        // Lets render in a separate thread, it is expensive.
++        yield ThreadManager.run_in_thread<void> (() => page.render (context));
+ 
+-        var file = File.new_for_path (destination_file);
+-        if (!file.query_exists ()) {
+-            file.create (NONE);
+-        }
+-        return destination_file;
++        return yield ThreadManager.run_in_thread<Gdk.Texture> (() => load_memory (surface));
+     }
+ 
+     private Gdk.Texture load_memory (Cairo.ImageSurface surface) throws Error {
+@@ -129,8 +90,3 @@ public class PaperClip.Services.Thumbnailer {
+         return copy;
+     }
+ }
+-
+-public errordomain PaperClip.ThumbnailError {
+-    FAILED_EXPORT,
+-    FAILED_TO_CACHE
+-}

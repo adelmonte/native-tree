@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=libgtop
+pkgver=2.41.5
+pkgrel=1
+pkgdesc='Library for collecting system monitoring data'
+arch=(x86_64)
+url='https://gitlab.gnome.org/GNOME/libgtop'
+license=(GPL-2.0-or-later)
+depends=(
+  glib2
+  glibc
+  libxau
+)
+makedepends=(
+  git
+  gobject-introspection
+  gtk-doc
+)
+source=("git+https://gitlab.gnome.org/GNOME/$pkgname.git#tag=$pkgver")
+b2sums=('c9999cf065cd84aade697d70a69c1375068f4b9f7767628d43748c07b624a26bab7c467cab7a3aadc9baaa48f0352427f491e29ab50d009c56b904486bf2aad4')
+
+prepare() {
+  cd $pkgname
+  autoreconf -fiv
+}
+
+build() {
+  cd $pkgname
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var \
+    --libexecdir=/usr/lib \
+    --enable-gtk-doc
+  sed -i -e 's/ -shared / -Wl,-O1,--as-needed\0/g' libtool
+  make
+}
+
+package() {
+  cd $pkgname
+  make DESTDIR="$pkgdir" install
+}

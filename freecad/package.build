@@ -1,0 +1,141 @@
+# Maintainer: adelmonte
+
+pkgname=freecad
+pkgver=26.3
+pkgrel=1
+pkgdesc='Feature based parametric 3D CAD modeler'
+arch=(x86_64)
+url='https://www.freecad.org'
+license=(LGPL-2.0-only)
+depends=(
+  boost-libs
+  coin
+  fmt
+  freetype2
+  glew
+  glibc
+  hicolor-icon-theme
+  icu
+  libgcc
+  libgomp
+  libspnav
+  libstdc++
+  med
+  opencascade
+  openmpi
+  pugixml
+  pybind11
+  pyside6
+  python
+  python-defusedxml
+  python-lark-parser
+  python-matplotlib
+  python-numpy
+  python-packaging
+  python-pip
+  python-pivy
+  python-ply
+  python-typing_extensions
+  python-yaml
+  qt6-base
+  qt6-svg
+  qt6-tools
+  shiboken6
+  verdict
+  vtk
+  xerces-c
+  yaml-cpp
+  zlib
+)
+makedepends=(
+  boost
+  cgns
+  cmake
+  dos2unix
+  eigen
+  fast_float
+  git
+  libharu
+  liblas
+  microsoft-gsl
+  ninja
+  nlohmann-json
+  openvdb
+  openvr
+  ospray
+  pdal
+  postgresql-libs
+  python-mpi4py
+  swig
+  utf8cpp
+)
+optdepends=(
+  'graphviz: dependency graph support'
+  'opencamlib: CAM workbench support'
+  'openscad: OpenSCAD support'
+  'python-ladybug-core: Solar/Wind diagram support'
+)
+options=(!lto)
+source=("git+https://github.com/$pkgname/$pkgname#tag=$pkgver")
+sha512sums=('f62e662011fa4b73d7129bf745a1db14a9577f206f388eab1e9cf8208638f22ca5010202cc46ac63a239994e41408d8cc9a76117e845f66711192d3d4bbbd0d0')
+b2sums=('dc092109bbbfe0f3523cc80671c65f58e4dc36972ea72d4d9fbf51a795a28237d3a6055b2b958f19cf7cb5f6db6258598f89bbc3054342740b6362e901ca2a00')
+
+prepare() {
+  cd freecad
+
+  # backport regex fix for coin 4.0.10
+  # https://github.com/FreeCAD/FreeCAD/pull/30899
+  git cherry-pick --no-commit e3e56059865849c6b1c85161f69183ad872414e3
+
+  # fix build with PySide 6.12
+  sed -e 's|signalmanager.h|pyobjectwrapper.h|' -i src/Gui/PythonWrapper.cpp
+
+  git submodule update --init --recursive
+}
+
+build() {
+  local cmake_options=(
+    -B build
+    -S "$pkgname"
+    -D BUILD_FLAT_MESH=ON
+    -D BUILD_DESIGNER_PLUGIN=ON
+    -D CMAKE_BUILD_TYPE=Release
+    -D ENABLE_DEVELOPER_TESTS=OFF
+    -D CMAKE_C_FLAGS="$CFLAGS -ffat-lto-objects -fPIC -w"
+    -D CMAKE_CXX_FLAGS="$CXXFLAGS -ffat-lto-objects -fPIC -w"
+    -D CMAKE_INSTALL_BINDIR=/usr/lib/freecad/bin
+    -D CMAKE_INSTALL_DATADIR=/usr/share/freecad
+    -D CMAKE_INSTALL_DATAROOTDIR=/usr/share
+    -D CMAKE_INSTALL_DOCDIR=/usr/share/freecad/doc
+    -D CMAKE_INSTALL_LIBDIR=/usr/lib/freecad/lib
+    -D CMAKE_INSTALL_PREFIX=/usr/lib/freecad
+    -D FREECAD_USE_EXTERNAL_PIVY=ON
+    -D FREECAD_USE_QT_FILEDIALOG=ON
+    -D FREECAD_QT_VERSION=6
+    -D INSTALL_TO_SITEPACKAGES=ON
+    -D PACKAGE_WCURL=https://github.com/$pkgname/$pkgname
+    -D PYTHON_EXECUTABLE=/usr/bin/python
+    -G Ninja
+    -W no-dev
+  )
+
+  cmake "${cmake_options[@]}"
+
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+
+  # tools
+  cd "$pkgname"
+  install -Dm755 src/Tools/fcinfo -t "$pkgdir/usr/bin"
+
+  # symlinks
+  install -d "$pkgdir/usr/bin"
+  ln -sf /usr/lib/freecad/bin/FreeCAD "$pkgdir/usr/bin/freecad"
+  ln -sf /usr/lib/freecad/bin/FreeCAD "$pkgdir/usr/bin/FreeCAD"
+  ln -sf /usr/lib/freecad/bin/FreeCADCmd "$pkgdir/usr/bin/freecadcmd"
+  ln -sf /usr/lib/freecad/bin/FreeCADCmd "$pkgdir/usr/bin/FreeCADCmd"
+  ln -sf /usr/lib/freecad/bin/freecad-thumbnailer "$pkgdir/usr/bin/freecad-thumbnailer"
+}

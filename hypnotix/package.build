@@ -1,0 +1,51 @@
+# Maintainer: adelmonte
+
+pkgname=hypnotix
+pkgver=5.13
+pkgrel=1
+pkgdesc='IPTV streaming application with support for live TV, movies and series'
+arch=(any)
+url='https://github.com/linuxmint/hypnotix'
+license=(GPL-3.0-or-later)
+groups=(x-apps)
+depends=(
+  bash
+  dconf
+  gdk-pixbuf2
+  glib2
+  gtk3
+  hicolor-icon-theme
+  mpv
+  pango
+  python
+  python-gobject
+  python-pillow
+  python-requests
+  python-setproctitle
+  python-unidecode
+  xapp
+  yt-dlp
+)
+makedepends=(git)
+source=("git+https://github.com/linuxmint/hypnotix.git#tag=$pkgver")
+b2sums=(5e329a443f6aac23c56ae2cb9cfc89a29af94f4a9ea895935117064355eb48c2a3d9509d02ce37edb35771de2424280cb34ba1fd5ed437151d08973cfb146335)
+
+prepare() {
+  cd $pkgname
+
+  # Set version number
+  sed -i "s/__DEB_VERSION__/$pkgver/" usr/lib/hypnotix/hypnotix.py
+}
+
+build() {
+  cd $pkgname
+  make
+}
+
+package() {
+  cd $pkgname
+  cp -r usr "$pkgdir"
+
+  python -m compileall -d /usr/lib "$pkgdir/usr/lib"
+  python -O -m compileall -d /usr/lib "$pkgdir/usr/lib"
+}

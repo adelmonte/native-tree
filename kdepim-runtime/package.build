@@ -1,0 +1,67 @@
+# Maintainer: adelmonte
+
+pkgname=kdepim-runtime
+pkgver=26.12.0
+pkgrel=1
+pkgdesc='Extends the functionality of kdepim'
+arch=(x86_64)
+url='https://kontact.kde.org'
+license=(GPL-2.0-or-later LGPL-2.0-or-later)
+depends=(akonadi
+         akonadi-calendar
+         akonadi-contacts
+         akonadi-mime
+         glibc
+         kcalendarcore
+         kcmutils
+         kcodecs
+         kconfig
+         kconfigwidgets
+         kcontacts
+         kcoreaddons
+         kdav
+         ki18n
+         kidentitymanagement
+         kimap
+         kio
+         kldap
+         kmailtransport
+         kmime
+         kmbox
+         knotifications
+         knotifyconfig
+         kservice
+         ktextaddons
+         kwidgetsaddons
+         kwindowsystem
+         libgcc
+         libkgapi
+         libsasl
+         libstdc++
+         pimcommon
+         qca-qt6
+         qt6-base
+         qt6-networkauth
+         qt6-speech
+         qt6-webengine
+         qtkeychain-qt6)
+makedepends=(extra-cmake-modules
+             kdoctools
+             libetebase)
+optdepends=('libetebase: EteSync resource')
+source=(https://download.kde.org/stable/release-service/$pkgver/src/$pkgname-$pkgver.tar.xz{,.sig})
+sha256sums=('2354a16864a8110d25aa77a430ced3759040837bb5f0d3309849565774f7b40a'
+            'SKIP')
+validpgpkeys=(CA262C6C83DE4D2FB28A332A3A6A4DB839EAA6D7  # Albert Astals Cid
+              F23275E4BF10AFC1DF6914A6DBD2CE893E2D1C87  # Christoph Feck
+              D81C0CB38EB725EF6691C385BB463350D6EF31EF) # Heiko Becker
+
+build() {
+  cmake -B build -S $pkgname-$pkgver \
+    -DBUILD_TESTING=OFF
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

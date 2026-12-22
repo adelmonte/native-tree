@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgname=parla
+pkgver=0.12.0
+pkgrel=1
+pkgdesc="Native Gnome DeltaChat client"
+arch=(x86_64)
+url="https://github.com/trufae/parla"
+license=(GPL-3.0-or-later)
+depends=(
+  deltachat-rpc-server
+  gdk-pixbuf2
+  glib2
+  glibc
+  gtk4
+  hicolor-icon-theme
+  json-glib
+  libadwaita
+  libgcc
+  libseccomp
+  libsoup3
+  pango
+  webkitgtk-6.0
+)
+makedepends=(
+  meson
+  vala
+)
+optdepends=(
+  'python-openai-whisper: for voice message transcribing'
+  'zip: for experimental backup functionality'
+)
+source=($pkgname-$pkgver.tar.gz::$url/archive/refs/tags/$pkgver.tar.gz)
+sha512sums=('7b9960097ce137779ed5675612c4029f87d34e44858b7580baa1d84282229289cd9622b267db2a522a69a70245de31d59bc307751936c0f6e35fe74b386b9cdd')
+b2sums=('756e4aa126d55273b690d5d733c0bdbc52881b28587142f7f3916303533c8da716159ed3e3939e15d92a5c726fe22d22c226560602c7ce46746209e282fcd985')
+
+build() {
+  buildbot-meson build -D webxdc=true $pkgname-$pkgver
+  meson compile -C build
+}
+
+check() {
+  meson test -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  install -vDm 644 $pkgname-$pkgver/README.md -t "$pkgdir/usr/share/doc/$pkgname/"
+}

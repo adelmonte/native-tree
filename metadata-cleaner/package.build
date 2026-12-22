@@ -1,0 +1,57 @@
+# Maintainer: adelmonte
+
+pkgname=metadata-cleaner
+pkgver=4.0.1
+pkgrel=1
+pkgdesc='Python GTK application to view and clean metadata in files, using mat2'
+arch=(any)
+url='https://gitlab.com/metadatacleaner/metadatacleaner'
+license=(GPL-3.0-or-later)
+depends=(
+  dconf
+  glib2
+  gtk4
+  hicolor-icon-theme
+  libadwaita
+  mat2
+  pango
+  python
+  python-gobject
+)
+makedepends=(
+  appstream
+  git
+  meson
+)
+source=(
+  "git+https://gitlab.com/metadatacleaner/metadatacleaner.git#tag=v$pkgver"
+  metadata-cleaner-single-window.patch
+)
+b2sums=(
+  c52ba904bd0a99af4f1a9d17e1abfe22ff7562f5c3f3000bf941440f3f22f8e4e6a26c7af8470d822b6910f9dcf177fe4ed4165484e2f5e28fd096290bc9281c
+  5c575705bdb43ac56c044f7c503845b2bd3ceb3260e95eecab04468a2ffdc0d3460c2f1ff4d9410b2a521f0d1010df28377d31c7697eb5335a26b6558ba919b7
+)
+
+prepare() {
+  cd metadatacleaner
+
+  # Make the app to have a single window only
+  # https://gitlab.com/metadatacleaner/metadatacleaner/-/merge_requests/43
+  git apply -3 ../metadata-cleaner-single-window.patch
+}
+
+build() {
+  buildbot-meson metadatacleaner build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+
+  python -m compileall -d /usr/share "$pkgdir/usr/share"
+  python -O -m compileall -d /usr/share "$pkgdir/usr/share"
+}

@@ -1,0 +1,163 @@
+# Maintainer: adelmonte
+
+pkgbase=geonkick
+pkgname=(geonkick geonkick-{common,lv2,standalone,vst3})
+pkgver=3.9.2
+pkgrel=1
+pkgdesc="A free software percussion synthesizer"
+arch=(x86_64)
+url="https://geonkick.org/"
+_url="https://gitlab.com/Geonkick-Synthesizer/geonkick"
+license=(GPL-3.0-or-later)
+makedepends=(
+  cairo
+  cmake
+  glibc
+  gtkmm3
+  hicolor-icon-theme
+  jack
+  libgcc
+  libsndfile
+  libstdc++
+  libx11
+  libxkbcommon
+  libxkbcommon-x11
+  lv2
+  pango
+  rapidjson
+  vst3sdk
+  xcb-util
+  xcb-util-cursor
+  xcb-util-keysyms
+)
+checkdepends=(lv2lint)
+source=($_url/-/archive/v$pkgver/$pkgname-v$pkgver.tar.gz)
+sha512sums=('7210d292ba84c2d7cfc81c7efb7589ddb277c2e5e48a462c0a2d0ed1a2882efe00a7c504b67c5e6e22c9cfa23f0519961a9d6f89f1f51e77f6241d4790d1658c')
+b2sums=('d9f272fac638dd18e7e83aa7623ddd96a18bc1631891a95abe6656d68e2d6fd05d3cb031632b57c2fcd245080adb2edd684cf1221e897ca5da13dfa4a2129c3b')
+
+_pick() {
+  local p="$1" f d; shift
+  for f; do
+    d="$srcdir/$p/${f#$pkgdir/}"
+    mkdir -p "$(dirname "$d")"
+    mv "$f" "$d"
+    rmdir -p --ignore-fail-on-non-empty "$(dirname "$f")"
+  done
+}
+
+build() {
+  local cmake_options=(
+    -B build
+    -D CMAKE_BUILD_TYPE=None
+    -D CMAKE_INSTALL_PREFIX=/usr
+    -D VST3_SDK_PATH=/usr/src/vst3sdk
+    -S $pkgname-v$pkgver
+    -W no-dev
+  )
+
+  export CFLAGS+=" -DNDEBUG"
+  export CXXFLAGS+=" -DNDEBUG"
+  cmake "${cmake_options[@]}"
+  cmake --build build --verbose
+}
+
+check() {
+  local lv2lint_options=(
+    -Mpack
+    -t "Plugin Symbols"  # https://gitlab.com/Geonkick-Synthesizer/geonkick/-/issues/5
+    -t "UI Symbols"  # https://gitlab.com/Geonkick-Synthesizer/geonkick/-/issues/5
+    -I build/src/plugin/lv2/
+    "http://geonkick.org/geonkick"
+  )
+
+  cp -av $pkgname-v$pkgver/src/plugin/lv2/$pkgname.lv2/*.ttl build/src/plugin/lv2/
+  lv2lint "${lv2lint_options[@]}"
+  rm -v build/src/plugin/lv2/*.ttl
+}
+
+package_geonkick() {
+  depends=(
+    $pkgbase-{lv2,standalone,vst3}=$pkgver
+  )
+
+  DESTDIR="$pkgdir" cmake --install build
+  install -vDm 644 $pkgname-v$pkgver/data/$pkgname.desktop -t "$pkgdir/usr/share/applications/"
+  install -vDm 644 $pkgname-v$pkgver/README.md -t "$pkgdir/usr/share/doc/$pkgname/"
+
+  (
+    cd "$pkgdir"
+    _pick $pkgbase-common usr/share/$pkgbase
+    _pick $pkgbase-common usr/share/doc
+
+    _pick $pkgbase-lv2 usr/lib/lv2
+
+    _pick $pkgbase-standalone usr/bin
+    _pick $pkgbase-standalone usr/share/{applications,icons,man,mime}
+
+    _pick $pkgbase-vst3 usr/lib/vst3
+  )
+  rm -frv "$pkgdir"/usr/
+}
+
+package_geonkick-common() {
+  pkgdesc+=" - common files"
+
+  mv -v $pkgname/* "$pkgdir"
+}
+
+package_geonkick-lv2() {
+  pkgdesc+=" - LV2 plugin"
+  groups=(
+    lv2-plugins
+    pro-audio
+  )
+  depends=(
+    cairo
+    geonkick-common=$pkgver
+    glibc
+    libgcc
+    libsndfile
+    libstdc++
+    libx11
+    lv2-host
+  )
+
+  mv -v $pkgname/* "$pkgdir"
+}
+
+package_geonkick-standalone() {
+  pkgdesc+=" - JACK standalone"
+  groups=(pro-audio)
+  depends=(
+    cairo
+    geonkick-common=$pkgver
+    glibc
+    hicolor-icon-theme
+    jack
+    libgcc
+    libsndfile
+    libstdc++
+    libx11
+  )
+
+  mv -v $pkgname/* "$pkgdir"
+}
+
+package_geonkick-vst3() {
+  pkgdesc+=" - VST3 plugin"
+  groups=(
+    pro-audio
+    vst3-plugins
+  )
+  depends=(
+    cairo
+    geonkick-common=$pkgver
+    glibc
+    libgcc
+    libsndfile
+    libstdc++
+    vst3-host
+  )
+
+  mv -v $pkgname/* "$pkgdir"
+}

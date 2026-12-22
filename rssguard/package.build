@@ -1,0 +1,53 @@
+# Maintainer: adelmonte
+
+pkgname=rssguard
+pkgver=5.3.1
+pkgrel=1
+pkgdesc='Simple (yet powerful) Qt feed reader'
+arch=(x86_64)
+url='https://github.com/martinrotter/rssguard'
+license=(GPL-3.0-only)
+depends=(glibc
+         libgcc
+         libglvnd
+         libstdc++
+         mpv
+         qt6-base
+         qt6-declarative
+         qt6-multimedia
+         qt6-webengine)
+makedepends=(cmake
+             git
+             go
+             qt6-tools)
+optdepends=('clang: Support for beautification of message filter scripts'
+            'mariadb-libs: Support for MariaDB-based data storage')
+conflicts=(rssguard-lite)
+replaces=(rssguard-lite)
+source=(git+https://github.com/martinrotter/rssguard#tag=$pkgver
+        git+https://github.com/martinrotter/qtlinq
+        git+https://codeberg.org/gumbo-parser/gumbo-parser
+        git+https://github.com/martinrotter/qt-publicsuffix)
+sha256sums=('e7296b4e890509552d7ddad2700fdc95b1203024d5c4e6cf10e6c2f3d1517eff'
+            'SKIP'
+            'SKIP'
+            'SKIP')
+
+prepare() {
+  cd $pkgname
+  git submodule init
+  git submodule set-url src/librssguard/3rd-party/gumbo "$srcdir"/gumbo-parser
+  git submodule set-url src/librssguard/3rd-party/qtlinq "$srcdir"/qtlinq
+  git submodule set-url src/librssguard/3rd-party/qt-publicsuffix "$srcdir"/qt-publicsuffix
+  git -c protocol.file.allow=always submodule update src/librssguard/3rd-party/qtlinq src/librssguard/3rd-party/gumbo src/librssguard/3rd-party/qt-publicsuffix
+}
+
+build() {
+  cmake -B build -S $pkgname \
+    -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

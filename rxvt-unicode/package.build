@@ -1,0 +1,116 @@
+# Maintainer: adelmonte
+
+pkgbase=rxvt-unicode
+pkgname=(rxvt-unicode rxvt-unicode-terminfo)
+pkgver=9.32
+pkgrel=1
+arch=(x86_64)
+url='https://software.schmorp.de/pkg/rxvt-unicode.html'
+license=(GPL-3.0-only)
+makedepends=(
+  libxft
+  libxt
+  libxext
+  libxmu
+  perl
+  startup-notification
+  libnsl
+  libptytty
+  signify
+)
+source=(
+  "$pkgname-$pkgver.tar.bz2::https://dist.schmorp.de/rxvt-unicode/$pkgname-$pkgver.tar.bz2"
+  "$pkgname-$pkgver.tar.bz2.signature::https://dist.schmorp.de/rxvt-unicode/$pkgname-$pkgver.tar.bz2.sig"
+  signing-key.pub
+  urxvt.desktop
+  urxvtc.desktop
+)
+sha512sums=('1832525e1d2d70b1e1109e31b6c78b7b13ad58e40761b1d3baa977582c4ff08d6a8fb695c8331334ab29335a301fb3c83bddc79ebdc5fdf187e33cea46aea08f'
+            '2129b7fca700b637f81ff758f5fe5a6d5d330acce79027c76dca164999a417c0fb30b137e00ea428fe8137fed1c62b0dbba6b61b44f02eb8e59ea71d0dbba3ba'
+            'a09a434387e22612a9225ddfa444044977712c6410efe8a77a33d8aa607bd1acbef2a1da08b62e21a4b070f0974ba94ae907ac0452b5d060e33a1c051a7780e4'
+            '7184714a908071a4e8e5c065c5f90255e94dfd072df459c8d6f66fca3647781b3d1f6908b9303bcfd0d5b3f2e3822a8d66efaaa8a7c4d44f6e682839031a6e99'
+            'aa501eeeb220ba03b3f101b160230612efbca87694fef88c469b2976d29769c24b34576ea82f6c7941fad6039ac776f32e397add9b957b49bf2e84aeb67b66d6')
+b2sums=('eef4121fb698cef5b00abfd7d976672ecc844ca49b3d1ea9f3e64b6968a8e5edd1009b74b8059116d2424bc7092c2cddd779893f7dac1085bd35fbfda9e47d75'
+        'b54ae6183d46ae091a01b6a43779270564e852282f552f1fdf2f7c9e75cec7f4aa8d6cf78daaae466b9545d90b6392ce29d9429d370d2f8a6ae5d28d98df9cc8'
+        '6d6bd90b77e67ccb876f0c78c710c9e1b82767a19aeadaac9310e5628b791586fc8475ad5179eaa2fee386ae80aae916226167ec92c5af309bba4052238326c8'
+        '79a5f759dc6568c9193d3c533ba6c649aafef7eb545abf5a87cdf8d877ce2c25ae4a841e23967cc63f8048eb140343f0fe1a8327642410190c5da60415c50d3c'
+        '420a8820c165a2137cf9936acdc597ec696a5d75c30f8bbcfb0f3b75d04fdf4a9a4e3ae38a35372cfbf0497b2d115902aa18b2b38d292cf881fc19d1c113b7df')
+
+prepare() {
+  # hacking around to validate with signify
+  mv -v "$pkgname-$pkgver.tar.bz2."{signature,sig}
+  signify -V -p "signing-key.pub" -m "$pkgname-$pkgver.tar.bz2"
+}
+
+build() {
+  cd ${pkgname}-${pkgver}
+
+  # With >=GCC-16 memsets before constructor invocation are optimized away.
+  # Together with LTO this breaks internal assumptions about object initialization,
+  # leading to segfaults.
+  # Disable those optimizations.
+  export CXXFLAGS+=" -fno-lifetime-dse"
+
+  local configure_options=(
+    --prefix=/usr
+    --enable-256-color
+    --enable-combining
+    --enable-fading
+    --enable-font-styles
+    --enable-iso14755
+    --enable-keepscrolling
+    --enable-mousewheel
+    --enable-next-scroll
+    --enable-perl
+    --enable-pointer-blank
+    --enable-rxvt-scroll
+    --enable-selectionscrolling
+    --enable-slipwheeling
+    --disable-smart-resize
+    --enable-startup-notification
+    --enable-transparency
+    --enable-unicode3
+    --enable-xft
+    --enable-xim
+    --enable-xterm-scroll
+    --disable-pixbuf
+  )
+
+  export TIC="/usr/bin/tic -o${srcdir}/terminfo"
+
+  ./configure "${configure_options[@]}"
+
+  make
+}
+
+package_rxvt-unicode() {
+  export TIC="/usr/bin/tic -o${srcdir}/terminfo"
+  pkgdesc='Unicode enabled rxvt-clone terminal emulator (urxvt)'
+  depends=(
+    rxvt-unicode-terminfo
+    libxft
+    perl
+    startup-notification
+    libnsl
+    libptytty
+    libxext
+    libxmu
+  )
+
+  # install freedesktop menu
+  install -vDm644 -t "$pkgdir/usr/share/applications" urxvt{,c}.desktop
+
+  cd "$pkgname-$pkgver"
+
+  make DESTDIR="$pkgdir" install
+}
+
+package_rxvt-unicode-terminfo() {
+  pkgdesc='Terminfo files for urxvt'
+  conflict=('rxvt-unicode<=9.18-6')
+
+  install -vd "$pkgdir/usr/share"
+  mv terminfo "$pkgdir/usr/share"
+}
+
+# vim: ts=2 sw=2 et:

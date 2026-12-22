@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Ball=C3=B3=20Gy=C3=B6rgy?= <ballogyor@gmail.com>
+Date: Thu, 24 Jul 2025 11:43:58 +0200
+Subject: [PATCH] spice-display: Set zoom level based on scale factor
+
+Without scaling the display, the guest resolution become too large when
+the guest agent is connected, making the screen unreadable.
+---
+ src/spice-display.vala | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/src/spice-display.vala b/src/spice-display.vala
+index 865666f3ddce..ee739407c14a 100644
+--- a/src/spice-display.vala
++++ b/src/spice-display.vala
+@@ -168,6 +168,12 @@ public override Gtk.Widget get_display (int n) {
+             config.save_properties (this, display_saved_properties);
+             display.scaling = true;
+ 
++            display.zoom_level = 100 * machine.window.get_scale_factor ();
++
++            machine.window.notify["scale-factor"].connect (() => {
++                display.zoom_level = 100 * machine.window.get_scale_factor ();
++            });
++
+             displays.replace (n, display);
+         }
+ 

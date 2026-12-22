@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=python-tzlocal
+_name=${pkgname#python-}
+pkgver=5.4.5
+pkgrel=1
+epoch=1
+pkgdesc="Tzinfo object for the local timezone"
+arch=(any)
+url=https://github.com/regebro/tzlocal
+license=('MIT')
+depends=('python')
+makedepends=(
+  'git'
+  'python-build'
+  'python-installer'
+  'python-setuptools'
+  'python-wheel'
+)
+checkdepends=(
+  'python-pytest'
+  'python-pytest-mock'
+)
+source=("git+$url.git#tag=$pkgver")
+b2sums=('96a8ff26d359010439a90eab8d2deeeb5d59f71672482fff5979e7e02691ac7ae8338b778957d4becd879cdaaa5b8c19a28e02b99fee15bf38ea745769747079')
+
+build() {
+  cd "$_name"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+check() {
+  cd "$_name"
+  export PYTHONPATH="build:$PYTHONPATH"
+  pytest -v
+}
+
+package() {
+  export PYTHONPATH="build:$PYTHONPATH"
+  cd "$_name"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  # docs
+  install -vDm 644 {CHANGES.txt,README.rst} \
+    -t "$pkgdir/usr/share/doc/$_name"
+  install -vDm 644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname/"
+}
+
+# vim:set ts=2 sw=2 et:

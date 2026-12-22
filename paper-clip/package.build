@@ -1,0 +1,62 @@
+# Maintainer: adelmonte
+
+pkgname=paper-clip
+pkgver=5.5.2
+pkgrel=1
+pkgdesc='PDF document metadata editor'
+arch=(x86_64)
+url='https://apps.gnome.org/PdfMetadataEditor/'
+license=(GPL-3.0-or-later)
+groups=(gnome-circle)
+depends=(
+  cairo
+  dconf
+  exempi
+  glib2
+  glibc
+  gtk4
+  hicolor-icon-theme
+  libadwaita
+  poppler-glib
+)
+makedepends=(
+  appstream
+  git
+  meson
+  vala
+)
+source=(
+  "git+https://github.com/Diego-Ivan/Paper-Clip.git#tag=v$pkgver"
+  paper-clip-thumbnail-pixbuf.patch
+  paper-clip-tmp-file.patch
+)
+b2sums=(
+  bd334dc960ed4ed3bed70f06e9f9798561fa9e6aa369441a0df5e9a85d43a328cd1e2bb255674e6abb599530c89aea98c26cbe7c7634d99d6a883ba9fe89b624
+  2f2ca30ba58d2940bd69e6146e659ca886c8d58d868588af19952826b186d429b9cd2bc37962a33ea7bf3ab747bfdfe812b8434e01143c0952c272592098192c
+  576d87e9aa37f100c5c9c1e4d65e4975a9ef30da31e61e44854a6ea5a27d018dd4cfe114c1ecf41edc4295f3aba2c32655c833c2dc2954a678ae8e549fbfeb17
+)
+
+prepare() {
+  cd Paper-Clip
+
+  # Render PDF thumbnails at reduced size
+  # https://github.com/Diego-Ivan/Paper-Clip/pull/107
+  git apply -3 ../paper-clip-thumbnail-pixbuf.patch
+
+  # Simplify temporary file handling
+  # https://github.com/Diego-Ivan/Paper-Clip/pull/108
+  git apply -3 ../paper-clip-tmp-file.patch
+}
+
+build() {
+  buildbot-meson Paper-Clip build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

@@ -1,0 +1,66 @@
+# Maintainer: adelmonte
+
+pkgname=gnome-podcasts
+pkgver=26.0
+pkgrel=1
+pkgdesc='Podcast application for GNOME'
+arch=(x86_64)
+url='https://apps.gnome.org/Podcasts/'
+license=(GPL-3.0-or-later)
+groups=(gnome-circle)
+depends=(
+  dconf
+  glib2
+  glibc
+  gst-plugins-bad-libs
+  gst-plugins-base
+  gst-plugins-base-libs
+  gst-plugins-good
+  gstreamer
+  gtk4
+  hicolor-icon-theme
+  libadwaita
+  libgcc
+  sqlite
+)
+makedepends=(
+  appstream
+  blueprint-compiler
+  git
+  meson
+  rust
+)
+checkdepends=(xorg-server-xvfb)
+options=(!lto)
+source=("git+https://gitlab.gnome.org/World/podcasts.git#tag=$pkgver")
+b2sums=(fd20317030e38595eece8e680d1b41e5f353c97a343c8f65894b4e661aad0e39a032974d0cc94c65476c2c757fcdd51f2904ef0333784627ec8fc8972431a8e0)
+
+prepare() {
+  cd podcasts
+
+  CARGO_HOME="$srcdir/build/cargo-home" \
+    cargo fetch --locked --target "$(rustc --print host-tuple)"
+
+  # Remove check for unused binary
+  sed -i "/cargo = find_program('cargo-vendor-filterer', required: true)/d" meson.build
+}
+
+build() {
+  buildbot-meson podcasts build
+
+  CARGO_PROFILE_RELEASE_LTO=true \
+    CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 \
+    CARGO_PROFILE_RELEASE_DEBUG=2 \
+    CARGO_PROFILE_RELEASE_STRIP=false \
+    meson compile -C build
+}
+
+check() {
+  dbus-run-session xvfb-run \
+    -s '-screen 0 1920x1080x24 -nolisten local' \
+    meson test -C build --print-errorlogs --no-rebuild
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir" --no-rebuild
+}

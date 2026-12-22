@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=kodaskanna
+pkgver=0.2.4
+pkgrel=1
+pkgdesc='A multi-format 1D/2D code scanner'
+arch=(x86_64)
+url='https://apps.kde.org/kodaskanna/'
+license=(LGPL-2.1-or-later)
+depends=(
+  glibc
+  hicolor-icon-theme
+  kconfigwidgets
+  kcoreaddons
+  kcrash
+  ki18n
+  kio
+  kservice
+  kwidgetsaddons
+  kxmlgui
+  libgcc
+  libstdc++
+  purpose
+  qt6-base
+  zxing-cpp
+)
+makedepends=(
+  cmake
+  extra-cmake-modules
+  git
+  ninja
+  qt6-multimedia
+)
+source=("git+https://invent.kde.org/graphics/kodaskanna.git?signed#tag=v$pkgver")
+b2sums=(c068ef6c7a856cd20ee7f6af49e6e92e2f9f3d611a4be8c32f69e88a267a0363e259bc930f27b8b9fc403016b1c06cc30e28fcab0dad1e09ec5b447ed95e22b8)
+validpgpkeys=(E6EBD6EB0518FE5BCCA5F6A76AACDD263C2CEFD4) # Friedrich W. H. Kossebau
+
+build() {
+  cmake -S $pkgname -B build -G Ninja \
+    -D CMAKE_INSTALL_PREFIX=/usr \
+    -D CMAKE_BUILD_TYPE=None
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

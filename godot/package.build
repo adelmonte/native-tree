@@ -1,0 +1,152 @@
+# Maintainer: adelmonte
+
+pkgbase=godot
+pkgname=(godot godot-mono)
+pkgver=4.8
+pkgrel=1
+pkgdesc='Advanced cross-platform 2D and 3D game engine'
+url='https://godotengine.org/'
+license=(MIT)
+arch=(x86_64)
+makedepends=(alsa-lib dotnet-sdk git pulse-native-provider scons setconf yasm)
+depends=(brotli ca-certificates embree freetype2 glslang graphite harfbuzz harfbuzz-icu icu libglvnd libjpeg-turbo libspeechd libtheora
+	 libvorbis libwebp libwslay libxcursor libxi libxinerama libxrandr mbedtls3 miniupnpc pcre2 recastnavigation sdl3)
+optdepends=('pipewire-alsa: for audio support'
+            'pulse-native-provider: for audio support')
+source=("git+https://github.com/godotengine/godot#tag=$pkgver-stable")
+b2sums=('1f27904009e2a9ff836d8e63c281c4ac45f5b9c27601cc0ecee9b638f18cce38617ec76dc0242840abad69a0169d525a4003a8f83baab9887b6aca9ba408d546')
+
+prepare() {
+  cd $pkgname
+
+  # Patch for miniupnpc
+  sed -i 's/addr, 16/addr, 16, nullptr, 0/g' modules/upnp/upnp.cpp
+
+  sed -i 's/env.Append(CCFLAGS=\["-msse4.2", "-mpopcnt"\])/pass/' SConstruct
+  if grep -q -- '-msse4.2", "-mpopcnt' SConstruct; then return 1; fi
+
+  cd misc/dist/linux
+
+  # Prepare the Godot Mono desktop file
+  cp -f org.godotengine.Godot.desktop org.godotengine.Godot-mono.desktop
+  setconf org.godotengine.Godot-mono.desktop Exec godot-mono
+  setconf org.godotengine.Godot-mono.desktop Icon godot-mono
+  setconf org.godotengine.Godot-mono.desktop Name 'Godot Engine Mono'
+
+  # Prepare the Godot Mono metainfo file
+  cp -f org.godotengine.Godot.appdata.xml org.godotengine.Godot-mono.appdata.xml
+  sed -i -e 's/org.godotengine.Godot/org.godotengine.Godot-mono/' \
+    -e 's|<name>Godot Engine</name>|<name>Godot Engine Mono</name>|' \
+    org.godotengine.Godot-mono.appdata.xml
+
+  sed -i 's,xmlns="https://specifications.freedesktop.org/shared-mime-info-spec",xmlns="http://www.freedesktop.org/standards/shared-mime-info",g' \
+    org.godotengine.Godot.xml
+
+  # Godot Mono MIME config
+  cp -f org.godotengine.Godot.xml org.godotengine.Godot-mono.xml
+}
+
+case $CARCH in
+  x86_64*) _CARCH=x86_64;;
+  aarch64) _CARCH=arm64;;
+esac
+
+build() {
+  cd $pkgname
+
+  export BUILD_NAME=arch_linux
+  export PKG_CONFIG_PATH=/usr/lib/mbedtls3/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}
+
+  _args=(
+    -j$(nproc --all)
+    cflags="$CFLAGS -w"
+    cxxflags="$CXXFLAGS -w"
+    arch=$_CARCH
+    builtin_brotli=no
+    builtin_certs=no
+    builtin_clipper2=yes
+    builtin_embree=no
+    builtin_enet=yes
+    builtin_freetype=no
+    builtin_glslang=no
+    builtin_graphite=no
+    builtin_harfbuzz=no
+    builtin_icu4c=no
+    builtin_libjpeg_turbo=no
+    builtin_libogg=no
+    builtin_libpng=no
+    builtin_libtheora=no
+    builtin_libvorbis=no
+    builtin_libwebp=no
+    builtin_mbedtls=no
+    builtin_miniupnpc=no
+    builtin_msdfgen=yes
+    builtin_openxr=yes
+    builtin_pcre2=no
+    builtin_pcre2_with_jit=no
+    builtin_recastnavigation=no
+    builtin_rvo2_2d=yes
+    builtin_rvo2_3d=yes
+    builtin_sdl=no
+    builtin_wslay=no
+    builtin_xatlas=yes
+    builtin_zlib=no
+    builtin_zstd=no
+    colored=yes
+    debug_symbols=yes
+    disable_exceptions=false
+    platform=linuxbsd
+    production=yes
+    pulseaudio=yes
+    system_certs_path=/etc/ssl/certs/ca-certificates.crt
+    target=editor
+    use_llvm=no
+    werror=no
+  )
+
+  # Regular build
+  scons "${_args[@]}"
+
+  # Mono build
+  _args+=(module_mono_enabled=yes mono_glue=no)
+  scons "${_args[@]}"
+
+  bin/godot.linuxbsd.editor.$_CARCH.mono --headless --generate-mono-glue modules/mono/glue
+  modules/mono/build_scripts/build_assemblies.py --godot-output-dir=./bin --godot-platform=linuxbsd
+}
+
+package_godot() {
+  cd $pkgbase
+
+  install -Dm755 bin/godot.linuxbsd.editor.$_CARCH "$pkgdir/usr/bin/godot"
+
+  install -Dm644 misc/logo/icon.png "$pkgdir/usr/share/icons/hicolor/256x256/apps/$pkgname.png"
+  install -Dm644 misc/logo/icon.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/$pkgname.svg"
+  install -Dm644 misc/dist/linux/org.godotengine.Godot.desktop "$pkgdir/usr/share/applications/org.godotengine.Godot.desktop"
+  install -Dm644 misc/dist/linux/org.godotengine.Godot.appdata.xml "$pkgdir/usr/share/metainfo/org.godotengine.Godot.appdata.xml"
+  install -Dm644 misc/dist/linux/org.godotengine.Godot.xml "$pkgdir/usr/share/mime/packages/org.godotengine.Godot.xml"
+
+  install -Dm644 misc/dist/linux/godot.6 "$pkgdir/usr/share/man/man6/$pkgname.6"
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
+
+package_godot-mono(){
+  depends+=(dotnet-sdk)
+
+  cd $pkgbase
+
+  install -Dm755 bin/godot.linuxbsd.editor.$_CARCH.mono "$pkgdir/usr/lib/$pkgname/godot.linuxbsd.editor.$_CARCH.mono"
+
+  cp -a bin/GodotSharp "$pkgdir/usr/lib/$pkgname/"
+  install -d "$pkgdir/usr/bin"
+  ln -s /usr/lib/$pkgname/godot.linuxbsd.editor.$_CARCH.mono "$pkgdir/usr/bin/$pkgname"
+
+  install -Dm644 misc/logo/icon.png "$pkgdir/usr/share/icons/hicolor/256x256/apps/$pkgname.png"
+  install -Dm644 misc/logo/icon.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/$pkgname.svg"
+  install -Dm644 misc/dist/linux/org.godotengine.Godot-mono.desktop "$pkgdir/usr/share/applications/org.godotengine.Godot-mono.desktop"
+  install -Dm644 misc/dist/linux/org.godotengine.Godot-mono.appdata.xml "$pkgdir/usr/share/metainfo/org.godotengine.Godot-mono.appdata.xml"
+  install -Dm644 misc/dist/linux/org.godotengine.Godot-mono.xml "$pkgdir/usr/share/mime/packages/org.godotengine.Godot-mono.xml"
+
+  install -Dm644 misc/dist/linux/godot.6 "$pkgdir/usr/share/man/man6/$pkgname.6"
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

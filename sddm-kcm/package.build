@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=sddm-kcm
+pkgver=6.8.4
+_dirver=$(echo $pkgver | cut -d. -f1-3)
+pkgrel=1
+pkgdesc='KDE Config Module for SDDM'
+arch=(x86_64)
+url='https://kde.org/plasma-desktop/'
+license=(GPL-2.0-or-later)
+depends=(glibc
+         karchive
+         kauth
+         kcmutils
+         kconfig
+         kcoreaddons
+         ki18n
+         kio
+         kirigami
+         knewstuff
+         kservice
+         kwidgetsaddons
+         libstdc++
+         qt6-base
+         qt6-declarative
+         sddm)
+makedepends=(extra-cmake-modules
+             kdoctools)
+groups=(plasma)
+source=(https://download.kde.org/stable/plasma/$_dirver/$pkgname-$pkgver.tar.xz{,.sig})
+sha256sums=('6245c24ae9ff88c06f3b13e2ef6ec62d0fbe07b93a181bb2a5c8c4409ca44d13'
+            'SKIP')
+validpgpkeys=('E0A3EB202F8E57528E13E72FD7574483BB57B18D'  # Jonathan Esk-Riddell
+              '58743C0A93487794BC44ECE873C3D7758E7A544A'  # Bhushan Shah
+              'D07BD8662C56CB291B316EB2F5675605C74E02CF'  # David Edmundson
+              '1FA881591C26B276D7A5518EEAAF29B42A678C20') # Marco Martin
+
+build() {
+  cmake -B build  -S $pkgname-$pkgver \
+    -DBUILD_TESTING=OFF
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

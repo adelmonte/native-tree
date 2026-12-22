@@ -1,0 +1,79 @@
+# Maintainer: adelmonte
+
+pkgname=rz-cutter
+pkgver=2.5.0
+pkgrel=1
+pkgdesc='Qt and C++ GUI for rizin reverse engineering framework'
+url='https://github.com/rizinorg/cutter'
+arch=(x86_64)
+license=(GPL-3.0-only)
+depends=(
+  rizin
+  capstone
+  qt6-base
+  qt6-svg
+  qt6-5compat
+  python
+  pyside6
+  graphviz
+  libgcc
+  libstdc++
+  syntax-highlighting
+)
+makedepends=(
+  clang
+  cmake
+  git
+  ninja
+  qt6-tools
+  shiboken6-generator
+)
+optdepends=(
+  'rz-ghidra: ghidra decompiler plugin'
+)
+source=(
+  "git+https://github.com/rizinorg/cutter#tag=v${pkgver}"
+  "git+https://github.com/rizinorg/cutter-translations"
+)
+sha512sums=('911a10c35d9ec6210ee0e67d211c51bdf8c555ba49ef4686d6c95933dc83ff581c5005b46158d0bf7fe5e96714deafa8f51277ee634ce2bbb8a730577b9a15b7'
+            'SKIP')
+b2sums=('43c45370b1443e4f90daacbc7ae969eb733b02dbd72483c32d87ed0d802d98e76473e3cf0f3b15e7475f93175c2fa5426be827b40328a4478ba91d9f78d92bce'
+        'SKIP')
+
+prepare() {
+  cd cutter
+  git config 'submodule.src/translations.url' "${srcdir}/cutter-translations"
+  git -c protocol.file.allow=always submodule update --init src/translations
+
+  # https://github.com/rizinorg/cutter/pull/3670
+  git cherry-pick --no-commit bfb65782c0b3e4df4e2f0e4f5284c51848bb8358
+}
+
+build() {
+  cd cutter
+  cmake -B build \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCUTTER_ENABLE_PYTHON=ON \
+    -DCUTTER_ENABLE_PYTHON_BINDINGS=ON \
+    -DCUTTER_USE_BUNDLED_RIZIN=OFF \
+    -DCUTTER_USE_ADDITIONAL_RIZIN_PATHS=OFF \
+    -DCUTTER_ENABLE_CRASH_REPORTS=OFF \
+    -DCUTTER_ENABLE_GRAPHVIZ=ON \
+    -DCUTTER_QT6=ON \
+    -DCMAKE_SKIP_RPATH=ON \
+    -DCUTTER_EXTRA_PLUGIN_DIRS=/usr/lib/cutter \
+    -DCUTTER_INCLUDE_GIT_HASH=OFF \
+    -Wno-dev \
+    -G Ninja
+  ninja -C build
+}
+
+package() {
+  cd cutter
+  DESTDIR="${pkgdir}" ninja -C build install
+  install -d "${pkgdir}/usr/share/doc/${pkgname}"
+  cp -a docs/* "${pkgdir}/usr/share/doc/${pkgname}"
+}
+
+# vim: ts=2 sw=2 et:

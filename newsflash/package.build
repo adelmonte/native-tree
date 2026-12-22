@@ -1,0 +1,74 @@
+# Maintainer: adelmonte
+
+pkgname=newsflash
+pkgver=6.1.0
+pkgrel=1
+pkgdesc='Feed reader application designed to complement an already existing web-based RSS reader account'
+arch=(x86_64)
+url='https://apps.gnome.org/NewsFlash/'
+license=(GPL-3.0-or-later)
+groups=(gnome-circle)
+depends=(
+  cairo
+  fontconfig
+  glib2
+  glibc
+  graphene
+  gstreamer
+  gtk4
+  gtksourceview5
+  hicolor-icon-theme
+  libadwaita
+  libclapper
+  libclapper-gtk
+  libgcc
+  libseccomp
+  pango
+  sqlite
+)
+makedepends=(
+  appstream
+  blueprint-compiler
+  clang
+  git
+  meson
+  rust
+  webkitgtk-6.0
+)
+options=(!lto)
+source=("git+https://gitlab.com/news-flash/news_flash_gtk.git#tag=v.$pkgver")
+b2sums=(cc1f10f35eb0f3a1dab4d14474e7fe8dbd27c829e5ab498c567471a5ad2354c13dcf0fa1f9b459c793c972f1ec88f6df7c3b69a9c387b209b623db9db8c1f840)
+
+prepare() {
+  cd news_flash_gtk
+  sed -i "s/version: '0.0.0'/version: '$pkgver'/" meson.build
+
+  CARGO_HOME="$srcdir/build/cargo-home" \
+    cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  # Used to encrypt user passwords.
+  # DO NOT CHANGE
+  export PASSWORD_CRYPT_KEY="ypsSXCLhJngks9qGUAqShd8JjRaZ824wT3e"
+
+  buildbot-meson news_flash_gtk build
+
+  LIBSQLITE3_SYS_USE_PKG_CONFIG=1 \
+    CARGO_PROFILE_RELEASE_LTO=true \
+    CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 \
+    CARGO_PROFILE_RELEASE_DEBUG=2 \
+    CARGO_PROFILE_RELEASE_STRIP=false \
+    meson compile -C build
+}
+
+check() {
+  export PASSWORD_CRYPT_KEY="ypsSXCLhJngks9qGUAqShd8JjRaZ824wT3e"
+  meson test -C build --print-errorlogs --no-rebuild
+}
+
+package() {
+  export PASSWORD_CRYPT_KEY="ypsSXCLhJngks9qGUAqShd8JjRaZ824wT3e"
+  meson install -C build --destdir "$pkgdir" --no-rebuild
+  ln -s io.gitlab.news_flash.NewsFlash "$pkgdir/usr/bin/$pkgname"
+}

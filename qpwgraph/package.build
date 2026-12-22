@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=qpwgraph
+pkgver=1.1.0
+pkgrel=1
+pkgdesc='PipeWire Graph Qt GUI Interface'
+arch=(x86_64)
+url="https://gitlab.freedesktop.org/rncbc/qpwgraph"
+license=(GPL-2.0-or-later)
+groups=(pro-audio)
+depends=(
+  glibc
+  hicolor-icon-theme
+  libgcc
+  libstdc++
+  qt6-base
+  qt6-svg
+)
+makedepends=(
+  alsa-lib
+  cmake
+  pipewire
+)
+source=($url/-/archive/v$pkgver/$pkgname-v$pkgver.tar.gz)
+sha512sums=('257d29724f6535ab2fc0b5659eaab402e22f4291da52e1a9bd5a2f6007bb84ed1fc69290b67cbf3d37233a0bf3016908b309e06d5e2176cae8d95d7b3f600012')
+b2sums=('3bb15f5596c5c0dc781434d1e214c303153416a496750a5a225f5bd8b6ba9f1fd097bbac3b5c9cc173c23b30b14e111a398d8b0dd32f11d9e05a2ace81b49cbf')
+
+build() {
+  local cmake_options=(
+    -B build
+    -D CMAKE_BUILD_TYPE=None
+    -D CMAKE_INSTALL_PREFIX=/usr
+    -S $pkgname-v$pkgver
+    -W no-dev
+  )
+
+  cmake "${cmake_options[@]}"
+  cmake --build build
+}
+
+package() {
+  depends+=(
+    alsa-lib libasound.so
+    libpipewire libpipewire-0.3.so
+  )
+  DESTDIR="$pkgdir" cmake --install build
+}

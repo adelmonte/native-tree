@@ -1,0 +1,94 @@
+# Maintainer: adelmonte
+
+pkgname=muse
+pkgver=4.3.1
+pkgrel=1
+pkgdesc="A digital audio workstation with support for both Audio and MIDI"
+arch=(x86_64)
+url="https://github.com/muse-sequencer/muse"
+license=(GPL-2.0-or-later)
+groups=(pro-audio)
+depends=(
+  glibc
+  hicolor-icon-theme
+  libgcc
+  libstdc++
+  python
+  python-pyqt5
+  python-pyro
+  qt5-base
+  qt5-svg
+)
+makedepends=(
+  alsa-lib
+  cmake
+  dssi
+  extra-cmake-modules
+  fluidsynth
+  glib2
+  jack
+  ladspa
+  liblo
+  liblrdf
+  libsamplerate
+  libsndfile
+  lilv
+  lv2
+  qt5-tools
+  rtaudio
+  rubberband
+  serd
+)
+provides=(
+  dssi-host
+  ladspa-host
+  lv2-host
+  vst-host
+)
+source=(
+  $url/archive/$pkgver/$pkgname-$pkgver.tar.gz
+)
+sha512sums=('e1af7d5b30469194f3e25b0a6536954c78eb7c24761c92d761e7bf9076120fc501d9538911309a47c1c01f4c09dfd3f3f8d50e6a8e7ec4e66a14ae48ce9b8ca3')
+b2sums=('00290e62182ed62f4a9c8a6e06b20d37c711382a2868f4318d5dbf95d5b8ab75ad4477c7364b5085b51430625fd171e372d41d83e82fcc7ee41eac506cd668a2')
+
+prepare() {
+  # rename MusE-INSTALL_NAME to muse, because this reflects the package name
+  sed -e 's/muse-4.3/muse/g' -i $pkgname-$pkgver/src/CMakeLists.txt
+}
+
+build() {
+  local cmake_options=(
+    -B build
+    -D CMAKE_BUILD_TYPE=None
+    -D CMAKE_INSTALL_PREFIX=/usr
+    -D ENABLE_PYTHON=ON
+    -D ENABLE_LV2_GTK2=OFF
+    -S $pkgname-$pkgver/src
+    -W no-dev
+  )
+
+  cmake "${cmake_options[@]}"
+  cmake --build build --verbose
+}
+
+check() {
+  ctest --test-dir build --output-on-failure
+}
+
+package() {
+  depends+=(
+    alsa-lib libasound.so
+    fluidsynth libfluidsynth.so
+    jack libjack.so
+    liblo liblo.so
+    liblrdf liblrdf.so
+    libsamplerate libsamplerate.so
+    libsndfile libsndfile.so
+    lilv liblilv-0.so
+    rtaudio librtaudio.so
+    rubberband librubberband.so
+    serd libserd-0.so
+  )
+
+  DESTDIR="$pkgdir" cmake --install build
+}

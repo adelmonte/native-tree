@@ -1,0 +1,46 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 5c0e2f31..f949a3d3 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -4,3 +4,2 @@ cmake_minimum_required(VERSION 3.13)
+ include_directories(${CMAKE_INSTALL_PREFIX}/include)
+-include_directories(${CMAKE_INSTALL_PREFIX}/include/deepin-ocr-plugin-manager)
+
+@@ -24,8 +23,4 @@ find_package(Dtk${DTK_VERSION_MAJOR} REQUIRED COMPONENTS
+
+-# OCR
+-find_package(PkgConfig REQUIRED)
+-pkg_search_module(OCR_PLUGIN REQUIRED deepin-ocr-plugin-manager)
+-pkg_check_modules(InferenceEngine REQUIRED ncnn opencv_mobile)
+-include_directories(${OCR_PLUGIN_INCLUDE_DIRS})
+-include_directories(${InferenceEngine_INCLUDE_DIRS})
++find_package(OpenCV REQUIRED COMPONENTS core imgproc)
++include_directories(${OpenCV_INCLUDE_DIRS})
+
+@@ -36,2 +31,3 @@ include_directories(src)
+ file(GLOB_RECURSE SRCS CONFIGURE_DEPENDS "./*.h" "./*.cpp")
++list(FILTER SRCS EXCLUDE REGEX ".*/src/ocr/livetextanalyzer\\.(h|cpp)$")
+ file(GLOB_RECURSE QMLSRC ./*.qml)
+@@ -158,4 +154,3 @@ target_link_libraries(${BIN_NAME} PRIVATE
+     pthread
+-    ${InferenceEngine_LIBRARIES}
+-    ${OCR_PLUGIN_LIBRARIES}
++    ${OpenCV_LIBS}
+ )
+diff --git a/src/main.cpp b/src/main.cpp
+index 867d3085..7bb35ff2 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -6,3 +6,2 @@
+ #include "src/cursortool.h"
+-#include "src/ocr/livetextanalyzer.h"
+ #include "src/dbus/applicationadpator.h"
+@@ -195,8 +194,2 @@ int main(int argc, char *argv[])
+
+-    // OCR分析工具
+-    auto liveTextAnalyzer = new LiveTextAnalyzer;
+-    engine.rootContext()->setContextProperty("liveTextAnalyzer", liveTextAnalyzer);
+-    engine.addImageProvider(QLatin1String("liveTextAnalyzer"), liveTextAnalyzer);
+-    qCDebug(logImageViewer) << "LiveTextAnalyzer registered.";
+-
+     // 判断命令行数据，在 QML 前优先加载

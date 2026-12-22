@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=labwc-tweaks
+pkgver=0.3.0
+pkgrel=1
+pkgdesc='GUI settings application for labwc'
+url="https://github.com/labwc/labwc-tweaks"
+arch=(x86_64)
+license=('GPL-2.0-only')
+depends=(
+  glib2
+  glibc
+  hicolor-icon-theme
+  libgcc
+  libstdc++
+  libxml2
+  qt6-base
+)
+makedepends=(
+  cmake
+  git
+  qt6-tools
+)
+optdepends=(
+  'labwc: compositor configured by this tool'
+  'labwc-themes: additional themes for labwc'
+)
+source=("git+https://github.com/labwc/labwc-tweaks#tag=${pkgver}")
+b2sums=('ae94544303ace57f4f4b94294b5c1c93afd6d6e5190bcfd154dcb6ce267e87972b88a348c59e245a75aa06cad741bdfe2ffd5429f17de4d58d78e59bea11245b')
+
+build() {
+  cmake -S "$pkgname" -B build \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -Wno-dev
+  cmake --build build
+}
+
+check() {
+  ctest --test-dir build --output-on-failure
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

@@ -1,0 +1,25 @@
+diff --git a/update_resources.py b/update_resources.py
+index 3d0dbbbf..d8ba769c 100755
+--- a/update_resources.py
++++ b/update_resources.py
+@@ -427,9 +427,9 @@ def formatContributors():
+ 
+ def writeFreezeFile(qtApi: str):
+     repo = pygit2.Repository(SRC_DIR)
+-    headCommit = repo.head.target
++    head = repo.get(repo.head.target)
++    buildDate = datetime.datetime.fromtimestamp(head.commit_time).strftime("%Y-%m-%d %H:%M")
+ 
+-    buildDate = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d")
+     freezeText = textwrap.dedent(f"""\
+         # BEGIN_FREEZE_CONSTS
+         ####################################
+@@ -437,7 +437,7 @@ def writeFreezeFile(qtApi: str):
+         ####################################
+         0  # intentionally trip ruff so CI fails if this block is committed
+ 
+-        APP_FREEZE_COMMIT = "{headCommit}"
++        APP_FREEZE_COMMIT = "{head.id}"
+         APP_FREEZE_DATE = "{buildDate}"
+         APP_FREEZE_QT = "{qtApi.lower()}"
+         # END_FREEZE_CONSTS""")

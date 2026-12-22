@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=python-bcrypt
+pkgver=5.1.0
+pkgrel=1
+pkgdesc="Modern password hashing for your software and your servers"
+arch=(x86_64)
+url="https://github.com/pyca/bcrypt"
+license=(Apache-2.0)
+depends=(
+  glibc
+  libgcc
+  python
+)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools-rust
+  python-wheel
+)
+checkdepends=(python-pytest)
+source=("$pkgname::git+$url#tag=$pkgver")
+sha512sums=('75a72033f43293cb2eb88091e2ed9b9a9f6b6dd704ed4cda73609634048f68dd01c5b031846a6291b27050e95eabc66eb19750a850f3ef475caefc70aeba3955')
+b2sums=('9609a51dc5a50fdbe2e8c37146d2425218fc0302754981ce6808be85734b79bedae94d1fb3f3cf4bab373f07966e96d5f804471a62d18700e2b16dde01eefa48')
+
+build() {
+  cd "$pkgname"
+
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "$pkgname"
+
+  python -m installer --destdir=test_dir dist/*.whl
+
+  local _site_packages=$(python -c "import site; print(site.getsitepackages()[0])")
+  PYTHONPATH="test_dir/$_site_packages:$PYTHONPATH" pytest
+}
+
+package() {
+  cd "$pkgname"
+
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

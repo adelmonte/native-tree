@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=bulky
+pkgver=4.6
+pkgrel=1
+pkgdesc='Utility to rename files and directories'
+arch=(any)
+url='https://github.com/linuxmint/bulky'
+license=(GPL-3.0-or-later)
+groups=(x-apps)
+depends=(
+  bash
+  dconf
+  gdk-pixbuf2
+  glib2
+  gtk3
+  hicolor-icon-theme
+  python
+  python-gobject
+  python-setproctitle
+  python-unidecode
+  python-xapp
+)
+makedepends=(git)
+source=("git+https://github.com/linuxmint/bulky.git#tag=$pkgver")
+b2sums=(164a38dc4b4f014d0add3627fd92726cbedffaa9aabe45726adbfba46a03dd1c887a9368e31ae687e49106329cce1dc3a5f5a7395e2935ad947bf71dbc3954a7)
+
+prepare() {
+  cd $pkgname
+
+  # Set version number
+  sed -i "s/__DEB_VERSION__/$pkgver/" usr/lib/bulky/bulky.py
+}
+
+build() {
+  cd $pkgname
+  make
+}
+
+package() {
+  cd $pkgname
+  cp -r usr "$pkgdir"
+
+  python -m compileall -d /usr/lib "$pkgdir/usr/lib"
+  python -O -m compileall -d /usr/lib "$pkgdir/usr/lib"
+}

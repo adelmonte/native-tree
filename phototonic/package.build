@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=phototonic
+pkgver=3.3.0
+pkgrel=1
+pkgdesc="Image viewer and organizer built with Qt and Exiv2"
+arch=(x86_64)
+url="https://github.com/luebking/${pkgname}"
+license=('GPL-3.0-or-later')
+depends=('exiv2' 'glibc' 'hicolor-icon-theme' 'libgcc' 'libstdc++' 'qt6-base')
+optdepends=('qt6-imageformats: TIFF and TGA support'
+            'qt6-svg: SVG support')
+source=("${url}/archive/v${pkgver}/${pkgname}-${pkgver}.tar.gz")
+sha256sums=('8acffbce557a21b1f1fcf9919365bbc0b4f2dc857259b7311ab654738358834c')
+
+prepare() {
+	sed -i '/INSTALLS +=/ s/ iconPixmaps//' "${pkgname}-${pkgver}/phototonic.pro"
+}
+
+build() {
+	cd "${pkgname}-${pkgver}/"
+	qmake6 PREFIX=/usr phototonic.pro
+	make
+}
+
+package() {
+	make -C "${pkgname}-${pkgver}" INSTALL_ROOT="${pkgdir}" install
+}

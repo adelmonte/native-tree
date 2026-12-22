@@ -1,0 +1,92 @@
+# Maintainer: adelmonte
+
+pkgname=muffin
+pkgver=6.8.7
+pkgrel=1
+pkgdesc='Cinnamon window manager based on Mutter'
+arch=(x86_64)
+url='https://github.com/linuxmint/muffin'
+license=(GPL-2.0-or-later)
+depends=(
+  at-spi2-core
+  cairo
+  cinnamon-desktop
+  cinnamon-settings-daemon
+  dconf
+  fontconfig
+  fribidi
+  gdk-pixbuf2
+  glib2
+  glibc
+  graphene
+  gtk3
+  json-glib
+  libcanberra
+  libdrm
+  libgcc
+  libglvnd
+  libgudev
+  libice
+  libinput
+  libpipewire
+  libsm
+  libwacom
+  libx11
+  libxau
+  libxcb
+  libxcomposite
+  libxcursor
+  libxdamage
+  libxext
+  libxfixes
+  libxi
+  libxinerama
+  libxkbcommon
+  libxkbcommon-x11
+  libxkbfile
+  libxrandr
+  libxtst
+  mesa
+  pango
+  pipewire
+  python
+  startup-notification
+  libudev
+  wayland
+  xenity
+  xorg-xwayland
+)
+makedepends=(
+  egl-wayland
+  git
+  glib2-devel
+  gobject-introspection
+  meson
+  wayland-protocols
+)
+source=(
+  "git+https://github.com/linuxmint/muffin.git#tag=$pkgver"
+  muffin-menu-icon.patch
+)
+b2sums=(
+  cd2a42ea40d3b73c8f6d3ee843eb76150c00457ecc02d22ae973236be0c074058f5c67191f9cc8a2988513f9b8e0a2f2ebaec9ac1e9f48b9c293b606330005c3
+  2c9cdbbcf01d81cc0b6aaf5d819512fec18fb53f70622ef2cb0ff404480a4af46b57bd9fc7ad26b897d0600e9ada32f685344b96c172fbdf88a952a842732e21
+)
+
+prepare() {
+  cd $pkgname
+
+  # Use window icon for the menu button if available
+  git apply -3 ../muffin-menu-icon.patch
+}
+
+build() {
+  buildbot-meson $pkgname build \
+    -D egl_device=true \
+    -D wayland_eglstream=true
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir="$pkgdir"
+}

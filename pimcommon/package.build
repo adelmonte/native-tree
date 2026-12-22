@@ -1,0 +1,53 @@
+# Maintainer: adelmonte
+
+pkgname=pimcommon
+pkgver=26.12.0
+pkgrel=1
+pkgdesc='Common libraries for KDE PIM'
+arch=(x86_64)
+url='https://kontact.kde.org'
+license=(LGPL-2.0-or-later)
+depends=(akonadi
+         akonadi-contacts
+         akonadi-search
+         glibc
+         kcmutils
+         kcodecs
+         kcolorscheme
+         kcompletion
+         kconfig
+         kcontacts
+         kcoreaddons
+         ki18n
+         kimap
+         kio
+         kitemmodels
+         kldap
+         knewstuff
+         ktextaddons
+         kwidgetsaddons
+         kxmlgui
+         libgcc
+         libkdepim
+         libstdc++
+         plasma-activities
+         purpose
+         qt6-base)
+makedepends=(extra-cmake-modules
+             qt6-tools)
+source=(https://download.kde.org/stable/release-service/$pkgver/src/$pkgname-$pkgver.tar.xz{,.sig})
+sha256sums=('6dd750e8d0241a1b8469bb56b7c19be33d744cb746320acaf7a23a8d1b54bf51'
+            'SKIP')
+validpgpkeys=(CA262C6C83DE4D2FB28A332A3A6A4DB839EAA6D7  # Albert Astals Cid
+              F23275E4BF10AFC1DF6914A6DBD2CE893E2D1C87  # Christoph Feck
+              D81C0CB38EB725EF6691C385BB463350D6EF31EF) # Heiko Becker
+
+build() {
+  cmake -B build -S $pkgname-$pkgver \
+    -DBUILD_TESTING=OFF
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

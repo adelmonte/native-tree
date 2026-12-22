@@ -1,0 +1,81 @@
+# Maintainer: adelmonte
+
+pkgname=sonic-visualiser
+pkgver=5.2.3
+pkgrel=1
+pkgdesc="A viewer and analyser of music audio files."
+arch=(x86_64)
+url="https://www.sonicvisualiser.org/"
+license=(GPL-2.0-or-later)
+groups=(pro-audio)
+depends=(
+  glibc
+  hicolor-icon-theme
+  libgcc
+  libmad
+  libstdc++
+  opusfile
+  qt6-base
+  qt6-svg
+  vamp-plugin-sdk
+)
+makedepends=(
+  alsa-lib
+  bzip2
+  capnproto
+  fftw
+  libfishsound
+  libid3tag
+  liblo
+  liblrdf
+  liboggz
+  libpulse
+  libsamplerate
+  libsndfile
+  meson
+  portaudio
+  rubberband
+  serd
+  sord
+)
+provides=(vamp-host)
+source=(
+  https://github.com/$pkgname/$pkgname/releases/download/sv_v$pkgver/$pkgname-$pkgver.tar.gz
+)
+sha512sums=('5d900171e16183ec4d5d97c319a74f8d1a53693d832d8317ad23e3f5fe7132e171c3877d4946b46fbd9d86b2563a7a8fa91a59c81de5ccd99d36109712b576e6')
+b2sums=('02b6d1800c073ce1bd716315d759ec05ccb5ed1e6af1d2b0c6932d0c415dae59d64e8c41e53dc096aba0cc5dec9d17be8247763022a122315df931d644fd304a')
+
+build() {
+  buildbot-meson build $pkgname-$pkgver
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  depends+=(
+    alsa-lib libasound.so
+    bzip2 libbz2.so
+    capnproto libcapnp.so libkj.so
+    fftw libfftw3.so
+    libfishsound libfishsound.so
+    libid3tag libid3tag.so
+    liblo liblo.so
+    liblrdf liblrdf.so
+    liboggz liboggz.so
+    libpulse libpulse.so
+    libsamplerate libsamplerate.so
+    libsndfile libsndfile.so
+    portaudio libportaudio.so
+    rubberband librubberband.so
+    serd libserd-0.so
+    sord libsord-0.so
+  )
+
+  DESTDIR="$pkgdir" meson install -C build
+  install -vDm 644 $pkgname-$pkgver/samples/* -t "$pkgdir/usr/share/$pkgname/samples"
+  install -vDm 644 $pkgname-$pkgver/templates/* -t "$pkgdir/usr/share/$pkgname/templates"
+  install -vDm 644 $pkgname-$pkgver/{CHANGELOG,CITATION,README{,_OSC}.md} -t "$pkgdir/usr/share/doc/$pkgname"
+}

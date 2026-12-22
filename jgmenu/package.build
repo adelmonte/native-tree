@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=jgmenu
+pkgver=4.7.1
+pkgrel=1
+pkgdesc="Simple, independent, contemporary-looking X11 menu, designed for scripting, ricing and tweaking"
+arch=(x86_64)
+url="https://www.github.com/johanmalm/jgmenu"
+license=('GPL')
+depends=('libx11' 'cairo' 'pango' 'libxrandr' 'librsvg' 'libxml2' 'glib2' 'menu-cache' 'python')
+source=("${pkgname}-${pkgver}.tar.gz::https://www.github.com/johanmalm/jgmenu/archive/v${pkgver}.tar.gz")
+sha256sums=('3901a524306f2d530d32b985fa867663fb4986605ccce2d82bd8744aedbafc77')
+
+build() {
+	cd "$pkgname-$pkgver"
+	./configure --prefix=/usr --with-lx --with-pmenu
+	make
+}
+
+check(){
+	cd "$pkgname-$pkgver"
+	make test
+}
+
+package() {
+	cd "$pkgname-$pkgver"
+	make DESTDIR="$pkgdir" prefix=/usr install
+}

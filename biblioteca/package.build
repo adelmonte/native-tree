@@ -1,0 +1,73 @@
+# Maintainer: adelmonte
+
+pkgname=biblioteca
+pkgver=1.8
+pkgrel=1
+pkgdesc='API documentation viewer for GNOME'
+arch=(any)
+url='https://apps.gnome.org/Biblioteca/'
+license=(GPL-3.0-only)
+groups=(gnome-circle)
+depends=(
+  bash
+  dconf
+  gjs
+  glib2
+  glib2-docs
+  gtk4
+  gtk4-docs
+  hicolor-icon-theme
+  libadwaita
+  webkitgtk-6.0
+)
+makedepends=(
+  appstream
+  blueprint-compiler
+  git
+  meson
+)
+install=biblioteca.install
+source=(
+  "git+https://github.com/workbenchdev/Biblioteca.git#tag=v$pkgver"
+  git+https://github.com/sonnyp/troll.git
+  biblioteca-no-flatpak.patch
+  'biblioteca-build-index.toml'
+)
+b2sums=(
+  67f3ec67e90a4ebd61486653a33cece656a4d6fba818b6c3237ccc7e559bee7d2c114aa59c9d750ed9cc700b9f60251cc620dae78ea9ddc34247192b6729bc64
+  SKIP
+  f034f380cddd13538ec2e09085fa58112b79d9ec9474939e6dc8e19df642fb07181ed710df24b18b6612e7ae734ada054fb0306a1d56159fa2f48640cccf3e00
+  'aede4ad0e4abc7f8938b9f49a6114f0c200aa8149cb6e5ee49e5e31d52f6b34a0abd6f690931876421c6857ba4555e66455ede8772d2232000d081342a30a85b'
+)
+
+prepare() {
+  cd Biblioteca
+
+  git submodule init
+  git submodule set-url troll "$srcdir/troll"
+  git -c protocol.file.allow=always submodule update
+
+  # Don't check if running under Flatpak
+  git apply -3 ../biblioteca-no-flatpak.patch
+
+  # Fix paths
+  sed -i 's|/app/share/|/usr/share/|' build-aux/build-index.js src/{Shortcuts,window}.*
+  sed -i -e 's|/app/bin/||' -e '/build-index/d' src/meson.build
+}
+
+build() {
+  buildbot-meson Biblioteca build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs --no-rebuild
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir" --no-rebuild
+
+  # Install script for building doc-index.json on install
+  install -Dm755 -t "$pkgdir/usr/share/app.drey.Biblioteca/" Biblioteca/build-aux/build-index.js
+  install -Dm644 -t "$pkgdir/usr/share/native/hooks/" biblioteca-build-index.toml
+}

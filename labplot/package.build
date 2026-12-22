@@ -1,0 +1,88 @@
+# Maintainer: adelmonte
+
+pkgname=labplot
+pkgver=3.0.0
+pkgrel=1
+arch=(x86_64)
+pkgdesc='KDE Application for interactive graphing and analysis of scientific data'
+url='https://labplot.kde.org/'
+license=(GPL-2.0-or-later)
+depends=(
+  arrow
+  cantor
+  cblas
+  cfitsio
+  dbc-parser-cpp
+  discount
+  fftw
+  glibc
+  gsl
+  hdf5
+  karchive
+  kcolorscheme
+  kcompletion
+  kconfig
+  kconfigwidgets
+  kcoreaddons
+  kcrash
+  ki18n
+  kiconthemes
+  kio
+  kparts
+  ktexteditor
+  ktextwidgets
+  kuserfeedback
+  kwidgetsaddons
+  kxmlgui
+  libcerf
+  libgcc
+  libixion
+  libmatio
+  liborcus
+  liborigin
+  libstdc++
+  lz4
+  netcdf
+  poppler-qt6
+  purpose
+  qt-advanced-docking-system
+  qt6-base
+  qt6-mqtt
+  qt6-serialport
+  qt6-svg
+  qxlsx
+  readstat
+  syntax-highlighting
+  vector-blf
+  zlib
+  zstd
+)
+makedepends=(
+  boost
+  eigen
+  extra-cmake-modules
+  kdoctools
+  pyside6
+  shiboken6-generator
+)
+optdepends=(
+  'pyside6: Python bindings'
+)
+source=(
+  https://download.kde.org/stable/$pkgname/$pkgname-$pkgver.tar.xz
+)
+sha256sums=('db64f8844607ab3fc938735c1b2f40e200e4565111532d4b8a1088f26c2c07e8')
+
+build() {
+  cmake -B build -S $pkgname-$pkgver \
+    -DENABLE_TESTS=OFF \
+    -DLOCAL_DBC_PARSER=OFF \
+    -DLOCAL_VECTOR_BLF=OFF \
+    -DENABLE_LOCAL_QADS=OFF \
+    -DCMAKE_CXX_FLAGS="$CXXFLAGS -I/usr/include/qtadvanceddocking-qt6/"
+  cmake --build build
+}
+
+package(){
+  DESTDIR="$pkgdir" cmake --install build
+}

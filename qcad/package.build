@@ -1,0 +1,101 @@
+# Maintainer: adelmonte
+
+pkgname=qcad
+pkgver=27.1.0.0
+pkgrel=1
+pkgdesc='A 2D CAD package based upon Qt'
+arch=(x86_64)
+url="https://www.qcad.org"
+license=('GPL-3.0-or-later')
+options=('!staticlibs')
+depends=(
+  'qt6-svg'
+  'libgcc'
+  'libstdc++'
+  'qt6-tools'
+  'qt6-shadertools'
+  'qt6-5compat'
+  'qt6-declarative'
+)
+makedepends=('glu' 'cmake' 'ninja' 'vulkan-headers')
+source=(
+    "$pkgname-$pkgver.tar.gz::https://github.com/qcad/qcad/archive/refs/tags/v$pkgver.tar.gz"
+    "qtjsapi-$pkgver.tar.gz::https://github.com/qcad/qtjsapi/archive/refs/tags/v$pkgver.tar.gz"
+    "qcadjsapi-$pkgver.tar.gz::https://github.com/qcad/qcadjsapi/archive/refs/tags/v$pkgver.tar.gz"
+    "qcad-launcher"
+)
+sha512sums=('b3e838dc80b2bb56a774b0b528f07cd20d94c56cb001fb1401f6d4b72df7e83b0dbc273e5144023523c6190da62ff51d023999ae35e067eb1663776200bf7b01'
+            '36a7d041243f02cf66cbf6ae234374892d17a4e96618be8a71f1e36a2015584e57290010233974fce34b688f683aec98fb9419135c5bda670a0f642450f7d59c'
+            'e3bf7f653086a77e6f5022b9ed3f4fbe3939c4543f842768cd77a64384d1e59a787c7f4f3d36c76ace2a00287c9d0f4cb9976c6925f3e8ccd590c9bf2ee1404c'
+            'de4002ea72e17f89911fdf32f1c36c3c3d5bff040ca79be74530bfbdb4b65e7da2345923d1cfc7da245f9bc8308d24027e984c0ffbbb7a8cf85c1e1a163aca6f')
+
+prepare() {
+  ln -s qcad-$pkgver qcad
+  ln -s qtjsapi-$pkgver qtjsapi
+  ln -s qcadjsapi-$pkgver qcadjsapi
+}
+
+build() {
+  cd "$srcdir/qtjsapi-$pkgver"
+  cmake \
+      -DCMAKE_INSTALL_RPATH=/usr/lib/qcad \
+      -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON \
+      -DCMAKE_BUILD_TYPE=Release \
+      -G Ninja \
+      .
+  ninja -v -j4
+
+  cd "$srcdir/qcad-$pkgver"
+  cmake \
+      -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+      -DCMAKE_INSTALL_RPATH=/usr/lib/qcad \
+      -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON \
+      -DBUILD_QT6=ON \
+      -DCMAKE_BUILD_TYPE=Release \
+      -G Ninja \
+      .
+  ninja -v $MAKEFLAGS
+
+  cd "$srcdir/qcadjsapi-$pkgver"
+  cmake \
+      -DCMAKE_INSTALL_RPATH=/usr/lib/qcad \
+      -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON \
+      -DCMAKE_BUILD_TYPE=Release \
+      -G Ninja \
+      .
+  ninja -v -j4
+
+  cd "$srcdir/qcad-$pkgver"
+  # prepare the rest of the release items
+  cp -a \
+      examples \
+      fonts \
+      libraries \
+      linetypes \
+      patterns \
+      scripts \
+      themes \
+      ts \
+      plugins \
+      release/
+  cp readme.txt release/
+}
+
+package() {
+  cd qcad-$pkgver
+
+  install -dm755 "$pkgdir"/usr/lib/qcad
+  cp -a release/* "$pkgdir"/usr/lib/qcad
+
+  # install man
+  install -Dm644 qcad.1 "$pkgdir"/usr/share/man/man1/qcad.1
+
+  # desktop
+  install -Dm644 scripts/qcad_icon.png "$pkgdir"/usr/share/pixmaps/org.qcad.QCAD.png
+  install -Dm644 scripts/qcad_icon.svg "$pkgdir"/usr/share/icons/hicolor/scalable/apps/org.qcad.QCAD.svg
+  install -Dm644 qcad.desktop "$pkgdir"/usr/share/applications/org.qcad.QCAD.desktop
+
+  # qcad launcher
+  install -dm755 "$pkgdir/usr/bin"
+  install -Dm755 "$srcdir/qcad-launcher" "$pkgdir/usr/bin/qcad"
+}

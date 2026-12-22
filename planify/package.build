@@ -1,0 +1,62 @@
+# Maintainer: adelmonte
+
+pkgname=planify
+pkgver=4.21.3
+pkgrel=1
+pkgdesc='Task manager with Todoist, Nextcloud and CalDAV support designed for GNOME'
+arch=(x86_64)
+url='https://useplanify.com/'
+license=(GPL-3.0-or-later)
+depends=(
+  cairo
+  chrono
+  dconf
+  evolution-data-server
+  glib2
+  glibc
+  gtk4
+  gtksourceview5
+  gxml
+  hicolor-icon-theme
+  icu
+  json-glib
+  libadwaita
+  libgee
+  libgoa
+  libical
+  libportal
+  libportal-gtk4
+  libsecret
+  libsoup3
+  libspelling
+  pango
+  sqlite
+)
+makedepends=(
+  git
+  meson
+  vala
+)
+source=("git+https://github.com/alainm23/planify.git#tag=v$pkgver")
+b2sums=('45ca15b0c72941070af74a0d4d2ec8a009424cec5aa604638a71a40086b46e141d187cdf71b73aaca9923aca3b5b87bc3268712d3bc246f171f5bc608686da9b')
+
+prepare() {
+  cd $pkgname
+}
+
+build() {
+  buildbot-meson $pkgname build
+  meson compile -C build
+}
+
+check() {
+  # core test needs installed GSettings schema
+  meson test -C build --print-errorlogs --exclude io.github.alainm23.planify:core
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  ln -s io.github.alainm23.planify "$pkgdir/usr/bin/planify"
+  ln -s io.github.alainm23.planify.cli "$pkgdir/usr/bin/planify-cli"
+  ln -s io.github.alainm23.planify.quick-add "$pkgdir/usr/bin/planify-quick-add"
+}

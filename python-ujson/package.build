@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=python-ujson
+_pkgname=ultrajson
+pkgver=6.1.0
+pkgrel=1
+pkgdesc="Ultra fast JSON encoder and decoder for Python"
+url="https://github.com/ultrajson/ultrajson"
+arch=(x86_64)
+license=('BSD')
+depends=('python')
+makedepends=(python-setuptools-scm python-wheel python-build python-installer)
+checkdepends=('python-pytest')
+source=(https://github.com/ultrajson/ultrajson/archive/$pkgver/$pkgname-$pkgver.tar.gz)
+sha512sums=('d3ab9c227dff738d168af60a7a8b09ec1633461a7e9e8f6cfa871ed78a0361851a28961c9b43935fc32464f8a35ea98a7dd7fb07bff9207ca9f71fc737c9496e')
+b2sums=('84051e877887662263b7334d3aab19593feca804822b3d70642b94e92f95712acea3a9c6e38cf3ed8356391321c861f9e8dc1145a3bf0614b80463300a28f897')
+
+export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+
+build() {
+  cd ${_pkgname}-${pkgver}
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd ${_pkgname}-${pkgver}
+  local PYTHONVERSION="$(python -c 'import sys; print("{}{}".format(sys.version_info.major, sys.version_info.minor))')"
+  PYTHONPATH="build/lib.linux-${CARCH}-cpython-${PYTHONVERSION}" pytest
+}
+
+package() {
+  cd ${_pkgname}-${pkgver}
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm 644 LICENSE.txt -t "${pkgdir}/usr/share/licenses/${pkgname}"
+  install -Dm 644 README.md -t "${pkgdir}/usr/share/doc/${pkgname}"
+}
+
+# vim: ts=2 sw=2 et:
