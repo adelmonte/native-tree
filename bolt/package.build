@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: bolt
 
 pkgname=bolt
 pkgver=0.9.11
-pkgrel=1
+pkgrel=2
 pkgdesc="Thunderbolt 3 device manager"
 arch=(x86_64)
 url="https://gitlab.freedesktop.org/bolt/bolt"
@@ -11,8 +10,10 @@ license=('LGPL-2.1-or-later')
 depends=('polkit' 'libudev' 'udev')
 makedepends=('asciidoc' 'meson' 'python-setuptools' 'patch' 'glib2-devel')
 checkdepends=('umockdev')
-source=(https://gitlab.freedesktop.org/$pkgname/$pkgname/-/archive/$pkgver/$pkgname-$pkgver.tar.gz)
-sha256sums=('cde4fc6d4a188e37d088cf59a5b2d174ac4b03d57bf9d084d711ba92105c33c0')
+source=(https://gitlab.freedesktop.org/$pkgname/$pkgname/-/archive/$pkgver/$pkgname-$pkgver.tar.gz
+        'bolt.toml')
+sha256sums=('cde4fc6d4a188e37d088cf59a5b2d174ac4b03d57bf9d084d711ba92105c33c0'
+            '5df11c1694383a36589c85e95996acc9da8e02453707a5a0977cae6f03ac0feb')
 
 build() {
   cd $pkgname-$pkgver
@@ -31,4 +32,6 @@ package() {
   cd $pkgname-$pkgver
 
   meson install -C ../build --destdir "${pkgdir}"
+
+  install -Dm644 "$srcdir/bolt.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

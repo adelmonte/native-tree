@@ -34,6 +34,7 @@ makedepends=(
 checkdepends=(
   procps-ng
 )
+bootstrap_without=(graphviz rubygems)
 options=('!emptydirs')
 source=(
   "https://cache.ruby-lang.org/pub/ruby/${pkgver:0:3}/ruby-${pkgver}.tar.xz"
@@ -41,7 +42,7 @@ source=(
 sha512sums=('6a2df57f072ea341ce219d2d2c6a719dda976ad53d51f1c344d623bd64a4449642b49a9c81311daf367c19d42a11e2d92ac8bb343ff8bf0697247cc09b4b6eae')
 b2sums=('1a03076f5c256145a254a8e9edb83e599e06366f8fe3559ad4639cd4a20403feb970b675c4f083a2d3f18dd008d48d6b9c4285ee2af4941e94efb4a9944c227a')
 
-_bootstrap=0
+_bootstrap=$BOOTSTRAP
 _rubyver="${pkgver:0:3}.0"
 _bundled_gems=(
   abbrev
@@ -248,6 +249,9 @@ package_ruby() {
   )
   conflicts=("${replaces[@]}")
   provides+=("${_default_gems[@]/#/ruby-}")
+  # A first build has all of these itself.
+  provides+=($( ((BOOTSTRAP)) && echo rubygems "${_default_tool_gems[@]/#/ruby-}" "${_bundled_gems[@]/#/ruby-}" ))
+  conflicts+=($( ((BOOTSTRAP)) && echo rubygems "${_default_tool_gems[@]/#/ruby-}" "${_bundled_gems[@]/#/ruby-}" ))
 
   cd "ruby-${pkgver}"
 

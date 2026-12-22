@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: dnsmasq
 
 pkgname=dnsmasq
 pkgver=2.93
-pkgrel=1
+pkgrel=2
 pkgdesc='Lightweight, easy to configure DNS forwarder and DHCP server'
 url='http://www.thekelleys.org.uk/dnsmasq/doc.html'
 arch=(x86_64)
@@ -14,11 +13,13 @@ backup=('etc/dnsmasq.conf')
 validpgpkeys=('D6EACBD6EE46B834248D111215CDDA6AE19135A2') # Simon Kelley
 source=("http://www.thekelleys.org.uk/${pkgname}/${pkgname}-${pkgver}.tar.xz"{,.asc}
         '0001-Fix-race-in-TCP-process-to-parent-pipe.patch'
-        'dnsmasq.sysusers')
+        'dnsmasq.sysusers'
+        'dnsmasq.toml')
 sha256sums=('0c00d4e5c97c8306e5fb932b348b34269c9c29a0e7df0e8e82958b407092bc19'
             'SKIP'
             '500e274a06cd1b537fa29262d4e37f0c8a53c4b3a77824cba274b507f9e1d0b4'
-            'e805d41b291dfe6988d6896d311ff2fa62d8291067572f3db1059b0217f31aff')
+            'e805d41b291dfe6988d6896d311ff2fa62d8291067572f3db1059b0217f31aff'
+            '2d9a7c05b174cbc6db8867f28817d2bc3c10abbd25a877db447a563ae0f73f5d')
 
 _build_copts='-DHAVE_CONNTRACK -DHAVE_DBUS -DHAVE_DNSSEC -DHAVE_LIBIDN2 -DHAVE_NFTSET'
 
@@ -72,4 +73,6 @@ package() {
 
   install -Dm0755 -t "${pkgdir}"/usr/bin/ 'contrib/lease-tools/dhcp_'{release{,6},lease_time}
   install -Dm0644 -t "${pkgdir}"/usr/share/man/man1 'contrib/lease-tools/dhcp_'{release{,6},lease_time}.1
+
+  install -Dm644 "$srcdir/dnsmasq.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

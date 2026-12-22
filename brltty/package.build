@@ -1,5 +1,4 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: brltty-device@ brltty@
 
 pkgbase=brltty
 pkgname=(
@@ -11,7 +10,7 @@ pkgname=(
   tcl-brltty
 )
 pkgver=6.9.1
-pkgrel=1
+pkgrel=2
 pkgdesc="Braille display driver for Linux/Unix"
 arch=(x86_64)
 url="https://brltty.app"
@@ -51,13 +50,16 @@ source=(
   https://github.com/brltty/brltty/archive/refs/tags/${pkgbase^^}-$pkgver.tar.gz
   $pkgname-6.8-lock-brltty-user.patch
   $pkgname-6.8-udev-tty-perms.rules
+  'brltty.toml'
 )
 sha512sums=('b6a7f8907ffb0c31fa34fcbf76154ce3635b9059676cbefc997bdbc06875dc1e3b64baf47f7e9661214ea20502528fc8139a3e3377a73c960e4ecd5c471e9589'
             '2f1dba4fa5495913837972030fbcf1c265c90d481d9e0f96ff89c6cab082f7a6b0594c5c7ca6ea446eb76c8f483c7ed57ede58480898ae003261e6373440862c'
-            'dd210599e467a073f891554c7d3991dce90fa0506a7aef28c43a1543d94073e8d561d36c909511778d4bfcc198cac04f146966edf4462d5e553224a72864f6f3')
+            'dd210599e467a073f891554c7d3991dce90fa0506a7aef28c43a1543d94073e8d561d36c909511778d4bfcc198cac04f146966edf4462d5e553224a72864f6f3'
+            '7c5887c85dd99edc547c512e6d9bd73e361c49b938370d51869a63ad324bd5e356d6861a262d5fc46f058cf2cfbbd49961ab19610e8be64c4fc22582e0686818')
 b2sums=('ea55e5d6e93bece0d287aa99bb45f0480e7f24b353ac19dfd52297172c891376d846194be177625830ae108fed5c51509223ec9c0cbd1c3a6bf40038c95aa4f8'
         '76fd46571dab803c39a1663e52293c7e1ee9232b6241528e708bca072c7f9bd270c1961b960bece7f91331a259042b8dfc9a8e77f7dc463944b305700fe0c8f6'
-        '7110448b42799195abbc6f9711ebe25cdbc95056833764332c343a2d6e1201c8b590644db46a2d6612fa96740cb7da8cc7f72bb329127ae3bb6c8351efcde260')
+        '7110448b42799195abbc6f9711ebe25cdbc95056833764332c343a2d6e1201c8b590644db46a2d6612fa96740cb7da8cc7f72bb329127ae3bb6c8351efcde260'
+        '990f89e49141902a2b00f4a760768c1598ca88073ec157d7ba03ad0a520ecc56bd76f39dcb1c34f5b17c79b31cdb3f973a3267dc378ccda33158ec468c68d42c')
 
 prepare() {
   cd $pkgbase-${pkgbase^^}-$pkgver
@@ -153,6 +155,8 @@ package_brltty() {
   _pick tcl-$pkgbase usr/bin/brltty-prologue.tcl
   _pick tcl-$pkgbase usr/lib/brlapi-*/libbrlapi_tcl.so
   _pick tcl-$pkgbase usr/lib/brlapi-*/pkgIndex.tcl
+
+  install -Dm644 "$srcdir/brltty.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 package_brltty-udev-generic() {

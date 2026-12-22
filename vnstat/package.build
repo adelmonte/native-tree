@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: vnstat
+
+pkgname=vnstat
+pkgver=2.14
+pkgrel=1
+pkgdesc="A console-based network traffic monitor"
+arch=(x86_64)
+url="https://humdi.net/vnstat/"
+license=('GPL')
+depends=('bash' 'sqlite')
+makedepends=('gd' 'git')
+optdepends=('gd: image output')
+backup=(etc/vnstat.conf)
+source=(git+https://github.com/vergoh/vnstat.git#tag=v${pkgver})
+sha256sums=('b6dc6919eaa25379e9f735eb15023d09957509f9109486621be33df72798babd')
+#validpgpkeys=(23EF1DD76E65248FB055201ADAFE84E63D140114) # Teemu Toivola
+
+prepare() {
+  cd $pkgname
+  autoreconf -fiv
+}
+
+build() {
+  cd $pkgname
+  ./configure --prefix=/usr --sbindir=/usr/bin --sysconfdir=/etc
+  make
+}
+
+package() {
+  cd $pkgname
+  make DESTDIR="$pkgdir" install
+  install -Dm0755 examples/vnstat.cgi -t "$pkgdir"/usr/share/doc/vnstat/examples
+}

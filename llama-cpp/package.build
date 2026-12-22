@@ -1,0 +1,57 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: llama-server-system llama-server-user llama-server
+
+pkgname=llama-cpp
+pkgver=1.2.0
+pkgrel=1
+pkgdesc='LLM inference in C/C++'
+arch=(x86_64)
+url=https://github.com/ggml-org/llama.cpp
+license=(MIT)
+depends=(
+  ggml
+  glibc
+  libgcc
+  libstdc++
+  openssl
+)
+conflicts=(llama-cpp)
+provides=(llama-cpp)
+replaces=(
+  llama-cpp-rocm
+  llama-cpp-vulkan
+)
+makedepends=(
+  cmake
+  git
+  ninja
+  npm
+)
+source=(git+https://github.com/ggml-org/llama.cpp.git#tag=v${pkgver})
+b2sums=('5c454a82a37893d80418929a82150be6158c620e356312df85f9d51f3102c399e1c878b3c1a5de875b0dacf0890a10f23aec2a1d6d86737795d053d048a326fa')
+
+build() {
+  (
+    cd "./llama.cpp/ui/apps/chat"
+    NPM_CONFIG_ALLOW_REMOTE=root npm ci --ignore-scripts
+    npm run build
+  )
+
+  cmake -S llama.cpp -B build -G Ninja \
+      -DCMAKE_BUILD_TYPE=Release \
+      -DCMAKE_INSTALL_PREFIX=/usr \
+      -DLLAMA_BUILD_APP=OFF \
+      -DLLAMA_BUILD_EXAMPLES=ON \
+      -DLLAMA_BUILD_SERVER=ON \
+      -DLLAMA_BUILD_TESTS=OFF \
+      -DLLAMA_BUILD_TOOLS=ON \
+      -DLLAMA_BUILD_UI=ON \
+      -DLLAMA_USE_SYSTEM_GGML=ON
+  cmake --build build
+}
+
+package() {
+  DESTDIR="${pkgdir}" cmake --install build
+  install -Dm 644 llama.cpp/LICENSE -t "${pkgdir}"/usr/share/licenses/${pkgname}
+  mkdir -p "${pkgdir}"/usr/share/llama/models
+}

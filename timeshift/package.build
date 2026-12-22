@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=timeshift
+pkgver=26.11.3
+pkgrel=1
+pkgdesc="A system restore utility for Linux"
+url="https://github.com/linuxmint/timeshift"
+arch=(x86_64)
+license=('GPL-2.0-or-later')
+depends=('libgee' 'json-glib' 'gtk3' 'vte3' 'rsync' 'xapp' 'cronie')
+makedepends=('help2man' 'meson' 'vala')
+optdepends=('btrfs-progs: For BTRFS support'
+            'grub-btrfs: For BTRFS snapshots in GRUB')
+source=("${pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/${pkgver}.tar.gz")
+sha256sums=('dee88d53425845339e951cccf4c96110e09b537f67a751f207b42a6dbe9bb3bc')
+
+build() {
+	buildbot-meson "${pkgname}-${pkgver}" build
+	meson compile -C build
+}
+
+check() {
+	meson test -C build
+}
+
+package() {
+	meson install -C build --destdir "${pkgdir}"
+}

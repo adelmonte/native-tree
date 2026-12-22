@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=showmethekey
+pkgver=1.22.0
+pkgrel=1
+pkgdesc="A screenkey alternative that works under Wayland via libinput."
+arch=(x86_64)
+url="https://showmethekey.alynx.one/"
+license=("Apache-2.0")
+depends=(
+	'cairo'
+	'dconf'
+	'glib2'
+	'glibc'
+	'gtk4'
+	'hicolor-icon-theme'
+	'json-glib'
+	'libadwaita'
+	'libevdev'
+	'libgcc'
+	'libinput'
+	'libx11'
+	'libxkbcommon'
+	'pango'
+	'polkit'
+	libudev
+)
+makedepends=("meson" "glib2-devel")
+source=("${pkgname}-${pkgver}.tar.gz::https://github.com/AlynxZhou/${pkgname}/archive/v${pkgver}.tar.gz")
+sha512sums=('25ce9de8171bcdaf9b7aed150720c916c90d08192a949fe74f6bb574f6fd1f07c00357648beaf5f246b18fe1f8df979bc38a9c582b4f949145310602457e917a')
+
+build() {
+	buildbot-meson "${pkgname}-${pkgver}" build
+	meson compile -C build
+}
+
+package() {
+	meson install -C build --destdir "${pkgdir}"
+}

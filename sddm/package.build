@@ -2,7 +2,7 @@
 
 pkgname=sddm
 pkgver=0.21.0
-pkgrel=1
+pkgrel=2
 pkgdesc='QML based X11 and Wayland display manager'
 arch=(x86_64)
 url='https://github.com/sddm/sddm'
@@ -33,8 +33,10 @@ backup=('usr/share/sddm/scripts/Xsetup'
         'etc/pam.d/sddm-autologin'
         'etc/pam.d/sddm-greeter')
 provides=(display-manager)
-source=(git+https://github.com/$pkgname/$pkgname#tag=v$pkgver)
-sha256sums=('67394c93f331fc02f89559f68e149a992efaed07690f548e6a83ec384ebb8000')
+source=(git+https://github.com/$pkgname/$pkgname#tag=v$pkgver
+        'sddm.toml')
+sha256sums=('67394c93f331fc02f89559f68e149a992efaed07690f548e6a83ec384ebb8000'
+            'e50043a5296f7aef91541adc69c315ccbc4940a38f4070394c7e9e9cf083ad08')
 
 prepare() {
   git -C $pkgname cherry-pick -n 228778c2b4b7e26db1e1d69fe484ed75c5791c3a # Fix build with cmake 4
@@ -68,12 +70,6 @@ package() {
   DESTDIR="$pkgdir" cmake --install build5/components
 
   install -Dm644 /dev/stdin "$pkgdir"/usr/lib/sysusers.d/sddm.conf <<< 'u sddm - "SDDM Greeter Account" /var/lib/sddm -'
-  install -Dm644 /dev/stdin "$pkgdir"/usr/lib/supervisor/sddm.toml <<'END'
-description = "The login screen (SDDM)"
-run = "/usr/bin/sddm"
-needs = ["dbus"]
-wants = ["udev-settle"]
-END
 
   install -d "$pkgdir"/usr/lib/sddm/sddm.conf.d
   "$pkgdir"/usr/bin/sddm --example-config > "$pkgdir"/usr/lib/sddm/sddm.conf.d/default.conf
@@ -86,4 +82,6 @@ END
       -e 's|^CompositorCommand=.*|CompositorCommand=kwin_wayland --drm --no-lockscreen --no-global-shortcuts --locale1|' \
       -i "$pkgdir"/usr/lib/sddm/sddm.conf.d/default.conf
   sed -e "/^InputMethod/s/qtvirtualkeyboard//" -i "$pkgdir"/usr/lib/sddm/sddm.conf.d/default.conf
+
+  install -Dm644 "$srcdir/sddm.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

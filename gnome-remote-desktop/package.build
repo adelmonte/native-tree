@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: gnome-remote-desktop-configuration gnome-remote-desktop-pcscd gnome-remote-desktop
 
 pkgname=gnome-remote-desktop
 pkgver=51.1
-pkgrel=1
+pkgrel=2
 pkgdesc="GNOME Remote Desktop server"
 url="https://gitlab.gnome.org/GNOME/gnome-remote-desktop"
 arch=(x86_64)
@@ -45,9 +44,11 @@ groups=(gnome)
 source=(
   "git+$url.git#tag=${pkgver/[a-z]/.&}"
   0001-Lock-user-account.patch
+  'gnome-remote-desktop.toml'
 )
 b2sums=('40f94ed01c21720028d4fe77bb9d49f66235c81eb2c2b82cb122c5522c73da5d22f9f14c41efef214710106c2062a105a78d9ff185aa2501f928f507e89243c1'
-        '11fd01261925345e6e918b7525d107abf9fcf41d58fdc3701d05d0f36f8d77876b1df2bc31d318e83bf371818a993264c0def15a4b490196598922cb820f4389')
+        '11fd01261925345e6e918b7525d107abf9fcf41d58fdc3701d05d0f36f8d77876b1df2bc31d318e83bf371818a993264c0def15a4b490196598922cb820f4389'
+        'c7fd33c673591efc25731f14149f9baed774ff5cac3a4cf08d2efa19af2c8b28342d843abaf232053be3c352391501ad433d7c463fd83f036ac360173cb54de2')
 validpgpkeys=(
   8307C0A224BABDA1BABD0EB9A6EEEC9E0136164A # Jonas Ådahl
   E60DADB5546D3F01AF35B87289F540EAB24513E2 # Ray Strode
@@ -73,6 +74,8 @@ build() {
 
 package() {
   meson install -C build --no-rebuild --destdir "$pkgdir"
+
+  install -Dm644 "$srcdir/gnome-remote-desktop.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 # vim:set sw=2 sts=-1 et:

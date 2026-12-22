@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+# The part of BlueZ that sends and receives files. The package bluez is built
+# without it.
+pkgname=bluez-obex
+pkgver=5.88
+pkgrel=1
+pkgdesc="Object Exchange daemon for sharing content over Bluetooth"
+url="http://www.bluez.org/"
+arch=(x86_64)
+license=(GPL-2.0-only)
+depends=(dbus glib2 glibc libical readline)
+makedepends=(git python-docutils python-pygments)
+source=("bluez::git+https://github.com/bluez/bluez.git#tag=$pkgver")
+b2sums=('debb4734eb5b59028a6194588c635652b8d170d74d2730d28cc60e0d4c01e682d594f9f65612c82a7ba2b60cc6b0fc362f4619846689fb8c24ebbece435b9637')
+
+prepare() {
+  cd bluez
+  autoreconf -vfi
+}
+
+build() {
+  cd bluez
+  ./configure \
+    --prefix=/usr \
+    --mandir=/usr/share/man \
+    --sysconfdir=/etc \
+    --localstatedir=/var \
+    --libexecdir=/usr/lib \
+    --with-dbusconfdir=/usr/share \
+    --disable-systemd \
+    --disable-udev \
+    --disable-cups \
+    --enable-obex
+  make
+}
+
+package() {
+  cd bluez
+  make DESTDIR="$srcdir/all" install
+
+  # Everything else is in the package bluez.
+  install -Dm755 "$srcdir"/all/usr/lib/bluetooth/obexd -t "$pkgdir"/usr/lib/bluetooth
+  install -Dm644 "$srcdir"/all/usr/share/dbus-1/services/org.bluez.obex.service -t "$pkgdir"/usr/share/dbus-1/services
+  install -Dm644 "$srcdir"/all/usr/share/man/man5/org.bluez.obex.*.5 -t "$pkgdir"/usr/share/man/man5
+  install -Dm755 tools/{obexctl,obex-client-tool,obex-server-tool} -t "$pkgdir"/usr/bin
+}

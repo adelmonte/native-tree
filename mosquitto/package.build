@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: mosquitto
 
 pkgname=mosquitto
 pkgver=2.1.2
-pkgrel=1
+pkgrel=2
 pkgdesc="An Open Source MQTT Broker"
 arch=(x86_64)
 url="https://mosquitto.org/"
@@ -39,11 +38,13 @@ checkdepends=(
 source=(
   https://mosquitto.org/files/source/mosquitto-$pkgver.tar.gz{,.asc}
   "sysusers_mosquitto.conf"
+  'mosquitto.toml'
 )
 backup=("etc/$pkgname/$pkgname.conf")
 sha512sums=('f75bf9461680c35ec1c9837bec33490f3709df0adee3bb1ef69151e61b6afabc36dc562f54de43cb11fa7aa57417100d30be83fafc0d6585308f239f0a4a40d5'
             'SKIP'
-            '22b7472ad47f077bef025c476ca9181b0e0ccefce84a7ee0b5a212a84ddd1e46f6f6e64b0722d9d359178c74e74920fe95bcee7ea895449f2aa26e284b4b11b1')
+            '22b7472ad47f077bef025c476ca9181b0e0ccefce84a7ee0b5a212a84ddd1e46f6f6e64b0722d9d359178c74e74920fe95bcee7ea895449f2aa26e284b4b11b1'
+            'c0afa3effd021f76570ecef9bdc01d9df636f6c74a599433c273508b565707794013cf73897ea611641a24ae106cc12d17d7cfe189179f8208199217c704526d')
 validpgpkeys=('A0D6EEA1DCAE49A635A3B2F0779B22DFB3E717B7')
 
 prepare() {
@@ -93,4 +94,6 @@ package() {
   install -vDm 644 sysusers_mosquitto.conf "${pkgdir}"/usr/lib/sysusers.d/mosquitto.conf
 
   mv "$pkgdir"/etc/mosquitto/mosquitto.conf{.example,}
+
+  install -Dm644 "$srcdir/mosquitto.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

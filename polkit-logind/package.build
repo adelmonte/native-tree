@@ -1,0 +1,76 @@
+# Maintainer: adelmonte
+
+# polkit for systems with systemd or elogind: it asks logind who is logged in
+# at the screen. The package polkit asks ConsoleKit.
+pkgbase=polkit-logind
+pkgname=(polkit-systemd polkit-elogind)
+pkgver=128
+pkgrel=1
+url="https://github.com/polkit-org/polkit"
+arch=(x86_64)
+license=(LGPL-2.0-or-later)
+depends=(
+  duktape
+  expat
+  glib2
+  glibc
+  libgcc
+  pam
+)
+makedepends=(
+  dbus
+  elogind
+  git
+  glib2-devel
+  gobject-introspection
+  gtk-doc
+  meson
+  systemd-libs
+)
+checkdepends=(python-dbusmock)
+provides=("polkit=$pkgver" libpolkit-{agent,gobject}-1.so)
+conflicts=(polkit)
+source=(
+  "polkit::git+$url#tag=$pkgver"
+  'polkitd.toml'
+)
+b2sums=('c14ca008a1f2ba5c04fff3d0c0fd6cc4c4114fdd46709fca756f00ceb894ed0f9b8ff55df3656035172d9e6753fe862371e9ceb5368fdcba198b0359f574ec33'
+        '1bc56e3bd32b3920186fb6936613e3b6ef572bc6a3db37741b931839bc853f0a68cee2846960e1edea866c62ed1c6ffc363a6459b1a32b6d6ecb7a4084e62355')
+
+build() {
+  local tracking meson_options=(
+    -D examples=true
+    -D gettext=true
+    -D gtk_doc=true
+    -D man=true
+    -D tests=true
+  )
+
+  for tracking in logind elogind; do
+    buildbot-meson -D session_tracking=$tracking polkit build-$tracking "${meson_options[@]}"
+    meson compile -C build-$tracking
+  done
+}
+
+check() {
+  meson test -C build-logind --print-errorlogs -t 3
+  meson test -C build-elogind --print-errorlogs -t 3
+}
+
+package_polkit-systemd() {
+  pkgdesc="Application development toolkit for controlling system-wide privileges, for systemd"
+  depends+=(systemd-libs)
+
+  meson install -C build-logind --no-rebuild --destdir "$pkgdir"
+}
+
+package_polkit-elogind() {
+  pkgdesc="Application development toolkit for controlling system-wide privileges, for elogind"
+  depends+=(elogind)
+
+  meson install -C build-elogind --no-rebuild --destdir "$pkgdir"
+
+  install -Dm644 "$srcdir/polkitd.toml" -t "$pkgdir/usr/lib/supervisor/"
+}
+
+# vim:set sw=2 sts=-1 et:

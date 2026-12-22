@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: dhcpcd dhcpcd@ dhcpcd_
 
 pkgname=dhcpcd
 pkgver=10.5.3
-pkgrel=1
+pkgrel=2
 pkgdesc="DHCP/ IPv4LL/ IPv6RA/ DHCPv6 client"
 url="https://roy.marples.name/projects/dhcpcd/"
 arch=(x86_64)
@@ -23,15 +22,21 @@ source=(
   https://github.com/NetworkConfiguration/$pkgname/releases/download/v$pkgver/$pkgname-$pkgver.tar.xz{,.asc}
   $pkgname.sysusers
   $pkgname.tmpfiles
+  'dhcpcd.toml'
+  'dhcpcd@.toml'
 )
 sha256sums=('d6ed68a8ab4abe8759c5ec35545d2b3e4abbb9bf3c184d2c7a88eb4cac887fe1'
             'SKIP'
             '32cecb466f491d73aec546f72f37048ee3042b00c35df3d2dde43296e7505c9e'
-            '1ca593a91d537766d073e71cfab87881e6f6a2ccb5236a45531d5520b3af7a31')
+            '1ca593a91d537766d073e71cfab87881e6f6a2ccb5236a45531d5520b3af7a31'
+            '12f8d515e29b9f186523782e0d42e3cbdd5fc0bf9031693da59e414af9d62e1b'
+            '9a626a6ba2d6438e24b620cf238f16a2f8a360f25f25a0a4fe975ce224c12514')
 b2sums=('b4bbbcc9649d396fee73b1c188271fd6400bad80f24b79256d499824c922af34ba56e30543ddd79d48bfd598c2a736d30640d58d609565682607eba89c67c6c7'
         'SKIP'
         'f9b6e9f9a9f6ca781c3993d9dbccbb2a5a7f9c471c4b736b4b21511ce28a0e44c23e60ef6b74cbe7141942cde55115feb9e78df5ab389af7e064685521e40916'
-        'fab9f56a694b2bcaa26ebd4040984778ea4a3cccd57f17a0eb724a9fc4750157d97d9d0db747932c3b386938fe2bf1d6a4ba609cc5cc3a6b0e1ae39404ba21be')
+        'fab9f56a694b2bcaa26ebd4040984778ea4a3cccd57f17a0eb724a9fc4750157d97d9d0db747932c3b386938fe2bf1d6a4ba609cc5cc3a6b0e1ae39404ba21be'
+        'bb24bdf96bc3995d1209c7b0f594d90d0c31826ace2997145e0394145bc55d5f04547b7408ba3ee539e7789173ca1364a2acecfbf69b531f24b9fa1c0b6c7a05'
+        '7d1623318f0c6c127030bcd62cdb85d735704ba68b94ec74afa2b004abe15fcb21af0ecbcb434ee383a42b3d78fe844f959ea4b7bc743269be32924d0ff64185')
 validpgpkeys=('A785ED2755955D9E93EA59F6597F97EA9AD45549')  # Roy Marples (NetBSD)
 
 prepare() {
@@ -67,4 +72,6 @@ package() {
   # strip files that somehow won't get stripped automatically
   strip "$pkgdir/usr/bin/$pkgname"
   strip "$pkgdir/usr/lib/$pkgname/dev/udev.so"
+
+  install -Dm644 "$srcdir/dhcpcd.toml" "$srcdir/dhcpcd@.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

@@ -1,0 +1,209 @@
+# Maintainer: adelmonte
+
+# systemd as the system's init and what comes with it, for those who pick it.
+# It has its own udev, sysusers and tmpfiles, so it conflicts with the
+# packages udev, libudev, esysusers and etmpfiles, and provides them.
+pkgbase=systemd
+pkgname=(systemd systemd-libs systemd-resolvconf systemd-sysvcompat)
+pkgver=263
+pkgrel=1
+arch=(x86_64)
+license=(LGPL-2.1-or-later)
+url='https://www.github.com/systemd/systemd'
+makedepends=(
+    'acl' 'audit' 'bash-completion' 'cryptsetup' 'curl' 'docbook-xsl' 'git' 'gnutls' 'gperf' 'kbd' 'kmod' 'libarchive' 'libelf'
+    'libfido2' 'libgcrypt' 'libidn2' 'libmicrohttpd' 'libpwquality' 'libseccomp' 'libxcrypt' 'libxkbcommon' 'libxslt'
+    'linux-api-headers' 'lz4' 'meson' 'openssl' 'p11-kit' 'pam' 'pcre2' 'python-jinja' 'python-lxml' 'python-pyelftools'
+    'qrencode' 'rsync' 'shadow' 'tpm2-tss' 'util-linux' 'xz' 'zstd'
+)
+validpgpkeys=('63CDA1E5D3FC22B998D20DD6327F26951A015CC4'  # Lennart Poettering <lennart@poettering.net>
+              'A9EA9081724FFAE0484C35A1A81CEA22BC8C7E2E'  # Luca Boccassi <luca.boccassi@gmail.com>
+              '9A774DB5DB996C154EBBFBFDA0099A18E29326E1'  # Yu Watanabe <watanabe.yu+github@gmail.com>
+              '5C251B5FC54EB2F80F407AAAC54CA336CFEB557E') # Zbigniew Jędrzejewski-Szmek <zbyszek@in.waw.pl>
+source=("git+https://github.com/systemd/systemd#tag=v$pkgver?signed"
+        'systemd-hook'
+        'systemd-user.pam'
+        '20-systemd-sysusers.toml'
+        '21-systemd-tmpfiles.toml'
+        '25-systemd-binfmt.toml'
+        '25-systemd-catalog.toml'
+        '25-systemd-hwdb.toml'
+        '25-systemd-sysctl.toml'
+        '30-systemd-daemon-reload-system.toml'
+        '30-systemd-daemon-reload-user.toml'
+        '35-systemd-udev-reload.toml'
+        '36-systemd-modules-load.toml')
+sha512sums=('37a59de78dc0b27b5a21e5ff0c747f30b11887ca07ce119cea3b2c80faf44e6b579d4ea05344757286654a826c2528784d92cfef7216ca74327e58b9113f2b23'
+            'bfae8af443d05956ffdb0ab6b44bee0c9d1bb4fb1373f0a73766274b76864b85c427aa15a1294342cf4787f9f1de607ca7caa642a5145089ca29334b12f2bcf4'
+            '5689e4a2f8051a5603a028be02cf75f5b0129342a187084339a895e26b6993984262e11225366ebad45eb10d42c939b57cec409536b730e9e1a4da222aa58e38'
+            'ac05ceb95d929e0bc42124feff984dba06a1b414dae6e977f0c0943e32d37134a51d5e5c55b53112bf9cc4f4fbf616d829d381236dc9fac8635831a711dc8edd'
+            'e04101b7629b29dc2b6b6ad5deb1e77ee70a80061a273b8a496e801b20b864166a2423e38dfc0b47d227fd2d3ed40b15e4bfee189786073639de36b098caeb42'
+            '746184e2bb4f9936c2d62e53dd071c530c510d3b5cbee8776153f28e95a69db4d45c1d12a28ea28fb6fec434acc380c1806a19a83e4f6681eddd08c36e03766a'
+            '4b963aabebb029478e1d4c7e05ded2c3a13f8c6124c78bcdcb4e794bae3bc045107463394344d39e6f979ce1f4f15d8a16d9411e101b22c2c5a3bb864a47c1bd'
+            '723d7e3d0d956a47810e9a3dda430c6bee74604625e70b5948571d668012491d834bd0aac0010025c83bbaa0c8c1d5d444294b02ce49f203810f77ed061d78ca'
+            'd10cc533ef44893afb689a914d8fe8488b1bfda044999e656d38f68de82a887fb0aa998c7b893968958d37fc7b1c155996aebd2c0837e568655a570d23f5cf8f'
+            '4105907cb8b69c9f34ba6a3cca59ae68f427e28d65439c8b15f72b37f575d7a0d2a30067a3bac0fda67aa014c13d5467021e312e88a78a18e77d6e6df78ab93d'
+            'bcb86854bb7caeec655f8403caeff29d8622d0212f98375cbbecd2e4a67adc4fe830b35bc791049b2812ddc2082fb85fdb7aecfab80e81ede5dfdd0d1c63eb82'
+            'cf55f1a59ad93ab3e12fc8e3748d29ee9401ff67f6ee3e597ca7f75ddfd073166cd20c5b3720eacc4c14f630bb1e3a31be02a4300256bb9a5f28a97cb053a812'
+            '7c912bfd44c93785b12f4a2954a4f60a1be8b23706dab9b74cbcc1b67d85bec84f1591939e220e4c9a3bf4bee61cd8bd9b5e48c356b486fe85c1ccaefac3d3d8')
+
+prepare() {
+    cd systemd
+
+    # Device groups by the names this system's /etc/group has: optical,
+    # uucp and storage (upstream: cdrom, dialout, tape).
+    sed -i "s/'cdrom-gid'/'optical-gid'/; s/'dialout-gid'/'uucp-gid'/; s/'tape-gid'/'storage-gid'/" meson.build
+    sed -i 's/cdrom-gid/optical-gid/; s/"cdrom" group/"optical" group/; s/dialout-gid/uucp-gid/; s/"dialout" group/"uucp" group/; s/tape-gid/storage-gid/; s/"tape" group/"storage" group/' meson_options.txt
+    sed -i 's/GROUP="dialout"/GROUP="uucp"/; s/GROUP="cdrom"/GROUP="optical"/; s/GROUP="tape"/GROUP="storage"/' rules.d/50-udev-default.rules.in
+    sed -i -E 's/^g cdrom +\{\{CDROM_GID *\}\}/g optical {{OPTICAL_GID}}/; s/^g dialout +\{\{DIALOUT_GID *\}\}/g uucp    {{UUCP_GID   }}/; s/^g tape +\{\{TAPE_GID *\}\}/g storage {{STORAGE_GID}}/' sysusers.d/basic.conf.in
+    ! grep -qE 'GROUP="(dialout|cdrom|tape)"' rules.d/50-udev-default.rules.in
+    ! grep -qE '^g (cdrom|dialout|tape) ' sysusers.d/basic.conf.in
+}
+
+build() {
+    local _meson_options=(
+        -Dversion-tag="$pkgver-$pkgrel-native"
+        -Dvcs-tag=false
+        -Dshared-lib-tag="$pkgver-$pkgrel"
+        -Dmode=release
+
+        -Dapparmor=disabled
+        -Dbootloader=enabled
+        -Dbpf-framework=disabled
+        -Dhtml=disabled
+        -Dima=false
+        -Dman=enabled
+        -Drust=disabled
+        -Dselinux=disabled
+        -Dukify=disabled
+        -Dxenctrl=disabled
+
+        -Dcompat-sysv-interfaces=false
+        -Ddbuspolicydir=/usr/share/dbus-1/system.d
+        -Ddefault-dnssec=no
+        -Ddefault-kill-user-processes=false
+        -Ddefault-locale='C.UTF-8'
+        -Dlocalegen-path=/usr/bin/locale-gen
+        -Dnologin-path=/usr/bin/nologin
+        -Drpmmacrosdir=no
+        -Dsshdprivsepdir=/usr/share/empty.sshd
+
+        # Nobody's servers unless you name them, in resolved.conf and timesyncd.conf.
+        -Ddns-servers=''
+        -Dntp-servers=''
+
+        -Dsbat-distro='native'
+        -Dsbat-distro-summary='native'
+        -Dsbat-distro-pkgname="$pkgbase"
+        -Dsbat-distro-version="$pkgver"
+    )
+
+    buildbot-meson systemd build "${_meson_options[@]}"
+    meson compile -C build
+}
+
+check() {
+    meson test -C build --print-errorlogs
+}
+
+package_systemd() {
+    pkgdesc='System and service manager'
+    license+=('CC0-1.0' 'GPL-2.0-or-later' 'MIT-0')
+    depends=("systemd-libs=$pkgver" 'acl' 'audit' 'bash' 'cryptsetup' 'dbus' 'glibc' 'hwdata' 'kbd' 'kmod' 'libelf' 'libgcc'
+             'libgcrypt' 'libidn2' 'libseccomp' 'libxcrypt' 'lz4' 'openssl' 'pam' 'pcre2' 'util-linux' 'xz')
+    optdepends=('systemd-sysvcompat: start the system with it (init, reboot, poweroff)'
+                'systemd-resolvconf: resolvconf for systemd-resolved'
+                'polkit-systemd: allowing users to manage the system'
+                'dbus-systemd: the message bus as a service of systemd'
+                'pambase-systemd: logins as sessions of logind'
+                'curl: systemd-journal-upload, machinectl pull-tar and pull-raw'
+                'gnutls: systemd-journal-gatewayd and systemd-journal-remote'
+                'libarchive: convert DDIs to tarballs'
+                'libfido2: unlocking LUKS2 volumes with a FIDO2 token'
+                'libmicrohttpd: systemd-journal-gatewayd and systemd-journal-remote'
+                'libpwquality: check password quality'
+                'p11-kit: support PKCS#11'
+                'qrencode: show QR codes'
+                'tpm2-tss: unlocking LUKS2 volumes with TPM2')
+    provides=("udev=$pkgver" "esysusers=$pkgver" "etmpfiles=$pkgver")
+    conflicts=('udev' 'esysusers' 'etmpfiles')
+    backup=(etc/systemd/{coredump,homed,journald,journal-remote,journal-upload,logind,networkd,oomd,pstore,resolved,sleep,system,timesyncd,user}.conf
+            etc/udev/{iocost,udev}.conf)
+    install=systemd.install
+
+    meson install -C build --no-rebuild --destdir "$pkgdir" --quiet
+
+    # The libraries are packaged apart, for programs that link them.
+    install -d systemd-libs/{lib,man8}
+    mv "$pkgdir"/usr/lib/lib{nss,systemd,udev}*.so* systemd-libs/lib/
+    mv "$pkgdir"/usr/lib/pkgconfig systemd-libs/lib/pkgconfig
+    mv "$pkgdir"/usr/include systemd-libs/include
+    mv "$pkgdir"/usr/share/man/man3 systemd-libs/man3
+    mv "$pkgdir"/usr/share/man/man8/*nss* systemd-libs/man8/
+
+    # So is what makes it the system's init, and resolvconf.
+    rm "$pkgdir"/usr/bin/{halt,init,poweroff,reboot,shutdown,resolvconf}
+    rm "$pkgdir"/usr/share/man/man1/{init,resolvconf}.1
+    rm "$pkgdir"/usr/share/man/man8/{halt,poweroff,reboot,shutdown}.8
+
+    # The package filesystem has these.
+    rm "$pkgdir"/usr/share/factory/etc/{issue,nsswitch.conf}
+    sed -i -e '/^C \/etc\/nsswitch\.conf/d' -e '/^C \/etc\/issue/d' "$pkgdir"/usr/lib/tmpfiles.d/etc.conf
+
+    # Services stay off until somebody turns them on.
+    echo 'disable *' > "$pkgdir"/usr/lib/systemd/system-preset/99-default.preset
+
+    install -dm2755 "$pkgdir"/var/log/journal
+    install -dm700 "$pkgdir"/etc/cryptsetup-keys.d
+
+    # The names other packages here know them by.
+    ln -s systemd-sysusers "$pkgdir"/usr/bin/esysusers
+    ln -s systemd-tmpfiles "$pkgdir"/usr/bin/etmpfiles
+    ln -s systemd-hwdb "$pkgdir"/usr/bin/udev-hwdb
+    ln -s kernel-install "$pkgdir"/usr/bin/installkernel
+
+    install -Dm644 "$srcdir"/systemd-user.pam "$pkgdir"/usr/lib/pam.d/systemd-user
+    install -Dm755 "$srcdir"/systemd-hook -t "$pkgdir"/usr/share/native/scripts
+    install -Dm644 "$srcdir"/*-systemd-*.toml -t "$pkgdir"/usr/share/native/hooks
+}
+
+package_systemd-libs() {
+    pkgdesc='systemd client libraries, with libudev'
+    depends=('glibc' 'libgcc' 'libgcrypt' 'lz4' 'xz' 'zstd')
+    license+=('CC0-1.0' 'GPL-2.0-or-later WITH Linux-syscall-note')
+    provides=('libsystemd.so' "libudev=$pkgver" 'libudev.so')
+    conflicts=('libudev')
+
+    install -d "$pkgdir"/usr/share/man
+    mv systemd-libs/lib "$pkgdir"/usr/lib
+    mv systemd-libs/include "$pkgdir"/usr/include
+    mv systemd-libs/man3 "$pkgdir"/usr/share/man/man3
+    mv systemd-libs/man8 "$pkgdir"/usr/share/man/man8
+}
+
+package_systemd-resolvconf() {
+    pkgdesc='resolvconf for systemd-resolved'
+    depends=("systemd=$pkgver")
+    provides=('openresolv' 'resolvconf')
+    conflicts=('openresolv' 'resolvconf')
+
+    install -d "$pkgdir"/usr/bin
+    ln -s resolvectl "$pkgdir"/usr/bin/resolvconf
+    install -Dm644 build/man/resolvconf.1 -t "$pkgdir"/usr/share/man/man1
+}
+
+package_systemd-sysvcompat() {
+    pkgdesc="Use systemd as the system's init (power commands, /usr/bin/init)"
+    depends=("systemd=$pkgver")
+    conflicts=('init-sv-init')
+
+    install -Dm644 build/man/init.1 -t "$pkgdir"/usr/share/man/man1
+    install -Dm644 build/man/{halt,poweroff,reboot,shutdown}.8 -t "$pkgdir"/usr/share/man/man8
+
+    install -d "$pkgdir"/usr/bin
+    ln -s ../lib/systemd/systemd "$pkgdir"/usr/bin/init
+    local tool
+    for tool in halt poweroff reboot shutdown; do
+        ln -s systemctl "$pkgdir"/usr/bin/$tool
+    done
+}

@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=iperf
+pkgver=2.2.1
+pkgrel=1
+pkgdesc='A tool to measure maximum TCP bandwidth'
+arch=(x86_64)
+url='https://sourceforge.net/projects/iperf2/'
+license=('LicenseRef-IPerf')
+depends=(
+  'glibc'
+  'libgcc'
+  'libstdc++'
+)
+source=(
+  "https://downloads.sourceforge.net/iperf2/iperf-$pkgver.tar.gz"
+  'iperf-tcp.toml'
+  'iperf-udp.toml'
+)
+sha256sums=('754ab0a7e28033dbea81308ef424bc7df4d6e2fe31b60cc536b61b51fefbd8fb'
+            '722912a13e2bcdd476d73f450440b16ebf5f6a9014a8254d7316f202c74ab3ef'
+            '66f71baf0da88fee5d5cf1ec3044fcb810c5941d01d8eae5c29d288ef1705069')
+
+build() {
+  cd $pkgname-$pkgver
+  ./configure --prefix=/usr \
+    --enable-ipv6 \
+    --enable-multicast \
+    --enable-threads \
+    --enable-fastsampling
+  make
+}
+
+package() {
+  pushd $pkgname-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/iperf/LICENSE"
+  popd
+  install -Dm644 iperf-tcp.toml "$pkgdir/usr/lib/supervisor/iperf-tcp.toml"
+  install -Dm644 iperf-udp.toml "$pkgdir/usr/lib/supervisor/iperf-udp.toml"
+}
+
+# vim:set ts=2 sw=2 et:

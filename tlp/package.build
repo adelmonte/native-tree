@@ -1,5 +1,4 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: tlp-pd tlp
 
 pkgbase=tlp
 pkgname=(
@@ -8,13 +7,17 @@ pkgname=(
   tlp-rdw
 )
 pkgver=1.11.0
-pkgrel=1
+pkgrel=2
 arch=(any)
 url=https://linrunner.de/en/tlp/tlp.html
 license=(GPL-2.0-or-later)
 makedepends=(git)
-source=(git+https://github.com/linrunner/TLP.git#tag=${pkgver})
-sha256sums=('e14e9ab75b8dad12e5c540bd2d960ce500bcf8c44c8c9559e3f66ef1313ca979')
+source=(git+https://github.com/linrunner/TLP.git#tag=${pkgver}
+        'tlp-pd.toml'
+        'tlp.toml')
+sha256sums=('e14e9ab75b8dad12e5c540bd2d960ce500bcf8c44c8c9559e3f66ef1313ca979'
+            'add995431f978563440098d3148c6177c4e4e413c919344d653b56abfc5e3595'
+            '5ef7c7e38e1b3e4be0053b40cc4034f2323e76aa5237b9ee12aadf6c32fe081e')
 
 package_tlp() {
   pkgdesc='Linux Advanced Power Management'
@@ -42,6 +45,8 @@ package_tlp() {
   export TLP_WITH_SYSTEMD=0
 
   make DESTDIR="${pkgdir}" -C TLP install-tlp install-man-tlp
+
+  install -Dm644 "$srcdir/tlp.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 package_tlp-pd() {
@@ -60,6 +65,8 @@ package_tlp-pd() {
   )
 
   make DESTDIR="${pkgdir}" -C TLP install-pd install-man-pd
+
+  install -Dm644 "$srcdir/tlp-pd.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 package_tlp-rdw() {

@@ -1,0 +1,89 @@
+# Maintainer: adelmonte
+
+pkgname=contour
+pkgver=0.8.0.9335
+pkgrel=1
+pkgdesc="Modern C++ Terminal Emulator"
+arch=(x86_64)
+url="https://github.com/contour-terminal/contour"
+license=('Apache-2.0')
+depends=(
+  fontconfig
+  freetype2
+  glibc
+  harfbuzz
+  libgcc
+  libssh2
+  libstdc++
+  'libunicode>=0.9.5'
+  libutempter
+  libxcb
+  openssl-3
+  qt6-5compat
+  qt6-base
+  qt6-declarative
+  qt6-multimedia
+  qt6-shadertools
+  wayland
+  yaml-cpp
+)
+makedepends=(
+  boxed-cpp
+  catch2
+  cmake
+  extra-cmake-modules
+  git
+  libxml2
+  microsoft-gsl
+  ninja
+  python
+  range-v3
+  reflection-cpp
+)
+optdepends=('ncurses: for contour terminfo database')
+source=(
+  "$pkgname::git+$url.git#tag=v$pkgver"
+  libunicode-0.9.5.patch
+)
+sha512sums=('3b0d7ec0655eba4f5fb0221d29cbcfdfa4f81cc1b433b9cef520a33d9a0a8a2de12ba349ee6e099c50e655427e9552111c8d7ed62b729c2f32cb7a6589befc05'
+            'ef59869d663df354859452759963db93a7344e338772a464fcc77e25b1016376eb711b375ba128b0fc158284a0086993ae4f97e533668de3bce7809bcbd39284')
+
+prepare() {
+  cd $pkgname
+  patch -Np1 -i ../libunicode-0.9.5.patch
+}
+
+build() {
+  cmake -DCONTOUR_WITH_SYSTEMD=OFF -S $pkgname -Bbuild \
+    -GNinja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DOPENSSL_INCLUDE_DIR=/usr/include/openssl-3 \
+    -DOPENSSL_SSL_LIBRARY=/usr/lib/openssl-3/libssl.so \
+    -DOPENSSL_CRYPTO_LIBRARY=/usr/lib/openssl-3/libcrypto.so \
+    -DCONTOUR_USE_CPM=OFF \
+    -DCONTOUR_TESTING=ON
+  cmake --build build
+}
+
+check() {
+  # for running tests, it is (currently) expected to be executed
+  # from within the source code's project root directory, in order to
+  # access some test files.
+  cd $pkgname
+  ../build/src/contour/contour version
+  ../build/src/crispy/crispy_test
+  ../build/src/vtparser/vtparser_test
+  ../build/src/vtbackend/vtbackend_test
+}
+
+package() {
+  DESTDIR="${pkgdir}" cmake --install build
+
+  # provided by ncurses now
+  rm -rf "${pkgdir}/usr/share/terminfo"
+
+  install -vDm644 -t "$pkgdir/usr/share/licenses/$pkgname" $pkgname/LICENSE.txt
+}
+
+# vim:set sw=2 sts=2 et:

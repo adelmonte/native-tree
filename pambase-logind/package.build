@@ -1,0 +1,55 @@
+# Maintainer: adelmonte
+
+# pambase for systems with systemd or elogind: a login becomes a session of
+# logind's, which also makes the user's runtime directory. Everything else is
+# as in the package pambase.
+pkgbase=pambase-logind
+pkgname=(pambase-systemd pambase-elogind)
+pkgver=20260616
+pkgrel=1
+arch=(any)
+url="https://github.com/adelmonte/native"
+license=(GPL-3.0-or-later)
+provides=("pambase=$pkgver")
+conflicts=(pambase)
+backup=(
+  etc/pam.d/system-auth
+  etc/pam.d/system-local-login
+  etc/pam.d/system-login
+  etc/pam.d/system-remote-login
+  etc/pam.d/system-services
+  etc/pam.d/other
+)
+_files=(
+  system-auth
+  system-local-login
+  system-login
+  system-remote-login
+  system-services
+  other
+)
+source=("${_files[@]}" system-login.elogind)
+sha512sums=('afcca27d03a3fd1cc5daeb960ff0b317284cfec005683e39bda6ff16a371121ebae59decfe7739c0ee90c04490940a60dfee64f637acaf8a2cb0f153b8bfc845'
+            '83cc3d84ef5afded9afd4d347132901b9adcbd8b21be45b80d010370a2082e8388a713eb78d052944bc47b07fd7383edf18e2674d9d0545215cc45e14a2e14b1'
+            '93688052c2d8864b255396482443105111ab9391a5160b2d62f7cbc98048af72e2550823b79a66185abdaab59afd000fd1f74886169e58644ea0a5dcf8cfc6d7'
+            '83cc3d84ef5afded9afd4d347132901b9adcbd8b21be45b80d010370a2082e8388a713eb78d052944bc47b07fd7383edf18e2674d9d0545215cc45e14a2e14b1'
+            '5c2947f8644803783d19cc97ddc19fdaa234dac41a939edd32c9452e78bb2a4751bceeb4737d0791fb122ca932b8b941aab869b6dec3146bf90e94517d31724a'
+            'df554f70f017dd3f6023a3c62b95d19123eaf41c08deaac0c4bc343fcce6eeefcf468910f7cb9ba58ee2846abb88091d18d718eb0228e38f6ce26ebced94c407'
+            '3398559e5ad2d30eec01e26e2d5705e9b05eeeab727adbcf10fc509e4d83c5c10cefaed766b073d7907ffa307ba6a19ba58506beee7a59b324bbbdcb0c210d3d')
+
+package_pambase-systemd() {
+  pkgdesc="Base PAM configuration for services, for systemd"
+  depends=(systemd)
+
+  install -vDm 644 "${_files[@]}" -t "$pkgdir/etc/pam.d/"
+}
+
+package_pambase-elogind() {
+  pkgdesc="Base PAM configuration for services, for elogind"
+  depends=(elogind)
+
+  install -vDm 644 "${_files[@]}" -t "$pkgdir/etc/pam.d/"
+  install -vm 644 system-login.elogind "$pkgdir/etc/pam.d/system-login"
+}
+
+# vim:set ts=2 sw=2 et:

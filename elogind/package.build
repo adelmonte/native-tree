@@ -1,0 +1,62 @@
+# Maintainer: adelmonte
+
+pkgname=elogind
+pkgver=257.16
+pkgrel=1
+pkgdesc="systemd's login manager on its own, for systems without systemd"
+arch=(x86_64)
+url='https://github.com/elogind/elogind'
+license=(GPL-2.0-or-later LGPL-2.1-or-later)
+depends=(acl audit dbus glibc libcap libgcc libudev pam util-linux)
+makedepends=(docbook-xsl git gperf libxslt meson polkit python-jinja)
+optdepends=('polkit-elogind: allowing users to shut down, restart and suspend'
+            'pambase-elogind: logins as sessions of elogind')
+provides=(libelogind.so)
+conflicts=(systemd session-daemon)
+backup=(etc/elogind/{logind,sleep}.conf)
+source=("git+$url#tag=v$pkgver?signed"
+        'elogind.toml')
+sha512sums=('c377386dc5f227d79bc01fdf0e3daab3367984dbd4c20576d1a913ae7934e88cef98b0abe536aa3188b7e105ce2f390e0988da6f56b626ad1dbdd4d7bfeec4d1'
+            'a38a33cbae339bfaa677d47d69948ef556ee6f3d95ca70b46728016d54777903c6744bfd214c88ca3bf09f2b37fe9aef9547676f68e3d366455fae56db3b7090')
+# This key came from a public key server. The tag's signature is good with it,
+# but no page of the project's was found that names it, and the key on the
+# author's GitHub account is another one.
+validpgpkeys=('7A3D75837798DE1F6CD0EF5B785FFB052CCCA59B') # Sven Eden
+
+build() {
+  local meson_options=(
+    --libexecdir lib/elogind
+    -D mode=release
+    -D vcs-tag=false
+    -D split-bin=false
+    -D cgroup-controller=elogind
+    -D dbuspolicydir=/usr/share/dbus-1/system.d
+    -D dbussystemservicedir=/usr/share/dbus-1/system-services
+    -D default-kill-user-processes=false
+    -D halt-path=/usr/bin/halt
+    -D poweroff-path=/usr/bin/poweroff
+    -D reboot-path=/usr/bin/reboot
+    -D nologin-path=/usr/bin/nologin
+    -D acl=enabled
+    -D audit=enabled
+    -D pam=enabled
+    -D polkit=enabled
+    -D selinux=disabled
+    -D xenctrl=disabled
+    -D man=enabled
+    -D html=disabled
+  )
+
+  buildbot-meson $pkgname build "${meson_options[@]}"
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  meson install -C build --no-rebuild --destdir "$pkgdir"
+
+  install -Dm644 "$srcdir/elogind.toml" -t "$pkgdir/usr/lib/supervisor/"
+}

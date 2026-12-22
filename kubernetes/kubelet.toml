@@ -1,0 +1,19 @@
+description = "Kubernetes: runs this machine's pods, with the arguments in /etc/kubernetes/kubelet.env"
+# kubeadm leaves its own arguments in /var/lib/kubelet; it can't start this
+# service itself. Without systemd the kubelet and containerd have to manage
+# cgroups themselves: cgroupDriver: cgroupfs in the kubelet's configuration.
+run = ["sh", "-c", '''
+mkdir -p /var/lib/kubelet /run/kubelet
+. /etc/kubernetes/kubelet.env
+if [ -e /var/lib/kubelet/kubeadm-flags.env ]; then
+  . /var/lib/kubelet/kubeadm-flags.env
+  set -- --bootstrap-kubeconfig=/etc/kubernetes/bootstrap-kubelet.conf --kubeconfig=/etc/kubernetes/kubelet.conf --config=/var/lib/kubelet/config.yaml
+fi
+exec kubelet "$@" $KUBELET_KUBEADM_ARGS $KUBELET_ARGS
+''', "kubelet"]
+needs = ["early"]
+after = ["network", "containerd", "docker"]
+# The containers go on when it's restarted.
+stop-children = false
+restart-limit = 0
+restart-delay = 10

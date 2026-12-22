@@ -1,5 +1,4 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: gluster-ta-volume glusterd glustereventsd glusterfssharedstorage
 
 #   Andrei Antoukh - - https://www.niwi.be
 #   henning mueller
@@ -8,7 +7,7 @@ pkgname=glusterfs
 epoch=1
 pkgver=11.2
 _major=${pkgver%%.*}
-pkgrel=1
+pkgrel=2
 pkgdesc='a cluster file-system capable of scaling to several peta-bytes.'
 arch=(x86_64)
 url='https://www.gluster.org/'
@@ -27,9 +26,17 @@ optdepends=('glib2: qemu-block'
 	    'python-prettytable: gluster-georep-sshkey')
 #source=(https://download.gluster.org/pub/gluster/glusterfs/${_major}/$pkgver/glusterfs-$pkgver.tar.gz
 source=(glusterfs-$pkgver.tar.gz::https://github.com/gluster/glusterfs/archive/refs/tags/v$pkgver.tar.gz
-        glusterfs.sysusers)
+        glusterfs.sysusers
+        'gluster-ta-volume.toml'
+        'glusterd.toml'
+        'glustereventsd.toml'
+        'glusterfssharedstorage.toml')
 sha256sums=('540683ab1acdc95c7fe940061fb24464e1d3d0955a8610d79376911b73ed4ce4'
-            'dd5422c42d977348e0054328d5672bbb6624d856946f9be9c656449132da81ee')
+            'dd5422c42d977348e0054328d5672bbb6624d856946f9be9c656449132da81ee'
+            'bb3fe8443e0c72c3213fbd5f5d89d9464af3aaec4b26e15a3c54f97e9c01e418'
+            'c663262fa05c809d97e8e97fd5d03286c4ac99c653637f7543e0bf72e926318c'
+            'ad2b1e5c18f2aac21d4c2d4cf4ed1148b14ea8b297659a9bb6945455fded0b31'
+            'a205a023d87a7c0f9a9db893c435eac06f8be87c74ae3c800934814387fc6e4a')
 
 prepare() {
   cd "$srcdir"/$pkgname-$pkgver
@@ -70,6 +77,8 @@ package() {
     "$srcdir"/$pkgname-$pkgver/doc/* \
     "$pkgdir"/usr/share/doc/glusterfs/
   rm -rf "$pkgdir"/var/run
+
+  install -Dm644 "$srcdir/gluster-ta-volume.toml" "$srcdir/glusterd.toml" "$srcdir/glustereventsd.toml" "$srcdir/glusterfssharedstorage.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 # vim:set ts=2 sw=2 et:

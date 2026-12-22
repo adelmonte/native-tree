@@ -1,10 +1,9 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: passim
 # Needs systemd: its project has no build without.
 
 pkgname=passim
 pkgver=0.1.13
-pkgrel=1
+pkgrel=2
 pkgdesc="A local caching server"
 arch=(x86_64)
 url="https://github.com/hughsie/passim"
@@ -27,9 +26,12 @@ provides=(libpassim.so)
 backup=(
   etc/passim.conf
 )
-source=("git+https://github.com/hughsie/passim.git#tag=${pkgver}?signed")
-sha512sums=('e6af7d0f1e0833ff833bc1d5bb97fb272d917abbc5c395e0d1486e0eda64f182bb9073f4c65839f40e88df8d2178a8a9e4920cb20990fe6198ae64b04f9c6ba5')
-b2sums=('0769e13dfae18fd9bf2b699d31dc92feb4469498b1846dd1014d1ebc9c1dc6aeea521dc38a9f19a7afe11f078d7e7ed62f9e1c836c3319c63a2f8824f5f745e0')
+source=("git+https://github.com/hughsie/passim.git#tag=${pkgver}?signed"
+        'passim.toml')
+sha512sums=('e6af7d0f1e0833ff833bc1d5bb97fb272d917abbc5c395e0d1486e0eda64f182bb9073f4c65839f40e88df8d2178a8a9e4920cb20990fe6198ae64b04f9c6ba5'
+            'bf0695f5c7b488367f7342b26401a2bd7616e519adae7774af98898068093fc9c21cb198695576ef84aaa399b1ed1513c364f0418a7601c8cd5c0606db2b0a7f')
+b2sums=('0769e13dfae18fd9bf2b699d31dc92feb4469498b1846dd1014d1ebc9c1dc6aeea521dc38a9f19a7afe11f078d7e7ed62f9e1c836c3319c63a2f8824f5f745e0'
+        '25f5ce3f9a6617ddd7919bb902d5e0b229c692535e51c41f4c905bdb984ec288f18eab3699c26d1140bff13f0e860b7c51e545bed7d8711f95d19c3063a773a0')
 validpgpkeys=(163EB50119225DB3DF8F49EA17ACBA8DFA970E17) # Richard Hughes
 
 build() {
@@ -44,4 +46,6 @@ check() {
 package() {
   DESTDIR="${pkgdir}" meson install -C build
   rm "${pkgdir}"/var/lib/passim/data/*
+
+  install -Dm644 "$srcdir/passim.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

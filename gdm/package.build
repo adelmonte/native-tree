@@ -1,5 +1,4 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: gdm gnome-headless-session@
 # Needs systemd or elogind: its project has no build without.
 
 pkgbase=gdm
@@ -8,7 +7,7 @@ pkgname=(
   libgdm
 )
 pkgver=51.2
-pkgrel=1
+pkgrel=2
 pkgdesc="Display manager and login screen"
 url="https://gitlab.gnome.org/GNOME/gdm"
 arch=(x86_64)
@@ -46,9 +45,11 @@ checkdepends=(check)
 source=(
   "git+https://gitlab.gnome.org/GNOME/gdm.git#tag=${pkgver/[a-z]/.&}"
   0001-Xsession-Don-t-start-ssh-agent-by-default.patch
+  'gdm.toml'
 )
 b2sums=('3da3625ade536e2c2623dfa5710ba28752e061a322a2c51581761e01f2f0c96e7bf4905a4f1f49564d18c1cd8169694ba8390244f9ea6c390a7a7a0d7cc96dd2'
-        'f7e868fdd7cc121433de1572583eb728f4d186cd4f52c6d6c8f2ccf4a3cf781144ff71f704f13571ddb97a1ff4ec55cfa3df25d38737ad19da21e84ddc2d3ee4')
+        'f7e868fdd7cc121433de1572583eb728f4d186cd4f52c6d6c8f2ccf4a3cf781144ff71f704f13571ddb97a1ff4ec55cfa3df25d38737ad19da21e84ddc2d3ee4'
+        'ccb2f4cde31f5cf7e6c4c6f7a44be2200a302000759983ca35abb81b892773ffb7aa64ebab817fdd1b1b13d5b34b554f7864d7eadf827ffdfd94c21018235e7e')
 
 prepare() {
   cd gdm
@@ -122,6 +123,8 @@ END
   _pick libgdm usr/include
   _pick libgdm usr/lib/{girepository-1.0,libgdm*,pkgconfig}
   _pick libgdm usr/share/{gir-1.0,glib-2.0}
+
+  install -Dm644 "$srcdir/gdm.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 package_libgdm() {

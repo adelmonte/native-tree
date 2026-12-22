@@ -1,0 +1,11 @@
+description = "Shares downloads, such as firmware lists, with the machines nearby (passim)"
+# systemd gives it its directories.
+run = ["/usr/lib/init-sv/dbus-ready", "org.freedesktop.Passim", "sh", "-c", '''
+install -d -o passim -g passim /var/lib/passim /var/lib/passim/data /var/log/passim
+exec setpriv --reuid=passim --regid=passim --init-groups /usr/lib/passimd
+''']
+ready = "fd:4"
+needs = ["dbus"]
+wants = ["avahi-daemon"]
+start-timeout = 180
+memory-max = "512M"

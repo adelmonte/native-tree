@@ -1,0 +1,53 @@
+#!/bin/sh -e
+
+live() {
+    if systemd-detect-virt --quiet --chroot || ! systemd-notify --booted; then
+        echo >&2 "  Skipped: systemd is not running this system."
+        exit 0
+    fi
+}
+
+case "$1" in
+    sysusers)
+        systemd-sysusers
+    ;;
+    tmpfiles)
+        systemd-tmpfiles --create
+    ;;
+    binfmt)
+        live
+        /usr/lib/systemd/systemd-binfmt
+    ;;
+    catalog)
+        journalctl --update-catalog
+    ;;
+    hwdb)
+        systemd-hwdb --usr update
+    ;;
+    sysctl)
+        live
+        /usr/lib/systemd/systemd-sysctl
+    ;;
+    daemon-reload-system)
+        live
+        systemctl --system daemon-reload
+    ;;
+    daemon-reload-user)
+        live
+        systemctl reload 'user@*.service'
+    ;;
+    udev-reload)
+        live
+        udevadm control --reload
+        udevadm trigger -c change
+        udevadm settle
+    ;;
+    modules-load)
+        live
+        systemctl --system restart systemd-modules-load.service
+    ;;
+    *)
+        echo >&2 "  Invalid operation '$1'"
+        exit 1
+    ;;
+esac

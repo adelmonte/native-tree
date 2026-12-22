@@ -1,0 +1,10 @@
+description = "Kubernetes: the API that everything else talks to, with the arguments in /etc/kubernetes/kube-apiserver.env"
+run = ["sh", "-c", '''
+. /etc/kubernetes/kube-apiserver.env
+exec setpriv --reuid=kube --regid=kube --init-groups kube-apiserver $KUBE_APISERVER_ARGS
+''']
+needs = ["early"]
+after = ["network", "etcd"]
+# It speaks sd_notify by itself, without libsystemd.
+ready = "notify"
+max-open-files = 65536

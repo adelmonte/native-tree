@@ -1,0 +1,16 @@
+post_install() {
+  systemd-machine-id-setup
+  systemd-sysusers
+
+  # A login prompt, remote filesystems and the user database.
+  systemctl enable getty@.service remote-fs.target systemd-userdbd.socket
+}
+
+post_upgrade() {
+  systemd-sysusers
+
+  if systemd-notify --booted; then
+    systemctl --system daemon-reexec
+    systemctl reload 'user@*.service'
+  fi
+}

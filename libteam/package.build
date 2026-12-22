@@ -1,5 +1,4 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: teamd@
 
 pkgbase=libteam
 pkgname=(
@@ -7,7 +6,7 @@ pkgname=(
   libteam-docs
 )
 pkgver=1.32
-pkgrel=1
+pkgrel=2
 pkgdesc="Library for controlling team network device"
 url="https://libteam.org/"
 arch=(x86_64)
@@ -26,8 +25,10 @@ makedepends=(
   git
   graphviz
 )
-source=("git+https://github.com/jpirko/libteam#tag=v$pkgver")
-b2sums=('a2d17fefbe2482241bd722b7f8f4904484838207330dc93819233f98e064d4fc06c3aea908680bf10eccc1d9e1bd339605eb91a29e8dbb4df109ea1ae8aaecf5')
+source=("git+https://github.com/jpirko/libteam#tag=v$pkgver"
+        'teamd@.toml')
+b2sums=('a2d17fefbe2482241bd722b7f8f4904484838207330dc93819233f98e064d4fc06c3aea908680bf10eccc1d9e1bd339605eb91a29e8dbb4df109ea1ae8aaecf5'
+        '57cd052023d02d65559f4da74d584fcff6da05864bb24dcb8d302e53c64988e7d656c6bc0dd7f692e26013c058f8c94922572beedf4914a37ef7fca48c2759c0')
 
 prepare() {
   cd libteam
@@ -64,6 +65,8 @@ package_libteam() {
   make DESTDIR="$pkgdir" install
 
   install -Dm644 teamd/dbus/teamd.conf -t "$pkgdir/usr/share/dbus-1/system.d"
+
+  install -Dm644 "$srcdir/teamd@.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 package_libteam-docs() {

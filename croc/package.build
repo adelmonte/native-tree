@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: croc
+
+pkgname=croc
+pkgver=11.7.4
+pkgrel=1
+epoch=1
+pkgdesc='Easily and securely send things from one computer to another.'
+arch=(x86_64)
+url="https://github.com/schollz/$pkgname"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+checkdepends=(unzip)
+_archive="$pkgname-v$pkgver"
+source=("$_archive.tar.gz::$url/releases/download/v$pkgver/${pkgname}_v${pkgver}_src.tar.gz")
+sha256sums=('8658cde723f8abd68e671e3496ce8144e10a3ac8239d77ef3319a9b19dd487ac')
+
+build() {
+    cd "$_archive"
+    export CGO_CPPFLAGS="$CPPFLAGS"
+    export CGO_CFLAGS="$CFLAGS"
+    export CGO_CXXFLAGS="$CXXFLAGS"
+    export CGO_LDFLAGS="$LDFLAGS"
+    export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=vendor -modcacherw -buildvcs=false'
+    go build
+}
+
+check() {
+    export CGO_CPPFLAGS="$CPPFLAGS"
+    export CGO_CFLAGS="$CFLAGS"
+    export CGO_CXXFLAGS="$CXXFLAGS"
+    export CGO_LDFLAGS="$LDFLAGS"
+    export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=vendor -modcacherw -buildvcs=false'
+    cd "$_archive"
+    go test ./...
+}
+
+package() {
+    cd "$_archive"
+    install -Dm0755 -t "$pkgdir/usr/bin/" "$pkgname"
+    install -Dm0644 -t "$pkgdir/usr/share/licenses/$pkgname/" LICENSE
+}
