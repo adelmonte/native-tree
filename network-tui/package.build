@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+pkgname=network-tui
+pkgver=0.5.1
+pkgrel=2
+pkgdesc='Terminal UI for network-daemon: Wi-Fi, Ethernet, WireGuard, OpenVPN'
+arch=('x86_64')
+url='https://github.com/adelmonte/network-tui'
+license=('GPL-3.0-or-later')
+depends=('network-daemon' 'gcc-libs' 'glibc')
+makedepends=('cargo')
+source=("network-tui-$pkgver.tar.gz::https://github.com/adelmonte/network-tui/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('fd0bd641c591a0221c86ae3e6661ff4e064bc6361dcec8131c81e743a9b9a286')
+options=('!lto')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo test --frozen --release
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm755 target/${CARGO_BUILD_TARGET:-.}/release/network-tui "$pkgdir/usr/bin/network-tui"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

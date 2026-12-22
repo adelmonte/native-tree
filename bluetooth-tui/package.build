@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+pkgname=bluetooth-tui
+pkgver=0.3.1
+pkgrel=2
+pkgdesc='A modern terminal UI for Bluetooth (BlueZ)'
+arch=('x86_64')
+url='https://github.com/adelmonte/bluetooth-tui'
+license=('GPL-3.0-or-later')
+depends=('dbus' 'bluez' 'gcc-libs' 'glibc')
+makedepends=('cargo')
+optdepends=('bluez-utils: bluetoothctl')
+source=("bluetooth-tui-$pkgver.tar.gz::https://github.com/adelmonte/bluetooth-tui/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('06896b9bf5a835498a23deaecbe423ada36e95d20739ff99aef265aa641c3499')
+options=('!lto')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo test --frozen --release
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm755 target/${CARGO_BUILD_TARGET:-.}/release/bluetooth-tui "$pkgdir/usr/bin/bluetooth-tui"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
