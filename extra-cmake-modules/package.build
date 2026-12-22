@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=extra-cmake-modules
+pkgver=6.33.0
+pkgrel=2
+pkgdesc='Extra modules and scripts for CMake'
+arch=('any')
+url='https://invent.kde.org/frameworks/extra-cmake-modules'
+license=('BSD-3-Clause')
+depends=('cmake')
+makedepends=('ninja')
+source=("https://download.kde.org/stable/frameworks/${pkgver%.*}/$pkgname-$pkgver.tar.xz")
+sha256sums=('fac715dbed88a9faa8ca0c43d7c2fc83d748707a5038178c472ed469cef6fd12')
+
+build() {
+  cmake -B build -S "$pkgname-$pkgver" -G Ninja \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DBUILD_TESTING=OFF \
+    -DBUILD_HTML_DOCS=OFF \
+    -DBUILD_MAN_DOCS=OFF \
+    -DBUILD_QTHELP_DOCS=OFF
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 "$pkgname-$pkgver/LICENSES/BSD-3-Clause.txt" -t "$pkgdir/usr/share/licenses/$pkgname"
+}

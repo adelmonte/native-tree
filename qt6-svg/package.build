@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=qt6-svg
+pkgver=6.12.1
+pkgrel=2
+pkgdesc='Classes for displaying the contents of SVG files'
+arch=('x86_64')
+url='https://www.qt.io'
+license=('GPL-3.0-only' 'LGPL-3.0-only' 'Qt-GPL-exception-1.0')
+depends=('glibc' 'libgcc' 'libstdc++' 'qt6-base' 'zlib')
+makedepends=('cmake' 'ninja')
+source=("https://download.qt.io/official_releases/qt/${pkgver%.*}/$pkgver/submodules/qtsvg-everywhere-src-$pkgver.tar.xz")
+sha256sums=('6a7157a9a0556a129ae6582c7fbe57a0d6c0b83083cfcbd38d5d4a93b30c46e1')
+
+build() {
+  cmake -B build -S "qtsvg-everywhere-src-$pkgver" -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_MESSAGE_LOG_LEVEL=STATUS
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 "qtsvg-everywhere-src-$pkgver"/LICENSES/* -t "$pkgdir/usr/share/licenses/$pkgname"
+}

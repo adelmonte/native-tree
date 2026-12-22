@@ -1,0 +1,43 @@
+#!/bin/sh
+# Stands in for gtk-doc's gtkdocize: puts gtk-doc.make (and gtk-doc.m4, when
+# the project keeps its macros in a directory) into a source tree, so that
+# autoreconf works for projects that use GTK_DOC_CHECK. It builds no docs.
+data=/usr/share/gtk-doc/data
+srcdir=.
+docdir=.
+flavour=
+while [ $# -gt 0 ]; do
+  case $1 in
+    --srcdir) srcdir=$2; shift ;;
+    --srcdir=*) srcdir=${1#*=} ;;
+    --docdir) docdir=$2; shift ;;
+    --docdir=*) docdir=${1#*=} ;;
+    --flavour) flavour=$2; shift ;;
+    --flavour=*) flavour=${1#*=} ;;
+    --version) echo 1.37.1; exit 0 ;;
+    --help) echo "usage: gtkdocize [--copy] [--docdir DIR] [--flavour no-tmpl|no-xslt] [--srcdir DIR]"; exit 0 ;;
+    --copy) ;;
+    *) echo "gtkdocize: unknown option $1" >&2; exit 1 ;;
+  esac
+  shift
+done
+conf=$srcdir/configure.ac
+[ -f "$conf" ] || conf=$srcdir/configure.in
+if [ ! -f "$conf" ]; then
+  echo "gtkdocize: no configure.ac in $srcdir" >&2
+  exit 1
+fi
+if ! grep -q '^ *GTK_DOC_CHECK' "$conf"; then
+  echo "gtkdocize: GTK_DOC_CHECK not called in $conf" >&2
+  exit 1
+fi
+[ -n "$flavour" ] || flavour=$(sed -n 's/^ *GTK_DOC_CHECK(.*--flavour[ =]*\([a-z-]*\).*/\1/p' "$conf" | head -n1)
+make=gtk-doc.make
+[ "$flavour" = no-xslt ] && make=gtk-doc.no-xslt.make
+mkdir -p "$srcdir/$docdir"
+cp -f "$data/$make" "$srcdir/$docdir/gtk-doc.make" || exit 1
+m4dir=$(sed -n 's/^ *AC_CONFIG_MACRO_DIRS\{0,1\}( *\[\{0,1\}\([^]) ]*\).*/\1/p' "$conf" | head -n1)
+if [ -n "$m4dir" ]; then
+  mkdir -p "$srcdir/$m4dir"
+  cp -f /usr/share/aclocal/gtk-doc.m4 "$srcdir/$m4dir/gtk-doc.m4" || exit 1
+fi

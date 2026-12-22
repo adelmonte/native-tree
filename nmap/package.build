@@ -1,0 +1,105 @@
+# Maintainer: adelmonte
+
+pkgbase=nmap
+pkgname=(
+  nmap
+  ndiff
+)
+pkgver=7.993
+pkgrel=5
+pkgdesc="Utility for network discovery and security auditing"
+url='https://nmap.org/'
+arch=(x86_64)
+license=(LicenseRef-Nmap-Public-Source-License-Version-0.95)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+  # nmap deps:
+  glibc
+  libgcc
+  libpcap
+  libssh2
+  libstdc++
+  lua54
+  openssl
+  pcre2
+  zlib
+  # ndiff deps:
+  python
+)
+source=(
+  "https://nmap.org/dist/$pkgname-$pkgver.tar.bz2"
+  "https://nmap.org/dist/sigs/$pkgname-$pkgver.tar.bz2.asc"
+)
+sha512sums=('782e53591aff0e87e8a4685f439f7a74fec64d69a5052fd45b76a2ba0cdb848d7a7b8b9dc302424de826a3731a634ce4cfa08c49ac38a2cf8832433f0f7bdb3a'
+            'SKIP')
+b2sums=('569c9d5da6eab9548d26a684f4c75d7b214d556f8b881973d71b887139888c5ac77e01c859e8bd1c35c898e56c9763764c5b0fc2b2f68b733fc9bcf906257240'
+        'SKIP')
+validpgpkeys=('436D66AB9A798425FDA0E3F801AF9F036B9355D0') # Nmap Project Signing Key (http://www.insecure.org/)
+
+prepare() {
+  cd $pkgbase-$pkgver
+  # Ensure we build de-vendored deps
+  rm -r liblua libpcap libpcre macosx mswin32 libssh2 libz
+
+  autoreconf -fiv -I /usr/share/gettext/m4
+}
+
+build() {
+  cd $pkgbase-$pkgver
+  ./configure \
+    --prefix=/usr \
+    --with-libpcap=/usr \
+    --with-libpcre=/usr \
+    --with-zlib=/usr \
+    --with-libssh2=/usr \
+    --with-liblua=/usr \
+    --without-ndiff \
+    --without-zenmap
+  make
+
+  python -m build --wheel --no-isolation ndiff
+}
+
+check() {
+  cd $pkgbase-$pkgver
+  make check
+
+  cd ndiff
+  python ndifftest.py
+}
+
+package_nmap() {
+  depends=(
+    glibc
+    libgcc
+    libpcap
+    libssh2
+    libstdc++
+    lua54
+    openssl
+    pcre2
+    zlib
+  )
+
+  cd $pkgbase-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -vDm644 -t "$pkgdir/usr/share/doc/$pkgname" \
+    README.md \
+    docs/nmap.usage.txt
+  install -vDm644 -t "$pkgdir/usr/share/licenses/$pkgname" \
+    LICENSE \
+    docs/3rd-party-licenses.txt
+}
+
+package_ndiff() {
+  pkgdesc="Compare two Nmap XML files and display a list of their differences"
+  depends=(python)
+
+  cd $pkgbase-$pkgver
+  python -m installer --destdir="$pkgdir" ndiff/dist/*.whl
+  install -vDm644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSE
+  install -vDm644 -t "$pkgdir/usr/share/man/man1" ndiff/docs/ndiff.1
+}

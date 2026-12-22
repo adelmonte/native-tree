@@ -1,0 +1,25 @@
+post_install() {
+    cat << EOF
+- The cuda binaries are in /opt/cuda/bin/
+- You need to source /etc/profile or restart your session in order for the CUDA
+  binaries to appear in your \$PATH
+- The default host compiler for nvcc is set by the \$NVCC_CCBIN environment
+  variable in /etc/profile.d/cuda.sh
+EOF
+    post_upgrade
+}
+
+post_upgrade() {
+    ldconfig -r .
+
+    # this message can be removed after some time, everything important is
+    # either in post_install or the following message
+
+    cat << EOF
+- When you uninstall an old, unrequired version of GCC that was previously
+  required by cuda for the default host compiler (\$NVCC_CCBIN), you may need
+  to source /etc/profile or restart your session.  Additionally, you may need
+  to clear the build cache of your projects where the old path may be still
+  recorded.
+EOF
+}

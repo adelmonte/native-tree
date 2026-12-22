@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=xcb-util
+pkgver=0.4.1
+pkgrel=2
+pkgdesc='Utility libraries for XC Binding'
+arch=('x86_64')
+url='https://xcb.freedesktop.org'
+license=('X11')
+depends=('libxcb' 'glibc')
+makedepends=('xorgproto')
+source=("xcb-util-$pkgver.tar.xz::https://xcb.freedesktop.org/dist/xcb-util-$pkgver.tar.xz")
+sha256sums=('5abe3bbbd8e54f0fa3ec945291b7e8fa8cfd3cccc43718f8758430f94126e512')
+
+prepare() {
+  cd "xcb-util-$pkgver"
+  [[ -x configure ]] || autoreconf -fi
+}
+
+build() {
+  cd "xcb-util-$pkgver"
+  ./configure --prefix=/usr --disable-static
+  make
+}
+
+package() {
+  cd "xcb-util-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,65 @@
+# Maintainer: adelmonte
+
+pkgname=fontforge
+pkgver=20251009
+pkgrel=10
+pkgdesc='Outline and bitmap font editor'
+url='https://fontforge.github.io/'
+_url="https://github.com/$pkgname/$pkgname"
+arch=('x86_64')
+license=(GPL-3.0-or-later)
+depends=(freetype2
+         gcc-libs
+         giflib
+         glib2
+         glibc
+         libjpeg-turbo
+         libpng
+         libtiff
+         libtool
+         libxml2
+         python
+         readline
+         zlib)
+makedepends=(cmake
+             git
+             python-setuptools)
+_archive="$pkgname-$pkgver"
+source=("$_url/releases/download/$pkgver/$_archive.tar.xz"
+        "$_url/pull/5702.patch"
+        "$pkgname-20251009-remove-pkg_resources.patch::$_url/commit/fbc4114e1af657b0889f78d24f70c4d56937d189.patch?full_index=1")
+sha256sums=('69046500185a5581b58139dfad30c0b3d8128f00ebbfddc31f2fcf877e329e52'
+            'dcabf49b2057df11c4e64999f3acb6636d5b80f7931b593cd095de80b6e1a702'
+            '8e4c915c157af908deee9520c5747140d0042dc283a37fabc862183347439bfe')
+
+prepare() {
+	cd "$_archive"
+	# https://github.com/fontforge/fontforge/pull/5702
+	patch -p1 -i "$srcdir/5702.patch"
+	# https://github.com/fontforge/fontforge/commit/fbc4114e1af657b0889f78d24f70c4d56937d189
+	patch -p1 -i "$srcdir/$pkgname-20251009-remove-pkg_resources.patch"
+}
+
+build() {
+	cd "$_archive"
+	local cmake_options=(
+		-D CMAKE_BUILD_TYPE=Release
+		-D CMAKE_INSTALL_PREFIX=/usr
+		-D ENABLE_MAINTAINER_TOOLS=True
+		-D ENABLE_FONTFORGE_EXTRAS=True
+		-D UNIX=True
+		-D ENABLE_GUI=OFF
+		-D ENABLE_DOCS=OFF
+		-D ENABLE_LIBSPIRO=OFF
+		-D ENABLE_LIBUNINAMESLIST=OFF
+		-D ENABLE_WOFF2=OFF
+	)
+	cmake -B build -S . ${cmake_options[@]} ..
+	make -C build
+}
+
+package() {
+	cd "$_archive"
+	DESTDIR="$pkgdir" cmake --install build
+	install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname/" LICENSE
+}

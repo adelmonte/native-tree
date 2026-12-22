@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+# The Inkscape project's own AppImage, unpacked under /opt (for a sandbox).
+
+pkgname=inkscape
+pkgver=1.4.4
+pkgrel=10
+_item=59506
+pkgdesc='Vector graphics editor'
+arch=('x86_64')
+url='https://inkscape.org'
+license=('GPL-2.0-or-later')
+depends=('glibc' 'hicolor-icon-theme' 'xkeyboard-config' 'grep' 'ttf-liberation')
+options=('!strip' '!debug')
+source=("Inkscape-$pkgver.AppImage::https://inkscape.org/gallery/item/$_item/Inkscape-$pkgver.AppImage")
+sha256sums=('d217fe05c92faaed5c3af46856b6299c98933dc722819cb5bc2ca052c5522166')
+
+prepare() {
+  rm -rf squashfs-root
+  chmod 755 "Inkscape-$pkgver.AppImage"
+  "./Inkscape-$pkgver.AppImage" --appimage-extract >/dev/null
+  [[ -x squashfs-root/AppRun ]]
+}
+
+package() {
+  install -d "$pkgdir/opt" "$pkgdir/usr/bin"
+  cp -a squashfs-root "$pkgdir/opt/inkscape"
+  chmod -R u+rwX,go+rX,go-w "$pkgdir/opt/inkscape"
+  printf '#!/bin/sh\nexec /opt/inkscape/AppRun "$@"\n' > "$pkgdir/usr/bin/inkscape"
+  chmod 755 "$pkgdir/usr/bin/inkscape"
+
+  local desktop icon
+  desktop=$(find squashfs-root -maxdepth 1 -name '*.desktop' | head -1)
+  [[ -n $desktop ]]
+  install -Dm644 "$desktop" "$pkgdir/usr/share/applications/org.inkscape.Inkscape.desktop"
+  sed -i 's|^Exec=[^ ]*|Exec=inkscape|; s|^TryExec=.*|TryExec=inkscape|' "$pkgdir/usr/share/applications/org.inkscape.Inkscape.desktop"
+  if [[ -d squashfs-root/usr/share/icons/hicolor ]]; then
+    install -d "$pkgdir/usr/share/icons"
+    cp -a squashfs-root/usr/share/icons/hicolor "$pkgdir/usr/share/icons/"
+  fi
+}

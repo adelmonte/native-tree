@@ -1,0 +1,80 @@
+# Maintainer: adelmonte
+
+pkgname=fluidsynth
+pkgver=2.6.4
+pkgrel=1
+pkgdesc="A real-time software synthesizer based on the SoundFont 2 specifications"
+arch=(x86_64)
+url="https://www.fluidsynth.org/"
+_url="https://github.com/fluidsynth/fluidsynth"
+license=(LGPL-2.1-or-later)
+groups=(pro-audio)
+depends=(
+  glibc
+  libgcc
+  libgomp
+  libstdc++
+  sdl3
+)
+makedepends=(
+  alsa-lib
+  cmake
+  dbus
+  doxygen
+  jack
+  ladspa
+  libpipewire
+  libpulse
+  libsndfile
+  portaudio
+  readline
+)
+provides=(
+  libfluidsynth.so
+  soundfont-synthesizer
+)
+backup=(etc/conf.d/$pkgname)
+source=(
+  $pkgname-$pkgver.tar.gz::$_url/archive/v$pkgver.tar.gz
+)
+sha512sums=('7e29c33ab09b388ab6f2e0180fe77f13b6eda7a8105e4a52593d75aad5ec9eff307ed352c39bfe1ffa9d36da55d094d5f59521e12ce6a14f3a4779759f10d917')
+b2sums=('4ee1ce1da43d8a63c10e0d64654e6a10b2686c8aec531a4c7eb0b5d905fb3c75fa287b619499ffc1d39405e896976d9305fe689c013de868ad7c04443194c188')
+
+build() {
+  local cmake_options=(
+    -B build
+    -D CMAKE_BUILD_TYPE=None
+    -D CMAKE_INSTALL_PREFIX=/usr
+    -D FLUID_DAEMON_ENV_FILE=/etc/conf.d/fluidsynth
+    -D LIB_SUFFIX=""
+    -D enable-ladspa=ON
+    -D enable-portaudio=ON
+    -S $pkgname-$pkgver
+    -W no-dev
+  )
+
+  cmake -D enable-systemd=OFF "${cmake_options[@]}"
+  cmake --build build --verbose
+}
+
+check() {
+  make check -k -C build
+}
+
+package() {
+  depends+=(
+    alsa-lib libasound.so
+    dbus libdbus-1.so
+    jack libjack.so
+    libpipewire libpipewire-0.3.so
+    libpulse libpulse-simple.so
+    libsndfile libsndfile.so
+    portaudio libportaudio.so
+    readline libreadline.so
+
+  )
+
+  DESTDIR="$pkgdir" cmake --install build
+  install -vDm 644 build/$pkgname.conf "$pkgdir/etc/conf.d/$pkgname"
+  install -vDm 644 $pkgname-$pkgver/{AUTHORS,{CONTRIBUTING,README}.md,THANKS,TODO} -t "$pkgdir/usr/share/doc/$pkgname/"
+}

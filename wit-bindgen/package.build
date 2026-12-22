@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=wit-bindgen
+pkgver=0.64.1
+pkgrel=2
+pkgdesc='Language binding generator for WebAssembly interface types'
+arch=('x86_64')
+url='https://github.com/bytecodealliance/wit-bindgen'
+license=('Apache-2.0')
+depends=('glibc' 'libgcc')
+makedepends=('cargo')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/bytecodealliance/wit-bindgen/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('bce8073e023a107433131af6915f849842b972f9616fcf7e2ddc7eb8947fdda2')
+
+prepare() {
+  cd "wit-bindgen-$pkgver"
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "wit-bindgen-$pkgver"
+  cargo build --frozen --release
+}
+
+package() {
+  cd "wit-bindgen-$pkgver"
+  install -Dm755 "target/${CARGO_BUILD_TARGET:-.}/release/wit-bindgen" -t "$pkgdir/usr/bin"
+}

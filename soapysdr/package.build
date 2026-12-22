@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=soapysdr
+_pkgname=SoapySDR
+pkgver=0.9.0
+_gitver=soapy-sdr-$pkgver
+pkgrel=8
+pkgdesc='Vendor and platform neutral SDR support library'
+arch=('x86_64')
+url='https://github.com/pothosware/SoapySDR'
+license=('BSL-1.0')
+depends=('glibc' 'libstdc++' 'libgcc')
+makedepends=('cmake')
+optdepends=('soapyairspy: Airspy backend'
+            'soapyaudio: Audio devices backend'
+            'soapybladerf: BladeRF backend'
+            'soapyhackrf: HackRF backend'
+            'soapynetsdr: NetSDR backend'
+            'soapyosmo: OsmoSDR backend'
+            'soapyremote: SoapySDR remote support'
+            'soapyrtlsdr: rtl-sdr backend'
+            'soapyuhd: UHD backend')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/$_gitver.tar.gz")
+sha512sums=('f9069e9a823c4892b7f20af30e102bcacadc2ca75978833b52bd5b26d636af8c1cbbf84ac95828683fc5d768b2f0619b1ced137f1f84fa384d1df9a5b06608b8')
+
+build() {
+  mkdir -p $_pkgname-$_gitver/build
+  cd $_pkgname-$_gitver/build
+
+  cmake .. \
+    -DSOAPY_SDR_EXTVER=ARCH \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DENABLE_DOCS=OFF \
+    -DENABLE_PYTHON2=OFF \
+    -DENABLE_PYTHON3=OFF
+
+  make
+}
+
+package() {
+  cd $_pkgname-$_gitver/build
+
+  make DESTDIR="$pkgdir" install
+}

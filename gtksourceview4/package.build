@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=gtksourceview4
+pkgver=4.8.4
+pkgrel=1
+pkgdesc="A text widget adding syntax highlighting and more to GNOME"
+url="https://wiki.gnome.org/Projects/GtkSourceView"
+arch=(x86_64)
+license=(GPL)
+depends=(gtk3 libxml2)
+makedepends=(glib2-devel gobject-introspection vala gtk-doc glade yelp-tools git meson)
+provides=(libgtksourceview-${pkgver%%.*}.so)
+_commit=7fd3adb3134bbec167167bb6400e018e4f781eb9  # tags/4.8.4^0
+source=("git+https://gitlab.gnome.org/GNOME/gtksourceview.git#commit=$_commit")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd gtksourceview
+  git describe --tags | sed 's/[^-]*-g/r&/;s/-/+/g'
+}
+
+prepare() {
+  cd gtksourceview
+}
+
+build() {
+  local meson_options=(
+    -D glade_catalog=true
+    -D gtk_doc=true
+  )
+
+  buildbot-meson gtksourceview build "${meson_options[@]}"
+  meson compile -C build
+}
+
+# check() is off: its tests need an X server (xorg-server-xvfb), which this tree doesn't have.
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}
+
+# vim:set sw=2 sts=-1 et:

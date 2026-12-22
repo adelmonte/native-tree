@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=python-ptyprocess
+pkgver=0.7.0
+pkgrel=3
+pkgdesc="Run a subprocess in a pseudo terminal"
+arch=(any)
+url="https://github.com/pexpect/ptyprocess"
+license=('ISC')
+depends=(python)
+makedepends=()
+source=("https://files.pythonhosted.org/packages/source/p/ptyprocess/ptyprocess-$pkgver.tar.gz")
+sha256sums=('5c5d0a3b48ceee0b48485e0c26037c0acd7d29765ca3fbb5cb3831d347423220')
+
+package() {
+  cd "ptyprocess-$pkgver"
+  # Its pyproject uses the flit metadata table flit_core 4 refuses; it's one
+  # plain package, installed as is.
+  local site=$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+  install -Dm644 ptyprocess/*.py -t "$pkgdir$site/ptyprocess"
+  python -m compileall -q -s "$pkgdir" -p / "$pkgdir$site"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

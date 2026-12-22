@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=libcue
+pkgver=2.4.4
+pkgrel=1
+pkgdesc='Parses so-called cue sheets and handles the parsed data'
+url='https://github.com/lipnitsk/libcue/'
+arch=(x86_64)
+license=('GPL-2.0-only')
+source=("git+https://github.com/lipnitsk/libcue.git#tag=v$pkgver")
+depends=('glibc')
+makedepends=('bison' 'cmake' 'flex' 'git')
+sha512sums=('b9576c38f9755bf4bcd73a1fa66d048bcd93c70cdf40b3f6011a42c067d869ce74e4ef07dcb21058d64e9912d0913096b89a8def0d67c8dd677c493cdd8ec7e9')
+
+build() {
+  cmake -B build -S "$pkgname" \
+      -DCMAKE_BUILD_TYPE=None \
+      -DCMAKE_INSTALL_LIBDIR=lib \
+      -DCMAKE_INSTALL_PREFIX=/usr \
+      -DBUILD_SHARED_LIBS=ON \
+      -Wno-dev
+  cmake --build build
+}
+
+check() {
+  ctest --test-dir build --output-on-failure
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=socat
+pkgver=1.8.1.3
+pkgrel=2
+pkgdesc='Multipurpose relay'
+arch=(x86_64)
+url='http://www.dest-unreach.org/socat/'
+license=(GPL-2.0-only)
+depends=(glibc openssl readline)
+source=("http://www.dest-unreach.org/socat/download/socat-$pkgver.tar.gz"
+        "socat-1.8.1.3-openssl4_fixes-1.patch")
+sha256sums=('06602ffd591e98c75b3dc1d66f0f19136cc666b0b2d95caad987d6ab2cb28097'
+            '7f2827c929bbd1441893780c35c929dd3631cd19a8fa14e993a3e8b10e63c2c2')
+
+prepare() {
+  cd $pkgname-$pkgver
+  patch -Np1 -i ../socat-1.8.1.3-openssl4_fixes-1.patch
+}
+
+build() {
+  cd $pkgname-$pkgver
+  ./configure --prefix=/usr --mandir=/usr/share/man
+  make
+}
+
+package() {
+  cd $pkgname-$pkgver
+  make DESTDIR="$pkgdir" install
+}

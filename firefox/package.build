@@ -1,0 +1,403 @@
+# Maintainer: adelmonte
+
+pkgname=firefox
+pkgver=162.0.2
+pkgrel=1
+pkgdesc="Fast, Private & Safe Web Browser"
+url="https://www.firefox.com/"
+arch=(x86_64)
+license=(MPL-2.0)
+depends=(
+  alsa-lib
+  at-spi2-core
+  bash
+  cairo
+  dbus
+  ffmpeg
+  fontconfig
+  freetype2
+  fribidi
+  gdk-pixbuf2
+  glib2
+  glibc
+  harfbuzz
+  hicolor-icon-theme
+  libcloudproviders
+  libepoxy
+  libgcc
+  libpulse
+  librsvg
+  libstdc++
+  libxkbcommon
+  mime-types
+  nspr
+  nss
+  pango
+  shared-mime-info
+  ttf-font
+  wayland
+)
+makedepends=(
+  cbindgen
+  clang
+  diffutils
+  gtk3
+  glib2-devel
+  meson
+  wayland-protocols
+  jack
+  lld
+  llvm
+  mesa
+  nasm
+  nodejs
+  patchelf
+  python
+  rust
+  unzip
+  wasi-compiler-rt
+  wasi-libc
+  wasi-libc++
+  wasi-libc++abi
+  zip
+)
+optdepends=(
+  'adwaita-icon-theme: Icons in GTK dialogs (GTK is bundled, see _buildbot_bundle_gtk3)'
+  'firefox-i18n: Localizations'
+  'hunspell-dictionary: Spell checking'
+  'libnotify: Notification integration'
+  'networkmanager: Location detection via available WiFi networks'
+  'speech-dispatcher: Text-to-Speech'
+  'xdg-desktop-portal: Screensharing with Wayland'
+)
+options=(
+  !emptydirs
+  !lto
+  !makeflags
+)
+_gtk3ver=3.24.52
+source=(
+  https://archive.mozilla.org/pub/firefox/releases/$pkgver/source/firefox-$pkgver.source.tar.xz{,.asc}
+  $pkgname-symbolic.svg
+  $pkgname.desktop
+  org.mozilla.$pkgname.metainfo.xml
+
+
+
+  # buildbot: private GTK3 for the bundle (no X11, no Tracker), see _buildbot_build_gtk3
+  https://download.gnome.org/sources/gtk/${_gtk3ver%.*}/gtk-$_gtk3ver.tar.xz
+)
+validpgpkeys=(
+  # Mozilla Software Releases <release@mozilla.com>
+  # https://blog.mozilla.org/security/2026/08/10/updated-gpg-key-for-signing-firefox-and-thunderbird-releases/
+  14F26682D0916CDD81E37B6D61B7B526D98F0353
+)
+sha256sums=('179f6e2001555ac363f766f7cd1d846799e134b45f27edf870491ad776fd33e9'
+            'SKIP'
+            'cb00ea359d6daf37900102307be4f515f1b7ef9c98825c64cc55bb562449d0d8'
+            '2a51d57d98fbda86f094bc991e1ad4dd6e8a9d32fd0836b1183bf70ec4b68915'
+            '4e01a62e20026b67466943bad9dfba47874c5e1492375f8293aeb85ecedf2288'
+            '80931fa472a77b9a164f6740e3c0b444fac6770054632d35a7ff9d679e5e7b9f')
+b2sums=('42ebbeb315adeb25752ff77dbb4b42e3d90a6005f239b07617eff0d67ed8b9652471c38da36697abda23d1d5bb41e00fb3ba97836dba2eae51ed43ef68778aef'
+        'SKIP'
+        'f2a9cfb758692584dd8057ab30d0ed9d22f5356d0021e1c8111a061866ee66d6b2d891351e11064f904fe8c90032e78f9def61ed54ae4208c8be4de6b4226277'
+        '63c62c85ee70e22b02e9ea34e69f04f50403b7634b99fb0e996a83c963916dc4224041a0b265e54f6c224bd1777ddfdeb255037e3e30fec288695f3050278b05'
+        '607d592b164a88a11a1041002d67339a9a0001469cd979d24d0fda547cec472f602f6299c198f626f2c854df3ff05bd0b1fd84ae47ee52b97a7906575f5a5f36'
+        '55085be4ca67b116099bd3bb277d6671b77246098ae6c3d2195f860304b4df72423237c26c12adf19a57272adfeac7d1e1178e27089c1fb342dea21809287283')
+
+
+prepare() {
+  # The bundle's private GTK has no legacy Tracker search.
+  sed -i "/^  'gtksearchenginetracker.c',$/d" "$srcdir/gtk-$_gtk3ver/gtk/meson.build"
+  sed -i 's|^#if !defined G_OS_WIN32 /\* No tracker on windows \*/$|#if 0|' "$srcdir/gtk-$_gtk3ver/gtk/gtksearchengine.c"
+  ! grep -q "gtksearchenginetracker.c" "$srcdir/gtk-$_gtk3ver/gtk/meson.build"
+  grep -q '^#if 0$' "$srcdir/gtk-$_gtk3ver/gtk/gtksearchengine.c"
+  mkdir mozbuild
+  cd firefox-$pkgver
+
+  local src
+  for src in "${source[@]}"; do
+    src="${src%%::*}"
+    src="${src##*/}"
+    src="${src%.zst}"
+    [[ $src = *.patch ]] || continue
+    [[ $src = gtk3-* ]] && continue  # applied to the bundled GTK above
+    echo "Applying patch $src..."
+    patch -Np1 < "../$src"
+  done
+
+  # 162.0: BufferSurface.cpp calls GdkIsWaylandDisplay() but gets
+  # WidgetUtilsGtk.h only through X11 headers; wayland-only builds need it.
+  if [[ -f widget/gtk/BufferSurface.cpp ]] &&
+     ! grep -q '"WidgetUtilsGtk.h"' widget/gtk/BufferSurface.cpp; then
+    sed -i '/^#include "BufferSurface.h"/a #include "WidgetUtilsGtk.h"' \
+      widget/gtk/BufferSurface.cpp
+  fi
+
+
+  cat >../mozconfig <<END
+ac_add_options --enable-application=browser
+ac_add_options --enable-default-toolkit=cairo-gtk3-wayland-only
+mk_add_options MOZ_OBJDIR=${PWD@Q}/obj
+
+ac_add_options --prefix=/usr
+ac_add_options --enable-release
+ac_add_options --enable-hardening
+ac_add_options --enable-optimize
+ac_add_options --enable-rust-simd
+ac_add_options --enable-linker=lld
+ac_add_options --disable-install-strip
+ac_add_options --disable-bootstrap
+ac_add_options --with-wasi-sysroot=/usr/share/wasi-sysroot
+
+# Branding
+ac_add_options --enable-official-branding
+ac_add_options --enable-update-channel=release
+ac_add_options --with-unsigned-addon-scopes=app,system
+ac_add_options --allow-addon-sideload
+export MOZILLA_OFFICIAL=1
+export MOZ_APP_REMOTINGNAME=$pkgname
+
+
+# System libraries
+ac_add_options --with-system-nspr
+ac_add_options --with-system-nss
+
+# Features
+ac_add_options --enable-alsa
+ac_add_options --enable-jack
+ac_add_options --enable-crashreporter
+ac_add_options --disable-updater
+ac_add_options --disable-tests
+ac_add_options --disable-accessibility
+END
+}
+
+# buildbot: build the GTK3 that gets bundled: Wayland only (no X11 backend, no
+# xim), no Tracker/tinysparql search, no cups/colord/cloudproviders.
+_buildbot_build_gtk3() (
+  meson setup "$srcdir/gtk3-build" "$srcdir/gtk-$_gtk3ver" \
+    --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=plain --wrap-mode=nodownload \
+    -D x11_backend=false -D wayland_backend=true -D broadway_backend=false \
+    -D tracker3=false -D cloudproviders=false -D colord=no \
+    -D print_backends=file,lpr -D introspection=false -D gtk_doc=false -D man=false \
+    -D demos=false -D examples=false -D tests=false -D installed_tests=false
+  meson compile -C "$srcdir/gtk3-build"
+  rm -rf "$srcdir/gtk3-root"
+  DESTDIR="$srcdir/gtk3-root" meson install -C "$srcdir/gtk3-build" --no-rebuild
+)
+
+build() {
+  _buildbot_build_gtk3
+  cd firefox-$pkgver
+
+  export MACH_BUILD_PYTHON_NATIVE_PACKAGE_SOURCE=pip
+  export MOZBUILD_STATE_PATH="$srcdir/mozbuild"
+  export MOZ_BUILD_DATE="$(date -u${SOURCE_DATE_EPOCH:+d @$SOURCE_DATE_EPOCH} +%Y%m%d%H%M%S)"
+  export MOZ_NOSPAM=1
+
+  # malloc_usable_size is used in various parts of the codebase
+  CFLAGS="${CFLAGS/_FORTIFY_SOURCE=3/_FORTIFY_SOURCE=2}"
+  CXXFLAGS="${CXXFLAGS/_FORTIFY_SOURCE=3/_FORTIFY_SOURCE=2}"
+
+  # Breaks compilation since https://bugzilla.mozilla.org/show_bug.cgi?id=1896066
+  CFLAGS="${CFLAGS/-fexceptions/}"
+  CXXFLAGS="${CXXFLAGS/-fexceptions/}"
+
+  # LTO needs more open files
+  ulimit -n 4096
+
+  # 3-tier PGO, but the profile is kept for the whole major version: only
+  # the first build of a major version compiles twice.
+  local _kept="$SRCDEST/$pkgname-pgo-wl-${pkgver%%.*}"
+  if [[ -s $_kept/merged.profdata && -s $_kept/jarlog ]]; then
+    echo "Using the profile kept in $_kept"
+    cp "$_kept/merged.profdata" "$_kept/jarlog" .
+  else
+    echo "Building instrumented browser..."
+    cat >.mozconfig ../mozconfig - <<END
+ac_add_options --enable-profile-generate=cross
+END
+    ./mach build --priority normal
+
+    echo "Profiling instrumented browser..."
+    ./mach package
+    LLVM_PROFDATA=llvm-profdata JARLOG_FILE="$PWD/jarlog" MOZ_HEADLESS=1 \
+      dbus-run-session \
+      ./mach python build/pgo/profileserver.py
+
+    stat -c "Profile data found (%s bytes)" merged.profdata
+    test -s merged.profdata
+
+    stat -c "Jar log found (%s bytes)" jarlog
+    test -s jarlog
+
+    echo "Removing instrumented browser..."
+    ./mach clobber objdir
+
+    if mkdir -p "$_kept" && cp merged.profdata jarlog "$_kept/"; then
+      echo "Profile kept in $_kept"
+      find "$SRCDEST" -maxdepth 1 -type d -name "$pkgname-pgo-*" ! -name "$pkgname-pgo-wl-${pkgver%%.*}" -exec rm -rf {} +
+    else
+      echo "Could not keep the profile; the next build makes its own"
+    fi
+  fi
+
+  echo "Building optimized browser..."
+  cat >.mozconfig ../mozconfig - <<END
+ac_add_options --enable-lto=cross
+ac_add_options --enable-profile-use=cross
+ac_add_options --with-pgo-profile-path=${PWD@Q}/merged.profdata
+ac_add_options --with-pgo-jarlog=${PWD@Q}/jarlog
+END
+  ./mach build --priority normal
+}
+
+# buildbot: ship GTK3 privately in $appdir/gtk so firefox doesn't depend on gtk3.
+# $1 = app dir to patch, $2 = root holding the gtk3 files (/ in the chroot).
+_buildbot_bundle_gtk3() {
+  local appdir=$1 root=${2:-} gdir=$1/gtk
+  local v=3.0.0 f
+
+  install -dm755 "$gdir/modules/$v/immodules" "$gdir/modules/$v/printbackends" "$gdir/schemas"
+  cp -L "$root"/usr/lib/libgdk-3.so.0 "$root"/usr/lib/libgtk-3.so.0 "$gdir/"
+  # libgtk finds libgdk next to itself (crashreporter loads it without the glue)
+  patchelf --set-rpath '$ORIGIN' "$gdir/libgtk-3.so.0"
+  cp "$root"/usr/lib/gtk-3.0/$v/immodules/*.so "$gdir/modules/$v/immodules/"
+  # No cups on the client: keep print-to-file and lpr, drop the libcups backend
+  cp "$root"/usr/lib/gtk-3.0/$v/printbackends/libprintbackend-{file,lpr}.so "$gdir/modules/$v/printbackends/"
+  cp "$root"/usr/share/glib-2.0/schemas/org.gtk.Settings.*.gschema.xml "$gdir/schemas/"
+  glib-compile-schemas "$gdir/schemas"
+  GTK_PATH= LD_LIBRARY_PATH="$root/usr/lib" "$root"/usr/bin/gtk-query-immodules-3.0 "$gdir"/modules/$v/immodules/*.so \
+    | sed "s|${appdir%/usr/lib/*}||" > "$gdir/immodules.cache"
+
+  # Points GSettings/GTK at the bundled schemas, modules and IM cache. Loaded
+  # first via dependentlibs.list, so it runs before libxul touches GTK.
+  cc -O2 -shared -fPIC -o "$gdir/libbuildbot-gtkenv.so" -x c - -ldl <<'EOF'
+#define _GNU_SOURCE
+#include <dlfcn.h>
+#include <libgen.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+static void prepend(const char *var, const char *val) {
+  const char *old = getenv(var);
+  char *buf;
+  if (!old || !*old) { setenv(var, val, 1); return; }
+  if (strstr(old, val)) return;
+  if (asprintf(&buf, "%s:%s", val, old) < 0) return;
+  setenv(var, buf, 1);
+  free(buf);
+}
+__attribute__((constructor)) static void buildbot_gtkenv(void) {
+  Dl_info info;
+  char buf[4096], *path, *dir;
+  if (!dladdr((void *)buildbot_gtkenv, &info) || !info.dli_fname) return;
+  if (!(path = realpath(info.dli_fname, NULL))) return;
+  dir = dirname(path);
+  snprintf(buf, sizeof buf, "%s/schemas", dir);
+  prepend("GSETTINGS_SCHEMA_DIR", buf);
+  snprintf(buf, sizeof buf, "%s/modules", dir);
+  prepend("GTK_PATH", buf);
+  snprintf(buf, sizeof buf, "%s/immodules.cache", dir);
+  setenv("GTK_IM_MODULE_FILE", buf, 0);
+  free(path);
+}
+EOF
+
+  # The glue dlopens these by full path before libxul, so libxul/libmozgtk
+  # bind to them by soname without needing an rpath.
+  sed -i '1i gtk/libbuildbot-gtkenv.so\ngtk/libgdk-3.so.0\ngtk/libgtk-3.so.0' "$appdir/dependentlibs.list"
+  # The bundle must not link X11 or tinysparql
+  if readelf -d "$gdir"/*.so* "$gdir"/modules/$v/*/*.so | grep -E "NEEDED.*(libX|libxcb|tinysparql|tracker)"; then
+    error "bundled GTK3 links X11 or tinysparql"; return 1
+  fi
+  # Standalone helpers that link GTK directly
+  for f in gfxtest crashreporter; do
+    [[ -e $appdir/$f ]] && patchelf --add-rpath '$ORIGIN/gtk' "$appdir/$f"
+  done
+  return 0
+}
+
+package() {
+  cd firefox-$pkgver
+  DESTDIR="$pkgdir" ./mach install
+
+  local appdir="$pkgdir/usr/lib/$pkgname"
+  touch "$appdir/is-packaged-app"
+
+  install -Dvm644 /dev/stdin "$appdir/browser/defaults/preferences/vendor.js" <<END
+// Use LANG environment variable to choose locale
+pref("intl.locale.requested", "");
+
+// Use system-provided dictionaries
+pref("spellchecker.dictionary_path", "/usr/share/hunspell");
+
+// Disable default browser checking.
+pref("browser.shell.checkDefaultBrowser", false);
+
+// Don't disable extensions in the application directory
+pref("extensions.autoDisableScopes", 11);
+
+// Enable GNOME Shell search provider
+pref("browser.gnome-search-provider.enabled", true);
+END
+
+  install -Dvm644 /dev/stdin "$appdir/distribution/distribution.ini" <<END
+[Global]
+id=native
+version=1.0
+about=Mozilla Firefox
+
+[Preferences]
+app.distributor=native
+app.distributor.channel=$pkgname
+app.partner.native=native
+END
+
+
+  # Install desktop icons and metadata
+  local i theme=official
+  for i in 16 22 24 32 48 64 128 256; do
+    install -Dvm644 browser/branding/$theme/default$i.png \
+      "$pkgdir/usr/share/icons/hicolor/${i}x${i}/apps/$pkgname.png"
+  done
+  install -Dvm644 browser/branding/$theme/content/about-logo.png \
+    "$pkgdir/usr/share/icons/hicolor/192x192/apps/$pkgname.png"
+  install -Dvm644 browser/branding/$theme/content/about-logo@2x.png \
+    "$pkgdir/usr/share/icons/hicolor/384x384/apps/$pkgname.png"
+  install -Dvm644 browser/branding/$theme/content/about-logo.svg \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/$pkgname.svg"
+
+  install -Dvm644 ../$pkgname-symbolic.svg -t "$pkgdir/usr/share/icons/hicolor/symbolic/apps"
+  install -Dvm644 ../$pkgname.desktop -t "$pkgdir/usr/share/applications"
+  install -Dvm644 ../org.mozilla.$pkgname.metainfo.xml -t "$pkgdir/usr/share/metainfo"
+
+  # Install a wrapper to avoid confusion about binary path
+  install -Dvm755 /dev/stdin "$pkgdir/usr/bin/$pkgname" <<END
+#!/bin/sh
+exec /usr/lib/$pkgname/firefox "\$@"
+END
+
+  # Replace duplicate binary with wrapper
+  # https://bugzilla.mozilla.org/show_bug.cgi?id=658850
+  ln -srfv "$pkgdir/usr/bin/$pkgname" "$appdir/firefox-bin"
+
+  # Use system certificates
+  if [[ -e $appdir/libnss3.so ]]; then
+    ln -sfv ../libnssckbi.so -t "$appdir"
+  fi
+
+  # Register GNOME search provider
+  install -Dvm644 /dev/stdin "$pkgdir/usr/share/gnome-shell/search-providers/$pkgname.search-provider.ini" <<END
+[Shell Search Provider]
+DesktopId=$pkgname.desktop
+BusName=org.mozilla.${pkgname//-/_}.SearchProvider
+ObjectPath=/org/mozilla/${pkgname//-/_}/SearchProvider
+Version=2
+END
+
+  _buildbot_bundle_gtk3 "$appdir" "$srcdir/gtk3-root"
+}
+
+# vim:set sw=2 sts=-1 et:

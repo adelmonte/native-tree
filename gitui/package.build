@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgname=gitui
+pkgver=0.28.1
+pkgrel=1
+pkgdesc='Blazing fast terminal-ui for git written in Rust'
+url='https://github.com/extrawurst/gitui'
+arch=(x86_64)
+license=('MIT')
+depends=('glibc' 'libgcc' 'libgit2' 'libssh2' 'openssl')
+makedepends=('cargo' 'cmake' 'git' 'python') # libz-ng-sys crate needs cmake, xcb crate needs python
+optdepends=(
+  'wl-clipboard: for clipboard support on Wayland'
+)
+source=("git+$url.git#tag=v$pkgver")
+sha256sums=('b0d1ce73db914c752176e9e2c60f350a660c008cfc93186a8b36352717a6bd89')
+
+prepare() {
+  cd "$pkgname"
+  cargo update -p openssl-sys --precise 0.9.117 # Support OpenSSL 4
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "$pkgname"
+  CFLAGS+=' -ffat-lto-objects'
+  export LIBGIT2_NO_VENDOR=1
+  export LIBSSH2_SYS_USE_PKG_CONFIG=1
+  export OPENSSL_NO_VENDOR=true
+  cargo build --frozen --release
+}
+
+check() {
+  export LIBGIT2_NO_VENDOR=1
+  export LIBSSH2_SYS_USE_PKG_CONFIG=1
+  export OPENSSL_NO_VENDOR=true
+  cd "$pkgname"
+  cargo test --frozen
+}
+
+package() {
+  depends+=(libgit2.so)
+  cd "$pkgname"
+  install -Dm 755 target/release/gitui -t "${pkgdir}/usr/bin/"
+  install -Dm 644 {KEY_CONFIG,README,THEMES}.md -t "${pkgdir}/usr/share/doc/${pkgname}"
+  install -Dm 644 LICENSE.md -t "${pkgdir}/usr/share/licenses/${pkgname}"
+}
+
+# vim: ts=2 sw=2 et:

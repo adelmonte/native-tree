@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=zig
+pkgver=0.17.1
+pkgrel=1
+pkgdesc='a general-purpose programming language and toolchain for maintaining robust, optimal, and reusable software'
+arch=(x86_64)
+url='https://ziglang.org/'
+license=('MIT')
+options=('!lto')
+depends=('clang22' 'lld22' 'llvm22-libs')
+makedepends=('cmake' 'llvm22')
+source=("https://ziglang.org/download/$pkgver/zig-$pkgver.tar.xz"
+        )
+sha256sums=('1e89bf06610b769a8c77676c6c8d54b093a0db60f4891f2f91014829012f0e24'
+            )
+
+build() {
+    cd "$pkgname-$pkgver"
+
+    local cmake_vars=(
+        CMAKE_INSTALL_PREFIX=/usr
+
+        CMAKE_BUILD_TYPE=None
+
+        ZIG_PIE=ON
+        ZIG_SHARED_LLVM=ON
+        ZIG_USE_LLVM_CONFIG=ON
+
+        ZIG_TARGET_TRIPLE=native-linux.6.12-gnu.2.40
+        ZIG_TARGET_MCPU=baseline
+    )
+    cmake -B build "${cmake_vars[@]/#/-D}" .
+    cmake --build build
+}
+
+package() {
+    cd "$pkgname-$pkgver"
+
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+
+    DESTDIR="$pkgdir" cmake --install build
+
+    # doc install directory doesn't have a config flag
+    mkdir -p "$pkgdir/usr/share/doc/"
+    mv "$pkgdir/usr/doc" "$pkgdir/usr/share/doc/zig"
+}

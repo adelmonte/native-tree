@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=gke-gcloud-auth-plugin
+pkgver=37.3.2
+pkgrel=1
+pkgdesc='Kubernetes client-go credential plugin for Google Kubernetes Engine'
+arch=(x86_64)
+url='https://github.com/kubernetes/cloud-provider-gcp'
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+optdepends=('google-cloud-cli: obtain tokens through gcloud (default mode)')
+source=("git+$url.git#tag=$pkgname/v$pkgver")
+b2sums=('cba9d456f209498899e4471a6aa357d6639a69b9fbfd7b75d52a4c78319e694210637261e15d44d83f88eb93f45b1e531cb86cdbb92713d04bf205f0fe6f8b28')
+
+build() {
+  cd cloud-provider-gcp
+
+  export CGO_CPPFLAGS="${CPPFLAGS}"
+  export CGO_CFLAGS="${CFLAGS}"
+  export CGO_CXXFLAGS="${CXXFLAGS}"
+  export CGO_LDFLAGS="${LDFLAGS}"
+  go build \
+    -buildmode=pie \
+    -mod=vendor \
+    -ldflags "-compressdwarf=false -linkmode external -X k8s.io/component-base/version.gitVersion=v$pkgver -X k8s.io/component-base/version.gitCommit=$(git rev-parse HEAD) -X k8s.io/component-base/version.buildDate=$(date -u -d "@$SOURCE_DATE_EPOCH" +%Y-%m-%dT%H:%M:%SZ) -buildid=''" \
+    -o $pkgname \
+    ./cmd/$pkgname
+}
+
+check() {
+  export CGO_CPPFLAGS="${CPPFLAGS}"
+  export CGO_CFLAGS="${CFLAGS}"
+  export CGO_CXXFLAGS="${CXXFLAGS}"
+  export CGO_LDFLAGS="${LDFLAGS}"
+  cd cloud-provider-gcp
+  go test -mod=vendor ./cmd/$pkgname/...
+}
+
+package() {
+  install -Dm755 cloud-provider-gcp/$pkgname -t "$pkgdir"/usr/bin
+}
+
+# vim:set ts=2 sw=2 et:

@@ -16,7 +16,6 @@ depends=(
 )
 makedepends=(
   'cargo'
-  'pandoc-cli'
   'pkgconf'
   'portaudio'
   'python'
@@ -35,9 +34,6 @@ build() {
   cd $pkgname-$pkgver
   export CFLAGS="$CFLAGS -ffat-lto-objects"
   cargo build --frozen --release --features cover
-  # generate docs
-  pandoc README.md -t man -s --columns=500 \
-    | grep -vE "\[IMAGE:|Click to show/hide" > ncspot.1
 }
 
 check() {
@@ -51,6 +47,5 @@ package() {
   install -vDm 755 -t "$pkgdir/usr/bin" target/release/ncspot
   install -vDm 644 -t "$pkgdir/usr/share/applications" "misc/ncspot.desktop"
   install -vDm 644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSE
-  install -vDm 644 -t "$pkgdir/usr/share/man/man1" "ncspot.1"
   install -vDm 644 "images/logo.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/ncspot.svg"
 }

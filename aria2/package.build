@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=aria2
+pkgver=1.37.0
+pkgrel=2
+pkgdesc='Download utility for HTTP(S), FTP, SFTP, BitTorrent and Metalink'
+arch=(x86_64)
+url='https://aria2.github.io'
+license=(GPL-2.0-only)
+depends=(gnutls libxml2 sqlite c-ares ca-certificates libssh2 zlib)
+source=("https://github.com/aria2/aria2/releases/download/release-$pkgver/aria2-$pkgver.tar.xz"
+        "nettle-4.patch")
+sha256sums=('60a420ad7085eb616cb6e2bdf0a7206d68ff3d37fb5a956dc44242eb2f79b66b'
+            'a1968322a46b4d3f0c116d3bac6c94b200458263f5bf4ca06fae2df186ff1f52')
+
+prepare() {
+  cd $pkgname-$pkgver
+  patch -p1 -i ../nettle-4.patch
+}
+
+build() {
+  cd $pkgname-$pkgver
+  ./configure \
+    --prefix=/usr \
+    --with-ca-bundle=/etc/ssl/certs/ca-certificates.crt
+  make
+}
+
+package() {
+  cd $pkgname-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -Dm644 "$pkgdir"/usr/share/doc/aria2/bash_completion/aria2c \
+    -t "$pkgdir"/usr/share/bash-completion/completions
+  rm -rf "$pkgdir"/usr/share/doc/aria2/bash_completion
+}

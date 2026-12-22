@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+pkgname=image-view
+pkgver=0.2.1
+pkgrel=1
+pkgdesc='Minimal image viewer for Wayland'
+arch=('x86_64')
+url='https://github.com/adelmonte/image-view'
+license=('GPL-3.0-or-later')
+depends=('glibc' 'gcc-libs' 'fontconfig' 'hicolor-icon-theme' 'lcms2' 'libglvnd' 'libxkbcommon' 'wayland')
+optdepends=('xdg-desktop-portal: file dialogs'
+            'xdg-utils: opening links')
+makedepends=('cargo')
+source=("image-view-$pkgver.tar.gz::https://github.com/adelmonte/image-view/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('1a44af33bcbef15f34ebca721d386324d5742d1c2e826d9b36ffa993e3a910a6')
+options=('!lto')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  local d f name
+  install -Dm755 "target/${CARGO_BUILD_TARGET:-.}/release/image-view" "$pkgdir/usr/bin/image-view"
+  install -Dm644 dist/image-view.desktop "$pkgdir/usr/share/applications/image-view.desktop"
+  for d in dist/hicolor/*/apps; do
+    for f in "$d"/*; do
+      install -Dm644 "$f" "$pkgdir/usr/share/icons/${d#dist/}/${f##*/}"
+    done
+  done
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

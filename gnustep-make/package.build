@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=gnustep-make
+pkgver=2.9.4
+pkgrel=1
+pkgdesc='The GNUstep make package'
+arch=(x86_64)
+url='https://www.gnustep.org/'
+license=('GPL-3.0-or-later')
+makedepends=('git')
+groups=('gnustep-core')
+backup=('etc/GNUstep/GNUstep.conf')
+source=("$pkgname::git+https://github.com/gnustep/tools-make#tag=make-${pkgver//./_}")
+sha512sums=('140d768cc0f7c9eafe39cb35205fc72abb61044c5b4f3c8aa378321287b3a316eaf97054cb8d4cf01032c0e6c9d574a4a706a17a3dc4e5fa11f3b6e7455eb41a')
+b2sums=('da58f0652b157b53d1d9a361b91ec797e1457ecc0a167a2f5bada1522651353217420b3bfb3841b75f5d70bd3095e4dbeb70674f0b478794044c77e69cca78b6')
+
+prepare() {
+  cd "$pkgname"
+
+  for i in GNUSTEP_SYSTEM_ADMIN_TOOLS GNUSTEP_NETWORK_ADMIN_TOOLS GNUSTEP_LOCAL_ADMIN_TOOLS; do
+    sed -i "s|@$i@|/usr/bin|g" GNUstep{,-strict-v2}.conf.in filesystem.{sh,csh,make}.in
+  done
+}
+
+build() {
+  cd "$pkgname"
+
+  ./configure \
+    --prefix=/usr \
+    --sbindir=/usr/bin \
+    --sysconfdir=/etc/GNUstep \
+    --enable-native-objc-exceptions
+  make
+}
+
+package() {
+  cd "$pkgname"
+
+  make DESTDIR="$pkgdir" install
+}

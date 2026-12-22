@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=sysfsutils
+pkgver=2.1.1
+pkgrel=2
+pkgdesc=''
+arch=('x86_64')
+url='https://github.com/linux-ras/sysfsutils'
+license=(GPL-2.0-only LGPL-2.1-only)
+depends=(glibc)
+makedepends=()
+source=("$pkgname-$pkgver.tar.gz::https://github.com/linux-ras/sysfsutils/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('f7f669d27c997d3eb3f3e014b4c0aa1aa4d07ce4d6f9e41fa835240f2bf38810')
+
+prepare() {
+  cd "sysfsutils-$pkgver"
+  [[ -x configure ]] || autoreconf -fi
+}
+
+build() {
+  cd "sysfsutils-$pkgver"
+  ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-static
+  make
+}
+
+
+package() {
+  cd "sysfsutils-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

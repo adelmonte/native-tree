@@ -1,0 +1,22 @@
+# Maintainer: adelmonte
+
+pkgname=simde
+pkgver=0.8.4
+pkgrel=1
+pkgdesc='Header-only implementations of SIMD instruction sets for systems which lack them'
+arch=('any')
+url='https://github.com/simd-everywhere/simde'
+license=('MIT')
+makedepends=('meson')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('922bd25ef695f5e518418170c9b91f14255eee9216447d63bc2bb61d92d39cd0')
+
+build() {
+  buildbot-meson "$pkgname-$pkgver" build -Dtests=false
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  install -Dm644 "$pkgname-$pkgver/COPYING" -t "$pkgdir/usr/share/licenses/$pkgname"
+}

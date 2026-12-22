@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=xcb-util-image
+pkgver=0.4.1
+pkgrel=2
+pkgdesc='Utility libraries for XC Binding - XImage and XShmImage functions'
+arch=('x86_64')
+url='https://xcb.freedesktop.org'
+license=('X11')
+depends=('libxcb' 'xcb-util' 'glibc')
+makedepends=('xorgproto')
+source=("xcb-util-image-$pkgver.tar.xz::https://xcb.freedesktop.org/dist/xcb-util-image-$pkgver.tar.xz")
+sha256sums=('ccad8ee5dadb1271fd4727ad14d9bd77a64e505608766c4e98267d9aede40d3d')
+
+prepare() {
+  cd "xcb-util-image-$pkgver"
+  [[ -x configure ]] || autoreconf -fi
+}
+
+build() {
+  cd "xcb-util-image-$pkgver"
+  ./configure --prefix=/usr --disable-static
+  make
+}
+
+package() {
+  cd "xcb-util-image-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}

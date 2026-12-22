@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=qt6-positioning
+pkgver=6.12.1
+pkgrel=2
+pkgdesc='Provides access to position, satellite and area monitoring classes'
+arch=('x86_64')
+url='https://www.qt.io'
+license=('GPL-3.0-only' 'LGPL-3.0-only' 'Qt-GPL-exception-1.0')
+depends=('glibc' 'libgcc' 'libstdc++' 'qt6-base')
+makedepends=('cmake' 'ninja')
+source=("https://download.qt.io/official_releases/qt/${pkgver%.*}/$pkgver/submodules/qtpositioning-everywhere-src-$pkgver.tar.xz")
+sha256sums=('8d8a27660c52c45ad71ab552968c1b073912cd09a4eb864ef67b7d6133e74fef')
+
+build() {
+  cmake -B build -S "qtpositioning-everywhere-src-$pkgver" -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_MESSAGE_LOG_LEVEL=STATUS
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 "qtpositioning-everywhere-src-$pkgver"/LICENSES/* -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,94 @@
+# Maintainer: adelmonte
+
+pkgname=neovim
+pkgver=0.13.0
+pkgrel=1
+pkgdesc='Fork of Vim aiming to improve user experience, plugins, and GUIs'
+arch=(x86_64)
+url=https://neovim.io
+license=(
+  Apache-2.0
+  LicenseRef-vim
+)
+depends=(
+  glibc
+  libgcc
+  libluv
+  libtree-sitter.so
+  libunibilium.so
+  libutf8proc
+  libuv
+  'libvterm>=0.3.3'
+  lua51-lpeg
+  luajit
+  msgpack-c
+  tree-sitter
+  tree-sitter-c
+  tree-sitter-lua
+  tree-sitter-markdown
+  tree-sitter-query
+  tree-sitter-vim
+  tree-sitter-vimdoc
+  unibilium
+)
+makedepends=(
+  cmake
+  git
+  ninja
+  lua51-mpack
+)
+optdepends=(
+  'python-pynvim: for Python plugin support (see :help python)'
+  'wl-clipboard: for clipboard support on wayland (see :help clipboard)'
+)
+provides=(
+  nvim
+  vim-plugin-runtime
+)
+backup=(etc/xdg/nvim/sysinit.vim)
+source=(
+  "git+https://github.com/neovim/neovim.git#tag=v$pkgver"
+)
+sha512sums=('72edd9d24bfa31c49daf704289600a034a92973b8ccf777c76d30dd0d5a36efcc954846d713843c423442c05311b62fa8ddb07d2b583c27937fe09a726dfff6c')
+
+build() {
+  local cmake_options=(
+    -B build
+    -G Ninja
+    -D CMAKE_BUILD_TYPE=RelWithDebInfo
+    -D CMAKE_INSTALL_PREFIX=/usr
+    -D USE_BUNDLED=OFF
+    -D ENABLE_TRANSLATIONS=ON
+    -W no-dev
+  )
+
+  cd ${pkgname}
+  cmake "${cmake_options[@]}"
+  cmake --build build --verbose
+}
+
+check() {
+  cd ${pkgname}
+  ./build/bin/nvim --version
+  ./build/bin/nvim --headless -u NONE -i NONE +q
+}
+
+package() {
+  cd ${pkgname}
+  DESTDIR="${pkgdir}" cmake --install build
+
+  install -Dm644 LICENSE.txt -t "${pkgdir}"/usr/share/licenses/${pkgname}/
+  install -Dm644 runtime/org.neovim.nvim.desktop -t "${pkgdir}"/usr/share/applications/
+  install -Dm644 runtime/org.neovim.nvim.appdata.xml -t "${pkgdir}"/usr/share/metainfo/
+  install -Dm644 runtime/nvim.png -t "${pkgdir}"/usr/share/pixmaps/
+
+  # Tree-sitter grammars are packaged separately and installed into
+  # /usr/lib/tree_sitter.
+  ln -s /usr/lib/tree_sitter "${pkgdir}"/usr/share/nvim/runtime/parser
+
+  # Include system-wide Vim directory in runtimepath
+  mkdir -p "${pkgdir}"/etc/xdg/nvim
+  echo 'set runtimepath+=/usr/share/vim/vimfiles,/usr/share/vim/vimfiles/after' > "${pkgdir}"/etc/xdg/nvim/sysinit.vim
+
+  mkdir -p "${pkgdir}"/usr/share/vim
+}

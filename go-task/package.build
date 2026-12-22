@@ -1,0 +1,71 @@
+# Maintainer: adelmonte
+
+pkgname=go-task
+pkgver=3.55.0
+pkgrel=1
+pkgdesc='A task runner written in Go'
+arch=(x86_64)
+url='https://taskfile.dev'
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+install=go-task.install
+source=(
+  "$pkgname::git+https://github.com/go-task/task#tag=v$pkgver"
+  fix-version.patch
+)
+sha512sums=('250f9967a324466671ea59020ff28f7b77dcf81eb284edfe61124eca4bbb6a431c3aafb5b54dd991bc2ecd7152126c4f371e12a07d578b6c760968e83240f35d'
+            '5ca079e3d2875d1efe8bba390ae8960445f42b53f309b50cff8a8c13dc3d5ca06065a0bd9ea4504817bbdccc36f7ff39f937817f4feb28fd1d3006dbf382636a')
+b2sums=('0db13b137107ab1578aad5c64f51d5fab5f85ce3554e39335db1318edf2c9df523777e68f51b2fa6001d6df41d744756e9e40d64de9830be57f61bf3d095c514'
+        '99f5fd755334a9c5b0a0375d4cdda6e640444d7550d1c105d41f4b94da9f25f74331465b90bc2f79ab0daa5e3d95d9d27d62cce86646f5c22b6c95947c919a0c')
+
+prepare() {
+  cd "$pkgname"
+
+  # download dependencies
+  export GOPATH="${srcdir}"
+  go mod download
+
+  # fix version
+  patch -p1 -i "$srcdir/fix-version.patch"
+}
+
+build() {
+  cd "$pkgname"
+
+  # set Go flags
+  export CGO_CPPFLAGS="${CPPFLAGS}"
+  export CGO_CFLAGS="${CFLAGS}"
+  export CGO_CXXFLAGS="${CXXFLAGS}"
+  export GOPATH="${srcdir}"
+
+  go build -v \
+    -buildmode=pie \
+    -mod=readonly \
+    -modcacherw \
+    -ldflags "-compressdwarf=false \
+    -linkmode external \
+    -s -w -buildid='' \
+    -extldflags '${LDFLAGS}' \
+    -X github.com/go-task/task/v3/internal/version.version=${pkgver} \
+    -X github.com/go-task/task/v3/internal/version.commit=$(git rev-parse --short HEAD)" \
+    -o go-task \
+    ./cmd/task
+}
+
+# tests make network calls, yuck
+#check() {
+#  cd "$pkgname"
+#
+#  go test -v ./...
+#}
+
+package() {
+  cd "$pkgname"
+
+  # binary
+  install -vDm755 -t "$pkgdir/usr/bin" go-task
+
+  # license
+  install -vDm644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSE
+}

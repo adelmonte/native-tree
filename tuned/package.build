@@ -1,0 +1,62 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: tuned-ppd tuned
+
+pkgbase=tuned
+pkgname=("${pkgbase}" "${pkgbase}-ppd")
+pkgver=2.29.0
+pkgrel=1
+pkgdesc='Daemon that performs monitoring and adaptive configuration of devices in the system'
+arch=(any)
+url="https://github.com/redhat-performance/${pkgbase}"
+license=('GPL-2.0-or-later')
+depends=('ethtool' 'gawk' 'hdparm' 'polkit' 'perf' 'python-configobj'
+         'python-dbus' 'python-gobject' 'python-linux-procfs' 'python-pyudev')
+makedepends=('desktop-file-utils')
+source=("https://github.com/redhat-performance/${pkgbase}/archive/v${pkgver}/${pkgbase}-${pkgver}.tar.gz")
+sha512sums=('a1a270eed5b79129be3b73c7971b574e5032ef3c772b10807e43a5311b3f876abc92c40bc4731e1df6fb7506c50e644db088b1f45a8e2d919bf0799d2bcd2a53')
+
+prepare() {
+  cd "${pkgbase}-${pkgver}"
+
+  sed -i 's|/sbin/|/bin/|g' tuned.service tuned-gui.py tuned-gui.desktop tuned/ppd/tuned-ppd.service
+}
+
+package_tuned() {
+  optdepends=(
+    'virt-what: Virtual machine detection'
+    'systemtap: Detailed system monitoring'
+    'tuned-ppd: power-profiles-daemon api translation'
+    'wireless_tools: Wireless device power management'
+    'x86_energy_perf_policy: Energy Performance Bias (EPB) support')
+  backup=(
+    'etc/tuned/active_profile'
+    'etc/tuned/bootcmdline'
+    'etc/tuned/cpu-partitioning-powersave-variables.conf'
+    'etc/tuned/cpu-partitioning-variables.conf'
+    'etc/tuned/post_loaded_profile'
+    'etc/tuned/profile_mode'
+    'etc/tuned/realtime-variables.conf'
+    'etc/tuned/realtime-virtual-guest-variables.conf'
+    'etc/tuned/realtime-virtual-host-variables.conf'
+    'etc/tuned/tuned-main.conf')
+
+  cd "${pkgbase}-${pkgver}"
+
+  make DESTDIR="${pkgdir}" SBINDIR="/usr/bin" LIBEXECDIR="/usr/lib" install
+  rm -rv "${pkgdir}"/{run,var}
+
+  python -m compileall -d /usr/lib "${pkgdir}/usr/lib"
+  python -O -m compileall -d /usr/lib "${pkgdir}/usr/lib"
+}
+
+package_tuned-ppd() {
+  pkgdesc='Daemon that allows applications to easily transition to TuneD from power-profiles-daemon (PPD)'
+  depends=('tuned' 'python-pyinotify')
+  provides=('power-profiles-daemon')
+  conflicts=('power-profiles-daemon')
+  backup=('etc/tuned/ppd.conf')
+
+  cd "${pkgbase}-${pkgver}"
+
+  make DESTDIR="${pkgdir}" SBINDIR="/usr/bin" LIBEXECDIR="/usr/lib" install-ppd
+}

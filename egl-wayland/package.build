@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=egl-wayland
+pkgver=1.1.24
+pkgrel=3
+pkgdesc='The EGLStream-based Wayland external platform'
+arch=('x86_64')
+url='https://github.com/NVIDIA/egl-wayland'
+license=('MIT')
+depends=('libdrm' 'eglexternalplatform' 'wayland')
+makedepends=('meson' 'libglvnd' 'wayland-protocols')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/NVIDIA/egl-wayland/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('4297ebcbe1476347519971c41be648e748aee0e2fdbff4a84bd3b52ef665dcab')
+
+build() {
+  buildbot-meson "egl-wayland-$pkgver" build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

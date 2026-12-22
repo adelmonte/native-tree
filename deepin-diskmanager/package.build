@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: diskmanager-daemon
+
+pkgname=deepin-diskmanager
+pkgver=6.0.30
+pkgrel=1
+pkgdesc='Deepin disk partitioning and health management tool'
+arch=(x86_64)
+url='https://github.com/linuxdeepin/deepin-diskmanager'
+license=('CC-BY-4.0' 'CC0-1.0' 'GPL-2.0-or-later' 'GPL-3.0-only' 'GPL-3.0-or-later')
+depends=('cryptsetup' 'dbus' 'deepin-qt6integration' 'device-mapper' 'dtk6core'
+         'dtk6gui' 'dtk6widget' 'glibc' 'hicolor-icon-theme' 'hwinfo' 'libgcc'
+         'libstdc++' 'lshw' 'parted' 'polkit' 'polkit-qt6' 'procps-ng' 'psmisc'
+         'qt6-base' 'smartmontools' libudev 'udisks2' 'util-linux')
+makedepends=('git' 'cmake' 'deepin-gettext-tools' 'ninja' 'qt6-declarative' 'qt6-tools')
+optdepends=('btrfs-progs: Btrfs filesystem operations'
+            'dosfstools: FAT filesystem creation and checking'
+            'e2fsprogs: ext2/ext3/ext4 filesystem operations'
+            'exfatprogs: exFAT filesystem operations'
+            'fatresize: resize FAT filesystems'
+            'hdparm: additional disk identification'
+            'lvm2: logical volume management'
+            'mtools: FAT filesystem information and labels'
+            'ntfsprogs: NTFS filesystem operations'
+            'xfsdump: copy XFS filesystems'
+            'xfsprogs: XFS filesystem operations')
+groups=('deepin-extra')
+source=("git+https://github.com/linuxdeepin/deepin-diskmanager.git#tag=$pkgver"
+        "$pkgname-6.0.30-arch.patch")
+sha512sums=('d7794422f654dd44b6ab4eaa5a6a148aa363164bbc8f96c454203652683a08bbb0f4ff2bbc2c41814895316dc558140e82ebaced9bf4d5f2eacd95498839c901'
+            '0ac2c053c8d93df7828905f324ae018430295429745531dedc1cc5dc637d206df2b8a7386fb9349991148bd5881f997281b01c133691ebd3313856260e44a27c')
+
+prepare() {
+  cd deepin-diskmanager
+  git apply ../$pkgname-6.0.30-arch.patch
+
+  # Install hotplug helpers under /usr/lib and keep udev rules in sync.
+  sed -i 's|libexec/deepin-diskmanager|lib/deepin-diskmanager|g' \
+    service/CMakeLists.txt service/udev/99-diskmanager.rules
+}
+
+build() {
+  cmake -B build -S deepin-diskmanager -GNinja \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DLUPDATE_EXECUTABLE=/usr/lib/qt6/bin/lupdate \
+    -DVERSION=$pkgver
+  cmake --build build
+}
+
+# check() is off: its tests need an X server (xorg-server-xvfb), which this tree doesn't have.
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

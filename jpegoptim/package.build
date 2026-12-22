@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=jpegoptim
+pkgver=1.5.7
+pkgrel=2
+pkgdesc="Jpeg optimisation utility"
+arch=('x86_64')
+url="https://github.com/tjko/jpegoptim"
+license=('GPL-2.0-or-later')
+depends=('glibc' 'libjpeg-turbo')
+source=($pkgname-$pkgver.tar.gz::https://github.com/tjko/jpegoptim/archive/refs/tags/v${pkgver}.tar.gz)
+sha256sums=('2a445c03ec6cd9d0b2474ae2db039ff0a54554ebcf44e69e41d86c3e821dae92')
+#validpgpkeys=('9168CD7A2F0AAB0679D09BBA9D08A80CED908D6A')
+
+
+build() {
+  cd "${pkgname}-${pkgver}"
+
+  ./configure --prefix=/usr
+  make
+  make strip
+}
+
+package() {
+  cd "${pkgname}-${pkgver}"
+
+  make prefix="${pkgdir}/usr" install
+  install -m 644 -D LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

@@ -1,0 +1,85 @@
+# Maintainer: adelmonte
+
+pkgbase=qt6-base
+pkgname=('qt6-base' 'qt6-xcb')
+pkgver=6.12.1
+pkgrel=5
+pkgdesc='A cross-platform application and UI framework'
+arch=('x86_64')
+url='https://www.qt.io'
+license=('GPL-3.0-only' 'LGPL-3.0-only' 'Qt-GPL-exception-1.0')
+depends=('brotli' 'dbus' 'fontconfig' 'freetype2' 'glib2' 'glibc' 'harfbuzz' 'icu' 'libdrm' 'libgcc' 'libgl' 'libglvnd-glx'
+         'libinput' 'libjpeg-turbo' 'libpng' 'libstdc++' 'liburing' 'libxkbcommon' 'mesa' 'openssl' 'pcre2'
+         'shared-mime-info' 'sqlite' 'wayland' 'zlib' 'zstd')
+makedepends=('cmake' 'ninja' 'vulkan-headers' 'wayland-protocols'
+             'libx11' 'libxcb' 'libxkbcommon-x11' 'xcb-util-cursor' 'xcb-util-image' 'xcb-util-keysyms'
+             'xcb-util-renderutil' 'xcb-util-wm')
+source=("https://download.qt.io/official_releases/qt/${pkgver%.*}/$pkgver/submodules/qtbase-everywhere-src-$pkgver.tar.xz")
+sha256sums=('cd837bb9fd631e20439a04eaa0c2f252f19ad92fdf5adf10229d0fbc2fab2d53')
+
+build() {
+  # The X11 platform plugin is built but packaged apart (qt6-xcb), for the
+  # sandbox of a program that has no Wayland support. The small libraries Qt carries a
+  # copy of (double-conversion, BLAKE2, md4c) come from its own tree.
+  cmake -B build -S "qtbase-everywhere-src-$pkgver" -G Ninja \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DINSTALL_BINDIR=lib/qt6/bin \
+    -DINSTALL_PUBLICBINDIR=bin \
+    -DINSTALL_LIBEXECDIR=lib/qt6 \
+    -DINSTALL_DOCDIR=share/doc/qt6 \
+    -DINSTALL_ARCHDATADIR=lib/qt6 \
+    -DINSTALL_DATADIR=share/qt6 \
+    -DINSTALL_INCLUDEDIR=include/qt6 \
+    -DINSTALL_MKSPECSDIR=lib/qt6/mkspecs \
+    -DINSTALL_EXAMPLESDIR=share/doc/qt6/examples \
+    -DFEATURE_xcb=ON \
+    -DFEATURE_xlib=ON \
+    -DFEATURE_sessionmanager=OFF \
+    -DFEATURE_cups=OFF \
+    -DFEATURE_libproxy=OFF \
+    -DFEATURE_tslib=OFF \
+    -DFEATURE_mtdev=OFF \
+    -DFEATURE_journald=OFF \
+    -DFEATURE_gtk3=OFF \
+    -DFEATURE_sql_mysql=OFF \
+    -DFEATURE_sql_psql=OFF \
+    -DFEATURE_sql_odbc=OFF \
+    -DFEATURE_sql_ibase=OFF \
+    -DFEATURE_system_doubleconversion=OFF \
+    -DFEATURE_system_libb2=OFF \
+    -DFEATURE_system_textmarkdownreader=OFF \
+    -DFEATURE_openssl_linked=ON \
+    -DFEATURE_system_sqlite=ON \
+    -DFEATURE_no_direct_extern_access=ON \
+    -DFEATURE_mimetype_database=OFF \
+    -DQT_BUILD_TESTS=OFF \
+    -DQT_BUILD_EXAMPLES=OFF \
+    -DCMAKE_MESSAGE_LOG_LEVEL=STATUS
+  cmake --build build
+}
+
+package_qt6-base() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 "qtbase-everywhere-src-$pkgver"/LICENSES/* -t "$pkgdir/usr/share/licenses/$pkgname"
+
+  # everything of the X11 plugin goes to qt6-xcb
+  local f
+  rm -rf "$srcdir/xcb"
+  cd "$pkgdir"
+  for f in usr/lib/libQt6XcbQpa.* usr/lib/qt6/plugins/platforms/libqxcb.so usr/lib/qt6/plugins/xcbglintegrations \
+    usr/lib/cmake/Qt6Gui/Qt6QXcb* usr/lib/cmake/Qt6XcbQpaPrivate usr/lib/qt6/metatypes/qt6xcbqpaprivate* \
+    usr/lib/qt6/modules/XcbQpaPrivate.json usr/lib/qt6/mkspecs/modules/qt_lib_xcb_qpa_lib_private.pri; do
+    [[ -e $f ]] || continue
+    mkdir -p "$srcdir/xcb/${f%/*}"
+    mv "$f" "$srcdir/xcb/$f"
+  done
+}
+
+package_qt6-xcb() {
+  pkgdesc='Qt6 platform plugin for X11 (for sandboxed programs without Wayland support)'
+  depends=('glibc' 'libgcc' 'libstdc++' 'libx11' 'libxcb' 'libxkbcommon' 'libxkbcommon-x11' 'qt6-base'
+           'xcb-util-cursor' 'xcb-util-image' 'xcb-util-keysyms' 'xcb-util-renderutil' 'xcb-util-wm')
+  mv "$srcdir/xcb/usr" "$pkgdir/usr"
+  [[ -e $pkgdir/usr/lib/qt6/plugins/platforms/libqxcb.so ]]
+}

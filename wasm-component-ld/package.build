@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=wasm-component-ld
+pkgver=0.5.31
+pkgrel=2
+pkgdesc='Command line linker for creating WebAssembly components'
+arch=('x86_64')
+url='https://github.com/bytecodealliance/wasm-component-ld'
+license=('Apache-2.0')
+depends=('glibc' 'libgcc' 'lld')
+makedepends=('cargo')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/bytecodealliance/wasm-component-ld/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('0ff2469fe15d674a1430d1b851f899c5511bc57f917fd7a5949d8c73f417b7b4')
+
+prepare() {
+  cd "wasm-component-ld-$pkgver"
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "wasm-component-ld-$pkgver"
+  cargo build --frozen --release
+}
+
+package() {
+  cd "wasm-component-ld-$pkgver"
+  install -Dm755 "target/${CARGO_BUILD_TARGET:-.}/release/wasm-component-ld" -t "$pkgdir/usr/bin"
+}

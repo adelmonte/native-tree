@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=hyprutils
+pkgver=0.14.5
+pkgrel=3
+pkgdesc='Hyprland utilities library used across the ecosystem'
+arch=(x86_64)
+url="https://github.com/hyprwm/$pkgname"
+license=(BSD-3-Clause)
+depends=('libgcc' 'libstdc++' pixman  libpixman-1.so)
+makedepends=(cmake)
+# checkdepends=(gtest)
+provides=(libhyprutils.so)
+_archive="$pkgname-$pkgver"
+source=("$url/archive/v$pkgver/$_archive.tar.gz")
+sha256sums=('99003c2402a7be3a1bc0895e2b19cd9d177a5d995e42f649343245a4c49373cb')
+
+build() {
+	cd "$_archive"
+	local cmake_options=(
+		-D CMAKE_BUILD_TYPE=Release
+		-D CMAKE_INSTALL_PREFIX=/usr
+		-D BUILD_TESTING=False
+	)
+	cmake -W no-dev ${cmake_options[@]} -S . -B ./build
+	cmake --build build
+}
+
+package() {
+	cd "$_archive"
+	DESTDIR="$pkgdir" cmake --install build
+	install -Dm0644 -t "$pkgdir/usr/share/licenses/$pkgname/" LICENSE
+}

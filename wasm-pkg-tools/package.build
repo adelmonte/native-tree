@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=wasm-pkg-tools
+pkgver=0.16.3
+pkgrel=2
+pkgdesc='Tools to package up Wasm components'
+arch=('x86_64')
+url='https://github.com/bytecodealliance/wasm-pkg-tools'
+license=('Apache-2.0')
+depends=('glibc' 'libgcc')
+makedepends=('cargo')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/bytecodealliance/wasm-pkg-tools/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('b19b178679158cc891843ef3bf1b565e6574baa1efcf1a6e2dd65709f2c670f4')
+
+prepare() {
+  cd "wasm-pkg-tools-$pkgver"
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "wasm-pkg-tools-$pkgver"
+  cargo build --frozen --release
+}
+
+package() {
+  cd "wasm-pkg-tools-$pkgver"
+  install -Dm755 "target/${CARGO_BUILD_TARGET:-.}/release/wkg" -t "$pkgdir/usr/bin"
+}

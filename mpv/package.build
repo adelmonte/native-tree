@@ -1,0 +1,83 @@
+# Maintainer: adelmonte
+
+pkgname=mpv
+epoch=1
+pkgver=0.42.0
+pkgrel=8
+pkgdesc='a free, open source, and cross-platform media player'
+arch=('x86_64')
+license=('GPL-2.0-or-later AND LGPL-2.1-or-later')
+url='https://mpv.io/'
+depends=('alsa-lib' 'curl' 'desktop-file-utils' 'ffmpeg' 'glibc' 'hicolor-icon-theme'
+         'lcms2' 'libarchive' 'libass' 'libdisplay-info' 'libdrm' 'libegl' 'libgl'
+         'libglvnd' 'libjpeg-turbo' 'libplacebo' 'libpulse' 'libva' 'libxkbcommon' 'luajit' 'mesa' 'libpipewire' 'uchardet' 'vulkan-icd-loader' 'wayland' 'zlib')
+makedepends=('git' 'meson' 'python-docutils' 'wayland-protocols'
+             'ffnvcodec-headers' 'vulkan-headers')
+optdepends=('yt-dlp: for video-sharing websites playback')
+provides=('libmpv.so')
+options=('!emptydirs')
+validpgpkeys=('145077D82501AA20152CACCE8D769208D5E31419'  # sfan5 <sfan5@live.de>
+              'DE537FA4CD83E657227D6461D6CA75F6505F42A5') # Kacper Michajłow <kasper93@gmail.com>
+source=("git+https://github.com/mpv-player/mpv.git?signed#tag=v${pkgver}")
+sha256sums=('b65fdea5cb43fd2cf2899ce785bacd9b08b8494faa801e3d1106fec4d537e71b')
+
+build() {
+  local _meson_options=(
+    --auto-features auto
+
+    -Dlibmpv=true
+    -Dgl-x11=disabled
+    -Dcaca=disabled
+    -Dx11=disabled
+    -Dxv=disabled
+    -Dvdpau=disabled
+    -Dvdpau-gl-x11=disabled
+    -Degl-x11=disabled
+    -Dvaapi-x11=disabled
+    -Dlibbluray=disabled
+    -Dsixel=disabled
+    -Djavascript=disabled
+    -Dvapoursynth=disabled
+    -Dcdda=disabled
+    -Ddrm=enabled
+    -Ddvbin=disabled
+    -Ddvdnav=disabled
+    -Ddvda=disabled
+    -Dx11-clipboard=disabled
+    -Dlibarchive=enabled
+    -Dopenal=disabled
+    -Dsdl2-audio=disabled
+    -Dsdl2-video=disabled
+    -Dsdl2-gamepad=disabled
+    -Dsndio=disabled
+    -Djack=disabled
+    -Drubberband=disabled
+  )
+
+  buildbot-meson "${pkgname}" build "${_meson_options[@]}"
+
+  meson compile -C build
+}
+
+check() {
+  meson test -C build
+}
+
+package() {
+  depends+=('libasound.so' 'libavcodec.so' 'libavdevice.so' 'libavfilter.so'
+            'libavformat.so' 'libavutil.so' 'libdisplay-info.so' 'libswresample.so' 'libswscale.so'
+            'liblcms2.so' 'libarchive.so' 'libass.so'
+            'libjpeg.so' 'libplacebo.so' 'libpulse.so' 'libva.so' 'libva-drm.so'
+            'libva-wayland.so' 'libxkbcommon.so')
+
+  meson install -C build --destdir "${pkgdir}"
+
+  # delete private entries only required for static linking
+  sed -i -e '/Requires.private/d' -e '/Libs.private/d' "${pkgdir}"/usr/lib/pkgconfig/mpv.pc
+
+  install -m0644 "${pkgname}"/DOCS/{encoding.rst,tech-overview.txt} \
+    "${pkgdir}"/usr/share/doc/mpv
+
+  install -m0644 "${pkgname}"/TOOLS/{umpv,mpv_identify.sh,stats-conv.py,idet.sh,lua/*} \
+    -D -t "${pkgdir}"/usr/share/mpv/scripts
+}

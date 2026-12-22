@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=rpcsvc-proto
+pkgver=1.4.4
+pkgrel=2
+pkgdesc='rpcsvc protocol definitions from glibc'
+arch=('x86_64')
+url='https://github.com/thkukuk/rpcsvc-proto'
+license=(BSD-3-Clause)
+depends=(glibc)
+makedepends=()
+source=("$pkgname-$pkgver.tar.gz::https://github.com/thkukuk/rpcsvc-proto/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('7988641deae8463303b6273d7af98ece09111c385d4c9134a142a5fad3cdfef8')
+
+prepare() {
+  cd "rpcsvc-proto-$pkgver"
+  [[ -x configure ]] || autoreconf -fi
+}
+
+build() {
+  cd "rpcsvc-proto-$pkgver"
+  ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var
+  make
+}
+
+
+package() {
+  cd "rpcsvc-proto-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

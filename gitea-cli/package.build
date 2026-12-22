@@ -1,0 +1,56 @@
+# Maintainer: adelmonte
+
+pkgname=gitea-cli
+_binname=gt
+pkgver=2.3.0
+pkgrel=1
+pkgdesc="Official Gitea CLI"
+url="https://gitea.com/gitea/cli"
+arch=(x86_64)
+license=('MIT')
+depends=('glibc')
+makedepends=('git' 'go')
+provides=('tea')
+replaces=('tea')
+source=("${pkgname}::git+${url}#tag=v${pkgver}")
+sha256sums=('1d2436867d1ba9172f35cf49f22263122104d8a77f945f57dd17ba045354b55b')
+
+prepare() {
+	cd "${pkgname}"
+	mkdir -p build/
+}
+
+build() {
+	cd "${pkgname}"
+	export CGO_CPPFLAGS="${CPPFLAGS}"
+	export CGO_CFLAGS="${CFLAGS}"
+	export CGO_CXXFLAGS="${CXXFLAGS}"
+	export CGO_LDFLAGS="${LDFLAGS}"
+	export GOPATH="${srcdir}"
+	export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+
+	go build -ldflags "-s -w -buildid='' -linkmode external -X gitea.dev/cli/internal/version.Version=${pkgver}" -o build ./cmd/...
+	env -u GOFLAGS make docs
+}
+
+check() {
+	export CGO_CPPFLAGS="${CPPFLAGS}"
+	export CGO_CFLAGS="${CFLAGS}"
+	export CGO_CXXFLAGS="${CXXFLAGS}"
+	export CGO_LDFLAGS="${LDFLAGS}"
+	export GOPATH="${srcdir}"
+	export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+	cd "${pkgname}"
+	go test ./...
+}
+
+package() {
+	export GOPATH="${srcdir}"
+	export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+	cd "${pkgname}"
+	install -Dm 755 "build/${_binname}" "${pkgdir}/usr/bin/${_binname}"
+	env -u GOFLAGS make PREFIX=/usr DESTDIR="${pkgdir}" install-docs
+
+	install -Dm 644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+	install -Dm 644 README.md "${pkgdir}/usr/share/doc/${pkgname}/README.md"
+}

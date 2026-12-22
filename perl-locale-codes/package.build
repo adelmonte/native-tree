@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=perl-locale-codes
+pkgver=3.92
+pkgrel=1
+pkgdesc='Distribution of modules to handle locale codes'
+_dist=Locale-Codes
+arch=(any)
+url="https://metacpan.org/release/${_dist}"
+license=('GPL-1.0-or-later' 'Artistic-1.0-Perl')
+depends=(perl)
+checkdepends=('perl-test-inter')
+options=('!emptydirs' purge)
+source=("https://search.cpan.org/CPAN/authors/id/SBECK/${_dist}-${pkgver}.tar.gz")
+b2sums=('862d77fcca6e25f56e1b987265ef832f70a09408e51c837952304d96a21b656f6704378b160aac53ec18c2a06eba9d54a7c21e8844ac1671ec5f9577cf7c7446')
+
+build() {
+  cd "${srcdir}/${_dist}-${pkgver}"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1 PERL_AUTOINSTALL=--skipdeps
+  /usr/bin/perl Makefile.PL
+  make
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "${srcdir}/${_dist}-${pkgver}"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_USE_DEFAULT=1
+  cd "${srcdir}/${_dist}-${pkgver}"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="${pkgdir}"
+}

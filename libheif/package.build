@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=libheif
+pkgver=1.23.7
+pkgrel=3
+pkgdesc="HEIF and AVIF file format decoder and encoder"
+arch=('x86_64')
+url='https://github.com/strukturag/libheif'
+license=('LGPL-3.0-or-later' 'MIT')
+# Codecs from buildbot's tree only, built in: HEVC through x265 and ffmpeg, AV1
+# through dav1d and SVT-AV1, AVC through x264, JPEG 2000 through OpenJPEG.
+depends=(gcc-libs glibc libjpeg-turbo libpng libtiff libwebp dav1d svt-av1 x265 x264 ffmpeg openjpeg2 gdk-pixbuf2)
+makedepends=(cmake ninja)
+source=("$pkgname-$pkgver.tar.gz::https://github.com/strukturag/libheif/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('90e389caad285ca4946461d56d1c115e56bcbb5141d9038050282af91064fbc7')
+
+build() {
+  cmake -B build -S "libheif-$pkgver" -G Ninja \
+    -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -Wno-dev \
+    -DENABLE_PLUGIN_LOADING=OFF \
+    -DWITH_X265=ON -DWITH_FFMPEG_DECODER=ON -DWITH_LIBDE265=OFF \
+    -DWITH_DAV1D=ON -DWITH_SvtEnc=ON -DWITH_AOM_DECODER=OFF -DWITH_AOM_ENCODER=OFF -DWITH_RAV1E=OFF \
+    -DWITH_X264=ON -DWITH_OpenH264_DECODER=OFF -DWITH_OpenH264_ENCODER=OFF \
+    -DWITH_OpenJPEG_DECODER=ON -DWITH_OpenJPEG_ENCODER=ON \
+    -DWITH_JPEG_DECODER=ON -DWITH_JPEG_ENCODER=ON \
+    -DWITH_DAV1D_PLUGIN=OFF -DWITH_SvtEnc_PLUGIN=OFF -DWITH_OpenJPEG_DECODER_PLUGIN=OFF \
+    -DWITH_OpenJPEG_ENCODER_PLUGIN=OFF -DWITH_FFMPEG_DECODER_PLUGIN=OFF \
+    -DWITH_EXAMPLE_HEIF_VIEW=OFF -DWITH_GDK_PIXBUF=ON \
+    -DBUILD_DOCUMENTATION=OFF -DBUILD_TESTING=ON
+  cmake --build build
+}
+
+check() {
+  ctest --test-dir build --output-on-failure
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 "libheif-$pkgver/COPYING" -t "$pkgdir/usr/share/licenses/$pkgname"
+}
