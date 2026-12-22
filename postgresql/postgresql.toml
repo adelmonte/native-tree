@@ -1,0 +1,20 @@
+description = "PostgreSQL database server"
+# Built without systemd, so it can't say when it's ready: its socket does.
+# Change `ready` too if postgresql.conf has another port.
+run = ["sh", "-c", '''
+if [ ! -s /var/lib/postgres/data/PG_VERSION ]; then
+  echo "no database yet: su postgres -c 'initdb -D /var/lib/postgres/data'"
+  exit 78
+fi
+install -d -o postgres -g postgres /run/postgresql
+exec setpriv --reuid=postgres --regid=postgres --init-groups postgres -D /var/lib/postgres/data
+''']
+ready = "file:/run/postgresql/.s.PGSQL.5432"
+start-timeout = 120
+needs = ["early"]
+after = ["network"]
+give-up-codes = [78]
+# Disconnects everyone and stops; TERM waits until they leave by themselves.
+stop-signal = "INT"
+stop-timeout = 120
+reload-signal = "HUP"

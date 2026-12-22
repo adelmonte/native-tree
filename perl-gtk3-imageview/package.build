@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=perl-gtk3-imageview
+_perl_namespace=Gtk3
+_perl_module=ImageView
+pkgver=12
+pkgrel=1
+pkgdesc="Image viewer widget for Gtk3"
+arch=(any)
+url="https://metacpan.org/release/${_perl_namespace}-${_perl_module}"
+license=('GPL-1.0-or-later' 'Artistic-1.0-Perl')
+depends=('perl-gtk3' 'imagemagick')
+source=("https://cpan.metacpan.org/authors/id/A/AS/ASOKOLOV/${_perl_namespace}-${_perl_module}-${pkgver}.tar.gz")
+sha512sums=('894c8e0ab79412d1a1211252db619c5d98dce0548cd58eb2ff8b00001c48644659bc560a3e22714d4ef7265b0bd2509cbf4aa141830c40ff1e8db5f7938d9eb2')
+options=('!emptydirs')
+
+build() {
+  cd "${_perl_namespace}-${_perl_module}-${pkgver}"
+  unset PERL5LIB PERL_MM_OPT PERL_MB_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1 PERL_AUTOINSTALL=--skipdeps
+  perl Makefile.PL
+  make
+}
+
+# check() is off: its tests need an X server (xorg-server-xvfb), which this tree doesn't have.
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "${_perl_namespace}-${_perl_module}-${pkgver}"
+  unset PERL5LIB PERL_MM_OPT PERL_MB_OPT PERL_LOCAL_LIB_ROOT
+  make pure_install INSTALLDIRS=vendor DESTDIR="${pkgdir}"
+  # Delete unuseful files
+}

@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: polkit-agent-helper@ polkit
 
 pkgname=polkit
 pkgver=128
-pkgrel=1
+pkgrel=2
 pkgdesc="Application development toolkit for controlling system-wide privileges"
 url="https://github.com/polkit-org/polkit"
 arch=(x86_64)
@@ -28,8 +27,10 @@ checkdepends=(python-dbusmock)
 provides=(libpolkit-{agent,gobject}-1.so)
 source=(
   "git+$url#tag=$pkgver"
+  'polkitd.toml'
 )
-b2sums=('c14ca008a1f2ba5c04fff3d0c0fd6cc4c4114fdd46709fca756f00ceb894ed0f9b8ff55df3656035172d9e6753fe862371e9ceb5368fdcba198b0359f574ec33')
+b2sums=('c14ca008a1f2ba5c04fff3d0c0fd6cc4c4114fdd46709fca756f00ceb894ed0f9b8ff55df3656035172d9e6753fe862371e9ceb5368fdcba198b0359f574ec33'
+        '1bc56e3bd32b3920186fb6936613e3b6ef572bc6a3db37741b931839bc853f0a68cee2846960e1edea866c62ed1c6ffc363a6459b1a32b6d6ecb7a4084e62355')
 
 build() {
   local meson_options=(
@@ -50,6 +51,8 @@ check() {
 
 package() {
   meson install -C build --destdir "$pkgdir"
+
+  install -Dm644 "$srcdir/polkitd.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 # vim:set sw=2 sts=-1 et:

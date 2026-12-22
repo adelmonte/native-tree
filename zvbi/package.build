@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=zvbi
+pkgver=0.2.46
+pkgrel=1
+pkgdesc='VBI capture and decoding library'
+url=http://zapping.sourceforge.net/cgi-bin/view/ZVBI/WebHome
+arch=(x86_64)
+depends=(
+  libpng
+  libx11
+)
+makedepends=(git)
+license=(
+  GPL-2.0-or-later
+  GPL-2.0-only
+  LGPL-2.1-or-later
+  MIT
+)
+#source=(git+https://github.com/zapping-vbi/zvbi.git?signed#tag=v${pkgver})
+source=(git+https://github.com/zapping-vbi/zvbi.git#tag=v${pkgver})
+b2sums=('195bb43271e125fd52afa2711708978180da3a60efb943940f81010632f1d2f690ca4523685e1fbc09c78bd049b8c78f7d7f25466ec4207e2797aedbd84bd543')
+validpgpkeys=(FA26CA784BE188927F22B99F6570EA01146F7354) # Ileana Dumitrescu
+
+prepare() {
+  cd zvbi
+  NOCONFIGURE=1 ./autogen.sh
+}
+
+build() {
+  cd zvbi
+  ./configure \
+    --prefix=/usr \
+    --sbindir=/usr/bin
+  make
+}
+
+package() {
+  cd zvbi
+  make DESTDIR="${pkgdir}" install
+  install -Dm 644 COPYING.md -t "${pkgdir}"/usr/share/licenses/zvbi
+}
+
+# vim: ts=2 sw=2 et:

@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=mako
+pkgver=1.11.0
+pkgrel=1
+pkgdesc='Lightweight notification daemon for Wayland'
+arch=(x86_64)
+url='https://mako-project.org'
+license=('MIT')
+depends=(
+	"cairo"
+	"gdk-pixbuf2"
+	"glib2"
+	"glibc"
+	"pango"
+	"basu"
+	"wayland"
+)
+makedepends=(
+  "meson"
+  "scdoc"
+  "wayland-protocols"
+)
+optdepends=("jq: support for 'makoctl menu'")
+source=(
+	"https://github.com/emersion/mako/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz"
+	"https://github.com/emersion/mako/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz.sig"
+)
+b2sums=('f916755b933fcd94be954d037bf0711a0a117e0aea227087e7c1dca0f5f5ab1545b80750a8aff1d4c8830a02a190e654f8fe161350d975145f7c67a829e4cd3c'
+        'SKIP')
+validpgpkeys=("34FF9526CFEF0E97A340E2E40FDE7BE0E88F5E48") # emersion
+
+build() {
+	buildbot-meson \
+		-Dbash-completions=true \
+		-Dfish-completions=true \
+		-Dzsh-completions=true \
+		-Dsd-bus-provider=basu \
+		$pkgname-$pkgver build
+	ninja -C build
+}
+
+package() {
+	DESTDIR="$pkgdir" ninja -C build install
+
+  cd $pkgname-$pkgver
+	install -vDm644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSE
+}

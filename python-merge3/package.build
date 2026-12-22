@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=python-merge3
+pkgver=1.0.0
+pkgrel=1
+pkgdesc='Python implementation of 3-way merge'
+arch=(any)
+url=https://github.com/breezy-team/merge3
+license=(GPL-2.0-only)
+depends=(python)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+)
+source=(git+https://github.com/breezy-team/merge3.git#tag=v${pkgver})
+b2sums=('39f391c6bf247049f3b94c309601c3b7a1d7b67b51faf469933a02fa4d8a063d34814c1ac99f70bbe47ab1c9bf5234d3f3224f5eb3ae45c84cb022906a33c0b7')
+
+build() {
+  cd merge3
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd merge3
+  python -m unittest discover
+}
+
+package() {
+  python -m installer --destdir="${pkgdir}" merge3/dist/*.whl
+}
+
+# vim: ts=2 sw=2 et:

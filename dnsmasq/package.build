@@ -1,0 +1,75 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: dnsmasq
+
+pkgname=dnsmasq
+pkgver=2.93
+pkgrel=1
+pkgdesc='Lightweight, easy to configure DNS forwarder and DHCP server'
+url='http://www.thekelleys.org.uk/dnsmasq/doc.html'
+arch=(x86_64)
+license=('GPL-2.0-or-later')
+depends=('glibc' 'gmp' 'libidn2' 'libidn2.so' 'libdbus' 'libdbus-1.so' 'nftables'
+         'libnetfilter_conntrack' 'nettle' 'libnettle.so' 'libhogweed.so')
+backup=('etc/dnsmasq.conf')
+validpgpkeys=('D6EACBD6EE46B834248D111215CDDA6AE19135A2') # Simon Kelley
+source=("http://www.thekelleys.org.uk/${pkgname}/${pkgname}-${pkgver}.tar.xz"{,.asc}
+        '0001-Fix-race-in-TCP-process-to-parent-pipe.patch'
+        'dnsmasq.sysusers')
+sha256sums=('0c00d4e5c97c8306e5fb932b348b34269c9c29a0e7df0e8e82958b407092bc19'
+            'SKIP'
+            '500e274a06cd1b537fa29262d4e37f0c8a53c4b3a77824cba274b507f9e1d0b4'
+            'e805d41b291dfe6988d6896d311ff2fa62d8291067572f3db1059b0217f31aff')
+
+_build_copts='-DHAVE_CONNTRACK -DHAVE_DBUS -DHAVE_DNSSEC -DHAVE_LIBIDN2 -DHAVE_NFTSET'
+
+prepare() {
+  cd "${pkgname}-${pkgver}"
+
+  # Fix race in TCP-process to parent pipe.
+  patch -Np1 < ../0001-Fix-race-in-TCP-process-to-parent-pipe.patch
+}
+
+build() {
+  cd "${pkgname}-${pkgver}"
+
+  make \
+    CFLAGS="${CPPFLAGS} ${CFLAGS}" \
+    LDFLAGS="${LDFLAGS}" \
+    COPTS="${_build_copts}" \
+    PREFIX=/usr \
+    BINDIR=/usr/bin \
+    all-i18n
+
+  cd "contrib/lease-tools"
+
+  make \
+    CFLAGS="${CPPFLAGS} ${CFLAGS}" \
+    LDFLAGS="${LDFLAGS}" \
+    COPTS="${_build_copts}" \
+    all
+}
+
+package() {
+  cd "${pkgname}-${pkgver}"
+
+  # need to pass CFLAGS, LDFLAGS & COPTS here to avoid rebuilding the binary
+  make \
+    CFLAGS="${CPPFLAGS} ${CFLAGS}" \
+    LDFLAGS="${LDFLAGS}" \
+    COPTS="${_build_copts}" \
+    PREFIX=/usr \
+    BINDIR=/usr/bin \
+    DESTDIR="${pkgdir}" \
+    install-i18n
+
+  install -Dm0644 "dbus/dnsmasq.conf" "${pkgdir}"/usr/share/dbus-1/system.d/dnsmasq.conf
+  install -Dm0644 "dnsmasq.conf.example" "${pkgdir}"/etc/dnsmasq.conf
+  install -Dm0644 "$srcdir/dnsmasq.sysusers" "${pkgdir}"/usr/lib/sysusers.d/dnsmasq.conf
+
+  # DNSSEC setup
+  sed -i 's,%%PREFIX%%,/usr,' "${pkgdir}"/etc/dnsmasq.conf
+  install -Dm0644 "trust-anchors.conf" "${pkgdir}"/usr/share/dnsmasq/trust-anchors.conf
+
+  install -Dm0755 -t "${pkgdir}"/usr/bin/ 'contrib/lease-tools/dhcp_'{release{,6},lease_time}
+  install -Dm0644 -t "${pkgdir}"/usr/share/man/man1 'contrib/lease-tools/dhcp_'{release{,6},lease_time}.1
+}

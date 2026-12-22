@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=('python-zstandard')
+_pkgname='zstandard'
+pkgver=0.26.0
+pkgrel=1
+pkgdesc="Python bindings to the Zstandard (zstd) compression library"
+url="https://github.com/indygreg/python-zstandard"
+depends=(
+  'glibc'
+  'python'
+)
+makedepends=(
+    'python-build'
+    'python-installer'
+    'python-setuptools'
+    'python-wheel'
+)
+checkdepends=(
+    'python-hypothesis'
+    'python-pytest'
+)
+optdepends=(
+    'python-cffi'
+)
+license=('BSD-3-Clause')
+arch=(x86_64)
+source=("$pkgname-$pkgver.tar.gz::https://github.com/indygreg/python-zstandard/archive/$pkgver.tar.gz")
+sha256sums=('580e1f6791906f9d5455fe0e803bce0f92a428670990fa2d564217db2c6b2ae5')
+
+build() {
+    cd "${srcdir}/${pkgname}-${pkgver}"
+    # pyproject.toml currently requires `setuptools<69.0.0` for CI reasons
+    python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+check() {
+    cd "${srcdir}/${pkgname}-${pkgver}"
+    cp build/"lib.linux-${CARCH}-cpython-"*/zstandard/backend_c.* zstandard/
+    pytest
+}
+
+package() {
+    cd "${srcdir}/${pkgname}-${pkgver}"
+    python -m installer --destdir="${pkgdir}" dist/*.whl
+    install -D -m644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

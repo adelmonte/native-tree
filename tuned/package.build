@@ -1,10 +1,9 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: tuned-ppd tuned
 
 pkgbase=tuned
 pkgname=("${pkgbase}" "${pkgbase}-ppd")
 pkgver=2.29.0
-pkgrel=1
+pkgrel=2
 pkgdesc='Daemon that performs monitoring and adaptive configuration of devices in the system'
 arch=(any)
 url="https://github.com/redhat-performance/${pkgbase}"
@@ -12,8 +11,12 @@ license=('GPL-2.0-or-later')
 depends=('ethtool' 'gawk' 'hdparm' 'polkit' 'perf' 'python-configobj'
          'python-dbus' 'python-gobject' 'python-linux-procfs' 'python-pyudev')
 makedepends=('desktop-file-utils')
-source=("https://github.com/redhat-performance/${pkgbase}/archive/v${pkgver}/${pkgbase}-${pkgver}.tar.gz")
-sha512sums=('a1a270eed5b79129be3b73c7971b574e5032ef3c772b10807e43a5311b3f876abc92c40bc4731e1df6fb7506c50e644db088b1f45a8e2d919bf0799d2bcd2a53')
+source=("https://github.com/redhat-performance/${pkgbase}/archive/v${pkgver}/${pkgbase}-${pkgver}.tar.gz"
+        'tuned-ppd.toml'
+        'tuned.toml')
+sha512sums=('a1a270eed5b79129be3b73c7971b574e5032ef3c772b10807e43a5311b3f876abc92c40bc4731e1df6fb7506c50e644db088b1f45a8e2d919bf0799d2bcd2a53'
+            '398afc093257b51bfe4b62656b56c0267000631b3750edeb775c9b0b60ba5829adc0736cc174d4c09d490a81c19f7c500c3c188a81c46b8030a29a90b8a80182'
+            'cfb6becd6ab854d4174b1f5c092bca648dd464d6b7077845ac9b96b8dc94a47d8ba0969488938baea170a46001dd40ff4968db882e7d934933fd6ac55ec8097b')
 
 prepare() {
   cd "${pkgbase}-${pkgver}"
@@ -47,6 +50,8 @@ package_tuned() {
 
   python -m compileall -d /usr/lib "${pkgdir}/usr/lib"
   python -O -m compileall -d /usr/lib "${pkgdir}/usr/lib"
+
+  install -Dm644 "$srcdir/tuned.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 package_tuned-ppd() {
@@ -59,4 +64,6 @@ package_tuned-ppd() {
   cd "${pkgbase}-${pkgver}"
 
   make DESTDIR="${pkgdir}" SBINDIR="/usr/bin" LIBEXECDIR="/usr/lib" install-ppd
+
+  install -Dm644 "$srcdir/tuned-ppd.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

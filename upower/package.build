@@ -2,7 +2,7 @@
 
 pkgname=upower
 pkgver=1.91.6
-pkgrel=2
+pkgrel=3
 pkgdesc="Abstraction for enumerating power devices, listening to device events and querying history and statistics"
 url="https://upower.freedesktop.org"
 arch=(x86_64)
@@ -24,8 +24,10 @@ makedepends=(
   udev
 )
 backup=(etc/UPower/UPower.conf)
-source=("git+https://gitlab.freedesktop.org/upower/upower.git#tag=v$pkgver")
-b2sums=('242e9544dd0c813777a75b7b9ee047d06bd72b963bb933fc3bef81b6ebe4b6897fbbe91d6c96e3fdfd6a2299794f4c6a17795b153afe2f1c6916b2c280273fd7')
+source=("git+https://gitlab.freedesktop.org/upower/upower.git#tag=v$pkgver"
+        'upowerd.toml')
+b2sums=('242e9544dd0c813777a75b7b9ee047d06bd72b963bb933fc3bef81b6ebe4b6897fbbe91d6c96e3fdfd6a2299794f4c6a17795b153afe2f1c6916b2c280273fd7'
+        'c3ada765534ba5a6c87b5f9f69b6d56faab717bdebf6fa183ecc8ab1e84dbff2acf506956a6f608d48f7cb8040c440547dedc630900d365781e85b837423dceb')
 
 prepare() {
   cd upower
@@ -52,9 +54,8 @@ package() {
   rm -rf "$pkgdir"/usr/share/polkit-1
   rm -rf "$pkgdir"/usr/share/polkit-1
 
-  # bus-daemon has its own rules and starts services through supervisor
-  rm -rf "$pkgdir"/usr/share/dbus-1/{system.d,system-services,services} "$pkgdir"/etc/dbus-1
-  rmdir --ignore-fail-on-non-empty "$pkgdir"/usr/share/dbus-1 2>/dev/null || true
+
+  install -Dm644 "$srcdir/upowerd.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 # vim:set sw=2 sts=-1 et:

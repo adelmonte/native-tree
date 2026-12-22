@@ -1,0 +1,78 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: gnome-remote-desktop-configuration gnome-remote-desktop-pcscd gnome-remote-desktop
+
+pkgname=gnome-remote-desktop
+pkgver=51.1
+pkgrel=1
+pkgdesc="GNOME Remote Desktop server"
+url="https://gitlab.gnome.org/GNOME/gnome-remote-desktop"
+arch=(x86_64)
+license=(GPL-2.0-or-later)
+depends=(
+  cairo
+  dconf
+  freerdp
+  fuse3
+  glib2
+  glibc
+  krb5
+  libdrm
+  libei
+  libepoxy
+  libfdk-aac
+  libgcc
+  libnotify
+  libpipewire
+  libsecret
+  libva
+  libvncserver
+  libxkbcommon
+  opus
+  pipewire
+  polkit
+  tpm2-tss
+  vulkan-icd-loader
+)
+makedepends=(
+  asciidoc
+  ffnvcodec-headers
+  git
+  glib2-devel
+  meson
+  vulkan-headers
+)
+groups=(gnome)
+source=(
+  "git+$url.git#tag=${pkgver/[a-z]/.&}"
+  0001-Lock-user-account.patch
+)
+b2sums=('40f94ed01c21720028d4fe77bb9d49f66235c81eb2c2b82cb122c5522c73da5d22f9f14c41efef214710106c2062a105a78d9ff185aa2501f928f507e89243c1'
+        '11fd01261925345e6e918b7525d107abf9fcf41d58fdc3701d05d0f36f8d77876b1df2bc31d318e83bf371818a993264c0def15a4b490196598922cb820f4389')
+validpgpkeys=(
+  8307C0A224BABDA1BABD0EB9A6EEEC9E0136164A # Jonas Ådahl
+  E60DADB5546D3F01AF35B87289F540EAB24513E2 # Ray Strode
+)
+
+prepare() {
+  cd $pkgname
+  git apply -3 ../0001-Lock-user-account.patch
+}
+
+build() {
+  local meson_options=(
+    -D tests=false
+    -D systemd=false
+    -D systemd_sysusers_dir=/usr/lib/sysusers.d
+    -D systemd_tmpfiles_dir=/usr/lib/tmpfiles.d
+    -D vnc=true
+  )
+
+  buildbot-meson $pkgname build "${meson_options[@]}"
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --no-rebuild --destdir "$pkgdir"
+}
+
+# vim:set sw=2 sts=-1 et:

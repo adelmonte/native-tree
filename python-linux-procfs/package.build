@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=python-linux-procfs
+pkgver=0.7.5
+pkgrel=1
+pkgdesc="Linux /proc abstraction classes for python"
+arch=(any)
+url="https://git.kernel.org/pub/scm/libs/python/python-linux-procfs/python-linux-procfs.git"
+license=(GPL-2.0-only)
+depends=(python)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+)
+source=(
+  $url/snapshot/$pkgname-$pkgver.tar.gz
+)
+sha512sums=('6ecf3791bdd0dbe94b9dc4f6f3714294e28b0bb598f37b81f6b7c164a4a66c1bc4c1b305e332ff73778d1cbe20a2e7a3037b082dee9e374f739c7c22eaa82370')
+b2sums=('9ea0b795eee68864471e8d5b917977bb819b2fa44a3dddafcc9af3720972aadb67f79410662f4e4191a321438a679d3ca57e287597db5b4f8ab70592c575ddbf')
+
+build() {
+  cd $pkgname-$pkgver
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd $pkgname-$pkgver
+  python bitmasklist_test.py
+}
+
+package() {
+  cd $pkgname-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

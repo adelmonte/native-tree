@@ -1,0 +1,18 @@
+description = "MariaDB database server"
+# Built without systemd, so it can't say when it's ready: its socket does.
+# Change `ready` too if my.cnf puts the socket elsewhere.
+run = ["sh", "-c", '''
+if [ ! -d /var/lib/mysql/mysql ]; then
+  echo "no database yet: mariadb-install-db --user=mysql --basedir=/usr --datadir=/var/lib/mysql"
+  exit 78
+fi
+exec mariadbd --user=mysql
+''']
+ready = "file:/run/mysqld/mysqld.sock"
+start-timeout = 900
+needs = ["early"]
+after = ["network"]
+give-up-codes = [78]
+restart-delay = 5
+stop-timeout = 900
+max-open-files = 32768

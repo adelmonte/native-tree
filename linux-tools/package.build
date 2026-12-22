@@ -11,7 +11,7 @@ pkgname=(
   'usbip'
 )
 pkgver=7.4
-pkgrel=1
+pkgrel=2
 _srcname=linux-${pkgver}
 license=('GPL-2.0-only')
 arch=('x86_64')
@@ -36,13 +36,21 @@ makedepends+=('readline' 'zlib' 'libelf' 'libcap' 'python-docutils')
 makedepends+=('llvm' 'clang')
 groups=("$pkgbase")
 source=(https://cdn.kernel.org/pub/linux/kernel/v${pkgver%%.*}.x/${_srcname}.tar.{xz,sign}
+        'cpupower.toml'
+        'hv-kvp.toml'
+        'hv-vss.toml'
+        'usbipd.toml'
 )
 validpgpkeys=(
   'ABAF11C65A2970B130ABE3C479BE3E4300411886'  # Linus Torvalds
   '647F28654894E3BD457199BE38DBBDC86092693E'  # Greg Kroah-Hartman
 )
 sha256sums=('59e4a4492710120c2bbbb4308a230137d40e5c3addfda656ef443153f02c5db6'
-            'SKIP')
+            'SKIP'
+            '6428be96462a983efa133bb9597281e46954d5613cad327c0929d4f39b3efa34'
+            '660c8f816f22c5efcd8ad7f8db8ab1a71a8a1e676c336dff44596779dcb1a883'
+            'a13fdcca37a78fe7bb6e8f3537db36cbff86a409b477c34988a3314a169e7bcf'
+            'e6fc2cf067c05c38a89aba72fb73d049ba2dea398230f6ff5489d9d8a6761aec')
 
 prepare() {
   cd "$_srcname"
@@ -173,6 +181,8 @@ package_cpupower() {
   popd
   # The boot-time service is a systemd unit: left out (no systemd here)
   rm -rf "$pkgdir"/usr/lib/systemd
+
+  install -Dm644 "$srcdir/cpupower.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 package_usbip() {
@@ -185,6 +195,8 @@ package_usbip() {
   # module loading
   install -Dm 644 /dev/null "$pkgdir/usr/lib/modules-load.d/$pkgname.conf"
   printf 'usbip-core\nusbip-host\n' > "$pkgdir/usr/lib/modules-load.d/$pkgname.conf"
+
+  install -Dm644 "$srcdir/usbipd.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 package_tmon() {
@@ -201,6 +213,8 @@ package_hyperv() {
 
   cd "$_srcname"/tools/hv
   make install DESTDIR="$pkgdir" sbindir=/usr/bin libexecdir=/usr/lib
+
+  install -Dm644 "$srcdir/hv-kvp.toml" "$srcdir/hv-vss.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 package_bpf() {

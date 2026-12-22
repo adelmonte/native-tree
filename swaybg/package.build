@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=swaybg
+pkgver=1.2.2
+pkgrel=2
+pkgdesc='Wallpaper tool for Wayland compositors'
+arch=(x86_64)
+url='https://github.com/swaywm/swaybg'
+license=(MIT)
+depends=(wayland cairo gdk-pixbuf2)
+makedepends=(meson ninja scdoc wayland-protocols)
+source=("https://github.com/swaywm/swaybg/releases/download/v$pkgver/swaybg-$pkgver.tar.gz")
+sha256sums=('a6652a0060a0bea3c3318d9d03b6dddac34f6aeca01b883eef9e58281f5202a1')
+
+build() {
+  buildbot-meson $pkgname-$pkgver build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  install -Dm644 $pkgname-$pkgver/LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

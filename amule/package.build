@@ -1,10 +1,9 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: amuled amuleweb
 
 pkgname=amule
 epoch=1
 pkgver=3.2.0
-pkgrel=1
+pkgrel=2
 pkgdesc='An eMule-like client for ed2k p2p network'
 arch=(x86_64)
 url='https://amule-org.github.io/'
@@ -34,11 +33,15 @@ makedepends=(boost
 provides=(amule-daemon)
 source=(git+https://github.com/amule-org/amule#tag=$pkgver
         amule.sysusers
-        amule.tmpfiles)
+        amule.tmpfiles
+        'amuled.toml'
+        'amuleweb.toml')
 options=(!lto)
 sha256sums=('d4d95597423ac9e85a9435cceefb997b74a57cc363dec830bd10d68bdfaededf'
             '1a1780d3010f338b16ace33fac6af8480bb0830402001f95f12c2e98afbd1b60'
-            'e9d1b7019c7075b0f8616c6507a767b87de8f899936680e9ff5829d8cbba224d')
+            'e9d1b7019c7075b0f8616c6507a767b87de8f899936680e9ff5829d8cbba224d'
+            '8cccdec14f436f0a2afa6346c0706877f1f30f068ab1b5b590d1b57f4f8d06dc'
+            '9356da327a25eb18d2f77b6067d55e00bb803d1b57d628b06a3ffd6f1bc37e10')
 
 prepare() {
   cd $pkgname
@@ -68,4 +71,6 @@ package() {
 
   install -Dm644 "$srcdir"/amule.sysusers "$pkgdir"/usr/lib/sysusers.d/amule.conf
   install -Dm644 "$srcdir"/amule.tmpfiles "$pkgdir"/usr/lib/tmpfiles.d/amule.conf
+
+  install -Dm644 "$srcdir/amuled.toml" "$srcdir/amuleweb.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

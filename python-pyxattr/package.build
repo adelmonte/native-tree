@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyxattr
+_pkgname=pyxattr
+pkgver=0.9.0
+pkgrel=1
+pkgdesc='A Python extension module that allows you to manipulate the extended attributes.'
+arch=(x86_64)
+url='https://pyxattr.k1024.org/'
+license=('GPL')
+depends=('python')
+makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel')
+checkdepends=('python-pytest')
+source=("https://pyxattr.k1024.org/downloads/pyxattr-$pkgver.tar.gz"{,.asc})
+sha512sums=('df730b02acfa8c2c2686cead969bb75dd30c8c1d4e902fefc6fd020bb4c023e7dc8e81b0c20905ace180ae7aaf3742355c1fd010020e24264c3c3c83cef6a47f'
+            'SKIP')
+validpgpkeys=('CB94E3AA3B1755D61EBB19A5F66E3E419F84F4DE') # Iustin Pop
+
+build() {
+	cd "${srcdir}/${_pkgname}-${pkgver}"
+	python -m build --wheel --no-isolation
+}
+
+check() {
+	cd "${srcdir}/${_pkgname}-${pkgver}"
+	local python_version=$(python -c 'import sys; print("".join(map(str, sys.version_info[:2])))')
+	PYTHONPATH="$PWD/build/lib.linux-$CARCH-cpython-${python_version}" pytest
+}
+
+package() {
+	cd "${srcdir}/${_pkgname}-${pkgver}"
+	python -m installer --destdir="${pkgdir}" dist/*.whl
+}

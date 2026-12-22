@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: waydroid-container
 
 pkgname=waydroid
 pkgver=1.6.3
-pkgrel=1
+pkgrel=2
 pkgdesc="A container-based approach to boot a full Android system on a regular Linux system"
 arch=(any)
 url="https://waydro.id/"
@@ -20,12 +19,16 @@ depends=(
 	'pulse-native-provider'
 )
 optdepends=('python-pyclip: clipboard manager support')
-source=("${pkgname}-${pkgver}.tar.gz::https://github.com/${pkgname}/${pkgname}/archive/${pkgver}.tar.gz")
-sha256sums=('f138a287eb8b0be7be7f7060971446490138bc2c8315665c8aa9c2c85576d8a5')
+source=("${pkgname}-${pkgver}.tar.gz::https://github.com/${pkgname}/${pkgname}/archive/${pkgver}.tar.gz"
+        'waydroid-container.toml')
+sha256sums=('f138a287eb8b0be7be7f7060971446490138bc2c8315665c8aa9c2c85576d8a5'
+            '3fead96440e35babcce4392f78325fa930af3c650361dfa880516ef9627a2f13')
 
 package() {
 	DESTDIR="${pkgdir}" USE_NFTABLES=1 make -C "${pkgname}-${pkgver}" install
 
 	# Byte-compile Python files during the packaging process instead of at runtime
 	python -m compileall -o 0 -o 1 -p / -s "${pkgdir}" "${pkgdir}/usr/lib/waydroid/tools/"
+
+	install -Dm644 "$srcdir/waydroid-container.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

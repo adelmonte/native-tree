@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: snmpd snmptrapd
 
 pkgname=net-snmp
 pkgver=5.9.5.2
-pkgrel=1
+pkgrel=2
 pkgdesc='A suite of applications used to implement SNMP v1, SNMP v2c and SNMP v3 using both IPv4 and IPv6'
 arch=(x86_64)
 url='http://www.net-snmp.org/'
@@ -22,10 +21,14 @@ provides=('libnetsnmpagent.so'
 options=('!emptydirs' '!makeflags')
 source=("git+https://github.com/net-snmp/net-snmp.git#tag=v${pkgver}"
         'net-snmp-5.9.5.2-under-linking.patch'
-        'net-snmp-remove-mail-sender.patch')
+        'net-snmp-remove-mail-sender.patch'
+        'snmpd.toml'
+        'snmptrapd.toml')
 sha512sums=('782892a7db0ca84ffb3d89f1568d93169bf8cef6d5790783fd2c8f72be2a5d22a0cb0964400046b3e8705a3efba365b7610672aee12e77693d391dc2861d311e'
             'f722c4dd01c9b098e15dd895156755992a3f719c1c044352bab16cc8d612e9ce3bcc1a5a44a26365600b3c6b0abe1fe1ee9209aef557a0cde1884ff2d14fbd0d'
-            '602ed398fc2e4a883c90738aaa2ad20f05b6ecf846b95dc019c93e7327c87c24da8bd478b451e72901182c16d5fd6e0babda42e201c783ce958bbfc92d3b0b30')
+            '602ed398fc2e4a883c90738aaa2ad20f05b6ecf846b95dc019c93e7327c87c24da8bd478b451e72901182c16d5fd6e0babda42e201c783ce958bbfc92d3b0b30'
+            '073a740427fca650a9697345bf36e87005f3f3d9d99df970d40d7928b28885a777a19f80169aa7e3af67ed8aae2cbf8a995ae2d5fd1cb937b7bdcfe25d98df6c'
+            '2c03643b964ce4ae66acf5eb4fca147a244ce66978c95098ec3677d3fed4ba1a40b3b31f2de2c479d20ace8f17715cb4a63241c297582e272077f1a7906120fe')
 validpgpkeys=('27CAA4A32E371383A33ED0587D5F9576E0F81533'
               '6E6718AEF1EB5C65C32D1B2A356BC0B552D53CAB'
               '8AAA779B597B405BBC329B6376CF47B8A77C5329'
@@ -89,4 +92,6 @@ package() {
   sed -i -e "s:install --basedir=\$\$dir:install --basedir=\$\$dir --root=${pkgdir}:" Makefile
   make DESTDIR="${pkgdir}" INSTALL_PREFIX="${pkgdir}" INSTALLDIRS=vendor install
   install -D -m644 COPYING "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+
+  install -Dm644 "$srcdir/snmpd.toml" "$srcdir/snmptrapd.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

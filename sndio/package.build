@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: sndiod
 
 pkgname=sndio
 pkgver=1.11.0
-pkgrel=1
+pkgrel=2
 pkgdesc='A small audio and MIDI framework'
 arch=(x86_64)
 url='https://sndio.org'
@@ -14,9 +13,11 @@ depends=(
     'libbsd')
 provides=('libsndio.so')
 backup=('etc/default/sndiod')
-source=("https://sndio.org/sndio-${pkgver}.tar.gz"{,.asc})
+source=("https://sndio.org/sndio-${pkgver}.tar.gz"{,.asc}
+        'sndiod.toml')
 sha256sums=('3e274b5968aa863090d6c6857d7df4f432cd0bafbe4d27312bdca34726eff1e8'
-            'SKIP')
+            'SKIP'
+            'd5de2492825d3268d4d49ecfcc382d518ecd63253f5455a20d284380fe8b6f34')
 validpgpkeys=('6B1A7447AAF091CCDD36BAA6015E339411694A6E') # Alexandre Ratchov
 
 build() {
@@ -28,5 +29,9 @@ build() {
 package() {
     make -C "sndio-${pkgver}" DESTDIR="$pkgdir" install
     install -D -m644 "sndio-${pkgver}/contrib/default.sndiod" "${pkgdir}/etc/default/sndiod"
+    install -Dm644 /dev/stdin "$pkgdir/usr/lib/sysusers.d/$pkgname.conf" <<< 'u! _sndio - "sndio daemon"
+m _sndio audio'
     install -D -m644 "sndio-${pkgver}/LICENSE" -t "${pkgdir}/usr/share/licenses/${pkgname}"
+
+    install -Dm644 "$srcdir/sndiod.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

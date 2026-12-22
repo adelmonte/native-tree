@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=libiconv
+pkgver=1.19.1
+pkgrel=1
+pkgdesc='GNU charset conversion library'
+arch=(x86_64)
+url='http://www.gnu.org/software/libiconv/'
+license=(LGPL-2.1-only GPL-3.0-only)
+depends=(glibc)
+source=("https://ftp.gnu.org/pub/gnu/$pkgname/$pkgname-$pkgver.tar.gz"{,.sig})
+options=(!libtool)
+validpgpkeys=('E0FFBD975397F77A32AB76ECB6301D9E1BBEAC08') # Bruno Haible
+sha512sums=('6e737df70a7f75791bb2425078488a2a630d9deb705821326e106b935114d750ba3cb14e294e29a76c306fb3b5424ae41f4adf63060674130e67bc01b12be531'
+            'SKIP')
+b2sums=('c2c0eb91122d918d20f9d2e69536640584142d18aab722ecc198ec233050df07199a27a3c2311d3ee300a9cc9fb0dee5203da096f58875750e11615521b660df'
+        'SKIP')
+
+build() {
+  cd "$pkgname-$pkgver"
+
+  ./configure \
+    --prefix=/usr \
+    --docdir=/usr/share/doc/libiconv \
+    --enable-extra-encodings
+
+  # workaround for insecure rpath
+  sed -i 's|^hardcode_libdir_flag_spec=.*|hardcode_libdir_flag_spec=""|g' libtool
+  sed -i 's|^runpath_var=LD_RUN_PATH|runpath_var=DIE_RPATH_DIE|g' libtool
+
+  make
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+
+  make DESTDIR="$pkgdir" install
+
+  # move references from iconv to libiconv
+  mv -v "$pkgdir"/usr/include/{iconv.h,libiconv.h}
+  mv -v "$pkgdir"/usr/bin/{iconv,libiconv}
+  mv -v "$pkgdir"/usr/share/man/man1/{,lib}iconv.1
+  mv -v "$pkgdir"/usr/share/man/man3/{,libiconv_}iconv.3
+  mv -v "$pkgdir"/usr/share/man/man3/{,libiconv_}iconvctl.3
+  mv -v "$pkgdir"/usr/share/man/man3/{,libiconv_}iconv_open.3
+  mv -v "$pkgdir"/usr/share/man/man3/{,libiconv_}iconv_close.3
+  mv -v "$pkgdir"/usr/share/man/man3/{,libiconv_}iconv_open_into.3
+}

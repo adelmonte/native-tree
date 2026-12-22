@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=python-apsw
+pkgver=3.54.1.0
+pkgrel=1
+pkgdesc="Python wrapper for SQLite"
+arch=(x86_64)
+url="https://github.com/rogerbinns/apsw"
+license=('MIT')
+makedepends=('python-build' 'python-installer' 'python-wheel' 'python-setuptools' 'git')
+depends=('python' 'sqlite')
+source=("git+https://github.com/rogerbinns/apsw.git#tag=${pkgver}")
+sha512sums=('6ed6e1f8715dfb41ff1f28afad5efe47288a119cec0c64f93e3b6a208679ba9176b3869b7ed00925768fa6bc2c2cdb392142735f8e12dcee40ca66399faecba9')
+b2sums=('edced0c0b21bcffe1822ba74e4409d3c90da8b00283e34568bc801d63bc0e15f310de69d4510ee7db013833f0ca86c82bcc47c84e38be424c5963c4fefa7bcf4')
+
+build() {
+  cd apsw
+
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd apsw
+
+  gcc ${CFLAGS} ${CPPFLAGS} ${LDFLAGS} -fPIC -shared -o testextension.sqlext src/testextension.c
+  # do glob expansion in variable assignment
+  local python_version=$(python -c 'import sys; print("".join(map(str, sys.version_info[:2])))')
+  cd "build/lib.linux-$CARCH-cpython-${python_version}"
+  python -m apsw.tests -v
+}
+
+package() {
+  cd apsw
+
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -D -m644 LICENSE "$pkgdir"/usr/share/licenses/$pkgname/LICENSE
+}

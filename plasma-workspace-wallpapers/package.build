@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=plasma-workspace-wallpapers
+pkgver=6.8.4
+_dirver=$(echo $pkgver | cut -d. -f1-3)
+pkgrel=1
+pkgdesc='Additional wallpapers for the Plasma Workspace'
+arch=(any)
+url='https://kde.org/plasma-desktop/'
+license=(LGPL)
+makedepends=(extra-cmake-modules
+             qt6-base)
+groups=(plasma)
+source=(https://download.kde.org/stable/plasma/$_dirver/$pkgname-$pkgver.tar.xz{,.sig})
+sha256sums=('49ae80af2ff660e9da764eae66c86e6bea6aab174da3951d1956d13735e97d69'
+            'SKIP')
+validpgpkeys=('E0A3EB202F8E57528E13E72FD7574483BB57B18D'  # Jonathan Esk-Riddell
+              '58743C0A93487794BC44ECE873C3D7758E7A544A'  # Bhushan Shah
+              'D07BD8662C56CB291B316EB2F5675605C74E02CF'  # David Edmundson
+              '1FA881591C26B276D7A5518EEAAF29B42A678C20') # Marco Martin
+
+build() {
+  cmake -B build -S $pkgname-$pkgver \
+    -DBUILD_TESTING=OFF
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

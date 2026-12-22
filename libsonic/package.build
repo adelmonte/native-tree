@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=libsonic
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Simple library to speed up or slow down speech"
+arch=(x86_64)
+url="https://github.com/waywardgeek/sonic"
+license=('Apache')
+source=("${pkgname}-${pkgver}.tar.gz::https://github.com/waywardgeek/sonic/archive/refs/tags/release-${pkgver}.tar.gz")
+sha512sums=('e70510c89c4f29c30f2a3443a1c4fc1aab2c99147e2ebd1dea3cbb2b89b8bdcee14dc504600ac1f04e82d32c19f17b06fbb417311853beb764c24d15687a126f')
+b2sums=('c4a45291e87bfaa36b7ee248b0f6af148d7c90a6e1efaf4e7d99b86ff987817ff49dc55aa2fb41151ea7facbd87858fc6b40818a776babdbc228f2f2406a616d')
+
+prepare() {
+  cd sonic-release-${pkgver}
+  sed -i 's/^CFLAGS=.*/CFLAGS+=-ansi -pthread/; s/ -o sonic / $(LDFLAGS)&/; s/ -shared / $(LDFLAGS)&/' Makefile
+}
+
+build() {
+  cd sonic-release-${pkgver}
+  make
+}
+
+package() {
+  cd sonic-release-${pkgver}
+  make DESTDIR="$pkgdir/" install
+  rm -v "$pkgdir/usr/lib/libsonic.a"
+  install -vDm644 sonic.1 -t "$pkgdir/usr/share/man/man1/"
+}

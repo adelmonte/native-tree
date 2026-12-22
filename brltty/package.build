@@ -1,0 +1,206 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: brltty-device@ brltty@
+
+pkgbase=brltty
+pkgname=(
+  brltty
+  brltty-udev-generic
+  java-brltty
+  ocaml-brltty
+  python-brltty
+  tcl-brltty
+)
+pkgver=6.9.1
+pkgrel=1
+pkgdesc="Braille display driver for Linux/Unix"
+arch=(x86_64)
+url="https://brltty.app"
+license=(LGPL-2.1-or-later)
+makedepends=(
+  alsa-lib
+  at-spi2-atk
+  at-spi2-core
+  atk
+  bluez-libs
+  cython
+  dbus
+  espeak-ng
+  expat
+  festival
+  gcc-libs
+  glibc
+  glib2
+  gpm
+  icu
+  java-environment
+  libcap
+  liblouis
+  libspeechd
+  ncurses
+  ocaml-ctypes
+  ocaml-findlib
+  pcre2
+  polkit
+  python-setuptools
+  speech-dispatcher
+  strip-nondeterminism
+  tcl
+)
+options=(!emptydirs)
+source=(
+  https://github.com/brltty/brltty/archive/refs/tags/${pkgbase^^}-$pkgver.tar.gz
+  $pkgname-6.8-lock-brltty-user.patch
+  $pkgname-6.8-udev-tty-perms.rules
+)
+sha512sums=('b6a7f8907ffb0c31fa34fcbf76154ce3635b9059676cbefc997bdbc06875dc1e3b64baf47f7e9661214ea20502528fc8139a3e3377a73c960e4ecd5c471e9589'
+            '2f1dba4fa5495913837972030fbcf1c265c90d481d9e0f96ff89c6cab082f7a6b0594c5c7ca6ea446eb76c8f483c7ed57ede58480898ae003261e6373440862c'
+            'dd210599e467a073f891554c7d3991dce90fa0506a7aef28c43a1543d94073e8d561d36c909511778d4bfcc198cac04f146966edf4462d5e553224a72864f6f3')
+b2sums=('ea55e5d6e93bece0d287aa99bb45f0480e7f24b353ac19dfd52297172c891376d846194be177625830ae108fed5c51509223ec9c0cbd1c3a6bf40038c95aa4f8'
+        '76fd46571dab803c39a1663e52293c7e1ee9232b6241528e708bca072c7f9bd270c1961b960bece7f91331a259042b8dfc9a8e77f7dc463944b305700fe0c8f6'
+        '7110448b42799195abbc6f9711ebe25cdbc95056833764332c343a2d6e1201c8b590644db46a2d6612fa96740cb7da8cc7f72bb329127ae3bb6c8351efcde260')
+
+prepare() {
+  cd $pkgbase-${pkgbase^^}-$pkgver
+  # Serial ports belong to uucp, and there is no pulse-access
+  sed -i 's/^m brltty dialout/m brltty uucp/; /^m brltty pulse-access/d' Autostart/Systemd/sysusers
+  patch -Np1 -i ../$pkgname-6.8-lock-brltty-user.patch
+  ./autogen
+}
+
+build() {
+  local configure_options=(
+    --prefix=/usr
+    --sysconfdir=/etc
+    --libexecdir=/usr/lib
+    --localstatedir=/var
+    --mandir=/usr/share/man
+    --with-scripts-directory=/usr/lib/brltty
+    --with-tables-directory=/usr/share/brltty
+    --with-writable-directory=/run/brltty
+    --enable-gpm
+    --disable-stripping
+  )
+  # fat-lto-objects is required for non-mangled static libs
+  CFLAGS+=" -ffat-lto-objects"
+
+  cd $pkgbase-${pkgbase^^}-$pkgver
+  ./configure --disable-x "${configure_options[@]}"
+  make
+  # make brlapi.jar deterministic
+  find . -type f -iname "*.jar" -exec strip-nondeterminism {} \;
+}
+
+_pick() {
+  local p="$1" f d; shift
+  for f; do
+    d="$srcdir/$p/${f#$pkgdir/}"
+    mkdir -p "$(dirname "$d")"
+    mv "$f" "$d"
+    rmdir -p --ignore-fail-on-non-empty "$(dirname "$f")"
+  done
+}
+
+package_brltty() {
+  depends=(
+    alsa-lib libasound.so
+    at-spi2-core
+    bash
+    bluez-libs
+    dbus libdbus-1.so
+    espeak-ng
+    expat libexpat.so
+    glib2 libgio-2.0.so libglib-2.0.so libgobject-2.0.so
+    glibc
+    gpm libgpm.so
+    icu libicuuc.so
+    libcap
+    liblouis
+    libspeechd
+    ncurses libncursesw.so
+    pcre2
+    polkit
+
+  )
+  optdepends=(
+    'brltty-udev-generic: for initializing brltty with generic USB devices'
+    'java-brltty: for Java bindings'
+    'ocaml-brltty: for OCaml bindings'
+    'python-brltty: for Python bindings'
+    'speech-dispatcher: speech-dispatcher driver'
+    'tcl-brltty: for TCL bindings'
+  )
+  provides=(libbrlapi.so)
+  backup=(
+    etc/brltty.conf
+  )
+  install=brltty.install
+
+  cd $pkgbase-${pkgbase^^}-$pkgver
+  # installation does not work reliably with many cores, so set jobs to 1
+  make -j1 INSTALL_ROOT="$pkgdir" install
+  make -j1 -C Autostart/Systemd INSTALL_ROOT="$pkgdir" install-users install-files
+  make -j1 INSTALL_ROOT="$pkgdir" install-udev
+  make -j1 INSTALL_ROOT="$pkgdir" install-polkit
+  install -vDm 644 Documents/$pkgbase.conf -t "$pkgdir/etc/"
+
+  cd "$pkgdir"
+
+  _pick $pkgbase-udev-generic usr/lib/udev/rules.d/90-brltty-usb-generic.rules
+  _pick java-$pkgbase usr/share/java/brlapi.jar
+  _pick ocaml-$pkgbase usr/lib/ocaml/
+  _pick python-$pkgbase usr/lib/python*/
+  _pick python-$pkgbase usr/share/brltty/Contraction/latex-access.ctb
+  _pick tcl-$pkgbase usr/bin/brltty-prologue.tcl
+  _pick tcl-$pkgbase usr/lib/brlapi-*/libbrlapi_tcl.so
+  _pick tcl-$pkgbase usr/lib/brlapi-*/pkgIndex.tcl
+}
+
+package_brltty-udev-generic() {
+  pkgdesc="Generic udev rules for brltty"
+  depends=(brltty=$pkgver)
+
+  mv -v $pkgname/* "$pkgdir"
+}
+
+package_java-brltty() {
+  pkgdesc+=" - java bindings"
+  depends=(
+    brltty=$pkgver
+    java-runtime
+  )
+
+  mv -v $pkgname/* "$pkgdir"
+}
+
+package_ocaml-brltty() {
+  pkgdesc+=" - OCaml bindings"
+  depends=(
+    brltty=$pkgver
+    glibc
+    ocaml
+  )
+
+  mv -v $pkgname/* "$pkgdir"
+}
+
+package_python-brltty() {
+  pkgdesc+=" - Python bindings"
+  depends=(
+    brltty=$pkgver
+    glibc
+    python
+  )
+
+  mv -v $pkgname/* "$pkgdir"
+}
+
+package_tcl-brltty() {
+  pkgdesc+=" - TCL integration"
+  depends=(
+    brltty=$pkgver
+    glibc
+    tcl
+  )
+
+  mv -v $pkgname/* "$pkgdir"
+}

@@ -4,7 +4,7 @@
 
 pkgname=qemu
 pkgver=11.2.0
-pkgrel=1
+pkgrel=2
 pkgdesc='Virtual machines for x86_64, without a display window'
 arch=('x86_64')
 url='https://www.qemu.org/'
@@ -12,9 +12,13 @@ license=('GPL-2.0-only')
 depends=('glib2' 'glibc' 'libgcc' 'pixman' 'zlib' 'zstd')
 makedepends=('bison' 'flex' 'meson' 'ninja' 'pkgconf' 'python')
 options=('!lto')
-source=("https://download.qemu.org/qemu-$pkgver.tar.xz"{,.sig})
+source=("https://download.qemu.org/qemu-$pkgver.tar.xz"{,.sig}
+        'qemu-pr-helper.toml'
+        'qemu-vmsr-helper.toml')
 sha256sums=('baae6eac4a6dbeffaff194e23f0fe7f72514480071bb2d0f0e9b70c3b4aaded5'
-            'SKIP')
+            'SKIP'
+            'd270cd18ca29e59fa17519f24f87a18974ea3a991667a293ea8e7c66c54e5c99'
+            'ea312cb2050fcf53a9d65f1d87332bc746e0e7cf6fc884c032219006d0c8ee63')
 validpgpkeys=('CEACC9E15534EBABB82D3FA03353C9CEF108B584') # Michael Roth
 
 build() {
@@ -30,4 +34,6 @@ build() {
 package() {
   cd build
   DESTDIR="$pkgdir" ninja install
+
+  install -Dm644 "$srcdir/qemu-pr-helper.toml" "$srcdir/qemu-vmsr-helper.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

@@ -1,0 +1,79 @@
+# Maintainer: adelmonte
+
+pkgbase=ntfs-3g
+pkgname=(ntfs-3g ntfsprogs libntfs-3g)
+pkgver=2026.11.30
+pkgrel=1
+pkgdesc='NTFS filesystem driver and utilities'
+url='https://www.tuxera.com/community/open-source-ntfs-3g/'
+arch=(x86_64)
+license=('GPL-2.0-or-later')
+depends=('glibc')
+makedepends=('fuse2' 'git')
+source=("git+https://github.com/tuxera/ntfs-3g.git#tag=${pkgver}")
+sha256sums=('a5c8424a2675086e13afafb49dc4fe96509c61ab44c4435dd02313f03b43c4e3')
+options=(!emptydirs)
+
+prepare() {
+	cd "$pkgbase"
+
+	autoreconf -fiv
+	sed 's|$(DESTDIR)/sbin|$(DESTDIR)/usr/bin|' -i {ntfsprogs,src}/Makefile.in
+}
+
+build() {
+	cd "$pkgbase"
+
+	./configure \
+		--prefix=/usr \
+		--sbin=/usr/bin \
+		--mandir=/usr/share/man \
+		--disable-ldconfig \
+		--disable-static \
+		--with-fuse=external \
+		--enable-xattr-mappings \
+		--enable-posix-acls \
+		--enable-extras \
+		--enable-crypto
+	make
+}
+
+_install() {
+	make \
+		DESTDIR="${pkgdir}" \
+		rootbindir=/usr/bin \
+		rootsbindir=/usr/bin \
+		rootlibdir=/usr/lib \
+		"$@" \
+		install
+}
+
+package_ntfs-3g() {
+	pkgdesc='NTFS FUSE driver'
+	depends+=('fuse2' 'libntfs-3g')
+	optdepends+=('ntfsprogs: userspace utilities')
+
+	cd "$pkgbase"
+
+	_install -C src
+	ln -s /usr/bin/ntfs-3g "${pkgdir}/usr/bin/mount.ntfs"
+}
+
+package_ntfsprogs() {
+	pkgdesc='NTFS userspace utilities'
+	depends+=('gnutls' 'libgcrypt' 'libntfs-3g' 'util-linux-libs')
+
+	cd "$pkgbase"
+
+	_install -C ntfsprogs
+	rm "${pkgdir}"/usr/share/man/man8/ntfsfallocate.8 # uninstalled binary
+}
+
+package_libntfs-3g() {
+	pkgdesc='NTFS-3G core library'
+
+	cd "$pkgbase"
+
+	_install -C include
+	_install -C libntfs-3g
+}

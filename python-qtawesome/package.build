@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+_pkg=qtawesome
+pkgname=python-${_pkg}
+pkgver=1.4.2
+pkgrel=1
+pkgdesc="Iconic fonts in PyQt and PySide applications"
+arch=(any)
+url="https://github.com/spyder-ide/qtawesome/"
+license=(MIT)
+depends=(python-qtpy)
+makedepends=(python-setuptools python-build python-installer)
+source=(${url}/archive/v${pkgver}/${pkgname}-${pkgver}.tar.gz)
+sha256sums=('f5c927ffcc52e68cca6813574dc51afc02649095a908ff406a133b2cfcbd9353')
+
+build() {
+  cd ${_pkg}-${pkgver}
+  python -m build --wheel --no-isolation
+}
+
+# check() is off: its tests need an X server (xorg-server-xvfb), which this tree doesn't have.
+
+package() {
+  cd ${_pkg}-${pkgver}
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "${pkgdir}"/usr/share/licenses/${pkgname}/
+}

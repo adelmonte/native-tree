@@ -1,0 +1,76 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: tlp-pd tlp
+
+pkgbase=tlp
+pkgname=(
+  tlp
+  tlp-pd
+  tlp-rdw
+)
+pkgver=1.11.0
+pkgrel=1
+arch=(any)
+url=https://linrunner.de/en/tlp/tlp.html
+license=(GPL-2.0-or-later)
+makedepends=(git)
+source=(git+https://github.com/linrunner/TLP.git#tag=${pkgver})
+sha256sums=('e14e9ab75b8dad12e5c540bd2d960ce500bcf8c44c8c9559e3f66ef1313ca979')
+
+package_tlp() {
+  pkgdesc='Linux Advanced Power Management'
+  depends=(
+    bash
+    hdparm
+    iw
+    pciutils
+    perl
+    rfkill
+    usbutils
+  )
+  optdepends=(
+    'bash-completion: Bash completion'
+    'ethtool: Disable Wake On Lan'
+    'smartmontools: Display S.M.A.R.T. data in tlp-stat'
+    'tp_smapi: Older ThinkPad battery functions (before Sandy Bridge)'
+  )
+  conflicts=(tuned)
+  backup=(etc/tlp.conf)
+
+  export TLP_NO_INIT=1
+  export TLP_SBIN=/usr/bin
+  export TLP_WITH_ELOGIND=0
+  export TLP_WITH_SYSTEMD=0
+
+  make DESTDIR="${pkgdir}" -C TLP install-tlp install-man-tlp
+}
+
+package_tlp-pd() {
+  pkgdesc='Linux Advanced Power Management - Power Profiles Daemon'
+  depends=(
+    glib2
+    python
+    python-gobject
+    python-shtab
+    tlp
+  )
+  provides=(power-profiles-daemon)
+  conflicts=(
+    power-profiles-daemon
+    tuned-ppd
+  )
+
+  make DESTDIR="${pkgdir}" -C TLP install-pd install-man-pd
+}
+
+package_tlp-rdw() {
+  pkgdesc='Linux Advanced Power Management - Radio Device Wizard'
+  depends=(
+    bash
+    networkmanager
+    tlp
+  )
+
+  make DESTDIR="${pkgdir}" -C TLP install-rdw install-man-rdw
+}
+
+# vim: ts=2 sw=2 et:
