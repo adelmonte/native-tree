@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=fluidd
+pkgver=1.38.1
+pkgrel=1
+pkgdesc='A free and open-source Klipper web interface for managing your 3d printer'
+arch=(any)
+url=https://docs.fluidd.xyz/
+license=(GPL-3.0-only)
+makedepends=(
+  git
+  nodejs-lts-jod
+  pnpm
+)
+optdepends=('ustreamer: webcam streaming support')
+source=(git+https://github.com/fluidd-core/fluidd.git#tag=v${pkgver})
+validpgpkeys=(4C717BDC0E452F5B13490409AB4C64C58BA9C3ED) # Pedro Lamas
+b2sums=('fae97fcf1b81ee73aac7e0544e07ef4d74a1ca027b40cd7683e78e9649c3ec1a7b2c71e344f3a5034d28e3bebcf2c26ed229070134b273f4ad8e907924751cb6')
+
+build() {
+  cd fluidd
+  pnpm install --frozen-lockfile
+  pnpm run build
+}
+
+package() {
+  install -dm 755 "${pkgdir}"/usr/share/webapps
+  cp -dr --no-preserve=ownership fluidd/dist "${pkgdir}"/usr/share/webapps/fluidd
+}
+
+# vim: ts=2 sw=2 et:

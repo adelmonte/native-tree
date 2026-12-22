@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=firejail
+pkgver=0.9.82.2
+pkgrel=1
+pkgdesc='Linux namespaces sandbox program'
+arch=(x86_64)
+url=https://github.com/netblue30/firejail
+license=('GPL-2.0-only')
+depends=('apparmor')
+makedepends=('git')
+optdepends=('xdg-dbus-proxy: for D-Bus filtering')
+backup=('etc/apparmor.d/local/firejail-default'
+        'etc/firejail/firecfg.config'
+        'etc/firejail/firejail.config'
+        'etc/firejail/login.users')
+install=firejail.install
+source=("git+https://github.com/netblue30/firejail.git#tag=$pkgver")
+sha256sums=('babbb1ab6e7f0d72fd4d3d7a26babcd35fe2e80afb0232f4c1d37710d6acecf8')
+b2sums=('0a2143081790b30e741e5841bb7f4c3a3de659b774dd16e51e5b4cc48beb3854a0e9d293ffbc134f2389f93e689138ac1eb2d7fca36b48db65cfd2f931ebb562')
+#validpgpkeys=('F951164995F5C4006A73411E2CCB36ADFC5849A7')
+
+build() {
+  cd $pkgname
+  ./configure --prefix=/usr --enable-apparmor
+  make
+}
+
+package() {
+  cd $pkgname
+  make DESTDIR="$pkgdir" install
+}
