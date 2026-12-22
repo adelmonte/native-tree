@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=rocm-dbgapi
+pkgver=10.2
+pkgrel=1
+pkgdesc="Support library necessary for a debugger of AMD's GPUs"
+arch=(x86_64)
+url="https://rocm.docs.amd.com/projects/ROCdbgapi/en/latest/"
+license=('MIT')
+depends=(
+    'comgr'
+    'glibc'
+    'hsa-rocr'
+    'libgcc'
+    'libstdc++'
+    'rocm-core'
+)
+makedepends=('cmake' 'rocm-cmake')
+_git='https://github.com/ROCm/rocm-systems'
+source=("rocm-$pkgver.tar.gz::$_git/archive/therock-$pkgver.tar.gz")
+sha256sums=('8559e088a7ac9f9c28399c714f6c18afc5fdd443f1da0ba209c6aa195196afb1')
+_dirname="$(basename "$_git")-therock-$pkgver/projects/rocdbgapi"
+
+build() {
+    local cmake_args=(
+        -Wno-dev
+        -B build
+        -S "$_dirname"
+        -D CMAKE_BUILD_TYPE=None
+        -D CMAKE_INSTALL_PREFIX=/opt/rocm
+        # GCC 16 added -Wsfinae-incomplete and upstream hasn't fixed this yet
+        -D CMAKE_CXX_FLAGS="${CXXFLAGS} -Wno-error=sfinae-incomplete"
+    )
+    cmake "${cmake_args[@]}"
+    cmake --build build
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install build
+    install -Dm644 "$srcdir/$_dirname/LICENSE.txt" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

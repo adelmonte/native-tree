@@ -1,0 +1,51 @@
+From 764113bdd0d31613166f265e6826c31d631f27db Mon Sep 17 00:00:00 2001
+From: Vadim Zeitlin <vadim@wxwidgets.org>
+Date: Sun, 13 Dec 2026 18:16:20 +0100
+Subject: [PATCH] Fix accessing element of wxArray of bool
+
+Make operator[] return the actual reference type instead of using T& as
+this type is different for std::vector<bool>.
+
+Closes #27526.
+
+
+https://github.com/wxWidgets/wxWidgets/pull/27527
+---
+ include/wx/dynarray.h | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/include/wx/dynarray.h b/include/wx/dynarray.h
+index 611655e602..d85b397e7a 100644
+--- a/include/wx/dynarray.h
++++ b/include/wx/dynarray.h
+@@ -122,25 +122,25 @@ public:
+     bool IsEmpty() const { return this->empty(); }
+     size_t Count() const { return this->size(); }
+ 
+-    T& operator[](size_t uiIndex)
++    reference operator[](size_t uiIndex)
+     {
+         wxASSERT( uiIndex < this->size() );
+         return base_vec::operator[](uiIndex);
+     }
+ 
+-    const T& operator[](size_t uiIndex) const
++    const_reference operator[](size_t uiIndex) const
+     {
+         wxASSERT( uiIndex < this->size() );
+         return base_vec::operator[](uiIndex);
+     }
+ 
+-    T& Item(size_t uiIndex) const
++    reference Item(size_t uiIndex) const
+     {
+         wxASSERT( uiIndex < this->size() );
+-        return const_cast<T&>((*this)[uiIndex]);
++        return const_cast<wxBaseArray&>(*this)[uiIndex];
+     }
+ 
+-    T& Last() const { return Item(this->size() - 1); }
++    reference Last() const { return Item(this->size() - 1); }
+ 
+     int Index(T item, bool bFromEnd = false) const
+     {

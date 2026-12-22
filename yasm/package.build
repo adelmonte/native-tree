@@ -2,7 +2,7 @@
 
 pkgname=yasm
 pkgver=1.3.0
-pkgrel=1
+pkgrel=2
 pkgdesc="A rewrite of NASM to allow for multiple syntax supported (NASM, TASM, GAS, etc.)"
 arch=(x86_64)
 url='https://github.com/yasm/yasm'
@@ -11,9 +11,12 @@ depends=('glibc')
 makedepends=('git' 'python' 'xmlto')
 checkdepends=()
 options=('staticlibs')
-source=("$pkgname::git+$url#tag=v$pkgver")
-sha512sums=('97161e81b91903ddad6bfb26fd4fcaee263b4e71d85b7299aa72572b2d780fe09e69b8a84becedc1b049179080a691055670fa0edebd0a792dd986a0d1d8d703')
-b2sums=('f7afb2be3c15d6695142baf2836dfe974e91dac9b00395bfab8504014243f631ced6dca2a058071592cd5beb23588cc1ecbeccd3a4b1da6403b115d36d82b7b1')
+source=("$pkgname::git+$url#tag=v$pkgver"
+        'yasm-pr287.patch')
+sha512sums=('97161e81b91903ddad6bfb26fd4fcaee263b4e71d85b7299aa72572b2d780fe09e69b8a84becedc1b049179080a691055670fa0edebd0a792dd986a0d1d8d703'
+            'fbf43d0f8111c945b50e518cfb02f2ad8740fab4da2c57de73c07f840520a1bf1bb120617f8a7dd083c99718d6e04d73f41c895f2376dcde3fb3037edc1a8804')
+b2sums=('f7afb2be3c15d6695142baf2836dfe974e91dac9b00395bfab8504014243f631ced6dca2a058071592cd5beb23588cc1ecbeccd3a4b1da6403b115d36d82b7b1'
+        '75c4def9b8b126b42ff9da6a6ba185fd910a798cf105c497fec5801a6c3c774e38848018bd8224a315d7c769c8c5b77bbbeefb319adf82cee394c09136408325')
 
 prepare() {
   cd "$pkgname"
@@ -30,8 +33,8 @@ prepare() {
   git cherry-pick --no-commit 61e374f24718975e8175f048e70afaaf0c4771a9
 
   # FTBFS due to GCC15+
-  # https://github.com/yasm/yasm/pull/287
-  git cherry-pick --no-commit 64ef740eb262f329e55eebadf2ce276b146d44e9
+  # https://github.com/yasm/yasm/pull/287 by Martin Jansa
+  git apply --index "$srcdir/yasm-pr287.patch"
 
   # generate version file
   echo "$pkgver" > version

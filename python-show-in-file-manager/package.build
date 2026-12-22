@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+_name=show-in-file-manager
+pkgname=python-$_name
+pkgver=1.1.8
+pkgrel=1
+pkgdesc="Python module to open the system file manager and select files in it"
+arch=(any)
+url="https://github.com/damonlynch/showinfilemanager"
+license=('MIT')
+depends=('python' 'python-pyxdg' 'python-packaging')
+makedepends=('python-build' 'python-installer' 'python-hatchling'
+             'python-hatch-argparse-manpage' 'git')
+source=(git+https://github.com/damonlynch/showinfilemanager#tag=v$pkgver)
+sha256sums=('00d1daf5bc8ebac8d5afb573f919a8b74a4f0576ec544d58a1e9d3fd8e20f635')
+
+build() {
+  cd showinfilemanager
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd showinfilemanager
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSE
+}
+
+# vim:set ts=2 sw=2 et:

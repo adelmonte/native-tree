@@ -1,0 +1,61 @@
+# Maintainer: adelmonte
+
+pkgbase=python-dateparser
+pkgname=(
+  python-dateparser
+  python-dateparser-docs
+)
+pkgver=1.5.1
+pkgrel=1
+pkgdesc='Python parser for human readable dates'
+arch=(any)
+url='https://github.com/scrapinghub/dateparser'
+license=(BSD-3-Clause)
+depends=(
+  python
+  python-dateutil
+  python-pytz
+  python-regex
+  python-tzlocal
+)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-sphinx_rtd_theme
+  python-wheel
+)
+checkdepends=(
+  python-parameterized
+  python-pytest
+)
+source=("git+https://github.com/scrapinghub/dateparser.git#tag=v$pkgver")
+b2sums=(e75d05d8cb27fc274bab3419565735e1669314b1c03e5612e4cb62dc376616f74ed5fd622d81ca3baafb55815371be5f476d0d82705e5a76d0c0e38869a31d00)
+
+build() {
+  cd dateparser
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd dateparser
+  pytest tests
+}
+
+package_python-dateparser() {
+  cd dateparser
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  rm -r "$pkgdir$(python -c 'import site; print(site.getsitepackages()[0])')/dateparser_scripts"
+  install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname/" LICENSE
+}
+
+package_python-dateparser-docs() {
+  pkgdesc="Developer documentation for python-dateparser"
+  depends=()
+
+  cd dateparser
+  python -m sphinx -b html docs "$pkgdir/usr/share/doc/$pkgbase/html"
+  rm -r "$pkgdir/usr/share/doc/$pkgbase/html/.doctrees"
+  install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname/" LICENSE
+}

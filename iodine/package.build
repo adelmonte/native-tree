@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: iodined
+
+pkgname=iodine
+pkgver=0.9.1
+pkgrel=1
+pkgdesc='Tunnel IPv4 data through a DNS server'
+arch=(x86_64)
+url='https://code.kryo.se/iodine'
+license=('ISC' 'Zlib')
+depends=('glibc' 'zlib' 'libcap-ng')
+makedepends=('git' 'meson')
+checkdepends=('check')
+backup=('etc/conf.d/iodined')
+source=("git+https://github.com/yarrick/iodine.git#tag=v$pkgver"
+        'iodined.conf.d')
+sha512sums=('412b908f2e0038417b229533363513de512ae862e46e2cc4e29c1adfb2b62ceeb98b9aa0bac16674e6c8a871d7eea9b83054388e0146d8cbcc1071821d255266'
+            '07c4733b98287672fe98bdb8d666672994aa675d1bbde58d342471e318f1a7b5fc2f66cb8d068a1a4ef5697647608a217eb1949dfbd5b672b4d8982f09e902aa')
+
+build() {
+  buildbot-meson -Dsystemd=disabled $pkgname build --sbindir=bin -Dselinux=disabled
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+
+  cd $pkgname
+  install -Dm644 LICENSE -t "$pkgdir"/usr/share/licenses/iodine/
+
+  install -Dm644 "$srcdir/iodined.conf.d" "$pkgdir/etc/conf.d/iodined"
+}

@@ -84,6 +84,11 @@ package_dbus() {
 
   meson install -C build --destdir "$pkgdir"
 
+  # Meson leaves out its sysusers.d and tmpfiles.d files without systemd. The
+  # helper starts services as other users, so it's root, for the bus alone.
+  install -Dm644 /dev/stdin "$pkgdir/usr/lib/sysusers.d/dbus.conf" <<<'u! dbus 81 "System Message Bus"'
+  install -Dm644 /dev/stdin "$pkgdir/usr/lib/tmpfiles.d/dbus.conf" <<<'z /usr/lib/dbus-daemon-launch-helper 4750 root dbus'
+
   rm -rf "$pkgdir"/usr/share/doc
 
   # A copy of the client library alone, for package_libdbus

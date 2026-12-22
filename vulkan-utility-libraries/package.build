@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgname=vulkan-utility-libraries
+pkgver=1.4.370.0
+pkgrel=1
+pkgdesc="Vulkan Utility Libraries"
+url="https://www.vulkan.org/"
+arch=(x86_64)
+license=(Apache-2.0)
+depends=(
+  glibc
+  vulkan-icd-loader
+)
+makedepends=(
+  cmake
+  git
+  ninja
+  python
+  vulkan-headers
+)
+options=(
+  # We are producing static libraries
+  !lto
+)
+groups=(vulkan-devel)
+source=("git+https://github.com/KhronosGroup/Vulkan-Utility-Libraries#tag=vulkan-sdk-$pkgver")
+b2sums=('f40dd547d91fbeca7738d7cfeebba8f891be85f812330dda21b2b0c4955e69e5961f99f2499ab0343a4d7c1565bb06a4d565bb65b6fe0993300b553b0146dc2a')
+
+build() {
+  local cmake_options=(
+    -D CMAKE_BUILD_TYPE=Release
+    -D CMAKE_INSTALL_PREFIX=/usr
+    -D CMAKE_INSTALL_SYSCONFDIR=/etc
+    -D CMAKE_SKIP_INSTALL_RPATH=ON
+  )
+
+  cmake -S Vulkan-Utility-Libraries -B build -G Ninja "${cmake_options[@]}"
+  cmake --build build
+}
+
+check() {
+  ctest --test-dir build --output-on-failure --stop-on-failure
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}
+
+# vim:set sw=2 sts=-1 et:

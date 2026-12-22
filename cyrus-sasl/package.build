@@ -29,13 +29,22 @@ makedepends=(
 source=(
   $pkgbase::git+$_url.git?signed#tag=$pkgbase-$pkgver
   saslauthd.conf.d
+  'cyrus-sasl-pr869.patch'
+  'cyrus-sasl-pr873-1.patch'
+  'cyrus-sasl-pr873-2.patch'
   'saslauthd.toml'
 )
 sha512sums=('a055876910be34d59c6e1c8891244975d213490ba6aa0924e5f018094f3ef01871f627b076d6a6ad9547f77ad528f0ac20b3c0efd391cac97bb9e024de037271'
             'e99e2da452d2d5b9c0fc7ef10a844f5aa80f20fe5d5778666e450b5e6eb183876322592ae075d55c7e24d93d8a39bf7d47864697faf398cc40fd589808dd0282'
+            'cb588a77b7bf30177e8be987f6a7bf4acee2de1855d3c23494c40f6b0f1a6b17229cfbe79df8d0adc2f9886f2dc6308ebcb50542178ddd2e69504451a7937e97'
+            '424477c56678cd96e797d03b4e37a94711f463980f49a4c4bb917eca86b57fe2f7bfb7667454d33543981443a1adcd68cfd2364900b8a21a494f8da03bb95db2'
+            '24fb6224c23d3e374854b244478c8b3581f5e14d7c743053221a8ed2df24f3290b68dc7faed33765eb70981675dd69ed19e6170c9e757610417510a3c8e30edd'
             'e29491808e7e81afae29e98e67d5d8be54c14a93c744b5aaadf6f646ef1266c0efba3ef6595bc717ae1268c3b06adcf8c5dfd257a3a1d13d9e386f73fd209ab9')
 b2sums=('c4d417139a81ffb1ade5456ecd14be77bd2e0ff0e59cf818206dc3df78a4d4be1ee5b0988d3a3edbb1542041b9f3b921d855075df5d86b0458b99020192170d1'
         'fd9c1f0a1dd3b812c483e1b119782994b556b997583d75fc905a35ba4d4aae94326b24d0313a3b396fef69d4eb6c7dcbd397144b72fd1b729c590cfba432a275'
+        '4a75c1e715f86d8cd95befde0c1e7809095c9806ab0bc8466f99891bd2d73c637b3766bbdb2dcea0e5841f4a7fb2c1781203572384afa4dee6bcd2dd82b2e8e3'
+        '6828c23b5ac71510c0b18611a2b43f8751e9e2f4b7768d9d8d47dc07a525de79fdd42744d0e71f13cf969e630ff8cbcafe7046fa184f487dfe1636a1f2eba03d'
+        '964f05bc199f05aebafb52c1e7c480983b2dbcdc1f69ea92bb4b9d504c09f3688284fe421e561ab14b8b0a24f542d57f39bf7f669647a584c338a3a891497ddb'
         '80823a6ec2feaa6fb5e5892c18dd535fc5f65ea2e168658111390732ad19e4079d3b6dc69d5680e3814146ecf7ac21fdfc823259da5bb22886aff8c11bfa67f1')
 validpgpkeys=(
   '829F339F8C296FE80F409D93E3D7C118C7B9F46A'  # Partha Susarla
@@ -50,15 +59,16 @@ prepare() {
     887dbc0435056ec58ee48c4d803f110ade1e4c39  # openssl 3.0 support: https://github.com/cyrusimap/cyrus-sasl/pull/653
     dfaa62392e7caecc6ecf0097b4d73738ec4fc0a8  # openssl 3.0 support: https://github.com/cyrusimap/cyrus-sasl/pull/653
     c2bd3afbca57f176d8c650670ce371444bb7fcc0  # openssl 3.0 support: https://github.com/cyrusimap/cyrus-sasl/pull/653
-    6c5e359681cf341d190bb7677b6cd2ece570ba2c  # gcc 15 support: https://github.com/cyrusimap/cyrus-sasl/pull/869
-    79bce416883cab6dc45151575f2a66dc181c67e4  # gcc 15 support: https://github.com/cyrusimap/cyrus-sasl/pull/873
-    c3ccead6ee3773f624708ca22be41292cd5ce557  # gcc 15 support: https://github.com/cyrusimap/cyrus-sasl/pull/873
   )
 
   cd $pkgbase
   for commit in "${cherry_picks[@]}"; do
     git cherry-pick -n "$commit"
   done
+
+  # gcc 15 support: https://github.com/cyrusimap/cyrus-sasl/pull/869 by Rob Crittenden,
+  # https://github.com/cyrusimap/cyrus-sasl/pull/873 by mark.yang
+  git apply --index "$srcdir"/cyrus-sasl-pr869.patch "$srcdir"/cyrus-sasl-pr873-{1,2}.patch
 
   autoreconf -fiv
 }

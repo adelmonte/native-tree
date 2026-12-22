@@ -1,0 +1,93 @@
+# Maintainer: adelmonte
+
+pkgbase=maturin
+pkgname=(
+  maturin
+  python-maturin
+)
+pkgver=1.16.0
+pkgrel=1
+pkgdesc="Build and publish crates with pyo3, rust-cpython and cffi bindings"
+url="https://github.com/PyO3/maturin"
+arch=(x86_64)
+license=('Apache-2.0 OR MIT')
+makedepends=(
+  git
+  glibc
+  libgcc
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-rust
+  python-wheel
+  rust
+  xz
+)
+checkdepends=(
+  llvm
+  python-cffi
+  python-pycparser
+  python-virtualenv
+)
+# Disable LTO until ring can be built with it:
+# https://github.com/briansmith/ring/issues/1444
+options=(!lto)
+source=("git+$url.git#tag=v$pkgver")
+sha512sums=('9be8106b247d20d8dcfec92550fbf5f20220dd35fba80f88b2ad813c54c8421ef059e2665dbf67224713f919d43373b8daded5c4085fefb62a54e05e09a8e139')
+b2sums=('c2362f0bb0655fa2aa4673c39ab869a1b23098db143f75450c791b0e8b89219224b8f278398d1c62cac02725d3109dd8377717d1fbc54f0d6c7891e7b0a27000')
+
+prepare() {
+  cd $pkgbase
+  # Fix test failure in pep517::pep517_{default,editable}_profile
+  # https://github.com/PyO3/maturin/pull/3364
+  git cherry-pick -n 6af4a49a1ee83f6dd5e7459892b0e8aadfd21437
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd $pkgbase
+  MATURIN_SETUP_ARGS="--frozen" python -m build --wheel --no-isolation
+}
+
+check() {
+  cd $pkgbase
+  mkdir -p test-crates/venvs
+  local cargo_skip_args=(
+    # Requires wasm32-wasip1 target
+    --skip=integration_wasm_hello_world
+    # Relies on downloading the internet: https://github.com/PyO3/maturin/issues/3239
+    --skip=integration_cases
+  )
+  # Using --all-features here causes test failures due to:
+  #   Cause: unsupported Zip archive: Unsupported compression level
+  RUST_BACKTRACE=1 cargo test --frozen -- "${cargo_skip_args[@]}"
+}
+
+package_maturin() {
+  depends=(
+    libgcc
+    glibc
+    rust
+    xz
+  )
+
+  cd $pkgbase
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  rm -vr "$pkgdir/usr/lib"
+  install -vDm 644 -t "$pkgdir/usr/share/doc/$pkgname" {Changelog,README}.md
+  install -vDm 644 -t "$pkgdir/usr/share/licenses/$pkgname" license-mit
+}
+
+package_python-maturin() {
+  pkgdesc+=" - Python bindings"
+  groups=(python-build-backend)
+  depends=(
+    "maturin=$pkgver"
+    python
+  )
+
+  cd $pkgbase
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  rm -vr "$pkgdir/usr/bin"
+  install -vDm 644 -t "$pkgdir/usr/share/licenses/$pkgname" license-mit
+}

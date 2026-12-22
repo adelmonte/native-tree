@@ -2,7 +2,7 @@
 
 pkgname=python-keyring
 pkgver=25.7.0
-pkgrel=1
+pkgrel=2
 pkgdesc='Store and access your passwords safely'
 arch=(any)
 url='https://github.com/jaraco/keyring'
@@ -33,16 +33,21 @@ optdepends=(
   'python-keyrings-alt: Alternative backends'
   'python-pluggy: devpi client'
 )
-source=("git+$url.git#tag=v$pkgver")
-sha512sums=('2f4ec5dc743e519337836a20d2272a45a1137bde0d3110fad3478a0575c86979a05c7060dc6b1b2551d97bf322e2e61ce938b8c19e518f9865eefca466e1a075')
-b2sums=('1e08e16b2cdae34eda5b76d958053ab7ee76afd2b2738e3964727775299892aed8b55f1c1d73d78d321b04e058cda425ade635a14108e04c9e98e8c9fdd05b44')
+source=("git+$url.git#tag=v$pkgver"
+        'python-keyring-pr738-1.patch'
+        'python-keyring-pr738-2.patch')
+sha512sums=('2f4ec5dc743e519337836a20d2272a45a1137bde0d3110fad3478a0575c86979a05c7060dc6b1b2551d97bf322e2e61ce938b8c19e518f9865eefca466e1a075'
+            'c0b3d4c079f7f1e0b60713cb8e581a662374c46969299fa0f75c87f9d62cb7c60f0c7b1f47b40b86e6e65ed0419efd31d6e0f8adb0c98fec648b30ac57fce3b5'
+            '0331bedda2f587c25e50f6510f8733a1f2e51091ac9b7812133e18158b60339f6149597cb6ce78b721c9596ddbc6e06ad7b9a918343c69bb6f13e5fec4cda3cd')
+b2sums=('1e08e16b2cdae34eda5b76d958053ab7ee76afd2b2738e3964727775299892aed8b55f1c1d73d78d321b04e058cda425ade635a14108e04c9e98e8c9fdd05b44'
+        '7da14d9298b79662e83cc36ab0610c5089d3a224eabee41ddbe6a7c3298190e8e5caf3b815df178bc4556f25bc097f0b2638adfba467444984164bbcb8264ad9'
+        'ff666f2d14b32aa77e33f5080268bf0f82d51bf68c4226844b22cb1955b585b4f63a32c313962bfa1a5e11f25b57acd8afc49005fb1288b3d7c401ffc63b482e')
 
 prepare() {
   cd ${pkgname#python-}
   # Revert removal of license file.. Sigh
   git revert -n 9a81db3c77bc106017dcd4b0853a5a94f43ae33c
-  git cherry-pick -n 1bda904de6e75c5551a192a722b6c103a663bbd2
-  git cherry-pick -n 5ceeeb0fc689613ab6783b506e0a5465f6f603e9
+  git apply --index "$srcdir"/python-keyring-pr738-{1,2}.patch
 }
 
 build() {

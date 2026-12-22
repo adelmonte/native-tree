@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+_pyname=hatch-argparse-manpage
+pkgname=python-$_pyname
+pkgver=1.0.4
+pkgrel=1
+pkgdesc='Hatch build hook plugin to automatically generate manual pages'
+arch=(any)
+url='https://github.com/damonlynch/hatch-argparse-manpage'
+license=(GPL-3.0-or-later)
+depends=(python
+         python-argparse-manpage
+         python-hatchling
+         python-rich)
+makedepends=(git
+             python-build
+             python-installer)
+checkdepends=(python-pytest)
+source=(git+https://github.com/damonlynch/hatch-argparse-manpage#tag=v$pkgver)
+sha256sums=('9aa6b8a284d62fb64396218c1219cb6819683d2e851391e56bfb52a260d82379')
+
+build() {
+  cd $_pyname
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd $_pyname
+  python -m pytest
+}
+
+package() {
+  cd $_pyname
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=rocr-debug-agent
+pkgver=10.2
+pkgrel=1
+pkgdesc="ROCr Debug Agent Library"
+arch=(x86_64)
+url="https://rocm.docs.amd.com/projects/rocr_debug_agent/en/latest/"
+license=('NCSA')
+depends=('rocm-core' 'hip-runtime-amd' 'rocm-dbgapi' 'hsa-rocr' 'libelf')
+makedepends=('cmake')
+provides=("rocm-debug-agent=$pkgver")
+_git='https://github.com/ROCm/rocm-systems'
+source=("$pkgname-$pkgver.tar.gz::$_git/releases/download/therock-$pkgver/$pkgname.tar.gz")
+sha256sums=('642072a0b2287aca498c7b060689464fae834ba215c5a24c8b939b81109ef357')
+
+build() {
+  local cmake_args=(
+    -Wno-dev
+    -B build
+    -S "$pkgname"
+    -D CMAKE_BUILD_TYPE=None
+    -D CMAKE_INSTALL_PREFIX=/opt/rocm
+  )
+  cmake "${cmake_args[@]}"
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+
+  install -Dm644 "$pkgname/LICENSE.txt" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: rrdcached
 
 pkgname=rrdtool
 pkgver=1.11.0
-pkgrel=1
+pkgrel=2
 pkgdesc="Data logging and graphing application"
 arch=(x86_64)
 url="https://www.rrdtool.org"
@@ -16,8 +15,10 @@ optdepends=('perl: to use corresponding binding'
             'ruby: to use corresponding binding'
             'lua51: to use corresponding binding')
 options=('!emptydirs' '!makeflags')
-source=("git+https://github.com/oetiker/rrdtool-1.x.git#tag=v$pkgver")
-sha256sums=('54588fd00b28bc6592ad757f03a942db948aeb340dc854f11ea0b8de617ed41c')
+source=("git+https://github.com/oetiker/rrdtool-1.x.git#tag=v$pkgver"
+        'rrdcached.toml')
+sha256sums=('54588fd00b28bc6592ad757f03a942db948aeb340dc854f11ea0b8de617ed41c'
+            'f954eeddf983159f3aac0bf2bbfdedb07af26e5732b4fd93ef5e26b7e9d37b61')
 
 prepare() {
   cd rrdtool-1.x
@@ -51,4 +52,6 @@ package() {
   cd rrdtool-1.x
   make DESTDIR="${pkgdir}" includedir=/usr/include install
   install -D -m644 COPYRIGHT "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+
+  install -Dm644 "$srcdir/rrdcached.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

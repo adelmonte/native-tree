@@ -1,0 +1,16 @@
+description = "Encrypted network between machines, over IPv6 (Yggdrasil), as /etc/yggdrasil.conf says"
+# It writes that file when there is none, with a key of its own.
+run = ["sh", "-c", '''
+umask 037
+if [ ! -s /etc/yggdrasil.conf ]; then
+	yggdrasil -genconf >/etc/yggdrasil.conf || exit
+fi
+modprobe -q tun
+exec yggdrasil -useconffile /etc/yggdrasil.conf
+''']
+group = "yggdrasil"
+needs = ["early"]
+wants = ["network"]
+restart = "always"
+stop-timeout = 5
+reload-signal = "HUP"

@@ -1,0 +1,57 @@
+# Maintainer: adelmonte
+
+pkgname=hipsolver
+pkgver=10.2
+pkgrel=1
+pkgdesc='rocSOLVER marshalling library.'
+arch=(x86_64)
+url='https://rocm.docs.amd.com/projects/hipSOLVER/en/latest/index.html'
+license=('MIT')
+depends=(
+  'glibc'
+  'hip-runtime-amd'
+  'lapack'
+  'libgcc'
+  'libgfortran'
+  'libstdc++'
+  'rocblas'
+  'rocm-core'
+  'rocsolver'
+  # Loaded with dlopen
+  'rocsparse'
+  'suitesparse'
+)
+makedepends=(
+  'cmake'
+  'gcc-fortran'
+  'rocm-cmake'
+  'rocm-llvm'
+)
+_git='https://github.com/ROCm/rocm-libraries'
+source=("$pkgname-$pkgver.tar.gz::$_git/releases/download/therock-$pkgver/$pkgname.tar.gz")
+sha256sums=('ff4b4e3bc550d3c7ef5aa85b22f199286430efd186236127332e1e2b50e05bd7')
+options=(!lto)
+
+build() {
+  # -fcf-protection is not supported by HIP, see
+  # https://rocm.docs.amd.com/projects/llvm-project/en/latest/reference/rocmcc.html#support-status-of-other-clang-options
+  local cmake_args=(
+    -Wno-dev
+    -S "$pkgname"
+    -B build
+    -D CMAKE_BUILD_TYPE=None
+    -D CMAKE_CXX_COMPILER=/opt/rocm/lib/llvm/bin/amdclang++
+    -D CMAKE_CXX_FLAGS="${CXXFLAGS} -fcf-protection=none"
+    -D CMAKE_INSTALL_PREFIX=/opt/rocm
+    # The internal build fetches OpenBLAS from GitHub
+    -D HIPSOLVER_INTERNAL_LAPACK_BUILD=OFF
+  )
+  cmake "${cmake_args[@]}"
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+
+  install -Dm644 "$pkgname/LICENSE.md" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

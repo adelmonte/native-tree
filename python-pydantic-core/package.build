@@ -1,0 +1,70 @@
+# Maintainer: adelmonte
+
+_name=pydantic-core
+pkgname=python-pydantic-core
+# WARNING: this package is pinned down to the patch-level version in python-pydantic and should only be updated in lock-step with it
+pkgver=2.50.5
+pkgrel=1
+epoch=3
+pkgdesc="Core validation logic for pydantic written in rust "
+arch=(x86_64)
+url="https://github.com/pydantic/pydantic-core"
+license=(MIT)
+depends=(
+  glibc
+  libgcc
+  python
+  python-typing-inspection
+  python-typing_extensions
+)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-maturin
+)
+checkdepends=(
+  python-dirty-equals
+  python-hypothesis
+  python-inline-snapshot
+  python-pytest
+  python-pytest-benchmark
+  python-pytest-examples
+  python-pytest-mock
+  python-pytest-run-parallel
+  python-pytest-timeout
+)
+options=(!lto)
+source=(
+    "pydantic::git+https://github.com/pydantic/pydantic.git#tag=core-v${pkgver}"
+)
+
+sha512sums=('01f01f4aafcafc23cc2f2ffb369eb6b75c98f258f62752f38f92707d63c25ea57bedd974d7b3d973903143e3b3dd8c0d7e2df88aad7ac2412cc3ac8bc6f0b64d')
+b2sums=('7100e8f34f6e80cbc5a25cee5989629a7d10769d6924c005985f6f90d4cf6943727a5635d1a8357487dfa2d0175f38cc7fdbba2ed7a51c762176be50c2a48660')
+
+build() {
+  cd "pydantic/$_name"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  local pytest_options=(
+    -vv
+    --ignore tests/test_docstrings.py  # we are not interested in linting/ formatting with ruff
+    --ignore tests/test_tzinfo.py  # requires python-pydantic
+  )
+  local site_packages=$(python -c "import site; print(site.getsitepackages()[0])")
+
+  cd "pydantic/$_name"
+  # install to temporary location, as importlib is used
+  python -m installer --destdir=test_dir dist/*.whl
+  export PYTHONPATH="$PWD/test_dir/$site_packages:$PYTHONPATH"
+  HYPOTHESIS_PROFILE=slow pytest "${pytest_options[@]}"
+}
+
+package() {
+  cd "pydantic/$_name"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -vDm 644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+  install -vDm 644 README.md -t "$pkgdir/usr/share/doc/$pkgname/"
+}

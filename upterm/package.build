@@ -1,17 +1,20 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: uptermd
 
 pkgname=upterm
 pkgver=0.41.1
-pkgrel=1
+pkgrel=2
 pkgdesc='Secure Terminal Sharing, an alternative to tmate'
 arch=(x86_64)
 url="https://github.com/owenthereal/upterm"
 license=('Apache-2.0')
 depends=('glibc')
 makedepends=('go')
-source=("${pkgname}-${pkgver}.tar.gz::https://github.com/owenthereal/upterm/archive/v${pkgver}.tar.gz")
-sha256sums=('f5d5cc664b2859e67cb6437206daebee28b14b4a22be8fa3991e9a8c809b291d')
+source=("${pkgname}-${pkgver}.tar.gz::https://github.com/owenthereal/upterm/archive/v${pkgver}.tar.gz"
+        'upterm-users.conf'
+        'uptermd.toml')
+sha256sums=('f5d5cc664b2859e67cb6437206daebee28b14b4a22be8fa3991e9a8c809b291d'
+            'e2d4c222a838a0bd9180dd51407434698092598730b93dec81e41031fcd4f8a2'
+            '10aec71b4ff9a148496b5591ed1eb764441689ab73df5ab4d2d306c297026cda')
 
 prepare() {
   cd "${pkgname}-${pkgver}"
@@ -43,6 +46,10 @@ package() {
   cp -av etc/man/* "${pkgdir}/usr/share/man/"
   install -Dm644 "etc/completion/upterm.bash_completion.sh" "${pkgdir}/usr/share/bash-completion/completions/upterm"
   install -Dm644 "etc/completion/upterm.zsh_completion" "${pkgdir}/usr/share/zsh/site-functions/_upterm"
+
+  install -Dm644 "$srcdir/uptermd.toml" -t "$pkgdir/usr/lib/supervisor/"
+
+  install -Dm644 "$srcdir/upterm-users.conf" -t "$pkgdir/usr/lib/sysusers.d/"
 }
 
 # vim:set ts=2 sw=2 et:

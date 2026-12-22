@@ -1,0 +1,59 @@
+# Maintainer: adelmonte
+
+pkgname=weston
+pkgver=16.0.93
+pkgrel=1
+pkgdesc='Reference implementation of a Wayland compositor'
+arch=(x86_64)
+url='https://wayland.freedesktop.org/'
+license=('MIT')
+depends=('fontconfig' 'glibc' 'wayland' 'libxkbcommon' 'libinput' 'libunwind' 'pixman'
+         'libdrm' 'pam' libudev 'cairo' 'libpng' 'libjpeg-turbo' 'libwebp'
+         'mesa' 'libegl' 'libevdev' 'libgles' 'glib2' 'pango' 'lcms2' 'mtdev' 'libx11'
+         'libxcb' 'dbus' 'libva' 'libxcursor' 'colord' 'seatd' 'libdisplay-info'
+         'gstreamer' 'gst-plugins-base-libs')
+makedepends=('wayland-protocols' 'meson' 'ninja' 'freerdp' 'neatvnc' 'libpipewire'
+             'xorg-xwayland' 'xcb-util-cursor' 'vulkan-headers' 'vulkan-icd-loader'
+             'lua')
+optdepends=(
+            'libpipewire: support pipewire backend'
+            'freerdp: support rdp backend'
+            'neatvnc: support vnc backend'
+            'vulkan-icd-loader: support vulkan renderer'
+            'lua: support lua shell')
+options=(!lto)
+validpgpkeys=('7032877A3EB1EAE3E4DC9DFBF63412E60947D6EF' # Marius Vlad
+              '34FF9526CFEF0E97A340E2E40FDE7BE0E88F5E48' # emersion
+              'C7223EBE4EF66513B892598911A30156E0E67611' # Bryce Harrington
+              'C0066D7DB8E9AC6844D728715E54498E697F11D7') # Derek Foreman
+source=(
+  "https://gitlab.freedesktop.org/wayland/weston/-/releases/$pkgver/downloads/weston-$pkgver.tar.xz"{,.sig}
+)
+sha256sums=('6c5c3e88c1efe9986a14f5449b402ae8185d588ab5b66ebc6846dfaa11ed69fe'
+            'SKIP')
+
+prepare() {
+  cd $pkgname-$pkgver
+  local src
+  for src in "${source[@]}"; do
+    src="${src%%::*}"
+    src="${src##*/}"
+    [[ $src = *.patch ]] || continue
+    echo "Applying patch $src..."
+    patch -Np1 < "../$src"
+  done
+}
+
+build() {
+  buildbot-meson -D systemd=false $pkgname-$pkgver build \
+    --libexec=lib/weston -D b_lto=false
+  ninja -C build
+}
+
+package() {
+  DESTDIR="$pkgdir" meson install -C build
+  # license
+  install -Dm644 $pkgname-$pkgver/COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+}
+
+# vim:set ts=2 sw=2 et:

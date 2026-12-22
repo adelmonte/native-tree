@@ -1,0 +1,63 @@
+# Maintainer: adelmonte
+
+pkgname=gpaste
+pkgver=51.3
+pkgrel=1
+pkgdesc="Clipboard management system"
+url="https://www.imagination-land.org/tags/GPaste.html"
+license=(BSD-2-Clause)
+arch=(x86_64)
+depends=(
+  dconf
+  gcr-4
+  glib2
+  glibc
+  gtk4
+  hicolor-icon-theme
+  libadwaita
+  libgcc
+  libpwquality
+  libsecret
+  libsodium
+  libx11
+  libxfixes
+  mutter
+  pango
+  sqlite
+)
+makedepends=(
+  dbus
+  git
+  gjs
+  glib2-devel
+  gnome-keybindings
+  gobject-introspection
+  meson
+  vala
+)
+checkdepends=(xorg-server-xvfb)
+optdepends=("curl: Upload clipboard contents")
+source=(
+  "git+https://github.com/keruspe/gpaste#tag=v${pkgver/[a-z]/.&}"
+)
+b2sums=('f6d17cdcbeb3fbcb1bd2d0edf75fc285bb1ec7f4edc651d81415d887a47d8a237a2ab1128fb894259f9e531a8df4dd67cd2ee559d3a7df33675e2225f8cb900f')
+
+prepare() {
+  cd gpaste
+}
+
+build() {
+  buildbot-meson -D systemd=false gpaste build
+  meson compile -C build
+}
+
+check() {
+  GDK_DISABLE=vulkan meson test -C build --print-errorlogs
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 gpaste/COPYING
+}
+
+# vim:set sw=2 sts=-1 et:

@@ -1,10 +1,9 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: zabbix-proxy-mysql zabbix-proxy-pgsql zabbix-proxy-sqlite zabbix-server-mysql zabbix-server-pgsql
 
 pkgbase=zabbix
 pkgname=('zabbix-common' 'zabbix-server' 'zabbix-frontend-php' 'zabbix-web-service' 'zabbix-proxy' 'zabbix-agent' 'zabbix-agent2')
 pkgver=8.0.0
-pkgrel=2
+pkgrel=3
 pkgdesc="The universal, open-source observability solution for IT & OT"
 url="https://www.zabbix.com"
 arch=(x86_64)
@@ -23,7 +22,12 @@ source=("git+https://git.zabbix.com/scm/zbx/zabbix.git#tag=${pkgver}"
         'zabbix-agent2.tmpfiles'
         'write_log_to_syslog.patch'
         'set_socket_paths.patch'
-        'reproducible_build.patch')
+        'reproducible_build.patch'
+        'zabbix-proxy-mysql.toml'
+        'zabbix-proxy-pgsql.toml'
+        'zabbix-proxy-sqlite.toml'
+        'zabbix-server-mysql.toml'
+        'zabbix-server-pgsql.toml')
 sha512sums=('a27f25b0ad7226cb449c1fafe99234580494620c2cb11f0afb3e63cf308db4ddbc543efff70ad5cd358a614abb13269d8167a22d184ada418bb9c19a62a1e2b1'
             '8570843ad927d900f9e9aa95dfa8a24ebb0f01beda3073b24c5963aedd92e3ebed75bbb6139127830eaf289df233c2734d81b52b25a1b8f4db57336152514194'
             '7c39d1cb1d269e8a2a22c634612c7d110e9e67c170f32add33312f97bc2e7f8f19bf5bb1d1c71df43afc893043472069b9f828dfc5a9f2946606798ed54c73a0'
@@ -37,7 +41,12 @@ sha512sums=('a27f25b0ad7226cb449c1fafe99234580494620c2cb11f0afb3e63cf308db4ddbc5
             '0f8d0db314f8e0ed1cfc1bc1951aaa81455f52ea3012f2eb54bed37056d7d89ad1dd22af18039f1ce9c96430050b2b30e4d24ff8606f3f364f1596838435252b'
             '49a197a97536745818664593cf597540eb51e1f0c2429efea6be9ab85ee57f2a4b6e72a197bf02440c9b49a80a7ea0417f9b5a23bef003dc3337d7f08792cbf5'
             '55dec0ef08d54e7972421e3958119cb7df9e0ef10ff6c58836306d4ad6e3724fb902e819070d76e4a5fa24428610d838db7eb0425f05b19493b5e2c9b5919931'
-            '71aaf2cdf6885547931c212fa312b4d684af1b765be78f7ad4cded4700305d81602d76fae859338357ef9dda8c7fe265c829ed1a4a964e67591f4390def1b23b')
+            '71aaf2cdf6885547931c212fa312b4d684af1b765be78f7ad4cded4700305d81602d76fae859338357ef9dda8c7fe265c829ed1a4a964e67591f4390def1b23b'
+            'ba91e27d86809b7440fbac89f49a74d5b51363c805a1fbf64d4e3cad556fddf82e538a847ed24574ad238906d2dc2fa51f9b154d0b3b0cab9cb199205fe258ef'
+            '77688a855883c3924166b6721d4c69bc775c2731c8f74707ac54d28e11aabf103f9f87800b02acb1cd4f490b048a9ecc6184e03f9291736a3257e82f1e073ac1'
+            'f4441b3fbcd66897926c7b2dbd425413670c983250008faccb9a6bb974c21b1352a3455556452d64f519ff1819a13589390f874f1e4d36bc46e574432521aae6'
+            'fe0e19f8726220344c0a4e8a3f748c0ef3cad10be0d169451f680937d30517710a3d1394d63a5e9cf03cd8178499f2639b14c6e248d173e212c74f5c43a3cd85'
+            'd732da063c9d21095366c80566ed0efc9d8fd04ce3f7ff33b2d3495118c3fc0cc865580a7684a3ff4d9a4f1b8aa9583638f1897a311520808605710365b1d495')
 
 prepare() {
 	cd "${pkgbase}"
@@ -140,6 +149,8 @@ package_zabbix-server() {
 
 	install -Dm 644 conf/zabbix_server.conf "${pkgdir}/etc/zabbix/zabbix_server.conf"
 	install -Dm 644 "${srcdir}/${pkgname}.tmpfiles" "${pkgdir}/usr/lib/tmpfiles.d/${pkgname}.conf"
+
+	install -Dm644 "$srcdir/zabbix-server-mysql.toml" "$srcdir/zabbix-server-pgsql.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 package_zabbix-frontend-php() {
@@ -186,6 +197,8 @@ package_zabbix-proxy() {
 
 	install -Dm 644 conf/zabbix_proxy.conf "${pkgdir}/etc/zabbix/zabbix_proxy.conf"
 	install -Dm 644 "${srcdir}/${pkgname}.tmpfiles" "${pkgdir}/usr/lib/tmpfiles.d/${pkgname}.conf"
+
+	install -Dm644 "$srcdir/zabbix-proxy-mysql.toml" "$srcdir/zabbix-proxy-pgsql.toml" "$srcdir/zabbix-proxy-sqlite.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 package_zabbix-agent() {

@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgname=evolution-ews
+pkgver=3.62.2
+pkgrel=1
+pkgdesc="MS Exchange integration through Exchange Web Services"
+url="https://gitlab.gnome.org/GNOME/evolution/-/wikis/home"
+arch=(x86_64)
+license=(LGPL-2.1-or-later)
+depends=(
+  evolution
+  evolution-data-server
+  glib2
+  glibc
+  gtk3
+  json-glib
+  libgcc
+  libical
+  libmspack
+  libsoup3
+  libxml2
+  pango
+)
+makedepends=(
+  cmake
+  git
+  glib2-devel
+  intltool
+  ninja
+  python
+)
+source=("git+https://gitlab.gnome.org/GNOME/evolution-ews.git#tag=$pkgver")
+b2sums=('8897fe6320e471a6bb3fbc081e19d07389cc2598b0fc2ec30a3da3ca19ee9dfa92f4ab54944a35efbb8a345823c1e4cb6b3ddf761a4566a92823632eb7f6d672')
+
+prepare() {
+  cd $pkgname
+}
+
+build() {
+  local cmake_options=(
+    -DCMAKE_INSTALL_PREFIX=/usr
+    -DLIBEXEC_INSTALL_DIR=/usr/lib
+    -DSYSCONF_INSTALL_DIR=/etc
+  )
+
+  cmake -S $pkgname -B build -G Ninja "${cmake_options[@]}"
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}
+
+# vim:set sw=2 sts=-1 et:

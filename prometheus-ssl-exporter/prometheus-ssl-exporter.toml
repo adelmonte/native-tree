@@ -1,0 +1,13 @@
+description = "Offers what it finds in TLS certificates to Prometheus"
+run = ["sh", "-c", '''
+set -a
+[ -r /etc/prometheus/ssl-exporter.env ] && . /etc/prometheus/ssl-exporter.env
+exec prometheus-ssl-exporter --config.file=/etc/prometheus/ssl-exporter.yml $SSL_EXPORTER_ARGS
+''']
+user = "prometheus-ssl-exporter"
+working-dir = "/"
+needs = ["early"]
+wants = ["network"]
+restart-delay = 30
+restart-limit = 3
+reload-signal = "HUP"

@@ -2,7 +2,7 @@
 
 pkgname=python-pyparsing
 pkgver=3.3.4
-pkgrel=1
+pkgrel=2
 pkgdesc='General parsing module for Python'
 arch=(any)
 url='https://github.com/pyparsing/pyparsing/'
@@ -22,15 +22,18 @@ checkdepends=(
 )
 optdepends=('python-railroad-diagrams: for generating Railroad Diagrams'
             'python-jinja: for generating Railroad Diagrams')
-source=("$pkgname::git+https://github.com/pyparsing/pyparsing.git#tag=$pkgver")
-sha512sums=('6826f575db437318ad71ea38d0d47db25feeb969b4d9edaeae013a5168f8c983b82a9bf001ff57b39880c37e4797f53e30da6ba0bce70dc48b2e4fe1889e7aca')
-b2sums=('468d3a2f7ca90a5edcf21462cd2705e8d091d4bfd3e91235b61acbdfce5883abf7fa99ccb9c02fd09db3d8ac2bb4a213a9919d523866a802b0ad915c64b87976')
+source=("$pkgname::git+https://github.com/pyparsing/pyparsing.git#tag=$pkgver"
+        'python-pyparsing-pr762.patch')
+sha512sums=('6826f575db437318ad71ea38d0d47db25feeb969b4d9edaeae013a5168f8c983b82a9bf001ff57b39880c37e4797f53e30da6ba0bce70dc48b2e4fe1889e7aca'
+            'a0324143171ef806b6b74dddf887c855969611f1cb26141cd6f7a86a1582310262ede78a0ef63c72c60d899ec71a3d9381f35b153c1d06cd2364018e82d7d911')
+b2sums=('468d3a2f7ca90a5edcf21462cd2705e8d091d4bfd3e91235b61acbdfce5883abf7fa99ccb9c02fd09db3d8ac2bb4a213a9919d523866a802b0ad915c64b87976'
+        '91235eb977a936ad89b84e2f536cf0f12cddb013dda64e209b25819ef30048f8e29fb3ece7136a274e689a588e6881a383bd2036ace487e6b30a20a88413f4b2')
 
 prepare() {
   cd "$pkgname"
 
-  # railroad-diagrams 4.0 rejects HTML options: https://github.com/pyparsing/pyparsing/pull/762
-  git cherry-pick -n 748de00304de16c71e25de48646a7e02ea6eecdd
+  # railroad-diagrams 4.0 rejects HTML options: https://github.com/pyparsing/pyparsing/pull/762 by G.Sanjana Reddy
+  git apply --index "$srcdir/python-pyparsing-pr762.patch"
 
   # Avoid calling custom parse results' __eq__ with an empty tuple.
   sed -i 's/tokens == ()/(isinstance(tokens, tuple) and len(tokens) == 0)/' pyparsing/core.py

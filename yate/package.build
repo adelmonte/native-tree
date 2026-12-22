@@ -1,10 +1,9 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: yate
 
 pkgname=yate
 pkgver=6.4.1
 _commit=f46ba196e1b4e083923f522306ba81d1bf65c688
-pkgrel=1
+pkgrel=2
 pkgdesc="Next-generation telephony engine"
 arch=(x86_64)
 url="http://www.yate.ro/"
@@ -86,8 +85,12 @@ depends=('speex' 'gsm' 'postgresql-libs' 'mariadb-libs' 'alsa-lib' 'openssl' 'sq
 makedepends=('git' 'doxygen')
 options=(!makeflags)
 source=("git+https://github.com/yatevoip/yate.git#commit=${_commit}"
+        'yate-users.conf'
+        'yate.toml'
 	)
-sha256sums=('9f018126958a4379da57a690e6d7cd80fd87122e594a13e57eaa9699e318717b')
+sha256sums=('9f018126958a4379da57a690e6d7cd80fd87122e594a13e57eaa9699e318717b'
+            'ce60bd7c071b60f511c9b2f112876188a491b4852a0988e03a25a251979ed904'
+            'dea809e4b3304611c1cbfd65680a39025efdd130fdc6c81ec89495e0ade7f1e8')
 
 build() {
   cd "$srcdir/${pkgname}"
@@ -103,4 +106,8 @@ build() {
 package(){
   cd "$srcdir/${pkgname}"
   make DESTDIR="$pkgdir" install
+
+  install -Dm644 "$srcdir/yate.toml" -t "$pkgdir/usr/lib/supervisor/"
+
+  install -Dm644 "$srcdir/yate-users.conf" -t "$pkgdir/usr/lib/sysusers.d/"
 }

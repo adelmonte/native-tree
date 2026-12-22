@@ -6,7 +6,7 @@ pkgname=(
   wxwidgets-gtk3
 )
 pkgver=3.4.0
-pkgrel=1
+pkgrel=2
 arch=(x86_64)
 url='https://wxwidgets.org'
 license=(custom:wxWindows)
@@ -26,10 +26,12 @@ source=(
   git+https://github.com/wxWidgets/wxWidgets#tag=v$pkgver
   git+https://github.com/wxWidgets/scintilla.git
   git+https://github.com/wxWidgets/lexilla.git
+  'wxwidgets-pr27527.patch'
 )
 sha256sums=('0acb893bf0dd5c5d74939b043b7a95607afee672b8263bd16b41b3ce389a7d41'
             'SKIP'
-            'SKIP')
+            'SKIP'
+            '9cd6bd3c5d7501447f5a4299b1c6d8079d9c7b1895923af56bacfa74de7ebc35')
 
 prepare() {
   cd wxWidgets
@@ -38,8 +40,9 @@ prepare() {
   git submodule set-url src/stc/lexilla "$srcdir"/lexilla
   git -c protocol.file.allow=always submodule update src/stc/scintilla src/stc/lexilla
 
-# Fix accessing elements of bool arrays
-  git show 764113bdd0d31613166f265e6826c31d631f27db -- include/wx/dynarray.h | git apply -
+  # Fix accessing elements of bool arrays:
+  # https://github.com/wxWidgets/wxWidgets/pull/27527 by Vadim Zeitlin
+  git apply "$srcdir/wxwidgets-pr27527.patch"
 }
 
 build() {

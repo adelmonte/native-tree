@@ -1,0 +1,10 @@
+description = "Keeps passwords for Bitwarden's programs (Vaultwarden), as /etc/vaultwarden.env says"
+run = ["sh", "-c", '''
+umask 077
+exec setpriv --reuid=vaultwarden --regid=vaultwarden --init-groups --inh-caps=+net_bind_service --ambient-caps=+net_bind_service vaultwarden
+''']
+working-dir = "/var/lib/vaultwarden"
+needs = ["early"]
+after = ["network", "mariadb", "postgresql"]
+env-file = "/etc/vaultwarden.env"
+max-open-files = 1048576

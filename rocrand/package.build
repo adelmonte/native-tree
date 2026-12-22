@@ -1,0 +1,55 @@
+# Maintainer: adelmonte
+
+pkgname=rocrand
+pkgver=10.2
+pkgrel=1
+pkgdesc='Pseudo-random and quasi-random number generator on ROCm'
+arch=(x86_64)
+url='https://rocm.docs.amd.com/projects/rocRAND/en/latest/index.html'
+license=('MIT')
+depends=('rocm-core' 'hip-runtime-amd' 'glibc' 'libgcc')
+makedepends=('cmake' 'ninja' 'rocm-cmake' 'rocm-toolchain' 'rocm-llvm' 'python')
+_git='https://github.com/ROCm/rocm-libraries'
+source=("$pkgname-$pkgver.tar.gz::$_git/releases/download/therock-$pkgver/$pkgname.tar.gz")
+sha256sums=('5472d93d941155840b51182bf6787724d6ab23c6b8a7277ac3e53982f1a48e8e')
+options=(!lto)
+
+build() {
+  # -g also emits DWARF for every GPU target into .hip_fatbin, which strip
+  # does not remove. Keep host debug info only.
+  CXXFLAGS+=" -Xarch_device -g0"
+
+  # Export compiler and ROCm path as these are read by the toolchain file,
+  # https://github.com/ROCm/rocm-libraries/blob/5b515cf1bca9959fb434c2414cf79b42fe25e93b/projects/rocrand/toolchain-linux.cmake#L19
+  export CC=amdclang
+  export CXX=amdclang++
+  export ROCM_PATH=/opt/rocm
+  local cmake_args=(
+    -Wno-dev
+    -S "$pkgname"
+    -B build
+    -G Ninja
+    -D CMAKE_BUILD_TYPE=None
+    -D CMAKE_TOOLCHAIN_FILE=toolchain-linux.cmake
+    -D CMAKE_CXX_COMPILER=/opt/rocm/bin/amdclang++
+    # rocRAND selects the kernel by the exact target name of the GPU. With
+    # gfx9-generic code, the kernels for gfx900 and gfx906 do nothing. Use the
+    # gfx9 targets of the default GPU_TARGETS in CMakeLists.txt instead.
+    -D GPU_TARGETS="$(rocm-supported-gfx -e gfx9-generic);gfx900:xnack-;gfx906:xnack-;gfx908:xnack-;gfx90a:xnack+;gfx90a:xnack-"
+    # -fcf-protection is not supported by HIP, see
+    # https://rocm.docs.amd.com/projects/llvm-project/en/latest/reference/rocmcc.html#support-status-of-other-clang-options
+    -D CMAKE_CXX_FLAGS="${CXXFLAGS} -fcf-protection=none"
+    -D CMAKE_INSTALL_PREFIX=/opt/rocm
+  )
+  cmake "${cmake_args[@]}"
+  cmake --build build
+}
+
+package() {
+  export CC=amdclang
+  export CXX=amdclang++
+  export ROCM_PATH=/opt/rocm
+  DESTDIR="$pkgdir" cmake --install build
+
+  install -Dm644 "$pkgname/LICENSE.md" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

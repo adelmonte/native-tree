@@ -1,0 +1,94 @@
+From 748de00304de16c71e25de48646a7e02ea6eecdd Mon Sep 17 00:00:00 2001
+From: G.Sanjana Reddy <85347345+sanjana459@users.noreply.github.com>
+Date: Mon, 14 Dec 2026 19:20:26 -0500
+Subject: [PATCH] Only pass railroad.Diagram the kwargs it accepts
+
+create_diagram() passes its extra kwargs both to railroad.Diagram and to
+the HTML template, so template-only options like css, head, and body
+also reached Diagram.__init__. railroad-diagrams 3.x accepted and
+ignored them through **kwargs, but 4.0 no longer accepts **kwargs and
+raises TypeError, breaking create_diagram(css=...), head=..., and
+body=....
+
+Filter the kwargs by railroad.Diagram's signature, and keep passing
+everything when the installed version still accepts **kwargs.
+
+https://github.com/pyparsing/pyparsing/pull/762
+---
+ pyparsing/diagram/__init__.py | 22 +++++++++++++++++++++-
+ tests/test_diagram.py         | 22 ++++++++++++++++++++++
+ 2 files changed, 43 insertions(+), 1 deletion(-)
+
+diff --git a/pyparsing/diagram/__init__.py b/pyparsing/diagram/__init__.py
+index 8b35cd5..429923e 100644
+--- a/pyparsing/diagram/__init__.py
++++ b/pyparsing/diagram/__init__.py
+@@ -231,6 +231,26 @@ def resolve_partial(partial: EditablePartial[T]) -> T:
+         return partial
+ 
+ 
++def _railroad_diagram_kwargs(kwargs: dict) -> dict:
++    """
++    Select the kwargs that ``railroad.Diagram`` accepts.
++
++    ``create_diagram`` passes all of its extra kwargs both here and to the HTML
++    template, so they can include template-only options like ``css``, ``head``,
++    and ``body``. railroad-diagrams 3.x ignored kwargs it did not use, but 4.0
++    no longer accepts ``**kwargs`` in ``Diagram.__init__``.
++    """
++    params = inspect.signature(railroad.Diagram.__init__).parameters.values()
++    if any(p.kind is inspect.Parameter.VAR_KEYWORD for p in params):
++        return dict(kwargs)
++    keyword_kinds = (
++        inspect.Parameter.POSITIONAL_OR_KEYWORD,
++        inspect.Parameter.KEYWORD_ONLY,
++    )
++    accepted = {p.name for p in params if p.name != "self" and p.kind in keyword_kinds}
++    return {k: v for k, v in kwargs.items() if k in accepted}
++
++
+ def to_railroad(
+     element: pyparsing.ParserElement,
+     diagram_kwargs: typing.Optional[dict] = None,
+@@ -378,7 +398,7 @@ class ConverterState:
+         #: The index of the next element. This is used for sorting
+         self.index: int = 0
+         #: Shared kwargs that are used to customize the construction of diagrams
+-        self.diagram_kwargs: dict = diagram_kwargs or {}
++        self.diagram_kwargs: dict = _railroad_diagram_kwargs(diagram_kwargs or {})
+         self.extracted_diagram_names: set[str] = set()
+ 
+     def __setitem__(self, key: int, value: ElementState):
+diff --git a/tests/test_diagram.py b/tests/test_diagram.py
+index 8a79566..721adfd 100644
+--- a/tests/test_diagram.py
++++ b/tests/test_diagram.py
+@@ -331,6 +331,28 @@ class TestRailroadDiagrams(unittest.TestCase):
+ 
+         self.assertIn(expStyle, diag_html_capture.getvalue())
+ 
++    def test_create_diagram_template_kwargs(self):
++        # template kwargs must not be passed on to railroad.Diagram, which no
++        # longer accepts arbitrary kwargs as of railroad-diagrams 4.0
++        grammar = pp.Word(pp.alphas).set_name("word") + pp.Word(pp.nums)
++        diag_strio = StringIO()
++        grammar.create_diagram(
++            diag_strio,
++            css="",
++            head="<!-- custom head -->",
++            body="<p>custom body</p>",
++        )
++        diag_html = diag_strio.getvalue()
++        self.assertIn("<!-- custom head -->", diag_html)
++        self.assertIn("<p>custom body</p>", diag_html)
++
++    def test_to_railroad_passes_diagram_type(self):
++        # kwargs that railroad.Diagram does accept are still passed through
++        grammar = pp.Word(pp.alphas).set_name("word") + pp.Word(pp.nums)
++        railroad = to_railroad(grammar, diagram_kwargs={"type": "complex", "css": ""})
++        self.assertTrue(railroad)
++        self.assertTrue(all(diag.diagram.type == "complex" for diag in railroad))
++
+ 
+ if __name__ == "__main__":
+     unittest.main()

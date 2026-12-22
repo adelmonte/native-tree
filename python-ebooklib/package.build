@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=python-ebooklib
+pkgver=0.21
+pkgrel=1
+pkgdesc='Python library for EPUB2/EPUB3 manipulation and processing'
+arch=(any)
+url='https://github.com/aerkalov/ebooklib'
+license=(AGPL-3.0-or-later)
+depends=(
+  python
+  python-lxml
+)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-sphinx
+  python-wheel
+)
+checkdepends=(python-pytest)
+source=("git+https://github.com/aerkalov/ebooklib.git#tag=v$pkgver")
+b2sums=(c7fadcaa085c2cdfcaec18c270ebb434b6befe07e09cf4fdbc56c47d379f70853fb1c6998b6c1cbd187faa7902ed982ee641bbd971e6f4e96d607646e83e59db)
+
+build() {
+  cd ebooklib
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd ebooklib
+  PYTHONPATH="$PWD/build/lib" \
+    pytest
+}
+
+package() {
+  cd ebooklib
+  python -m installer --destdir="$pkgdir" dist/*.whl
+
+  python -m sphinx -b html docs "$pkgdir/usr/share/doc/$pkgname/html"
+  rm -r "$pkgdir/usr/share/doc/$pkgname/html/.doctrees"
+}

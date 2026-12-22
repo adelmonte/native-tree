@@ -1,8 +1,8 @@
 # Maintainer: adelmonte
 
 pkgname=libcanberra
-pkgver=0.30+r2+gc0620e4
-pkgrel=1
+pkgver=0.30
+pkgrel=2
 epoch=1
 pkgdesc="A small and lightweight implementation of the XDG Sound Theme Specification"
 url="https://0pointer.net/lennart/projects/libcanberra/"
@@ -14,29 +14,27 @@ optdepends=('gtk3: canberra-gtk-play')
 provides=(libcanberra-pulse libcanberra{,-gtk3}.so)
 replaces=("libcanberra-pulse<0.30+2+gc0620e4-4")
 options=(libtool)
-_commit=c0620e432650e81062c1967cc669829dbd29b310  # master
-source=("git+https://git.0pointer.net/clone/libcanberra.git#commit=$_commit"
+source=("https://0pointer.de/lennart/projects/libcanberra/libcanberra-$pkgver.tar.xz"
         40-libcanberra-gtk-module.sh
-        libcanberra-multi-backend.patch)
-sha256sums=('SKIP'
+        libcanberra-multi-backend.patch
+        'libcanberra-gdk-wayland.patch')
+sha256sums=('c2b671e67e0c288a69fc33dc1b6f1b534d07882c2aceed37004bf48c601afa72'
             'a0d0b135d3fea5c703a5f84208b79d66f671b082ae85f67b629ee2568a7ddc30'
-            'de146cae3e40a16b38c8edb4f1a3a423c64eb9c5000e36c316b677e9909c9b06')
-
-pkgver() {
-  cd libcanberra
-  git describe --tags | sed 's/^v//;s/[^-]*-g/r&/;s/-/+/g'
-}
+            'de146cae3e40a16b38c8edb4f1a3a423c64eb9c5000e36c316b677e9909c9b06'
+            '55202c150f43dd060e201fb45ef1fb5b024fe5db48c30e425b29f0089ddccef7')
 
 prepare() {
-  cd libcanberra
+  cd libcanberra-$pkgver
 
-  git apply -3 ../libcanberra-multi-backend.patch
+  # The project's own change after this release, by Michael Meeks
+  patch -Np1 -i ../libcanberra-gdk-wayland.patch
+  patch -Np1 -i ../libcanberra-multi-backend.patch
 
-  ./autogen.sh
+  autoreconf -fi
 }
 
 build() {
-  cd libcanberra
+  cd libcanberra-$pkgver
   ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var \
       --disable-static --with-builtin=dso --enable-null --disable-oss \
       --enable-alsa --enable-pulse \
@@ -46,7 +44,7 @@ build() {
 }
 
 package() {
-  cd libcanberra
+  cd libcanberra-$pkgver
 
   make -j1 DESTDIR="$pkgdir" install
 

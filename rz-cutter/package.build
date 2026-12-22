@@ -2,7 +2,7 @@
 
 pkgname=rz-cutter
 pkgver=2.5.0
-pkgrel=1
+pkgrel=2
 pkgdesc='Qt and C++ GUI for rizin reverse engineering framework'
 url='https://github.com/rizinorg/cutter'
 arch=(x86_64)
@@ -34,19 +34,22 @@ optdepends=(
 source=(
   "git+https://github.com/rizinorg/cutter#tag=v${pkgver}"
   "git+https://github.com/rizinorg/cutter-translations"
+  'rz-cutter-pr3670.patch'
 )
 sha512sums=('911a10c35d9ec6210ee0e67d211c51bdf8c555ba49ef4686d6c95933dc83ff581c5005b46158d0bf7fe5e96714deafa8f51277ee634ce2bbb8a730577b9a15b7'
-            'SKIP')
+            'SKIP'
+            '854a34d98e0231f9f2f06eed6a7a902ea794bdff679e0e038179288613298560e6c69581a10c7cbfa71e77336f736cfd4322cf4075af0d5b23e58c765f954947')
 b2sums=('43c45370b1443e4f90daacbc7ae969eb733b02dbd72483c32d87ed0d802d98e76473e3cf0f3b15e7475f93175c2fa5426be827b40328a4478ba91d9f78d92bce'
-        'SKIP')
+        'SKIP'
+        'f325a34d7b6f074a202c904815f31f08541bf6d4d4edc35bd7359e17cd270ffcb0f3218e81eed679067e9ce7205468e750ea952670533f3e48b55e9ba6ac2d5c')
 
 prepare() {
   cd cutter
   git config 'submodule.src/translations.url' "${srcdir}/cutter-translations"
   git -c protocol.file.allow=always submodule update --init src/translations
 
-  # https://github.com/rizinorg/cutter/pull/3670
-  git cherry-pick --no-commit bfb65782c0b3e4df4e2f0e4f5284c51848bb8358
+  # https://github.com/rizinorg/cutter/pull/3670 by Andriy Brukhovetskyy
+  git apply --index "$srcdir/rz-cutter-pr3670.patch"
 }
 
 build() {

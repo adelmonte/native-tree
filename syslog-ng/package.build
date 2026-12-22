@@ -1,5 +1,4 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: syslog-ng@
 
 pkgbase=syslog-ng
 pkgname=(
@@ -15,7 +14,7 @@ pkgname=(
   syslog-ng-sql
 )
 pkgver=4.13.0
-pkgrel=1
+pkgrel=2
 pkgdesc="Next-generation syslogd with advanced networking and filtering capabilities"
 arch=(x86_64)
 url="https://github.com/syslog-ng/syslog-ng"
@@ -88,13 +87,15 @@ source=(
   "git+https://github.com/Thalhammer/jwt-cpp.git"
   "$pkgbase.logrotate"
   "$pkgbase-do-not-install-python-venv.patch"
+  'syslog-ng.toml'
 )
 b2sums=('7c37972d0a63db1486ff8db8ce85d320fad40fffcdd3980acb184adb99ac1107ca50cef8b31d8c369086441c9b4dbe6b08f1aa4ed70e52316260448d2c90ae92'
         'SKIP'
         'SKIP'
         'SKIP'
         'c9f77c126cda73ece1c617c59fa60def3332adcc0fb2868320c2528892f4462a2e5507b07561ffa45677a9f7afccd7bcca589535f7da85163535313d5138ec03'
-        'f6c885d34c38c6d9b59102df9c5fc09067e0ec6feace9e026092f8c7b9aa0baafc3364c151548e641bc1297770ff12c367e348bef502f4dd43d2badff2a758c0')
+        'f6c885d34c38c6d9b59102df9c5fc09067e0ec6feace9e026092f8c7b9aa0baafc3364c151548e641bc1297770ff12c367e348bef502f4dd43d2badff2a758c0'
+        '7b5edc775bef5f107607c16eab48073e0dc17914ae107a2e5fb86aceb7ea0af197b102a33723cc70dcbecf096a11d4b9b988af095c622abe4c5d2e54833dd121')
 
 prepare() {
   cd $pkgbase
@@ -208,6 +209,8 @@ package_syslog-ng() {
   _pick "$srcdir/syslog-ng-smtp" usr/lib/syslog-ng/libafsmtp.so
   _pick "$srcdir/syslog-ng-snmp" usr/lib/syslog-ng/libafsnmp.so
   _pick "$srcdir/syslog-ng-sql" usr/lib/syslog-ng/libafsql.so
+
+  install -Dm644 "$srcdir/syslog-ng.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 package_syslog-ng-python() {
