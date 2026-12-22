@@ -33,7 +33,7 @@ Both owned tiers are incomplete. Some of native's own programs (`native`, `build
 | `untested` | There is no record of this very file being built. Expect some in the catalogue to need a fix |
 | `needs-x11` | Only in the catalogue: it uses X11 libraries or an X server, and no switch to build it without them is known. Its dependencies are listed as they are. The tree is for Wayland, so these are here to be sorted out, not recommended |
 
-Some of the desktop's libraries (`cairo` and `libglvnd`, for example) are still built against X11 libraries, so those are in the desktop tier too. A package that needs an X server only for its tests is built without running them, and its build file says so.
+Some of the desktop's packages (`dbus`, `libglvnd` and `libxkbcommon`, for example) still depend on X11 libraries, so those are in the desktop tier too. A package that needs an X server only for its tests is built without running them, and its build file says so.
 
 The catalogue's build files were generated from existing packaging and checked by a program, not by a person, except the 143 that base and desktop need to be built, which come from the same place as those. The checks are static: bash and `package-build info` can read it, its fields, checksums and files are there, and nothing in it refers to tools a native system doesn't have. The owned tiers are copied as they are, and only read.
 
