@@ -2,7 +2,7 @@
 
 pkgname=rsync
 pkgver=3.5.2
-pkgrel=6
+pkgrel=7
 pkgdesc='A fast and versatile file copying tool for remote and local files'
 arch=('x86_64')
 url='https://rsync.samba.org/'
@@ -21,10 +21,12 @@ validpgpkeys=('0048C8B026D4C96F0E589C2F6C859FB14B96A8C5'  # Wayne Davison <wayne
 source=("git+https://github.com/RsyncProject/rsync.git?signed#tag=v${pkgver}"
         'rsyncd.conf'
         # only for its ready-made man pages (git writes them with python-commonmark)
-        "https://download.samba.org/pub/rsync/src/rsync-$pkgver.tar.gz")
+        "https://download.samba.org/pub/rsync/src/rsync-$pkgver.tar.gz"
+        'rsyncd.toml')
 sha256sums=('ecca327979d221f965942f6a052a9a5e821dea6c3353531588a3b374c9cf278a'
             '733ccb571721433c3a6262c58b658253ca6553bec79c2bdd0011810bb4f2156b'
-            'a10d591825251e070f74c98df3daad195def4ed81b4a2de16169026aea33f6c8')
+            'a10d591825251e070f74c98df3daad195def4ed81b4a2de16169026aea33f6c8'
+            'c509a7f38c1301d79c8b4481ba0d50b8815135ec21083859e0298a5a3b477396')
 
 _backports=(
  # syscall: skip unsupported symlink chmod
@@ -91,4 +93,6 @@ package() {
   install -Dm0644 "tech_report.tex" "$pkgdir/usr/share/doc/rsync/tech_report.tex"
   install -Dm0644 packaging/lsb/rsync.xinetd $pkgdir/etc/xinetd.d/rsync
   install -Dm0644 ../rsyncd.conf "$pkgdir/etc/rsyncd.conf"
+
+  install -Dm644 "$srcdir/rsyncd.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

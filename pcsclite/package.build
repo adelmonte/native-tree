@@ -2,7 +2,7 @@
 
 pkgname=pcsclite
 pkgver=2.5.5
-pkgrel=4
+pkgrel=5
 pkgdesc="PC/SC Architecture smartcard middleware library"
 arch=('x86_64')
 url='https://pcsclite.apdu.fr/'
@@ -36,9 +36,11 @@ backup=(
 validpgpkeys=('F5E11B9FFE911146F41D953D78A1B4DFE8F9C57E') # Ludovic Rousseau <rousseau@debian.org>
 source=(
   "git+https://github.com/LudovicRousseau/PCSC.git?signed#tag=${pkgver}"
-  pcsclite-sysusers.patch)
+  pcsclite-sysusers.patch
+  'pcscd.toml')
 sha256sums=('ea3a15257e02680b247e7ad60c4f91c8bd520a112b2fd70539c239607f21556b'
-            '0c222b26b3e82c1209644980f1bcfc308e5e787bd1ccdf43a80de321c4bcfdfc')
+            '0c222b26b3e82c1209644980f1bcfc308e5e787bd1ccdf43a80de321c4bcfdfc'
+            '13aca7bc3dc2f32ee269a12a66912ce2f58118369cc9f130f1108d79ff31d136')
 
 prepare() {
   patch -d PCSC -Np1 < "$srcdir/pcsclite-sysusers.patch"
@@ -68,6 +70,8 @@ package() {
   install -d "${pkgdir}"/usr/lib/pcsc/drivers
 
   rm -r $pkgdir/usr/lib/systemd
+
+  install -Dm644 "$srcdir/pcscd.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 # vim:set sw=2 sts=-1 et:

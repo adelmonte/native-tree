@@ -4,15 +4,17 @@ pkgbase=lvm2
 pkgdesc='Device mapper and Logical Volume Manager'
 pkgname=('lvm2' 'device-mapper')
 pkgver=2.03.44
-pkgrel=4
+pkgrel=5
 arch=('x86_64')
 url='https://sourceware.org/lvm2/'
 license=('GPL-2.0-only' 'LGPL-2.1-only')
 makedepends=('git' 'udev' 'libaio')
 validpgpkeys=('88437EF5C077BD113D3B7224228191C1567E2C17'  # Alasdair G Kergon <agk@redhat.com>
               'D501A478440AE2FD130A1BE8B9112431E509039F') # Marian Csontos <marian.csontos@gmail.com>
-source=("git+https://gitlab.com/lvmteam/lvm2.git?signed#tag=v${pkgver//./_}")
-sha256sums=('4dd89400d5089ca6ee7b3f421736629f08da4edc5d7ac2d34fb1fe029f134758')
+source=("git+https://gitlab.com/lvmteam/lvm2.git?signed#tag=v${pkgver//./_}"
+        'dmeventd.toml')
+sha256sums=('4dd89400d5089ca6ee7b3f421736629f08da4edc5d7ac2d34fb1fe029f134758'
+            'b9d81889d3bc363901a46941ebadcf81ff5f9014fa72d3f736eda75234ec926a')
 
 _backports=(
 )
@@ -76,6 +78,8 @@ package_device-mapper() {
   cd lvm2/
 
   make DESTDIR="${pkgdir}" install_device-mapper
+
+  install -Dm644 "$srcdir/dmeventd.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 package_lvm2() {
