@@ -1,0 +1,66 @@
+# Maintainer: adelmonte
+
+pkgbase=libsrtp
+pkgname=(
+  libsrtp
+  libsrtp-docs
+)
+pkgver=2.8.3
+pkgrel=1
+epoch=1
+pkgdesc="Library for SRTP (Secure Realtime Transport Protocol)"
+url="https://github.com/cisco/libsrtp"
+arch=(x86_64)
+license=(BSD-3-Clause)
+depends=(
+  glibc
+  nspr
+  nss
+)
+makedepends=(
+  doxygen
+  git
+  libpcap
+  meson
+)
+checkdepends=(procps-ng)
+source=("git+https://github.com/cisco/libsrtp#tag=v$pkgver")
+b2sums=('a3414b1e407678d9924af09800d1a5ecd3db43a1b7283820c88afea75a75e4dfec46ca3ec8a110f4c0a9f117fdd67ade898d365cf56b06c40c42bd73db39a1f7')
+
+prepare() {
+  cd libsrtp
+}
+
+build() {
+  local meson_options=(
+    -D crypto-library=nss
+    -D crypto-library-kdf=disabled
+  )
+
+  buildbot-meson libsrtp build "${meson_options[@]}"
+  meson compile -C build
+  meson compile -C build doc
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package_libsrtp() {
+  provides=("libsrtp${pkgver%%.*}.so")
+
+  meson install -C build --destdir "$pkgdir"
+  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 libsrtp/LICENSE
+}
+
+package_libsrtp-docs() {
+  pkgdesc+=" (documentation)"
+  depends=()
+
+  mkdir -p "$pkgdir/usr/share/doc"
+  cp -a build/html "$pkgdir/usr/share/doc/libsrtp"
+
+  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 libsrtp/LICENSE
+}
+
+# vim:set sw=2 sts=-1 et:

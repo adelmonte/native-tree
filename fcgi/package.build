@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+# Modified by: eliott
+# Original by Benjamin Andresen, klapmuetz [at] gmail [dot] com
+
+pkgname=fcgi
+pkgver=2.4.11
+pkgrel=1
+pkgdesc='FASTCgi (fcgi) is a language independent, high performant extension to CGI'
+arch=(x86_64)
+license=('custom')
+depends=('glibc'
+         'libgcc' 'libgcc_s.so'
+         'libstdc++' 'libstdc++.so')
+options=('!makeflags')
+url='https://github.com/FastCGI-Archives/fcgi2'
+source=("${pkgname}-${pkgver}.tar.gz::https://github.com/FastCGI-Archives/fcgi2/archive/${pkgver}.tar.gz")
+sha256sums=('2dadc907f5e47ee250d4c62900bd2c42a1e568a99b6afaa7f8a971cd17480a25')
+
+prepare() {
+  cd "${srcdir}/fcgi2-${pkgver}"
+
+  ./autogen.sh
+}
+
+build() {
+  cd "${srcdir}/fcgi2-${pkgver}"
+
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd "${srcdir}/fcgi2-${pkgver}"
+
+  make DESTDIR="${pkgdir}" install
+  install -Dm0644 LICENSE.md "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE.md"
+}

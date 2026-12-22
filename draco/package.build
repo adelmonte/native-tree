@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=draco
+pkgver=1.5.9
+pkgrel=1
+pkgdesc="A library for compressing and decompressing 3D geometric meshes and point clouds"
+arch=(x86_64)
+url="https://github.com/google/draco"
+license=('Apache-2.0')
+makedepends=('cmake' 'ninja')
+depends=('glibc' 'libgcc' 'libstdc++')
+options=('staticlibs')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/$pkgver.tar.gz")
+sha256sums=('5b84e0e212ccc7b03ace681760a65a66fe2481a5f54df65154cfc8f0cbb87148')
+
+build() {
+    cd "$srcdir/$pkgname-$pkgver"
+
+    CXXFLAGS+=' -ffat-lto-objects'
+    cmake \
+        -Bbuild \
+        -GNinja \
+        -DCMAKE_UNITY_BUILD=ON \
+        -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DBUILD_SHARED_LIBS=ON
+
+    ninja -C build
+}
+
+package() {
+    cd "$srcdir/$pkgname-$pkgver"
+
+    DESTDIR="$pkgdir" ninja -C build install
+}

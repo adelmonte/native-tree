@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=libpwquality
+pkgver=1.5.0
+pkgrel=1
+pkgdesc='Library for password quality checking and generating random passwords'
+arch=(x86_64)
+url='https://github.com/libpwquality/libpwquality'
+license=('BSD-3-Clause OR GPL-2.0-or-later')
+depends=(
+  cracklib
+  glibc
+  pam
+)
+optdepends=('python: Python bindings')
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+)
+backup=(etc/security/pwquality.conf)
+source=("git+https://github.com/libpwquality/libpwquality.git#tag=$pkgname-$pkgver")
+b2sums=(68ede7010730dc0df6678d50c6cdcfe9d76ce50d0b9d82d84d3ebcb284ffc0651137751e0467e00430eae6cec8763b86fe8495f0decb7e55376c725e93760168)
+
+prepare() {
+  cd $pkgname
+  autoreconf -fiv
+}
+
+build() {
+  cd $pkgname
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd $pkgname
+  make DESTDIR="$pkgdir" install
+  install -dm755 "$pkgdir"/etc/security/pwquality.conf.d
+  install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname/" COPYING
+}

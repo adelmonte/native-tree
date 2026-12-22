@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=sofia-sip
+pkgver=1.13.20
+pkgrel=1
+pkgdesc="An open-source SIP User-Agent library"
+arch=(x86_64)
+url="https://github.com/freeswitch/sofia-sip"
+license=('LGPL-2.1-only')
+depends=(
+  gawk
+  glib2
+  glibc
+  openssl
+  zlib
+)
+makedepends=(
+  git
+  glib2-devel
+)
+source=(
+  "git+https://github.com/freeswitch/sofia-sip.git#tag=v$pkgver"
+)
+b2sums=('95302fb1235be8c66babc0f7fb42f32e6d3b27acea73b4573fc2fef11df9e1a198a5f8f051d4d7a3d4e844b7d182b313f264e5555ee895c34a2f68815e06143e')
+
+prepare() {
+  cd $pkgname
+  ./autogen.sh
+}
+
+build() {
+  cd $pkgname
+  ./configure --prefix=/usr --with-openssl
+  # Fight unused direct deps
+  sed -i -e "s/ -shared / $LDFLAGS\0 /g" libtool
+  make
+}
+
+package() {
+  cd $pkgname
+  make DESTDIR="$pkgdir" install
+}

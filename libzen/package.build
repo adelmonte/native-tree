@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=libzen
+pkgver=0.4.42
+pkgrel=1
+pkgdesc='A C++ utility library'
+arch=(x86_64)
+url='https://mediaarea.net'
+license=(Zlib)
+depends=(glibc libgcc libstdc++)
+source=("$pkgname-$pkgver.tar.gz::https://github.com/MediaArea/ZenLib/archive/v$pkgver.tar.gz")
+sha512sums=('7c953bb4caaaad3c0f36ac6db7c0aada94f738b229c5e8ba29183811e04772aebfa3c372843bf3dbffee601cd191bfeee4448c70d0ce6f0a9b789a84cd7e1912')
+b2sums=('9ce68ecafeafdd93363f1c714feb06e4fea34b298b4ae8ad065ba808294a4c220cb315e926f50684432adeeaed21a8e8b3f6a723b50122958806ed3b10829278')
+
+build() {
+  cd "ZenLib-$pkgver/Project/GNU/Library"
+
+  ./autogen.sh
+
+  ./configure --prefix=/usr --enable-shared
+
+  make
+}
+
+package() {
+  cd "ZenLib-$pkgver"
+
+  # license
+  install -vDm644 -t "$pkgdir/usr/share/licenses/$pkgname" License.txt
+
+  cd Project/GNU/Library
+
+  make DESTDIR="$pkgdir" install
+}

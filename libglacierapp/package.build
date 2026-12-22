@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=libglacierapp
+pkgver=1.2.12
+pkgrel=1
+pkgdesc="Glacier Application library"
+arch=(x86_64)
+url="https://github.com/nemomobile-ux/libglacierapp"
+license=('LGPL-2.0-or-later')
+depends=('glibc' 'libgcc' 'libstdc++' 'qt6-base' 'qt6-declarative')
+makedepends=('git' 'cmake')
+source=("git+https://github.com/nemomobile-ux/libglacierapp.git#tag=$pkgver")
+sha512sums=('fe9e97857ce70878e86e657b9041d9aa925a516da68f4c2fb9442427fc821338937519294c139bbcd99926ff18aceb0a5019f1483d12dde6d4f3ae8507be5bd2')
+
+prepare() {
+  cd "$pkgname"
+
+  # Single-instance activation requires the Qt D-Bus link missing upstream.
+  sed -i '/^find_package(Qt6 /s/Quick REQUIRED/Quick DBus REQUIRED/' CMakeLists.txt
+  sed -i '/^target_link_libraries(${PACKAGE} PUBLIC$/i target_link_libraries(${PACKAGE} PRIVATE Qt6::DBus)' \
+    src/CMakeLists.txt
+}
+
+build(){
+  cd $pkgname
+
+  cmake -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=/usr/lib -DPROJECT_VERSION=$pkgver -DBUILD_TESTS=ON .
+  make
+}
+
+check() {
+  cd $pkgname
+  ctest --output-on-failure
+}
+
+package() {
+  cd $pkgname
+  make DESTDIR="$pkgdir" install
+}

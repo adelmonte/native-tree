@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=libre-graph-api
+pkgver=1.0.8
+pkgrel=1
+pkgdesc='An API for open Cloud Collaboration'
+arch=(x86_64)
+url='https://docs.opencloud.eu/swagger/libre-graph-api/'
+license=(Apache)
+depends=(
+  glibc
+  libgcc
+  libstdc++
+  qt6-base
+)
+makedepends=(
+  cmake
+  git
+)
+source=(
+  git+https://github.com/opencloud-eu/libre-graph-api-cpp-qt-client#tag=v$pkgver
+)
+sha256sums=('6946ef595bf785635f7c10beada2f7670db548dc239504c0cfe45c60b042a0b5')
+
+build() {
+  cmake -B build -S $pkgname-cpp-qt-client/client \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DBUILD_SHARED_LIBS=ON
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

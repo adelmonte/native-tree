@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgname=wasm-bindgen
+pkgver=0.2.130
+pkgrel=1
+pkgdesc="Interoperating JS and Rust code"
+arch=(x86_64)
+url="https://github.com/rustwasm/wasm-bindgen"
+license=('Apache-2.0' 'MIT')
+replaces=('wasm-bindgen-cli')
+depends=('rust-wasm' 'nodejs' 'openssl')
+makedepends=('cargo')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/$pkgver.tar.gz"
+        "Cargo.lock")
+sha256sums=('d4adfbf05d68171bacfe07fef38e7de98e97aa51e06e53937e2786202d34c35b'
+            '8191f4b26c82d0a92ddc0404ddf8a1fed627fc5abeae850329162d1be5d3d6c4')
+options=('!lto')
+
+prepare() {
+  # https://github.com/rustwasm/wasm-bindgen/issues/1819
+  cp Cargo.lock "$pkgname-$pkgver"
+  cd "$pkgname-$pkgver/crates/cli"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "$pkgname-$pkgver/crates/cli"
+  export OPENSSL_NO_VENDOR=1
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export OPENSSL_NO_VENDOR=1
+  cd "$pkgname-$pkgver/crates/cli"
+  cargo test --frozen --all-features --lib
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  find target/release \
+    -maxdepth 1 \
+    -executable \
+    -type f \
+    -exec install -Dm0755 -t "$pkgdir/usr/bin/" {} \;
+  install -Dm 644 README.md -t "$pkgdir/usr/share/doc/$pkgname"
+  install -Dm 644 LICENSE-MIT -t "$pkgdir/usr/share/licenses/$pkgname"
+}
+
+# vim: ts=2 sw=2 et:

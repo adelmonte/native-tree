@@ -1,0 +1,83 @@
+# Maintainer: adelmonte
+
+pkgbase=gtk-vnc
+pkgname=(
+  gtk-vnc
+  gtk-vnc-docs
+)
+pkgver=1.6.1
+pkgrel=1
+pkgdesc="VNC viewer widget for GTK"
+url="https://gitlab.gnome.org/GNOME/gtk-vnc"
+arch=(x86_64)
+license=(LGPL-2.1-or-later)
+depends=(
+  cairo
+  gdk-pixbuf2
+  glib2
+  glibc
+  gmp
+  gnutls
+  gtk3
+  libpulse
+  libsasl
+  libx11
+  zlib
+)
+makedepends=(
+  gi-docgen
+  git
+  glib2-devel
+  gobject-introspection
+  meson
+  perl-text-csv
+  vala
+)
+source=(
+  "git+$url.git?signed#tag=$pkgver"
+  "git+https://gitlab.com/keycodemap/keycodemapdb.git"
+)
+b2sums=('f210b6660d71560528f8bbe85cbc8cc51cc754cc06062c3d0d8fc900c77e4c6bf6a7798d25cac4a4bcd3116e98cc79672dea24976828ca1010b0f18961337fd4'
+        'SKIP')
+validpgpkeys=(
+  DAF3A6FDB26B62912D0E8E3FBE86EBB415104FDF # Daniel P. Berrange
+)
+
+prepare() {
+  cd gtk-vnc
+
+  git submodule init
+  git submodule set-url subprojects/keycodemapdb "$srcdir/keycodemapdb"
+  git -c protocol.file.allow=always -c protocol.allow=never submodule update
+}
+
+build() {
+  buildbot-meson gtk-vnc build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package_gtk-vnc() {
+  provides=(
+    libgtk-vnc-2.0.so
+    libgvnc{,pulse}-1.0.so
+  )
+
+  meson install -C build --destdir "$pkgdir"
+  install -Dt "$pkgdir/usr/bin" build/examples/gvncviewer
+
+  mkdir -p doc/usr/share
+  mv {"$pkgdir",doc}/usr/share/doc
+}
+
+package_gtk-vnc-docs() {
+  pkgdesc+=" (documentation)"
+  depends=()
+
+  mv doc/* "$pkgdir"
+}
+
+# vim:set sw=2 sts=-1 et:

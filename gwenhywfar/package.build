@@ -1,0 +1,125 @@
+# Maintainer: adelmonte
+
+pkgbase=gwenhywfar
+pkgname=(
+  gwenhywfar
+  gwenhywfar-gtk
+  gwenhywfar-qt
+)
+pkgver=5.14.4
+pkgrel=1
+pkgdesc="OS abstraction functions for various projects"
+arch=(x86_64)
+url="https://www.aquamaniac.de/rdm"
+license=('LGPL-2.1-or-later')
+makedepends=(
+  'glibc'
+  'gnutls'
+  'gtk3'
+  'libgcc'
+  'libgcrypt'
+  'libgpg-error'
+  'libstdc++'
+  'openssl'
+  'qt6-base'
+)
+source=(
+  "$url/attachments/download/664/$pkgbase-$pkgver.tar.gz"
+  "$url/attachments/download/663/$pkgbase-$pkgver.tar.gz.asc"
+  "gwenhywfar-5.14.1-gcc-16.patch"
+)
+b2sums=('dc41b040684c827ad9067e044597457244cfcb65d42a092247e405895c37f90d0860b9ad711987d8a27fd120b1acc69255701b44ebd1f8ca6445d90650e3964a'
+        'SKIP'
+        'f34d2d0eb60b2cd107e699ee2babfba93eb8b75a273bcdc60863f038136f072c6c90f47fefcfae1aa89ed9cc03c8bc60864c3a10a48865ce56b13328d93e2c9a')
+validpgpkeys=(42400AF5EB2A17F0A69BB551E9899D784A977416) # AqBanking Package Key
+
+prepare() {
+  cd $pkgbase-$pkgver
+  patch -Np1 -i ../gwenhywfar-5.14.1-gcc-16.patch
+}
+
+build() {
+  cd $pkgbase-$pkgver
+  autoreconf -fiv
+  GPGRT_CONFIG="/usr/bin/gpgrt-config" PATH="/usr/lib/qt6/bin:$PATH" \
+    ./configure --prefix=/usr \
+    --sysconfdir=/etc \
+    --enable-system-certs \
+    --disable-network-checks \
+    --with-guis="gtk3 qt5"
+  sed -i -e 's/ -shared / -Wl,-O1,--as-needed\0/g' libtool
+  make
+}
+
+check() {
+  cd $pkgbase-$pkgver
+  make check
+}
+
+_pick() {
+  local dest="$1"
+  shift
+  for obj in "$@"; do
+    mkdir -p "$dest/$(dirname "$obj")/"
+    mv -v -t "$dest/$(dirname "$obj")/" "$obj"
+  done
+}
+
+package_gwenhywfar() {
+  depends=(
+    'glibc'
+    'gnutls'
+    'libgcrypt'
+    'libgpg-error'
+    'openssl'
+  )
+  provides=('libgwenhywfar.so')
+
+  cd $pkgbase-$pkgver
+  make DESTDIR="$pkgdir" install
+
+  cd "$pkgdir"
+  _pick "$srcdir/gwenhywfar-gtk" \
+    usr/include/gwenhywfar5/gwen-gui-gtk3 \
+    usr/lib/libgwengui-gtk3.so* \
+    usr/lib/pkgconfig/gwengui-gtk3.pc
+
+  _pick "$srcdir/gwenhywfar-qt" \
+    usr/include/gwenhywfar5/gwen-gui-cpp \
+    usr/include/gwenhywfar5/gwen-gui-qt5 \
+    usr/lib/cmake/gwengui-cpp-* \
+    usr/lib/cmake/gwengui-qt6-* \
+    usr/lib/libgwengui-cpp.so* \
+    usr/lib/libgwengui-qt6.so* \
+    usr/lib/pkgconfig/gwengui-qt6.pc
+}
+
+package_gwenhywfar-gtk() {
+  pkgdesc+=" (GTK3 GUI library)"
+  depends=(
+    'glib2'
+    'glibc'
+    'gtk3'
+    'gwenhywfar'
+  )
+  provides=('libgwengui-gtk3.so')
+
+  cp -va -t "$pkgdir" "$pkgname/"*
+}
+
+package_gwenhywfar-qt() {
+  pkgdesc+=" (Qt6 GUI library)"
+  depends=(
+    'glibc'
+    'gwenhywfar'
+    'libgcc'
+    'libstdc++'
+    'qt6-base'
+  )
+  provides=(
+    'libgwengui-cpp.so'
+    'libgwengui-qt6.so'
+  )
+
+  cp -va -t "$pkgdir" "$pkgname/"*
+}

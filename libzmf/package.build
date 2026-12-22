@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=libzmf
+pkgver=0.0.3
+pkgrel=1
+pkgdesc="a library for import of Zoner drawing and bitmap files"
+arch=(x86_64)
+url="https://wiki.documentfoundation.org/DLP/Libraries/libzmf"
+license=('MPL-2.0')
+source=(https://dev-www.libreoffice.org/src/${pkgname}/${pkgname}-${pkgver}.tar.xz)
+depends=('librevenge' 'libpng'
+         'zlib' 'icu' 'glibc' 'libstdc++' 'libgcc')
+makedepends=('boost' 'cppunit' 'doxygen')
+sha256sums=('bc1c07fc8187676717e5921134e266c8871165f42b0bb2c6c6e9e605a2f56d09')
+
+prepare() {
+  cd ${pkgname}-${pkgver}
+  autoreconf -fiv
+}
+
+build() {
+  cd ${pkgname}-${pkgver}
+  ./configure --prefix=/usr --disable-werror
+  sed -i -e 's/ -shared / -Wl,-O1,--as-needed\0/g' libtool
+  make
+}
+
+check() {
+  cd ${pkgname}-${pkgver}
+  make check
+}
+
+package() {
+  cd ${pkgname}-${pkgver}
+  make DESTDIR="${pkgdir}" install
+  install -Dm644 COPYING "${pkgdir}/usr/share/licenses/${pkgname}/COPYING"
+}

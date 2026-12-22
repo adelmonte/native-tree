@@ -7,8 +7,8 @@ pkgrel=1
 arch=(x86_64)
 url="https://github.com/alacritty/alacritty"
 license=('Apache-2.0' 'MIT')
-makedepends=('git' 'rust' 'cargo' 'cmake' 'ncurses' 'desktop-file-utils' 'gdb' 'libxcb' 'scdoc')
-depends=('freetype2' 'fontconfig' 'libxi' 'libxcursor' 'libxkbcommon' 'libxkbcommon-x11' 'libxrandr')
+makedepends=('git' 'rust' 'cargo' 'cmake' 'ncurses' 'desktop-file-utils' 'gdb' 'scdoc')
+depends=('freetype2' 'fontconfig' 'libxkbcommon')
 checkdepends=('ttf-dejavu') # for monospace fontconfig test
 optdepends=('ncurses: for alacritty terminfo database')
 source=("git+$url.git#tag=v$pkgver?signed")
@@ -23,12 +23,12 @@ prepare() {
 
 build(){
   cd "$pkgname"
-  CARGO_INCREMENTAL=0 cargo build --release --locked --offline
+  CARGO_INCREMENTAL=0 cargo build --no-default-features --features=wayland --release --locked --offline
 }
 
 check(){
   cd "$pkgname"
-  CARGO_INCREMENTAL=0 cargo test --locked --offline
+  CARGO_INCREMENTAL=0 cargo test --no-default-features --features=wayland --locked --offline
 }
 
 package() {

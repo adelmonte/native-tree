@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=docparser
+pkgver=1.0.27
+pkgrel=1
+pkgdesc='A document parser library ported from document2html'
+arch=(x86_64)
+url="https://github.com/linuxdeepin/docparser"
+license=('LGPL-3.0-or-later' 'MIT' 'BSD-2-Clause')
+depends=('poppler' 'libzip' 'pugixml' 'freetype2' 'libxml2' 'util-linux-libs' 'tinyxml2' 'file'
+         'expat' 'minizip' 'zlib')
+makedepends=('git' 'cmake')
+groups=('deepin')
+source=("git+https://github.com/linuxdeepin/docparser.git#tag=$pkgver")
+b2sums=('385b6f6902a8f8352910376f48b220a62ea41f5fa60a4c3fd94af32eaffe07e5d56ac8d9a5ed0e76278e635bb59493434e378a06020c07f171e4327cb72b8771')
+
+prepare() {
+  cd docparser
+  sed -i 's/add_link_options(-z noexecstack -pie -fPIC)/add_link_options(-z noexecstack)/' CMakeLists.txt
+}
+
+build() {
+  cd docparser
+  cmake -B build -S . \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DBUILD_TESTS=OFF
+  cmake --build build
+}
+
+package() {
+  cd docparser
+  DESTDIR="$pkgdir" cmake --install build
+}
