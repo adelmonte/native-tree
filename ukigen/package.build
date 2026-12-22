@@ -2,7 +2,7 @@
 
 pkgname=ukigen
 pkgver=0.1.6
-pkgrel=3
+pkgrel=4
 pkgdesc='Fast UKI and initramfs builder; drop-in for ukify/eukify and booster'
 arch=('x86_64')
 url='https://github.com/adelmonte/ukigen'
@@ -16,8 +16,14 @@ conflicts=('eukify' 'booster' 'booster-git' 'systemd-ukify')
 backup=('etc/ukigen.toml')
 # zstd-sys compiles C; makepkg's -flto=auto turns it into GCC bitcode rust-lld can't link.
 options=('!lto')
-source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
-sha256sums=('5f4dceef2985a4b1f4f855b42627169631caf14e02777ce9b17b103fda5f0e2b')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz"
+        '60-ukigen-remove.toml'
+        '90-ukigen-install.toml'
+        '95-ukigen-remove.toml')
+sha256sums=('5f4dceef2985a4b1f4f855b42627169631caf14e02777ce9b17b103fda5f0e2b'
+            'cb849061a2e5fcbae945c9cdb40f958d0660f80786154108b750f4f0a4de9840'
+            '248a3d75fdabe3aa4cc40debe9f3dc8c93d1254115f5d459cd5fbc44dd21d923'
+            'b1dd5556af30dd6196b926d3b74d7ff1ca5aaf284827f7e3636f86ae04661f05')
 
 prepare() {
   cd "$pkgname-$pkgver"
@@ -44,7 +50,8 @@ package() {
   install -Dm644 "stub/target/$CARCH-unknown-uefi/release/ukigen-stub.efi" "$pkgdir/usr/lib/ukigen/linuxx64.efi.stub"
   for n in ukify eukify booster; do ln -s ukigen "$pkgdir/usr/bin/$n"; done
   install -Dm644 packaging/ukigen.toml "$pkgdir/etc/ukigen.toml"
-  install -Dm644 -t "$pkgdir/usr/share/libalpm/hooks" packaging/pacman/*.hook
   install -Dm644 LICENSES/booster-MIT.txt "$pkgdir/usr/share/licenses/$pkgname/booster-MIT.txt"
   install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+
+  install -Dm644 "$srcdir/60-ukigen-remove.toml" "$srcdir/90-ukigen-install.toml" "$srcdir/95-ukigen-remove.toml" -t "$pkgdir/usr/share/native/hooks/"
 }

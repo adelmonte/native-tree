@@ -3,15 +3,17 @@
 pkgbase=init-sv
 pkgname=(init-sv init-sv-init)
 pkgver=0.1.9
-pkgrel=3
+pkgrel=4
 pkgdesc="A small init, service supervisor and control tool (init, supervisor, svctrl)"
 arch=('x86_64')
 url="https://github.com/adelmonte/init-sv"
 license=('GPL-3.0-or-later')
 makedepends=('cargo')
 options=('!lto')
-source=("init-sv-$pkgver.tar.gz::https://github.com/adelmonte/init-sv/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('be2294eb5b22f7cdd819b13e7414c298b2392c503030ef378e02ba5a2ce28c55')
+source=("init-sv-$pkgver.tar.gz::https://github.com/adelmonte/init-sv/archive/refs/tags/v$pkgver.tar.gz"
+        '90-init-sv-symlink.toml')
+sha256sums=('be2294eb5b22f7cdd819b13e7414c298b2392c503030ef378e02ba5a2ce28c55'
+            'e0bf7f6f61a6060fe60baf8f10e9c314d13c3ef25421bf0175b095f8d89bc83f')
 
 prepare() {
     cd "init-sv-$pkgver"
@@ -67,6 +69,6 @@ package_init-sv-init() {
     for name in reboot poweroff halt shutdown; do
         ln -s svctrl "$pkgdir/usr/bin/$name"
     done
-    install -Dm644 contrib/init-sv-symlink.hook \
-        "$pkgdir/usr/share/libalpm/hooks/90-init-sv-symlink.hook"
+
+    install -Dm644 "$srcdir/90-init-sv-symlink.toml" -t "$pkgdir/usr/share/native/hooks/"
 }
