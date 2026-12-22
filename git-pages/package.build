@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: git-pages
 
 pkgname=git-pages
 pkgver=0.10.2
-pkgrel=1
+pkgrel=2
 pkgdesc="Scalable static site server for Git forges"
 url="https://codeberg.org/git-pages/git-pages"
 license=('0BSD')
@@ -14,11 +13,13 @@ makedepends=('git' 'go' 'openssh')
 source=("git+${url}.git#tag=v${pkgver}"
         "${pkgname}.sysusers"
         "${pkgname}.tmpfiles"
-	'ssh_allowed_signers')
+	'ssh_allowed_signers'
+	'git-pages.toml')
 sha256sums=('9dd795ed6b3a72a92183f26ec87ca108dd922f2ecc8499d23e31e30825929658'
             '0f1b35d70bf38f72b0a6b76ff5b2333723d8cb52cfe33ea0a4e16ff0a85a71fd'
             'b2e77f69e698adcbd4612eff31482031329de3c61ea8439bc595b381abb706bd'
-            '4956cea6ef04fc1de1923a2e5f411a4c0632db94a0538c2a1185b570faea5c94')
+            '4956cea6ef04fc1de1923a2e5f411a4c0632db94a0538c2a1185b570faea5c94'
+            'f74947b9c269d81c699c17dbff82cd01897958e4ac44e95f3a01affc60823c73')
 
 prepare() {
 	git -C "${pkgname}" -c gpg.ssh.allowedSignersFile="${srcdir}/ssh_allowed_signers" verify-tag "v${pkgver}"
@@ -60,4 +61,6 @@ package() {
 	install -Dm 644 "${srcdir}/${pkgname}.tmpfiles" "${pkgdir}/usr/lib/tmpfiles.d/${pkgname}.conf"
 
 	install -Dm 644 LICENSE.txt "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE.txt"
+
+	install -Dm644 "$srcdir/git-pages.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

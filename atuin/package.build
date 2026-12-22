@@ -1,0 +1,102 @@
+# Maintainer: adelmonte
+
+pkgbase=atuin
+pkgname=(atuin atuin-server)
+pkgver=18.29.0
+pkgrel=2
+pkgdesc='Magical shell history'
+arch=(x86_64)
+url="https://github.com/atuinsh/$pkgbase"
+license=(MIT)
+depends=(glibc # libc.so libm.so
+         libgcc libgcc_s.so
+         openssl libcrypto.so libssl.so
+         sqlite libsqlite3.so
+         zstd libzstd.so)
+makedepends=(cargo
+             nodejs
+             pnpm)
+_archive="$pkgbase-$pkgver"
+source=("$url/archive/v$pkgver/$_archive.tar.gz"
+        'atuin-server.toml')
+sha256sums=('8688193356c2651dde7985453f0bcb6fa7969750454977264ee1976dedbd85a0'
+            'a0c0a06473dedaed8337ba14042cb5a5be37b402534891102a8248267f9a02c3')
+
+_srcenv () {
+	cd "$_archive"
+	export CARGO_HOME="$srcdir"
+	export CARGO_PROFILE_RELEASE_DEBUG=2
+	export CARGO_PROFILE_RELEASE_STRIP=false
+	export CARGO_PROFILE_RELEASE_LTO=thin
+	export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
+	export CARGO_PROFILE_RELEASE_OPT_LEVEL=3
+	CFLAGS+=' -fno-lto'
+	CXXFLAGS+=' -fno-lto'
+	export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
+	export OPENSSL_NO_VENDOR=1
+	export ZSTD_SYS_USE_PKG_CONFIG=1
+}
+
+prepare() {
+	_srcenv
+
+	# Fully lock down user
+	sed -i 's/^u /u! /' */atuin-server.sysusers
+
+	cargo fetch --locked --target host-tuple
+	mkdir -p completions/
+}
+
+build() {
+	_srcenv
+	cargo build --release --frozen --all-features
+	for sh in 'bash' 'fish' 'zsh'; do
+		"target/release/$pkgbase" gen-completions -s "$sh" -o completions/
+	done
+}
+
+check() {
+	_srcenv
+	local skipped=(
+		# Assumes things about the host that aren't true in a chroot
+		ai_session::store::tests::reproject_takes_the_capture_lock_for_this_hosts_records
+		utils::tests::a_real_worktree_is_its_own_checkout_in_the_main_repository
+		# Assumes access to an interactive TTY
+		resume_tui::tests::a_worktree_is_its_own_workspace_and_branch
+		# Test race condition when test runner has lots of threads
+		harnesstools::opencode::session::tests::rows_written_after_a_restored_backup_are_delivered
+		# Some trouble with process managemenet
+		atuin_exe::tests::a_shim_that_hangs_is_killed_with_its_children::end_1_ProbeEnd__TimedOut
+		atuin_exe::tests::a_shim_that_hangs_is_killed_with_its_children::end_2_ProbeEnd__Cancelled
+		# Why does a history manager assume it can manage the clipboard
+		clipboard::helper::tests::a_helper_that_has_exited_is_reaped_by_the_next_copy
+	)
+	# Test harness runs many threads per CPU core, which on Threadripper turns into too many open files!
+	cargo test --frozen --all-features --workspace --lib -- --test-threads=25 ${skipped[@]/#/--skip }
+}
+
+package_atuin() {
+	cd "$_archive"
+	optdepends=('atuin-server: sync server'
+	            'bash-preexec: bash integration')
+	install -Dm0755 -t "$pkgdir/usr/bin/" "target/release/$pkgname"
+	install -Dm0644 "completions/$pkgname.bash" "$pkgdir/usr/share/bash-completion/completions/$pkgname"
+	install -Dm0644 -t "$pkgdir/usr/share/fish/vendor_completions.d/" "completions/$pkgname.fish"
+	install -Dm0644 -t "$pkgdir/usr/share/zsh/site-functions/" "completions/_$pkgname"
+	install -Dm0644 -t "$pkgdir/usr/share/doc/$pkgname/" README.md
+	install -Dm0644 -t "$pkgdir/usr/share/licenses/$pkgname/" LICENSE
+}
+
+package_atuin-server() {
+	cd "$_archive"
+	pkgdesc+=' - sync server'
+	depends+=(atuin)
+	optdepends=('postgresql: server database')
+	mkdir -p "$pkgdir/etc/$pkgbase"
+	install -Dm0755 -t "$pkgdir/usr/bin/" "target/release/$pkgname"
+	install -Dm0644 */"$pkgname.sysusers" "$pkgdir/usr/lib/sysusers.d/$pkgname.conf"
+	install -Dm0644 -t "$pkgdir/usr/share/doc/$pkgname/" README.md "crates/$pkgname/server.toml"
+	install -Dm0644 -t "$pkgdir/usr/share/licenses/$pkgname/" LICENSE
+
+	install -Dm644 "$srcdir/atuin-server.toml" -t "$pkgdir/usr/lib/supervisor/"
+}

@@ -1,0 +1,11 @@
+description = "Git repositories with a web site (Gitea)"
+run = ["sh", "-c", '''
+install -d -o gitea -g gitea /run/gitea /var/log/gitea
+exec setpriv --reuid=gitea --regid=gitea --init-groups gitea web -c /etc/gitea/app.ini
+''']
+working-dir = "/var/lib/gitea"
+needs = ["early"]
+after = ["network", "postgresql", "mariadb", "memcached", "valkey"]
+env = { USER = "gitea", HOME = "/var/lib/gitea", GITEA_WORK_DIR = "/var/lib/gitea" }
+restart = "always"
+restart-delay = 2

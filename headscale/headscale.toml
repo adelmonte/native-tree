@@ -1,0 +1,10 @@
+description = "Server for Tailscale's clients (Headscale), as /etc/headscale/config.yaml says"
+run = ["sh", "-c", '''
+install -d -m 750 -o headscale -g headscale /run/headscale
+exec setpriv --reuid=headscale --regid=headscale --init-groups --inh-caps=+net_bind_service,+chown --ambient-caps=+net_bind_service,+chown headscale serve
+''']
+working-dir = "/var/lib/headscale"
+needs = ["early"]
+after = ["network", "postgresql"]
+restart = "always"
+restart-delay = 5

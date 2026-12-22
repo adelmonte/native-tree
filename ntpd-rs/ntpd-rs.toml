@@ -1,0 +1,9 @@
+description = "Keeps the clock right (ntpd-rs), as /etc/ntpd-rs/ntp.toml says"
+run = ["sh", "-c", '''
+install -d -o ntpd-rs -g ntpd-rs /run/ntpd-rs /var/lib/ntpd-rs
+exec setpriv --reuid=ntpd-rs --regid=ntpd-rs --init-groups --inh-caps=+net_bind_service,+sys_time --ambient-caps=+net_bind_service,+sys_time ntp-daemon
+''']
+needs = ["early"]
+after = ["network"]
+env = { RUST_LOG = "info" }
+restart-delay = 5

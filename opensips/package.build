@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: opensips
 
 pkgname=opensips
 pkgver=4.0.4
-pkgrel=1
+pkgrel=2
 pkgdesc="An Open Source SIP Server able to act as a SIP proxy, registrar, location server, redirect server ..."
 url="https://www.opensips.org"
 depends=()
@@ -25,8 +24,10 @@ license=('GPL-2.0-only')
 options=('!emptydirs' '!makeflags')
 #source=(https://opensips.org/pub/opensips/${pkgver}/opensips-${pkgver}.tar.gz
 source=("git+https://github.com/OpenSIPS/opensips.git#tag=$pkgver"
+        'opensips.toml'
 	)
-sha256sums=('444c66f1c3c7b95b9355c6b6a701edf4e2dd6cfa17f963b453b14306e39319cf')
+sha256sums=('444c66f1c3c7b95b9355c6b6a701edf4e2dd6cfa17f963b453b14306e39319cf'
+            '1aa09fbd75186ccc3eee032bcb202cb337a3198462c5fcbf8d3469980b0e7cff')
 
 _modules="db_http db_mysql db_postgres db_unixodbc h350 httpd ldap presence presence_xml proto_tls tls_mgm tls_openssl tm rr"
 
@@ -51,4 +52,6 @@ package() {
   make \
 	include_modules="${_modules}" bin_dir=bin/ cfg_target=/etc/$pkgname/ cfg_prefix="$pkgdir" \
 	BASEDIR="$pkgdir" PREFIX=/usr LIBDIR=lib install
+
+  install -Dm644 "$srcdir/opensips.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

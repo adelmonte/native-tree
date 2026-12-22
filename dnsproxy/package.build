@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: dnsproxy
 
 pkgname=dnsproxy
 pkgver=0.87.1
-pkgrel=1
+pkgrel=2
 pkgdesc="Simple DNS proxy with DoH, DoT, DoQ and DNSCrypt support"
 url="https://github.com/AdguardTeam/dnsproxy"
 arch=(x86_64)
@@ -15,9 +14,15 @@ makedepends=(
   'go'
 )
 backup=(etc/dnsproxy/dnsproxy.yaml)
-source=("https://github.com/AdguardTeam/dnsproxy/archive/v${pkgver}/dnsproxy-${pkgver}.tar.gz")
-sha256sums=('bfe77e8a543b390670dfefd9bdc70d764bb9f7233c2e3856611ac5b37f945c47')
-b2sums=('83788bddc869de3f862122e440fa24185c150d521c827932d5e7fbc45d6146d36a3bae7d89b5d5d695dd04f942b6d5cb5628e2226fb91152b123fd2f6369184a')
+source=("https://github.com/AdguardTeam/dnsproxy/archive/v${pkgver}/dnsproxy-${pkgver}.tar.gz"
+        'dnsproxy-users.conf'
+        'dnsproxy.toml')
+sha256sums=('bfe77e8a543b390670dfefd9bdc70d764bb9f7233c2e3856611ac5b37f945c47'
+            'b876fa7b0a97ab30e2187d6935569459fe16d393a5c8f119f25d39b4a7779145'
+            '31e3667ab46c37fca57c6aa9be7866b16b2f7bb933c68d2fde79f4b6fd83d144')
+b2sums=('83788bddc869de3f862122e440fa24185c150d521c827932d5e7fbc45d6146d36a3bae7d89b5d5d695dd04f942b6d5cb5628e2226fb91152b123fd2f6369184a'
+        '8bb66d170d27ea09f2a01ac9f6010b9b8e5ee324b739b28020c330c56c520cd3d240d78ad9b1e9fbe3154f581a3ba7eefca6803489368b39bee6d8884c96cff1'
+        'a992df5c80c6e5a8237ab055b5fcaab01cf0c7c757cc9e00be293f013d9ef4385655781eb35bba7da3c90aced7e462c763fcc826f8687826d314784b92d8976f')
 
 build() {
   cd "${pkgname}-${pkgver}"
@@ -44,6 +49,10 @@ package() {
   install -Dm755 dnsproxy -t "${pkgdir}/usr/bin"
   install -Dm644 README.md -t "${pkgdir}/usr/share/doc/dnsproxy"
   install -Dm644 config.dist.yaml "${pkgdir}/etc/dnsproxy/dnsproxy.yaml"
+
+  install -Dm644 "$srcdir/dnsproxy.toml" -t "$pkgdir/usr/lib/supervisor/"
+
+  install -Dm644 "$srcdir/dnsproxy-users.conf" -t "$pkgdir/usr/lib/sysusers.d/"
 }
 
 # vim: ts=2 sw=2 et:

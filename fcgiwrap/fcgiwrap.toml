@@ -1,0 +1,8 @@
+description = "Runs CGI programs for a web server (fcgiwrap)"
+# systemd opens /run/fcgiwrap.sock for it. Here it makes its own, one directory down.
+run = ["sh", "-c", '''
+install -d -o http -g http /run/fcgiwrap
+rm -f /run/fcgiwrap/fcgiwrap.sock
+exec setpriv --reuid=http --regid=http --init-groups fcgiwrap -s unix:/run/fcgiwrap/fcgiwrap.sock
+''']
+needs = ["early"]

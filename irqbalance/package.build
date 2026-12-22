@@ -1,0 +1,52 @@
+# Maintainer: adelmonte
+
+pkgname=irqbalance
+pkgver=1.9.5
+pkgrel=2
+pkgdesc="IRQ balancing daemon for SMP systems"
+arch=(x86_64)
+url="https://github.com/irqbalance/irqbalance"
+license=(GPL-2.0-only)
+depends=(
+  glibc
+  libnl
+)
+makedepends=(
+  glib2
+  libcap-ng
+  meson
+  ncurses
+  numactl
+)
+source=(
+  $pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz
+  'irqbalance.toml'
+)
+sha512sums=('03734f005f3326900f3c08fa982c76245f1adb04babdf36f1471ab5c169807838215445f707758fe2a4b20299861effc1e66d8fcef661d8f04ae0e5c496f171c'
+            '80ade143ab856ca5d7a4cb4f49b1c574e7a13fa487a61a090f680e9bf44d6667997c83ce92be07f2334c119a4bcb19676e66127cff95002c968fdcb7027c4334')
+b2sums=('9a8576ca0c8df2212a95820fe999da4b640cbe04977319bc9fea54b32df07f5cfbb986aeb22cd87597fdeccae19fccb324271177d6ee5ec64a227c6cd97a88cb'
+        '24fab7c7824f2dc8b17819eeb520ed0fce95e11b86bfedd4c449987aa8d350b530cd148a5ae6c9e2f1a8ae12e9a8d6fb84fb689eea29859853b00204990b6fdf')
+
+build() {
+  buildbot-meson -D systemd=disabled -D systemd-service=false $pkgname-$pkgver -D pkgconfdir=/usr/share/$pkgname build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  depends+=(
+    glib2 libglib-2.0.so
+    libcap-ng libcap-ng.so
+    ncurses libncursesw.so
+    numactl libnuma.so
+
+  )
+
+  meson install -C build --destdir "$pkgdir"
+  install -vDm 644 $pkgname-$pkgver/{AUTHORS,README.md} -t "$pkgdir/usr/share/doc/$pkgname/"
+
+  install -Dm644 "$srcdir/irqbalance.toml" -t "$pkgdir/usr/lib/supervisor/"
+}

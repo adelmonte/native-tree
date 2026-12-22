@@ -1,0 +1,86 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: redis-sentinel redis
+
+pkgname=valkey
+pkgver=9.2.2
+pkgrel=2
+pkgdesc='An in-memory database that persists on disk'
+arch=(x86_64)
+url='https://valkey.io/'
+license=(
+  BSD-2-Clause
+  BSD-3-Clause
+)
+depends=(
+  glibc
+  jemalloc
+  openssl
+)
+makedepends=(
+  git
+)
+checkdepends=(
+  procps-ng
+  tcl
+)
+conflicts=(
+  redis
+)
+provides=(
+  redis
+)
+backup=(
+  etc/valkey/valkey.conf
+  etc/valkey/sentinel.conf
+)
+source=(
+  git+https://github.com/valkey-io/valkey.git#tag=${pkgver}
+  valkey.sysusers
+  valkey.tmpfiles
+  valkey.conf-sane-defaults.patch
+  valkey-5.0-use-system-jemalloc.patch
+  'valkey-sentinel.toml'
+  'valkey.toml'
+)
+sha512sums=('38e5bbdd9fa6668271cbbb6e1d691f6afd6da007d44344dea20170ef696e2d31e8d113a089c49f8fe19966336035defa2bb1e9553ffd5102d7146026afb1c603'
+            'd47185f700293304b5c23caf59999fecda2d1485a28a5eeff3a2922906f0184794d3eeeeeaac2ca415b865d7c4b5d74f88e694d34eeb6d1ee3a6bedbcd6edfdd'
+            '11cf6d6999329af7a9fa4bcbbcf22242b461cec0c16ad949cc6b0383703f19417092782569bf6224f94167a560de0b4ba53ec0d8522683736a14f01bc5986b28'
+            '032b19af22dd96c7898aa3dcae76d63fd8566c1d35ccb069e22fd0b76612d3285cd318f26ad5994b4f761f44a23c091d5322dec975b9a5a8cc65455399576045'
+            'c6972be1a89bb19d8bae4a92b6549dfb16f1779bd9e3d8f018d62fa388f52022adf347665080879745e5a9571db5461fd59d4383857031ecd74937f3d20566d4'
+            '12842b7e50e474b4f9b8255547535660a2f2bc42111d5ac78b2ef8e209c794806d709cec79032d05ca7d70572b77e7665ebae5c6f8c059209c693ed97e462b1c'
+            '66c0a042934c5e09f433b54eb951ac157606f2f965f4442560b2d324775ed0e0cec7a66e8576bc33350ea14c55926a4ae39ad3736f25e143d9d6d713d5579d45')
+
+prepare() {
+  # extract licenses
+  sed -n '7,16p' $pkgname/COPYING > BSD-3-Clause.txt
+  sed -n '22,31p' $pkgname/COPYING > BSD-2-Clause.txt
+
+  cd $pkgname
+  # disable defrag test since defrag is currently disabled as long as the bundled jmalloc is not used
+  sed -i '/defragtest.so/d' tests/modules/Makefile
+  rm tests/unit/memefficiency.tcl
+
+  # don't make deprecation warnings errors
+  sed -e 's|-Werror=deprecated-declarations||' -i src/Makefile
+
+  patch -Np1 < ../valkey.conf-sane-defaults.patch
+  patch -Np1 < ../valkey-5.0-use-system-jemalloc.patch
+}
+
+build() {
+  make BUILD_TLS=yes \
+       USE_SYSTEMD=no \
+       -C $pkgname
+}
+
+package() {
+  cd $pkgname
+  make PREFIX="$pkgdir"/usr install
+
+  install -vDm 644 ../BSD-{2,3}-Clause.txt -t "$pkgdir"/usr/share/licenses/$pkgname/
+  install -Dm644 -t "$pkgdir"/etc/valkey valkey.conf sentinel.conf
+  install -Dm644 "$srcdir"/valkey.sysusers "$pkgdir"/usr/lib/sysusers.d/valkey.conf
+  install -Dm644 "$srcdir"/valkey.tmpfiles "$pkgdir"/usr/lib/tmpfiles.d/valkey.conf
+
+  install -Dm644 "$srcdir/valkey-sentinel.toml" "$srcdir/valkey.toml" -t "$pkgdir/usr/lib/supervisor/"
+}

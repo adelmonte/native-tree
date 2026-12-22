@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: alertmanager
 
 pkgname=alertmanager
 pkgver=0.35.1
-pkgrel=1
+pkgrel=2
 pkgdesc="Service which handles alerts sent by client applications such as the Prometheus server"
 url="https://github.com/prometheus/alertmanager"
 arch=(x86_64)
@@ -14,10 +13,12 @@ options=(!lto)
 backup=('etc/alertmanager/alertmanager.yml' 'etc/conf.d/alertmanager')
 source=($pkgname-$pkgver.tar.gz::https://github.com/prometheus/alertmanager/archive/v${pkgver}.tar.gz
         alertmanager.sysusers
-        alertmanager.conf)
+        alertmanager.conf
+        'alertmanager.toml')
 sha512sums=('eaf7ef548df11b7712784c241d9455ac3853e77040f6898faa02428821c784886de724b9848287007aa8cb3ec3fed81f90eb102a06a0599c36a524c5718a25b6'
             '469f321f40b0dd6e1cc6d0791032c476449bb2ab2364d57b06d0e0309d09710be8751ded64d84e29dd6e28e96b71ef69e2bee6c71282500a9074a9d7ada8bdf0'
-            '505c42b175be804961215cd5581e984464c21348c82f0ba6490fc58e21a6b8d8b3e1db29a95807316d7060132f3e130ae7d604a7b60fd6f15bad55bda6a45f2e')
+            '505c42b175be804961215cd5581e984464c21348c82f0ba6490fc58e21a6b8d8b3e1db29a95807316d7060132f3e130ae7d604a7b60fd6f15bad55bda6a45f2e'
+            '73cf409a051341d68548c12749a7c01723cff5f5ff49b4b16157efe41156a21ae56b570b5eecb56a3a5c2aad3102e6fd74fbf65aae55eba226a6297f82b22f07')
 
 build() {
   cd $pkgname-$pkgver
@@ -69,4 +70,6 @@ package() {
 
   install -Dm644 "$srcdir/alertmanager.sysusers" "$pkgdir/usr/lib/sysusers.d/alertmanager.conf"
   install -Dm644 "$srcdir/alertmanager.conf" "$pkgdir/etc/conf.d/alertmanager"
+
+  install -Dm644 "$srcdir/alertmanager.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

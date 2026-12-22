@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=python-icalendar-searcher
+pkgver=1.4.0
+pkgrel=1
+pkgdesc='Code for filtering, sorting and expanding icalendar components'
+arch=(any)
+url='https://github.com/python-caldav/icalendar-searcher'
+license=(AGPL-3.0-only)
+depends=(
+  python
+  python-icalendar
+  python-recurring-ical-events
+)
+makedepends=(
+  git
+  python-build
+  python-hatch-vcs
+  python-hatchling
+  python-installer
+  python-wheel
+)
+optdepends=('python-pyicu: for advanced Unicode collation')
+source=("git+https://github.com/python-caldav/icalendar-searcher.git#tag=v$pkgver")
+b2sums=(1afc574edb8bb9c8ffa26dd4e29d147f3a1ec1d1f1193f5d9f1f54d2d02a9e9b427001b57a324dacccb685946b858ffdabc9f6294397a5949da29feacc4e20a4)
+validpgpkeys=(CC67B0D4A21A344811DD5B54A8591F23C40DEF4E) # Tobias Brox
+
+build() {
+  cd icalendar-searcher
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd icalendar-searcher
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,9 @@
+description = "Offers what it finds when it calls other machines to Prometheus"
+run = ["sh", "-c", '''
+set -a
+[ -r /etc/conf.d/prometheus-blackbox-exporter ] && . /etc/conf.d/prometheus-blackbox-exporter
+eval "exec setpriv --reuid=prometheus-blackbox-exporter --regid=prometheus-blackbox-exporter --init-groups --inh-caps=+net_raw --ambient-caps=+net_raw prometheus-blackbox-exporter $BLACKBOX_EXPORTER_ARGS"
+''']
+needs = ["early"]
+after = ["network"]
+reload-signal = "HUP"

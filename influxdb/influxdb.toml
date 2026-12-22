@@ -1,0 +1,11 @@
+description = "Keeps measurements over time (InfluxDB)"
+run = ["sh", "-c", '''
+set -a
+[ -r /etc/default/influxdb ] && . /etc/default/influxdb
+install -d -m 700 -o influxdb -g influxdb /var/lib/influxdb
+exec setpriv --reuid=influxdb --regid=influxdb --init-groups influxd --bolt-path /var/lib/influxdb/influxd.bolt --engine-path /var/lib/influxdb/engine
+''']
+needs = ["early"]
+after = ["network"]
+env = { HOME = "/var/lib/influxdb", INFLUXD_CONFIG_PATH = "/etc/influxdb" }
+max-open-files = 65536

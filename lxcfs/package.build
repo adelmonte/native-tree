@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=lxcfs
+pkgver=7.0.0
+pkgrel=2
+pkgdesc="FUSE filesystem for LXC"
+arch=(x86_64)
+url="https://linuxcontainers.org/"
+license=('LGPL-2.1-or-later')
+depends=('lxc' 'libnih' 'fuse3' 'dbus-glib')
+makedepends=('help2man' 'meson' 'python-jinja' 'git')
+options=('emptydirs')
+source=("git+https://github.com/lxc/lxcfs.git#tag=v$pkgver?signed"
+        'lxcfs.toml')
+validpgpkeys=('602F567663E593BCBD14F338C638974D64792D67')
+sha256sums=('0dfc110511dd5f08809cdf2324c3ebdd2c8f199c3ca38572cbf0d43faabd3182'
+            '1b92a8f3fd4f5611c32dbe302bb6451458b081f964e2feb50385d5755ad9e022')
+
+build() {
+    cd "$pkgname"
+    buildbot-meson -D init-script= ../build
+    meson compile -C ../build
+}
+
+package() {
+    cd "$pkgname"
+    DESTDIR="$pkgdir" meson install -C ../build
+    install -dm0755 "$pkgdir"/var/lib/lxcfs
+
+    install -Dm644 "$srcdir/lxcfs.toml" -t "$pkgdir/usr/lib/supervisor/"
+}

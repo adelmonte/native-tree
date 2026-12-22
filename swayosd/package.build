@@ -1,0 +1,55 @@
+# Maintainer: adelmonte
+
+pkgname=swayosd
+_name=SwayOSD
+pkgver=0.3.2
+pkgrel=2
+pkgdesc='A GTK based on screen display for keyboard shortcuts like caps-lock and volume'
+arch=(x86_64)
+url='https://github.com/ErikReider/SwayOSD'
+license=(GPL-3.0-only)
+depends=(
+  glibc
+  gtk4
+  gtk4-layer-shell
+  libinput
+  libevdev
+  libpulse
+  libudev
+  glib2
+  cairo
+  dbus
+  libgcc
+)
+makedepends=(cargo meson ninja sassc)
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz"
+        'swayosd-libinput-backend.toml')
+b2sums=('19bdb114a08cc37c1cd07ee5ca287d782074147c99ba5a3025ccfd93b9433f5569478df4c86e848b82df870658945fca20de698808bb94444a9dedf977e69c8f'
+        '4a1a6cd74e298cb5383c15814b1b5392df5577827f7702609ddb7504d04bb4603b59cc0839b5b27b3a10592dce377900b86fb0570978183756c044eca4b8889c')
+
+prepare() {
+  cd $_name-$pkgver
+
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd $_name-$pkgver
+  export RUSTUP_TOOLCHAIN=stable CARGO_NET_OFFLINE=true
+  buildbot-meson --buildtype=release build
+  ninja -C build
+}
+
+package() {
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_NET_OFFLINE=true
+  cd $_name-$pkgver
+  # upstream marks its cargo target build_always_stale, so meson would rerun cargo here,
+  # which fails without a writable CARGO_HOME. --no-rebuild installs what build() produced.
+  meson install -C build --destdir "$pkgdir" --no-rebuild
+
+  install -Dm644 "$srcdir/swayosd-libinput-backend.toml" -t "$pkgdir/usr/lib/supervisor/"
+}
+
+# vim:set ts=2 sw=2 et:

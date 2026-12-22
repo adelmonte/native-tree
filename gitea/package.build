@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: gitea
 
 pkgname=gitea
 pkgver=28.5.0
-pkgrel=1
+pkgrel=2
 pkgdesc="Painless self-hosted Git service, community managed."
 url="https://gitea.io"
 arch=(x86_64)
@@ -24,10 +23,12 @@ options=('!lto')
 backup=("etc/${pkgname}/app.ini")
 source=("git+https://github.com/go-gitea/gitea.git#tag=v${pkgver}?signed"
         "${pkgname}.tmpfiles"
-	"${pkgname}.sysusers")
+	"${pkgname}.sysusers"
+	'gitea.toml')
 sha256sums=('c9044545a10abcccbd5b9c8b6998022d5aa22c7ea3314a1247cc94363422d118'
             '1521fd7edc3830c695698ffe9835709f1408040b5ec989f07410972c894fa8ba'
-            'e29dcc74b2f52e32d3931103d03f202d1cafe18e7eb9a271da0f50ef61dc8446')
+            'e29dcc74b2f52e32d3931103d03f202d1cafe18e7eb9a271da0f50ef61dc8446'
+            '2dbb8be1c8893c11c6dbcee14e8f8e0d71e80533b7e3792b09a658b4374cafc2')
 validpgpkeys=(B56E3C7437A49E136862F5DE9D8A57ADAA232E95  # Matti Ranta, retrieved from https://github.com/techknowlogick.gpg
               D8F9672D77C0BB60A024C23EDFDE60A0093EB926  # Lauris Bukšis-Haberkorns, retrieved from https://github.com/lafriks.gpg
               BA66F67FD73F7058D712D308C3B7C91B632F738A  # Lunny Xiao, retrieved from https://github.com/lunny.gpg
@@ -84,4 +85,6 @@ package() {
 	install -Dm 644 custom/conf/app.example.ini "${pkgdir}/etc/${pkgname}/app.ini"
 	install -Dm 644 "${srcdir}/${pkgname}.tmpfiles" "${pkgdir}/usr/lib/tmpfiles.d/${pkgname}.conf"
 	install -Dm 644 "${srcdir}/${pkgname}.sysusers" "${pkgdir}/usr/lib/sysusers.d/${pkgname}.conf"
+
+	install -Dm644 "$srcdir/gitea.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

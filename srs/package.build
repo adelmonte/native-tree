@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: srs
 
 pkgname=srs
 pkgver=7.0_r0
-pkgrel=1
+pkgrel=2
 pkgdesc="High performance realtime media server"
 arch=(x86_64)
 url="https://github.com/ossrs/srs"
@@ -26,10 +25,14 @@ backup=(etc/srs/srs.conf)
 options=('docs')
 source=("git+https://github.com/ossrs/srs/#tag=v${pkgver/_/-}"
         "srs.conf"
-        "openssl-4.patch")
+        "openssl-4.patch"
+        'srs-users.conf'
+        'srs.toml')
 sha256sums=('8e51fd55a603607d3d1594315966a7d20dda17360106e1ea63a71d42c5b40ac7'
             '1d806a8f0d8706e77ec3bf84c9953a76c0bda7003db94a0522784feb77f5774c'
-            '3c318ccf73ae004c712439cfef59a3e4e38e5a88208db0fc932967abd7f3fefa')
+            '3c318ccf73ae004c712439cfef59a3e4e38e5a88208db0fc932967abd7f3fefa'
+            '7ea0d32f508a8edc16b94f820fba0cdf3660be567c83854cfec72e6010799d13'
+            'f784df37c174f303c07f81e304a05fb1fc3f10eb62c0e80840167842a4673020')
 
 prepare() {
   cd "${srcdir}"/srs
@@ -62,4 +65,8 @@ package() {
   install -m755 objs/srs "${pkgdir}"/usr/bin/srs
 
   cp -r conf "${pkgdir}/usr/share/doc/${pkgname}"
+
+  install -Dm644 "$srcdir/srs.toml" -t "$pkgdir/usr/lib/supervisor/"
+
+  install -Dm644 "$srcdir/srs-users.conf" -t "$pkgdir/usr/lib/sysusers.d/"
 }

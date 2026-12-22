@@ -1,0 +1,11 @@
+description = "Git repositories with a web site (Forgejo)"
+run = ["sh", "-c", '''
+install -d -o forgejo -g forgejo /run/forgejo /var/log/forgejo
+exec setpriv --reuid=forgejo --regid=forgejo --init-groups forgejo web -c /etc/forgejo/app.ini
+''']
+working-dir = "/var/lib/forgejo"
+needs = ["early"]
+after = ["network", "postgresql", "mariadb", "memcached", "valkey"]
+env = { USER = "forgejo", HOME = "/var/lib/forgejo" }
+restart = "always"
+restart-delay = 2

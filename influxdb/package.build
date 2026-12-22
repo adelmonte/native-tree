@@ -1,10 +1,9 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: influxdb
 
 pkgname=influxdb
 pkgver=2.9.1
 _commit_sha=d4fa194
-pkgrel=1
+pkgrel=2
 pkgdesc='Scalable datastore for metrics, events, and real-time analytics'
 arch=(x86_64)
 url='https://github.com/InfluxData/influxdb'
@@ -12,8 +11,12 @@ license=('MIT')
 makedepends=('go' 'go-tools' 'git' 'protobuf' 'yarn' 'cargo' 'clang' 'llvm')
 options=('!lto')
 backup=('etc/influxdb/influxdb.conf')
-source=("git+https://github.com/influxdata/influxdb.git#tag=v${pkgver}")
-sha256sums=('56f11609be2da2d95bc978b7f66ca24cb161696d8eb1040430c0e708a83f2fee')
+source=("git+https://github.com/influxdata/influxdb.git#tag=v${pkgver}"
+        'influxdb-users.conf'
+        'influxdb.toml')
+sha256sums=('56f11609be2da2d95bc978b7f66ca24cb161696d8eb1040430c0e708a83f2fee'
+            '4cbf58e24e6b7054d632e048bfead18728afbcca0398f2faf56db24f31e73ffb'
+            '0cecebd3bae663c4db24176338ebfe9232dabc8bfae220156d4ea0eca2f7d5e3')
 
 build(){
   cd "$pkgname"
@@ -37,4 +40,8 @@ package(){
   cd "$pkgname"
   install -Dm755 bin/linux/influxd -t "$pkgdir/usr/bin"
   install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/influxdb"
+
+  install -Dm644 "$srcdir/influxdb.toml" -t "$pkgdir/usr/lib/supervisor/"
+
+  install -Dm644 "$srcdir/influxdb-users.conf" -t "$pkgdir/usr/lib/sysusers.d/"
 }

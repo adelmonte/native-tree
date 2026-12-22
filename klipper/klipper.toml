@@ -1,0 +1,10 @@
+description = "Steers a 3D printer, as /etc/klipper/klipper.conf says"
+run = ["sh", "-c", '''
+install -d -o klipper -g tty /run/klipper
+exec setpriv --reuid=klipper --regid=klipper --init-groups python /opt/klipper/klippy/klippy.py /etc/klipper/klipper.conf -I /run/klipper/sock -a /run/klipper/ud_sock -l /var/log/klipper/klippy.log
+''']
+needs = ["early"]
+wants = ["udev-settle"]
+env = { PYTHONUNBUFFERED = "1" }
+restart = "always"
+restart-delay = 10

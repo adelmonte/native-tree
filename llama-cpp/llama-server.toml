@@ -1,12 +1,11 @@
 description = "Runs language models on this machine (llama.cpp)"
-# systemd makes up a user for it.
 run = ["sh", "-c", '''
-install -d -o nobody -g nobody /var/lib/llama /var/lib/llama/server /var/cache/llama /var/cache/llama/server
+install -d -o llama -g llama /var/lib/llama /var/lib/llama/server /var/cache/llama /var/cache/llama/server
 set -a
 [ -r /etc/llama/server/environment.conf ] && . /etc/llama/server/environment.conf
 set +a
 cd /var/lib/llama/server
-exec setpriv --reuid=nobody --regid=nobody --clear-groups llama-server --models-dir /etc/llama/models
+exec setpriv --reuid=llama --regid=llama --init-groups llama-server --models-dir /etc/llama/models
 ''']
 needs = ["early"]
 wants = ["udev-settle"]

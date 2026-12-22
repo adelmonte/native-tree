@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=atop
+pkgver=2.13.0
+pkgrel=2
+pkgdesc='A system and process level monitor'
+arch=(x86_64)
+url='https://www.atoptool.nl/'
+license=('GPL-2.0-or-later')
+depends=('ncurses' 'sh' 'zlib')
+optdepends=(
+    'python-pynvml: NVIDIA gpu reporting'
+)
+backup=('etc/default/atop')
+source=("https://www.atoptool.nl/download/atop-${pkgver/_/-}.tar.gz"
+        'atop.toml'
+        'atopacct.toml')
+sha512sums=('646e5c2d224fafd7635395cef6b5ad173dda872b8c39c120e0e31b9634a4b04174b7e5ce6885fc6c35e72c11a41f450a2c29fc648512b81f11cf55532b19220d'
+            'eb0e00c6b6d1cb644f519814a69b337b664345c9a8e335a7c5c24da24a5c947629247d3a6b98eef5c1f3d48557553f453d6edb27bcd90bd6cee73c5ce379952d'
+            'b0aeec4b8427db2ed0049161d831f61fa318c4ac0d1cb1cd2181dd0b1c9535b3f16ffaf529a62aad20b1dce10e7f057f753562f353d8889557e0408cb39f0731')
+
+build() {
+    cd "$pkgname-$pkgver"
+    make
+}
+
+package() {
+    cd "$pkgname-$pkgver"
+    ## default folder not properly created
+    mkdir -p "$pkgdir/etc/default"
+    make DESTDIR="$pkgdir" genericinstall \
+        SBINPATH=/usr/bin
+    install -Dm644 "atop.default" "$pkgdir/etc/default/atop"
+
+    install -Dm644 "$srcdir/atop.toml" "$srcdir/atopacct.toml" -t "$pkgdir/usr/lib/supervisor/"
+}

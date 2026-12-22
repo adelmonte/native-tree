@@ -1,0 +1,9 @@
+description = "Hands out IPv6 addresses (Kea), as /etc/kea/kea-dhcp6.conf says"
+run = ["sh", "-c", '''
+install -d -m 750 -o kea -g kea /run/kea /run/lock/kea
+exec setpriv --reuid=kea --regid=kea --init-groups --inh-caps=+net_bind_service --ambient-caps=+net_bind_service kea-dhcp6 -c /etc/kea/kea-dhcp6.conf
+''']
+needs = ["early"]
+wants = ["network"]
+env = { KEA_LOCKFILE_DIR = "/run/lock/kea" }
+reload-signal = "HUP"

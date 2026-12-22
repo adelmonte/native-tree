@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-sqlparse
+pkgver=0.6.1
+pkgrel=1
+pkgdesc="Non-validating SQL parser for Python"
+arch=(any)
+url="https://github.com/andialbrecht/sqlparse"
+license=('BSD-3-Clause')
+depends=('python')
+makedepends=('python-build' 'python-installer' 'python-hatchling')
+checkdepends=('python-pytest')
+source=("${pkgname}-${pkgver}.tar.gz::${url}/archive/${pkgver}.tar.gz")
+sha256sums=('7360199676ea8bd6c0f90b17d74a7abfa7ff971e7763e25aa982e12b64721385')
+
+build() {
+	cd "sqlparse-${pkgver}/"
+	python -m build --wheel --no-isolation
+}
+
+check() {
+	cd "sqlparse-${pkgver}/"
+	pytest
+}
+
+package() {
+	cd "sqlparse-${pkgver}/"
+	python -m installer --destdir="${pkgdir}" dist/*.whl
+	install -Dm644 LICENSE -t "${pkgdir}/usr/share/licenses/${pkgname}/"
+}

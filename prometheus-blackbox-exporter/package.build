@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: prometheus-blackbox-exporter
 
 pkgname=prometheus-blackbox-exporter
 pkgver=0.30.0
-pkgrel=1
+pkgrel=2
 pkgdesc="Allows blackbox probing of endpoints over HTTP, HTTPS, DNS, TCP and ICMP"
 arch=(x86_64)
 url="https://github.com/prometheus/blackbox_exporter"
@@ -13,9 +12,13 @@ makedepends=(go git)
 options=(!lto)
 backup=('etc/conf.d/prometheus-blackbox-exporter')
 source=($pkgname-$pkgver.tar.gz::https://github.com/prometheus/blackbox_exporter/archive/v${pkgver}.tar.gz
-        prometheus-blackbox-exporter.conf)
+        prometheus-blackbox-exporter.conf
+        'prometheus-blackbox-exporter-users.conf'
+        'prometheus-blackbox-exporter.toml')
 sha512sums=('0ba21868f49d3e03302ffe91159f41717d41993af256cc4d051d88962f92249593d4497799e6df74fb99c5e183ff75da1ab044a770f923d2f2e07d55e1a2e9c1'
-            '4cf607e698801396cd7cbde9371b6bc504c7e2ad62e127bccca098222be052e2a312490d93c7ba63304defbb40bc156fc76c79097c6b71bde243d834c02ed2cd')
+            '4cf607e698801396cd7cbde9371b6bc504c7e2ad62e127bccca098222be052e2a312490d93c7ba63304defbb40bc156fc76c79097c6b71bde243d834c02ed2cd'
+            '6ed29b63a7dac3ce445f6cedf86219cfb80d17fbca5385c23f4655dfa5ffd5aec19bdc91bc30a5988fd07d3f351801bb2699e53cee97cc2ac86c7e05e03d7cf9'
+            '1d6e15a6606e2592360be51ea41d5993c719e4936f6591bb1fa8bd5f196496ef42d81d10b340a61945c0b186699d3485e4c464b39e4cd605b2d2b39b2b3256c1')
 
 check() {
   cd blackbox_exporter-$pkgver
@@ -42,4 +45,8 @@ package() {
   install -Dm644 prometheus-blackbox-exporter.conf "$pkgdir"/etc/conf.d/prometheus-blackbox-exporter
   cd blackbox_exporter-$pkgver
   install -Dm755 blackbox_exporter "$pkgdir"/usr/bin/prometheus-blackbox-exporter
+
+  install -Dm644 "$srcdir/prometheus-blackbox-exporter.toml" -t "$pkgdir/usr/lib/supervisor/"
+
+  install -Dm644 "$srcdir/prometheus-blackbox-exporter-users.conf" -t "$pkgdir/usr/lib/sysusers.d/"
 }

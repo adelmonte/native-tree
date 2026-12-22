@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=hblock
+pkgver=3.5.2
+pkgrel=1
+pkgdesc='Adblocker that creates a hosts file from multiple sources'
+arch=(any)
+url='https://hblock.molinero.dev/'
+license=('MIT')
+depends=('sh' 'curl')
+makedepends=('git')
+source=("$pkgname::git+https://github.com/hectorm/hblock#tag=v$pkgver")
+sha512sums=('bfe16174cdbaf95f8014981761bb41302343a6eff188fd66e332b31f0c7db1dad40e223fc8774860cff71991b6ebee6883265018d010a9178f97a11027f2d6d8')
+b2sums=('0de0bfb8b18b97a89c7d07ffdfd106374342dbfa19b3553dac45424e8fdd654c8a5e595f479c50e1a76407087b857cbcc2e439161a801e536646650f5c0a958a')
+
+check() {
+  cd "$pkgname"
+
+  make test
+}
+
+package() {
+  cd "$pkgname"
+
+  make DESTDIR="$pkgdir" prefix='/usr' SKIP_INSTALL_SERVICE=1 install
+
+  # documentation
+  install -vDm644 -t "$pkgdir/usr/share/doc/$pkgname" README.md
+  cp -vr resources/alt-formats "$pkgdir/usr/share/doc/$pkgname"
+
+  # license
+  install -vDm644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSE.md
+}

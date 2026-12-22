@@ -1,6 +1,9 @@
-# Made from kea-dhcp-ddns.service, the systemd unit of kea 3.2.1.
-description = "ISC Kea dynamic DNS daemon"
-run = "/usr/bin/kea-dhcp-ddns -c /etc/kea/kea-dhcp-ddns.conf"
-needs = ["network"]
-user = "kea"
+description = "Tells DNS about the addresses handed out (Kea), as /etc/kea/kea-dhcp-ddns.conf says"
+run = ["sh", "-c", '''
+install -d -m 750 -o kea -g kea /run/kea /run/lock/kea
+exec setpriv --reuid=kea --regid=kea --init-groups kea-dhcp-ddns -c /etc/kea/kea-dhcp-ddns.conf
+''']
+needs = ["early"]
+wants = ["network"]
 env = { KEA_LOCKFILE_DIR = "/run/lock/kea" }
+reload-signal = "HUP"

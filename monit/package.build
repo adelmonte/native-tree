@@ -1,17 +1,18 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: monit
 
 pkgname=monit
 pkgver=6.0.0
-pkgrel=1
+pkgrel=2
 pkgdesc="Utility for managing and monitoring, processes, files, directories and devices on a *NIX system"
 arch=(x86_64)
 url="https://mmonit.com/monit/"
 license=('GPL-3.0-or-later')
 depends=('openssl')
 backup=('etc/monitrc')
-source=(https://mmonit.com/$pkgname/dist/$pkgname-$pkgver.tar.gz)
-sha256sums=('ddacd2a8120aeb2351e4486ee04a17782b5004aee99f2041d829bc4dcf2a5b3b')
+source=(https://mmonit.com/$pkgname/dist/$pkgname-$pkgver.tar.gz
+        'monit.toml')
+sha256sums=('ddacd2a8120aeb2351e4486ee04a17782b5004aee99f2041d829bc4dcf2a5b3b'
+            '9055dce47a64463e2df529f05a24c486e7a2ea45fd3a6ebfe7cc9c7fc6b035f9')
 
 build() {
   cd "${srcdir}"/$pkgname-$pkgver
@@ -26,4 +27,6 @@ package() {
   make DESTDIR="${pkgdir}" install
 
   install -Dm700 monitrc "${pkgdir}"/etc/monitrc
+
+  install -Dm644 "$srcdir/monit.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

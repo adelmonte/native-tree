@@ -1,0 +1,12 @@
+description = "Writes down how busy the machine is, for atop -r to show later"
+# A timer restarts it each night for a new file. Here it has one for each start,
+# unless cron runs svctrl restart atop.
+run = ["sh", "-c", '''
+. /etc/default/atop
+mkdir -p "$LOGPATH"
+find "$LOGPATH" -name "atop_*" -mtime +"$LOGGENERATIONS" -delete
+exec atop $LOGOPTS -w "$LOGPATH/atop_$(date +%Y%m%d)" "$LOGINTERVAL"
+''']
+needs = ["early"]
+after = ["atopacct"]
+stop-signal = "USR2"

@@ -1,10 +1,9 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: prometheus-smokeping-prober systemd
 
 pkgname=prometheus-smokeping-prober
 _pkgname=smokeping_prober
 pkgver=0.12.0
-pkgrel=1
+pkgrel=2
 pkgdesc="Prometheus exporter style smokeping"
 arch=(x86_64)
 url="https://github.com/SuperQ/smokeping_prober"
@@ -15,8 +14,12 @@ options=(!lto)
 backup=(etc/prometheus/smokeping_prober.yml)
 source=(
   "$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz"
+  'prometheus-smokeping-prober-users.conf'
+  'prometheus-smokeping-prober.toml'
 )
-sha512sums=('90c3e085a9a0112ce51c05583234c55dee4ab21b45ee915083e8f976d60b3a39700b6f89100376116a95eb8c8beb08c0a13d455b01797ff9837247d7127a9451')
+sha512sums=('90c3e085a9a0112ce51c05583234c55dee4ab21b45ee915083e8f976d60b3a39700b6f89100376116a95eb8c8beb08c0a13d455b01797ff9837247d7127a9451'
+            'a144c923b2f046a98858e5c685c4a5191438b735c7528971073b6bb9664e3a952ee4a20abbe7bbc760c47e11cd6142be00ea0e212186e93580750a2bc032b1d6'
+            'd172cfdb1ff32a05a061ca089fa527cc3d56b5a0bb6403b9551676f65067655a4ca24dd8e4f46a1e7c24259040e3ce1a2be7db454be272fb04ae8b02112d6e67')
 
 prepare() {
   cd "$_pkgname-$pkgver"
@@ -60,4 +63,8 @@ package() {
 
   # binary
   install -Dm755 "$_pkgname-$pkgver/build/$_pkgname" "$pkgdir/usr/bin/$pkgname"
+
+  install -Dm644 "$srcdir/prometheus-smokeping-prober.toml" -t "$pkgdir/usr/lib/supervisor/"
+
+  install -Dm644 "$srcdir/prometheus-smokeping-prober-users.conf" -t "$pkgdir/usr/lib/sysusers.d/"
 }

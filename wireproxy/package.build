@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: wireproxy-user wireproxy-user@ wireproxy wireproxy@
+
+pkgname=wireproxy
+pkgver=1.1.3
+pkgrel=1
+arch=(x86_64)
+license=(ISC)
+url="https://github.com/whyvl/wireproxy"
+pkgdesc="Wireguard client that exposes itself as a socks5 proxy"
+depends=('glibc')
+makedepends=('go')
+source=("${pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz"
+        "${pkgname}.sysusers"
+        "${pkgname}.tmpfiles")
+sha256sums=('b62e925d9efe402a14c6501dfa56137c49ece6a5be264095295d2565d747b1c7'
+            '2fa16441c6913154ec8f026420bb603fec463d0627aee4277aca30ca95b534df'
+            'ab9a59d0f200371aee18abc93653cf8f9504063d14ae08e289b90f711e559735')
+
+build() {
+  cd "${pkgname}-${pkgver}"
+
+  export CGO_CFLAGS="${CFLAGS}"
+  export CGO_CPPFLAGS="${CPPFLAGS}"
+  export CGO_CXXFLAGS="${CXXFLAGS}"
+  export CGO_LDFLAGS="${LDFLAGS}"
+
+  go build -v \
+    -buildmode=pie \
+    -trimpath \
+    -mod=readonly \
+    -modcacherw \
+    -ldflags "-linkmode=external -s -w -buildid='' \
+      -X main.version=${pkgver}" \
+    -o "${pkgname}" \
+    "./cmd/${pkgname}"
+}
+
+package() {
+  install -Dm0644 "${pkgname}.sysusers" "${pkgdir}/usr/lib/sysusers.d/${pkgname}.conf"
+  install -Dm0644 "${pkgname}.tmpfiles" "${pkgdir}/usr/lib/tmpfiles.d/${pkgname}.conf"
+
+  cd "${pkgname}-${pkgver}"
+  install -Dm0755 "${pkgname}" "${pkgdir}/usr/bin/${pkgname}"
+  install -Dm0644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

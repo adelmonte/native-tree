@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: jenkins
 
 pkgname=jenkins
 pkgver=2.595
-pkgrel=1
+pkgrel=2
 pkgdesc="Extendable continuous integration server (latest)"
 url="https://jenkins.io"
 arch=(any)
@@ -19,12 +18,14 @@ source=("git+https://github.com/jenkinsci/jenkins.git#tag=${pkgname}-${pkgver}"
         'jenkins.conf'
         'jenkins.tmpfiles'
         'jenkins.sysusers'
-        'skip-failing-test.patch')
+        'skip-failing-test.patch'
+        'jenkins.toml')
 sha512sums=('e9a610e878656468e810cea5e9d88ec062bd1124095fc310d1b85696b25adfcb0ec86a11304ef8c376429dae950fe08aad75fa8619edbc9beb8bf6c900e34610'
             '752b0cbc64f1a9406a5c9229194c1c0f20cc2fca6f7a0ac0d59edb5acd9ea97d165c44dd1a0a7d51acce9e368966e9ec9ad89eece1275f1eac986b82467e071c'
             '71bc4ad18cf1c65a6384f94529468b4f2cf318c81abb32bb59fc1f2d040739f021877607f58d4863d55d712df72e78ce3794fbab352224745e3cc2c01f498af7'
             'd1118e1d20e499c88f3fbb6ac31a21200eeb46e77656dc9192fcdbaa2b132051a4e8acbeb5ba1ac357ff34dfd58d92d20e264dea4894210e00aa7019fc216442'
-            '57e94c44f2bb9692349bb6e596fd7885832372bf11df0947b04c40b61a089491c6770cfbdf6ad42f2b4bcf222ad69ba0d8f5042ce27309f0f59c990c682fffcb')
+            '57e94c44f2bb9692349bb6e596fd7885832372bf11df0947b04c40b61a089491c6770cfbdf6ad42f2b4bcf222ad69ba0d8f5042ce27309f0f59c990c682fffcb'
+            'a5f2958531048bef620fe89f29d8edbc829b0d30736c5d54a7570021c5344734ec7a7b6a2b029e1a5003729f455f7f92dc41e556f2ea6270967128c1489f5f56')
 
 prepare() {
 	cd "${pkgname}"
@@ -50,4 +51,6 @@ package() {
 	install -Dm 644 "${srcdir}/${pkgname}.sysusers" "${pkgdir}/usr/lib/sysusers.d/${pkgname}.conf"
 	install -Dm 644 "${srcdir}/${pkgname}.conf" "${pkgdir}/etc/conf.d/${pkgname}"
 	install -Dm 644 LICENSE.txt "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+
+	install -Dm644 "$srcdir/jenkins.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

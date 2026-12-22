@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgbase=dropbear
+pkgname=(dropbear dropbear-scp)
+pkgver=2026.95
+pkgrel=2
+pkgdesc='Lightweight SSH server'
+arch=(x86_64)
+url='https://github.com/mkj/dropbear'
+license=(MIT)
+options=(emptydirs)
+depends=(glibc)
+makedepends=(git)
+validpgpkeys=('F7347EF2EE2E07A267628CA944931494F29C6773')
+source=("git+$url#tag=DROPBEAR_$pkgver"
+        'localoptions.h'
+        'dropbear.toml')
+b2sums=('fe634b8c06f33e0d295b9b9006805c9f270cbb8c30895c2a7a7376440c802628e750f1732c51d14a79a09b7636ffad7eb13d2a9069e6e49f49d717e1f6ed771e'
+        '694a5cdbc573e9ef2a13c70f96f8b82d6a4ffe4694a6b4a0f962d497ce1b87d85643fcd58af42ec5ee6213cedf28d27e3a9070caba6b110b7b4369ef6acf2726'
+        '683e12d31b03bdea0737c1ca69e2d9071a1bcf577b816964cde7c800006868e93b059110983219374571d40d58851e0b88b98847076c5abbb843c27ca6dc070a')
+
+prepare() {
+  cd $pkgname
+
+  cp -fv ../localoptions.h localoptions.h
+}
+
+build() {
+  cd $pkgname
+
+  autoreconf
+  ./configure --bindir=/usr/bin --prefix=/usr --sbindir=/usr/bin
+  make PROGRAMS='dbclient dropbear dropbearconvert dropbearkey scp' SCPPROGRESS=1
+}
+
+package_dropbear() {
+  depends+=(libxcrypt zlib)
+
+  install -d "$pkgdir/etc/$pkgname"
+  make -C $pkgbase install DESTDIR="$pkgdir"
+  install -Dm644 $pkgbase/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+
+  install -Dm644 "$srcdir/dropbear.toml" -t "$pkgdir/usr/lib/supervisor/"
+}
+
+package_dropbear-scp() {
+  pkgdesc='Lightweight application for copying files over SSH'
+  provides=(scp)
+  conflicts=(openssh)
+
+  make -C $pkgbase install PROGRAMS=scp DESTDIR="$pkgdir"
+  install -Dm644 $pkgbase/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  rmdir "$pkgdir/usr/share/man/"{man1,}
+}

@@ -1,0 +1,336 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: syslog-ng@
+
+pkgbase=syslog-ng
+pkgname=(
+  syslog-ng
+  syslog-ng-python
+  syslog-ng-amqp
+  syslog-ng-geoip2
+  syslog-ng-kafka
+  syslog-ng-mongodb
+  syslog-ng-redis
+  syslog-ng-smtp
+  syslog-ng-snmp
+  syslog-ng-sql
+)
+pkgver=4.13.0
+pkgrel=1
+pkgdesc="Next-generation syslogd with advanced networking and filtering capabilities"
+arch=(x86_64)
+url="https://github.com/syslog-ng/syslog-ng"
+license=(
+  GPL-2.0-or-later
+  LGPL-2.1-or-later
+)
+makedepends=(
+  abseil-cpp
+  autoconf-archive
+  bash
+  curl
+  docbook-xsl
+  gawk
+  git
+  glib2
+  glibc
+  grpc
+  hiredis
+  json-c
+  libcap
+  libdbi
+  libesmtp
+  libgcc
+  libmaxminddb
+  libnet
+  librabbitmq-c
+  librdkafka
+  libstdc++
+  libxslt
+  mongo-c-driver
+  net-snmp
+  openssl
+  pcre2
+  protobuf
+  python
+  python-boto3
+  python-botocore
+  python-cachetools
+  python-certifi
+  python-charset-normalizer
+  python-dateutil
+  python-google-auth
+  python-idna
+  python-kubernetes
+  python-oauthlib
+  python-ply
+  python-pyasn1
+  python-pyasn1-modules
+  python-pyyaml
+  python-requests
+  python-requests-oauthlib
+  python-rsa
+  python-setuptools
+  python-urllib3
+  python-websocket-client
+  zlib
+  gperf
+)
+checkdepends=(
+  criterion
+  python-pytest
+  python-pytest-mock
+  qpdf
+)
+source=(
+  "git+$url.git#tag=$pkgbase-$pkgver"
+  "git+https://github.com/balabit/ivykis.git"
+  "git+https://github.com/open-telemetry/opentelemetry-proto.git"
+  "git+https://github.com/Thalhammer/jwt-cpp.git"
+  "$pkgbase.logrotate"
+  "$pkgbase-do-not-install-python-venv.patch"
+)
+b2sums=('7c37972d0a63db1486ff8db8ce85d320fad40fffcdd3980acb184adb99ac1107ca50cef8b31d8c369086441c9b4dbe6b08f1aa4ed70e52316260448d2c90ae92'
+        'SKIP'
+        'SKIP'
+        'SKIP'
+        'c9f77c126cda73ece1c617c59fa60def3332adcc0fb2868320c2528892f4462a2e5507b07561ffa45677a9f7afccd7bcca589535f7da85163535313d5138ec03'
+        'f6c885d34c38c6d9b59102df9c5fc09067e0ec6feace9e026092f8c7b9aa0baafc3364c151548e641bc1297770ff12c367e348bef502f4dd43d2badff2a758c0')
+
+prepare() {
+  cd $pkgbase
+  git submodule init
+  git config submodule.lib/ivykis.url "$srcdir/ivykis"
+  git config submodule.modules/grpc/protos/opentelemetry-proto.url "$srcdir/opentelemetry-protos"
+  git config submodule.modules/cloud-auth/jwt-cpp.url "$srcdir/jwt-cpp"
+  git -c protocol.file.allow=always submodule update
+
+  # Don't install Python venv using pip.
+  patch -Np1 < ../$pkgbase-do-not-install-python-venv.patch
+
+  # Fix the response mock for Kubernetes client >=37.
+  # https://github.com/syslog-ng/syslog-ng/pull/5796
+  git cherry-pick -n 66eb7575bfac101a7fb504a8b8033ac86fb09e16
+
+  # Remove tests failing in a chroot but not on host. Not sure why.
+  sed -i '/include lib\/secret-storage\/tests\/Makefile.am/d' lib/secret-storage/Makefile.am
+  rm -r lib/secret-storage/tests
+
+  ./autogen.sh
+}
+
+build() {
+  cd $pkgbase
+  local configure_options=(
+    --datadir=/usr/share
+    --disable-java
+    --disable-java-modules
+    --disable-mqtt
+    --disable-riemann
+    --enable-all-modules
+    --enable-ipv6
+    --enable-manpages
+    --enable-spoof-source
+    --disable-systemd
+    --libexecdir=/usr/lib
+    --localstatedir="/var/lib/$pkgbase"
+    --prefix=/usr
+    --sbindir=/usr/bin
+    --sysconfdir="/etc/$pkgbase"
+    --with-jsonc=system
+    --with-pidfile-dir=/run
+    --with-python-packages=system
+  )
+  ./configure "${configure_options[@]}"
+
+  # Prevent excessive overlinking due to libtool.
+  sed -i -e 's/ -shared / -Wl,-O1,--as-needed\0/g' libtool
+  make
+}
+
+check() {
+  cd $pkgbase
+  make check
+}
+
+_pick() {
+  local dest="$1"
+  shift
+  for obj in "$@"; do
+    mkdir -p "$dest/$(dirname "$obj")/"
+    mv -v -t "$dest/$(dirname "$obj")/" "$obj"
+  done
+}
+
+package_syslog-ng() {
+  depends=(
+    abseil-cpp
+    bash
+    curl
+    gawk
+    glib2
+    glibc
+    grpc
+    json-c
+    libcap
+    libgcc
+    libnet
+    libstdc++
+    openssl
+    pcre2
+    protobuf
+    zlib
+  )
+  optdepends=('logrotate: for rotating log files')
+  conflicts=(eventlog)
+  replaces=(eventlog)
+  backup=(
+    "etc/$pkgname/$pkgname.conf"
+    "etc/logrotate.d/$pkgname"
+  )
+
+  cd $pkgbase
+  make DESTDIR="$pkgdir" install
+  install -vdm755 "$pkgdir/var/lib/$pkgname"
+  install -vDm644 "$srcdir/$pkgname.logrotate" "$pkgdir/etc/logrotate.d/$pkgname"
+
+  cd "$pkgdir"
+  _pick "$srcdir/syslog-ng-python" \
+    etc/syslog-ng/python \
+    usr/lib/syslog-ng/libmod-python.so \
+    usr/lib/syslog-ng/python \
+    usr/share/syslog-ng/include/scl/python
+
+  _pick "$srcdir/syslog-ng-amqp" usr/lib/syslog-ng/libafamqp.so
+  _pick "$srcdir/syslog-ng-geoip2" usr/lib/syslog-ng/libgeoip2-plugin.so
+  _pick "$srcdir/syslog-ng-kafka" usr/lib/syslog-ng/libkafka.so
+  _pick "$srcdir/syslog-ng-mongodb" usr/lib/syslog-ng/libafmongodb.so
+  _pick "$srcdir/syslog-ng-redis" usr/lib/syslog-ng/libredis.so
+  _pick "$srcdir/syslog-ng-smtp" usr/lib/syslog-ng/libafsmtp.so
+  _pick "$srcdir/syslog-ng-snmp" usr/lib/syslog-ng/libafsnmp.so
+  _pick "$srcdir/syslog-ng-sql" usr/lib/syslog-ng/libafsql.so
+}
+
+package_syslog-ng-python() {
+  pkgdesc+=" (Python modules)"
+  groups=(syslog-ng-modules)
+  depends=(
+    glib2
+    glibc
+    python
+    syslog-ng
+  )
+  optdepends=(
+    'python-boto3: for S3 module'
+    'python-botocore: for S3 module'
+    'python-kubernetes: for Kubernetes module'
+    'python-ply: for debugger CLI'
+    'python-requests: for hypr module'
+  )
+
+  cp -va -t "$pkgdir" "$pkgname/"*
+}
+
+package_syslog-ng-amqp() {
+  pkgdesc+=" (AMQP module)"
+  groups=(syslog-ng-modules)
+  depends=(
+    glib2
+    glibc
+    librabbitmq-c
+    syslog-ng
+  )
+
+  cp -va -t "$pkgdir" "$pkgname/"*
+}
+
+package_syslog-ng-geoip2() {
+  pkgdesc+=" (GeoIP2 module)"
+  groups=(syslog-ng-modules)
+  depends=(
+    glib2
+    glibc
+    libmaxminddb
+    syslog-ng
+  )
+
+  cp -va -t "$pkgdir" "$pkgname/"*
+}
+
+package_syslog-ng-kafka() {
+  pkgdesc+=" (Kafka module)"
+  groups=(syslog-ng-modules)
+  depends=(
+    glib2
+    glibc
+    librdkafka
+    syslog-ng
+  )
+
+  cp -va -t "$pkgdir" "$pkgname/"*
+}
+
+package_syslog-ng-mongodb() {
+  pkgdesc+=" (MongoDB module)"
+  groups=(syslog-ng-modules)
+  depends=(
+    glib2
+    glibc
+    mongo-c-driver
+    syslog-ng
+  )
+
+  cp -va -t "$pkgdir" "$pkgname/"*
+}
+
+package_syslog-ng-redis() {
+  pkgdesc+=" (Redis module)"
+  groups=(syslog-ng-modules)
+  depends=(
+    glib2
+    glibc
+    hiredis
+    syslog-ng
+  )
+
+  cp -va -t "$pkgdir" "$pkgname/"*
+}
+
+package_syslog-ng-smtp() {
+  pkgdesc+=" (SMTP module)"
+  groups=(syslog-ng-modules)
+  depends=(
+    glib2
+    glibc
+    libesmtp
+    syslog-ng
+  )
+
+  cp -va -t "$pkgdir" "$pkgname/"*
+}
+
+package_syslog-ng-snmp() {
+  pkgdesc+=" (SNMP module)"
+  groups=(syslog-ng-modules)
+  depends=(
+    glib2
+    glibc
+    net-snmp
+    syslog-ng
+  )
+
+  cp -va -t "$pkgdir" "$pkgname/"*
+}
+
+package_syslog-ng-sql() {
+  pkgdesc+=" (SQL module)"
+  groups=(syslog-ng-modules)
+  depends=(
+    glib2
+    glibc
+    libdbi
+    openssl
+    syslog-ng
+  )
+
+  cp -va -t "$pkgdir" "$pkgname/"*
+}

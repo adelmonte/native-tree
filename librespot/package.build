@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: librespot
 
 pkgname=librespot
 pkgver=0.8.0
-pkgrel=1
+pkgrel=2
 pkgdesc='Open source client library for Spotify'
 arch=(x86_64) # 'armv7h' 'aarch64'
 url='https://github.com/librespot-org/librespot'
@@ -31,9 +30,13 @@ options=(!lto)
 source=(
 	"git+${url}#tag=v${pkgver}"
 	"openssl4.patch"
+	'librespot-users.conf'
+	'librespot.toml'
 )
 sha256sums=('7660f8563c11291ee742b917bfa0f3459c7e57761a50fca6c10a44376d5a48dd'
-            'ce343d306510821321118fd8044ec8d3e56fa2abb4cbba458f09bfe9f7a03173')
+            'ce343d306510821321118fd8044ec8d3e56fa2abb4cbba458f09bfe9f7a03173'
+            '23e06f0c4975fbdc6d12fc5271e64e348eb2dde2cdcb3a02941b574d5e7f0ee4'
+            '732a6abaa5cc23781519b7196f8f5f80f9ae6453b7b86cf06f351f15fc8ea4af')
 
 prepare() {
 	cd "${pkgname}"
@@ -65,4 +68,8 @@ package() {
 
 	install -Dm755 "target/release/${pkgname}" "${pkgdir}/usr/bin/${pkgname}"
 	install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+
+	install -Dm644 "$srcdir/librespot.toml" -t "$pkgdir/usr/lib/supervisor/"
+
+	install -Dm644 "$srcdir/librespot-users.conf" -t "$pkgdir/usr/lib/sysusers.d/"
 }

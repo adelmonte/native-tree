@@ -1,0 +1,12 @@
+description = "Runs the jobs of a cluster on this machine (Slurm)"
+# The jobs go on when it's restarted.
+run = ["sh", "-c", '''
+[ -r /etc/default/slurmd ] && . /etc/default/slurmd
+mkdir -p /run/slurm
+exec slurmd -D $SLURMD_OPTIONS
+''']
+needs = ["early"]
+after = ["network", "munge", "sssd"]
+reload-signal = "HUP"
+max-open-files = 131072
+stop-children = false

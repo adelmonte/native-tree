@@ -1,0 +1,17 @@
+description = "Keeps settings for a cluster, such as Kubernetes' (etcd)"
+# It speaks sd_notify by itself, without libsystemd.
+run = ["sh", "-c", '''
+set -a
+ETCD_DATA_DIR=/var/lib/etcd
+ETCD_NAME=$(uname -n)
+[ -r /etc/conf.d/etcd ] && . /etc/conf.d/etcd
+exec etcd
+''']
+ready = "notify"
+user = "etcd"
+working-dir = "/var/lib/etcd"
+needs = ["early"]
+wants = ["network"]
+restart = "always"
+restart-delay = 10
+max-open-files = 40000

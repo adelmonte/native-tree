@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=librustls
+pkgver=0.15.8
+pkgrel=1
+pkgdesc="Use rustls from languages other than Rust"
+arch=(x86_64)
+license=('Apache-2.0' 'MIT')
+url='https://github.com/rustls/rustls-ffi'
+depends=(
+  glibc
+  libgcc libgcc_s.so
+)
+makedepends=(
+  cargo-c
+  nasm
+  rust
+)
+provides=(
+  librustls.so
+  rustls-ffi
+)
+options=(!lto)
+source=(https://github.com/rustls/rustls-ffi/archive/v${pkgver}/${pkgname}-${pkgver}.tar.gz)
+sha256sums=('1fb592d129feb66b0559291ec2d34efeda7d317b19eb4c20c8c3b31f1d9e53bd')
+b2sums=('84c3ab93597d000b8124b4870ab121af59503b98d61c594d097ef7b89b002673c7a40a8783c820a12e7bd8f62582035fbdec449b0dc39c3b8dfe90a7a9299b60')
+
+prepare() {
+  cd rustls-ffi-${pkgver}
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd rustls-ffi-${pkgver}
+  cargo cbuild --release --frozen --prefix=/usr
+}
+
+package() {
+  cd rustls-ffi-${pkgver}
+  cargo cinstall --release --frozen --prefix /usr --destdir "${pkgdir}"
+  install -Dm644 -t "${pkgdir}/usr/share/licenses/${pkgname}" LICENSE-*
+}
+
+# vim: ts=2 sw=2 et:

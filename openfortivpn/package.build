@@ -1,0 +1,51 @@
+# Maintainer: adelmonte
+
+pkgname=openfortivpn
+pkgver=1.24.1
+pkgrel=2
+pkgdesc="An open implementation of Fortinet's proprietary PPP+SSL VPN solution"
+arch=(x86_64)
+url=https://github.com/adrienverge/openfortivpn
+license=(GPL-3.0-only)
+depends=(
+  glibc
+  openssl
+  ppp
+  resolvconf
+)
+makedepends=(
+  git
+)
+backup=(etc/openfortivpn/config)
+_tag=a40a2d588733d48534eb78cd17b90142e5ba039b
+source=(git+https://github.com/adrienverge/openfortivpn.git#tag=${_tag}
+        'openfortivpn@.toml')
+sha256sums=('83f9e0894c363e454333ae4575a743358fedde95bc173b39e31dfb47373d473f'
+            'ed5f751b5ebe1f0b4fcc82ab7e953fe649905707bdf696c1c80c600a3f3dfd06')
+
+prepare() {
+  cd openfortivpn
+  autoreconf -fiv
+}
+
+pkgver() {
+  cd openfortivpn
+  git describe --tags | sed 's/^v//'
+}
+
+build() {
+  cd openfortivpn
+  ./configure --with-systemdsystemunitdir=no \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --enable-resolvconf
+  make
+}
+
+package() {
+  make DESTDIR="${pkgdir}" -C openfortivpn install
+
+  install -Dm644 "$srcdir/openfortivpn@.toml" -t "$pkgdir/usr/lib/supervisor/"
+}
+
+# vim: ts=2 sw=2 et:

@@ -1,10 +1,9 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: keycloak
 
 pkgname=keycloak
 pkgver=26.8.4
 _java=21
-pkgrel=1
+pkgrel=2
 pkgdesc="Open Source Identity and Access Management For Modern Applications and Services"
 arch=(any)
 url="https://www.keycloak.org/"
@@ -21,12 +20,14 @@ source=(https://github.com/keycloak/keycloak/archive/$pkgver/$pkgname-$pkgver.ta
         keycloak.tmpfiles
         common.sh
         pin-java-version.patch
+        'keycloak.toml'
 )
 sha512sums=('6c6bfee41a102f5c2ff497fb5a325064b1e3502f7f1e9f2c61f097fb2435258fdac84543d1a4caa283c25dbdc830577c929907d2fabc951d4dd963823df59a92'
             '545b4cafeb67866bf031bbf4e77a2dc14670801759e4a3d7be33aec397c92dea51eaf2e27fbd86b098e3a1bcccf4a83115f3ff4db525cb900b78c9513a96a73a'
             '155db40105c08d0aaa810ca5533dc16fc9f82060280541ede6fafd754d30b4844f6d10ace1417a5ad68d89fc54e1b9e6d906ce7ccf973f4ac964422211ed9a72'
             '0c097ba525310e5a6d2d1af84182910cb592f85d307591768387a0da50d7bc9076c6ca61a2924613af978a29f6f7dfbedbf48e8336143001bed4324ea8a595b0'
-            '8e19418e08f9301b95585dbeeb53ae868b660ad55a49b250375b5c9c1f099db9140f07dba43ed027c9584636e86f26b8e5ce9dc42ea2a0997bb860ccbd1abd03')
+            '8e19418e08f9301b95585dbeeb53ae868b660ad55a49b250375b5c9c1f099db9140f07dba43ed027c9584636e86f26b8e5ce9dc42ea2a0997bb860ccbd1abd03'
+            '61e0053937f25ea7c9efc23dfeebd4e8659eec2fa746206fe83402806c28c435ab2ec13d0677520ef4a3fed3e1dcc4d4e00d8721ded7965ace29c9d4b51fcc51')
 
 prepare() {
   cd $pkgname-$pkgver
@@ -78,6 +79,8 @@ package() {
   ln -svf /usr/share/java/keycloak/bin/kcreg.sh "${pkgdir}"/usr/bin/kcreg.sh
 
   install -Dm 644 LICENSE.txt "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE.txt"
+
+  install -Dm644 "$srcdir/keycloak.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 # vim: ts=2 sw=2 et:

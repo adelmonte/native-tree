@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: gitlab-gitaly
 
 pkgname=gitlab-gitaly
 pkgver=19.6.4
-pkgrel=1
+pkgrel=2
 pkgdesc='Speed up Git access using caching'
 arch=(x86_64)
 url='https://gitlab.com/gitlab-org/gitaly'
@@ -20,9 +19,11 @@ options=(!buildflags)
 backup=("etc/$pkgname/config.toml")
 _archive="gitaly-v$pkgver"
 source=("$url/-/archive/v$pkgver/$_archive.tar.gz"
-        "$pkgname-configs.patch")
+        "$pkgname-configs.patch"
+        'gitlab-gitaly.toml')
 sha256sums=('34cdce7fb1ed29bd766268d244ff2ca73e75069beee214744f05d7f86f7ca9cd'
-            'bbac5dd449b2f216335820cdb5e337be6f86b6058b58bca9abae88aa1372dfdd')
+            'bbac5dd449b2f216335820cdb5e337be6f86b6058b58bca9abae88aa1372dfdd'
+            '064c0ad319f9696922931dae670d6af88a424105eb613694b558eb0a0f24d18f')
 
 prepare() {
 	cd "$_archive"
@@ -42,4 +43,6 @@ package() {
 	mkdir -p "$pkgdir/usr/share/webapps/gitlab-gitaly"
 	install -Dm0644 config.toml.example "$pkgdir/etc/$pkgname/config.toml"
 	install -Dm0644 -t "$pkgdir/usr/share/licenses/$pkgname/" LICENSE
+
+	install -Dm644 "$srcdir/gitlab-gitaly.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

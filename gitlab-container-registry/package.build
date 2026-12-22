@@ -1,10 +1,9 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: gitlab-container-registry
 
 pkgname=gitlab-container-registry
 _pkgname=container-registry
 pkgver=4.43.0
-pkgrel=1
+pkgrel=2
 pkgdesc='GitLab Container Registry daemon'
 url="https://gitlab.com/gitlab-org/$_pkgname"
 license=(Apache-2.0)
@@ -12,8 +11,10 @@ arch=(x86_64)
 makedepends=(go)
 backup=("etc/$pkgname/config.yml")
 _archive="$_pkgname-v$pkgver-gitlab"
-source=("$url/-/archive/v$pkgver-gitlab/$_archive.tar.bz2")
-sha256sums=('cb0c874b2650fc99106934bff4d4be1344facdfa8bba0a008d3a189e4fa8da09')
+source=("$url/-/archive/v$pkgver-gitlab/$_archive.tar.bz2"
+        'gitlab-container-registry.toml')
+sha256sums=('cb0c874b2650fc99106934bff4d4be1344facdfa8bba0a008d3a189e4fa8da09'
+            '805b7ad9590c934e2b9f3451923db7f7dfbd30fe5f0ed80513bb1997f3d7d927')
 
 build() {
 	cd "$_archive"
@@ -46,4 +47,6 @@ package() {
 	cd "$_archive"
 	install -Dm0755 -t "$pkgdir/usr/bin/" "bin/$pkgname"
 	install -Dm0644 config/filesystem.yml "$pkgdir/etc/$pkgname/config.yml"
+
+	install -Dm644 "$srcdir/gitlab-container-registry.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

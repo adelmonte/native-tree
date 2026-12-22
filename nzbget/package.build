@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: nzbget
 
 pkgname=nzbget
 pkgver=26.3
-pkgrel=1
+pkgrel=2
 pkgdesc="Efficient usenet downloader"
 arch=(x86_64)
 url="https://nzbget.com"
@@ -32,10 +31,12 @@ source=(
   "https://github.com/nzbgetcom/nzbget/archive/v$pkgver/$pkgname-$pkgver.tar.gz"
   "git+https://github.com/nzbgetcom/par2cmdline-turbo.git"
   "$pkgname-use-par2cmdline-turbo-from-sources.patch"
+  'nzbget.toml'
 )
 b2sums=('c689b477ee7026698910d45c04a3fbd29d646082ac36df008a2cc81588ae7e90381229b9a8828ff3c10dca6ddd362eecf2fab7b2488e22f7e25140d61074f1bd'
         'SKIP'
-        '3937728d35be9406956b75e5812995545a2484059ea41eaccb9f84c9429ca4e23ca3340c4d595dbc91f17803886e67dabea60f10044550f12f68ea4aeb3d21f9')
+        '3937728d35be9406956b75e5812995545a2484059ea41eaccb9f84c9429ca4e23ca3340c4d595dbc91f17803886e67dabea60f10044550f12f68ea4aeb3d21f9'
+        '16776f4418eac8408aab3a7d6707786a71e10939f954d704bc00936aa09aff53ec57d9d2ea08c92ea221795f52cb180756886c19511c4b8fa7e7b7d44764e478')
 
 prepare() {
   cd $pkgname-$pkgver
@@ -62,4 +63,12 @@ package() {
   DESTDIR="$pkgdir" cmake --install build
   cd $pkgname-$pkgver
   install -vDm644 -t "$pkgdir/usr/share/doc/$pkgname" ./*.md
+  # The user its service runs as, and what it reads and writes in
+  install -Dm644 /dev/stdin "$pkgdir/usr/lib/sysusers.d/$pkgname.conf" <<< 'u! nzbget - "NZBGet daemon" /var/lib/nzbget'
+  install -Dm644 /dev/stdin "$pkgdir/usr/lib/tmpfiles.d/$pkgname.conf" <<'END'
+d /var/lib/nzbget 0750 nzbget nzbget -
+C /var/lib/nzbget/nzbget.conf 0600 nzbget nzbget - /usr/share/nzbget/nzbget.conf
+END
+
+  install -Dm644 "$srcdir/nzbget.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

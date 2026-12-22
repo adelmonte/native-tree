@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: ulogd
 
 pkgname=ulogd
 pkgver=2.0.9
-pkgrel=1
+pkgrel=2
 pkgdesc='Userspace Packet Logging for netfilter'
 arch=(x86_64)
 url='https://www.netfilter.org/projects/ulogd/'
@@ -30,11 +29,13 @@ optdepends=('mariadb-libs: MySQL databases support'
 validpgpkeys=('8C5F7146A1757A65E2422A94D70D1A666ACF2B21') # Netfilter Core Team
 source=("https://www.netfilter.org/projects/ulogd/files/$pkgname-$pkgver.tar.xz"{,.sig}
         "$pkgname.logrotate"
-        "$pkgname.conf")
+        "$pkgname.conf"
+        'ulogd.toml')
 sha256sums=('523a651fe0a9f25b0cd87d5d35fc37d9382e7eecfcf61e48d5505ff3cf80eda5'
             'SKIP'
             'de7626ea6355691cb89e7f119097ba62c7519546f2c5f1b6c1afc56efd4429ae'
-            '72c4f7b468a5ed39038074c757fe5d34a3e364192536b0a3659ae7fdb4789d2c')
+            '72c4f7b468a5ed39038074c757fe5d34a3e364192536b0a3659ae7fdb4789d2c'
+            'fcc29c537596cef7f71992f24b464e31598e00c6b45076c14ace5e6c2bcdd4d0')
 
 prepare() {
   cd $pkgname-$pkgver
@@ -69,6 +70,8 @@ package() {
   cd "$srcdir"
   install -Dm644 $pkgname.logrotate "$pkgdir/etc/logrotate.d/$pkgname"
   install -Dm644 $pkgname.conf "$pkgdir/etc/$pkgname.conf"
+
+  install -Dm644 "$srcdir/ulogd.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 # vim:set ts=2 sw=2 et:

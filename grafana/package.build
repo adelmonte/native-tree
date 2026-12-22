@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: grafana
 
 pkgname=grafana
 pkgver=13.4.0
-pkgrel=1
+pkgrel=2
 pkgdesc='Gorgeous metric viz, dashboards & editors for Graphite, InfluxDB & OpenTSDB'
 url='https://grafana.com/'
 arch=(x86_64)
@@ -14,11 +13,13 @@ backup=('etc/grafana.ini')
 source=("git+https://github.com/grafana/grafana.git#tag=v$pkgver"
         'grafana.sysusers'
         'grafana.tmpfiles'
+        'grafana.toml'
        )
 install=$pkgname.install
 sha512sums=('743c695ae3fae3db8004496f0497dfbda53230faabcc47a662950ad541d2bdcceba0b9f1307898fb52cf78b9b4de61978f6a1b39562cbd87abd2042bbd7245ea'
             '38b46d953837a7afa5a654dfeef163b210d56cad57d937018531d00cd63b5341d6f9cd777299bdc7a994d0cb7df09b8157aad0f166e76ad47564e1ad6d5441d4'
-            'c1724bfc7cbd6a406f17acb661efca0f1e57e2c30cc1841f4cb7ccfc420adc40cc61cb1c023d00444827b2c40e9caa4c2fefbfd503419848c74a0b455b2375ab')
+            'c1724bfc7cbd6a406f17acb661efca0f1e57e2c30cc1841f4cb7ccfc420adc40cc61cb1c023d00444827b2c40e9caa4c2fefbfd503419848c74a0b455b2375ab'
+            '340df03cfc2f18080081e864f548b116bf3aa859980efd9820dee53e5d5190ce368cf1482405ab17e29ca3e6bae93ea14c51932bc7569b5f2c8a216d31d81cd8')
 
 prepare() {
   cd $pkgname
@@ -78,6 +79,8 @@ package() {
 
   # Remove unit tests
   rm -r "$pkgdir/usr/share/grafana/public/test"
+
+  install -Dm644 "$srcdir/grafana.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 # vim:set ts=2 sw=2 et:

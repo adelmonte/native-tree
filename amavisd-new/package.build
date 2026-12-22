@@ -1,0 +1,70 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: amavisd
+
+pkgname=amavisd-new
+pkgver=2.15.0
+pkgrel=1
+pkgdesc='Checks mail for viruses, spam and banned contents, between the mail server and the programs that do it'
+arch=(any)
+url='https://gitlab.com/amavis/amavis'
+license=(GPL-2.0-or-later)
+depends=(
+  file
+  gzip
+  perl
+  perl-archive-zip
+  perl-berkeleydb
+  perl-mail-dkim
+  perl-mime-tools
+  perl-net-libidn2
+  perl-net-server
+  perl-unix-syslog
+  spamassassin
+)
+optdepends=(
+  '7zip: attachments in 7z and other archives'
+  'bzip2: attachments in bzip2'
+  'cabextract: attachments in cab'
+  'clamav: a virus scanner'
+  'cpio: attachments in cpio and tar'
+  'lz4: attachments in lz4'
+  'lzop: attachments in lzop'
+  'perl-dbi: lookups, logs and quarantine in SQL'
+  'perl-ldap: lookups in LDAP'
+  'unrar: attachments in rar'
+)
+backup=(etc/amavisd.conf)
+source=("git+https://gitlab.com/amavis/amavis.git#tag=v$pkgver"
+        amavisd-new.sysusers
+        amavisd-new.tmpfiles)
+sha256sums=('9390995c2974b3b8913783d2cd471badfc8a144aef19d570cc4cca9d01340904'
+            '2502fa7c41548b5155d0e5a3a0307998f7fb52115a6c7c0b6acb9772da2750eb'
+            '9b171bc031b9bff0805ded3ec82285c74578f90fbc6f2ca8d8200e0ff45abaa8')
+
+prepare() {
+  cd amavis
+
+  # One place for everything it keeps, the one amavisd-milter is built for.
+  sed -i 's|/var/amavis\b|/var/spool/amavis|g' bin/* conf/amavisd.conf
+  sed -i -e "s|^\(\$daemon_user *= \)'vscan'|\1'amavis'|" \
+    -e "s|^\(@daemon_groups *= \)'vscan'|\1'amavis'|" \
+    -e "s|^# \(\$MYHOME = \)|\1|" \
+    -e "s|^\(\$QUARANTINEDIR = \)'/var/virusmails'|\1\"\$MYHOME/virusmails\"|" \
+    conf/amavisd.conf
+}
+
+package() {
+  cd amavis
+
+  install -d "$pkgdir/usr/share/perl5/vendor_perl"
+  cp -r lib/* "$pkgdir/usr/share/perl5/vendor_perl"
+  install -Dm755 bin/* contrib/p0f-analyzer.pl -t "$pkgdir/usr/bin"
+  install -Dm644 conf/amavisd.conf -t "$pkgdir/etc"
+
+  install -Dm644 README.md RELEASE_NOTES AMAVIS-MIB.txt conf/amavisd.conf-default \
+    conf/amavisd-custom.conf contrib/LDAP.{ldif,schema} -t "$pkgdir/usr/share/doc/$pkgname"
+  cp -r README_FILES "$pkgdir/usr/share/doc/$pkgname"
+
+  install -Dm644 "$srcdir/amavisd-new.sysusers" "$pkgdir/usr/lib/sysusers.d/amavisd-new.conf"
+  install -Dm644 "$srcdir/amavisd-new.tmpfiles" "$pkgdir/usr/lib/tmpfiles.d/amavisd-new.conf"
+}

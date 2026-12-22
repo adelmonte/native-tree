@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: ntpd-rs-metrics ntpd-rs
 
 pkgname=ntpd-rs
 pkgver=1.9.0
-pkgrel=1
+pkgrel=2
 pkgdesc="Full-featured implementation of NTP with NTS support"
 arch=(x86_64)
 url="https://docs.ntpd-rs.pendulum-project.org"
@@ -21,13 +20,22 @@ source=(
   $pkgname-$pkgver.tar.gz::$_url/archive/refs/tags/v$pkgver.tar.gz
   50-$pkgname.list
   LICENSE
+  'ntpd-rs-metrics.toml'
+  'ntpd-rs-users.conf'
+  'ntpd-rs.toml'
 )
 sha512sums=('e4e1b053223bce6633b216c818f8f13bac520631e256ebace6e07d1a2b8d8290bb908d8ea9949b7867fe85d2ade04a6fa18f6beddadeac73aa771f035ba55102'
             'e5dae786b999383980dc1d9aaee125ee18c52651abf163a3c38a2fdaa97b9de8940052af5a4e8ce1826444fc3f246740b1a95aa35f96c8484ccb683b0f638783'
-            'a33658d9271e5c537ccd41bf540b463ad2a5eca4a060c80486ff42a736f0aa042d10436e7177c34d792177cb11285243dee1f31c4df54fb0bfaabbc306406930')
+            'a33658d9271e5c537ccd41bf540b463ad2a5eca4a060c80486ff42a736f0aa042d10436e7177c34d792177cb11285243dee1f31c4df54fb0bfaabbc306406930'
+            '565b4841c613f82d15523a82716765ea0be844303920bf364dc95d0826fbb08bca095361873b48e2b0295a176964603ee441ee98afe52da02b70a7a43672463d'
+            '21f78701a2e12163608dc32892dc13cea10f6f7cdc01a1e48a63d68960cc4ee53f610c4cd2ec042e0ad69d01d0e417308b1695e7aaa4718bab30eb4d5f64e7e8'
+            '49ea2bc76548c2b743e927d67afa885fd316c061e32a46b3085a9b475112a73eac9df5304630d0e2cad8a35049f764e366fc4baec67ebe26825f68fdbfe41c0d')
 b2sums=('c150fb56f3de8bc4d7082b3b4c1ec7e3a7005d2d304781edc4fd3784ccef43987924577e7a9e713e8df6d03799341ae9796725cefffd5dab7e8e76ab0a22e912'
         '8013fe6de65a093366d79e09b9d5ed9975cf707cfa282b9abe8e5f3be5885ec668c598cba2d2b204388b291fbe2ef249f091bd5a480d1c3d951b1ffe34cae831'
-        'a29664104e1ee73ca0aee1d633e9095d92a57c92787f8d8740bdb7211ba3205782ed8677f539bdb8cae3dd75a3694be3132e185fa3fc4b3f401e1f88eb776101')
+        'a29664104e1ee73ca0aee1d633e9095d92a57c92787f8d8740bdb7211ba3205782ed8677f539bdb8cae3dd75a3694be3132e185fa3fc4b3f401e1f88eb776101'
+        'ffd04498b4223554c9b2f06c9b189118218c79b8339c95446459d7403fdc4af31bac134fc4fa99176aa2f1286939c85f2b9c532fba9b563267237609726cd84f'
+        '29b830eaacbf6a655104344f55feba827905d321cf15067aa75614d16c561eaf7001055c275cfe81d8f4a558102bfe38d446efd831eb5971c83d26302c0f1b55'
+        'f07e6258aa205591ead2849435945d4e4782491060cabbd757e978e2fd2ff1c96ef971e7bd45115b7b1cab3e2a6db67e37124c0a89580404d4ebb79206fd61ea')
 
 prepare() {
   cd $pkgname-$pkgver
@@ -52,4 +60,8 @@ package() {
   install -vDm 644 docs/precompiled/man/*.8 -t "$pkgdir/usr/share/man/man8/"
   install -vDm 644 LICENSE* -t "$pkgdir/usr/share/licenses/$pkgname/"
   install -vDm 644 ../LICENSE "$pkgdir/usr/share/licenses/$pkgname/0BSD.txt"
+
+  install -Dm644 "$srcdir/ntpd-rs-metrics.toml" "$srcdir/ntpd-rs.toml" -t "$pkgdir/usr/lib/supervisor/"
+
+  install -Dm644 "$srcdir/ntpd-rs-users.conf" -t "$pkgdir/usr/lib/sysusers.d/"
 }

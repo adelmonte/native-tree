@@ -1,0 +1,17 @@
+description = "Keeps passwords and keys for programs (OpenBao), as /etc/openbao/openbao.hcl says"
+# It speaks sd_notify by itself, without libsystemd.
+run = ["sh", "-c", '''
+set -a
+. /etc/default/openbao
+exec bao server -config=/etc/openbao/openbao.hcl
+''']
+ready = "notify"
+user = "openbao"
+group = "openbao"
+working-dir = "/var/lib/openbao"
+needs = ["early"]
+wants = ["network"]
+stop-signal = "INT"
+stop-timeout = 30
+reload-signal = "HUP"
+restart-delay = 5

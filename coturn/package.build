@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: coturn turnserver
 
 pkgname=coturn
 pkgver=4.19.2
-pkgrel=1
+pkgrel=2
 pkgdesc='Open-source implementation of TURN and STUN server'
 arch=(x86_64)
 url=https://github.com/coturn/coturn
@@ -12,10 +11,12 @@ depends=(libevent postgresql-libs libmariadbclient hiredis sqlite)
 backup=(etc/turnserver/turnserver.conf)
 source=($pkgname-$pkgver.tar.gz::$url/archive/$pkgver.tar.gz
         turnserver.sysusers
-        turnserver.tmpfiles)
+        turnserver.tmpfiles
+        'turnserver.toml')
 sha256sums=('2c80e4dffd0eb410951ba469f5cf8bd9b4a0658afc72d816f5c519c0c988d75c'
             '11514a04ca93195502d48374d6163e8e17f6f00043d92b20180fa8f570f2e25a'
-            '5b45a75cf3aff6fb39a673918aed40a36dd953aacdc9f9d50494107e236f5c0e')
+            '5b45a75cf3aff6fb39a673918aed40a36dd953aacdc9f9d50494107e236f5c0e'
+            '4d20cc9a1a70cb610e3729899c15ec2359d0ff04e22f7f13773a8d3e95839858')
 
 build() {
   cd coturn-$pkgver
@@ -56,4 +57,6 @@ package() {
 
   # Remove unneeded executable bits
   find {etc,usr/include,usr/lib,usr/share,var} -type f ! -name '*.sh' ! -name '*.pl' -exec chmod 644 {} +
+
+  install -Dm644 "$srcdir/turnserver.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

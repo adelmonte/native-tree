@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: prometheus-elasticsearch-exporter
 
 pkgname=prometheus-elasticsearch-exporter
 pkgver=1.11.0
-pkgrel=1
+pkgrel=2
 
 pkgdesc='Elasticsearch stats exporter for Prometheus'
 url='https://github.com/prometheus-community/elasticsearch_exporter'
@@ -18,11 +17,13 @@ backup=('etc/conf.d/prometheus-elasticsearch-exporter')
 
 source=("$pkgname-$pkgver.tar.gz::https://github.com/prometheus-community/elasticsearch_exporter/archive/v$pkgver.tar.gz"
         prometheus-elasticsearch-exporter.conf
-        prometheus-elasticsearch-exporter.sysusers)
+        prometheus-elasticsearch-exporter.sysusers
+        'prometheus-elasticsearch-exporter.toml')
 
 sha256sums=('ba4dd128bd5b4362bbde9063979e21fbc71b0b351673f4a12cecefbc566521d8'
             '5e02085a3aee96ff0364921f3195abdb08c0be8dca2fc3731b2b327e772d4b45'
-            '63c3513b6c37eb81e0ab94bccdcc96a5f7f71f491678e743485852d3691ecae6')
+            '63c3513b6c37eb81e0ab94bccdcc96a5f7f71f491678e743485852d3691ecae6'
+            '0fbebba0724707c700e8cccdbf30d5b6a425ae08efb66a15e06f95342e7c45a3')
 
 build() {
   cd elasticsearch_exporter-$pkgver
@@ -53,4 +54,6 @@ package()  {
   cd elasticsearch_exporter-$pkgver
 
   install -Dm755 elasticsearch_exporter "$pkgdir"/usr/bin/prometheus-elasticsearch-exporter
+
+  install -Dm644 "$srcdir/prometheus-elasticsearch-exporter.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

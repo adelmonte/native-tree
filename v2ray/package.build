@@ -1,0 +1,60 @@
+# Maintainer: adelmonte
+
+pkgname=v2ray
+pkgver=5.53.0
+pkgrel=2
+pkgdesc="A platform for building proxies to bypass network restrictions"
+arch=(x86_64)
+url="https://github.com/v2fly/v2ray-core"
+license=('MIT')
+depends=('glibc' 'v2ray-domain-list-community' 'v2ray-geoip')
+makedepends=('go' 'git')
+backup=(etc/v2ray/config.json)
+source=("git+https://github.com/v2fly/v2ray-core.git#tag=v$pkgver"
+        'v2ray-users.conf'
+        'v2ray.toml'
+        'v2ray@.toml')
+sha512sums=('c3c1903a60f6911ab4d0e40080fd1592e306497b097759ce848d52c8e7d3a3cb1e1a8d962201826fb39ae9ba349c8d03477179aae4c91ca37033a27a82d80a5a'
+            'aa2a185ddbea67e4ccc177cfe04c75f7393b90078274845b4dadf5d079d3da1b3ab969952d57fbdd10d0ed49e638671a832cf329f9ea1e7140d73db49ef76c8e'
+            '49a63cd2c57512b43b6fe8ba9635e8f79eb1ee79eac0537889e09425c86660ef04fddf1625a26255de5d004e657f2703efc4622e6731b1d4f2672d9dbbe98d2a'
+            '98a6b57d967e37934523d4f0b66a1707a6f6865ec06070c9f211b3783ae0af83c86dbb3c3c0b29b0d7d7f82d2a32ba37875e5a8fd9f1996622cd43aa25662247')
+
+prepare() {
+  cd v2ray-core
+
+  export GOPATH="${srcdir}"
+  go mod download -modcacherw -x
+}
+
+build() {
+  cd v2ray-core
+  export GOPATH="${srcdir}"
+  export GOFLAGS="-buildmode=pie -mod=readonly -modcacherw"
+  export CGO_LDFLAGS="${LDFLAGS}"
+  export CGO_CFLAGS="${CFLAGS}"
+  export CGO_CXXFLAGS="${CXXFLAGS}"
+  export CGO_CPPFLAGS="${CPPFLAGS}"
+  go build -ldflags "-compressdwarf=false -linkmode external" -o v2ray ./main
+}
+
+check() {
+  export GOPATH="${srcdir}"
+  export GOFLAGS="-buildmode=pie -mod=readonly -modcacherw"
+  export CGO_LDFLAGS="${LDFLAGS}"
+  export CGO_CFLAGS="${CFLAGS}"
+  export CGO_CXXFLAGS="${CXXFLAGS}"
+  export CGO_CPPFLAGS="${CPPFLAGS}"
+  cd v2ray-core
+  go test -tags json -v -timeout 30m ./...
+}
+
+package() {
+  cd v2ray-core
+  install -Dm644 LICENSE -t "$pkgdir"/usr/share/licenses/v2ray/
+  install -Dm644 release/config/*.json -t "$pkgdir"/etc/v2ray/
+  install -Dm755 v2ray -t "$pkgdir"/usr/bin/
+
+  install -Dm644 "$srcdir/v2ray.toml" "$srcdir/v2ray@.toml" -t "$pkgdir/usr/lib/supervisor/"
+
+  install -Dm644 "$srcdir/v2ray-users.conf" -t "$pkgdir/usr/lib/sysusers.d/"
+}

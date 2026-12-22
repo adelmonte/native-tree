@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: dae
 
 pkgname=dae
 pkgver=2.1.3
-pkgrel=1
+pkgrel=2
 pkgdesc="A high-performance transparent proxy solution based on eBPF"
 arch=(x86_64)
 url="https://github.com/daeuniverse/${pkgname}"
@@ -11,8 +10,10 @@ license=('AGPL-3.0-or-later')
 depends=('glibc' 'v2ray-domain-list-community' 'v2ray-geoip')
 makedepends=('clang' 'go')
 backup=("etc/${pkgname}/config.${pkgname}")
-source=("${pkgname}-${pkgver}.tar.xz::${url}/releases/download/v${pkgver}/${pkgname}-full-src.tar.xz")
-sha256sums=('36c5ec1c05c229cf5735d1368eec4940890f830e5b757b046140c7bc9abd077c')
+source=("${pkgname}-${pkgver}.tar.xz::${url}/releases/download/v${pkgver}/${pkgname}-full-src.tar.xz"
+        'dae.toml')
+sha256sums=('36c5ec1c05c229cf5735d1368eec4940890f830e5b757b046140c7bc9abd077c'
+            '0c35a201a15ce1d16a2c7875b6ff916ef68a082a581233c6a780f7e774e8cd56')
 options=('!lto')
 
 prepare() {
@@ -54,4 +55,6 @@ package() {
 
 	install -d "${pkgdir}/usr/share/${pkgname}/"
 	ln -vs /usr/share/v2ray/geo{ip,site}.dat "${pkgdir}/usr/share/${pkgname}/"
+
+	install -Dm644 "$srcdir/dae.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

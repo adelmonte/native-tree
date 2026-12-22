@@ -1,0 +1,12 @@
+description = "Runs Java web programs (Tomcat 9)"
+# Options for Java: env = { CATALINA_OPTS = "..." }, with svctrl edit tomcat9.
+run = ["sh", "-c", '''
+install -d -m 775 -o tomcat9 -g tomcat9 /var/tmp/tomcat9 /var/tmp/tomcat9/temp /var/tmp/tomcat9/work
+exec jsvc -nodetach -Dcatalina.home=/usr/share/tomcat9 -Dcatalina.base=/usr/share/tomcat9 -Djava.io.tmpdir=/var/tmp/tomcat9/temp \
+  -cp /usr/share/java/commons-daemon.jar:/usr/share/java/eclipse-ecj.jar:/usr/share/tomcat9/bin/bootstrap.jar:/usr/share/tomcat9/bin/tomcat-juli.jar \
+  -user tomcat9 -java-home /usr/lib/jvm/default-runtime -pidfile /run/tomcat9.pid \
+  $CATALINA_OPTS org.apache.catalina.startup.Bootstrap
+''']
+needs = ["early"]
+after = ["network", "postgresql", "mariadb"]
+stop-timeout = 60

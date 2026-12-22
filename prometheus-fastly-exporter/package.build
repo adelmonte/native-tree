@@ -1,10 +1,9 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: prometheus-fastly-exporter
 
 pkgname=prometheus-fastly-exporter
 _pkgname=fastly-exporter
 pkgver=10.5.0
-pkgrel=1
+pkgrel=2
 pkgdesc="A Prometheus exporter for the Fastly Real-time Analytics API"
 url="https://github.com/fastly/fastly-exporter"
 arch=(x86_64)
@@ -15,9 +14,13 @@ provides=("${_pkgname}")
 replaces=("${_pkgname}")
 backup=("etc/conf.d/${pkgname}")
 source=("git+${url}.git#tag=v${pkgver}?signed"
-        "${pkgname}.conf")
+        "${pkgname}.conf"
+        'prometheus-fastly-exporter-users.conf'
+        'prometheus-fastly-exporter.toml')
 sha256sums=('0984bd519d5410d239196adad988d46ae13e04baeaf9a4a0f5a9342bee2a3318'
-            '42c9d577ada85a5bb35fea5879142523c19593814340ec6fb8ad079e568c4945')
+            '42c9d577ada85a5bb35fea5879142523c19593814340ec6fb8ad079e568c4945'
+            '67186f400a3ef10898b3b8687e771ab205060daef00ed496ba4227aad3edbdc4'
+            '899a7d42243535d1b5ba1bf8abc37933136ac91d2804db556bcfbce36428e281')
 validpgpkeys=('579A3981735976C495E14BBD5502B4407A5DED4D') # Lukas Eklund
 
 prepare(){
@@ -50,4 +53,8 @@ package() {
 	install -Dm 755 "build/${_pkgname}" "${pkgdir}/usr/bin/${pkgname}"
 	install -Dm 644 "${srcdir}/${pkgname}.conf" "${pkgdir}/etc/conf.d/${pkgname}"
 	install -Dm 644 README.md "${pkgdir}/usr/share/doc/${pkgname}/README.md"
+
+	install -Dm644 "$srcdir/prometheus-fastly-exporter.toml" -t "$pkgdir/usr/lib/supervisor/"
+
+	install -Dm644 "$srcdir/prometheus-fastly-exporter-users.conf" -t "$pkgdir/usr/lib/sysusers.d/"
 }

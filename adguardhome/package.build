@@ -1,21 +1,22 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: adguardhome
 
 pkgname=adguardhome
 _name=AdGuardHome
 pkgver=1.0.2
-pkgrel=1
+pkgrel=2
 epoch=1
 pkgdesc='Network-wide ads and trackers blocking DNS server'
 arch=(x86_64)
 url='https://github.com/AdguardTeam/AdGuardHome'
 license=(GPL-3.0-only)
 source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz"
-        $pkgname.sysusers)
+        $pkgname.sysusers
+        'adguardhome.toml')
 makedepends=(go nodejs npm git)
 depends=(glibc)
 b2sums=('4a868cafe72dcdd4461d1b3c9ee4cc04d4f2f0d76e1344c2b998747fd75758bc30ad570fe38599cdc3fa77f77ffb652d56385df870b496bcea43b6a319df8d5b'
-        '39c0caacf9261d1be4668086701b4b207ec63f40f575dd322bdb37b1e6796ab89d7bbc56806867ddf11a0c71bcac5f62629518a3065cbcb2eea340ab8272abb4')
+        '39c0caacf9261d1be4668086701b4b207ec63f40f575dd322bdb37b1e6796ab89d7bbc56806867ddf11a0c71bcac5f62629518a3065cbcb2eea340ab8272abb4'
+        'a80daefbf136ab4570f4177939640d71651976afb3a33b0a92cacec3e1fde3094eb71e1a0b9dc65f7f41d754f054194a9a6717a49bc764bfb6cc5cd1c11e2e73')
 
 prepare() {
   cd $_name-$pkgver
@@ -46,6 +47,8 @@ package() {
   install -Dm644 $pkgname.sysusers "$pkgdir"/usr/lib/sysusers.d/$pkgname.conf
   install -dm755 "$pkgdir"/etc
   ln -s /var/lib/$pkgname/$_name.yaml "$pkgdir"/etc/$pkgname.yaml
+
+  install -Dm644 "$srcdir/adguardhome.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 # vim:set ts=2 sw=2 et:

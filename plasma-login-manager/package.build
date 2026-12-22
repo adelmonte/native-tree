@@ -1,11 +1,10 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: plasmalogin
 # Needs systemd: its project has no build without.
 
 pkgname=plasma-login-manager
 pkgver=6.8.4
 _dirver=$(echo $pkgver | cut -d. -f1-3)
-pkgrel=1
+pkgrel=2
 arch=(x86_64)
 pkgdesc='Plasma Login Manager'
 url='https://kde.org/plasma-desktop/'
@@ -36,9 +35,11 @@ depends=(glibc
 makedepends=(extra-cmake-modules
              qt6-tools)
 groups=(plasma)
-source=(https://download.kde.org/stable/plasma/$_dirver/$pkgname-$pkgver.tar.xz{,.sig})
+source=(https://download.kde.org/stable/plasma/$_dirver/$pkgname-$pkgver.tar.xz{,.sig}
+        'plasmalogin.toml')
 sha256sums=('992ccbe561d4128250a0ebb6305688c0a8132829a1e7a86da7fd684249da04b3'
-            'SKIP')
+            'SKIP'
+            '9e314a14ee73d49cd8074c722b62e6a7b7512985d41e7aa95badfd19c30f379a')
 validpgpkeys=('E0A3EB202F8E57528E13E72FD7574483BB57B18D'  # Jonathan Esk-Riddell
               '58743C0A93487794BC44ECE873C3D7758E7A544A'  # Bhushan Shah
               'D07BD8662C56CB291B316EB2F5675605C74E02CF'  # David Edmundson
@@ -53,4 +54,6 @@ build() {
 
 package() {
   DESTDIR="$pkgdir" cmake --install build
+
+  install -Dm644 "$srcdir/plasmalogin.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

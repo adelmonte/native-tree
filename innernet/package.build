@@ -1,17 +1,20 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: innernet-server@ innernet@
 
 pkgname=innernet
 pkgver=2.0.0
-pkgrel=1
+pkgrel=2
 pkgdesc="A private network system that uses WireGuard under the hood"
 arch=(x86_64)
 url="https://github.com/tonarino/innernet"
 license=('MIT')
 depends=('sqlite')
 makedepends=('rust' 'git' 'clang' 'llvm')
-source=("$url/archive/v$pkgver/$pkgname-$pkgver.tar.gz")
-sha256sums=('1429e8546dcafe508c2f9f94a51d65aea64c8049619fef971997ae9e0fdbc79a')
+source=("$url/archive/v$pkgver/$pkgname-$pkgver.tar.gz"
+        'innernet-server@.toml'
+        'innernet@.toml')
+sha256sums=('1429e8546dcafe508c2f9f94a51d65aea64c8049619fef971997ae9e0fdbc79a'
+            '3acb902b6d7262fced831ad78296781cf5cdba03740cebf2f2dff180294e9070'
+            'c09d7e5679e6579ada85ee991c4e6290a51655a4338781a7d49fa8b80d5028c9')
 options=('!lto')
 
 prepare() {
@@ -44,6 +47,8 @@ package() {
 
   install -Dm 644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm 644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+
+  install -Dm644 "$srcdir/innernet-server@.toml" "$srcdir/innernet@.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 # vim:set ts=2 sw=2 et:

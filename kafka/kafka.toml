@@ -1,0 +1,10 @@
+description = "Passes streams of messages between programs (Kafka)"
+run = ["sh", "-c", '''
+install -d -m 750 -o kafka -g kafka /run/kafka /var/log/kafka /var/lib/kafka
+exec setpriv --reuid=kafka --regid=kafka --init-groups kafka-server-start.sh /etc/kafka/server.properties
+''']
+working-dir = "/var/lib/kafka"
+needs = ["early"]
+after = ["network"]
+env = { KAFKA_PID_DIR = "/run/kafka/", LOG_DIR = "/var/log/kafka", KAFKA_LOG4J_OPTS = "-Dlog4j.configurationFile=/etc/kafka/log4j2.yaml" }
+stop-timeout = 120

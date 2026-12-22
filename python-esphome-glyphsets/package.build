@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=python-esphome-glyphsets
+_name=${pkgname#python-}
+pkgver=0.2.1
+pkgrel=1
+pkgdesc='A lightweight version of glyphsets for ESPHome'
+arch=(any)
+url="https://github.com/esphome-libs/$_name"
+license=(Apache-2.0)
+depends=(python)
+makedepends=(python-build python-installer python-wheel python-setuptools git)
+checkdepends=(python-pytest)
+source=("git+$url.git#tag=v$pkgver"
+        git+https://github.com/googlefonts/glyphsets.git)
+b2sums=('16a0cbda42e57168b44dddbe81d77154426ab17c49dc922f2481e73c670e1b096a56d6fb014a2a106c397b1cd73ffcf32af019d960d72b37df4782c955bcc390'
+        'SKIP')
+
+prepare() {
+  cd $_name
+  git submodule init
+  git config submodule.src/esphome_glyphsets/glyphsets.url "$srcdir/glyphsets"
+  git -c protocol.file.allow=always submodule update
+}
+
+build() {
+  cd $_name
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd $_name
+  # upstream addopts enable pytest-cov
+  python -m pytest -o addopts=
+}
+
+package() {
+  cd $_name
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}
+
+# vim:set ts=2 sw=2 et:

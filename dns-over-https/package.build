@@ -1,0 +1,58 @@
+# Maintainer: adelmonte
+
+pkgname=dns-over-https
+pkgver=2.4.0
+pkgrel=2
+pkgdesc="Client and server software to query DNS over HTTPS, using Google DNS-over-HTTPS protocol"
+url="https://github.com/m13253/dns-over-https"
+arch=(x86_64)
+license=('MIT')
+backup=('etc/dns-over-https/doh-client.conf'
+        'etc/dns-over-https/doh-server.conf')
+provides=('dns-over-https-client' 'dns-over-https-server')
+makedepends=('go' 'git')
+options=('!lto')
+source=("git+https://github.com/m13253/dns-over-https.git#tag=v$pkgver"
+        'dns-over-https-users.conf'
+        'doh-client.toml'
+        'doh-server.toml')
+sha256sums=('aa9b04c5600fb810e5fb9f2cf400f376363b97a2cd0002a3e524b3121fa0841d'
+            '34f16395ec3768dac62e7be58364eeba0a1a04b7991a61a086369685f370234f'
+            '3c79331fbb4f554b8c5352a1a18d88c981d2dd74776ff8b8464fa80dbdc43307'
+            '0d13981cc2d58789f5a7a5b8cf83b44a99af53e78b68c29e0804311d30586264')
+
+build() {
+  cd "$pkgname"
+  export GOFLAGS="-buildmode=pie -trimpath"
+  export CGO_LDFLAGS="${LDFLAGS}"
+  export CGO_CFLAGS="${CFLAGS}"
+  export CGO_CPPFLAGS="${CPPFLAGS}"
+  go build -v -o client ./doh-client
+  go build -v -o server ./doh-server
+}
+
+check(){
+  export GOFLAGS="-buildmode=pie -trimpath"
+  export CGO_LDFLAGS="${LDFLAGS}"
+  export CGO_CFLAGS="${CFLAGS}"
+  export CGO_CPPFLAGS="${CPPFLAGS}"
+  cd "$pkgname"
+  go test -v ./...
+}
+
+package() {
+  cd "$pkgname"
+  install -Dm755 client "$pkgdir"/usr/bin/doh-client
+  install -Dm644 doh-client/doh-client.conf -t "$pkgdir"/etc/dns-over-https/
+  install -Dm755 NetworkManager/dispatcher.d/doh-client -t "$pkgdir"/etc/NetworkManager/dispatcher.d/
+
+  install -Dm755 server "$pkgdir"/usr/bin/doh-server
+  install -Dm644 doh-server/doh-server.conf -t "$pkgdir"/etc/dns-over-https/
+  install -Dm755 NetworkManager/dispatcher.d/doh-server -t "$pkgdir"/etc/NetworkManager/dispatcher.d/
+
+  install -Dm644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname/
+
+  install -Dm644 "$srcdir/doh-client.toml" "$srcdir/doh-server.toml" -t "$pkgdir/usr/lib/supervisor/"
+
+  install -Dm644 "$srcdir/dns-over-https-users.conf" -t "$pkgdir/usr/lib/sysusers.d/"
+}

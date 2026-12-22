@@ -1,0 +1,14 @@
+description = "Hides UDP in other traffic (udp2raw), as /etc/udp2raw/{arg}.conf says"
+# After a crash its firewall rule stays until the next start.
+run = ["sh", "-c", '''
+udp2raw --conf-file /etc/udp2raw/{arg}.conf --clear
+udp2raw --conf-file /etc/udp2raw/{arg}.conf --gen-add || exit
+echo $$ >/run/udp2raw.{arg}.pid
+exec setpriv --reuid=udp2raw --regid=udp2raw --init-groups --inh-caps=+net_raw --ambient-caps=+net_raw udp2raw --conf-file /etc/udp2raw/{arg}.conf
+''']
+stop = ["sh", "-c", '''
+udp2raw --conf-file /etc/udp2raw/{arg}.conf --clear
+kill "$(cat /run/udp2raw.{arg}.pid)"
+''']
+needs = ["early"]
+wants = ["network"]

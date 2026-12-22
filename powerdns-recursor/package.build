@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: pdns-recursor pdns-recursor@
 
 pkgname=powerdns-recursor
 pkgver=5.4.9
-pkgrel=1
+pkgrel=2
 pkgdesc='Resolving DNS server'
 arch=(x86_64)
 url='https://www.powerdns.com/'
@@ -37,10 +36,14 @@ provides=('pdns-recursor')
 conflicts=('pdns-recursor')
 backup=('etc/powerdns/recursor.conf')
 source=(https://downloads.powerdns.com/releases/pdns-recursor-${pkgver}.tar.xz{,.asc}
-        sysusers.conf)
+        sysusers.conf
+        'pdns-recursor.toml'
+        'pdns-recursor@.toml')
 sha512sums=('3be462a890191afe11f5911fc43a92d99c6a68f7f21cfd0cb0101371b9442e7571b223de337cc61e350fa3d8fde9564bfcc5f38490ec830d114dc6125e664e49'
             'SKIP'
-            '7aada0f186bc1cd6af9a4af598511e7f517f0c103973397d260796c8e83c789d720990579d6ccba53e4aa4a8a6c5b2107f4d32d09ce9a72118ae5030b03bb6ab')
+            '7aada0f186bc1cd6af9a4af598511e7f517f0c103973397d260796c8e83c789d720990579d6ccba53e4aa4a8a6c5b2107f4d32d09ce9a72118ae5030b03bb6ab'
+            '9b4217fc13f1502123e124bd882c3f39988450b24f2023be3ae55e4033598d40a425bc0ba46d3d45b798af8d2ed4512ae80b8aa943b8a8429b71b5a8f1b19948'
+            'c9c33d1461f1b5762d0ee53c73d37ec17f059e91fe57202c64d2967a5ec2a86233cd4d35a549abe9101ae886350795d669524e249ea6071375bd4b8bdee6fb8f')
 validpgpkeys=('990C3D0EAC7C275DC6B18436EACAB90B1963EC2B'  # Moerbeek, Otto
               'FBAE0323821C7706A5CA151BDCF513FA7EED19F3'  # van Dijk, Peter
               '16E12866B7738C73976A57436FFC33439B0D04DF') # Winkels, Erik
@@ -78,6 +81,8 @@ package() {
 
   mv "${pkgdir}/etc/powerdns/recursor.yml-dist" "${pkgdir}/etc/powerdns/recursor.conf"
   install -Dm 644 "${srcdir}/sysusers.conf" "${pkgdir}/usr/lib/sysusers.d/powerdns-recursor.conf"
+
+  install -Dm644 "$srcdir/pdns-recursor.toml" "$srcdir/pdns-recursor@.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 # vim: ts=2 sw=2 et:

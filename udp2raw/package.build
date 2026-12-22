@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: udp2raw@
 
 pkgname=udp2raw
 pkgver=20261129.0
-pkgrel=1
+pkgrel=2
 pkgdesc='A tunnel that turns UDP traffic into encrypted UDP/FakeTCP/ICMP traffic using raw sockets'
 url='https://github.com/wangyu-/udp2raw'
 arch=(x86_64)
@@ -13,8 +12,12 @@ conflicts=('udp2raw-tunnel')
 provides=('udp2raw-tunnel')
 replaces=('udp2raw-tunnel')
 license=('MIT')
-source=("git+https://github.com/wangyu-/udp2raw.git#tag=$pkgver")
-sha512sums=('9e420ad3ce35bde360a3e6cc0930613680ee821eb63efc02ba0df0023c12a0a2076488cabdbfaa0157141bf8a16bb82de6d20c28b92d4b1dd0adb4c36400c755')
+source=("git+https://github.com/wangyu-/udp2raw.git#tag=$pkgver"
+        'udp2raw-users.conf'
+        'udp2raw@.toml')
+sha512sums=('9e420ad3ce35bde360a3e6cc0930613680ee821eb63efc02ba0df0023c12a0a2076488cabdbfaa0157141bf8a16bb82de6d20c28b92d4b1dd0adb4c36400c755'
+            '993d264d74b453ba45e6006ce33251ec401cbd4b8c149e922d8b812348a71e515ed680851808c1dc91ce07cf41d4931f7436087cb8df53620fa06c0956277055'
+            '2fd673ddb73ed1aa7e5f75c96bbe0b6248424501f7eb5e9b846fde48c498c1b0878fecb50cec0351166a285fff1ec6105704ce6cfeb27cb3977a952ffbe4343c')
 
 build() {
   cd udp2raw
@@ -27,4 +30,8 @@ package() {
   install -Dm644 example.conf -t "$pkgdir"/etc/udp2raw/
   install -Dm644 LICENSE.md "$pkgdir"/usr/share/licenses/$pkgname/LICENSE
   install -Dm644 README.md "$pkgdir"/usr/share/doc/$pkgname/README.md
+
+  install -Dm644 "$srcdir/udp2raw@.toml" -t "$pkgdir/usr/lib/supervisor/"
+
+  install -Dm644 "$srcdir/udp2raw-users.conf" -t "$pkgdir/usr/lib/sysusers.d/"
 }

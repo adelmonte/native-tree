@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=shadowsocks-rust
+pkgver=1.25.0
+pkgrel=2
+pkgdesc='A Rust port of shadowsocks'
+arch=(x86_64)
+url='https://github.com/shadowsocks/shadowsocks-rust'
+license=('MIT')
+depends=('glibc' 'libgcc' 'libstdc++' 'openssl' 'rocksdb' 'zstd')
+makedepends=('git' 'cargo' 'clang' 'cmake')
+source=("git+https://github.com/shadowsocks/shadowsocks-rust.git#tag=v$pkgver"
+        'shadowsocks-rust-server@.toml'
+        'shadowsocks-rust-users.conf'
+        'shadowsocks-rust@.toml')
+sha512sums=('7258469e8784a72c934e6ba63bb007218460579661246a1d209f80e7d0288bfc7269006cdc91addfaeca79acd82918ee8bcea88a802eb9b7b075144a16d13818'
+            '9932a3e44a1e9569669b7d37243c2003b88855d939d85468058de5918bfe7c9f49c71d96aafe81ff99b31e9e2d43079562a7992a83901ca258d4e19605ca1c40'
+            '61de4f8491ca23ce492957b95dc73ef298cb156741e9cb53e25a18717882f1f8b5f174165584d9508d69d4f57cec7d9fd2e3857b1ba8b7b04526c0b1285f7f75'
+            'b804e542bd3baafd9edf457ab365e2bf670182aeda78643e36668554a8d1fe701ee1a4bb7b88681509d026e8c3b2e5c3b4f7533368b8ffc79d1eb90d531e9c0f')
+
+prepare() {
+  cd shadowsocks-rust
+  export CARGO_HOME="$srcdir"
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd shadowsocks-rust
+  CFLAGS+=' -ffat-lto-objects'
+  export CARGO_HOME="$srcdir"
+  export CARGO_PROFILE_RELEASE_DEBUG=2
+  export CARGO_PROFILE_RELEASE_STRIP=false
+  export CARGO_PROFILE_RELEASE_LTO=true
+  export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
+  export ZSTD_SYS_USE_PKG_CONFIG=1
+  export ROCKSDB_LIB_DIR=/usr/lib
+  cargo build --release --frozen --features full-extra
+}
+
+package() {
+  cd shadowsocks-rust
+  install -Dm755 target/release/{sslocal,ssserver,ssurl,ssmanager,ssservice} -t "$pkgdir"/usr/bin/
+  install -Dm644 examples/config_ext.json "$pkgdir"/etc/$pkgname/config_ext_rust.json.example
+  install -Dm644 examples/config.json "$pkgdir"/etc/$pkgname/config_rust.json.example
+  install -Dm644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname/
+
+  install -Dm644 "$srcdir/shadowsocks-rust-server@.toml" "$srcdir/shadowsocks-rust@.toml" -t "$pkgdir/usr/lib/supervisor/"
+
+  install -Dm644 "$srcdir/shadowsocks-rust-users.conf" -t "$pkgdir/usr/lib/sysusers.d/"
+}

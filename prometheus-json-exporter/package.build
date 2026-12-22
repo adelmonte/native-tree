@@ -1,10 +1,9 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: prometheus-json-exporter systemd
 
 pkgname=prometheus-json-exporter
 _pkgname=json_exporter
 pkgver=0.8.0
-pkgrel=1
+pkgrel=2
 pkgdesc="Prometheus exporter which scrapes remote JSON by JSONPath"
 arch=(x86_64)
 url="https://github.com/prometheus-community/json_exporter"
@@ -15,8 +14,12 @@ options=(!lto)
 backup=(etc/prometheus/json.yml)
 source=(
   "$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz"
+  'prometheus-json-exporter-users.conf'
+  'prometheus-json-exporter.toml'
 )
-sha512sums=('59abccdcfc68306566b031fedc9c6daf142c54987e265052666c2c680398ba0d0a7c3c67e1d4269863fa04bba0a0cf4a73c7f62ab1f6690ca36b6b93cf70359d')
+sha512sums=('59abccdcfc68306566b031fedc9c6daf142c54987e265052666c2c680398ba0d0a7c3c67e1d4269863fa04bba0a0cf4a73c7f62ab1f6690ca36b6b93cf70359d'
+            'c1c0b952a7bd3caa5ad00c019a3506ba2ec1805cf0de0b9592be1f7e4db7943d0ee7ef2fc30b2190b29b05920297f0236834bcc438a9de2ffd8879443f68ae8f'
+            'f6a3bc6608399d13dc6f158c05ab7e4305140dd3d98063f762c03fed33551ab8c8a0a33988a0dfc356110510a60a9ffe1988d1507af45349f1dccecd62bb17f2')
 
 prepare() {
   cd "$_pkgname-$pkgver"
@@ -56,4 +59,8 @@ package() {
 
   # binary
   install -Dm755 "$_pkgname-$pkgver/build/$_pkgname" "$pkgdir/usr/bin/$pkgname"
+
+  install -Dm644 "$srcdir/prometheus-json-exporter.toml" -t "$pkgdir/usr/lib/supervisor/"
+
+  install -Dm644 "$srcdir/prometheus-json-exporter-users.conf" -t "$pkgdir/usr/lib/sysusers.d/"
 }

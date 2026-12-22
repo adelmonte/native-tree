@@ -1,0 +1,8 @@
+description = "Finds names for others (PowerDNS Recursor), as recursor-{arg} in /etc/powerdns says"
+run = ["sh", "-c", '''
+install -d -o pdns-recursor -g pdns-recursor /run/pdns-recursor-{arg}
+exec setpriv --reuid=pdns-recursor --regid=pdns-recursor --init-groups --inh-caps=+net_bind_service,+chown --ambient-caps=+net_bind_service,+chown pdns_recursor --config-name={arg} --daemon=no --write-pid=no --disable-syslog --log-timestamp=no
+''']
+needs = ["early"]
+after = ["network"]
+max-open-files = 16384

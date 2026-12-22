@@ -1,0 +1,12 @@
+description = "Reads news feeds for you (Miniflux)"
+# It speaks sd_notify by itself, without libsystemd.
+run = ["sh", "-c", '''
+install -d -o miniflux -g miniflux /run/miniflux
+exec setpriv --reuid=miniflux --regid=miniflux --init-groups --inh-caps=+net_bind_service --ambient-caps=+net_bind_service miniflux
+''']
+ready = "notify"
+needs = ["early"]
+after = ["network", "postgresql"]
+env-file = "/etc/miniflux.conf"
+restart = "always"
+restart-delay = 5

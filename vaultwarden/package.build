@@ -1,0 +1,89 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: systemd vaultwarden
+
+pkgname=vaultwarden
+pkgver=1.37.5
+pkgrel=1
+pkgdesc='Unofficial Bitwarden compatible server written in Rust'
+arch=(x86_64)
+url=https://github.com/dani-garcia/vaultwarden
+license=(AGPL-3.0-only)
+depends=(
+  libgcc
+  glibc
+  openssl
+  sqlite
+  zstd
+)
+depends_x86_64=(postgresql-libs)
+makedepends=(
+  git
+  rust
+)
+optdepends=('vaultwarden-web: for the web app')
+backup=(etc/vaultwarden.env)
+options=(!lto)
+source=(
+  "git+$url.git#tag=$pkgver"
+  sysusers.conf
+  tmpfiles.conf
+  env-overrides.patch
+)
+sha512sums=('2cc53c766533b8bd5d8d1c76397972190ef8b12c1f691f7495d06bb502e5e1146a3e7b932a3dd225304cadf5547cfc6cd4ffe38efde8e814ce8fd49ee281f3b1'
+            'd133aec7f75cc5653e847e81bd11c36374eb20da62b2e197bbdcd306ef9c5d4d1de9fc41b7afe88645bebecc1397f64089bfd57c22eb2c9fb83b1da7b44c23aa'
+            'efbe316f8d22f14c88b5020ea163b58a42e9a0de1028d04af6e439276a55eefc7f7631dd9c4aee5cf5ca2fb642e4fa5b31eedef4370d6d785e106474c0940afe'
+            'd4cf485df835139d90b0afa32cf7cc1d5f7db3b6748d6dcdc347cc40b40ac9afa54e723a818c63d1adbd9bcac37b8c47610c66d0622cdabf5796c56ca230fa9f')
+b2sums=('b218456208de12f3b58e78db006eb94a66c3c766c20e26c285227818393f2843f06af481a4fd5609f2ca9dfb1b5fc6bfee558a99615823f699e605510de6dc83'
+        'bfda155679ece4df7fa364eaa0d8dbe2f08701a83f5e438282ec7e6ab56afe741c9820ae6fe2da5c9d7691c647fb4c862c4bed588eee248f0de943cec155f392'
+        '9cdcd6c997c884eb3c1ad0c9b8cd91e68ec6762a27f9b80a7eb6c0cb1ffa4e500a654da6f17e9f985cc67add154efe737761f74e4e5f72892fc0e9d457314973'
+        '70df10f36eb2e95366ce0cf343ca5a2aa98a6d363820172b5e452b9441931a21e9e6acbc08d68215c37cec1bed53707885e4216692309c601c8791a24131b9a0')
+
+prepare() {
+  cd $pkgname
+
+  # download dependencies
+  cargo fetch --locked --target host-tuple
+
+  patch --forward --strip=1 --input="$srcdir/env-overrides.patch"
+}
+
+build() {
+  cd $pkgname
+
+  export VW_VERSION=$pkgver
+  export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
+  export ZSTD_SYS_USE_PKG_CONFIG=1
+  if [[ $(getconf LONG_BIT) -eq 32 ]]; then
+    # workaround for 32-bit systems
+    # https://github.com/dani-garcia/vaultwarden/issues/4320
+    cargo build --profile release-low --frozen --features sqlite
+  else
+    cargo build --release --frozen --features postgresql,sqlite,s3
+  fi
+}
+
+check() {
+  export VW_VERSION=$pkgver
+  export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
+  export ZSTD_SYS_USE_PKG_CONFIG=1
+  cd $pkgname
+
+  if [[ $(getconf LONG_BIT) -eq 32 ]]; then
+    cargo test --frozen --features sqlite
+  else
+    cargo test --frozen --features postgresql,sqlite,s3
+  fi
+}
+
+package() {
+  install -vDm644 sysusers.conf "$pkgdir/usr/lib/sysusers.d/$pkgname.conf"
+  install -vDm644 tmpfiles.conf "$pkgdir/usr/lib/tmpfiles.d/$pkgname.conf"
+
+  cd $pkgname
+
+  # configuration
+  install -Dm640 .env.template "$pkgdir/etc/$pkgname.env"
+
+  # binary
+  install -vDm755 -t "$pkgdir/usr/bin" target/release*/$pkgname
+}

@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: prometheus-redis-exporter
 
 pkgname=prometheus-redis-exporter
 pkgver=1.100.0
-pkgrel=1
+pkgrel=2
 
 pkgdesc='Prometheus exporter for ValKey & Redis metrics'
 url='https://github.com/oliver006/redis_exporter'
@@ -17,11 +16,13 @@ backup=('etc/conf.d/prometheus-redis-exporter')
 
 source=("$pkgname-$pkgver.tar.gz::https://github.com/oliver006/redis_exporter/archive/v$pkgver.tar.gz"
         prometheus-redis-exporter.conf
-        prometheus-redis-exporter.sysusers)
+        prometheus-redis-exporter.sysusers
+        'prometheus-redis-exporter.toml')
 
 sha256sums=('d5db1795e4464327e3967ab656a531ef9a2566ca842f152d0cdaf101c9f70044'
             '011b0175cd87600050e33f6e32e0f95bc862f8ac69d46da135f3276beca5a0ea'
-            '6188327303095e80a6e71d0fdfccc6a6dec3ce487cf538387830bd77c05bfb31')
+            '6188327303095e80a6e71d0fdfccc6a6dec3ce487cf538387830bd77c05bfb31'
+            'a65e7755e0654e819af8f86b0e6c5285dc29b26efb026bd0dc33182c9d11657a')
 
 build() {
   cd redis_exporter-$pkgver
@@ -50,4 +51,6 @@ package()  {
   install -Dm644 README.md "${pkgdir}/usr/share/doc/${pkgname}/README.md"
 
   install -Dm755 redis_exporter "${pkgdir}/usr/bin/prometheus-redis-exporter"
+
+  install -Dm644 "$srcdir/prometheus-redis-exporter.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

@@ -1,0 +1,7 @@
+description = "DNS server (PowerDNS), as /etc/powerdns/pdns-{arg}.conf says"
+run = ["sh", "-c", '''
+install -d -o powerdns -g powerdns /run/pdns-{arg}
+exec setpriv --reuid=powerdns --regid=powerdns --init-groups --inh-caps=+net_bind_service,+chown --ambient-caps=+net_bind_service,+chown pdns_server --config-name={arg} --guardian=no --daemon=no --disable-syslog --log-timestamp=no --write-pid=no
+''']
+needs = ["early"]
+after = ["network", "postgresql", "mariadb", "slapd"]

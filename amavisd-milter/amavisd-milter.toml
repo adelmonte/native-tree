@@ -1,0 +1,8 @@
+description = "Stands between a mail server and amavisd"
+run = ["sh", "-c", '''
+umask 007
+install -d -m 750 -o amavis -g mail /run/amavisd-milter
+exec setpriv --reuid=amavis --regid=mail --init-groups amavisd-milter -f -p /run/amavisd-milter/pid -s unix:/run/amavisd-milter/socket -w /var/spool/amavis/tmp -S /run/amavis/sock -m 2
+''']
+needs = ["early"]
+wants = ["amavisd"]

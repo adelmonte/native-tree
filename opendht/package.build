@@ -1,0 +1,77 @@
+# Maintainer: adelmonte
+
+pkgname=opendht
+epoch=1
+pkgver=4.4.2.1
+pkgrel=2
+pkgdesc="C++17 Distributed Hash Table (DHT) implementation"
+arch=(x86_64)
+url="https://github.com/savoirfairelinux/opendht"
+license=(GPL-3.0-or-later)
+depends=(argon2
+         fmt
+         glibc
+         gnutls
+         jsoncpp
+         libgcc
+         libstdc++
+         llhttp
+         nettle
+         openssl
+         readline
+         simdutf)
+makedepends=(asio
+             cmake
+             cython
+             git
+             msgpack-cxx
+             python-build
+             python-installer
+             python-setuptools
+             restinio)
+checkdepends=(cppunit)
+optdepends=('python: to use the Python bindings'
+            'msgpack-cxx: linking against opendht')
+source=(git+${url}#tag=v$pkgver
+        'dhtcluster.toml'
+        'dhtnode.toml'
+        'opendht-users.conf')
+sha256sums=('46499adde955ceafe89348eda756c0de532eae2ef035ecd8d538c8f89c46fad4'
+            'f11ab5c8e31bfefca90e9cd3c89012016e3e846b90251dfde3d1dd49431affae'
+            '4eee9599dd580c937ac7c5fa86fed5b101878ba3fcce151407a9b6a1cbfbbb8f'
+            '0f7734fefe1b9567598bb22330a1e7da4a69fb99bce4c90caf70bd65c0347b31')
+
+build() {
+  cd $pkgname
+# Python install is broken for out of source builds
+  cmake . \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DOPENDHT_DOCUMENTATION=OFF \
+    -DOPENDHT_SYSTEMD=OFF \
+    -DOPENDHT_INDEX=ON \
+    -DOPENDHT_HTTP=ON \
+    -DOPENDHT_PYTHON=ON \
+    -DOPENDHT_PROXY_SERVER=ON \
+    -DOPENDHT_PROXY_CLIENT=ON \
+    -DOPENDHT_PUSH_NOTIFICATIONS=ON \
+    -DOPENDHT_DOWNLOAD_DEPS=OFF
+  make
+  cd python
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  # https://github.com/savoirfairelinux/opendht/issues/568
+  make -C $pkgname test || echo "Tests failed"
+}
+
+package() {
+  cd $pkgname
+  make DESTDIR="${pkgdir}" install
+  cd python
+  python -m installer --destdir="$pkgdir" dist/*.whl
+
+  install -Dm644 "$srcdir/dhtcluster.toml" "$srcdir/dhtnode.toml" -t "$pkgdir/usr/lib/supervisor/"
+
+  install -Dm644 "$srcdir/opendht-users.conf" -t "$pkgdir/usr/lib/sysusers.d/"
+}

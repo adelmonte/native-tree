@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: postgrey
 
 pkgname=postgrey
 pkgver=1.37
-pkgrel=1
+pkgrel=2
 pkgdesc="a Postfix policy server implementing greylisting"
 arch=(any)
 url="https://postgrey.schweikert.ch/"
@@ -18,11 +17,13 @@ backup=(etc/postfix/postgrey_whitelist_recipients
 source=($url/pub/$pkgname-$pkgver.tar.gz
 	postgrey.sysusers
 	postgrey.tmpfiles
-	untaint.patch)
+	untaint.patch
+	'postgrey.toml')
 sha256sums=('ff4d9543f8f5cb0356c30ffe22255d942ac6128da734c376de211c02630fa5f7'
             'ec45fc69a301ed69290a4b779ad66062e5dbc7ab868609c552dc729d7292254c'
             '089a597a8faa92c9f910c00398f0ecb77b6573307fdb7c1989138d9af7c95ed0'
-            'e5f80653c02681b54f28051104f1ce45991b014a86965610611b1b4921284bd7')
+            'e5f80653c02681b54f28051104f1ce45991b014a86965610611b1b4921284bd7'
+            '0ed9ef665cb3eb34a84de8c27a4253f6e13fd7dbc345a6581afe0d2e8da2795a')
 
 prepare() {
   cd "$srcdir"/$pkgname-$pkgver
@@ -38,4 +39,6 @@ package() {
 
   install -Dm0644 "$srcdir"/$pkgname.sysusers "$pkgdir"/usr/lib/sysusers.d/$pkgname.conf
   install -Dm0644 "$srcdir"/$pkgname.tmpfiles "$pkgdir"/usr/lib/tmpfiles.d/$pkgname.conf
+
+  install -Dm644 "$srcdir/postgrey.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

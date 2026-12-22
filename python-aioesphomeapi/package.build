@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgname=python-aioesphomeapi
+_name=${pkgname#python-}
+pkgver=46.35.1
+pkgrel=1
+pkgdesc='Python Client for ESPHome native API'
+arch=(x86_64)
+url='https://github.com/esphome/aioesphomeapi'
+depends=(
+  glibc
+  python
+  python-aiohappyeyeballs
+  python-async_interrupt
+  python-protobuf
+  python-zeroconf
+  python-chacha20poly1305-reuseable
+  python-cryptography
+  python-noiseprotocol
+  python-tzdata
+  python-tzlocal
+)
+makedepends=(python-build python-installer python-wheel python-setuptools git cython)
+checkdepends=(python-pytest python-pytest-asyncio python-pytest-timeout python-aiohttp)
+optdepends=('python-aiohttp: check update manifests on behalf of devices')
+license=(MIT)
+source=(git+$url.git#tag=v$pkgver)
+b2sums=('24ab82b8be02ac806e8ee6cd8ef2561bbd507f404acfe8b6d49067adac006e103479a5d2df7ea9e707864868341ac9fc5e872edd15aa0c91d4be3854d5435634')
+
+prepare() {
+  cd $_name
+  sed -i -E 's/[<>=!~][^;]*//' requirements/base.txt
+}
+
+build() {
+  cd $_name
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd $_name
+  # test the built Cython extensions; the source tree only has the pure-python fallbacks
+  export PYTHONPATH="$(echo "$PWD"/build/lib.*)"
+  python -P -c 'import aioesphomeapi.connection as m; assert m.__file__.endswith(".so"), m.__file__'
+  python -P -m pytest --import-mode=append --timeout=60 --ignore=tests/benchmarks tests
+}
+
+package() {
+  cd $_name
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname/
+}
+
+# vim:set ts=2 sw=2 et:

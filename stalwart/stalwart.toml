@@ -1,0 +1,12 @@
+description = "Mail server with mailboxes (Stalwart)"
+run = ["sh", "-c", '''
+umask 077
+exec setpriv --reuid=stalwart --regid=stalwart --init-groups --inh-caps=+net_bind_service --ambient-caps=+net_bind_service stalwart --config=/etc/stalwart/config.json
+''']
+needs = ["early"]
+after = ["network", "postgresql", "mariadb"]
+env-file = "/etc/stalwart/config.env"
+stop-signal = "INT"
+restart-delay = 5
+stop-timeout = 60
+max-open-files = 1048576

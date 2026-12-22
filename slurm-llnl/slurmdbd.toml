@@ -1,0 +1,10 @@
+description = "Keeps the accounts of a cluster (Slurm)"
+run = ["sh", "-c", '''
+[ -r /etc/default/slurmdbd ] && . /etc/default/slurmdbd
+install -d -o slurm -g slurm /run/slurmdbd
+exec setpriv --reuid=slurm --regid=slurm --init-groups slurmdbd -D $SLURMDBD_OPTIONS
+''']
+needs = ["early"]
+after = ["network", "munge", "sssd", "mariadb"]
+reload-signal = "HUP"
+max-open-files = 65536

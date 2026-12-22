@@ -1,0 +1,9 @@
+description = "Offers what the disks say of their health to Prometheus"
+run = ["sh", "-c", '''
+set -a
+[ -r /etc/conf.d/prometheus-smartctl-exporter ] && . /etc/conf.d/prometheus-smartctl-exporter
+eval "exec setpriv --reuid=smartctl-exporter --regid=smartctl-exporter --init-groups --inh-caps=+sys_admin,+dac_read_search,+sys_rawio --ambient-caps=+sys_admin,+dac_read_search,+sys_rawio prometheus-smartctl-exporter $SMARTCTL_EXPORTER_ARGS"
+''']
+needs = ["early"]
+after = ["network"]
+max-open-files = 1048576

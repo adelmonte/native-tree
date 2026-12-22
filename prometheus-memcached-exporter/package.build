@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: prometheus-memcached-exporter
 
 pkgname=prometheus-memcached-exporter
 pkgver=0.18.0
-pkgrel=1
+pkgrel=2
 pkgdesc="Exports metrics from memcached servers for consumption by Prometheus"
 arch=(x86_64)
 url="https://github.com/prometheus/memcached_exporter"
@@ -12,9 +11,13 @@ depends=(glibc memcached)
 makedepends=(go)
 backup=('etc/conf.d/prometheus-memcached-exporter')
 source=($pkgname-$pkgver.tar.gz::https://github.com/prometheus/memcached_exporter/archive/v${pkgver}.tar.gz
-        prometheus-memcached-exporter.conf)
+        prometheus-memcached-exporter.conf
+        'prometheus-memcached-exporter-users.conf'
+        'prometheus-memcached-exporter.toml')
 sha512sums=('a440c664e64d6dc59879c806d6dd4fde5ce3f1a8514e1a798100e50f7d957052efbbb085121c744c6b5879ca23e8ba73792244a0d8f3d38f5cc9c4eb3932ca28'
-            'bc92af08207bee78a48cc764f038d6f5175b0051873f1238d90531f81d9b403085ec7ac62dfe934ee804794426c6bed4c309b374a418c9f7a4dbdbb157d58c23')
+            'bc92af08207bee78a48cc764f038d6f5175b0051873f1238d90531f81d9b403085ec7ac62dfe934ee804794426c6bed4c309b374a418c9f7a4dbdbb157d58c23'
+            '13287612cdf17473a903f7c7afdef0a654fb4c3bc22b8f66b327e8b86dd9040869f3f5ea5aebda3915c7aa639d6b21e275fc7a8117fde5b72801cd3b6e2443af'
+            'a68f49c9835fca409eafd11fe9edbb82682e623cdb6e446156ab531f199e190d0c12fc8331d35dfb63bad383fd5e6fb935014c5c578ce54be89d57c0575bc524')
 
 check() {
   cd memcached_exporter-$pkgver
@@ -50,4 +53,8 @@ package() {
 
   cd memcached_exporter-$pkgver
   install -Dm755 memcached_exporter "$pkgdir"/usr/bin/prometheus-memcached-exporter
+
+  install -Dm644 "$srcdir/prometheus-memcached-exporter.toml" -t "$pkgdir/usr/lib/supervisor/"
+
+  install -Dm644 "$srcdir/prometheus-memcached-exporter-users.conf" -t "$pkgdir/usr/lib/sysusers.d/"
 }

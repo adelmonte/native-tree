@@ -1,12 +1,11 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: slurmctld slurmd slurmdbd
 
 pkgname=slurm-llnl
 pkgver=26.05.5.1
 # Hyphens (-) are prohibited however they are used by the package author
 # therefore it is necessary to invoke ${pkgver} like ${pkgver//./-}
 # this will substitute any full stops (.) with hyphens
-pkgrel=1
+pkgrel=2
 pkgdesc="Simple Linux Utility for Resource Management"
 arch=(x86_64)
 url="https://www.schedmd.com"
@@ -51,10 +50,16 @@ optdepends=(
 backup=('etc/default/slurmd' 'etc/default/slurmctld' 'etc/default/slurmdbd')
 source=("git+https://github.com/SchedMD/slurm#tag=slurm-${pkgver//./-}"
          "slurm-llnl.sysusers"
-         "slurm-llnl.tmpfiles")
+         "slurm-llnl.tmpfiles"
+         'slurmctld.toml'
+         'slurmd.toml'
+         'slurmdbd.toml')
 sha512sums=('06ad228b81fdbfc403b551a900444fee6016380ee3b4bca8db9ffa583038cf46a45dad97332ce64f1611691c1feb169e7a29b26ee5342a508f71d3b8a6c7c4ca'
             'c93f383f7e7ec959a3d4375b1d1a14521757c0c2bb034d3dea5604e5b6332f4d5e6f9024f0f650729931055868b80b0d7b5bd6aaea6429a70c63a2b86b53e549'
-            '4f7d1e36abc2ca5aa38b40403292b68f769238766ecdd44ea5d29f8106bd9b7c3e0d2236208f92e00818e37dd24c9520b6e9fe06e01b6e552ac485a1df682edd')
+            '4f7d1e36abc2ca5aa38b40403292b68f769238766ecdd44ea5d29f8106bd9b7c3e0d2236208f92e00818e37dd24c9520b6e9fe06e01b6e552ac485a1df682edd'
+            'd6a5e50251fd2ae8de5fa0f90e454e49a5b80145260495e38a7ac730acf36580ebc7fbfbcaa0668d486ce1f243a1f9fa61b819e3216dc01b8bfd994cd4a94076'
+            '04e31a547896d06ee9b9212b8ee408d9832073df39081016e0fede7ce8e29f58df753538b262721c47c92bd8b3a55897845a1463497d6283e5cfd62e4664a776'
+            '2618c5cc11334b3a022f87749500bc447b2b8fa16a488afb2e3a075891220715ee5ed2b471adaeb028970fe65419260709a4c41e294a9798b5c88671c67a73fb')
 
 prepare() {
   cd slurm
@@ -129,4 +134,6 @@ package() {
   # Create a log and a lib dir
   install -dm755 "$pkgdir"/var/log/slurm-llnl
   install -dm755 "$pkgdir"/var/lib/slurm-llnl
+
+  install -Dm644 "$srcdir/slurmctld.toml" "$srcdir/slurmd.toml" "$srcdir/slurmdbd.toml" -t "$pkgdir/usr/lib/supervisor/"
 }

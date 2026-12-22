@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=tinc
+pkgver=1.0.37
+pkgrel=2
+
+pkgdesc="VPN (Virtual Private Network) daemon"
+url="https://www.tinc-vpn.org/"
+arch=(x86_64)
+license=('GPL-2.0-or-later')
+
+depends=('lzo' 'openssl' 'zlib')
+
+source=(https://www.tinc-vpn.org/packages/tinc-$pkgver.tar.gz{,.sig}
+        'tinc@.toml')
+
+md5sums=('39da3ea38231f59a57258dfe0f32404a'
+         'SKIP'
+         '13caf44ee2456ef2227962016bc94279')
+sha256sums=('f63b7e21c32c4c637576d85f36bdd28ea678b5aa17fad02427645dea30e52ac7'
+            'SKIP'
+            'f35f68b4ea18592aa009bd55558ea6224b474691b83e752c7f8529423b5abcf7')
+validpgpkeys=('D62BDD168EFBE48BC60E8E234A6084B9C0D71F4A')
+
+build() {
+  cd tinc-$pkgver
+
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var \
+    --sbindir=/usr/bin
+  make
+}
+
+package() {
+  cd tinc-$pkgver
+
+  make DESTDIR="$pkgdir/" install
+  install -dm755 "$pkgdir"/usr/share/tinc/examples
+  cp -a doc/sample-config/. "$pkgdir"/usr/share/tinc/examples/
+  find "$pkgdir"/usr/share/tinc/examples -type f -exec chmod 644 {} +
+  find "$pkgdir"/usr/share/tinc/examples -type d -exec chmod 755 {} +
+
+  install -Dm644 "$srcdir/tinc@.toml" -t "$pkgdir/usr/lib/supervisor/"
+}

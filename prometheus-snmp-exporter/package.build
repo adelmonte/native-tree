@@ -1,0 +1,82 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: prometheus-snmp-exporter systemd
+
+pkgname=prometheus-snmp-exporter
+_pkgname=snmp_exporter
+pkgver=0.31.0
+pkgrel=1
+pkgdesc='Prometheus exporter for SNMP metrics'
+arch=(x86_64)
+url='https://github.com/prometheus/snmp_exporter'
+license=(Apache-2.0)
+depends=(glibc net-snmp)
+makedepends=(git go)
+backup=("etc/conf.d/$pkgname")
+install=package.install
+options=(!lto)
+source=(
+  "$pkgname::git+$url#tag=v$pkgver"
+  sysusers.conf
+  config.env
+)
+sha512sums=('65ac6627a9a83582448bac78e629d4c9565be5b87d341e4e1c404b9f498ac3cd0783c12a2c9a09c5c00bca663fb4da4e5dddc64501477b552472c1c3d44189a9'
+            '845bd76b3284b13673d35dde5a2068f48e391baf99baf2287ad1eb65f35c34d3619962992538dd4d01e84e0d78deb7e7ed029b6e89f3db4772e6c232959e4050'
+            '3cac11e6c0935b2c123a4ed85791fbab4585d35820e89baa927883619a03c3925876bdc5e385ac7df48f7adec8ee1082aaa347bce2ad6c237f7401eba58e2905')
+b2sums=('a86a3906bb8c9515f67d3e1f9a058a7d7026789c0ed2b6630c41ac78c772c893e49014441dc54f1ed9fe4e11da4f3a25f42b60b20411843e5964923057eadaf7'
+        'e3ee4223014a9db6ba74b45d3e2a5e7fe32bf2628289245a7864d2a5118647de851314c877a4148f9693eca9722a025ed92b23f8389694b196e0af671f618467'
+        '88d48f0485a485a7840f9cc9aa6c5c3a0de2c28542bd77f16fa181772532287375e214f214bf925c30705a60ee48ebf15ac6ca707f58a7b3ed74984afb22aded')
+
+prepare() {
+  cd "$pkgname"
+
+  # create directory for build output
+  mkdir build
+
+  # download dependencies
+  export GOPATH="${srcdir}"
+  go mod download
+}
+
+build() {
+  cd "$pkgname"
+
+  # set Go flags
+  export CGO_CPPFLAGS="${CPPFLAGS}"
+  export CGO_CFLAGS="${CFLAGS}"
+  export CGO_CXXFLAGS="${CXXFLAGS}"
+  export GOPATH="${srcdir}"
+
+  go build -v \
+    -buildmode=pie \
+    -mod=readonly \
+    -modcacherw \
+    -ldflags "-compressdwarf=false \
+    -linkmode external \
+    -extldflags \"${LDFLAGS}\" \
+    -X github.com/prometheus/common/version.Version=$pkgver \
+    -X github.com/prometheus/common/version.Revision=$pkgver \
+    -X github.com/prometheus/common/version.Branch=main \
+    -X github.com/prometheus/common/version.BuildUser=native \
+    -X github.com/prometheus/common/version.BuildDate=$(date -d@"$SOURCE_DATE_EPOCH" +%Y%m%d-%H:%M:%S)" \
+    -o build \
+    ./generator .
+}
+
+package() {
+  install -vDm644 sysusers.conf "$pkgdir/usr/lib/sysusers.d/$pkgname.conf"
+  install -vDm644 config.env "$pkgdir/etc/conf.d/$pkgname"
+
+  cd "$pkgname"
+
+  # binaries
+  install -vDm755 "build/$_pkgname" "$pkgdir/usr/bin/$pkgname"
+  install -vDm755 build/generator "$pkgdir/usr/bin/${pkgname%exporter}generator"
+
+  # documentation
+  install -vDm644 -t "$pkgdir/usr/share/doc/$pkgname" README.md auth-split-migration.md
+  install -vDm644 snmp.yml "$pkgdir/usr/share/doc/$pkgname/snmp_example.yml"
+  install -vDm644 -t "$pkgdir/usr/share/doc/$pkgname/generator" generator/{README.md,generator.yml}
+
+  # license
+  install -vDm644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSE
+}

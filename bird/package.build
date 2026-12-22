@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: bird
 
 pkgname=bird
 pkgver=3.4.1
-pkgrel=1
+pkgrel=2
 pkgdesc='RIP, OSPF, BGP, MPLS, BFD, Babel routing daemon'
 arch=(x86_64)
 url='https://bird.network.cz/'
@@ -17,8 +16,12 @@ depends=(
 )
 replaces=('bird6')
 backup=('etc/bird.conf')
-source=("https://gitlab.nic.cz/labs/bird/-/archive/v$pkgver/$pkgname-v$pkgver.tar.gz")
-b2sums=('97ec542eac82c89bf4ead076c7cf8fb14b376568bbafe5cb2126f1e28e8b8689bf1afcfdc751596d8b255991a92889614349a0766dde063f045b322d6f341220')
+source=("https://gitlab.nic.cz/labs/bird/-/archive/v$pkgver/$pkgname-v$pkgver.tar.gz"
+        'bird-users.conf'
+        'bird.toml')
+b2sums=('97ec542eac82c89bf4ead076c7cf8fb14b376568bbafe5cb2126f1e28e8b8689bf1afcfdc751596d8b255991a92889614349a0766dde063f045b322d6f341220'
+        '6681213891933d149214637adfc924422a6b6909c2cf8fa5878c66289c6fa7e94fd99d7841cf53d1e842523c31824f54213d7bbb068da1faab097ed1548e2da8'
+        'be71688cb99d0bf3b4bd0f1c0ed7fb407477c34f792112ab91023e3241c10bb86d84402e592a2ec9a9d0f086798f96398942a63f785506f38214e5ecca5a509b')
 
 prepare() {
   cd $pkgname-v$pkgver
@@ -46,4 +49,8 @@ package() {
   cd $pkgname-v$pkgver
   make DESTDIR="$pkgdir" install
   rm -vr "$pkgdir/run" # Remove installed runstatedir, should not be packaged.
+
+  install -Dm644 "$srcdir/bird.toml" -t "$pkgdir/usr/lib/supervisor/"
+
+  install -Dm644 "$srcdir/bird-users.conf" -t "$pkgdir/usr/lib/sysusers.d/"
 }

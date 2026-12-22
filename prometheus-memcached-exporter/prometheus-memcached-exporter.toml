@@ -1,0 +1,8 @@
+description = "Offers what memcached measures to Prometheus"
+run = ["sh", "-c", '''
+set -a
+[ -r /etc/conf.d/prometheus-memcached-exporter ] && . /etc/conf.d/prometheus-memcached-exporter
+eval "exec setpriv --reuid=prometheus-memcached-exporter --regid=prometheus-memcached-exporter --init-groups prometheus-memcached-exporter $MEMCACHED_EXPORTER_ARGS"
+''']
+needs = ["early"]
+after = ["network", "memcached"]

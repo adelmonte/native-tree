@@ -1,0 +1,9 @@
+description = "Works in the background for Mailman's web site"
+run = ["sh", "-c", '''
+install -d -o mailman-web -g mailman-web /run/mailman-web /var/log/mailman-web
+exec setpriv --reuid=mailman-web --regid=mailman-web --init-groups django-admin qcluster --pythonpath /usr/share/webapps/mailman-web --settings settings
+''']
+working-dir = "/var/lib/mailman-web"
+needs = ["early"]
+after = ["network", "postgresql", "mariadb"]
+restart = "always"

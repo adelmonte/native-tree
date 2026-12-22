@@ -1,0 +1,10 @@
+description = "XMPP server (Prosody)"
+run = ["sh", "-c", '''
+umask 027
+install -d -o prosody -g prosody /run/prosody /var/log/prosody
+exec setpriv --reuid=prosody --regid=prosody --init-groups --inh-caps=+net_bind_service --ambient-caps=+net_bind_service prosody -F
+''']
+working-dir = "/var/lib/prosody"
+needs = ["early"]
+after = ["network", "postgresql", "mariadb"]
+reload-signal = "HUP"

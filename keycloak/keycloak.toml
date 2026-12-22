@@ -1,0 +1,11 @@
+description = "Signs people in for other web sites (Keycloak)"
+run = ["sh", "-c", '''
+kc.sh -cf /etc/keycloak/keycloak.conf build || exit
+exec setpriv --reuid=keycloak --regid=keycloak --init-groups kc.sh -cf /etc/keycloak/keycloak.conf start --optimized
+''']
+needs = ["early"]
+wants = ["network"]
+after = ["postgresql", "mariadb"]
+env = { HOME = "/var/lib/keycloak" }
+start-timeout = 300
+stop-timeout = 120

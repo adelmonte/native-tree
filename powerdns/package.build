@@ -1,9 +1,8 @@
 # Maintainer: adelmonte
-# No service file for init-sv has been written yet for: ixfrdist ixfrdist@ pdns pdns@
 
 pkgname=powerdns
 pkgver=5.1.8
-pkgrel=1
+pkgrel=2
 pkgdesc='Authoritative DNS server'
 url='https://www.powerdns.com/'
 arch=(x86_64)
@@ -24,10 +23,18 @@ provides=('pdns')
 conflicts=('pdns')
 backup=('etc/powerdns/pdns.conf')
 source=(https://downloads.powerdns.com/releases/pdns-${pkgver}.tar.bz2{,.asc}
-        sysusers.conf)
+        sysusers.conf
+        'ixfrdist.toml'
+        'ixfrdist@.toml'
+        'pdns.toml'
+        'pdns@.toml')
 sha512sums=('daa25a025fd0a60bbe9ef4c0614fd7d473a40eea3330fa87109df47b6f7ef6efb908e0aadbe0008e3b073580ae173fdd11fa0f6246afd13690af75567961a6c7'
             'SKIP'
-            'c18fc317082b93d52e59526af2df0f1b45cc37622526cc727cac9e6d73dc343ab3d33ad6b5365b30e079650f1c220096f7baf2f750bf1a558d89c144fbc583ac')
+            'c18fc317082b93d52e59526af2df0f1b45cc37622526cc727cac9e6d73dc343ab3d33ad6b5365b30e079650f1c220096f7baf2f750bf1a558d89c144fbc583ac'
+            '836beebf73b87dded4ac587a7734c37bb766fc3c75382082609e683cd076f4a7b70c036cbaaa8ab79253d777dae76fa7e2d668cf1bebfe12f9e2c9ae414ae63b'
+            'fd73531497ad25b1f0da8608d6048145556b449e8921120993151b1060680110f4513863d1734dedd4073f00e2b657c49dc0126a69deabe347f01fc7a361de8a'
+            '4f27f7a77c5a785dc53c81c7395df928c4a9fae4fdfbc76c4ef956ee13e7d088513ec34d798426314d403092cf3f8bd0a58bd5f817cebecb3810a5336e46b695'
+            'dbb43f3741f4b07b7c18e036519bbb230161a6ab5585824db707e3c7e9b96ea99a0eff12336c746964a1e75d79cb683dd58dbc33c827217843916d1af20c8af8')
 validpgpkeys=('16E12866B7738C73976A57436FFC33439B0D04DF'   # Winkels, Erik
               'FBAE0323821C7706A5CA151BDCF513FA7EED19F3'   # Peter van Dijk
               'D6300CABCBF469BBE392E503A208ED4F8AF58446')  # Gacogne, Remi
@@ -75,6 +82,8 @@ package() {
   mv "${pkgdir}/etc/powerdns/pdns.conf"{-dist,}
   # Ensure we run as the powerdns user
   sed -i "s,^# \(set.id=\),\1${pkgname}," "${pkgdir}/etc/powerdns/pdns.conf"
+
+  install -Dm644 "$srcdir/ixfrdist.toml" "$srcdir/ixfrdist@.toml" "$srcdir/pdns.toml" "$srcdir/pdns@.toml" -t "$pkgdir/usr/lib/supervisor/"
 }
 
 # vim: ts=2 sw=2 et:
