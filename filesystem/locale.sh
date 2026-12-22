@@ -1,8 +1,6 @@
 #!/bin/sh
 
-# load locale.conf in XDG paths.
-# /etc/locale.conf loads and overrides by kernel command line is done by systemd
-# But we override it here, see FS#56688
+# take the language from the user's locale.conf, else /etc/locale.conf
 if [ -z "$LANG" ]; then
   if [ -n "$XDG_CONFIG_HOME" ] && [ -r "$XDG_CONFIG_HOME/locale.conf" ]; then
     . "$XDG_CONFIG_HOME/locale.conf"

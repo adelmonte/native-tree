@@ -1,7 +1,11 @@
 description = "Hands out certificates (step-ca)"
-# step ca init makes its files; password.txt has the password of its key.
-run = "setpriv --reuid=step --regid=step --init-groups --inh-caps=+net_bind_service --ambient-caps=+net_bind_service step-ca config/ca.json --password-file password.txt"
-working-dir = "/etc/step-ca"
+# step ca init makes its files, which have to be step's; password.txt has the
+# password of its key.
+run = ["sh", "-c", '''
+install -d -m 700 -o step -g step /etc/step-ca
+exec setpriv --reuid=step --regid=step --init-groups --inh-caps=+net_bind_service --ambient-caps=+net_bind_service step-ca /etc/step-ca/config/ca.json --password-file /etc/step-ca/password.txt
+''']
+working-dir = "/"
 needs = ["early"]
 after = ["network"]
 env = { STEPPATH = "/etc/step-ca" }
