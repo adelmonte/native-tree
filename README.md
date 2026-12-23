@@ -19,15 +19,9 @@ Each directory is one build file with its patches, the public keys its sources a
 - `desktop`: what the native desktop adds. Its toolkits still bring some X11 libraries.
 - `catalogue`: everything else.
 
-Base and desktop are the build files native's own systems are built from, and are meant to be reviewed; that hasn't been done yet. Both are incomplete: `native`, `buildbot`, some of the daemons and `mesa` aren't here. The catalogue was generated from existing packaging and checked by a program, not by a person. Where it says `system = true`, the package does more than put a program on the system (a daemon, udev rules, a setuid program), so look at it first.
+Where `index.toml` says `system = true`, the package does more than put a program on the system (a daemon, udev rules, a setuid program), so read it first.
 
-## Status
-
-- `built`: this very build file was built once. Not that the program was tried.
-- `untested`: there is no record of it being built. Expect some to need a fix.
-- `needs-x11`: it uses X11, and no switch to turn that off is known. The tree is for Wayland, so it's here to be sorted out, not recommended.
-
-A `note` says what else stands in the way: some compilers are built with themselves, and have no first build here yet.
+`needs-x11` in its `status` means that the program uses X11 and has no switch to turn that off. A `note` says what else a package needs.
 
 ## Licence
 
