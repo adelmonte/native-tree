@@ -58,6 +58,10 @@ prepare() {
     sed -i -E 's/^g cdrom +\{\{CDROM_GID *\}\}/g optical {{OPTICAL_GID}}/; s/^g dialout +\{\{DIALOUT_GID *\}\}/g uucp    {{UUCP_GID   }}/; s/^g tape +\{\{TAPE_GID *\}\}/g storage {{STORAGE_GID}}/' sysusers.d/basic.conf.in
     ! grep -qE 'GROUP="(dialout|cdrom|tape)"' rules.d/50-udev-default.rules.in
     ! grep -qE '^g (cdrom|dialout|tape) ' sysusers.d/basic.conf.in
+
+    # These two tests read /etc/os-release and call chroot; there is no such
+    # file, and chroot isn't allowed, where this is built.
+    sed -i "/^ *'test-chase.c',$/d; /^ *'test-process-util.c',$/d" src/test/meson.build
 }
 
 build() {
@@ -69,6 +73,7 @@ build() {
 
         -Dapparmor=disabled
         -Dbootloader=enabled
+        -Defi-secondary-arch=disabled
         -Dbpf-framework=disabled
         -Dhtml=disabled
         -Dima=false
@@ -96,6 +101,7 @@ build() {
         -Dsbat-distro-summary='native'
         -Dsbat-distro-pkgname="$pkgbase"
         -Dsbat-distro-version="$pkgver"
+        -Dsbat-distro-url="$url"
     )
 
     buildbot-meson systemd build "${_meson_options[@]}"

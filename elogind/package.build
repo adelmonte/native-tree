@@ -1,8 +1,9 @@
 # Maintainer: adelmonte
 
-pkgname=elogind
+pkgbase=elogind
+pkgname=(elogind elogind-docs)
 pkgver=257.16
-pkgrel=1
+pkgrel=2
 pkgdesc="systemd's login manager on its own, for systems without systemd"
 arch=(x86_64)
 url='https://github.com/elogind/elogind'
@@ -22,6 +23,11 @@ sha512sums=('c377386dc5f227d79bc01fdf0e3daab3367984dbd4c20576d1a913ae7934e88cef9
 # but no page of the project's was found that names it, and the key on the
 # author's GitHub account is another one.
 validpgpkeys=('7A3D75837798DE1F6CD0EF5B785FFB052CCCA59B') # Sven Eden
+
+prepare() {
+  # This test asks a logind that runs, and none does where this is built.
+  sed -i "\|'sd-login/test-login.c',|d" $pkgname/src/libelogind/meson.build
+}
 
 build() {
   local meson_options=(
@@ -55,8 +61,9 @@ check() {
   meson test -C build --print-errorlogs
 }
 
-package() {
+package_elogind() {
   meson install -C build --no-rebuild --destdir "$pkgdir"
+  mv "$pkgdir/usr/share/man/man3" "$srcdir/man3"
 
   # The init starts it. The message bus would start a second one the init
   # doesn't know of, for a request that comes before the first is up.
@@ -64,4 +71,18 @@ package() {
   grep -qx 'Exec=/bin/false' "$pkgdir/usr/share/dbus-1/system-services/org.freedesktop.login1.service"
 
   install -Dm644 "$srcdir/elogind.toml" -t "$pkgdir/usr/lib/supervisor/"
+}
+
+# On their own: systemd-libs has the same pages, and polkit-logind is built
+# with both.
+package_elogind-docs() {
+  pkgdesc="Manual pages for programs that use libelogind"
+  depends=()
+  optdepends=()
+  provides=()
+  conflicts=(systemd-libs)
+  backup=()
+
+  install -d "$pkgdir/usr/share/man"
+  mv "$srcdir/man3" "$pkgdir/usr/share/man/man3"
 }
