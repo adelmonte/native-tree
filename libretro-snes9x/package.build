@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=libretro-snes9x
+pkgver=20261213.203041.gaf870e0e46e0
+_commit=${pkgver##*.g}
+pkgrel=1
+epoch=1
+pkgdesc='Super Nintendo (Snes9x) core for libretro'
+arch=(x86_64)
+url='https://github.com/libretro/snes9x'
+license=(GPL-2.0-or-later LGPL-2.1-only LicenseRef-custom)
+depends=(gcc-libs glibc zlib libretro-core-info)
+makedepends=()
+source=("libretro-snes9x-$_commit.tar.gz::$url/archive/$_commit.tar.gz")
+sha256sums=('fb00fd185361db48c699550730ec6cd0523e068fdd017632b9d5c951719b4448')
+
+build() {
+  cd snes9x-$_commit*
+  make -C libretro
+}
+
+package() {
+  cd snes9x-$_commit*
+  install -Dm644 libretro/snes9x_libretro.so -t "$pkgdir/usr/lib/libretro"
+}

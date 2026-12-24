@@ -1,0 +1,56 @@
+# Maintainer: adelmonte
+
+pkgname=distcc
+pkgver=3.4
+pkgrel=3
+pkgdesc='Shares C and C++ compiles with other machines'
+arch=('x86_64')
+url='https://github.com/distcc/distcc'
+license=('GPL-2.0')
+depends=(glibc popt)
+makedepends=(autoconf automake)
+checkdepends=(python)
+source=("$pkgname-$pkgver.tar.gz::https://github.com/distcc/distcc/archive/refs/tags/v$pkgver.tar.gz"
+        'distcc-users.conf'
+        'distccd.toml')
+sha256sums=('37a34c9555498a1168fea026b292ab07e7bb394715d87d8403e0c33b16d2d008'
+            '35124ffee39619eea81cff36786ee297ba5ae475b9a1ad5a69ed84621df2dfca'
+            '575fa0c405cea0846ac126672b60a5534f598306ad6f405ce4bd6aab0bbdd719')
+
+prepare() {
+  cd "distcc-$pkgver"
+  [[ -x configure ]] || autoreconf -fi
+}
+
+build() {
+  cd "distcc-$pkgver"
+  ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var \
+    --sbindir=/usr/bin --disable-pump-mode --without-gtk --without-avahi \
+    --without-libiberty --disable-Werror
+  make
+}
+
+check() {
+  cd "distcc-$pkgver"
+  make check
+}
+
+package() {
+  cd "distcc-$pkgver"
+  make DESTDIR="$pkgdir" install
+  rm -rf "$pkgdir"/etc/{default,distcc/*.allow} "$pkgdir"/usr/bin/update-distcc-symlinks
+
+  # distccd only runs compilers named in /usr/lib/distcc (distcc asks for gcc
+  # by its target name, without the -pc-); bin/ is the
+  # directory a build puts first in PATH to send its compiles through distcc.
+  install -d "$pkgdir/usr/lib/distcc/bin"
+  local c
+  for c in cc c++ gcc g++ clang clang++ {"$CHOST","${CHOST/-pc-/-}"}-{gcc,g++}; do
+    ln -sf ../../bin/distcc "$pkgdir/usr/lib/distcc/$c"
+    ln -sf ../../../bin/distcc "$pkgdir/usr/lib/distcc/bin/$c"
+  done
+
+  install -Dm644 "$srcdir/distccd.toml" -t "$pkgdir/usr/lib/supervisor/"
+
+  install -Dm644 "$srcdir/distcc-users.conf" -t "$pkgdir/usr/lib/sysusers.d/"
+}

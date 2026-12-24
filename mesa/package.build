@@ -4,12 +4,14 @@ pkgbase=mesa
 pkgname=(
   mesa
   vulkan-intel
+  vulkan-nouveau
   vulkan-radeon
+  vulkan-swrast
   vulkan-mesa-implicit-layers
 )
 pkgver=26.3.3
 _pkgver=${pkgver/[a-z]/-&}
-pkgrel=1
+pkgrel=5
 epoch=1
 pkgdesc="Open-source OpenGL drivers"
 url="https://www.mesa3d.org/"
@@ -238,7 +240,7 @@ build() {
     -D microsoft-clc=disabled
     -D valgrind=disabled
     -D video-codecs=all
-    -D vulkan-drivers=intel,amd
+    -D vulkan-drivers=intel,amd,nouveau,swrast
     -D vulkan-layers=device-select
     -D vulkan-loader-rpath=
     -D vulkan-manifest-per-architecture=false
@@ -301,9 +303,15 @@ package_mesa() {
     _pick vkintel $libdir/libvulkan_intel.so
     _pick vkintel usr/share/vulkan/icd.d/intel_icd.json
 
+    _pick vknouveau $libdir/libvulkan_nouveau.so
+    _pick vknouveau usr/share/vulkan/icd.d/nouveau_icd.json
+
     _pick vkradeon $libdir/libvulkan_radeon.so
     _pick vkradeon usr/share/vulkan/icd.d/radeon_icd.json
     [ ! -e usr/share/drirc.d/00-radv-defaults.conf ] || _pick vkradeon usr/share/drirc.d/00-radv-defaults.conf
+
+    _pick vkswrast $libdir/libvulkan_lvp.so
+    _pick vkswrast usr/share/vulkan/icd.d/lvp_icd.json
 
     _pick vkdevice $libdir/libVkLayer_MESA_device_select.so
     _pick vkdevice usr/share/vulkan/implicit_layer.d
@@ -352,6 +360,29 @@ package_vulkan-mesa-implicit-layers() {
 
 # vim:set sw=2 sts=-1 et:
 
+package_vulkan-nouveau() {
+  pkgdesc="Open-source Vulkan driver for NVIDIA GPUs"
+  depends=(
+    'libudev' expat
+    glibc
+    libdisplay-info
+    libdrm
+    libgcc
+    libstdc++
+    spirv-tools
+    vulkan-icd-loader
+    vulkan-mesa-implicit-layers
+    wayland
+    zlib
+    zstd
+  )
+  provides=(vulkan-driver)
+
+  mv vknouveau/* "$pkgdir"
+
+  install -Dm644 mesa-$_pkgver/docs/license.rst -t "$pkgdir/usr/share/licenses/$pkgname"
+}
+
 package_vulkan-radeon() {
   pkgdesc="Open-source Vulkan driver for AMD GPUs"
   depends=(
@@ -372,6 +403,30 @@ package_vulkan-radeon() {
   provides=(vulkan-driver)
 
   mv vkradeon/* "$pkgdir"
+
+  install -Dm644 mesa-$_pkgver/docs/license.rst -t "$pkgdir/usr/share/licenses/$pkgname"
+}
+
+package_vulkan-swrast() {
+  pkgdesc="Open-source Vulkan driver that draws in software"
+  depends=(
+    'libudev' expat
+    glibc
+    libdisplay-info
+    libdrm
+    libgcc
+    libstdc++
+    llvm-libs
+    spirv-tools
+    vulkan-icd-loader
+    vulkan-mesa-implicit-layers
+    wayland
+    zlib
+    zstd
+  )
+  provides=(vulkan-driver)
+
+  mv vkswrast/* "$pkgdir"
 
   install -Dm644 mesa-$_pkgver/docs/license.rst -t "$pkgdir/usr/share/licenses/$pkgname"
 }

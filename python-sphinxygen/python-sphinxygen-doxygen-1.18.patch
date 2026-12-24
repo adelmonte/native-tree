@@ -1,0 +1,24 @@
+From fe0130fb955bdcc718d06252eba07e4d5b94adf8 Mon Sep 17 00:00:00 2001
+From: Funda Wang <fundawang@yeah.net>
+Date: Tue, 1 Dec 2026 20:16:41 -0500
+Subject: [PATCH] Fix use with Doxygen 1.18
+
+
+(its version and years are left out)
+---
+diff --git a/src/sphinxygen/sphinxygen.py b/src/sphinxygen/sphinxygen.py
+index 4122e2b..1638c2b 100755
+--- a/src/sphinxygen/sphinxygen.py
++++ b/src/sphinxygen/sphinxygen.py
+@@ -709,6 +709,11 @@ def read_member_doc(index, lang, member):
+         args_text = member.find("argsstring").text
+         target_text = plain_text(member.find("type"))
+         if args_text is not None:  # Function pointer
++            if target_text[-2:] == "*)" and args_text[0] == "(":
++                # Doxygen >= 1.18 emits "void(*)" in <type> and "(...)" in
++                # <argsstring> instead of "void(*" and ")(...)" as before.
++                target_text = target_text[:-1]  # "void(*)" -> "void(*"
++                args_text = ")" + args_text  # "(...)"  -> ")(...)"
+             assert target_text[-2:] == "(*" and args_text[0] == ")"
+             record["type"] = target_text + args_text
+             record["definition"] = target_text + name + args_text

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=hdparm
+pkgver=9.65
+pkgrel=2
+pkgdesc='Get and set ATA/SATA drive parameters'
+arch=(x86_64)
+url='https://sourceforge.net/projects/hdparm/'
+license=(LicenseRef-BSD GPL-3.0-or-later)
+depends=(glibc)
+source=("https://downloads.sourceforge.net/sourceforge/hdparm/hdparm-$pkgver.tar.gz")
+sha256sums=('d14929f910d060932e717e9382425d47c2e7144235a53713d55a94f7de535a4b')
+
+prepare() {
+  cd $pkgname-$pkgver
+  sed -i 's|^LDFLAGS = -s|LDFLAGS +=|' Makefile
+}
+
+build() {
+  cd $pkgname-$pkgver
+  make
+}
+
+package() {
+  cd $pkgname-$pkgver
+  install -d "$pkgdir/usr/bin"
+  make DESTDIR="$pkgdir" sbindir=/usr/bin install
+  install -Dm644 LICENSE.TXT -t "$pkgdir/usr/share/licenses/$pkgname"
+}

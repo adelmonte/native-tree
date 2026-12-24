@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=helm
+pkgver=4.3.3
+pkgrel=2
+pkgdesc='The Kubernetes package manager'
+arch=(x86_64)
+url='https://github.com/helm/helm'
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(go)
+options=(!lto)
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('f955a81b2716ae85bd373e324893952b087bcd0cdaa08a39fde10161eb528189')
+
+build() {
+  cd $pkgname-$pkgver
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  go build -ldflags "-linkmode=external -X helm.sh/helm/v4/internal/version.version=v$pkgver" ./cmd/helm
+}
+
+package() {
+  cd $pkgname-$pkgver
+  install -Dm755 helm -t "$pkgdir/usr/bin"
+  ./helm completion bash | install -Dm644 /dev/stdin "$pkgdir/usr/share/bash-completion/completions/helm"
+  ./helm completion fish | install -Dm644 /dev/stdin "$pkgdir/usr/share/fish/vendor_completions.d/helm.fish"
+}

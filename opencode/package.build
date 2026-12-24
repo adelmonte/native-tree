@@ -1,0 +1,72 @@
+# Maintainer: adelmonte
+
+pkgbase=opencode
+pkgname=(
+  'opencode'
+)
+pkgver=2.6.7
+pkgrel=1
+pkgdesc='The open source coding agent'
+arch=('x86_64')
+url='https://github.com/anomalyco/opencode'
+license=('MIT')
+#checkdepends=(
+#  'nodejs-lts-jod'
+#)
+makedepends=(
+  'bun'
+  'git'
+  'nodejs'
+)
+options=(
+  '!debug'
+  '!strip'
+)
+source=(
+  "git+$url.git#tag=v$pkgver"
+)
+b2sums=('bf518035562182595dc8d2212ae17af902c54959951f93c32b4e250122600e994fd9816e3dff5aadd92cf52e6b9f5bf167ab45597293a59686fa890759f7d383')
+
+prepare() {
+  cd $pkgbase
+  bun install --frozen-lockfile --ignore-scripts
+}
+
+build() {
+  # build CLI
+  cd "$srcdir/$pkgbase/packages/cli"
+  case $CARCH in
+    aarch64) target=linux-arm64 ;;
+    x86_64) target=linux-x64 ;;
+  esac
+  OPENCODE_TARGET=$target OPENCODE_VERSION=$pkgver bun run ./script/build.ts --skip-install --skip-web-ui
+}
+
+package_opencode() {
+  depends=(
+    'curl'
+    'glibc'
+    'icu'
+    'ripgrep'
+    'tar'
+  )
+  optdepends=(
+    'wl-clipboard: clipboard support on Wayland'
+  )
+
+  cd $pkgbase
+  case $CARCH in
+    aarch64) target=linux-arm64 ;;
+    x86_64) target=linux-x64 ;;
+  esac
+  install -vDm755 -t "$pkgdir/usr/bin" "packages/cli/dist/cli-$target/bin/opencode"
+
+  install -vDm644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSE
+
+  "$pkgdir/usr/bin/opencode" --completions bash \
+    | install -vDm644 /dev/stdin "$pkgdir/usr/share/bash-completion/completions/opencode"
+  "$pkgdir/usr/bin/opencode" --completions fish \
+    | install -vDm644 /dev/stdin "$pkgdir/usr/share/fish/vendor_completions.d/opencode.fish"
+  "$pkgdir/usr/bin/opencode" --completions zsh \
+    | install -vDm644 /dev/stdin "$pkgdir/usr/share/zsh/site-functions/_opencode"
+}

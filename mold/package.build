@@ -1,8 +1,8 @@
 # Maintainer: adelmonte
 
 pkgname=mold
-pkgver=3.0.0
-pkgrel=2
+pkgver=3.1.0
+pkgrel=1
 pkgdesc='A modern linker'
 arch=('x86_64')
 url='https://github.com/rui314/mold'
@@ -11,7 +11,7 @@ depends=('glibc' 'libgcc' 'zlib' 'zstd')
 makedepends=('cargo')
 options=('!lto')
 source=("$pkgname-$pkgver.tar.gz::https://github.com/rui314/mold/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('1dee837e227b0c3f2661def602ef8ddc0b889ae5b1d28c1ddec5f29e08e5ceb5')
+sha256sums=('316190e9f5cb3d022f530fd745da2f969d6fcbdc922c7fbd25416f0e608fb399')
 
 prepare() {
   cd "mold-$pkgver"
@@ -21,7 +21,7 @@ prepare() {
 build() {
   cd "mold-$pkgver"
   export ZSTD_SYS_USE_PKG_CONFIG=1
-  cargo build --frozen --release --package mold-cli
+  cargo build --frozen --release --package mold
 }
 
 check() {
@@ -33,7 +33,7 @@ package() {
   cd "mold-$pkgver"
   local out="target/${CARGO_BUILD_TARGET:-.}/release"
   install -Dm755 "$out/mold" -t "$pkgdir/usr/bin"
-  install -Dm755 "$out/mold-wrapper.so" -t "$pkgdir/usr/lib/mold"
+  install -d "$pkgdir/usr/lib/mold"
   install -Dm644 docs/mold.1 -t "$pkgdir/usr/share/man/man1"
   install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
   ln -s mold "$pkgdir/usr/bin/ld.mold"

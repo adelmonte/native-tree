@@ -135,7 +135,7 @@ build() {
     )
   fi
 
-  cmake -B build -S $pkgname "${cmake_options[@]}" \
+  cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so -B build -S $pkgname "${cmake_options[@]}" \
     -DBUILD_WITH_DEBUG_INFO=ON
   cmake --build build
 
@@ -146,7 +146,7 @@ build() {
   # Avoid nvcc intercepting -Werror=format-security: Value 'format-security' is not defined for option 'Werror'
   CUDAFLAGS="${CXXFLAGS/-Werror=format-security/-Xcompiler -Werror=format-security} -fno-lto --threads 0" \
   CFLAGS="${CFLAGS} -fno-lto" CXXFLAGS="${CXXFLAGS} -fno-lto" LDFLAGS="${LDFLAGS} -fno-lto" \
-  cmake -B build-cuda -S $pkgname "${cmake_options[@]}" \
+  cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so -B build-cuda -S $pkgname "${cmake_options[@]}" \
     -DBUILD_WITH_DEBUG_INFO=OFF \
     -DWITH_CUDA=ON \
     -DWITH_CUDNN=ON \

@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgbase=nerd-fonts
+pkgname=(ttf-jetbrains-mono-nerd)
+pkgdesc="Iconic font aggregator, collection, and patcher"
+pkgver=3.5.1
+pkgrel=3
+arch=('any')
+url='https://github.com/ryanoasis/nerd-fonts'
+_urlbase="${url}/releases/download/v${pkgver}"
+license=('MIT' 'OFL-1.1')
+options=('!debug' '!strip')
+provides=('ttf-font-nerd')
+groups=('nerd-fonts')
+source=("jetbrainsmono-${pkgver}.tar.xz::${_urlbase}/JetBrainsMono.tar.xz")
+sha256sums=('04d5e8f903693f9dd13e16f867e994834e681eb3c72c0d337a770dcda09010cf')
+noextract=("${source[@]%%::*}")
+
+prepare() {
+  rm -rf jetbrainsmono
+  mkdir jetbrainsmono
+  bsdtar xf jetbrainsmono-${pkgver}.tar.xz -C jetbrainsmono
+}
+
+package_ttf-jetbrains-mono-nerd() {
+  pkgdesc="Patched font JetBrains Mono from nerd fonts library"
+  license=('OFL-1.1-no-RFN')
+  conflicts=(nerd-fonts-jetbrains-mono)
+  replaces=(nerd-fonts-jetbrains-mono)
+
+  install -Dm644 jetbrainsmono/*.ttf -t "${pkgdir}/usr/share/fonts/TTF"
+  install -Dm644 jetbrainsmono/OFL.txt -t "${pkgdir}/usr/share/licenses/${pkgname}/"
+}

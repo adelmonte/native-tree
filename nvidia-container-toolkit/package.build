@@ -1,0 +1,62 @@
+# Maintainer: adelmonte
+# Based on Arch Linux's PKGBUILD. No systemd units: nvidia-cdi-refresh is an
+# init-sv oneshot here.
+
+pkgname=nvidia-container-toolkit
+pkgver=1.20.3
+pkgrel=2
+pkgdesc="NVIDIA container toolkit"
+arch=(x86_64)
+url="https://github.com/NVIDIA/nvidia-container-toolkit"
+license=(Apache-2.0)
+depends=(glibc libnvidia-container=$pkgver)
+makedepends=(go)
+backup=(etc/nvidia-container-runtime/config.toml)
+# we cannot use LTO as otherwise we do not get reproducible package with full RELRO
+options=('!lto')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz"
+        nvidia-cdi-refresh.toml)
+b2sums=('c9e5caa2f149b8aba8a971d4cc3b34ede4456256041a3ee974ef9d0926f8aa2222aa76b51f195d78dae38eda8bbd601b48435268c2912374b601084e2f5d0632'
+        '176c417ce43a2bb70b71448fe4dc8653b74ae55f765d3c7bbe5428a74b663dba090673d9af0daf6b60e1684f24afdf87578c58aa51d8c65202b03c96975f5d12')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  mkdir -p build
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+
+  # set GOPATH so makepkg puts source files into the debug package
+  export GOPATH="$srcdir"
+
+  # FIXME: nvml requires lazy binding (-Wl,-z,lazy) which prevents FULL RELRO: https://github.com/NVIDIA/nvidia-container-toolkit/issues/49
+  go build -v \
+    -buildmode=pie \
+    -mod=vendor \
+    -modcacherw \
+    -ldflags "-compressdwarf=false -linkmode external -extldflags \"$LDFLAGS -Wl,-z,lazy\" -X github.com/NVIDIA/$pkgname/internal/info.version=$pkgver" \
+    -o build ./...
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  PATH="$PATH:$PWD/build" go test -v ./...
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+
+  # install binaries
+  install -vDm 755 build/nvidia-{ctk,container-runtime{,.cdi,.legacy,-hook},cdi-hook} -t "$pkgdir/usr/bin/"
+  ln -s nvidia-container-runtime-hook "$pkgdir/usr/bin/nvidia-container-toolkit"
+
+  # init-sv: device nodes and the CDI spec once the driver is up
+  install -vDm 644 "$srcdir/nvidia-cdi-refresh.toml" "$pkgdir/usr/lib/supervisor/nvidia-cdi-refresh.toml"
+
+  # install the license
+  install -vDm 644 LICENSE THIRD_PARTY_NOTICES.md -t "$pkgdir/usr/share/licenses/$pkgname/"
+
+  # generate the default config
+  "$pkgdir"/usr/bin/nvidia-ctk --quiet config --config-file="$pkgdir"/etc/nvidia-container-runtime/config.toml --in-place
+}

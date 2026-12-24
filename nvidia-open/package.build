@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+# NVIDIA's open kernel modules, for the tree's own kernel (the package linux): one
+# build goes with one release of it, so it's built again when linux is. For
+# another kernel, build them with that kernel's headers. For cards from Turing on
+# (GTX 16, RTX); older ones have nouveau. nvidia-utils always has the same pkgver.
+
+pkgname=nvidia-open
+pkgver=620.85.02
+pkgrel=1
+pkgdesc='NVIDIA open kernel modules, for linux'
+arch=(x86_64)
+url='https://github.com/NVIDIA/open-gpu-kernel-modules'
+license=('MIT AND GPL-2.0-only')
+makedepends=(linux-headers)
+provides=("NVIDIA-MODULE=$pkgver")
+options=(!strip !lto)
+source=("open-gpu-kernel-modules-$pkgver.tar.gz::$url/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('afdbd06c129d83834caee49d9764ac8fe0afb2dd07e6030db776ef18befaad58')
+
+build() {
+  cd open-gpu-kernel-modules-$pkgver
+  # The kernel's own flags apply, not a program's.
+  unset CFLAGS CXXFLAGS LDFLAGS
+  make SYSSRC=/usr/src/linux modules
+}
+
+package() {
+  local kernel=$(</usr/src/linux/version)
+  # It starts with linux's version and release: 7.3.9-1-native.
+  [[ $kernel =~ ^[0-9.]+-[0-9.]+ ]]
+  depends=("linux=${BASH_REMATCH[0]}" "nvidia-utils=$pkgver")
+
+  cd open-gpu-kernel-modules-$pkgver
+  local dir="$pkgdir/usr/lib/modules/$kernel/updates" m
+  install -Dt "$dir" -m644 kernel-open/*.ko
+  for m in "$dir"/*.ko; do
+    strip --strip-debug "$m"
+  done
+  zstd --rm -19 -q "$dir"/*.ko
+  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 COPYING
+}

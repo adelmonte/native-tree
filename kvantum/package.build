@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=kvantum
+pkgver=1.1.9
+pkgrel=2
+pkgdesc='SVG-based theme engine for Qt6'
+arch=('x86_64')
+url='https://github.com/tsujan/Kvantum'
+license=('GPL-3.0-or-later')
+depends=('glibc' 'libgcc' 'libstdc++' 'qt6-base' 'qt6-svg' 'hicolor-icon-theme')
+makedepends=('cmake' 'ninja')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/V$pkgver.tar.gz")
+sha256sums=('1104eec6403d5d7b57b60ab0af3736928ca81e435e9ccc9ad8e94a00c62feecc')
+
+build() {
+  cmake -B build -S "Kvantum-$pkgver/Kvantum" -G Ninja \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DWITHOUT_KF=ON \
+    -DWITHOUT_X11=ON
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

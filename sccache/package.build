@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=sccache
+pkgver=0.23.0
+pkgrel=1
+pkgdesc='Shared compilation cache'
+arch=('x86_64')
+url='https://github.com/mozilla/sccache'
+license=('Apache-2.0')
+depends=('glibc' 'libgcc' 'zstd')
+makedepends=('cargo')
+options=('!lto')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/mozilla/sccache/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('a4c1584c65c705f4b574f05a401a5a4321e95b5e40ad690f48ca489a41f85458')
+
+prepare() {
+  cd "sccache-$pkgver"
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "sccache-$pkgver"
+  # the local disk cache only: no cloud storage, no distributed builds
+  export ZSTD_SYS_USE_PKG_CONFIG=1
+  cargo build --frozen --release --no-default-features
+}
+
+package() {
+  cd "sccache-$pkgver"
+  install -Dm755 "target/${CARGO_BUILD_TARGET:-.}/release/sccache" -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

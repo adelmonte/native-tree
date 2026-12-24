@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=mupen64plus
+pkgver=2.6.0
+pkgrel=2
+pkgdesc='Nintendo 64 emulator'
+arch=(x86_64)
+url='https://mupen64plus.org'
+license=(GPL-2.0-or-later)
+depends=(freetype2 glu libglvnd libpng libsamplerate minizip sdl2-compat speexdsp vulkan-icd-loader zlib)
+makedepends=(nasm vulkan-headers)
+source=("https://github.com/mupen64plus/mupen64plus-core/releases/download/$pkgver/mupen64plus-bundle-src-$pkgver.tar.gz")
+sha256sums=('297e17180cd76a7b8ea809d1a1be2c98ed5c7352dc716965a80deb598b21e131')
+
+build() {
+  cd mupen64plus-bundle-src-$pkgver/source
+  local c
+  for c in core rsp-hle video-rice video-glide64mk2 audio-sdl input-sdl ui-console; do
+    make -C mupen64plus-$c/projects/unix PREFIX=/usr NETPLAY=0 all
+  done
+}
+
+package() {
+  cd mupen64plus-bundle-src-$pkgver/source
+  local c
+  for c in core rsp-hle video-rice video-glide64mk2 audio-sdl input-sdl ui-console; do
+    make -C mupen64plus-$c/projects/unix PREFIX=/usr DESTDIR="$pkgdir" LDCONFIG=true install
+  done
+  ln -s "$(basename "$(ls "$pkgdir"/usr/lib/libmupen64plus.so.[0-9]*)")" "$pkgdir/usr/lib/libmupen64plus.so"
+}

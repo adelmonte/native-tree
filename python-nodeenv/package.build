@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=python-nodeenv
+pkgver=1.12.0
+pkgrel=1
+pkgdesc="Node.js virtual environment builder"
+url="https://github.com/ekalinin/nodeenv"
+license=('BSD-3-Clause')
+arch=(any)
+depends=('python-setuptools' 'make')
+makedepends=('git' 'python-build' 'python-installer' 'python-wheel' 'python-setuptools-scm')
+optdepends=('nodejs: for --node=system and --prefer-system'
+            'python-certifi: certificate bundle for --with-certifi'
+            'python-shtab: shell completion scripts via --print-completion')
+checkdepends=('dash' 'fish' 'nodejs' 'python-pytest' 'python-coverage' 'python-shtab' 'zsh')
+source=("git+https://github.com/ekalinin/nodeenv.git#tag=$pkgver")
+sha512sums=('27b345fc145f5707f577bcd0bdbac491505f2419b45b8cff8bd705e7611e33b805404b673194ed546336bb9c98bcb576b41534f9db05e79947ce920f00539296')
+
+prepare() {
+  cd nodeenv
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+}
+
+build() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd nodeenv
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd nodeenv
+  pytest
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd nodeenv
+  python -m installer --destdir="$pkgdir" dist/*.whl
+
+  install -Dm644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname/
+}

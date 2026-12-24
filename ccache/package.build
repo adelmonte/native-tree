@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=ccache
+pkgver=4.14.4
+pkgrel=3
+pkgdesc='Compiler cache that speeds up recompilation by caching previous compilations'
+arch=('x86_64')
+url='https://github.com/ccache/ccache'
+license=('GPL-3.0-or-later')
+depends=('fmt' 'glibc' 'libgcc' 'libstdc++' 'xxhash' 'zstd')
+makedepends=('cmake')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/ccache/ccache/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('48fae9e7d0bffbf58ed7995527875578d30d7f4c54784c9357ac669577bdb6d3')
+
+build() {
+  # the local cache only (no Redis or HTTP storage); bundled copies for what the system lacks
+  cmake -B build -S "ccache-$pkgver" \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DDEPS=LOCAL \
+    -DDEP_BLAKE3=BUNDLED \
+    -DREDIS_STORAGE_BACKEND=OFF \
+    -DHTTP_STORAGE_BACKEND=OFF \
+    -DENABLE_TESTING=OFF \
+    -DENABLE_DOCUMENTATION=OFF \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+
+  install -d "$pkgdir/usr/lib/ccache/bin"
+  local prog
+  for prog in gcc g++ c++; do
+    ln -s /usr/bin/ccache "$pkgdir/usr/lib/ccache/bin/$prog"
+    ln -s /usr/bin/ccache "$pkgdir/usr/lib/ccache/bin/$CHOST-$prog"
+  done
+  for prog in cc clang clang++; do
+    ln -s /usr/bin/ccache "$pkgdir/usr/lib/ccache/bin/$prog"
+  done
+}

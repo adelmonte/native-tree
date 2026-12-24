@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-inflection
+pkgver=0.6.1
+pkgrel=1
+pkgdesc="A port of Ruby on Rails inflector to Python"
+url="https://github.com/jpvanhal/inflection"
+license=('MIT')
+arch=(any)
+depends=('python')
+makedepends=('git' 'python-setuptools' 'python-build' 'python-installer')
+checkdepends=('python-pytest')
+source=("git+https://github.com/jpvanhal/inflection.git#tag=$pkgver")
+sha512sums=('07e9c503750c7c639da8ca8dd71f82c904fc2f6cfd02be85603b0ccf2ea98a82a5741bb7f1173c318917d4179faa80161a3b8e15db704816b89b06f334e40b51')
+
+build() {
+  cd inflection
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd inflection
+  python -m pytest
+}
+
+package() {
+  cd inflection
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir"/usr/share/licenses/$pkgname/LICENSE
+}

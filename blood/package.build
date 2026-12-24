@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+pkgname=blood
+pkgver=0.0.19
+pkgrel=1
+pkgdesc='Compiler and tools for the Blood programming language'
+arch=('x86_64')
+url='https://github.com/anomalyco/blood'
+license=('MIT')
+# It compiles through clang, and fetches packages with git.
+depends=('clang' 'git' 'glibc')
+# The release binaries: the compiler is written in Blood itself.
+source=("$url/releases/download/v$pkgver/blood-$pkgver-linux-x86_64.tar.gz")
+sha256sums=('1ed9c1a22f26a5de04901a0cd2ac4e5dc86fc74dc1151231d30cc01f88a1b9c8')
+options=('!strip' '!debug')
+
+package() {
+  local top
+  top=$(dirname "$(find "$srcdir" -maxdepth 3 -type f -name blood -perm -u+x | head -1)")
+  cd "$top"
+  install -d "$pkgdir/usr/lib/blood" "$pkgdir/usr/bin"
+  cp -r blood blood-dev std-store share "$pkgdir/usr/lib/blood/"
+  # It looks for std-store beside itself.
+  local b
+  for b in blood blood-dev; do
+    printf '#!/bin/sh\nexec /usr/lib/blood/%s "$@"\n' "$b" > "$pkgdir/usr/bin/$b"
+    chmod 755 "$pkgdir/usr/bin/$b"
+  done
+  install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSE THIRD-PARTY-NOTICES.md UNICODE-LICENSE.txt
+}

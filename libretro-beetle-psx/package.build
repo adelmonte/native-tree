@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=libretro-beetle-psx
+pkgver=20261224.150648.g14640edf7fe9
+_commit=${pkgver##*.g}
+pkgrel=1
+pkgdesc='PlayStation (Beetle PSX) core for libretro'
+arch=(x86_64)
+url='https://github.com/libretro/beetle-psx-libretro'
+license=(GPL-2.0-only)
+depends=(gcc-libs glibc zlib libretro-core-info)
+makedepends=()
+source=("libretro-beetle-psx-$_commit.tar.gz::$url/archive/$_commit.tar.gz")
+sha256sums=('2aa55a1dbaa914ffa89b5a2a2eca15dcadc716388d332c14817b0993338978e1')
+
+build() {
+  cd beetle-psx-libretro-$_commit*
+  make HAVE_LIGHTREC=1 SYSTEM_LIBCHDR=0 SYSTEM_ZLIB=1
+}
+
+package() {
+  cd beetle-psx-libretro-$_commit*
+  install -Dm644 mednafen_psx_libretro.so -t "$pkgdir/usr/lib/libretro"
+}

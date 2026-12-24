@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=egl-wayland2
+pkgver=1.0.3
+pkgrel=4
+pkgdesc='Dma-buf-based Wayland external platform library'
+arch=('x86_64')
+url='https://github.com/NVIDIA/egl-wayland2'
+license=('Apache-2.0')
+depends=('libdrm' 'wayland')
+makedepends=('meson' 'eglexternalplatform' 'libglvnd' 'wayland-protocols')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/NVIDIA/egl-wayland2/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('099ee51bc3aa255671a2de6e607a7911047e13aaf16237bb31fbf62c3b43e685')
+
+build() {
+  buildbot-meson "egl-wayland2-$pkgver" build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

@@ -1,0 +1,62 @@
+# Maintainer: adelmonte
+
+pkgname=scx-tools
+_gitname=scx-loader
+pkgver=1.2.0
+pkgrel=7
+pkgdesc='scx_loader: A DBUS Interface for Managing sched_ext Schedulers'
+url='https://github.com/sched-ext/scx-loader'
+arch=('x86_64')
+license=('GPL-2.0-only')
+depends=(
+  libgcc
+  glibc
+  polkit
+  'scx-scheds>=1.1.5'
+)
+makedepends=(
+  cargo
+  clang
+  git
+  llvm
+  llvm-libs
+)
+options=(!lto)
+source=("git+https://github.com/sched-ext/scx-loader#tag=v$pkgver"
+        'scx_loader.toml')
+sha256sums=('b73886854709d9d07b788cdb8def64db4401093ca0032a658b7df32f2d009d8b'
+            '19316a708271308eef6571a09eb4675e756eeabff8a2aff30c4c0831e8f7a932')
+
+prepare() {
+  cd $_gitname
+
+
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd $_gitname
+  cargo build --release --frozen --all-features --workspace
+}
+
+check() {
+  cd $_gitname
+  cargo test frozen --all-features --workspace
+}
+
+package() {
+  cd $_gitname
+
+  # Install all built executables (skip .so and .d files)
+  find target/release \
+    -maxdepth 1 -type f -executable ! -name '*.so' ! -name 'xtask' \
+    -exec install -Dm755 -t "$pkgdir/usr/bin/" {} +
+
+  # Install runtime assets via xtask
+  # (configs and sample files; the systemd units go)
+  ./target/release/xtask install --destdir "$pkgdir"
+  rm -rf "$pkgdir"/usr/lib/systemd
+
+
+  install -Dm644 "$srcdir/scx_loader.toml" -t "$pkgdir/usr/lib/supervisor/"
+}

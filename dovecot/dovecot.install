@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+
+# arg 1:  the new package version
+post_install() {
+  [[ -e etc/dovecot/ssl-cert.pem && -e etc/dovecot/ssl-key.pem ]] && return
+  cat <<'EOD'
+Dovecot starts only when it has a certificate, /etc/dovecot/ssl-cert.pem, and its
+key, /etc/dovecot/ssl-key.pem. To make a self-signed pair, as root:
+
+  (umask 077; openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj "/CN=$(uname -n)" -keyout /etc/dovecot/ssl-key.pem -out /etc/dovecot/ssl-cert.pem)
+EOD
+}
+
+# vim:set ts=2 sw=2 ft=sh et:

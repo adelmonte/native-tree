@@ -1,8 +1,8 @@
 # Maintainer: adelmonte
 
 pkgname=shadow
-pkgver=4.20.5
-pkgrel=2
+pkgver=4.21.0
+pkgrel=1
 epoch=1
 pkgdesc="Password and account management tool suite with support for shadow files and PAM"
 arch=(x86_64)
@@ -14,12 +14,9 @@ depends=(
 makedepends=(
   acl
   audit
-  docbook-xsl
   git
-  itstool
   libcap
   libxcrypt
-  libxslt
   pam
 )
 backup=(
@@ -34,13 +31,17 @@ source=(
   git+$url.git?signed#tag=$pkgver
   login.defs
   useradd.defaults
+  # only for its ready-made man pages (git writes them with itstool)
+  $url/releases/download/$pkgver/shadow-$pkgver.tar.xz
 )
-sha512sums=('71753bddfa36c7b80236189d3ab4cd75280a3e5ba1debe1824e1ee9565eb1e670eda44880b517fa432ef70c76b55bdee1e33e7eb42d9e6d8cd373e2eedb731ee'
+sha512sums=('16a238a7b6a46a1b7a7b5f3bbf7a82c5e72003824991951948d2a177b647be697123fe09bb02f580583cd3bd851a9bc01edf050344902bc8cb3197a678c61741'
             '556069a4f36d46f2435eb587f24a1424d85900d330b618b6c7f76ba31c66117e40a72dd50c05a386c1bdd44e9b7974f2ad214bd70cdc0df417c508f38588062c'
-            '706ba6e7fa8298475f2605a28daffef421c9fa8d269cbd5cbcf7f7cb795b40a24d52c20e8d0b73e29e6cd35cd7226b3e9738dc513703e87dde04c1d24087a69c')
-b2sums=('504b9621151a7e7c9c585fa130137cff47c758dc6905ef56eca88ebb06304accee46db87556cb6a7712cbe8a706e62c65d856bcb90938fb1d68b52c01297b480'
+            '706ba6e7fa8298475f2605a28daffef421c9fa8d269cbd5cbcf7f7cb795b40a24d52c20e8d0b73e29e6cd35cd7226b3e9738dc513703e87dde04c1d24087a69c'
+            '9163ba79a1d9f61b0276ee0e5a5559526e7a3cb9be5f6a8070db1d7beacc1de601e5e7fd23d96bd879f07f8c6d60a5940bb18f55d849b5a0a4ea395a538eec88')
+b2sums=('95f25ab21c7b42db060325f8a93e7b18234012c4fbbf86ec9765217cb556ac71f1fe17e6d62e89e98d8f2f72b51ad6dd97f32cbe8c4a2900bba61bf9541d8e21'
         '08cdc94f234a164dc6dc6cee763a38e0d08576d61c788f984b8be50d3bd950cdc20fbddaf7e32ea2721140cb7bd13daa38fb792cdb44a23f7e663e30ea4685ed'
-        'f743922062494fe342036b3acb8b747429eb33b1a13aa150daa4bb71a84e9c570cfcc8527a5f846e3ea7020e6f23c0b10d78cf2ba8363eea0224e4c34ea10161')
+        'f743922062494fe342036b3acb8b747429eb33b1a13aa150daa4bb71a84e9c570cfcc8527a5f846e3ea7020e6f23c0b10d78cf2ba8363eea0224e4c34ea10161'
+        'fdd359199bc551e6f20da0072fc4754c05223e238db3d0ec345804bacf1435af84bbfc122805f95b8bb9b34cd68e207c2deb359d264826a4fda612f60a839ca0')
 validpgpkeys=(
   66D0387DB85D320F8408166DB175CFA98F192AF2  # Serge Hallyn <sergeh@kernel.org>
   A9348594CE31283A826FBDD8D57633D441E25BB5  # Alejandro Colomar <alx@kernel.org>
@@ -48,6 +49,11 @@ validpgpkeys=(
 
 prepare() {
   cd $pkgname
+  local m
+  for m in ../shadow-$pkgver/man/{man?,*/man?}; do
+    install -d "${m#../shadow-$pkgver/}"
+    cp "$m"/* "${m#../shadow-$pkgver/}"
+  done
   autoreconf -fiv
 }
 
@@ -55,7 +61,6 @@ build() {
   local configure_options=(
     --bindir=/usr/bin
     --disable-account-tools-setuid  # no setuid for chgpasswd, chpasswd, groupadd, groupdel, groupmod, newusers, useradd, userdel, usermod
-    --enable-man
     --libdir=/usr/lib
     --mandir=/usr/share/man
     --prefix=/usr

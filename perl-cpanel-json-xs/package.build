@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=perl-cpanel-json-xs
+_perl_namespace=Cpanel
+_perl_module=JSON-XS
+pkgver=4.85
+pkgrel=1
+pkgdesc="cPanel fork of JSON::XS, fast and correct serializing"
+arch=(x86_64)
+license=('Artistic-1.0-Perl' 'GPL-1.0-or-later')
+depends=('perl')
+url="https://metacpan.org/dist/${_perl_namespace}-${_perl_module}"
+source=("https://cpan.metacpan.org/authors/id/R/RU/RURBAN/${_perl_namespace}-${_perl_module}-${pkgver}.tar.gz")
+sha512sums=('50cafa07de9e2727cf876f96dcc158f8e50e3a958e994cabe4250707e1e79c62ceaec00016d8876b67841d2f3995cc9536b2f272fa8d098e6c10ce253dcc0223')
+
+build() {
+  cd "${_perl_namespace}-${_perl_module}-${pkgver}"
+  unset PERL5LIB PERL_MM_OPT PERL_MB_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1 PERL_AUTOINSTALL=--skipdeps
+  perl Makefile.PL
+  make
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "${_perl_namespace}-${_perl_module}-${pkgver}"
+  unset PERL5LIB PERL_MM_OPT PERL_MB_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_USE_DEFAULT=1
+  cd "${_perl_namespace}-${_perl_module}-${pkgver}"
+  unset PERL5LIB PERL_MM_OPT PERL_MB_OPT PERL_LOCAL_LIB_ROOT
+  make pure_install INSTALLDIRS=vendor DESTDIR="${pkgdir}"
+}

@@ -2,7 +2,7 @@
 
 pkgname=pybind11
 pkgver=3.1.0
-pkgrel=1
+pkgrel=2
 pkgdesc='A lightweight header-only library that exposes C++ types in Python and vice versa'
 arch=(any)
 url='https://pybind11.readthedocs.org/'
@@ -24,8 +24,10 @@ makedepends=(
 checkdepends=(
     'python-numpy'
     'python-scipy')
-source=("https://github.com/pybind/pybind11/archive/v${pkgver}/${pkgname}-${pkgver}.tar.gz")
-sha256sums=('ef712655692a2e9bf7bb7874c022564a45f91d847ddee987e720cd9e28849665')
+source=("https://github.com/pybind/pybind11/archive/v${pkgver}/${pkgname}-${pkgver}.tar.gz"
+        'git+https://github.com/catchorg/Catch2.git#commit=182c910b4b63ff587a3440e08f84f70497e49a81')
+sha256sums=('ef712655692a2e9bf7bb7874c022564a45f91d847ddee987e720cd9e28849665'
+            'SKIP')
 
 build () {
     cd "${pkgname}-${pkgver}"
@@ -38,7 +40,7 @@ build () {
         -S "${srcdir}/${pkgname}-${pkgver}" \
         -DCMAKE_BUILD_TYPE:STRING='None' \
         -DCMAKE_INSTALL_PREFIX:PATH='/usr' \
-        -DDOWNLOAD_CATCH:BOOL='ON' \
+        -DCATCH_INCLUDE_DIR:PATH="${srcdir}/Catch2/single_include/catch2" \
         -Wno-author
     cmake --build "${srcdir}/build-tests"
 }

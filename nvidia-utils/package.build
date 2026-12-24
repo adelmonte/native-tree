@@ -1,0 +1,178 @@
+# Maintainer: adelmonte
+
+# NVIDIA's userspace driver, from NVIDIA's .run (a vendor binary). Wayland only:
+# no Xorg driver, GLX, nvidia-xconfig or X config, and no systemd sleep units.
+# NVIDIA's Vulkan lives in libGLX_nvidia, which needs libX11: it is in
+# nvidia-sandbox-driver, with the GL, GLX and Vulkan, 64- and 32-bit, that native
+# binds into sandboxed apps (gpu_driver in /etc/native/apps/global.toml). The
+# kernel modules are nvidia-open: the two always have the same pkgver.
+
+pkgbase=nvidia-utils
+pkgname=(nvidia-utils opencl-nvidia nvidia-sandbox-driver)
+pkgver=620.85.02
+pkgrel=5
+arch=(x86_64)
+url='https://www.nvidia.com/'
+license=('LicenseRef-NVIDIA-Driver-License-Agreement')
+options=(!strip)
+_pkg=NVIDIA-Linux-x86_64-$pkgver
+source=("https://download.nvidia.com/XFree86/Linux-x86_64/$pkgver/$_pkg.run"
+        nvidia-utils.sysusers
+        nvidia.rules
+        nvidia-utils.conf
+        'nvidia-persistenced.toml'
+        'nvidia-powerd.toml')
+sha512sums=('0148ef73ba6a8acb5da61270df610477fa529b875e096dcca291b2a98bb2faeb6bd6eb919ef12a3fb0cbf03af7aaf1de462086c1525bb7d0884900e5c1431072'
+            '1bcf2c6ee71686c0d32625e746ec8c0f7cf42fc63c76c3076ff2526b2661e8b9e9f76eaa2c4b213c7cc437a6f06006cc07672c4974d7f4515b2de2fd7c47a891'
+            '7f1457dc454144fdece5abf795744c4c948a13feb8d49c20e2a1b8b8973e86f980233b521485d73eb039c396688f287a3a5b3de8cb1fb20ed70cc62e4ba91250'
+            'ed3b16bba49bdc9394f11d63b6aaf4437e59cf973cf500d90beee4536ffc693e459ce7031cfbd955531b9ef05f9a5d48a7a7210cbeb4e9e33df4e38a60370d38'
+            '991cb12597ebb9062420b0eb55c3cad78bd69766e6d1455ade146460755056d46564239273d4353559bd7778c7f6c6b9b72d182945e838199031e71b1639055e'
+            'b004cd31bf8ec0e8bd9983ad01aebb73cb4dba6003ab9ddb21bf3371c3316bf47c9c1ffaf256cc5f8200193367699fa251fb9c915e07f8c7b0776b7e2d2e1a62')
+
+create_links() {
+  # soname links
+  find "$pkgdir" -type f -name '*.so*' -print0 | while read -d $'\0' _lib; do
+    _soname=$(dirname "$_lib")/$(readelf -d "$_lib" | grep -Po 'SONAME.*: \[\K[^]]*' || true)
+    _base=$(echo "$_soname" | sed -r 's/(.*)\.so.*/\1.so/')
+    [[ -e "$_soname" ]] || ln -s "$(basename "$_lib")" "$_soname"
+    [[ -e "$_base" ]] || ln -s "$(basename "$_soname")" "$_base"
+  done
+}
+
+prepare() {
+  sh $_pkg.run --extract-only
+}
+
+package_opencl-nvidia() {
+  pkgdesc='OpenCL implemention for NVIDIA'
+  depends=(zlib)
+  provides=(opencl-driver)
+  cd $_pkg
+  install -Dm644 nvidia.icd "$pkgdir/etc/OpenCL/vendors/nvidia.icd"
+  install -Dm755 libnvidia-opencl.so.$pkgver "$pkgdir/usr/lib/libnvidia-opencl.so.$pkgver"
+  create_links
+  mkdir -p "$pkgdir/usr/share/licenses"
+  ln -s nvidia-utils "$pkgdir/usr/share/licenses/opencl-nvidia"
+}
+
+package_nvidia-sandbox-driver() {
+  pkgdesc='NVIDIA GL, GLX, EGL and Vulkan for sandboxed apps, at the host kernel module version'
+  depends=("nvidia-utils=$pkgver" libx11 libxext)
+  cd $_pkg
+  local d="$pkgdir/usr/lib/nvidia-sandbox" l
+  local libs=(GLX_nvidia EGL_nvidia GLESv1_CM_nvidia GLESv2_nvidia nvidia-glcore nvidia-eglcore
+              nvidia-glsi nvidia-tls nvidia-gpucomp nvidia-glvkspirv nvidia-allocator nvidia-encode
+              nvidia-fbc nvcuvid nvidia-ml)
+  for l in "${libs[@]}"; do
+    install -Dm755 lib$l.so.$pkgver -t "$d/lib"
+    [[ -e 32/lib$l.so.$pkgver ]] && install -Dm755 32/lib$l.so.$pkgver -t "$d/lib32"
+  done
+  install -Dm755 libnvidia-wayland-client.so.$pkgver -t "$d/lib"
+  for l in egl-wayland egl-wayland2 egl-gbm egl-xcb egl-xlib; do
+    install -Dm755 libnvidia-$l.so.* -t "$d/lib"
+    [[ -n $(compgen -G "32/libnvidia-$l.so.*") ]] && install -Dm755 32/libnvidia-$l.so.* -t "$d/lib32"
+  done
+  install -Dm644 10_nvidia.json -t "$d/egl_vendor.d"
+  install -Dm644 09_nvidia_wayland2.json 10_nvidia_wayland.json 15_nvidia_gbm.json \
+    20_nvidia_xcb.json 20_nvidia_xlib.json -t "$d/egl_external_platform.d"
+  install -Dm644 nvidia_icd.json -t "$d/vulkan/icd.d"
+  # The system's own Vulkan driver too: nvidia-utils leaves it out (libGLX_nvidia links libX11).
+  sed 's|"libGLX_nvidia.so.0"|"/usr/lib/nvidia-sandbox/lib/libGLX_nvidia.so.0"|' nvidia_icd.json |
+    install -Dm644 /dev/stdin "$pkgdir/usr/share/vulkan/icd.d/nvidia_icd.json"
+  mkdir -p "$d/gbm"
+  ln -s ../lib/libnvidia-allocator.so.$pkgver "$d/gbm/nvidia-drm_gbm.so"
+  create_links
+  mkdir -p "$pkgdir/usr/share/licenses"
+  ln -s nvidia-utils "$pkgdir/usr/share/licenses/nvidia-sandbox-driver"
+}
+
+package_nvidia-utils() {
+  pkgdesc='NVIDIA driver utilities and libraries (Wayland, CUDA, Vulkan)'
+  depends=(libglvnd libglvnd-glx egl-wayland egl-wayland2 egl-gbm "NVIDIA-MODULE=$pkgver")
+  optdepends=(
+    'opencl-nvidia: OpenCL support'
+    'nvidia-sandbox-driver: Vulkan, and GL and Vulkan for sandboxed apps'
+  )
+  conflicts=(nvidia-libgl)
+  provides=(vulkan-driver opengl-driver nvidia-libgl)
+  cd $_pkg
+
+  # Wayland/GBM
+  mkdir -p "$pkgdir/usr/lib/gbm"
+  ln -sr "$pkgdir/usr/lib/libnvidia-allocator.so.$pkgver" "$pkgdir/usr/lib/gbm/nvidia-drm_gbm.so"
+
+  # GSP firmware
+  install -Dm644 -t "$pkgdir/usr/lib/firmware/nvidia/$pkgver/" firmware/*.bin
+
+  # EGL, GLES and the GL core they share
+  install -Dm755 libEGL_nvidia.so.$pkgver "$pkgdir/usr/lib/libEGL_nvidia.so.$pkgver"
+  install -Dm755 libGLESv1_CM_nvidia.so.$pkgver "$pkgdir/usr/lib/libGLESv1_CM_nvidia.so.$pkgver"
+  install -Dm755 libGLESv2_nvidia.so.$pkgver "$pkgdir/usr/lib/libGLESv2_nvidia.so.$pkgver"
+  install -Dm644 10_nvidia.json "$pkgdir/usr/share/glvnd/egl_vendor.d/10_nvidia.json"
+  install -Dm755 libnvidia-glcore.so.$pkgver "$pkgdir/usr/lib/libnvidia-glcore.so.$pkgver"
+  install -Dm755 libnvidia-eglcore.so.$pkgver "$pkgdir/usr/lib/libnvidia-eglcore.so.$pkgver"
+  install -Dm755 libnvidia-glsi.so.$pkgver "$pkgdir/usr/lib/libnvidia-glsi.so.$pkgver"
+
+  local l
+  # misc
+  install -Dm755 libnvidia-api.so.1 "$pkgdir/usr/lib/libnvidia-api.so.1"
+  for l in fbc encode cfg ml fmdrv imex glvkspirv allocator gpucomp tls opticalflow \
+           pkcs11 pkcs11-openssl3 sandboxutils present tileiras rtcore ngx ptxjitcompiler; do
+    install -Dm755 libnvidia-$l.so.$pkgver "$pkgdir/usr/lib/libnvidia-$l.so.$pkgver"
+  done
+  install -Dm755 libnvidia-ngx-builtin-dlssd.so.* -t "$pkgdir/usr/lib"
+
+  # VulkanSC
+  install -Dm755 nvidia-pcc -t "$pkgdir/usr/bin"
+  install -Dm755 libnvidia-vksc-core.so.$pkgver -t "$pkgdir/usr/lib"
+  install -Dm644 nvidia_icd_vksc.json -t "$pkgdir/usr/share/vulkansc/icd.d"
+
+  # VDPAU
+  install -Dm755 libvdpau_nvidia.so.$pkgver "$pkgdir/usr/lib/vdpau/libvdpau_nvidia.so.$pkgver"
+
+  # CUDA (ollama, ComfyUI), NVVM, PTX JIT
+  install -Dm755 libcuda.so.$pkgver "$pkgdir/usr/lib/libcuda.so.$pkgver"
+  install -Dm755 libnvcuvid.so.$pkgver "$pkgdir/usr/lib/libnvcuvid.so.$pkgver"
+  install -Dm755 libcudadebugger.so.$pkgver "$pkgdir/usr/lib/libcudadebugger.so.$pkgver"
+  install -Dm644 libnvidia-nvvm.so.$pkgver "$pkgdir/usr/lib/libnvidia-nvvm.so.$pkgver"
+  install -Dm755 libnvidia-nvvm70.so.4 "$pkgdir/usr/lib/libnvidia-nvvm70.so.4"
+
+  # ray tracing, NGX
+  install -Dm755 nvoptix.bin "$pkgdir/usr/share/nvidia/nvoptix.bin"
+  install -Dm755 libnvoptix.so.$pkgver "$pkgdir/usr/lib/libnvoptix.so.$pkgver"
+  install -Dm755 nvidia-ngx-updater "$pkgdir/usr/bin/nvidia-ngx-updater"
+
+  # tools
+  install -Dm755 nvidia-debugdump "$pkgdir/usr/bin/nvidia-debugdump"
+  install -Dm755 nvidia-bug-report.sh "$pkgdir/usr/bin/nvidia-bug-report.sh"
+  install -Dm755 nvidia-smi "$pkgdir/usr/bin/nvidia-smi"
+  install -Dm644 nvidia-smi.1.gz "$pkgdir/usr/share/man/man1/nvidia-smi.1.gz"
+  install -Dm755 nvidia-cuda-mps-server "$pkgdir/usr/bin/nvidia-cuda-mps-server"
+  install -Dm755 nvidia-cuda-mps-control "$pkgdir/usr/bin/nvidia-cuda-mps-control"
+  install -Dm644 nvidia-cuda-mps-control.1.gz "$pkgdir/usr/share/man/man1/nvidia-cuda-mps-control.1.gz"
+  install -Dm4755 nvidia-modprobe "$pkgdir/usr/bin/nvidia-modprobe"
+  install -Dm644 nvidia-modprobe.1.gz "$pkgdir/usr/share/man/man1/nvidia-modprobe.1.gz"
+  install -Dm755 nvidia-persistenced "$pkgdir/usr/bin/nvidia-persistenced"
+  install -Dm644 nvidia-persistenced.1.gz "$pkgdir/usr/share/man/man1/nvidia-persistenced.1.gz"
+  install -Dm755 nvidia-powerd "$pkgdir/usr/bin/nvidia-powerd"
+  install -Dm644 dlsnetparams.csv "$pkgdir/usr/share/nvidia/nvidia-powerd/dlsnetparams.csv"
+  install -Dm644 nvidia-dbus.conf "$pkgdir/usr/share/dbus-1/system.d/nvidia-dbus.conf"
+
+  # application profiles
+  install -Dm644 nvidia-application-profiles-$pkgver-rc "$pkgdir/usr/share/nvidia/nvidia-application-profiles-$pkgver-rc"
+  install -Dm644 nvidia-application-profiles-$pkgver-key-documentation "$pkgdir/usr/share/nvidia/nvidia-application-profiles-$pkgver-key-documentation"
+
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/nvidia-utils/LICENSE"
+  install -Dm644 README.txt "$pkgdir/usr/share/doc/nvidia/README"
+  install -Dm644 NVIDIA_Changelog "$pkgdir/usr/share/doc/nvidia/NVIDIA_Changelog"
+
+  install -Dm644 "$srcdir/nvidia-utils.sysusers" "$pkgdir/usr/lib/sysusers.d/nvidia-utils.conf"
+  install -Dm644 "$srcdir/nvidia.rules" "$pkgdir/usr/lib/udev/rules.d/60-nvidia.rules"
+  install -Dm644 "$srcdir/nvidia-utils.conf" "$pkgdir/usr/lib/modprobe.d/nvidia-utils.conf"
+  # What container runtimes (nvidia-container-toolkit) hand to containers
+  install -Dm644 sandboxutils-filelist.json "$pkgdir/usr/share/nvidia/files.d/sandboxutils-filelist.json"
+
+  create_links
+
+  install -Dm644 "$srcdir/nvidia-persistenced.toml" "$srcdir/nvidia-powerd.toml" -t "$pkgdir/usr/lib/supervisor/"
+}

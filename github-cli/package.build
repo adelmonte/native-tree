@@ -1,0 +1,65 @@
+# Maintainer: adelmonte
+
+pkgname=github-cli
+pkgver=2.108.0
+pkgrel=2
+pkgdesc="The GitHub CLI"
+arch=("x86_64")
+url="https://github.com/cli/cli"
+license=("MIT")
+depends=("glibc" "mailcap")
+makedepends=("go" "git")
+checkdepends=("openssh")
+optdepends=("git: To interact with repositories"
+            "org.freedesktop.secrets: Store credentials in system keyring")
+options=(!lto)
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz"
+        disable-telemetry.patch)
+sha256sums=('930990fcedc2df8f434a0552c84619465bae4934713c04a5dc8286e5027d7b99'
+            'e306ac9d4020095d2cab773f818e7fa5393106c68465892641b2efa0e34ebbfd')
+
+prepare() {
+    cd "cli-${pkgver}"
+
+    # TODO: These tests invoke the TTY and our container *really* does not like that
+    rm pkg/cmd/auth/login/login_test.go
+
+    # Drop tests that invoking 3rd party server processes
+    rm pkg/cmd/search/shared/shared_test.go internal/codespaces/rpc/invoker_test.go
+
+    # Disable telemetry by default
+    patch -p1 -i ../disable-telemetry.patch
+}
+
+build() {
+    cd "cli-$pkgver"
+
+    export CGO_CPPFLAGS="${CPPFLAGS}"
+    export CGO_CFLAGS="${CFLAGS}"
+    export CGO_CXXFLAGS="${CXXFLAGS}"
+    export CGO_LDFLAGS="${LDFLAGS}"
+    export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+    export GO_BUILDTAGS='noupdateable'
+
+    make GH_VERSION="v$pkgver" bin/gh manpages
+
+    bin/gh completion -s bash | install -Dm0644 /dev/stdin share/bash-completion/completions/gh
+    bin/gh completion -s zsh  | install -Dm0644 /dev/stdin share/zsh/site-functions/_gh
+    bin/gh completion -s fish | install -Dm0644 /dev/stdin share/fish/vendor_completions.d/gh.fish
+}
+
+check(){
+    cd "cli-$pkgver"
+    # the prompter tests need a terminal
+    go test -skip "TestHuhPrompter|TestRunForm" ./...
+}
+
+package() {
+    cd "cli-$pkgver"
+
+    make DESTDIR="${pkgdir}" prefix="/usr" install
+
+    cp -r share/ "$pkgdir"/usr
+    install -Dm644 "LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 "README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

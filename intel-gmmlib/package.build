@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=intel-gmmlib
+pkgver=22.11.0
+pkgrel=2
+pkgdesc='Intel Graphics Memory Management Library'
+arch=('x86_64')
+url='https://github.com/intel/gmmlib/'
+license=('MIT')
+depends=(
+    'glibc'
+    'libgcc'
+    'libstdc++')
+makedepends=(
+    'cmake')
+provides=('gmmlib')
+conflicts=('gmmlib')
+replaces=('gmmlib')
+options=('!emptydirs')
+source=("https://github.com/intel/gmmlib/archive/intel-gmmlib-${pkgver}/${pkgname}-${pkgver}.tar.gz")
+sha256sums=('9b06d4c6c9b34d634da4cb6a049c783e5e523055373a40b04a967ed9a4cc7957')
+
+build() {
+    cmake -B build -S "gmmlib-${pkgname}-${pkgver}" \
+        -G 'Unix Makefiles' \
+        -DCMAKE_BUILD_TYPE='Release' \
+        -DCMAKE_INSTALL_PREFIX='/usr' \
+        -DRUN_TEST_SUITE='ON' \
+        -Wno-author
+    cmake --build build
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install build
+    install -D -m644 "gmmlib-${pkgname}-${pkgver}/LICENSE.md" -t "${pkgdir}/usr/share/licenses/${pkgname}"
+}

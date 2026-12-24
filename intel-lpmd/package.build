@@ -1,0 +1,92 @@
+# Maintainer: adelmonte
+
+pkgname=intel-lpmd
+pkgver=0.1.1.1797956211+bfedfaf
+_commit=${pkgver##*+}
+pkgrel=2
+pkgdesc="Intel Low Power Mode Daemon"
+arch=('x86_64')
+url="https://github.com/cachyos/$pkgname"
+license=('GPL-2.0-or-later')
+backup=('etc/intel_lpmd/process_cpuset_user.xml')
+makedepends=(
+  git
+  automake
+  autoconf-archive
+  glib2-devel
+)
+depends=(
+  glib2
+  glibc
+  libnl
+  libxml2
+  upower
+)
+source=(git+${url}.git#commit=${_commit}
+        'intel-lpmd.toml')
+sha256sums=('a678baf7cf54454154afff6a66484c759d0968b80b0cd8f169999d31e8628eff'
+            '0ac9956cf732605037da91c0828a2a2ca1cb8a6904052c440669ce42e05f2702')
+
+prepare() {
+	# No systemd here and nothing that answers for it: every call the daemon
+	# makes to systemd fails the way it does with nothing on the bus, without
+	# a library behind it.
+	mkdir -p "$srcdir/pc" "$srcdir/stub/systemd"
+	cat > "$srcdir/stub/systemd/sd-bus.h" <<'EOF'
+#pragma once
+#include <errno.h>
+#include <stddef.h>
+#include <sys/types.h>
+typedef struct sd_bus sd_bus;
+typedef struct sd_bus_message sd_bus_message;
+typedef struct { const char *name; const char *message; int _need_free; } sd_bus_error;
+#define SD_BUS_ERROR_NULL { NULL, NULL, 0 }
+enum { SD_BUS_TYPE_BYTE = 'y', SD_BUS_TYPE_STRING = 's', SD_BUS_TYPE_ARRAY = 'a', SD_BUS_TYPE_VARIANT = 'v', SD_BUS_TYPE_STRUCT = 'r' };
+#define NO_SYSTEMD(name) static inline int name(void *first, ...) { (void)first; return -ENOSYS; }
+NO_SYSTEMD(sd_bus_new) NO_SYSTEMD(sd_bus_open_system) NO_SYSTEMD(sd_bus_open_user)
+NO_SYSTEMD(sd_bus_set_address) NO_SYSTEMD(sd_bus_set_bus_client) NO_SYSTEMD(sd_bus_start)
+NO_SYSTEMD(sd_bus_call) NO_SYSTEMD(sd_bus_call_method) NO_SYSTEMD(sd_bus_get_property)
+NO_SYSTEMD(sd_bus_get_property_string) NO_SYSTEMD(sd_bus_message_new_method_call)
+NO_SYSTEMD(sd_bus_message_append) NO_SYSTEMD(sd_bus_message_append_array)
+NO_SYSTEMD(sd_bus_message_append_basic) NO_SYSTEMD(sd_bus_message_open_container)
+NO_SYSTEMD(sd_bus_message_close_container) NO_SYSTEMD(sd_bus_message_enter_container)
+NO_SYSTEMD(sd_bus_message_exit_container) NO_SYSTEMD(sd_bus_message_read)
+NO_SYSTEMD(sd_bus_message_read_array)
+static inline int sd_bus_open_user_machine(sd_bus **bus, const char *machine) { (void)bus; (void)machine; return -ENOSYS; }
+static inline sd_bus *sd_bus_unref(sd_bus *bus) { (void)bus; return NULL; }
+static inline sd_bus_message *sd_bus_message_unref(sd_bus_message *m) { (void)m; return NULL; }
+static inline void sd_bus_error_free(sd_bus_error *e) { (void)e; }
+static inline int sd_pid_get_unit(pid_t pid, char **unit) { (void)pid; (void)unit; return -ENODATA; }
+static inline int sd_pid_get_user_unit(pid_t pid, char **unit) { (void)pid; (void)unit; return -ENODATA; }
+static inline int sd_session_get_type(const char *session, char **type) { (void)session; (void)type; return -ENODATA; }
+static inline int sd_session_is_remote(const char *session) { (void)session; return -ENODATA; }
+static inline int sd_uid_get_sessions(uid_t uid, int require_active, char ***sessions) { (void)uid; (void)require_active; (void)sessions; return -ENODATA; }
+EOF
+	echo '#include <systemd/sd-bus.h>' > "$srcdir/stub/systemd/sd-login.h"
+	printf 'Name: libsystemd\nDescription: no systemd\nVersion: 257\nLibs:\nCflags: -I%s\n' "$srcdir/stub" > "$srcdir/pc/libsystemd.pc"
+	export PKG_CONFIG_PATH="$srcdir/pc"
+	cd "$pkgname"
+	# upower-glib.pc may name polkit; nothing here uses it
+	sed -i 's/\$(UPOWER_LIBS)/-lupower-glib/' Makefile.am
+	sed -i '/gtkdocize/d' autogen.sh
+	sed -i '/GTK_DOC_CHECK/d' configure.ac
+	./autogen.sh prefix=/usr sysconfdir=/etc localstatedir=/var sbindir=/usr/bin --with-systemdsystemunitdir=/usr/lib/systemd/system
+}
+
+build() {
+	export PKG_CONFIG_PATH="$srcdir/pc"
+	cd "$pkgname"
+	make
+}
+
+package() {
+	cd "$pkgname"
+	DESTDIR="$pkgdir" make install
+	install -Dm 644 -t "${pkgdir}/usr/share/doc/${pkgname}" "$srcdir/${pkgname}"/README.md
+	install -Dm 644 -t "${pkgdir}/usr/share/doc/${pkgname}" "$srcdir/${pkgname}"/doc/WLT_proxy.md
+
+	rm -rf "$pkgdir"/usr/share/polkit-1
+	rm -rf "$pkgdir"/usr/lib/systemd
+
+	install -Dm644 "$srcdir/intel-lpmd.toml" -t "$pkgdir/usr/lib/supervisor/"
+}

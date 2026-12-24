@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-beniget
+pkgver=0.5.1
+pkgrel=1
+pkgdesc='A static analyzer for Python code'
+arch=(any)
+url='https://github.com/serge-sans-paille/beniget'
+license=(BSD-3-Clause)
+depends=(python
+         python-gast)
+makedepends=(git
+             python-build
+             python-installer
+             python-setuptools
+             python-wheel)
+source=(git+https://github.com/serge-sans-paille/beniget#tag=$pkgver)
+sha256sums=('8c0200654d3b5e31d1ffbe58c1c174ee5d484506bcff032761fa33c832319a60')
+
+build() {
+  cd beniget
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd beniget
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname
+}

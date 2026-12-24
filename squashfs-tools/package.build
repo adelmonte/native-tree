@@ -11,13 +11,16 @@ depends=('glibc' 'xz' 'zlib' 'zstd')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/$pkgver.tar.gz")
 sha256sums=('547b7b7f4d2e44bf91b6fc554664850c69563701deab9fd9cd7e21f694c88ea6')
 
+# for make install too, which compiles again when they differ
+_options=(XZ_SUPPORT=1 ZSTD_SUPPORT=1 LZO_SUPPORT=0 LZ4_SUPPORT=0 COMP_DEFAULT=zstd)
+
 build() {
   cd "$pkgname-$pkgver/$pkgname"
-  make XZ_SUPPORT=1 ZSTD_SUPPORT=1 COMP_DEFAULT=zstd
+  make "${_options[@]}"
 }
 
 package() {
   cd "$pkgname-$pkgver/$pkgname"
-  make INSTALL_PREFIX="$pkgdir/usr" INSTALL_MANPAGES_DIR="$pkgdir/usr/share/man/man1" \
+  make "${_options[@]}" INSTALL_PREFIX="$pkgdir/usr" INSTALL_MANPAGES_DIR="$pkgdir/usr/share/man/man1" \
     USE_PREBUILT_MANPAGES=y install
 }

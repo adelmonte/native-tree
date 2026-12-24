@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=egl-gbm
+pkgver=1.1.4
+pkgrel=2
+pkgdesc='The GBM EGL external platform library'
+arch=('x86_64')
+url='https://github.com/NVIDIA/egl-gbm'
+license=('MIT')
+depends=('eglexternalplatform' 'mesa')
+makedepends=('meson')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/NVIDIA/egl-gbm/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('9738d7961550a67f2fcca5923374d1869ac214e00e96da6393b7206e3ef293e0')
+
+build() {
+  buildbot-meson "egl-gbm-$pkgver" build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

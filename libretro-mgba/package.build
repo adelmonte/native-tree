@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=libretro-mgba
+pkgver=20261208.102528.g0756cfb071bf
+_commit=${pkgver##*.g}
+pkgrel=1
+pkgdesc='Game Boy Advance (mGBA) core for libretro'
+arch=(x86_64)
+url='https://github.com/libretro/mgba'
+license=(MPL-2.0)
+depends=(glibc libretro-core-info)
+makedepends=(cmake ninja)
+source=("libretro-mgba-$_commit.tar.gz::$url/archive/$_commit.tar.gz")
+sha256sums=('c4364e8f998c265d6af75362185ffb55cd2903aa2b951d86e2bee8b0d21034f8')
+
+build() {
+  cd mgba-$_commit*
+  cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_LIBRETRO=ON -DLIBMGBA_ONLY=ON && cmake --build build
+}
+
+package() {
+  cd mgba-$_commit*
+  install -Dm644 build/mgba_libretro.so -t "$pkgdir/usr/lib/libretro"
+}

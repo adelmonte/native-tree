@@ -1,0 +1,53 @@
+# Maintainer: adelmonte
+
+pkgname=obs-studio
+pkgver=33.0.3
+pkgrel=3
+pkgdesc='Software for live streaming and recording'
+arch=('x86_64')
+url='https://obsproject.com'
+license=('GPL-2.0-or-later')
+depends=('alsa-lib' 'curl' 'ffmpeg' 'fontconfig' 'freetype2' 'glib2' 'glibc' 'hicolor-icon-theme' 'jansson'
+         'libdrm' 'libgcc' 'libglvnd' 'libpipewire' 'libpulse' 'libstdc++' 'libva' 'libvpl' 'libx11' 'libxcb'
+         'libxkbcommon' 'mbedtls3' 'pciutils' 'qt6-base' 'qt6-svg' 'speexdsp' 'util-linux-libs' 'wayland'
+         'x264' 'zlib')
+makedepends=('libglvnd-glx' 'cmake' 'ninja' 'extra-cmake-modules' 'ffnvcodec-headers' 'nlohmann-json' 'simde' 'uthash')
+optdepends=('xdg-desktop-portal-impl: window and screen capture')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/obsproject/obs-studio/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('b0eff217a972e1dd9951ce24d66595c723dde847461b16de07eb33d75ec34659')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  # no browser or websocket plugin (their sources are separate), no X11 capture
+  sed -i '/^check_obs_browser()/d; /^check_obs_websocket()/d; /^add_core_module(linux-capture /d' plugins/CMakeLists.txt
+  # Qt has no X11 platform here
+  sed -i '/platformName() == "xcb"/,/^\t}$/d' frontend/OBSApp.cpp
+  # Qt has no session manager here
+  sed -i '/QGuiApplication::commitDataRequest/d; /^void OBSApp::commitData(/,/^}$/d; /#include <QSessionManager>/d' frontend/OBSApp.cpp
+  sed -i '/commitData(QSessionManager/d' frontend/OBSApp.hpp
+}
+
+build() {
+  cmake -B build -S "$pkgname-$pkgver" -G Ninja \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_COMPILE_WARNING_AS_ERROR=OFF \
+    -DOBS_VERSION_OVERRIDE="$pkgver" \
+    -DENABLE_BROWSER=OFF \
+    -DENABLE_WEBSOCKET=OFF \
+    -DENABLE_WEBRTC=OFF \
+    -DENABLE_NEW_MPEGTS_OUTPUT=OFF \
+    -DENABLE_SCRIPTING=OFF \
+    -DENABLE_VST=OFF \
+    -DENABLE_VLC=OFF \
+    -DENABLE_AJA=OFF \
+    -DENABLE_DECKLINK=OFF \
+    -DENABLE_V4L2=OFF \
+    -DENABLE_RNNOISE=OFF \
+    -DENABLE_WHATSNEW=OFF
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

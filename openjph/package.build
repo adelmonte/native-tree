@@ -5,7 +5,7 @@ pkgname=(
     'openjph'
     'openjph-doc')
 pkgver=0.33.0
-pkgrel=1
+pkgrel=2
 pkgdesc='Open-source implementation of JPEG2000 Part-15'
 arch=(x86_64)
 url='https://github.com/aous72/OpenJPH/'
@@ -17,11 +17,18 @@ makedepends=(
     'libtiff')
 checkdepends=(
     'expat')
-source=("git+https://github.com/aous72/OpenJPH#tag=$pkgver")
-sha256sums=('6279cc5a8e4269c23c843ee78bbfd360f0a32ad54b0bf55cf8289b06fae04e7f')
+source=("git+https://github.com/aous72/OpenJPH#tag=$pkgver"
+        'git+https://github.com/google/googletest.git#commit=f8d7d77c06936315286eb55f8de22cd23c188571'
+        'git+https://github.com/aous72/jp2k_test_codestreams.git#commit=1ccd349d12dced98eafabe641e5dac8c42a7c909')
+sha256sums=('6279cc5a8e4269c23c843ee78bbfd360f0a32ad54b0bf55cf8289b06fae04e7f'
+            'SKIP'
+            'SKIP')
 
 build() {
-    cmake -B build -S OpenJPH \
+    # The tests look for their files here
+    mkdir -p build/tests
+    cp -r jp2k_test_codestreams build/tests/
+    cmake -B build -S OpenJPH -DFETCHCONTENT_SOURCE_DIR_GOOGLETEST:PATH="$srcdir/googletest" -DFETCHCONTENT_SOURCE_DIR_JP2K_TEST_CODESTREAMS:PATH="$srcdir/build/tests/jp2k_test_codestreams" \
         -G 'Unix Makefiles' \
         -DCMAKE_BUILD_TYPE:STRING='None' \
         -DCMAKE_INSTALL_PREFIX:PATH='/usr' \

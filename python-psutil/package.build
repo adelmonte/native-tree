@@ -2,7 +2,7 @@
 
 pkgname=python-psutil
 pkgver=7.2.2
-pkgrel=1
+pkgrel=2
 pkgdesc='A cross-platform process and system utilities module for Python'
 arch=(x86_64)
 url='https://github.com/giampaolo/psutil'
@@ -34,12 +34,19 @@ check() {
   cd psutil-release-$pkgver
   python -m venv --system-site-packages test-env
   test-env/bin/python -m installer dist/*.whl
+  # pytest 9.2 wants a number there
+  sed -i 's/^verbosity_subtests = "0"/verbosity_subtests = 0/' pyproject.toml
+  # test_ionice_linux starts from normal disk priority, and fails where builds
+  # run at idle priority. test_rlimit_infinity_value expects -1 for no limit,
+  # which Python 3.15 gives as 2^64-1.
   # Deselected test fail in a chroot, not sure why.
   # GITHUB_ACTIONS env var skips some tests unsuitable here.
   local site_packages=$(test-env/bin/python -c "import site; print(site.getsitepackages()[0])")
   local relative_site_packages=$(realpath --relative-to="$PWD" "$site_packages")
   cp -r tests/ "$relative_site_packages/psutil"
   GITHUB_ACTIONS=1 test-env/bin/python -m pytest --override-ini="addopts=" "$relative_site_packages" \
+    --deselect "$relative_site_packages/psutil/tests/test_process.py::TestProcess::test_ionice_linux" \
+    --deselect "$relative_site_packages/psutil/tests/test_process.py::TestProcess::test_rlimit_infinity_value" \
     --deselect "$relative_site_packages/psutil/tests/test_linux.py::TestSystemNetIfAddrs::test_ips" \
     --deselect "$relative_site_packages/psutil/tests/test_system.py::TestNetAPIs::test_net_if_addrs" \
     --deselect "$relative_site_packages/psutil/tests/test_system.py::TestSensorsAPIs::test_sensors_temperatures" \
