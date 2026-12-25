@@ -8,6 +8,7 @@ arch=(x86_64)
 url='https://gitlab.gnome.org/World/Phosh/phoc'
 license=(GPL-3.0-or-later)
 depends=(
+  libglvnd-glx
   cairo
   dconf
   glib2
@@ -24,6 +25,7 @@ depends=(
   libgmobile
   libinput
   libliftoff
+  libxcb
   libxkbcommon
   mesa
   mutter
@@ -33,8 +35,13 @@ depends=(
   libudev
   vulkan-icd-loader
   wayland
+  xcb-util-errors
+  xcb-util-renderutil
+  xcb-util-wm
 )
+optdepends=('xorg-xwayland: runs programs that only speak X11')
 makedepends=(
+  xorg-xwayland
   git
   glib2-devel
   glslang
@@ -43,6 +50,7 @@ makedepends=(
   vulkan-headers
   wayland-protocols
 )
+checkdepends=(xorg-server-xvfb)
 source=(
   "git+https://gitlab.gnome.org/World/Phosh/phoc.git?signed#tag=v$pkgver"
   git+https://gitlab.gnome.org/GNOME/gvdb.git
@@ -71,13 +79,15 @@ prepare() {
 }
 
 build() {
-  buildbot-meson -D xwayland=disabled -D wlroots:backends=drm,libinput -D wlroots:xcb-errors=disabled $pkgname build \
+  buildbot-meson $pkgname build \
     -D wlroots:default_library=static \
     -D man=true
   meson compile -C build
 }
 
-# check() is off: its tests need an X server (xorg-server-xvfb), which this tree doesn't have.
+check() {
+  LC_ALL=C.UTF-8 WLR_RENDERER=pixman xvfb-run meson test -C build --print-errorlogs
+}
 
 package() {
   meson install -C build --destdir "$pkgdir" --skip-subprojects wlroots

@@ -13,6 +13,7 @@ url="https://gitlab.gnome.org/GNOME/mutter"
 arch=(x86_64)
 license=(GPL-2.0-or-later)
 depends=(
+  libglvnd-glx
   at-spi2-core
   cairo
   colord
@@ -44,7 +45,18 @@ depends=(
   libinput
   libpipewire
   libwacom
+  libx11
+  libxau
+  libxcb
+  libxcomposite
+  libxcursor
+  libxdamage
+  libxext
+  libxfixes
+  libxi
+  libxinerama
   libxkbcommon
+  libxrandr
   mesa
   pango
   pipewire
@@ -53,10 +65,12 @@ depends=(
   python-argcomplete
   python-dbus
   python-gobject
+  startup-notification
   systemd-libs
   wayland
 )
 makedepends=(
+  xorg-xwayland
   bash-completion
   git
   glib2-devel
@@ -89,7 +103,7 @@ build() {
   # Inject gvdb
   export MESON_PACKAGE_CACHE_DIR="$srcdir"
 
-  buildbot-meson -D xwayland=false -D profiler=false mutter build "${meson_options[@]}"
+  buildbot-meson -D profiler=false mutter build "${meson_options[@]}"
   meson compile -C build
 }
 
@@ -108,6 +122,7 @@ package_mutter() {
   provides=(libmutter-51.so)
   optdepends=(
     'bash-completion: Bash completions for gdctl'
+    'xorg-xwayland: runs programs that only speak X11'
     'mutter-devkit: Mutter SDK, "MDK"'
   )
 

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=xfce4-pulseaudio-plugin
+pkgver=0.5.1
+pkgrel=1
+pkgdesc="Volume control for the Xfce panel"
+arch=(x86_64)
+url="https://docs.xfce.org/panel-plugins/xfce4-pulseaudio-plugin/start"
+license=(GPL-2.0-or-later)
+depends=(exo glib2 glibc gtk3 hicolor-icon-theme libcanberra libnotify libpulse libxfce4ui libxfce4util libxfce4windowing xfce4-panel xfconf)
+makedepends=(git glib2-devel meson xfce4-dev-tools)
+optdepends=('pavucontrol: the mixer it opens')
+source=("git+https://gitlab.xfce.org/panel-plugins/xfce4-pulseaudio-plugin.git#tag=$pkgname-$pkgver")
+sha256sums=('d230d2107d64e78ca9deb536768e7264c16b4dfb7af2cc816f6f848ae3bdc7a7')
+
+build() {
+  buildbot-meson $pkgname build \
+    -D keybinder=disabled
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

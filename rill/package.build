@@ -1,0 +1,65 @@
+# Maintainer: adelmonte
+
+pkgname=rill
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="Scrolling window manager for the river compositor"
+arch=(x86_64)
+url="https://codeberg.org/lzj15/rill"
+license=(MIT)
+depends=(glibc river wayland)
+makedepends=(git zig)
+# From its build.zig.zon, and from translate-c's: the folder zig looks for, and its source.
+_zig_deps=(
+  "wayland-0.7.0-lQa1kuP8AQD5dW7_o-VKLVD_QbqXe7Zob78r2su7Pyex.tar.gz::https://codeberg.org/ifreund/zig-wayland/archive/v0.7.0.tar.gz"
+  "N-V-__8AAOM9EQA8SyN285exZO9Ib8FLAhn4cDW7q55sCWMl.tar.gz::https://gitlab.freedesktop.org/wayland/wayland-protocols/-/archive/1.50/wayland-protocols-1.50.tar.gz"
+  "translate_c-2.0.2-Q_BUWvBNBwBgPKQJPblip6M7AHNK_IPNPmyv4rSIQMQc.tar.gz::https://codeberg.org/ziglang/translate-c/archive/2.0.2.tar.gz"
+  "N-V-__8AAGh7bAAD9LH6Hh6HB6br9SDZmRBbRu-_1NNpQ4GL.tar.gz::https://github.com/xkbcommon/libxkbcommon/archive/refs/tags/xkbcommon-1.13.2.tar.gz"
+)
+source=("$pkgname-$pkgver.tar.gz::$url/archive/$pkgver.tar.gz"
+        "${_zig_deps[@]}"
+        "arocc::git+https://codeberg.org/ziglang/arocc.git#commit=630d99ed60fe61ccabe721f1af60881f8b2adde3")
+noextract=("${_zig_deps[@]%%::*}")
+sha256sums=('5f82e529b9e8d740121d072b335a7fa9d9cb884446f51f0fd7c2956b33bb7ed0'
+            '6eb33184b52f4b8f834c90f539dfb2fc0ec7ce5931896fadb4c3eab720b8c9b8'
+            '6f618077d14f6cd13be53133bc0cfb50107cfff2b98b25c06510300ce3a410da'
+            '0055bf8e96089eccb2bd231798d26526b8c99bb0f8c387282f711507b64813c8'
+            'acc4d5f7c3cbba5f9f8d08d8bdbeede84ecede46792f47929aa9321873385528'
+            'SKIP')
+
+prepare() {
+  local f d
+  for f in "${_zig_deps[@]%%::*}"; do
+    d=zig-packages/${f%.tar.gz}
+    mkdir -p "$d"
+    tar -xf "$f" -C "$d" --strip-components=1
+  done
+  ln -sfn ../arocc zig-packages/aro-0.0.0-JSD1QvCRNwC2O1Jkop9TO6sXb1U1vhrH8FnYK1VdEMKn
+}
+
+_zig() {
+  zig build "$@" \
+    --prefix /usr \
+    --search-prefix /usr \
+    --system ../zig-packages \
+    -Dcpu=baseline \
+    -Dpie \
+    --release=safe
+}
+
+build() {
+  cd $pkgname
+  DESTDIR=out _zig
+}
+
+check() {
+  cd $pkgname
+  _zig test
+}
+
+package() {
+  cd $pkgname
+  cp -a out/* "$pkgdir"
+  install -Dm644 README.md config.zon docs/* -t "$pkgdir/usr/share/doc/$pkgname"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

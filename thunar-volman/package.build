@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=thunar-volman
+pkgver=4.20.0
+pkgrel=1
+pkgdesc="Mounts and opens removable drives in Thunar"
+arch=(x86_64)
+url="https://docs.xfce.org/xfce/thunar/thunar-volman"
+license=(GPL-2.0-or-later)
+depends=(exo glib2 glibc gtk3 hicolor-icon-theme libgudev libxfce4ui libxfce4util thunar xfconf)
+makedepends=(git xfce4-dev-tools)
+source=("git+https://gitlab.xfce.org/xfce/thunar-volman.git#tag=$pkgname-$pkgver")
+sha256sums=('95450936f179c5c15775ee492c97d3cededc10f10eaa9af782da28cfd871e9d6')
+
+build() {
+  cd $pkgname
+  ./autogen.sh --prefix=/usr --sysconfdir=/etc --localstatedir=/var --enable-maintainer-mode --disable-debug
+  make
+}
+
+package() {
+  make -C $pkgname DESTDIR="$pkgdir" install
+}

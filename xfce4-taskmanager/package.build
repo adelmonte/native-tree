@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=xfce4-taskmanager
+pkgver=1.6.0
+pkgrel=1
+pkgdesc="Shows and ends running programs"
+arch=(x86_64)
+url="https://docs.xfce.org/apps/xfce4-taskmanager/start"
+license=(GPL-2.0-or-later)
+depends=(cairo glib2 glibc gtk3 hicolor-icon-theme libxfce4ui libxfce4util libxmu xfconf)
+makedepends=(git meson xfce4-dev-tools)
+source=("git+https://gitlab.xfce.org/apps/xfce4-taskmanager.git#tag=$pkgname-$pkgver")
+sha256sums=('2304041ba75c7153f96cbccf238769aaf3e4145874e7d8bef70511185460a68a')
+
+build() {
+  buildbot-meson $pkgname build \
+    -D x11=disabled \
+    -D wnck=disabled
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

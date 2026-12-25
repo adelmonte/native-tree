@@ -1,0 +1,52 @@
+# Maintainer: adelmonte
+
+# libseat for systems with systemd or elogind: it asks logind for the screen
+# and the input devices, or a daemon that speaks seatd's protocol where one
+# runs. The package seatd knows only the latter.
+pkgbase=seatd-logind
+pkgname=(seatd-systemd seatd-elogind)
+pkgver=0.9.3
+pkgrel=1
+arch=(x86_64)
+url="https://sr.ht/~kennylevinsen/seatd/"
+license=(MIT)
+makedepends=(elogind meson ninja systemd-libs)
+provides=("seatd=$pkgver" libseat.so)
+conflicts=(seatd)
+source=("seatd-$pkgver.tar.gz::https://git.sr.ht/~kennylevinsen/seatd/archive/$pkgver.tar.gz")
+sha256sums=('302564d54d8e28191fadfd734f2675ecb0c9e0615a58011b89ef15dfa4dbaa96')
+
+build() {
+  local logind
+  for logind in systemd elogind; do
+    buildbot-meson seatd-$pkgver build-$logind \
+      -D libseat-logind=$logind \
+      -D libseat-seatd=enabled \
+      -D libseat-builtin=disabled \
+      -D server=disabled \
+      -D examples=disabled \
+      -D man-pages=disabled
+    meson compile -C build-$logind
+  done
+}
+
+check() {
+  meson test -C build-systemd --print-errorlogs
+  meson test -C build-elogind --print-errorlogs
+}
+
+package_seatd-systemd() {
+  pkgdesc="Seat management library that asks systemd's logind"
+  depends=(glibc systemd-libs)
+
+  meson install -C build-systemd --no-rebuild --destdir "$pkgdir"
+  install -Dm644 seatd-$pkgver/LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}
+
+package_seatd-elogind() {
+  pkgdesc="Seat management library that asks elogind"
+  depends=(elogind glibc)
+
+  meson install -C build-elogind --no-rebuild --destdir "$pkgdir"
+  install -Dm644 seatd-$pkgver/LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

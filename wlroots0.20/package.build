@@ -3,16 +3,17 @@
 pkgname=wlroots0.20
 _pkgname=wlroots
 pkgver=0.20.3
-pkgrel=3
+pkgrel=4
 pkgdesc="Modular Wayland compositor library"
 url="https://gitlab.freedesktop.org/wlroots/wlroots"
 license=('MIT')
 arch=('x86_64')
 depends=('glibc' 'libdisplay-info.so' 'libdrm' 'libglvnd' 'libinput' 'liblcms2.so' 'libliftoff.so' 'libpixman-1.so'
          'libseat.so' 'libudev.so' 'libvulkan.so' 'libwayland-client.so' 'libwayland-server.so' 'libxkbcommon.so'
-         'opengl-driver')
-makedepends=('git' 'glslang' 'meson' 'ninja' 'libudev' 'vulkan-headers' 'wayland-protocols')
-optdepends=('vulkan-validation-layers: validation layers for the experimental vulkan renderer backend')
+         'libxcb' 'opengl-driver' 'xcb-util-errors' 'xcb-util-wm')
+makedepends=('git' 'glslang' 'meson' 'ninja' 'libudev' 'vulkan-headers' 'wayland-protocols' 'xorg-xwayland')
+optdepends=('xorg-xwayland: runs programs that only speak X11'
+            'vulkan-validation-layers: validation layers for the experimental vulkan renderer backend')
 provides=("libwlroots-${pkgver%.*}.so")
 source=("${pkgname}::git+${url}.git#tag=${pkgver}?signed")
 sha256sums=('adc0f8f769c3ae755b719e8a3e2ebb7dc95943addd8b9cf43f93a6e5b514b59b')
@@ -22,7 +23,7 @@ validpgpkeys=('34FF9526CFEF0E97A340E2E40FDE7BE0E88F5E48'  # Simon Ser
 
 build() {
   export CFLAGS+=" -Wno-error=switch" CXXFLAGS+=" -Wno-error=switch"
-	buildbot-meson "${pkgname}" build -Dxwayland=disabled -Dbackends=drm,libinput -Drenderers=gles2,vulkan -Dexamples=false
+	buildbot-meson "${pkgname}" build -Dxwayland=enabled -Dbackends=drm,libinput -Drenderers=gles2,vulkan -Dexamples=false
 	ninja -C build
 }
 

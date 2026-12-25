@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=xfwm4
+pkgver=4.20.0
+pkgrel=1
+pkgdesc="Xfce's window manager for X11"
+arch=(x86_64)
+url="https://docs.xfce.org/xfce/xfwm4/start"
+license=(GPL-2.0-or-later)
+groups=(xfce4)
+depends=(cairo-x11 glib2 glibc gtk3-x11 hicolor-icon-theme libepoxy-x11 libwnck3 libx11 libxcomposite libxdamage libxext libxfce4ui libxfce4util libxfixes libxi libxinerama libxpresent libxrandr libxrender libxres pango startup-notification xfconf)
+makedepends=(git xfce4-dev-tools)
+source=("git+https://gitlab.xfce.org/xfce/xfwm4.git#tag=$pkgname-$pkgver")
+sha256sums=('68691593f06659f1ba1a0363be161b2cd50a84016612394c909bce1485a75cff')
+
+build() {
+  cd $pkgname
+  ./autogen.sh \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var \
+    --enable-startup-notification \
+    --enable-randr \
+    --enable-compositor \
+    --enable-xsync \
+    --enable-maintainer-mode \
+    --disable-debug
+  make
+}
+
+package() {
+  make -C $pkgname DESTDIR="$pkgdir" install
+}
