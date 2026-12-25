@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=dfl-power
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="A class to handle various display effects that can be performed using wlr-gamma-control protocol"
+arch=(x86_64)
+url="https://gitlab.com/desktop-frameworks/power"
+license=(GPL-3.0-only)
+depends=(qt6-base dfl-gamma-effects dfl-login1 dfl-wayqt)
+makedepends=(meson ninja)
+source=("https://gitlab.com/desktop-frameworks/power/-/archive/v$pkgver/power-v$pkgver.tar.gz")
+sha256sums=('ea9eaffd451164d562f3afb1dddf3d0202821e440be11980f6ce8c5460a773ff')
+
+build() {
+  cd "power-v$pkgver"
+  meson setup .build --prefix=/usr --buildtype=release
+  ninja -C .build
+}
+
+package() {
+  cd "power-v$pkgver"
+  DESTDIR="$pkgdir" ninja -C .build install
+}

@@ -1,0 +1,71 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: audiobookshelf
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=audiobookshelf
+pkgver=2.39.0
+pkgrel=1
+pkgdesc='Self-hosted audiobook and podcast server'
+arch=(x86_64)
+url='https://www.audiobookshelf.org/'
+license=(GPL-3.0-only)
+depends=(
+  glibc
+  libnusqlite3
+  ffmpeg
+  nodejs
+)
+makedepends=(
+  git
+  npm
+)
+backup=(etc/audiobookshelf.env)
+source=(
+  "$pkgname::git+https://github.com/advplyr/audiobookshelf#tag=v$pkgver"
+  'systemd.service'
+  sysusers.conf
+  tmpfiles.conf
+  config.env
+)
+sha512sums=('406da67087c75059b18a108bc3c59e8182d9342dcda5cdf27f4eef0585e2ed9b86f9c9577bc38cb85db3d52010e7b9e9b81c5fe2b7a1226240f63184d39f47ae'
+            '710d6a4d3d0afb8be103ef29502ec74e306d10f6d2f7d8dee1688b8027b95938ec96b1e4e6b8e64e84b3703e569445f6cb9cd6f2b71af1930542495d54768980'
+            '486df6f20ed873b20734109774e235a4e9c02d40e5cd8be75eedd9b45ad79747ef0d0c13e26299e4e1fe871593f31e21bdf6754483e15c6e0e1974d2f894c86d'
+            '69ebe29f0fd9fd98493a9be2c102ecd5617cd8581ebb634b60c4981954566cb0967c7606ff876a1866f82e4fc96c0f8b3c9f92bf9e089df36432e971f80d3f9a'
+            'c7453ed1ffb8d617622a004a05d36d9188a5dd6c98e53a4d58af8e8505ba849ad9c089d9ef3794da3df73b0993187aed255eee4dcb6b77faffea8e0634364e07')
+b2sums=('9cc300ac79b92e02881b65f2044f8f0dc51aef08c6cb13e49ccdc47ff8c7944bf85a58b6c18ee968c14e3fa3618649e4196f23436881aed482f8a48445336f23'
+        '76e68297c0e58e815e16c280763c27a4888ae4d86f2f6be239205777bb16d9cac05580ae268555b2c516e83ffcc5923ad6b9139fa14aaf78ef7263a7cfe1fc17'
+        '2a16dbea57c9971bba24bc027e867990c22f6bd3adc573ee52599f235b19d48df8c36f73e341ed2950c399e50accc781f625b0976ebb96bb1bf56f4c3e24704b'
+        '9057d9e4e984ba465c7e9fc1271e7c975120a896e3125cd443df25747a6f7ee560a58f95e2c0d0e956c63be09476d0384cdb8915a7d689fb683280f6bd8531a8'
+        '6f310976b2a8f98b7db5bae1ff92b71c8f31429e6c4ac74fe5dc70321c33222e097ca2a7479f910277cb741333105eae1a5680fdcc8cf61cfbb7fff93082a51c')
+
+prepare() {
+  cd "$pkgname"
+
+  # download dependencies
+  npm install
+}
+
+build() {
+  cd "$pkgname"
+
+  npm run client
+  npm ci --omit=dev
+}
+
+package() {
+  install -vDm640 config.env "$pkgdir/etc/$pkgname.env"
+  install -vDm644 systemd.service "$pkgdir/usr/lib/systemd/system/$pkgname.service"
+  install -vDm644 sysusers.conf "$pkgdir/usr/lib/sysusers.d/$pkgname.conf"
+  install -vDm644 tmpfiles.conf "$pkgdir/usr/lib/tmpfiles.d/$pkgname.conf"
+
+  cd "$pkgname"
+
+  # documentation
+  install -vDm644 -t "$pkgdir/usr/share/doc/$pkgname" readme.md
+
+  # application
+  install -vDm644 -t "$pkgdir/usr/lib/$pkgname" ./*.json index.js
+  find {client/dist,server,node_modules} -type f |
+    xargs -I {} install -vDm644 {} "$pkgdir/usr/lib/$pkgname/"{}
+}

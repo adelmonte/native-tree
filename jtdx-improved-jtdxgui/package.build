@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=jtdx-improved-jtdxgui
+pkgver=2.2.159
+pkgrel=1
+pkgdesc="For amateur radio communication using very weak signals. Forked from WSJT-X. JTDX Improved by DG2YCB (With JTDX GUI)"
+arch=(x86_64)
+url="https://sourceforge.net/projects/jtdx-improved/"
+license=(GPL3)
+depends=(
+  fftw
+  'hamlib>=4.5'
+  libusb
+  qt5-base
+  qt5-multimedia
+  qt5-serialport
+  qt5-tools
+  qt5-websockets
+  readline
+)
+makedepends=(cmake boost gcc-fortran git)
+provides=(jtdx)
+conflicts=(jtdx jtdx-improved)
+source=("https://downloads.sourceforge.net/project/jtdx-improved/jtdx_${pkgver}/Source%20code/jtdx_${pkgver}_improved_with_JTDX_GUI_source.zip")
+sha256sums=('831dc1b2ecd27ea735fef19cab5eb3aa1c56ba0cc7ec25569be3bb72bb973a8d')
+
+prepare() {
+  sed -i 's|$ENV{HOME}|$ENV{DESTDIR}/opt/${CMAKE_PROJECT_NAME}|' jtdx/CMakeLists.txt
+}
+
+build() {
+  cmake -B build -S jtdx -Wno-dev -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_BUILD_TYPE=Release -D \
+    WSJT_SKIP_MANPAGES=ON -D WSJT_GENERATE_DOCS=OFF
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

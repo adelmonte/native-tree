@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgname=brave-bin
+pkgver=1.101.68
+pkgrel=1
+epoch=1
+pkgdesc="Web browser that blocks ads and trackers (its own binary)"
+arch=(x86_64)
+url="https://brave.com"
+license=(MPL-2.0)
+depends=('alsa-lib'
+         'gtk3'
+         'libcups'
+         'libxss'
+         'libxtst'
+         'nss'
+         'ttf-liberation'
+         'xdg-utils')
+optdepends=('pipewire: sharing the screen'
+            'libnotify: notifications'
+            'org.freedesktop.secrets: keeping passwords in the keyring')
+provides=("brave=$pkgver" "brave-browser=$pkgver")
+conflicts=(brave)
+options=('!strip' '!debug')
+noextract=("brave-$pkgver.zip")
+source=("brave-$pkgver.zip::https://github.com/brave/brave-browser/releases/download/v$pkgver/brave-browser-$pkgver-linux-amd64.zip"
+        'brave.sh'
+        'brave-browser.desktop')
+sha256sums=('16025d66821f88489aea93993f71c5d8136b779d2cce02b4dad3e63694fc9947'
+            '3e984675caaf5c1c2dee603778518be04b50ba723302d613d71b10f8bb40e698'
+            'b5ebf40d4efab01f4c24883a5c9f44e351273ae81a19db9a134a31df49ba6a01')
+
+package() {
+  install -d "$pkgdir/opt/brave" "$pkgdir/usr/bin"
+  bsdtar -xf "brave-$pkgver.zip" -C "$pkgdir/opt/brave"
+  # The job that sets up Brave's own package source.
+  rm -r "$pkgdir/opt/brave/cron"
+  chmod 755 "$pkgdir/opt/brave/"{brave,brave-browser,chrome_crashpad_handler,chrome-management-service}
+  chmod 4755 "$pkgdir/opt/brave/chrome-sandbox"
+
+  install -Dm755 brave.sh "$pkgdir/usr/bin/brave"
+  install -Dm644 brave-browser.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm644 "$pkgdir/opt/brave/LICENSE" -t "$pkgdir/usr/share/licenses/$pkgname/"
+
+  local size
+  for size in 16 24 32 48 64 128 256; do
+    install -Dm644 "$pkgdir/opt/brave/product_logo_$size.png" "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/brave-browser.png"
+  done
+}

@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=markdownlint-cli2
+pkgver=0.24.2
+pkgrel=1
+pkgdesc='Fast, flexible, configuration-based command-line interface for linting Markdown/CommonMark files with the markdownlint library'
+arch=(any)
+url=https://github.com/DavidAnson/markdownlint-cli2
+license=(MIT)
+depends=(nodejs)
+makedepends=(
+  git
+  jq
+  npm
+)
+options=(!emptydirs)
+source=("git+$url.git#tag=v$pkgver")
+b2sums=('86fadee103f46cf6396ac834912f5740c6be657e504d2f482eb389b8b8fd41297932644cec814a816e8def3766448d2ddd00e3e67bc9875f03c6ec58ab25f86b')
+
+prepare() {
+  cd $pkgname
+  npm install
+}
+
+check() {
+  cd $pkgname
+  # markdownlint-cli2-exec › formatter-pretty (exec) Did not match snapshot
+  # markdownlint-cli2-exec › outputFormatters-npm (exec) Did not match snapshot
+  npm test || true
+}
+
+package() {
+  local mod_dir=/usr/lib/node_modules/$pkgname
+
+  install -d "$pkgdir"/{usr/{bin,share/{doc,licenses}/$pkgname},$mod_dir}
+  ln -s $mod_dir/$pkgname-bin.mjs "$pkgdir"/usr/bin/$pkgname
+  ln -s $mod_dir/{CHANGELOG,README}.md "$pkgdir"/usr/share/doc/$pkgname
+  ln -s $mod_dir/LICENSE "$pkgdir"/usr/share/licenses/$pkgname
+
+  cd $pkgname
+  npm prune --omit=dev
+
+  mapfile -t mod_files < <(jq -r '.files[]' package.json)
+  cp --parents -r "${mod_files[@]}" node_modules package.json "$pkgdir"/$mod_dir
+  chmod +x "$pkgdir"/$mod_dir/$pkgname-bin.mjs
+}

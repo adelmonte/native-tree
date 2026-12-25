@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=lmod
+pkgver=9.5.1
+pkgrel=1
+pkgdesc='An environment module system based on Lua, reads TCL modules, supports a software hierarchy'
+arch=(x86_64)
+url='https://github.com/TACC/Lmod'
+license=('MIT')
+depends=('bash' 'lua' 'lua-filesystem' 'lua-posix' 'procps-ng' 'tcl' 'bc')
+optdepends=('tcsh: supported shell'
+            'zsh: supported shell')
+conflicts=('environment-modules')
+provides=('environment-modules')
+source=("${pkgname}-${pkgver}.tar.gz::https://github.com/TACC/Lmod/archive/${pkgver}.tar.gz")
+install=lmod.install
+sha256sums=('cbbadec6ac27c2de37550297c7532027f22f6ebcf4692766b8a26239ecaa5a72')
+
+build() {
+  cd "Lmod-${pkgver}"
+
+  ./configure --prefix=/usr/share
+
+  make
+}
+
+package() {
+  cd "Lmod-${pkgver}"
+
+  make DESTDIR="${pkgdir}" install
+
+  install -Dm644 License "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  install -Dm644 "${pkgdir}/usr/share/lmod/${pkgver}/share/man/man1/module.1" "${pkgdir}/usr/share/man/man1/module.1"
+  rm -r "${pkgdir}/usr/share/lmod/${pkgver}/share"
+
+  install -d "${pkgdir}/etc/profile.d"
+  cd "${pkgdir}/etc/profile.d"
+  ln -sf /usr/share/lmod/lmod/init/profile modules.sh
+  ln -sf /usr/share/lmod/lmod/init/cshrc   modules.csh
+}

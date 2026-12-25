@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=samply
+pkgver=0.13.1
+pkgrel=1
+pkgdesc="A command-line sampling profiler for macOS and Linux"
+arch=(x86_64)
+url="https://github.com/mstange/samply"
+license=(Apache MIT)
+depends=(gcc-libs)
+makedepends=(cargo rust)
+options=('!lto')
+source=("samply-$pkgver.tar.gz::https://github.com/mstange/samply/archive/samply-v$pkgver.tar.gz")
+sha512sums=('2e26ba41a4361fc35ae03b098d708e047f44a04a9d104600c9323a395f276c3e84dd205ae983b911112b4d091fe163e14003ac58f5ac565ba3bd7f857747ac96')
+
+prepare() {
+  cd samply-samply-v$pkgver
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd samply-samply-v$pkgver
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd samply-samply-v$pkgver
+  cargo test --locked --offline
+}
+
+package() {
+  cd samply-samply-v$pkgver
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 LICENSE-APACHE LICENSE-MIT -t "$pkgdir/usr/share/licenses/$pkgname"
+}

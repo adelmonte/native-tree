@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=memtester
+pkgver=4.7.1
+pkgrel=1
+pkgdesc="Tests memory from a running system"
+arch=(x86_64)
+url="https://pyropus.ca./software/memtester/"
+license=(GPL-2.0-only)
+depends=(glibc)
+source=("https://pyropus.ca./software/memtester/old-versions/memtester-$pkgver.tar.gz")
+sha256sums=('e427de663f7bd22d1ebee8af12506a852c010bd4fcbca1e0e6b02972d298b5bb')
+
+prepare() {
+  cd memtester-$pkgver
+  # Its flags are the first line of each of these.
+  sed -i "1s|^cc -O2|cc $CPPFLAGS $CFLAGS|" conf-cc
+  sed -i "1s|^cc -s|cc $LDFLAGS|" conf-ld
+}
+
+build() {
+  make -C memtester-$pkgver
+}
+
+package() {
+  cd memtester-$pkgver
+  install -Dm755 memtester "$pkgdir/usr/bin/memtester"
+  install -Dm644 memtester.8 "$pkgdir/usr/share/man/man8/memtester.8"
+}

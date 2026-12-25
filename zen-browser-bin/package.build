@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=zen-browser-bin
+pkgver=1.28b
+pkgrel=1
+pkgdesc="Web browser with tabs at the side and workspaces, from Firefox (its own binary)"
+arch=(x86_64)
+url="https://zen-browser.app"
+license=(MPL-2.0)
+depends=('alsa-lib'
+         'dbus-glib'
+         'ffmpeg'
+         'gtk3'
+         'libxt'
+         'nss'
+         'ttf-font')
+optdepends=('libnotify: notifications'
+            'libpulse: sound'
+            'speech-dispatcher: reading aloud')
+provides=("zen-browser=$pkgver")
+conflicts=(zen-browser)
+options=('!strip' '!debug')
+source=("zen-browser-$pkgver.tar.xz::https://github.com/zen-browser/desktop/releases/download/$pkgver/zen.linux-x86_64.tar.xz"
+        'zen-browser.desktop'
+        'policies.json')
+sha256sums=('40c8bf8ca5027dec36fdaaacf455b773d1957685e8b5c620f2f5c3e15c596da4'
+            'b1670d445314b00565ada04a397c524c8593beec2d09a4faab1e75685d69e11d'
+            'e977c3d690224dd727d8761d2c0a66ba41bfd02ae0fd7850c4545d06b5a8e63c')
+
+package() {
+  install -d "$pkgdir/opt" "$pkgdir/usr/bin"
+  cp -a zen "$pkgdir/opt/zen-browser"
+  ln -s /opt/zen-browser/zen "$pkgdir/usr/bin/zen-browser"
+  install -Dm644 zen-browser.desktop -t "$pkgdir/usr/share/applications/"
+  # native brings its updates.
+  install -Dm644 policies.json -t "$pkgdir/opt/zen-browser/distribution/"
+
+  local size
+  for size in 16 32 48 64 128; do
+    install -Dm644 "zen/browser/chrome/icons/default/default$size.png" "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/zen-browser.png"
+  done
+}

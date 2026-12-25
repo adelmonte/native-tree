@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=mopidy-somafm
+pkgver=2.1.0
+pkgrel=1
+pkgdesc="Mopidy extension for playing music from SomaFM"
+arch=(any)
+url="https://github.com/AlexandrePTJ/mopidy-somafm"
+license=(APACHE)
+depends=('mopidy>=3.0')
+makedepends=(python-build python-installer python-setuptools-scm)
+source=("mopidy-somafm-$pkgver.tar.gz::https://github.com/AlexandrePTJ/mopidy-somafm/archive/$pkgver.tar.gz")
+sha256sums=('bc7fc54981665d0d1437286226b1fd54d087d0e27c6847aabbf5b5995dfb84e1')
+
+build() {
+  cd "mopidy-somafm-$pkgver"
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  python -m build --no-isolation
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  cd "mopidy-somafm-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

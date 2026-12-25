@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=cloudvis
+pkgver=1.1
+pkgrel=1
+pkgdesc="simple console client for visionbot service"
+arch=(x86_64)
+url="https://github.com/alekssamos/cloudvis"
+license=(GPL3)
+makedepends=(go)
+source=("cloudvis-$pkgver.tar.gz::https://github.com/alekssamos/cloudvis/archive/v$pkgver.tar.gz")
+sha256sums=('e54236ccf71bd8455e83baefce98f4d0439e2601d4c6594f9c29102c1e9e843a')
+
+prepare() {
+  cd "cloudvis-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "cloudvis-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  go build -o cloudvis
+}
+
+package() {
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  cd "cloudvis-$pkgver"
+  install -Dm755 ./cloudvis "$pkgdir/usr/bin/cloudvis"
+}

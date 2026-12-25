@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=volume.app
+pkgver=1.1a
+pkgrel=1
+pkgdesc="WM dockapp enabling control of audio volume level"
+arch=(x86_64)
+url="http://volume-app.sourceforge.net/"
+license=(GPL)
+depends=(libxpm)
+provides=(volume-app)
+conflicts=(volume-app)
+source=("http://downloads.sourceforge.net/sourceforge/volume-app/volume-app-$pkgver.tar.gz")
+sha256sums=('7ba1c4fd222767fe6d60981dd353149fefaed11469443a725ec9738ad909cba7')
+
+build() {
+  cd "volume.app-$pkgver"
+  make 'LDFLAGS=-L/usr/X11R6/lib -Wl,-O1,--sort-common,--as-needed,-z,relro,-z,now'
+}
+
+package() {
+  cd "volume.app-$pkgver"
+  make PREFIX="$pkgdir/usr" install
+  install -d "$pkgdir/usr/share/doc/volume.app/"
+  install -Dm644 AUTHORS README TODO -t "$pkgdir/usr/share/doc/volume.app"
+}

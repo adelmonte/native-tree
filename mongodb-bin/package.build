@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=mongodb-bin
+pkgver=8.3.9
+pkgrel=1
+pkgdesc="MongoDB, a database of documents (its own binary)"
+arch=(x86_64)
+url="https://www.mongodb.com"
+license=(SSPL-1.0)
+depends=(curl openssl)
+optdepends=('mongosh-bin: its shell')
+provides=("mongodb=$pkgver")
+conflicts=(mongodb)
+backup=(etc/mongod.conf)
+options=('!strip' '!debug')
+noextract=("mongodb-org-server_$pkgver.deb" "mongodb-org-mongos_$pkgver.deb")
+source=("mongodb-org-server_$pkgver.deb::https://repo.mongodb.org/apt/ubuntu/dists/noble/mongodb-org/${pkgver%.*}/multiverse/binary-amd64/mongodb-org-server_${pkgver}_amd64.deb"
+        "mongodb-org-mongos_$pkgver.deb::https://repo.mongodb.org/apt/ubuntu/dists/noble/mongodb-org/${pkgver%.*}/multiverse/binary-amd64/mongodb-org-mongos_${pkgver}_amd64.deb"
+        'mongodb.sysusers'
+        'mongodb.tmpfiles'
+        'mongodb.toml')
+sha256sums=('34c16aae43e8b3642fed58bb21ac55950eb16d3adffab94c703e635927b9bc5f'
+            '6e451e7a870c6ac2f59637a24f1f3b3c986b00dc3a0f0781f74f72dc8f62b1bb'
+            '0eb84184aa9f1c2a29bc556b3e0d752c6f0590b437119e5b7ac6bd6d7cf8b9de'
+            '48246f432e8158043bdb9306f2bb14046ef089dcd2f9e3b330acc70c4b4114d8'
+            'cdb59cddd1746f3c45b54ecadaef474b3b5eba07d21a793959f98ccc070b8296')
+
+package() {
+  local part
+  for part in server mongos; do
+    bsdtar -xOf mongodb-org-${part}_$pkgver.deb data.tar.zst | bsdtar -xf - -C "$pkgdir"
+  done
+  rm -r "$pkgdir/usr/lib/systemd" "$pkgdir/usr/share/lintian"
+  install -Dm644 mongodb.sysusers "$pkgdir/usr/lib/sysusers.d/mongodb.conf"
+  install -Dm644 mongodb.tmpfiles "$pkgdir/usr/lib/tmpfiles.d/mongodb.conf"
+  install -Dm644 mongodb.toml -t "$pkgdir/usr/lib/supervisor/"
+}

@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=vscodium-bin
+pkgver=1.143.17232
+pkgrel=1
+pkgdesc="Code editor: VS Code's source, built without Microsoft's telemetry (its own binary)"
+arch=(x86_64)
+url="https://vscodium.com"
+license=(MIT)
+depends=('alsa-lib'
+         'gtk3'
+         'libsecret'
+         'libxkbfile'
+         'libxss'
+         'libxtst'
+         'nss'
+         'shared-mime-info'
+         'xdg-utils')
+optdepends=('git: version control'
+            'glib2: moving files to the trash'
+            'org.freedesktop.secrets: keeping passwords in the keyring')
+provides=("vscodium=$pkgver" "codium=$pkgver")
+conflicts=(vscodium)
+options=('!strip' '!debug')
+noextract=("vscodium-$pkgver.tar.gz")
+source=("vscodium-$pkgver.svg::https://raw.githubusercontent.com/VSCodium/vscodium/refs/tags/$pkgver/src/stable/resources/linux/code.svg"
+        "vscodium-$pkgver.tar.gz::https://github.com/VSCodium/vscodium/releases/download/$pkgver/VSCodium-linux-x64-$pkgver.tar.gz"
+        'vscodium.desktop'
+        'vscodium-url-handler.desktop')
+sha256sums=('e622e6bdb70b0cfec57ad9df8717ea023b87e5e215003119b5a1a4d059fcd347'
+            'ca1895aa040bd91a09c709d79eac7862d8c1aa0237fdc25b503deeb8bcd87efd'
+            '3a87587f76e810d336cc7b617685d8fbc44881650ebd8e08baa28356d808ae16'
+            '9eb6763b714fc57dd280c08ef939a9d476e876306261003366f63dd88b83aef8')
+
+package() {
+  install -d "$pkgdir/opt/vscodium" "$pkgdir/usr/bin"
+  bsdtar -xf "vscodium-$pkgver.tar.gz" -C "$pkgdir/opt/vscodium"
+  chmod 4755 "$pkgdir/opt/vscodium/chrome-sandbox"
+
+  ln -s /opt/vscodium/bin/codium "$pkgdir/usr/bin/codium"
+  install -Dm644 vscodium.desktop vscodium-url-handler.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm644 "vscodium-$pkgver.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/vscodium.svg"
+  cd "$pkgdir/opt/vscodium/resources"
+  install -Dm644 completions/bash/codium -t "$pkgdir/usr/share/bash-completion/completions/"
+  install -Dm644 completions/zsh/_codium -t "$pkgdir/usr/share/zsh/site-functions/"
+  install -Dm644 app/LICENSE.txt "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

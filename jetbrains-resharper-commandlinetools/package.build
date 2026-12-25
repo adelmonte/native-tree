@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=jetbrains-resharper-commandlinetools
+pkgver=2024.2.6
+pkgrel=1
+pkgdesc="JetBrains ReSharper Command Line Tools"
+arch=(x86_64)
+url="https://www.jetbrains.com/resharper"
+license=(custom:jetbrains)
+depends=(dotnet-sdk)
+source=("https://download-cdn.jetbrains.com/resharper/dotUltimate.$pkgver/JetBrains.ReSharper.CommandLineTools.$pkgver.zip")
+sha256sums=('b71d9d2c4793ef293107d1c01fdaa887179311a9a3b44c81e7f42328b1689447')
+
+prepare() {
+  sed -Ei 's/\$\(dirname "\$0"\)/"\/opt\/jetbrains-resharper-commandlinetools"/g' \
+    "$srcdir/cleanupcode.sh" "$srcdir/inspectcode.sh"
+}
+
+package() {
+  install -d "$pkgdir/opt/jetbrains-resharper-commandlinetools"
+  cp -r "$srcdir/"* "$pkgdir/opt/jetbrains-resharper-commandlinetools"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/jetbrains-resharper-commandlinetools/cleanupcode.sh "$pkgdir/usr/bin/cleanupcode"
+  ln -s /opt/jetbrains-resharper-commandlinetools/inspectcode.sh "$pkgdir/usr/bin/inspectcode"
+}

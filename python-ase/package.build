@@ -1,24 +1,19 @@
 # Maintainer: adelmonte
 
 pkgname=python-ase
-pkgver=3.30.0
+pkgver=3.29.0
 pkgrel=1
-pkgdesc="Atomic Simulation Environment"
+pkgdesc="Atomic Simulation Environment (ASE) is a set of tools and Python modules for setting up, manipulating, running, visualizing and analyzing atomistic simulations."
 arch=(any)
-url="https://ase-lib.org/"
-license=(LGPL-2.1-or-later)
-depends=(python python-numpy python-scipy python-matplotlib)
-makedepends=(python-build python-installer python-setuptools python-wheel)
-source=("https://files.pythonhosted.org/packages/source/a/ase/ase-$pkgver.tar.gz")
-sha256sums=('59e1b1e5aa208775a6eb845d4d163450015fa7390851f3e7b73dee020cd830ff')
-
-build() {
-  cd ase-$pkgver
-  python -m build --wheel --no-isolation --skip-dependency-check
-}
+url="http://wiki.fysik.dtu.dk/ase"
+license=(LGPLv2.1+)
+depends=(python-numpy python-scipy)
+makedepends=(python-setuptools)
+optdepends=('python-matplotlib: plotting' 'python-flask: for ase.db web-interface')
+source=("https://gitlab.com/ase/ase/-/archive/$pkgver/ase-$pkgver.tar.gz")
+sha256sums=('10e3d0d3dad738a35e9a966a39ab71a8e05b37c1c36b41443e793214c2331d6d')
 
 package() {
-  cd ase-$pkgver
-  python -m installer --destdir="$pkgdir" dist/*.whl
-  install -Dm644 COPYING COPYING.LESSER LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+  cd "ase-$pkgver"
+  python setup.py install --root="$pkgdir/" --optimize=1
 }

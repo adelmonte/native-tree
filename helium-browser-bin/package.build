@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=helium-browser-bin
+pkgver=0.23.4.1
+pkgrel=1
+pkgdesc="Web browser from ungoogled Chromium, with an ad blocker in it (its own binary)"
+arch=(x86_64)
+url="https://github.com/imputnet/helium-linux"
+license=(GPL-3.0-only BSD-3-Clause)
+depends=('alsa-lib'
+         'gtk3'
+         'libcups'
+         'libxss'
+         'libxtst'
+         'nss'
+         'ttf-liberation'
+         'xdg-utils')
+optdepends=('pipewire: sharing the screen'
+            'libnotify: notifications'
+            'org.freedesktop.secrets: keeping passwords in the keyring')
+provides=("helium-browser=$pkgver")
+conflicts=(helium-browser)
+options=('!strip' '!debug')
+source=("helium-LICENSE-$pkgver::https://raw.githubusercontent.com/imputnet/helium-linux/$pkgver/LICENSE.ungoogled_chromium"
+        "https://github.com/imputnet/helium-linux/releases/download/$pkgver/helium-$pkgver-x86_64_linux.tar.xz")
+sha256sums=('9539b394e4179952698894bd62ef6566b6804ab0ff360dcf3a511cfaf7f78c4d'
+            '05ecfa04c5a3297046156afccb72c3962d2108fa46d9566399e03a763d3fd3fa')
+
+package() {
+  install -d "$pkgdir/opt" "$pkgdir/usr/bin"
+  cp -a helium-$pkgver-x86_64_linux "$pkgdir/opt/helium"
+  ln -s /opt/helium/helium-wrapper "$pkgdir/usr/bin/helium"
+  cd "$pkgdir/opt/helium"
+  install -Dm644 helium.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm644 product_logo_256.png "$pkgdir/usr/share/icons/hicolor/256x256/apps/helium.png"
+  install -Dm644 "$srcdir/helium-LICENSE-$pkgver" "$pkgdir/usr/share/licenses/$pkgname/LICENSE.ungoogled_chromium"
+}

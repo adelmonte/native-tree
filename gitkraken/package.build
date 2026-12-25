@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=gitkraken
+pkgver=12.8.0
+pkgrel=1
+pkgdesc="GitKraken, shows and works on git repositories"
+arch=(x86_64)
+url="https://www.gitkraken.com/"
+license=(LicenseRef-GitKraken-EULA)
+depends=(alsa-lib gtk3 libsecret libxkbfile nss)
+optdepends=('git-lfs: large files'
+            'xdg-utils: opening links'
+            'org.freedesktop.secrets: keeping passwords in the keyring')
+options=('!strip' '!debug')
+source=("gitkraken-$pkgver-x86_64.tar.gz::https://api.gitkraken.dev/releases/production/linux/x64/$pkgver/gitkraken-amd64.tar.gz"
+        'gitkraken.desktop')
+sha256sums=('f773d94f4e9a460744295ddfa064e71d5c1473a59c1ac61b712d631d85d24317'
+            'e761e05528edb843cbef180c6089107a196219fbda66e354a80e6bfe7af5f8ec')
+
+package() {
+  install -d "$pkgdir/opt" "$pkgdir/usr/bin"
+  cp -a gitkraken "$pkgdir/opt/"
+  chmod 4755 "$pkgdir/opt/gitkraken/chrome-sandbox"
+  ln -s /opt/gitkraken/gitkraken "$pkgdir/usr/bin/gitkraken"
+  install -Dm644 gitkraken.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm644 gitkraken/gitkraken.png -t "$pkgdir/usr/share/pixmaps/"
+  install -Dm644 gitkraken/LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

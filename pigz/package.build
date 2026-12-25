@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=pigz
+pkgver=2.8
+pkgrel=1
+pkgdesc="gzip that uses every core"
+arch=(x86_64)
+url="https://zlib.net/pigz/"
+license=(Zlib)
+depends=(zlib)
+source=("https://zlib.net/pigz/pigz-$pkgver.tar.gz")
+sha256sums=('eb872b4f0e1f0ebe59c9f7bd8c506c4204893ba6a8492de31df416f0d5170fd0')
+
+build() {
+  cd pigz-$pkgver
+  make CC="${CC:-cc}" CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS"
+}
+
+package() {
+  cd pigz-$pkgver
+  install -Dm755 pigz "$pkgdir/usr/bin/pigz"
+  ln -s pigz "$pkgdir/usr/bin/unpigz"
+  install -Dm644 pigz.1 "$pkgdir/usr/share/man/man1/pigz.1"
+  ln -s pigz.1 "$pkgdir/usr/share/man/man1/unpigz.1"
+  install -Dm644 README "$pkgdir/usr/share/licenses/$pkgname/README"
+}

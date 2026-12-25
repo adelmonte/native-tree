@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=deepmatching
+pkgver=1.2.2
+pkgrel=1
+pkgdesc="Deep Convolutional Matching"
+arch=(any)
+url="https://thoth.inrialpes.fr/src/deepmatching/"
+license=(GPL)
+makedepends=(openmp cblas)
+options=('!strip')
+source=("https://thoth.inrialpes.fr/src/deepmatching/code/deepmatching_$pkgver.zip")
+sha256sums=('f805af536619705be72909f75e66c47131cbe17624ad6a0012cd9122708328d4')
+
+prepare() {
+  cd "deepmatching_${pkgver}_c++"
+  sed -i 's/^.*libsatlas.so//' Makefile
+  sed -i 's/fopenmp $/fopenmp -lblas/' Makefile
+  make
+}
+
+package() {
+  install -d "$pkgdir/usr/bin/"
+  cp "$srcdir/deepmatching_${pkgver}_c++/deepmatching" "$pkgdir/usr/bin/"
+  chmod 755 "$pkgdir/usr/bin/deepmatching"
+}

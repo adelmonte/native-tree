@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=vesktop-bin
+pkgver=1.7.3
+pkgrel=1
+pkgdesc="Discord with Vencord in it, which shares the screen with sound on Wayland (its own binary)"
+arch=(x86_64)
+url="https://github.com/Vencord/Vesktop"
+license=(GPL-3.0-or-later)
+depends=(alsa-lib gtk3 nss)
+optdepends=('pipewire: sharing the screen'
+            'libnotify: notifications')
+provides=("vesktop=$pkgver")
+conflicts=(vesktop)
+options=('!strip' '!debug')
+source=("vesktop-$pkgver.svg::https://github.com/Vencord/Vesktop/raw/refs/tags/v$pkgver/build/icon.svg"
+        "https://github.com/Vencord/Vesktop/releases/download/v$pkgver/vesktop-$pkgver.tar.gz"
+        'vesktop.desktop')
+sha256sums=('7d0f9dbdb3c86f800577d7fb26a22defeb7025d10c405f634d3c2b939a75be7f'
+            '5b4612247da63a9cbdc69c3f8bd6fe46bb6bfe7ade61558c24e140bed959dfac'
+            '5d8c4d27879d36fa083e73d74f2ac0bf0a11183b09c102c1f0abb1db1f7c2e93')
+
+package() {
+  install -d "$pkgdir/opt" "$pkgdir/usr/bin"
+  cp -a vesktop-$pkgver "$pkgdir/opt/vesktop"
+  chmod 4755 "$pkgdir/opt/vesktop/chrome-sandbox"
+  ln -s /opt/vesktop/vesktop "$pkgdir/usr/bin/vesktop"
+  install -Dm644 vesktop.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm644 vesktop-$pkgver.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/vesktop.svg"
+}

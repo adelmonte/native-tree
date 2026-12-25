@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=ncompress
+pkgver=5.0
+pkgrel=1
+pkgdesc="The compress program, for .Z files"
+arch=(x86_64)
+url="https://vapier.github.io/ncompress/"
+license=(Unlicense)
+depends=(glibc)
+source=("$pkgname-$pkgver.tar.gz::https://github.com/vapier/ncompress/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('96ec931d06ab827fccad377839bfb91955274568392ddecf809e443443aead46')
+
+build() {
+  make -C ncompress-$pkgver
+}
+
+package() {
+  cd ncompress-$pkgver
+  make DESTDIR="$pkgdir" PREFIX=/usr install_core
+  # gzip has an uncompress too.
+  rm "$pkgdir/usr/bin/uncompress" "$pkgdir/usr/share/man/man1/uncompress.1"
+  install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSE.txt UNLICENSE
+}

@@ -1,0 +1,52 @@
+# Maintainer: adelmonte
+
+pkgname=midish
+pkgver=1.5.0
+pkgrel=1
+pkgdesc='Command-line MIDI sequencer and filter'
+arch=(x86_64)
+url='https://midish.org/'
+license=(0BSD)
+depends=(
+  glibc
+  alsa-lib
+)
+makedepends=(git python-html2text)
+optdepends=('sh: for smfplay/smfrec')
+source=(
+  "$pkgname::git+https://github.com/ratchov/midish#tag=v${pkgver}"
+  change-examples-directory.patch
+)
+sha512sums=('22ca500fbec31f8406f5c776aeb4876e25daf094e23a148156805c4fe64a38cb21dc82a54a2206f755e70ca48b2f6f7d727febd3a91cfd247167333c43e69fc8'
+            '8ca1460124477ceba4f1f84edaa47c60b3089bbcc3691c765def2eef9ce9bf14666242d70a7f84d3a4f7ab64b28698d8623bd8fbde244cfa0de9c83288b6d9ca')
+b2sums=('79ef6f63c9671affe37f8acd574be8d238c0abf304f8c268c18c63921b9362bf0dade7ef2ebb40ff6b67e766ce8d38a8893586b80a3cc3b75fdab4da3fa48af0'
+        'bce5a65a20538167ccf4094b88e4d02b73b28f37939c6e044aa40fa7b74dc91457c3ba8719d4838ab8415c8739dc0a2b9fcf2deebc6095c1792503a730d4dda4')
+
+prepare() {
+  cd "$pkgname"
+
+  # install examples to standard directory
+  patch -p1 -i "$srcdir/change-examples-directory.patch"
+
+  # extract license from manual.html
+  awk '/23 Copyright/{flag=1; next} /24 Thanks/{flag=0} flag' manual.html \
+    | html2text \
+    | sed -r -e 's/^>\s*//' > LICENSE
+}
+
+build() {
+  cd "$pkgname"
+
+  ./configure --prefix=/usr --mandir=/usr/share/man
+
+  make
+}
+
+package() {
+  cd "$pkgname"
+
+  make DESTDIR="$pkgdir" install
+
+  # license
+  install -vDm644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSE
+}

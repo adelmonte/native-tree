@@ -1,0 +1,22 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-acme_nsupdate
+pkgver=0.4.5
+pkgrel=1
+pkgdesc="ACME (Let's Encrypt) client with nsupdate (DDNS) integration."
+arch=(any)
+url="https://github.com/jhass/acme_nsupdate"
+license=(MIT)
+depends=(ruby ruby-slop ruby-acme-client ruby-faraday-detailed_logger)
+options=('!emptydirs')
+noextract=(acme_nsupdate-0.4.5.gem)
+source=("https://rubygems.org/downloads/acme_nsupdate-$pkgver.gem")
+sha256sums=('c26d94528b0dd2820d9f6fcb6b31f9dbb5da3e210e4ccaf0351df1da61877338')
+
+package() {
+  gem install --local --ignore-dependencies --no-user-install -i "$pkgdir/$(gem env gemdir)" -n \
+    "$pkgdir/usr/bin" "acme_nsupdate-$pkgver.gem"
+  rm "$pkgdir/$(gem env gemdir)/cache/acme_nsupdate-$pkgver.gem"
+  install -Dm644 "$pkgdir/$(gem env gemdir)/gems/acme_nsupdate-$pkgver/LICENSE.txt" \
+    "$pkgdir/usr/share/licenses/ruby-acme_nsupdate/LICENSE.txt"
+}

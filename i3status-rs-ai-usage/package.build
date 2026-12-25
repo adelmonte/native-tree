@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=i3status-rs-ai-usage
+pkgver=1.0.5
+pkgrel=1
+pkgdesc="AI subscription quota (Claude, Codex, Copilot) as an i3status-rust block for swaybar and i3bar"
+arch=(any)
+url="https://github.com/alfdupont/i3status-rs-ai-usage"
+license=(GPL-3.0-or-later)
+depends=(python i3status-rust)
+makedepends=(git)
+optdepends=(
+  'github-cli: fallback for reading the Copilot quota'
+  'otf-font-awesome: vendor logo glyphs instead of text labels'
+  'libnotify: right-click usage breakdown via notify-send'
+)
+source=("git+https://github.com/alfdupont/i3status-rs-ai-usage.git#commit=88bd37d8916deafe42bc2d3357191c36b8cde971")
+sha256sums=('SKIP')
+
+package() {
+  cd i3status-rs-ai-usage
+  install -Dm755 i3status-rs-ai-usage "$pkgdir/usr/bin/i3status-rs-ai-usage"
+  install -d "$pkgdir/usr/lib/systemd/user"
+  for unit in systemd/i3status-rs-ai-usage.{service,timer}; do
+    sed 's|%h/\.local/bin/i3status-rs-ai-usage|/usr/bin/i3status-rs-ai-usage|' "$unit" > \
+      "$pkgdir/usr/lib/systemd/user/${unit##*/}"
+    chmod 644 "$pkgdir/usr/lib/systemd/user/${unit##*/}"
+  done
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/i3status-rs-ai-usage"
+  install -Dm644 docs/*.png -t "$pkgdir/usr/share/doc/i3status-rs-ai-usage/docs"
+  install -Dm644 examples/* -t "$pkgdir/usr/share/doc/i3status-rs-ai-usage/examples"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/i3status-rs-ai-usage"
+}

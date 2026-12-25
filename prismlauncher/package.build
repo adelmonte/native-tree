@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=prismlauncher
+pkgver=12.0.0
+pkgrel=1
+_nbt=3538933614059f0f44388a2b16f3db25ce42285b
+pkgdesc="Minecraft launcher that keeps many instances"
+arch=(x86_64)
+url="https://prismlauncher.org/"
+license=(GPL-3.0-only)
+depends=(cmark hicolor-icon-theme libarchive qrencode qt6-base qt6-networkauth qt6-svg tomlplusplus zlib)
+makedepends=(cmake extra-cmake-modules gamemode java17-openjdk ninja scdoc vulkan-headers)
+optdepends=('java25-openjdk: the newest Minecraft versions'
+            'java21-openjdk: Minecraft 1.20.5 and later'
+            'java17-openjdk: Minecraft 1.17 and later'
+            'java8-openjdk: Minecraft 1.16 and before'
+            'gamemode: more speed while a game runs'
+            'mangohud: frame rate over the game')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/PrismLauncher/PrismLauncher/archive/refs/tags/$pkgver.tar.gz"
+        "libnbtplusplus-$_nbt.tar.gz::https://github.com/PrismLauncher/libnbtplusplus/archive/$_nbt.tar.gz")
+sha256sums=('a844bef7a5de713ba5e3cccddb97d1ce266b105d109869dbb1af4c3657b39839'
+            '6c4dd30108f6966b9823e2c6ad530ce7124a06e1789e5ee7a67cf3a11bf91c3d')
+
+prepare() {
+  rm -rf PrismLauncher-$pkgver/libraries/libnbtplusplus
+  cp -r libnbtplusplus-$_nbt PrismLauncher-$pkgver/libraries/libnbtplusplus
+}
+
+build() {
+  cmake -S PrismLauncher-$pkgver -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+    -DLauncher_BUILD_PLATFORM=native -DBUILD_TESTING=OFF
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 PrismLauncher-$pkgver/COPYING.md "$pkgdir/usr/share/licenses/$pkgname/COPYING.md"
+}

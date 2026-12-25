@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=multiple
+pkgver=0.5.6
+pkgrel=1
+pkgdesc="Program to detect (and optionally delete) files with same contents."
+arch=(x86_64)
+url="https://www.first.in-berlin.de/software/tools/multiple/"
+license=(GPL3)
+source=("https://www.first.in-berlin.de/software/tools/multiple/multiple-$pkgver.tgz")
+sha256sums=('c5c8028048dfb9e090422339e93a1dc6af90e57745100362e65cc8dcd0e7a9c1')
+
+build() {
+  cd "multiple-$pkgver"
+  make
+}
+
+package() {
+  cd "multiple-$pkgver"
+  make PREFIX="$pkgdir/usr/" install
+  cp multiple.man multiple.1
+  gzip multiple.1
+  install -Dm644 multiple.1.gz "$pkgdir/usr/share/man/man1/multiple.1.gz"
+}

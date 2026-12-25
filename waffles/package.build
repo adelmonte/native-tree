@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=waffles
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Comprehensive collection of CLI tools for machine learning and data mining."
+arch=(x86_64)
+url="http://gashler.com/mike/waffles/"
+license=(CC0)
+depends=(libpng gcc-libs)
+source=("waffles-$pkgver.tgz::https://github.com/mikegashler/waffles/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('eb3b97a0c71e43dca8d544db743d5dfc55d7b9e75e6306f5ea0f3bda7f7b931d')
+
+prepare() {
+  cd "waffles-$pkgver/src"
+  sed -i \
+    's/^CFLAGS.*$/& -Wno-error=terminate -Wno-error=catch-value -Wno-error=misleading-indentation/' \
+    GClasses/Makefile
+  sed -i 's/\tCFLAGS = .*$/& -Wno-error=terminate/' test/Makefile
+}
+
+build() {
+  cd "waffles-$pkgver/src"
+  make opt
+  cd "$srcdir/waffles-$pkgver/web"
+  find ./ -type f -exec chmod -x {} +
+  find ./ -type f -name '*.bash' -exec chmod +x {} +
+}
+
+package() {
+  cd "waffles-$pkgver"
+  install -d "$pkgdir/usr/bin/"
+  install -Dm755 bin/waffles_* -t "$pkgdir/usr/bin/"
+  install -d "$pkgdir/usr/share/doc/waffles"
+  cp -r web/* "$pkgdir/usr/share/doc/waffles"
+}

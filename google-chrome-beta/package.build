@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=google-chrome-beta
+pkgver=161.0.8219.4
+pkgrel=1
+pkgdesc="Google's web browser (beta channel)"
+arch=(x86_64)
+url="https://www.google.com/chrome"
+license=(LicenseRef-Google-Chrome)
+depends=('alsa-lib'
+         'gtk3'
+         'libcups'
+         'libxss'
+         'libxtst'
+         'nss'
+         'ttf-liberation'
+         'xdg-utils')
+optdepends=('pipewire: sharing the screen'
+            'libnotify: notifications'
+            'org.freedesktop.secrets: keeping passwords in the keyring')
+options=('!strip' '!debug')
+source=("https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-beta/google-chrome-beta_$pkgver-1_amd64.deb"
+        'google-chrome-beta.sh')
+sha256sums=('d405ea3409c4ea704e5d423ae32d4c5bb7d5f3e56b9a48560fb77e7cc65c8964'
+            '4937a664d57f65d5545c6e6a52923d54ba9598b4793c29bdfe603e5ab951ea8e')
+
+package() {
+  bsdtar -xf data.tar.xz -C "$pkgdir"
+  # The job that sets up Google's own package source.
+  rm -r "$pkgdir/etc" "$pkgdir/opt/google/chrome-beta/cron"
+  chmod 4755 "$pkgdir/opt/google/chrome-beta/chrome-sandbox"
+
+  rm "$pkgdir/usr/bin/google-chrome-beta"
+  install -Dm755 google-chrome-beta.sh "$pkgdir/usr/bin/google-chrome-beta"
+
+  local size
+  for size in 16 24 32 48 64 128 256; do
+    install -Dm644 "$pkgdir/opt/google/chrome-beta/product_logo_${size}_beta.png" "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/google-chrome-beta.png"
+  done
+}

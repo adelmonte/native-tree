@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=wayfire-plugins-dbusqt
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="Wayfire plugin to expose a few internal features via DBus. This plugin is a temporary waypoint until protocols are developed to cater to all the needs"
+arch=(x86_64)
+url="https://gitlab.com/wayfireplugins/dbusqt"
+license=(MIT)
+depends=(wayfire qt5-base)
+makedepends=(meson ninja glm)
+source=(
+  "https://gitlab.com/wayfireplugins/dbusqt/-/archive/v$pkgver/dbusqt-v$pkgver.tar.gz"
+  "https://gitlab.com/wayfireplugins/dbusqt/-/commit/68f4844e5dfb71b809266896393817d50813a174.patch"
+)
+sha256sums=(
+  '09837ac79a2d6dd5960c48cb24ded8649fbaef6ee016bfa233afac3b3e5961fa'
+  '45822ac56576ad029c6480d6652217ccc97aec3ce4d50705fc23edaba4fa536d'
+)
+
+prepare() {
+  cd "dbusqt-v$pkgver"
+  patch -Np1 -i ../68f4844e5dfb71b809266896393817d50813a174.patch
+}
+
+build() {
+  cd "dbusqt-v$pkgver"
+  PKG_CONFIG_PATH=/usr/lib/wlroots0.17/pkgconfig meson setup .build --prefix=/usr --buildtype=release
+  ninja -C .build
+}
+
+package() {
+  cd "dbusqt-v$pkgver"
+  DESTDIR="$pkgdir" ninja -C .build install
+}

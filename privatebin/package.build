@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=privatebin
+pkgver=2.1.1
+pkgrel=1
+pkgdesc="a minimalist, open source online pastebin where the server has zero knowledge of pasted data"
+arch=(any)
+url="https://privatebin.info"
+license=(Zlib)
+depends=(php php-gd)
+options=(emptydirs)
+source=("privatebin-$pkgver.tar.gz::https://github.com/PrivateBin/PrivateBin/archive/$pkgver.tar.gz")
+sha256sums=('4612defcabdc669513f91983e18d5cf5f929d326b8b7fe5bdfb206afb8b0f63e')
+
+package() {
+  cd "PrivateBin-$pkgver"
+  install -d "$pkgdir/usr/share/webapps/privatebin"
+  cp -R * "$pkgdir/usr/share/webapps/privatebin"
+  install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/privatebin/LICENSE"
+  install -d "$pkgdir/etc/webapps/"
+  mv "$pkgdir/usr/share/webapps/privatebin/cfg" "$pkgdir/etc/webapps/privatebin/"
+  ln -s /etc/webapps/privatebin "$pkgdir/usr/share/webapps/privatebin/cfg"
+  for folder in model purgelimit trafficlimits; do
+    install -d "$pkgdir/var/lib/privatebin/$folder"
+  done
+}

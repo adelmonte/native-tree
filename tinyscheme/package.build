@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=tinyscheme
+pkgver=1.42
+pkgrel=1
+pkgdesc="A lightweight Scheme interpreter that implements a large subset of R5RS."
+arch=(x86_64)
+url="http://tinyscheme.sourceforge.net/"
+license=(BSD)
+depends=(glibc)
+options=(staticlibs)
+source=("http://downloads.sourceforge.net/project/tinyscheme/tinyscheme/tinyscheme-$pkgver/tinyscheme-$pkgver.tar.gz")
+sha256sums=('17b0b1bffd22f3d49d5833e22a120b339039d2cfda0b46d6fc51dd2f01b407ad')
+
+prepare() {
+  cd "tinyscheme-$pkgver"
+  sed -i '/^# Cygwin/,$s/^\(PLATFORM_FEATURES\)/#\1/' makefile
+  sed -i 's;^\(# define InitFile\).*$;\1 "/usr/lib/tinyscheme/init.scm";' scheme.c
+}
+
+build() {
+  cd "tinyscheme-$pkgver"
+  make all
+}
+
+package() {
+  cd "tinyscheme-$pkgver"
+  install -Dm755 scheme "$pkgdir/usr/bin/tinyscheme"
+  install -Dm755 libtinyscheme.so "$pkgdir/usr/lib/libtinyscheme.so"
+  install -Dm644 libtinyscheme.a "$pkgdir/usr/lib/libtinyscheme.a"
+  install -Dm644 init.scm "$pkgdir/usr/lib/tinyscheme/init.scm"
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/tinyscheme/COPYING"
+  install -Dm644 scheme.h dynload.h scheme-private.h opdefines.h -t "$pkgdir/usr/include/tinyscheme"
+}

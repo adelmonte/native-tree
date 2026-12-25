@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=vrc-get
+pkgver=1.9.3
+pkgrel=1
+pkgdesc="Open Source command line client of VRChat Package Manager"
+arch=(x86_64)
+url="https://github.com/anatawa12/vrc-get"
+license=(MIT)
+depends=(gcc-libs glibc)
+makedepends=(cargo dotnet-sdk)
+options=('!lto')
+source=("vrc-get-$pkgver.tar.gz::https://github.com/anatawa12/vrc-get/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('8c5704c7ce48ddb6e3485528edf1b2e9ddabc6872112ef0a07a781867ab2fb9e')
+
+prepare() {
+  cd "vrc-get-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "vrc-get-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build -p vrc-get --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "vrc-get-$pkgver"
+  cargo test -p vrc-get --frozen --all-features
+}
+
+package() {
+  cd "vrc-get-$pkgver"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/vrc-get/LICENSE"
+  install -Dm755 target/release/vrc-get -t "$pkgdir/usr/bin/"
+}

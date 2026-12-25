@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=dropbox
+pkgver=274.4.4905
+pkgrel=1
+pkgdesc="Keeps a folder the same on every machine, through Dropbox"
+arch=(x86_64)
+url="https://www.dropbox.com"
+license=(LicenseRef-Dropbox)
+depends=('dbus'
+         'fontconfig'
+         'libsm'
+         'libxcomposite'
+         'libxdamage'
+         'libxmu'
+         'libxrender'
+         'libxslt'
+         'libxxf86vm')
+optdepends=('libayatana-appindicator: its icon in the tray'
+            'xdg-utils: opening its folder and web page')
+options=('!strip' '!debug')
+source=("https://edge.dropboxstatic.com/dbx-releng/client/dropbox-lnx.x86_64-$pkgver.tar.gz"
+        "https://edge.dropboxstatic.com/dbx-releng/client/dropbox-lnx.x86_64-$pkgver.tar.gz.asc"
+        'dropbox.desktop')
+sha256sums=('c450ec3e659a4ab556b73304e075d2a5655faf891e085ad178e4282c727ec96a'
+            'SKIP'
+            '420febf858b4d9806ba9b9b8692d5cfc2808799b3a2deca934896cec2ae3423b')
+validpgpkeys=('1C61A2656FB57B7E4DE0F4C1FC918B335044912E')
+
+package() {
+  install -d "$pkgdir/opt" "$pkgdir/usr/bin"
+  cp -a .dropbox-dist/dropbox-lnx.x86_64-$pkgver "$pkgdir/opt/dropbox"
+  find "$pkgdir/opt/dropbox" -name '*.so*' -type f -exec chmod 755 {} +
+  ln -s /opt/dropbox/dropbox "$pkgdir/usr/bin/dropbox"
+  install -Dm644 dropbox.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm644 "$pkgdir/opt/dropbox/ACKNOWLEDGEMENTS" -t "$pkgdir/usr/share/licenses/$pkgname/"
+  install -d "$pkgdir/usr/share/icons/hicolor"
+  cp -r "$pkgdir/opt/dropbox/images/hicolor/16x16" "$pkgdir/usr/share/icons/hicolor/"
+}

@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=tradew1nd-standalone-bin
+pkgver=1.3.0
+pkgrel=1
+pkgdesc="Standalone desktop app of TradeW1nd the Discord music bot."
+arch=(x86_64)
+url="https://github.com/North-West-Wind/tradew1nd-standalone"
+license=(GPL3)
+makedepends=(unzip)
+source=(
+  "https://github.com/North-West-Wind/tradew1nd-standalone/releases/download/v$pkgver/tradew1nd-standalone-linux-x64-$pkgver.zip"
+  "https://raw.githubusercontent.com/North-West-Wind/tradew1nd-standalone/v$pkgver/public/images/tradew1nd-win.png"
+  "tradew1nd.desktop"
+)
+sha256sums=(
+  '2397e4b7a78703d6497ebb226fdf0cea5a8b8ab7c2cdbf425649e8e6a1c336a8'
+  '78080b49981125ad484252938110629419d46a4849bb9ba11d1ba70b5ed9aee9'
+  '737cf1ee734c57ef6d079954e65a1ab19476889dac7053cb32bf9b4021c7d2f1'
+)
+
+prepare() {
+  unzip -o "tradew1nd-standalone-linux-x64-$pkgver.zip"
+}
+
+package() {
+  install -d "$pkgdir/opt/"
+  cp -r --no-preserve=mode,ownership "$srcdir/tradew1nd-standalone-linux-x64" \
+    "$pkgdir/opt/tradew1nd-standalone"
+  chmod +x "$pkgdir/opt/tradew1nd-standalone/tradew1nd-standalone"
+  install -d "$pkgdir/usr/share/icons/"
+  cp --no-preserve=mode,ownership "$srcdir/tradew1nd-win.png" "$pkgdir/usr/share/icons/tradew1nd.png"
+  install -d "$pkgdir/usr/share/applications/"
+  cp --no-preserve=mode,ownership "$srcdir/tradew1nd.desktop" \
+    "$pkgdir/usr/share/applications/tradew1nd.desktop"
+}

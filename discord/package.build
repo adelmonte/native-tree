@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=discord
+pkgver=1.0.176
+pkgrel=1
+epoch=1
+pkgdesc="Discord, talk and chat with others"
+arch=(x86_64)
+url="https://discord.com"
+license=(LicenseRef-Discord)
+depends=(alsa-lib gtk3 libnotify libxss nss)
+optdepends=('libpulse: sound'
+            'xdg-utils: opening links'
+            'org.freedesktop.secrets: staying signed in')
+options=('!strip' '!debug')
+source=("https://dl.discordapp.net/apps/linux/$pkgver/discord-$pkgver.tar.gz")
+sha256sums=('f54b02eb9b7778a4d7a4524ab7729f61ed3549a856f3e86333012d4456ce4dfc')
+
+package() {
+  install -d "$pkgdir/opt" "$pkgdir/usr/bin"
+  cp -a Discord "$pkgdir/opt/discord"
+  rm "$pkgdir/opt/discord/postinst.sh"
+  ln -s /opt/discord/discord "$pkgdir/usr/bin/discord"
+  install -Dm644 Discord/discord.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm644 Discord/discord.png -t "$pkgdir/usr/share/pixmaps/"
+}

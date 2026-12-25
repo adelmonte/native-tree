@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=ccr-plus-bin
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="A simple judging environment for Olympiad in Informatics"
+arch=(x86_64)
+url="https://github.com/sxyzccr/CCR-Plus"
+license=(GPL3)
+depends=(qt5-base)
+provides=(ccr-plus)
+source=("https://github.com/sxyzccr/CCR-Plus/releases/download/v${pkgver}/CCR-Plus_v${pkgver}_linux_x64.zip")
+sha256sums=('c44c7297cc0bbb4d0f3ccc7c7ac09b5329546c6a52c7455d0f41e961e7b503b6')
+
+package() {
+  cd CCR-Plus
+  install -d "$pkgdir/opt/ccr-plus"
+  cp -r . "$pkgdir/opt/ccr-plus"
+  chmod +x "$pkgdir/opt/ccr-plus/CCR-Plus"
+  install -d "$pkgdir/usr/bin"
+  ln -sf "$pkgdir/opt/ccr-plus/CCR-Plus" "$pkgdir/usr/bin/ccr-plus"
+  install -d "$pkgdir/usr/share/applications"
+  printf '%s\n' '[Desktop Entry]' Version="$pkgver" Type=Application Terminal=false \
+    'Name=CCR Plus' 'Comment[zh_CN]=CCR Plus 测评器' 'GenericName[zh_CN]=CCR Plus 测评器' \
+    Path=/opt/ccr-plus Exec=/opt/ccr-plus/CCR-Plus Icon=/opt/ccr-plus/icon/CCR.ico \
+    'Categories=Qt;Development' > "$pkgdir/usr/share/applications/ccr-plus.desktop"
+}

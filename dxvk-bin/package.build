@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=dxvk-bin
+pkgver=3.2.1
+pkgrel=1
+pkgdesc="Direct3D 8 to 11 through Vulkan, for Wine (its own binary)"
+arch=(x86_64)
+url="https://github.com/doitsujin/dxvk"
+license=(Zlib)
+depends=(vulkan-icd-loader)
+optdepends=('wine: runs it')
+provides=("dxvk=$pkgver")
+conflicts=(dxvk)
+options=('!strip' '!debug')
+source=("https://github.com/doitsujin/dxvk/releases/download/v$pkgver/dxvk-$pkgver.tar.gz"
+        'setup-dxvk.sh')
+sha256sums=('18798917339c189a6b310f7f72a52fb85bbffc3b2c947b7934b5d271e522405c'
+            '0ec00cc2f377edc0d63c0ff835e32387b24a09e07114fc0bfd96561046ad47e1')
+
+package() {
+  install -d "$pkgdir/usr/share/dxvk"
+  cp -r dxvk-$pkgver/x32 dxvk-$pkgver/x64 "$pkgdir/usr/share/dxvk/"
+  install -Dm755 setup-dxvk.sh "$pkgdir/usr/bin/setup-dxvk"
+}

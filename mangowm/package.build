@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=mangowm
+_pkgname=mango
+pkgver=0.19.19
+pkgrel=1
+pkgdesc="Lightweight, feature rich modern wayland compositor"
+url="https://mangowm.github.io"
+arch=(x86_64)
+license=('GPL-3.0-or-later')
+depends=('glibc' 'wayland-protocols' 'pango' 'wayland' 'libinput' 'libdrm' 'cairo'
+         'pixman' 'libdisplay-info' 'libliftoff' 'seatd' 'xorg-xwayland' 'glib2'
+         'libxcb' 'libxkbcommon' 'pcre2' 'wlroots0.20' 'scenefx' 'cjson' 'xcb-util-wm')
+makedepends=('meson')
+source=("${pkgname}-${pkgver}.tar.gz::https://github.com/mangowm/mango/archive/refs/tags/${pkgver}.tar.gz")
+sha256sums=('88eca76a93cc7ebea79c636e3692bab98b65dc92c7d72ca7f6c0677d6c662bba')
+
+build() {
+	buildbot-meson "${_pkgname}-${pkgver}" build
+	meson compile -C build
+}
+
+check() {
+	meson test -C build --print-errorlogs
+}
+
+package() {
+	meson install -C build --destdir "${pkgdir}"
+}

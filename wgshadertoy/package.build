@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=wgshadertoy
+pkgver=0.3.3
+pkgrel=1
+pkgdesc="A WGSL playground inspired by Shadertoy"
+arch=(any)
+url="https://github.com/fralonra/wgshadertoy"
+license=(MIT)
+makedepends=(rust)
+source=("https://github.com/fralonra/wgshadertoy/archive/v$pkgver.tar.gz")
+sha256sums=('a6d8b32874561142ce6d3b719b09911a67ba0a3f4797a3620b7465e7158d06f8')
+
+prepare() {
+  cd "wgshadertoy-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "wgshadertoy-$pkgver"
+  GIT_COMMIT_HASH=1b7eae9 cargo build --offline --release
+}
+
+package() {
+  cd "wgshadertoy-$pkgver"
+  install -Dm755 target/release/wgshadertoy "$pkgdir/usr/bin/wgshadertoy"
+  install -Dm644 extra/linux/WgShadertoy.desktop \
+    "$pkgdir/usr/share/applications/io.github.fralonra.WgShadertoy.desktop"
+  install -Dm644 extra/logo/wgshadertoy.svg \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/io.github.fralonra.WgShadertoy.svg"
+}

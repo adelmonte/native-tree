@@ -1,0 +1,80 @@
+# Maintainer: adelmonte
+
+pkgname=nerdctl
+pkgver=2.4.4
+pkgrel=1
+pkgdesc='Docker-compatible CLI for containerd'
+arch=(x86_64)
+url='https://github.com/containerd/nerdctl'
+license=(Apache-2.0)
+depends=(glibc containerd)
+makedepends=(git go)
+optdepends=(
+  'buildkit: to build OCI images'
+  'cni-plugins: to run OCI images'
+  'rootlesskit: for rootless mode'
+  'slirp4netns: for rootless mode'
+  'sh: for rootless setup scripts'
+)
+options=(!lto)
+source=("$pkgname::git+$url.git#tag=v$pkgver")
+sha512sums=('f108a2dec56307c70e26fb36415578b93bda97da9bf826a28cf3ca8d5e7024c7b7a04991070178b1b17ef9e1b708f34e1197edcdc86499ad86579eb59bf1f1ae')
+b2sums=('b11f298fb9f9334787d241153b7c9a231002419ff31a3502715afd4666c67df109bf55e3d0b74a42ff0b4def6efd0e89fcfa9b68614e5e815bbdfc70a03d9eae')
+
+prepare() {
+  cd "$pkgname"
+
+  # create directory for build output
+  mkdir build
+
+  # download dependencies
+  export GOPATH="${srcdir}"
+  go mod download
+}
+
+build() {
+  cd "$pkgname"
+
+  # set Go flags
+  export CGO_CPPFLAGS="${CPPFLAGS}"
+  export CGO_CFLAGS="${CFLAGS}"
+  export CGO_CXXFLAGS="${CXXFLAGS}"
+  export GOPATH="${srcdir}"
+
+  local _commit="$(git rev-parse HEAD)"
+
+  go build -v \
+    -buildmode=pie \
+    -mod=readonly \
+    -modcacherw \
+    -ldflags "-compressdwarf=false \
+    -linkmode external \
+    -extldflags \"${LDFLAGS}\" \
+    -X github.com/containerd/nerdctl/v2/pkg/version.Version=$pkgver \
+    -X github.com/containerd/nerdctl/v2/pkg/version.Revision=$_commit" \
+    -o build \
+    ./cmd/...
+
+  # generate shell auto-completions
+  for completion in bash fish zsh; do
+    ./build/nerdctl completion "$completion" > "build/$completion-completions"
+  done
+}
+
+#check() {
+#  cd "$pkgname"
+#
+#  go test -v ./pkg/...
+#}
+
+package() {
+  cd "$pkgname"
+
+  # binary & rootless scripts
+  install -vDm755 -t "$pkgdir/usr/bin" build/nerdctl extras/rootless/*.sh
+
+  # shell completions
+  install -vDm644 build/bash-completions "$pkgdir/usr/share/bash-completion/completions/$pkgname"
+  install -vDm644 build/fish-completions "$pkgdir/usr/share/fish/vendor_completions.d/$pkgname.fish"
+  install -vDm644 build/zsh-completions "$pkgdir/usr/share/zsh/site-functions/_$pkgname"
+}

@@ -3,25 +3,31 @@
 pkgname=gnuastro
 pkgver=0.24
 pkgrel=1
-pkgdesc="GNU astronomy utilities and library"
+pkgdesc="Programs and library functions for the manipulation and analysis of astronomical data"
 arch=(x86_64)
 url="https://www.gnu.org/software/gnuastro/"
 license=(GPL-3.0-or-later)
-depends=(glibc cfitsio curl ghostscript gsl libgit2 libjpeg-turbo libtiff lzlib wcslib)
-makedepends=(libtool)
-source=("https://ftp.gnu.org/gnu/gnuastro/gnuastro-$pkgver.tar.gz")
+depends=(gsl wcslib libgit2 ghostscript libjpeg)
+optdepends=('ds9: for astscript-fits-view')
+source=("http://ftpmirror.gnu.org/gnuastro/gnuastro-$pkgver.tar.gz")
 sha256sums=('c4e6401eee5d81619b82d8d18a6447851b36e0754118ebf5bdfac7a03194f981')
 
+prepare() {
+  cd "gnuastro-$pkgver"
+  ./configure --prefix=/usr --libexecdir=/usr/lib --sysconfdir=/etc
+}
+
 build() {
-  cd gnuastro-$pkgver
-  ./configure \
-    --prefix=/usr \
-    --sysconfdir=/etc \
-    --localstatedir=/var
+  cd "gnuastro-$pkgver"
   make
 }
 
+check() {
+  cd "gnuastro-$pkgver"
+  make check
+}
+
 package() {
-  cd gnuastro-$pkgver
+  cd "gnuastro-$pkgver"
   make DESTDIR="$pkgdir" install
 }

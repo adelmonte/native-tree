@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=imgdiff
+pkgver=1.0.2
+pkgrel=1
+pkgdesc="Faster than the fastest in the world pixel-by-pixel image difference tool."
+arch=(x86_64)
+url="https://github.com/n7olkachev/imgdiff"
+license=(MIT)
+makedepends=(go git)
+source=("https://github.com/n7olkachev/imgdiff/archive/v$pkgver.tar.gz")
+sha256sums=('e057fffbf9960caf90d69387d6bc52e4c59637d75b6ee19cbc40d8a3238877e4')
+
+prepare() {
+  cd "imgdiff-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "imgdiff-$pkgver"
+  go build -o imgdiff -trimpath -buildmode=pie -mod=readonly -modcacherw -ldflags \
+    "-linkmode external -extldflags \"$LDFLAGS\"" ./cmd
+}
+
+package() {
+  cd "imgdiff-$pkgver"
+  install -Dm755 imgdiff "$pkgdir/usr/bin/imgdiff"
+}

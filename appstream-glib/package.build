@@ -1,0 +1,22 @@
+# Maintainer: adelmonte
+
+pkgname=appstream-glib
+pkgver=0.8.4
+pkgrel=1
+pkgdesc="Library and tools for AppStream metadata, before appstream took over"
+arch=(x86_64)
+url="https://github.com/hughsie/appstream-glib"
+license=(LGPL-2.1-or-later)
+depends=(curl fontconfig freetype2 gdk-pixbuf2 glib2 gtk3 json-glib libarchive libyaml pango util-linux-libs)
+makedepends=(docbook-xsl gobject-introspection gperf libxslt meson)
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/appstream_glib_${pkgver//./_}.tar.gz")
+sha256sums=('19798c8fbd2734554848817e52ef351d21253b1df9fff288b7cf91c10618415d')
+
+build() {
+  meson setup appstream-glib-appstream_glib_${pkgver//./_} build --prefix=/usr --libdir=lib --libexecdir=lib --buildtype=plain -Drpm=false -Dalpm=false
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

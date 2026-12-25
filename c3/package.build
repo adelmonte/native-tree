@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=c3
+pkgver=1.7.1
+pkgrel=1
+pkgdesc="A TUI to-do list that uses and extends calcurse format to have tree-like dependencies."
+arch=(x86_64)
+url="https://github.com/nimaaskarian/c3"
+license=(GPL3)
+makedepends=(ncurses cargo)
+optdepends=('potato-c: pomodoro timer module')
+source=("c3.tar.gz::https://github.com/nimaaskarian/c3/releases/download/$pkgver/source.tar.gz")
+sha256sums=('4e5109aee11153ae0aae33f56564daa8fdbe7dd587a5c9ddc360ee4c7a20a190')
+
+prepare() {
+  cd "c3-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "c3-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  cd "c3-$pkgver"
+  install -Dm755 target/release/c3 "$pkgdir/usr/bin/c3"
+}

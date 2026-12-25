@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=floorp-bin
+pkgver=12.21.6
+pkgrel=1
+pkgdesc="Web browser from Firefox, with a sidebar and tabs at the side (its own binary)"
+arch=(x86_64)
+url="https://floorp.app"
+license=(MPL-2.0)
+depends=('alsa-lib'
+         'dbus-glib'
+         'ffmpeg'
+         'gtk3'
+         'libxt'
+         'nss'
+         'ttf-font')
+optdepends=('libnotify: notifications'
+            'libpulse: sound')
+provides=("floorp=$pkgver")
+conflicts=(floorp)
+options=('!strip' '!debug')
+source=("floorp-$pkgver-linux-x86_64.tar.xz::https://github.com/Floorp-Projects/Floorp/releases/download/v$pkgver/floorp-linux-x86_64.tar.xz"
+        'floorp.desktop'
+        'policies.json')
+sha256sums=('831699e2a04b7a1eefac12740f7b696536b78b32e314daa24c58fe9a81d212e3'
+            '6166fcbb9af78d9f01c9ceccfed9d5048736959c2474b2aa72a7646361494bfa'
+            'e977c3d690224dd727d8761d2c0a66ba41bfd02ae0fd7850c4545d06b5a8e63c')
+
+package() {
+  install -d "$pkgdir/opt" "$pkgdir/usr/bin"
+  cp -a floorp "$pkgdir/opt/"
+  ln -s /opt/floorp/floorp "$pkgdir/usr/bin/floorp"
+  install -Dm644 floorp.desktop -t "$pkgdir/usr/share/applications/"
+  # native brings its updates.
+  install -Dm644 policies.json -t "$pkgdir/opt/floorp/distribution/"
+
+  local size
+  for size in 16 32 48 64 128; do
+    install -Dm644 "floorp/browser/chrome/icons/default/default$size.png" "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/floorp.png"
+  done
+}

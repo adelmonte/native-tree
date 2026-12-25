@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=sombok
+pkgver=2.3.1
+pkgrel=1
+pkgdesc="Line breaking (line folding) library respecting Unicode"
+arch=(x86_64)
+url="https://sourceforge.net/projects/linefold/"
+license=(PerlArtistic GPL2)
+choices=('doc: its documentation')
+depends=(libthai)
+makedepends=($(pick doc gtk-doc))
+source=("https://downloads.sourceforge.net/project/linefold/sombok/sombok-$pkgver.tar.gz")
+sha256sums=('6be9807d09d4d65751b25cf97d3b026092d7674220521e717b4cc0f9ae4361fa')
+
+build() {
+  cd "sombok-$pkgver"
+  ./configure --prefix=/usr --enable-libthai $(pick doc --enable-doc --disable-doc)
+  make
+}
+
+check() {
+  cd "sombok-$pkgver"
+  make check
+}
+
+package() {
+  cd "sombok-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

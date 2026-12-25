@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=platformio-core
+pkgver=6.2.0
+pkgrel=1
+pkgdesc="Build system and library manager for microcontroller boards"
+arch=(any)
+url="https://platformio.org"
+license=(Apache-2.0)
+depends=(python-ajsonrpc python-bottle python-click python-colorama python-marshmallow python-pyelftools python-pyserial python-requests python-semantic-version python-starlette python-tabulate python-wsproto uvicorn)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("$pkgname-$pkgver.tar.gz::https://github.com/platformio/platformio-core/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('cc2aa18d2fc4c2194d109866f1ef700e412e49d87433e71c15ee971a36f9e5f0')
+
+build() {
+  cd platformio-core-$pkgver
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd platformio-core-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 platformio/assets/system/99-platformio-udev.rules -t "$pkgdir/usr/lib/udev/rules.d"
+}

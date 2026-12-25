@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=plex-media-server
+pkgver=1.43.6.11212
+_commit=fa660d0cd
+pkgrel=1
+pkgdesc="Plex: serves films, series and music to other devices"
+arch=(x86_64)
+url="https://www.plex.tv"
+license=(LicenseRef-Plex)
+depends=(bash)
+options=('!strip' '!debug')
+source=("https://downloads.plex.tv/plex-media-server-new/$pkgver-$_commit/redhat/plexmediaserver-$pkgver-$_commit.x86_64.rpm"
+        'plexmediaserver.sh'
+        'plexmediaserver.sysusers'
+        'plexmediaserver.tmpfiles'
+        'plexmediaserver.toml')
+sha256sums=('0a9965f28de2c5e95ca9fa85fe62292fea8720cd59f2d7a0088e78549e119867'
+            '0e7f0d26a4900c8f292789435e610247879f78b3c90e670710d0b18fde7505fa'
+            'dc9cb94d2eabf280e0f6ac7e6ad41c34b145ab7144c7a88996b5b0aa01e7a1b0'
+            '6a0e0d71cb87da3befa1801f6e889191a20dce80a3438390fa5c1d439c19c544'
+            'b3db7bd83e359b6d07cd7585ebf6cf9772113715959d4c4d02917f793db8a17c')
+
+package() {
+  install -d "$pkgdir/usr/lib"
+  cp -a usr/lib/plexmediaserver "$pkgdir/usr/lib/"
+  install -Dm755 plexmediaserver.sh "$pkgdir/usr/bin/plexmediaserver"
+  install -Dm644 plexmediaserver.sysusers "$pkgdir/usr/lib/sysusers.d/plexmediaserver.conf"
+  install -Dm644 plexmediaserver.tmpfiles "$pkgdir/usr/lib/tmpfiles.d/plexmediaserver.conf"
+  install -Dm644 plexmediaserver.toml -t "$pkgdir/usr/lib/supervisor/"
+  install -Dm644 usr/lib/plexmediaserver/Resources/LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

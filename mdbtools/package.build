@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=mdbtools
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="Utilities for viewing data and exporting schema from Microsoft Access database files"
+arch=(x86_64)
+url="https://github.com/mdbtools/mdbtools"
+license=(LGPL GPL)
+depends=(unixodbc glib2)
+optdepends=('gmdb2: graphical viewer for MDB files')
+source=("mdbtools-$pkgver.tar.gz::https://github.com/mdbtools/mdbtools/archive/v$pkgver.tar.gz")
+sha256sums=('750cbf793bf5b7e296fdc359124393a0aef89ee663b7741ba4b1ca2ce30b3b37')
+
+prepare() {
+  cd "mdbtools-$pkgver"
+  autoreconf -i -f -I /usr/share/gettext/m4
+}
+
+build() {
+  cd "mdbtools-$pkgver"
+  ./configure --prefix=/usr --sysconfdir=/etc --mandir=/usr/share/man --with-unixodbc=/usr
+  make
+}
+
+package() {
+  cd "mdbtools-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

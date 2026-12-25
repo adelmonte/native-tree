@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=onedrive-abraunegg
+pkgver=2.5.12
+pkgrel=1
+pkgdesc="Free OneDrive client written in D - abraunegg's fork. Follows the releases on https://github.com/abraunegg/onedrive/releases"
+arch=(x86_64)
+url="https://github.com/abraunegg/onedrive"
+license=(GPL-3.0-or-later)
+choices=('+notify: desktop notifications')
+depends=($(pick notify libnotify) sqlite d-runtime dbus)
+makedepends=(d-compiler)
+provides=('onedrive=2.5.12')
+conflicts=(onedrive onedrive-abraunegg-git onedrive-bin onedrive-git onedrive-fork-git)
+source=("https://github.com/abraunegg/onedrive/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('7d23679f244b44ab4ff015e940795ec8bfd24de97bea469d6a31f110ca12d61d')
+
+build() {
+  export DCFLAGS='-L-zrelro -L-znow'
+  cd "onedrive-$pkgver"
+  ./configure --sysconfdir=/etc --prefix=/usr --with-systemdsystemunitdir=/usr/lib/systemd/system \
+    --with-systemduserunitdir=/usr/lib/systemd/user $(pick notify --enable-notifications --disable-notifications) --enable-completions \
+    --with-zsh-completion-dir=/usr/share/zsh/site-functions \
+    --with-fish-completion-dir=/usr/share/fish/vendor_completions.d \
+    --with-bash-completion-dir=/usr/share/bash-completion/completions
+  make
+}
+
+package() {
+  export DCFLAGS='-L-zrelro -L-znow'
+  cd "onedrive-$pkgver"
+  make DESTDIR="$pkgdir" PREFIX=/usr install
+  mv "$pkgdir/usr/share/doc/onedrive" "$pkgdir/usr/share/doc/onedrive-abraunegg"
+}

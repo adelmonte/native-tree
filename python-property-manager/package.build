@@ -3,22 +3,24 @@
 pkgname=python-property-manager
 pkgver=3.0
 pkgrel=1
-pkgdesc="Useful property variants for Python programming (required properties, writable properties, cached properties, etc)"
+pkgdesc="Useful property variants for Python programming"
 arch=(any)
-url="https://property-manager.readthedocs.io"
+url="https://github.com/xolox/python-property-manager"
 license=(MIT)
 depends=(python python-humanfriendly python-verboselogs)
-makedepends=(python-build python-installer python-setuptools python-wheel)
-source=("https://files.pythonhosted.org/packages/source/p/property-manager/property-manager-$pkgver.tar.gz")
-sha256sums=('93e76da9ae7af13cccc2cd1e3b47219950c56c125cd962aaed693894af267c54')
+makedepends=(python-setuptools)
+source=("https://github.com/xolox/python-property-manager/archive/$pkgver.tar.gz")
+sha256sums=('f403ee009d005081ed7c0634e13962c72ab40ca697e06d9a3ba107e59bf7360d')
 
 build() {
-  cd property-manager-$pkgver
-  python -m build --wheel --no-isolation --skip-dependency-check
+  cd "python-property-manager-$pkgver"
+  python setup.py build
 }
 
 package() {
-  cd property-manager-$pkgver
-  python -m installer --destdir="$pkgdir" dist/*.whl
-  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+  cd "python-property-manager-$pkgver"
+  PYTHONHASHSEED=0 python setup.py install --root="$pkgdir" --optimize=1 --skip-build
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/python-property-manager/LICENSE.txt"
+  install -Dm644 README.rst "$pkgdir/usr/share/doc/python-property-manager/README.rst"
+  install -Dm644 CHANGELOG.rst "$pkgdir/usr/share/doc/python-property-manager/CHANGELOG.rst"
 }

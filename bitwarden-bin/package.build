@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=bitwarden-bin
+pkgver=2026.11.2
+pkgrel=1
+pkgdesc="Bitwarden, keeps passwords (its own binary)"
+arch=(x86_64)
+url="https://bitwarden.com"
+license=(GPL-3.0-only LicenseRef-Bitwarden)
+depends=('alsa-lib'
+         'gtk3'
+         'libnotify'
+         'libsecret'
+         'libxss'
+         'libxtst'
+         'nss')
+optdepends=('org.freedesktop.secrets: staying signed in'
+            "polkit: unlocking with the account's password")
+provides=("bitwarden=$pkgver")
+conflicts=(bitwarden)
+options=('!strip' '!debug')
+source=("bitwarden-LICENSE-$pkgver::https://raw.githubusercontent.com/bitwarden/clients/refs/tags/desktop-v$pkgver/LICENSE_BITWARDEN.txt"
+        "https://github.com/bitwarden/clients/releases/download/desktop-v$pkgver/bit-Bitwarden-$pkgver-amd64.deb")
+sha256sums=('955ba776275f22852e50034ca83acff1e9fffea58e7ffde9f5d1b0c6f0bce79a'
+            '8b74ca4a30f2e2c0def160140484bd674179e9fcaca59c4c1bd6e36d9bce814d')
+
+package() {
+  bsdtar -xf data.tar.xz -C "$pkgdir"
+  chmod 4755 "$pkgdir/opt/Bitwarden/chrome-sandbox"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/Bitwarden/bitwarden "$pkgdir/usr/bin/bitwarden-desktop"
+  install -Dm644 bitwarden-LICENSE-$pkgver "$pkgdir/usr/share/licenses/$pkgname/LICENSE_BITWARDEN"
+}

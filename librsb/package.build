@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=librsb
+pkgver=1.3.0.3
+pkgrel=1
+pkgdesc="A shared memory parallel sparse matrix library including Sparse BLAS"
+arch=(x86_64)
+url="https://sourceforge.net/projects/librsb"
+license=(LGPL3)
+depends=(gcc-libs zlib)
+source=(
+  "https://downloads.sourceforge.net/project/librsb/librsb-$pkgver.tar.gz"
+  "https://downloads.sourceforge.net/project/librsb/librsb-$pkgver.tar.gz.asc"
+)
+sha256sums=('f9d343f9e24bceb1d6f76c3db0617ad326eb246891b51424f3931a8f3965bf5f' 'SKIP')
+validpgpkeys=('1DBB555AEA359B8AAF0C6B88E0E669C8EF1258B8')
+
+prepare() {
+  cd "librsb-$pkgver"
+  sed -i 's/CC -V/CC -v/g' configure aclocal.m4
+  sed -i 's/{CC} -V/{CC} -v/g' configure configure.ac
+}
+
+build() {
+  cd "librsb-$pkgver"
+  ./autogen.sh
+  ./configure --prefix=/usr --enable-fortran-module-install
+  make
+}
+
+package() {
+  cd "librsb-$pkgver"
+  make DESTDIR="$pkgdir/" install
+  install -Dm644 librsb.pc -t "$pkgdir/usr/share/pkgconfig/"
+}

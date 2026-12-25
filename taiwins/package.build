@@ -1,0 +1,58 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=taiwins
+pkgver=0.3.1
+pkgrel=1
+pkgdesc="Tiling and floating wayland window manager focused on speed and size"
+arch=(x86_64)
+url="https://taiwins.org"
+license=(GPL2)
+choices=('+x11: run on an X server')
+depends=(
+  libglvnd-glx
+  glibc
+  'wayland>=1.17'
+  libxkbcommon
+  libinput
+  'pixman>=0.25.0'
+  'libdrm>=2.4.68'
+  pam
+  systemd-libs
+  dbus
+  'lua>=5.3.0'
+  $(pick x11 libxcursor)
+  cairo
+  fontconfig
+  freetype2
+  librsvg
+  libgl
+  libegl
+  libgles
+)
+makedepends=(meson ninja git 'wayland-protocols>=1.18')
+conflicts=(taiwins-git)
+source=(
+  "https://github.com/taiwins/taiwins/releases/download/v$pkgver/taiwins-$pkgver.tar.gz"
+  "https://github.com/taiwins/taiwins/releases/download/v$pkgver/taiwins-$pkgver.tar.gz.sig"
+)
+sha256sums=('fdc5a188686335e38200360438f136fe18f6760ada8c4946b89d601ac7e1f05e' 'SKIP')
+validpgpkeys=('A9C874AAE5654786A694114A041BB7CB35A212C3')
+
+prepare() {
+  cd taiwins
+  meson --wrap-mode=nodownload --prefix /usr -Dbuildtype=release -Dxwayland=enabled \
+    $(pick x11 -Dx11-backend=enabled -Dx11-backend=disabled) -Dprofiler=disabled build
+}
+
+build() {
+  cd taiwins
+  ninja -C build
+}
+
+package() {
+  cd taiwins
+  DESTDIR="$pkgdir" ninja -C build install
+  install -Dm644 "$srcdir/taiwins/subprojects/twclient/LICENSE" "$pkgdir/usr/share/licenses/twclient/LICENSE"
+  install -Dm644 "$srcdir/taiwins/LICENSE" "$pkgdir/usr/share/licenses/taiwins/LICENSE"
+}

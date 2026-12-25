@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=hyphen-el
+pkgver=7.6.6
+pkgrel=1
+pkgdesc="Greek hyphenation rules"
+arch=(any)
+url="https://www.documentfoundation.org/"
+license=(LGPL)
+optdepends=('hyphen: offers hyphenation library functions')
+source=("https://download.documentfoundation.org/libreoffice/src/$pkgver/libreoffice-dictionaries-$pkgver.3.tar.xz")
+sha256sums=('76093ae03a339d22a22a425dd6cffd0951a8949712a40d831d3b194d5be80881')
+
+package() {
+  install -d "$pkgdir/usr/share/hyphen"
+  install -Dm644 "libreoffice-$pkgver.3/dictionaries/el_GR/hyph_el_GR.dic" \
+    "$pkgdir/usr/share/hyphen/hyph_el_GR.dic"
+  install -d "$pkgdir/usr/share/myspell/dicts"
+  pushd "$pkgdir/usr/share/myspell/dicts" > /dev/null
+  for file in "$pkgdir/usr/share/hyphen/"*; do
+    ln -s "/usr/share/hyphen/$(basename "$file")" .
+  done
+  popd > /dev/null
+  install -d "$pkgdir/usr/share/doc/hyphen-el"
+  install -Dm644 "libreoffice-$pkgver.3/dictionaries/el_GR/README_el_GR.txt" \
+    "$pkgdir/usr/share/doc/hyphen-el/README_el_GR.txt"
+}

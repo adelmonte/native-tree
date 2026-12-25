@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=ventoy-bin
+pkgver=1.1.19
+pkgrel=3
+pkgdesc="Ventoy, a USB stick that boots the images copied onto it (its own binary)"
+arch=(x86_64)
+url="https://www.ventoy.net"
+license=(GPL-3.0-or-later)
+depends=(bash dosfstools util-linux which xz)
+optdepends=('exfatprogs: exFAT sticks'
+            'gtk3: its window')
+provides=("ventoy=$pkgver")
+conflicts=(ventoy)
+options=('!strip' '!debug')
+source=("https://github.com/ventoy/Ventoy/releases/download/v$pkgver/ventoy-$pkgver-linux.tar.gz"
+        'ventoy.sh')
+sha256sums=('7eaa775fc5ecaef75ee81b5f0e98c976560db8e1d4032190ea8d70144da1e4a9'
+            'aaf1d33a5f628b4f5ece051ebbde01b7523c2cd7ed26e90aa2b27b3afa31dc3d')
+
+package() {
+  install -d "$pkgdir/opt/ventoy/tool" "$pkgdir/usr/bin"
+  cd ventoy-$pkgver
+  cp -a boot ventoy plugin WebUI *.sh "$pkgdir/opt/ventoy/"
+  cp -a VentoyGUI.x86_64 "$pkgdir/opt/ventoy/"
+  find tool -maxdepth 1 -type f -exec cp -a {} "$pkgdir/opt/ventoy/tool/" \;
+  cp -a tool/x86_64 "$pkgdir/opt/ventoy/tool/"
+  xz -d "$pkgdir/opt/ventoy/tool/x86_64/"*.xz
+  chmod 755 "$pkgdir/opt/ventoy/tool/x86_64/"*
+  install -Dm755 "$srcdir/ventoy.sh" "$pkgdir/usr/bin/ventoy"
+  local p
+  for p in ventoyweb ventoyplugson ventoy-persistent; do ln -s ventoy "$pkgdir/usr/bin/$p"; done
+}

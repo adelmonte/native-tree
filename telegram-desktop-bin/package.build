@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=telegram-desktop-bin
+pkgver=7.5.4
+pkgrel=1
+pkgdesc="Telegram's program for the desktop (its own binary)"
+arch=(x86_64)
+url="https://desktop.telegram.org"
+license=('GPL-3.0-only WITH OpenSSL-exception')
+depends=(fontconfig glib2 glibc hicolor-icon-theme libglvnd libx11)
+optdepends=('xdg-desktop-portal: choosing files and sharing the screen')
+provides=("telegram-desktop=$pkgver")
+conflicts=(telegram-desktop)
+options=('!strip' '!debug')
+_raw=https://raw.githubusercontent.com/telegramdesktop/tdesktop/v$pkgver
+source=("https://github.com/telegramdesktop/tdesktop/releases/download/v$pkgver/td-setup-linux-x64-$pkgver.tar.xz"
+        "telegram-$pkgver.png::$_raw/Telegram/Resources/art/icon256.png"
+        "telegram-$pkgver.desktop::$_raw/lib/xdg/org.telegram.desktop.desktop"
+        "LICENSE-$pkgver::$_raw/LICENSE")
+sha256sums=('90431460a80947853ce4b5974da3b30fadbbb8968554ae25daa5b43100d8daf9'
+            '3fb1400c7dc9bbc3b5cb3ffedcbf4a9b09c53e28b57a7ff33a8a6b9048864090'
+            '420a901dca60fb0f8bb56484e893f69d7c377cb6d3efdb501f77cbbce814ebe1'
+            'a728b65d02eeaf6b50c075a33b76107c652c3e5a12ff67f53682c83d47a23e1e')
+
+package() {
+  # Not its updater: the package manager updates it.
+  install -Dm755 Telegram/Telegram "$pkgdir/usr/bin/Telegram"
+  install -Dm644 telegram-$pkgver.png "$pkgdir/usr/share/icons/hicolor/256x256/apps/org.telegram.desktop.png"
+  # Without the file that lets the session bus start it.
+  sed -i '/^DBusActivatable/d' telegram-$pkgver.desktop
+  install -Dm644 telegram-$pkgver.desktop "$pkgdir/usr/share/applications/org.telegram.desktop.desktop"
+  install -Dm644 LICENSE-$pkgver "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

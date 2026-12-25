@@ -1,0 +1,21 @@
+# Maintainer: adelmonte
+
+pkgname=memtest86+
+pkgver=9.10
+pkgrel=1
+pkgdesc="Tests memory from the boot menu, with no system running"
+arch=(x86_64)
+url="https://www.memtest.org"
+license=(GPL-2.0-only)
+source=("$pkgname-$pkgver.tar.gz::https://github.com/memtest86plus/memtest86plus/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('27f1baf185112d3e8cd5c58cc7c6e9ab77aa9d55a664f19335ea809cc20c9a7c')
+
+build() {
+  cd memtest86plus-$pkgver/build/x86_64
+  make GIT=none mt86plus
+}
+
+package() {
+  # One file for both: UEFI starts it as a program, a BIOS boot loader as a kernel.
+  install -Dm644 memtest86plus-$pkgver/build/x86_64/mt86plus "$pkgdir/usr/share/memtest86+/memtest.efi"
+}

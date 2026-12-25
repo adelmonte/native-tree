@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=opensubtitlesdownload
+pkgver=6.5
+pkgrel=1
+pkgdesc="An application to help you quickly find and download subtitles for your favorite videos"
+arch=(any)
+url="https://emeric.io/OpenSubtitlesDownload"
+license=(GPL3)
+depends=(python wget)
+optdepends=(
+  'zenity: Only needed for GNOME based desktop environments'
+  'kdialog: Only needed for KDE based desktop environments'
+)
+provides=(OpenSubtitlesDownload)
+source=("OpenSubtitlesDownload-$pkgver::https://github.com/emericg/OpenSubtitlesDownload/archive/v$pkgver.tar.gz")
+sha256sums=('477ee2f5df984bad093e6426709869bfaba63a091f072a62a11607d74cce377a')
+
+prepare() {
+  sed 's/"%F"/%F/' -i "OpenSubtitlesDownload-$pkgver/desktop-files/OpenSubtitlesDownload-gnome.desktop"
+}
+
+package() {
+  cd "OpenSubtitlesDownload-$pkgver"
+  install -Dm755 OpenSubtitlesDownload.py "$pkgdir/usr/bin/OpenSubtitlesDownload"
+  install -d "$pkgdir/usr/share/applications"
+  install -Dm644 desktop-files/OpenSubtitlesDownload-gnome.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm644 desktop-files/OpenSubtitlesDownload-kde.desktop -t "$pkgdir/usr/share/applications/"
+}

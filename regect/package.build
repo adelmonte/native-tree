@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=regect
+pkgver=1.3.0
+pkgrel=1
+pkgdesc="A CLI tool to quickly test regular expressions"
+arch=(x86_64)
+url="https://github.com/kloki/regect"
+license=(MIT Apache-2.0)
+depends=(gcc-libs)
+makedepends=(cargo rust)
+source=("regect-$pkgver.tar.gz::https://github.com/kloki/regect/archive/v$pkgver.tar.gz")
+sha256sums=('7d4401f38b52337602397114fe21a58e282fb0b05c3d50f997f5d0b630843007')
+
+prepare() {
+  cd regect-$pkgver
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd regect-$pkgver
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd regect-$pkgver
+  cargo test --locked --offline
+}
+
+package() {
+  cd regect-$pkgver
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=dhcpcd-ui
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="dhcpcd Monitor in GTK+"
+arch=(x86_64)
+url="http://roy.marples.name/projects/dhcpcd-ui"
+license=(BSD-2-Clause)
+choices=('qt: a Qt window')
+depends=(gtk2 libnotify hicolor-icon-theme $(pick qt qt6-base))
+makedepends=(python-cairosvg python-xcffib)
+source=("https://github.com/NetworkConfiguration/dhcpcd-ui/releases/download/v$pkgver/dhcpcd-ui-$pkgver.tar.xz")
+sha256sums=('547c6c61704257535873c5f6638f5da68784b049a4e6f45864e80bd658c20bcd')
+
+build() {
+  cd "dhcpcd-ui-$pkgver"
+  ./configure --prefix=/usr --sysconfdir=/etc $(pick qt --with-qt --without-qt)
+  make
+}
+
+package() {
+  cd "dhcpcd-ui-$pkgver"
+  make DESTDIR="$pkgdir/" AUTOSTARTDIR=/etc/xdg/autostart ICONDIR=/usr/share/icons install
+  install -d "$pkgdir/usr/share/licenses/dhcpcd-ui"
+  sed -n '1,/^$/p' src/dhcpcd-gtk/main.c > "$pkgdir/usr/share/licenses/dhcpcd-ui/license.txt"
+}

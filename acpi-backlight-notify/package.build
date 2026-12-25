@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=acpi-backlight-notify
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="ACPI backlight notification daemon"
+arch=(x86_64)
+url="https://github.com/ikrivosheev/acpi-backlight-notify"
+license=(MIT)
+depends=(libnotify glib2)
+makedepends=(cmake)
+source=("acpi-backlight-notify-$pkgver.tar.gz::https://github.com/ikrivosheev/acpi-backlight-notify/archive/v$pkgver.tar.gz")
+sha256sums=('816bbc832104f12a4389e7040dc2bec5eafc73055e0b68711e8dbdab82177a80')
+
+build() {
+  export CFLAGS=" $CPPFLAGS"
+  export CXXFLAGS=" $CPPFLAGS"
+  cmake -B build -S "acpi-backlight-notify-$pkgver" -DCMAKE_INSTALL_PREFIX=/usr -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

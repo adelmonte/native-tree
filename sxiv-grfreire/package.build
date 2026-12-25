@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=sxiv-grfreire
+pkgver=27
+pkgrel=1
+pkgdesc="GRFreire's Simple X Image Viewer fork"
+arch=(x86_64)
+url="https://github.com/GRFreire/sxiv"
+license=(GPL2)
+depends=(
+  imlib2
+  desktop-file-utils
+  xdg-utils
+  hicolor-icon-theme
+  libexif
+  libxft
+  librsvg
+  cairo
+  curl
+  libwebp
+)
+provides=(sxiv)
+conflicts=(sxiv)
+source=("sxiv-$pkgver.tar.gz::https://github.com/GRFreire/sxiv/archive/v$pkgver.tar.gz")
+sha256sums=('e66b275d3e096c702bc820cc65eb1e6fc9043e71d2edf540b7b39e8c402e4948')
+
+prepare() {
+  cd sxiv-27
+  ln -s config.def.h config.h
+}
+
+build() {
+  make -C sxiv-27
+}
+
+package() {
+  cd sxiv-27
+  make PREFIX=/usr DESTDIR="$pkgdir" install
+  make -C icon PREFIX=/usr DESTDIR="$pkgdir" install
+  install -Dm644 sxiv.desktop "$pkgdir/usr/share/applications/sxiv.desktop"
+}

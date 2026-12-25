@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=elite-insights-cli-bin
+pkgver=3.34.1.0
+pkgrel=1
+pkgdesc="Guild Wars 2 Elite Insights CLI (prebuilt binary)"
+arch=(x86_64)
+url="https://github.com/baaron4/GW2-Elite-Insights-Parser"
+license=(MIT)
+depends=(dotnet-runtime-10.0)
+options=('!strip')
+source=("https://github.com/baaron4/GW2-Elite-Insights-Parser/releases/download/v$pkgver/GW2EICLI.zip")
+sha256sums=('c906a09a157160b82ed9eb0ab9f314ce8a8fe8fa63adcc84604ef7db30c62b71')
+
+package() {
+  install -d "$pkgdir/usr/lib/elite-insights-cli"
+  cp -R --no-preserve=ownership "$srcdir/." "$pkgdir/usr/lib/elite-insights-cli/"
+  rm "$pkgdir/usr/lib/elite-insights-cli/GW2EICLI.zip"
+  install -d "$pkgdir/usr/bin"
+  printf '%s\n' '#!/bin/sh' \
+    'exec dotnet /usr/lib/elite-insights-cli/GuildWars2EliteInsights-CLI.dll "$@"' > \
+    "$pkgdir/usr/bin/ei"
+  chmod 755 "$pkgdir/usr/bin/ei"
+}

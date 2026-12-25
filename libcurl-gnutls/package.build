@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=libcurl-gnutls
+pkgver=8.24.0
+pkgrel=1
+pkgdesc="libcurl on GnuTLS, under the name programs built for Debian look for"
+arch=(x86_64)
+url="https://curl.se/"
+license=(curl)
+depends=(brotli ca-certificates gnutls krb5 libidn2 libnghttp2 libpsl libssh2 nettle zlib zstd)
+makedepends=(patchelf)
+source=("https://curl.se/download/curl-$pkgver.tar.xz")
+sha256sums=('fc2186817a3966cc99567da5d7284bcd5ed0538d654a634f666ebeeeebe4b174')
+
+build() {
+  cd curl-$pkgver
+  ./configure --prefix=/usr --disable-static --disable-ldap --disable-ldaps --disable-manual --with-gssapi --with-libssh2 \
+    --without-openssl --with-gnutls --with-ca-bundle=/etc/ssl/certs/ca-certificates.crt
+  make -C lib
+}
+
+package() {
+  cd curl-$pkgver
+  install -Dm755 lib/.libs/libcurl.so.4.*.* "$pkgdir/usr/lib/libcurl-gnutls.so.4"
+  patchelf --set-soname libcurl-gnutls.so.4 "$pkgdir/usr/lib/libcurl-gnutls.so.4"
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+}

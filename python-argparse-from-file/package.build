@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-argparse-from-file
+pkgver=1.10
+pkgrel=1
+pkgdesc="Wrapper around Python argparse to prepend options from a user configuration file"
+arch=(any)
+url="https://github.com/bulletmark/argparse-from-file"
+license=(GPL-3.0-or-later)
+depends=('python>=3.8' python-platformdirs)
+makedepends=(
+  python-setuptools
+  python-build
+  python-installer
+  python-wheel
+  python-setuptools-scm
+)
+source=("python-argparse-from-file-$pkgver.tar.gz::https://github.com/bulletmark/argparse-from-file/archive/$pkgver.tar.gz")
+sha256sums=('0d0f8c07fe2c37d9fc3996229cbdf7330827c31e7058bd72b1b792d6b18b4fb0')
+
+build() {
+  cd "argparse-from-file-$pkgver"
+  SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver" python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "argparse-from-file-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

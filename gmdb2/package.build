@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=gmdb2
+pkgver=0.9.1
+pkgrel=1
+pkgdesc="Graphical viewer for Microsoft Access database files"
+arch=(x86_64)
+url="https://github.com/mdbtools/gmdb2"
+license=(GPL)
+depends=('mdbtools>=0.9.0' 'gtk3>=3.22')
+makedepends=(yelp-tools)
+optdepends=('yelp: for documentation')
+provides=('gmdb2=0.9.1')
+source=("gmdb2-$pkgver.tar.gz::https://github.com/mdbtools/gmdb2/archive/v$pkgver.tar.gz")
+sha256sums=('7ebb1992a20bdc88baccfe19837f257ffc0ff578346376f56b656f64622ec38d')
+
+prepare() {
+  cd "gmdb2-$pkgver"
+  autoreconf -i -f
+}
+
+build() {
+  cd "gmdb2-$pkgver"
+  ./configure --prefix=/usr --sysconfdir=/etc --mandir=/usr/share/man
+  make
+}
+
+package() {
+  cd "gmdb2-$pkgver/src"
+  make DESTDIR="$pkgdir" install
+  install -Dm644 gmdb.desktop "$pkgdir/usr/share/applications/gmdb2.desktop"
+  install -Dm644 ../mdbtools.gmdb2.gschema.xml "$pkgdir/usr/share/glib-2.0/schemas/mdbtools.gmdb2.gschema.xml"
+}

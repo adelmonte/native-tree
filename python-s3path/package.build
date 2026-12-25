@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=python-s3path
+pkgver=0.6.5
+pkgrel=1
+pkgdesc="A pathlib extension for AWS S3 Service"
+arch=(any)
+url="https://github.com/liormizr/s3path"
+license=(Apache-2.0)
+depends=('python>=3.9' 'python-boto3>=1.16.35' 'python-smart_open>=5.1.0')
+makedepends=(python-setuptools-scm)
+source=(
+  "https://files.pythonhosted.org/packages/source/s/s3path/s3path-$pkgver.tar.gz"
+  "$pkgver-conftest.py::https://github.com/liormizr/s3path/raw/$pkgver/tests/conftest.py"
+)
+sha256sums=(
+  '91397e556f8fd9b000b8fc7eda876384ce279e7c8e77a3cb22407a5c9296393c'
+  'dc714e7190fd1566df9afb011013fb3bfae3abd65f71cc739a10560a444f2868'
+)
+
+prepare() {
+  cd "s3path-$pkgver"
+  ln -rs {"$srcdir/$pkgver-",tests/}conftest.py
+}
+
+build() {
+  cd "s3path-$pkgver"
+  python setup.py build
+}
+
+package() {
+  cd "s3path-$pkgver"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-s3path"
+  install -Dm644 README.rst -t "$pkgdir/usr/share/doc/python-s3path"
+  python setup.py install --root="$pkgdir" --prefix=/usr --optimize=1
+}

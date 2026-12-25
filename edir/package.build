@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=edir
+pkgver=2.40
+pkgrel=1
+pkgdesc="Program to rename, remove, and copy files and directories using your editor"
+arch=(any)
+url="https://github.com/bulletmark/edir"
+license=(GPL-3.0-or-later)
+depends=('python>=3.8' python-argparse-from-file python-natsort)
+makedepends=(
+  python-setuptools
+  python-build
+  python-installer
+  python-wheel
+  python-setuptools-scm
+)
+source=("edir-$pkgver.tar.gz::https://github.com/bulletmark/edir/archive/$pkgver.tar.gz")
+sha256sums=('2a204cd96c3b472190cbe0722b1b6b50188f585af81a383c270412764376cc54')
+
+build() {
+  cd "edir-$pkgver"
+  SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver" python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "edir-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

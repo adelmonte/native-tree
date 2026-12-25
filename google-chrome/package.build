@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=google-chrome
+pkgver=159.0.8154.112
+pkgrel=1
+pkgdesc="Google's web browser"
+arch=(x86_64)
+url="https://www.google.com/chrome"
+license=(LicenseRef-Google-Chrome)
+depends=('alsa-lib'
+         'gtk3'
+         'libcups'
+         'libxss'
+         'libxtst'
+         'nss'
+         'ttf-liberation'
+         'xdg-utils')
+optdepends=('pipewire: sharing the screen'
+            'libnotify: notifications'
+            'org.freedesktop.secrets: keeping passwords in the keyring')
+options=('!strip' '!debug')
+source=("https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_$pkgver-1_amd64.deb"
+        'google-chrome.sh')
+sha256sums=('41145cd1d7b45a1e6138cb5dd57af3ceadd500693c011638c9befc8be8cede84'
+            '64e77a4f186373795aab0f44ed1c594dc9345258c6258254945740a6db1a4c08')
+
+package() {
+  bsdtar -xf data.tar.xz -C "$pkgdir"
+  # The job that sets up Google's own package source.
+  rm -r "$pkgdir/etc" "$pkgdir/opt/google/chrome/cron"
+  chmod 4755 "$pkgdir/opt/google/chrome/chrome-sandbox"
+
+  rm "$pkgdir/usr/bin/google-chrome-stable"
+  install -Dm755 google-chrome.sh "$pkgdir/usr/bin/google-chrome-stable"
+
+  local size
+  for size in 16 24 32 48 64 128 256; do
+    install -Dm644 "$pkgdir/opt/google/chrome/product_logo_${size}.png" "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/google-chrome.png"
+  done
+}

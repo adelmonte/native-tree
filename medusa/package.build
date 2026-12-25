@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=medusa
+pkgver=2.3
+pkgrel=1
+pkgdesc='Speedy, massively parallel and modular login brute-forcer for network'
+url='http://www.foofus.net/jmk/medusa/medusa.html'
+arch=(x86_64)
+license=('GPL2')
+depends=('openssl')
+# TODO: revisit rdp if freerdp2 is supported
+optdepends=(
+  'openssl: HTTP, MSSQL, SMBNT and SSL-based connection support'
+  'libssh2: SSH support'
+  'postgresql-libs: PostgreSQL support'
+  'afpfs-ng: AFP support'
+  'subversion: Subversion support')
+makedepends=('libssh2' 'postgresql-libs' 'afpfs-ng' 'subversion' 'freerdp' 'git')
+#source=(${pkgname}-${pkgver}.tar.gz::http://www.foofus.net/jmk/tools/${pkgname}-${pkgver}.tar.gz)
+source=(git+https://github.com/jmk-foofus/medusa#tag=$pkgver)
+sha512sums=('8cc1c7d10c2cd797755ea9913f32a7f4d3aed4f3821b8157906c20ec824ed9fabd6d0eb101dbe1cf0401a1e95147cc09a8cac870b690ec42f4745d449aa226d8')
+
+prepare() {
+  cd ${pkgname}
+  autoreconf -fiv
+}
+
+build() {
+  cd ${pkgname}
+  ./configure --prefix=/usr \
+    CFLAGS="${CFLAGS} $(pkg-config --cflags freerdp2)"
+  make
+}
+
+package() {
+  cd ${pkgname}
+  make DESTDIR="${pkgdir}" install
+  install -Dm 644 misc/zsh/_medusa "${pkgdir}/usr/share/zsh/site-functions/_medusa"
+  install -Dm 644 docs/*.html README NEWS ChangeLog -t "${pkgdir}/usr/share/doc/${pkgname}"
+}
+
+# vim: ts=2 sw=2 et:

@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=openfx-misc
+pkgver=2.5.0
+pkgrel=1
+pkgdesc="Miscellaneous OpenFX plugins"
+arch=(x86_64)
+url="https://github.com/NatronGitHub/openfx-misc"
+license=(GPL-2.0-or-later)
+depends=(libgl python)
+makedepends=(openmp)
+optdepends=('natron-plugins-git: More presets for the Shadertoy plugin')
+source=(
+  "openfx-misc-Natron-$pkgver.tar.gz::https://github.com/NatronGitHub/openfx-misc/archive/refs/tags/Natron-$pkgver.tar.gz"
+  "openfx-Natron-$pkgver.tar.gz::https://github.com/NatronGitHub/openfx/archive/refs/tags/Natron-$pkgver.tar.gz"
+  "openfx-supportext-Natron-$pkgver.tar.gz::https://github.com/NatronGitHub/openfx-supportext/archive/Natron-$pkgver.tar.gz"
+)
+sha512sums=(
+  'e9fccb676d4308176d8b92b4637b88adf59bfe54ae2589e72d41329ab3881d0ee2816c615a0e27045c35a67316f512f9d6d89772ca38432461d2dd2ab8ec32e4'
+  '174b75061ac2bb887f2e10df1ec899276e8e27f1873d2dda2ef07ee3fb53f54169fe37d9921642248e28faa974a50a62e5e8ab20ccdd09c96a235084ae16d87d'
+  'd0ff47d51176defa8ea09c84b3f5c82e899455e5a3375c32fcf4d6ec24d96f3c2882cff759cd6a3a79be3004d2244092c16cfeb5313660dcab8fc17135435968'
+)
+
+prepare() {
+  tar -xzf "openfx-Natron-$pkgver.tar.gz" --strip 1 -C "openfx-misc-Natron-$pkgver/openfx/"
+  tar -xzf "openfx-supportext-Natron-$pkgver.tar.gz" --strip 1 -C "openfx-misc-Natron-$pkgver/SupportExt/"
+}
+
+build() {
+  cd "openfx-misc-Natron-$pkgver"
+  make CONFIG=release OPENMP=1
+}
+
+package() {
+  cd "openfx-misc-Natron-$pkgver"
+  install -d "$pkgdir/usr/OFX/Plugins"
+  make install PLUGINPATH="$pkgdir/usr/OFX/Plugins" CONFIG=release
+}

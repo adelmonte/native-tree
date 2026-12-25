@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=fitsverify
+pkgver=4.22
+pkgrel=1
+pkgdesc="A FITS file format-verification tool"
+arch=(x86_64)
+url="https://heasarc.gsfc.nasa.gov/docs/software/ftools/fitsverify/"
+license=(custom)
+depends=('cfitsio<1:4.4.0')
+conflicts=('cfitsio>=1:4.4.0')
+source=("https://heasarc.gsfc.nasa.gov/docs/software/ftools/fitsverify/fitsverify-$pkgver.tar.gz")
+sha256sums=('6c45e803a7e0edbcb7d13918615bae6361d2b333c292b849c509ec9bebdb18b4')
+
+build() {
+  cd "fitsverify-$pkgver"
+  gcc -o fitsverify ftverify.c fvrf_data.c fvrf_file.c fvrf_head.c fvrf_key.c fvrf_misc.c \
+    -DSTANDALONE -lcfitsio
+}
+
+package() {
+  cd "fitsverify-$pkgver"
+  install -Dm755 fitsverify "$pkgdir/usr/bin/fitsverify"
+  install -Dm644 License.txt "$pkgdir/usr/share/licenses/fitsverify/LICENSE"
+}

@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=lolcat
+pkgver=100.0.1
+pkgrel=1
+pkgdesc="Okay, no unicorns. But rainbows!!"
+arch=(any)
+url="https://github.com/busyloop/lolcat"
+license=(custom)
+depends=(ruby ruby-paint ruby-optimist ruby-manpages)
+options=('!emptydirs')
+source=("https://github.com/busyloop/lolcat/archive/v$pkgver/lolcat-$pkgver.tar.gz")
+sha512sums=('23775e63e6265dc7fadc0849dffa79812c2a7e5ddd5301355e03a05388a64689cd6d830820852ae198cb719ab2161effb85d5c1a33f83d5d1c5cd8d8a774acb0')
+
+build() {
+  cd lolcat-$pkgver
+  gem build lolcat.gemspec
+}
+
+package() {
+  cd lolcat-$pkgver
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin ./*.gem
+  rm "$pkgdir$gems/cache/"*.gem
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

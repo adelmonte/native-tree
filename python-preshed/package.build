@@ -1,24 +1,19 @@
 # Maintainer: adelmonte
 
 pkgname=python-preshed
-pkgver=3.0.16
+pkgver=3.0.8
 pkgrel=1
 pkgdesc="Cython hash table that trusts the keys are pre-hashed"
 arch=(x86_64)
 url="https://github.com/explosion/preshed"
 license=(MIT)
 depends=(python python-cymem python-murmurhash)
-makedepends=(python-build python-installer python-setuptools python-wheel cython)
-source=("https://files.pythonhosted.org/packages/source/p/preshed/preshed-$pkgver.tar.gz")
-sha256sums=('54b106e850a40dd1e2a9b03f191e1dc7198dcdafcacdc08fbc2c708db6ad14fd')
-
-build() {
-  cd preshed-$pkgver
-  python -m build --wheel --no-isolation --skip-dependency-check
-}
+makedepends=(cython python-setuptools)
+source=("python-preshed-$pkgver.tar.gz::https://github.com/explosion/preshed/archive/v$pkgver.tar.gz")
+sha256sums=('e104c0ee71db67270f064add2111d500970a9aeaaae717c13eefb0dbd98bc6c4')
 
 package() {
-  cd preshed-$pkgver
-  python -m installer --destdir="$pkgdir" dist/*.whl
-  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+  cd "preshed-$pkgver"
+  python setup.py install --root="$pkgdir/" --optimize=1
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-preshed/LICENSE"
 }

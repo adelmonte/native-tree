@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=libcuckoo
+pkgver=0.3.1
+pkgrel=1
+pkgdesc="A high-performance, concurrent hash table"
+arch=(any)
+url="https://github.com/efficient/libcuckoo"
+license=(Apache)
+makedepends=(cmake)
+source=("libcuckoo-$pkgver.tar.gz::https://github.com/efficient/libcuckoo/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('a87122b963ef6b7eadca3e41cb4b533f3b6ad9b588ab2f2140eb6ab0db9a7ba8')
+
+build() {
+  cmake -B build -S libcuckoo-$pkgver \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd libcuckoo-$pkgver
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

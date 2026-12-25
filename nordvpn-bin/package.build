@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=nordvpn-bin
+pkgver=6.2.1
+pkgrel=1
+pkgdesc="NordVPN, a private network through its servers"
+arch=(x86_64)
+url="https://nordvpn.com/download/linux/"
+license=(GPL-3.0-only)
+depends=(iproute2 iptables libxslt procps-ng)
+optdepends=('wireguard-tools: its WireGuard connections')
+provides=("nordvpn=$pkgver")
+conflicts=(nordvpn)
+options=('!strip' '!debug')
+source=("https://repo.nordvpn.com/deb/nordvpn/debian/pool/main/n/nordvpn/nordvpn_${pkgver}_amd64.deb"
+        'nordvpn.sysusers'
+        'nordvpn.tmpfiles'
+        'nordvpnd.toml')
+sha256sums=('9d9068f3c83d839597b724b6b93359f0ae06e75df600f1cd601c2fe028cb173e'
+            'd62c6a9000b02ee1f92be79863fa5e9695edb3476af49858ab501b9c640f7bad'
+            '5b351baa7c694971e5454a554283d9998e076c23d3bbf6d2ef07326caff90dc2'
+            'cccc00f8b91e36bbbfa7726cfb8ee51cf4634d617151eefe02008c51a5b95a98')
+
+package() {
+  bsdtar -xf data.tar.gz -C "$pkgdir"
+  mv "$pkgdir/usr/sbin/nordvpnd" "$pkgdir/usr/bin/"
+  rm -r "$pkgdir/etc" "$pkgdir/usr/sbin" "$pkgdir/usr/lib/systemd" "$pkgdir/usr/lib/tmpfiles.d"
+  install -d "$pkgdir/usr/share/zsh/site-functions"
+  mv "$pkgdir/usr/share/zsh/functions/Completion/Unix/_nordvpn_auto_complete" "$pkgdir/usr/share/zsh/site-functions/_nordvpn"
+  rm -r "$pkgdir/usr/share/zsh/functions"
+  install -Dm644 nordvpn.sysusers "$pkgdir/usr/lib/sysusers.d/nordvpn.conf"
+  install -Dm644 nordvpn.tmpfiles "$pkgdir/usr/lib/tmpfiles.d/nordvpn.conf"
+  install -Dm644 nordvpnd.toml -t "$pkgdir/usr/lib/supervisor/"
+}

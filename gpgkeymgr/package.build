@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=gpgkeymgr
+pkgver=0.4
+pkgrel=1
+pkgdesc="a tool to clean up the GnuPG keyring"
+arch=(x86_64)
+url="https://github.com/Nudin/gpgkeymgr"
+license=(GPL3)
+depends=(gpgme)
+source=("https://github.com/Nudin/gpgkeymgr/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('4d55b69b9e130158f86f7c449ce1366b652353f39c1b2e920450c782471adbfd')
+
+build() {
+  cd "gpgkeymgr-$pkgver/gpgkeymgr/"
+  make
+}
+
+package() {
+  cd "gpgkeymgr-$pkgver/gpgkeymgr/"
+  sed -i "s|BINDIR.*=./usr/bin|BINDIR = $pkgdir/usr/bin|" Makefile
+  sed -i "s|MAN.*=./usr/share/man|MAN = $pkgdir/usr/share/man|" Makefile
+  sed -i "s|LOCAL.*=./usr/share/locale|LOCAL = $pkgdir/usr/share/locale|" Makefile
+  install -d "$pkgdir/usr/bin"
+  install -d "$pkgdir/usr/share/man/man1/"
+  install -d "$pkgdir/usr/share/man/de/man1/"
+  install -d "$pkgdir/usr/share/locale"
+  make install
+  make installtranslations
+  make installmanpagetranslations
+}

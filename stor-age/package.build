@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=stor-age
+pkgver=0.6.5
+pkgrel=1
+pkgdesc="show aging of directories"
+arch=(x86_64)
+url="https://github.com/idiv-biodiversity/stor-age"
+license=(GPL)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("stor-age-$pkgver.tar.gz::https://github.com/idiv-biodiversity/stor-age/archive/v$pkgver.tar.gz")
+sha256sums=('4491a51dd1269b4e6c506a540c0fb734fdf1e0c1bd77387578509b626952ae23')
+
+prepare() {
+  cd "stor-age-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "stor-age-$pkgver"
+  cargo build --offline --release --locked --target-dir=target
+}
+
+check() {
+  cd "stor-age-$pkgver"
+  cargo test --offline --release --locked --target-dir=target
+}
+
+package() {
+  cd "stor-age-$pkgver"
+  install -Dm755 target/release/stor-age "$pkgdir/usr/bin/stor-age"
+}

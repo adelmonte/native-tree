@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=dotnet-sdk-bin
+pkgver=10.0.405
+pkgrel=1
+_runtime=10.0.16
+pkgdesc=".NET, its runtimes and its tools for developing (Microsoft's own binary)"
+arch=(x86_64)
+url="https://dotnet.microsoft.com"
+license=(MIT)
+depends=(ca-certificates icu krb5 libgcc libstdc++ openssl zlib)
+provides=("dotnet-sdk=$pkgver" "dotnet-sdk-10.0=$pkgver"
+          "dotnet-runtime=$_runtime" "dotnet-runtime-10.0=$_runtime"
+          "aspnet-runtime=$_runtime" "aspnet-runtime-10.0=$_runtime"
+          "dotnet-targeting-pack=$_runtime" "aspnet-targeting-pack=$_runtime" "dotnet-host=$_runtime")
+conflicts=(dotnet-sdk dotnet-sdk-10.0 dotnet-runtime dotnet-runtime-10.0 aspnet-runtime aspnet-runtime-10.0
+           dotnet-targeting-pack aspnet-targeting-pack dotnet-host)
+options=('!strip' '!debug')
+source=("https://builds.dotnet.microsoft.com/dotnet/Sdk/$pkgver/dotnet-sdk-$pkgver-linux-x64.tar.gz"
+        dotnet.sh)
+noextract=("dotnet-sdk-$pkgver-linux-x64.tar.gz")
+sha512sums=('04194d97c08e371b9a91fa0617ad23dc6b228d3f7c776201c01af1433d569f95f3f30c88c6617c3bbc70f54eb8b4c4333a8b02bdb3ec80fb684dce54e2a37da5'
+            'ba86ec54f5e9a427edb3d7da5200044deb79514580259452402e470e083e8bcd5db2f0eb4c182a861851ac17b6db2a779c5de9646fd34ce1e220a5a992059cd7')
+
+package() {
+  install -d "$pkgdir/usr/share/dotnet" "$pkgdir/usr/bin"
+  bsdtar -xf dotnet-sdk-$pkgver-linux-x64.tar.gz -C "$pkgdir/usr/share/dotnet" --no-same-owner
+  ln -s ../share/dotnet/dotnet "$pkgdir/usr/bin/dotnet"
+  install -Dm644 dotnet.sh "$pkgdir/etc/profile.d/dotnet.sh"
+  install -Dm644 "$pkgdir/usr/share/dotnet/LICENSE.txt" "$pkgdir/usr/share/licenses/$pkgname/LICENSE.txt"
+}

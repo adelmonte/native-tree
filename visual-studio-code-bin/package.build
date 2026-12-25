@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=visual-studio-code-bin
+pkgver=1.151.1
+pkgrel=1
+pkgdesc="Microsoft's code editor (its own binary)"
+arch=(x86_64)
+url="https://code.visualstudio.com"
+license=(LicenseRef-Microsoft-VSCode)
+depends=('alsa-lib'
+         'gtk3'
+         'libsecret'
+         'libxkbfile'
+         'libxss'
+         'nss'
+         'lsof'
+         'shared-mime-info'
+         'xdg-utils')
+optdepends=('git: version control'
+            'glib2: moving files to the trash'
+            'org.freedesktop.secrets: keeping passwords in the keyring'
+            'bubblewrap: confining what an agent runs')
+provides=("code=$pkgver" "vscode=$pkgver")
+conflicts=(code)
+options=('!strip' '!debug')
+source=("code_${pkgver}_amd64.deb::https://update.code.visualstudio.com/$pkgver/linux-deb-x64/stable")
+sha256sums=('a640c30d7111d6d0bddf9e8aa3ebec9a9a541a43d2299453eb75ad77123f7d93')
+
+package() {
+  bsdtar -xf data.tar.xz -C "$pkgdir"
+  chmod 4755 "$pkgdir/usr/share/code/chrome-sandbox"
+
+  install -d "$pkgdir/usr/bin"
+  ln -s ../share/code/bin/code "$pkgdir/usr/bin/code"
+  install -d "$pkgdir/usr/share/zsh/site-functions"
+  mv "$pkgdir/usr/share/zsh/vendor-completions/_code" "$pkgdir/usr/share/zsh/site-functions/"
+  rmdir "$pkgdir/usr/share/zsh/vendor-completions"
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=lua53-sdl2
+pkgver=2.0.5.6.0
+pkgrel=1
+pkgdesc="Pure C binding of SDL 2.0 for Lua"
+arch=(x86_64)
+url="https://github.com/Tangent128/luasdl2"
+license=(MIT)
+depends=(lua53 sdl2_gfx sdl2_image sdl2_mixer sdl2_net sdl2_ttf)
+makedepends=(cmake git ninja)
+conflicts=(lua-sdl2)
+source=("git+https://github.com/Tangent128/luasdl2#commit=01a749db3acf300dfd3eee3a6ba38dbe298d1081")
+b2sums=('016acffbd600e48e076a436b6af1bbd2b7679dfe82d789b9718d8288aaad7a1c0e3b3ad2babf862298a3bb87262412e5967b730c489adfb91ffb91136f457bd4')
+
+build() {
+  cmake -B build -S luasdl2 \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd luasdl2
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

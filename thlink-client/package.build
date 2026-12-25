@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=thlink-client
+pkgver=0.0.12
+pkgrel=1
+pkgdesc="Touhou Project Game Netplay Tool (client)"
+arch=(x86_64)
+url="https://github.com/weilinfox/youmu-thlink/"
+license=(AGPL3)
+makedepends=(go zlib)
+source=("https://github.com/weilinfox/youmu-thlink/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('e128091142215538bed47027b74c33579d459788f0d1f692c933e2de6884cb87')
+
+prepare() {
+  cd "youmu-thlink-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "youmu-thlink-$pkgver"
+  go build -o ./build/thlink-client ./client/
+}
+
+package() {
+  cd "youmu-thlink-$pkgver"
+  install -Dm755 ./build/thlink-client "$pkgdir/usr/bin/thlink-client"
+}

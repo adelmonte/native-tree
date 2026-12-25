@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=mkdocs-material-pymdownx-extras
+pkgver=2.8
+pkgrel=1
+pkgdesc="MkDocs Material additions used for pymdownx documentation"
+arch=(any)
+url="https://github.com/facelessuser/mkdocs_pymdownx_material_extras"
+license=(MIT)
+depends=(python 'mkdocs-material>=8.3.3')
+makedepends=(python-hatchling python-build python-installer python-wheel)
+provides=(mkdocs-pymdownx-material-extras)
+conflicts=(python-mkdocs-material-pymdownx-extras-git)
+source=("mkdocs-material-pymdownx-extras-$pkgver.tar.gz::https://github.com/facelessuser/mkdocs_pymdownx_material_extras/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('0a149b60445bbb20ed709c1d4ec19f45bb54f4817e7c49becfa62fd9bb608139')
+
+build() {
+  cd "mkdocs_pymdownx_material_extras-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "mkdocs_pymdownx_material_extras-$pkgver"
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/mkdocs-material-pymdownx-extras"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/mkdocs-material-pymdownx-extras"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

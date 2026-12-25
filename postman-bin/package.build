@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=postman-bin
+pkgver=12.42.3
+pkgrel=1
+pkgdesc="Postman, for trying out and testing web APIs (its own binary)"
+arch=(x86_64)
+url="https://www.postman.com"
+license=(LicenseRef-Postman)
+depends=(alsa-lib gtk3 libsecret libxkbfile nss)
+provides=("postman=$pkgver")
+conflicts=(postman)
+options=('!strip' '!debug')
+source=("postman-$pkgver-linux-x86_64.tar.gz::https://dl.pstmn.io/download/version/$pkgver/linux64"
+        'postman.desktop')
+sha256sums=('3bd63d88a725eef8aa7a9ffde339da18a3af4905ae675eed4eb34deb20d94534'
+            '3e2ae732d2f5e7c559b0ef355ad7c04b563fb8e6190323b03fc667145bedbd33')
+
+package() {
+  install -d "$pkgdir/opt" "$pkgdir/usr/bin"
+  cp -a Postman/app "$pkgdir/opt/postman"
+  chmod 4755 "$pkgdir/opt/postman/chrome-sandbox"
+  ln -s /opt/postman/Postman "$pkgdir/usr/bin/postman"
+  install -Dm644 postman.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm644 Postman/app/resources/app/assets/icon.png "$pkgdir/usr/share/pixmaps/postman.png"
+}

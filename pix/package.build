@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=pix
+pkgver=3.4.14
+pkgrel=1
+pkgdesc="Image viewer and browser based on gthumb. X-Apps Project."
+arch=(x86_64)
+url="https://github.com/linuxmint/pix"
+license=(GPL-2.0-or-later)
+depends=(
+  desktop-file-utils
+  librsvg
+  gst-plugins-base-libs
+  gsettings-desktop-schemas
+  libwebp
+  xapp
+)
+makedepends=(meson intltool itstool liboauth exiv2 glib2-devel)
+optdepends=(
+  'gstreamer: Video support'
+  'gst-plugin-gtk: Video support'
+  'gst-libav: Video support'
+  'exiv2: Embedded metadata support'
+  'libjpeg-turbo: Jpeg writing support'
+  'libtiff: Tiff writing support'
+  'dcraw: Support for RAW photos'
+  'brasero: Burn discs'
+  'liboauth: Web albums'
+  'libchamplain: Map Viewer'
+  'libheif: heif/heic/avif file support'
+  'yelp: View help and documentation from the app'
+  'webkit2gtk-4.1: Web services support'
+)
+conflicts=(pix-git)
+source=("pix-$pkgver.tar.gz::https://github.com/linuxmint/pix/archive/$pkgver.tar.gz")
+sha256sums=('9e179f42c10d6b21ada7d8767b22314246fe34669b795bc81d52ffb01852b6db')
+
+build() {
+  mkdir -p "$srcdir/pix-$pkgver/build"
+  cd "$srcdir/pix-$pkgver/build"
+  meson --prefix=/usr --libexecdir=lib/pix --buildtype=plain ..
+  ninja
+}
+
+package() {
+  cd "pix-$pkgver/build"
+  DESTDIR="$pkgdir/" ninja install
+}

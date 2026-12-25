@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=mpd-pulse
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Allows MPD output to go to a different Pulse Audio sink than your default."
+arch=(x86_64)
+url="https://github.com/matt-h/mpd-pulse"
+license=(MIT)
+depends=(libpulse mpc)
+makedepends=(cargo)
+backup=(etc/mpd-pulse.conf)
+source=("mpd-pulse-$pkgver.tar.gz::https://github.com/matt-h/mpd-pulse/archive/$pkgver.tar.gz")
+sha256sums=('960c7241118890b430335a98bb25e4e0775d81d40a942cdb68c530998e02901f')
+
+prepare() {
+  cd "mpd-pulse-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "mpd-pulse-$pkgver"
+  cargo build --offline --release --locked
+}
+
+check() {
+  cd "mpd-pulse-$pkgver"
+  cargo test --offline --release --locked
+}
+
+package() {
+  install -Dm755 "$srcdir/mpd-pulse-$pkgver/target/release/mpd-pulse" -t "$pkgdir/usr/bin"
+  install -Dm644 "$srcdir/mpd-pulse-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/mpd-pulse/LICENSE"
+  install -Dm644 "$srcdir/mpd-pulse-$pkgver/config/mpd-pulse.conf" "$pkgdir/etc/mpd-pulse.conf"
+}

@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=xbae
+pkgver=4.60.4
+pkgrel=1
+pkgdesc="A Motif widget set containing the XbaeMatrix, XbaeCaption, and XbaeInput extensions"
+arch=(x86_64)
+url="http://xbae.sourceforge.net/"
+license=(MIT)
+depends=(libxp libxpm openmotif)
+source=("http://downloads.sourceforge.net/xbae/xbae-$pkgver.tar.gz")
+sha256sums=('eb72702ed0a36d043f2075a9d5a4545556da1b8dab4d67d85fca92f37aeb04a8')
+
+build() {
+  cd "xbae-$pkgver"
+  ./configure --prefix=/usr --mandir=/usr/share/man
+  sed -i -e 's|xbaeEventToRowColumn(mw|xbaeEventToRowColumn((Widget)mw|g' src/Methods.c
+  sed -i -e 's|1000|(XtPointer)1000|g' examples/tests/leak2.c
+  make 'CFLAGS=-std=gnu17 -Wno-implicit-function-declaration'
+}
+
+package() {
+  cd "xbae-$pkgver"
+  make 'CFLAGS=-std=gnu17 -Wno-implicit-function-declaration' DESTDIR="$pkgdir/" install
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/xbae/COPYING"
+}

@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=joplin-appimage
+pkgver=3.7.21
+pkgrel=1
+pkgdesc="Notes and to-do lists that stay the same on every device (its own binary)"
+arch=(x86_64)
+url="https://joplinapp.org"
+license=(AGPL-3.0-or-later)
+depends=(fuse2 gtk3 nss)
+provides=("joplin-desktop=$pkgver")
+conflicts=(joplin-desktop)
+options=('!strip' '!debug')
+source=("https://github.com/laurent22/joplin/releases/download/v$pkgver/Joplin-$pkgver.AppImage"
+        "joplin-LICENSE-$pkgver::https://github.com/laurent22/joplin/raw/v$pkgver/LICENSE"
+        'joplin.desktop')
+sha256sums=('5d202dcaca31e14206826aa3f04125e7c218dbc3dc3d98479d811efbd6b856c1'
+            'SKIP'
+            'cdbcbf16dfcbf76fe4cff3f7d77d802e13abb1a0e7536ad261b3f68fe204b0c8')
+
+package() {
+  install -Dm755 Joplin-$pkgver.AppImage "$pkgdir/opt/joplin/joplin.AppImage"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/joplin/joplin.AppImage "$pkgdir/usr/bin/joplin-desktop"
+  install -Dm644 joplin.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm644 joplin-LICENSE-$pkgver "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

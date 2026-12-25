@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=ntfy
+pkgver=2.7.1
+pkgrel=1
+pkgdesc="A utility for sending push notifications to various notification systems (Pushover, Pushbullet, XMPP, etc.)"
+arch=(any)
+url="https://github.com/dschep/ntfy"
+license=(GPL-3.0)
+depends=(
+  python
+  python-requests
+  python-yaml
+  python-appdirs
+  xorg-xprop
+  python-ruamel-yaml
+)
+makedepends=(python3 python-setuptools)
+optdepends=('python-dbus: Desktop notifications' 'python-emoji: Emoji support')
+source=("ntfy-$pkgver.tar.gz::https://github.com/dschep/ntfy/archive/v$pkgver.tar.gz")
+sha256sums=('05cd1f8aa89b3d1c9e895f62e9711d6048234e6c6e9120c6764113df06070ca7')
+
+prepare() {
+  cd "ntfy-$pkgver"
+  sed -i s/getargspec/getfullargspec/ ntfy/__init__.py
+}
+
+build() {
+  cd "ntfy-$pkgver"
+  python setup.py build
+}
+
+package() {
+  cd "ntfy-$pkgver"
+  python setup.py install --root="$pkgdir" --optimize=1
+}

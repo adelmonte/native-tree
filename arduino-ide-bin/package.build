@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=arduino-ide-bin
+pkgver=2.3.11
+pkgrel=1
+pkgdesc="Arduino IDE, writes programs for Arduino boards (its own binary)"
+arch=(x86_64)
+url="https://github.com/arduino/arduino-ide"
+license=(AGPL-3.0-or-later)
+depends=(alsa-lib gtk3 libsecret libxkbfile libxss nss)
+provides=("arduino-ide=$pkgver")
+conflicts=(arduino-ide)
+options=('!strip' '!debug')
+source=("https://github.com/arduino/arduino-ide/releases/download/$pkgver/arduino-ide_${pkgver}_Linux_64bit.zip"
+        'arduino-ide.desktop')
+sha256sums=('1e009f3c720092e6fae4e71809e0b755058e8c5d59eac7548b288d4f42b5e9b1'
+            '587517ad6fbd2763636e5f4251b0427dd456232eb5e532e81887bdee160653c9')
+
+package() {
+  install -d "$pkgdir/opt" "$pkgdir/usr/bin"
+  cp -a arduino-ide_${pkgver}_Linux_64bit "$pkgdir/opt/arduino-ide"
+  chmod 4755 "$pkgdir/opt/arduino-ide/chrome-sandbox"
+  ln -s /opt/arduino-ide/arduino-ide "$pkgdir/usr/bin/arduino-ide"
+  install -Dm644 arduino-ide.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm644 arduino-ide_${pkgver}_Linux_64bit/resources/app/resources/icons/512x512.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/arduino-ide.png"
+}

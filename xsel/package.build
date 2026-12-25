@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=xsel
+pkgver=1.2.1
+pkgrel=1
+pkgdesc="Reads and sets the X11 selections from the command line"
+arch=(x86_64)
+url="https://github.com/kfish/xsel"
+license=(HPND)
+depends=(libx11)
+makedepends=(autoconf automake libxt)
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('18487761f5ca626a036d65ef2db8ad9923bf61685e06e7533676c56d7d60eb14')
+
+prepare() {
+  cd xsel-$pkgver
+  autoreconf -fi
+}
+
+build() {
+  cd xsel-$pkgver
+  ./configure --prefix=/usr --mandir=/usr/share/man
+  make
+}
+
+package() {
+  cd xsel-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+}

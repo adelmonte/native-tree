@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=sleep-on-lan
+pkgver=1.1.1
+pkgrel=1
+pkgdesc="Multi-platform process allowing to sleep on LAN a linux or windows computer, through wake-on-lan (reversed) magic packets or through HTTP REST requests."
+arch=(x86_64)
+url="https://github.com/SR-G/sleep-on-lan"
+license=(Apache)
+depends=(glibc)
+makedepends=(go)
+source=("sleep-on-lan-$pkgver.tar.gz::https://github.com/SR-G/sleep-on-lan/archive/refs/tags/$pkgver-RELEASE.tar.gz")
+sha256sums=('0604a98fc57a86c72f0a5c5cb76f59667cc5c0db6c6cca74a8a4edde41802767')
+
+prepare() {
+  cd "sleep-on-lan-$pkgver-RELEASE/src"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "sleep-on-lan-$pkgver-RELEASE/src"
+  go build ./...
+}
+
+package() {
+  cd "sleep-on-lan-$pkgver-RELEASE"
+  install -Dm755 src/sleep-on-lan "$pkgdir/usr/bin/sleep-on-lan"
+}

@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=microsoft-edge-stable-bin
+pkgver=159.0.4402.72
+pkgrel=1
+pkgdesc="Microsoft's web browser"
+arch=(x86_64)
+url="https://www.microsoft.com/edge"
+license=(LicenseRef-Microsoft-Edge)
+depends=('alsa-lib'
+         'gtk3'
+         'libcups'
+         'libxss'
+         'libxtst'
+         'nss'
+         'ttf-liberation'
+         'xdg-utils')
+optdepends=('pipewire: sharing the screen'
+            'libnotify: notifications'
+            'org.freedesktop.secrets: keeping passwords in the keyring')
+provides=("microsoft-edge-stable=$pkgver")
+conflicts=(microsoft-edge-stable)
+options=('!strip' '!debug')
+source=("https://packages.microsoft.com/repos/edge/pool/main/m/microsoft-edge-stable/microsoft-edge-stable_$pkgver-1_amd64.deb"
+        'microsoft-edge-stable.sh')
+sha256sums=('1cb6ff43d6bb9cb388353a1bc905a04c758bcb22a82aae6e7f1cef5ed8e159ea'
+            '0fd94255f3de19993fdc8d704b22f17d5c3d76dfb30fa90fde96125e691c1abd')
+
+package() {
+  bsdtar -xf data.tar.xz -C "$pkgdir"
+  # The job that sets up Microsoft's own package source.
+  rm -r "$pkgdir/etc" "$pkgdir/opt/microsoft/msedge/cron"
+  chmod 4755 "$pkgdir/opt/microsoft/msedge/msedge-sandbox"
+
+  rm "$pkgdir/usr/bin/microsoft-edge-stable"
+  install -Dm755 microsoft-edge-stable.sh "$pkgdir/usr/bin/microsoft-edge-stable"
+
+  local size
+  for size in 16 24 32 48 64 128 256; do
+    install -Dm644 "$pkgdir/opt/microsoft/msedge/product_logo_$size.png" "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/microsoft-edge.png"
+  done
+}

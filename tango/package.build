@@ -1,31 +1,26 @@
 # Maintainer: adelmonte
 
 pkgname=tango
-pkgver=1.1.0
+pkgver=9.5.0
 pkgrel=1
-pkgdesc="Local command-line Japanese dictionary tool using yomichan's dictionary files"
+pkgdesc="Tango Controls a toolkit for controlling any kind of hardware or software and building SCADA systems"
 arch=(x86_64)
-url="https://github.com/yuanji-dev/tango"
-license=(MIT)
-depends=(glibc)
-makedepends=(git go)
-source=("git+https://github.com/yuanji-dev/tango.git#commit=9217d54a85336231c84fbb5ad98c7d816b25e8df")
-sha256sums=('SKIP')
-
-prepare() {
-  cd tango
-  go mod download -modcacherw
-}
+url="http://www.tango-controls.org/"
+license=(GPL3)
+depends=(jre8-openjdk mysql doxygen zeromq omniorb binutils tango-idl cppzmq)
+source=("cppTango-$pkgver.tar.gz::https://gitlab.com/tango-controls/cppTango/-/archive/$pkgver/cppTango-$pkgver.tar.gz")
+sha256sums=('8f8cd49d5287f66f84088a1cf2fa427c98a4a567fb81cce8479e1b14c4307b16')
 
 build() {
-  cd tango
-  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
-  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
-  mkdir -p bin.out
-  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+  cd "cppTango-$pkgver"
+  mkdir -p build
+  cd build
+  cmake ..
+  make
 }
 
 package() {
-  cd tango
-  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+  cd "cppTango-$pkgver"
+  cd build
+  make DESTDIR="$pkgdir/" install
 }

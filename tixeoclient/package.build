@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=tixeoclient
+pkgver=18.2.1
+pkgrel=1
+pkgdesc="Tixeo secure video conferencing client"
+arch=(x86_64)
+url="https://www.tixeo.com"
+license=(custom)
+depends=(
+  libxss
+  libsecret
+  libappindicator-gtk3
+  zlib
+  dbus-glib
+  gtk3
+  xdg-utils
+  org.freedesktop.secrets
+)
+optdepends=('vlc: MediaPlayer')
+source=("https://packages.tixeo.com/tcc/18.2/latest/deb/pool/non-free/t/tixeoclient/tixeoclient_${pkgver}_amd64.deb")
+sha256sums=('0df2813de92d8758d7ee1a3cb4ae3d093d7e99cff2add87c02dfcc0019bbaebb')
+
+package() {
+  tar -C "$pkgdir" -xf data.tar.gz
+  find "$pkgdir" -exec chmod go-w {} \;
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/tixeoclient/tixeoclient "$pkgdir/usr/bin/tixeoclient"
+  install -d "$pkgdir/usr/share/icons/hicolor/scalable/apps/"
+  ln -s /opt/tixeoclient/Res/tixeoclient.svg \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/tixeo-tixeoclient.svg"
+  install -d "$pkgdir/usr/share/applications/"
+  ln -s /opt/tixeoclient/Res/tixeo-tixeoclient.desktop \
+    "$pkgdir/usr/share/applications/tixeo-tixeoclient.desktop"
+}

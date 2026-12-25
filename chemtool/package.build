@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=chemtool
+pkgver=1.6.14
+pkgrel=1
+pkgdesc="A small program for drawing chemical structures"
+arch=(x86_64)
+url="http://ruby.chemie.uni-freiburg.de/~martin/chemtool/chemtool.html"
+license=(GPL2)
+depends=(gtk2 desktop-file-utils)
+source=(
+  "http://ruby.chemie.uni-freiburg.de/~martin/chemtool/chemtool-$pkgver.tar.gz"
+  "chemtool.desktop"
+)
+sha256sums=(
+  '86161a0461386b334a5ffb17cdf094a491941884678272f45749813514ddafcb'
+  '1ea272330a89700c1999588d800c4f6735d4b0a263e80fcbff0499eb7d854546'
+)
+
+build() {
+  cd "chemtool-$pkgver"
+  export CFLAGS=' -fcommon'
+  ./configure --prefix=/usr --mandir=/usr/share/man
+  make
+}
+
+package() {
+  cd "chemtool-$pkgver"
+  make DESTDIR="$pkgdir/" install
+  install -Dm644 gnome/chemtool.png "$pkgdir/usr/share/pixmaps/chemtool.png"
+  install -Dm644 "$srcdir/chemtool.desktop" "$pkgdir/usr/share/applications/chemtool.desktop"
+}

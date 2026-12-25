@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=onedrivegui
+pkgver=2.4.0
+pkgrel=1
+pkgdesc="A simple GUI for OneDrive Linux client, with multi-account support."
+arch=(any)
+url="https://github.com/bpozdena/OneDriveGUI"
+license=(GPL-3.0-or-later)
+depends=(python pyside6 python-requests 'onedrive-abraunegg>=2.5.11' qt6-webengine)
+makedepends=(git python-build python-installer python-wheel python-setuptools)
+conflicts=(onedrivegui-git)
+source=(
+  "git+https://github.com/bpozdena/OneDriveGUI.git#tag=v$pkgver"
+  "onedrivegui.desktop"
+)
+sha256sums=(
+  '5327b485a85bdf77c618f5282abe4dbcfaaf2096916ea24de396a961336c11e1'
+  'd26149240e17b6a99d865026b9fdfe53475d430fc2ca2e516965489061e9feae'
+)
+
+build() {
+  cd OneDriveGUI
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd OneDriveGUI
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -d "$pkgdir/usr/bin"
+  ln -s onedrive-gui "$pkgdir/usr/bin/onedrivegui"
+  install -Dm644 src/onedrive_gui/resources/images/OneDriveGUI.png \
+    "$pkgdir/usr/share/icons/hicolor/48x48/apps/onedrivegui.png"
+  install -Dm644 "$srcdir/onedrivegui.desktop" "$pkgdir/usr/share/applications/onedrivegui.desktop"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/onedrivegui/LICENSE"
+}

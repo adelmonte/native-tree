@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=obsidian
+pkgver=1.15.1
+pkgrel=1
+pkgdesc="Obsidian, notes in Markdown that link to each other"
+arch=(x86_64)
+url="https://obsidian.md"
+license=(LicenseRef-Obsidian)
+depends=(alsa-lib gtk3 nss)
+optdepends=('libnotify: notifications')
+options=('!strip' '!debug')
+source=("https://github.com/obsidianmd/obsidian-releases/releases/download/v$pkgver/obsidian-$pkgver.tar.gz"
+        'obsidian.desktop')
+sha256sums=('09074f0635ecf366307d808d0fec06c01a87a0bcc66da6d34126ceece0eb8519'
+            'a97425a987b23133f976ed7ce71d7597202bd1a3a3d25c2f84a3d7e1d22b8225')
+
+package() {
+  install -d "$pkgdir/opt" "$pkgdir/usr/bin"
+  cp -a obsidian-$pkgver "$pkgdir/opt/obsidian"
+  chmod 4755 "$pkgdir/opt/obsidian/chrome-sandbox"
+  ln -s /opt/obsidian/obsidian "$pkgdir/usr/bin/obsidian"
+  ln -s /opt/obsidian/obsidian-cli "$pkgdir/usr/bin/obsidian-cli"
+  install -Dm644 obsidian.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm644 obsidian-$pkgver/resources/icon.png "$pkgdir/usr/share/pixmaps/obsidian.png"
+  install -Dm644 obsidian-$pkgver/LICENSE.electron.txt -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=1password
+pkgver=8.12.50
+pkgrel=1
+pkgdesc="1Password, keeps passwords"
+arch=(x86_64)
+url="https://1password.com"
+license=(LicenseRef-1Password)
+depends=(gtk3 hicolor-icon-theme nss xdg-utils)
+optdepends=('org.freedesktop.secrets: staying signed in'
+            "polkit: unlocking with the account's password")
+options=('!strip' '!debug')
+source=("https://downloads.1password.com/linux/tar/stable/x86_64/1password-$pkgver.x64.tar.gz"
+        "https://downloads.1password.com/linux/tar/stable/x86_64/1password-$pkgver.x64.tar.gz.sig"
+        '1password.sysusers'
+        '1password.tmpfiles')
+sha256sums=('d39d87831d254da417a82d490721df63ce6e61609c2cc56c99ca8c9eb714626f'
+            'e50633eacc13d6cb6250d5f11ca7d384c136bd498218d564521ef0d319d9ee2b'
+            '559640b816b3766f7231ad7fb8772248bac311de9e40f5b0c342446127fccc57'
+            '2b323559fb89417d53b91ff476a86f55759b66c550d6002d1a46e741b8f33d53')
+validpgpkeys=('3FEF9748469ADBE15DA7CA80AC2D62742012EA22')
+
+package() {
+  install -d "$pkgdir/opt" "$pkgdir/usr/bin"
+  cp -a 1password-$pkgver.x64 "$pkgdir/opt/1Password"
+  chmod 4755 "$pkgdir/opt/1Password/chrome-sandbox"
+  ln -s /opt/1Password/1password "$pkgdir/usr/bin/1password"
+  # Browsers are let in by the group of this program.
+  install -Dm644 1password.sysusers "$pkgdir/usr/lib/sysusers.d/1password.conf"
+  install -Dm644 1password.tmpfiles "$pkgdir/usr/lib/tmpfiles.d/1password.conf"
+
+  cd "$pkgdir/opt/1Password"
+  rm after-install.sh after-remove.sh install.sh
+  install -Dm644 resources/com.onepassword.OnePassword.desktop -t "$pkgdir/usr/share/applications/"
+  install -d "$pkgdir/usr/share/icons"
+  cp -r resources/icons/hicolor "$pkgdir/usr/share/icons/"
+  install -Dm644 LICENSE.electron.txt -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

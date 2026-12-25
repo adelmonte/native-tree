@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=slack-desktop
+pkgver=4.53.304
+pkgrel=1
+pkgdesc="Slack, team chat"
+arch=(x86_64)
+url="https://slack.com/downloads"
+license=(LicenseRef-Slack)
+depends=(alsa-lib gtk3 libsecret libxss nss xdg-utils)
+optdepends=('libayatana-appindicator: its icon in the tray'
+            'pipewire: sharing the screen'
+            'libnotify: notifications'
+            'org.freedesktop.secrets: keeping passwords in the keyring')
+options=('!strip' '!debug')
+source=("https://downloads.slack-edge.com/desktop-releases/linux/x64/$pkgver/slack-desktop-$pkgver-amd64.deb")
+sha256sums=('5a454a99a48f062bc54926a1e0316b5984846db43a0bb3c418d4427c5bf6d309')
+
+package() {
+  bsdtar -xf data.tar.xz -C "$pkgdir"
+  # The job that sets up Slack's own package source.
+  rm -r "$pkgdir/etc" "$pkgdir/usr/share/lintian"
+  chmod 4755 "$pkgdir/usr/lib/slack/chrome-sandbox"
+  install -Dm644 "$pkgdir/usr/lib/slack/LICENSE" -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

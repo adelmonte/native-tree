@@ -1,0 +1,21 @@
+# Maintainer: adelmonte
+
+pkgname=python-zlmdb
+pkgver=22.6.1
+pkgrel=1
+pkgdesc="Object-relational zero-copy in-memory database layer for LMDB."
+arch=(any)
+url="https://github.com/crossbario/zlmdb"
+license=(MIT)
+depends=('python>=3.7' python-cbor2 python-txaio python-lmdb python-yaml)
+makedepends=(python-setuptools python-pip python-wheel)
+source=("python-zlmdb-$pkgver.tar.gz::https://codeload.github.com/crossbario/zlmdb/tar.gz/refs/tags/v$pkgver")
+sha256sums=('0a82bc07b754ebc76e9d9355a43e329daf06bf78abfb4eb6adcada8917bb6ff7')
+
+package() {
+  cd "zlmdb-$pkgver"
+  python setup.py install --root="$pkgdir" --prefix=/usr
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-zlmdb/LICENSE"
+  cd "$pkgdir/$(python -c 'import site; print(site.getsitepackages()[0])')"
+  rm -rf flatbuffers
+}

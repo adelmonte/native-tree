@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=spotube-fork-bin
+pkgver=5.1.1
+pkgrel=1
+pkgdesc="Fork by marcos10pcs of Spotube, open source Music client that doesn't require Premium nor uses Electron! Available for both desktop & mobile!"
+arch=(x86_64)
+url="https://github.com/marcos10pcs/spotube"
+license=(BSD-4-Clause)
+depends=(
+  mpv
+  libappindicator-gtk3
+  libsecret
+  jsoncpp
+  libnotify
+  xdg-user-dirs
+  webkit2gtk-4.1
+  yt-dlp
+)
+provides=(spotube)
+conflicts=(spotube-bin spotube)
+source=("https://github.com/marcos10pcs/spotube/releases/download/v$pkgver/spotube-linux-$pkgver-x86_64.tar.xz")
+sha256sums=('b392bea5d1e4426b321386de5d99c3f9f62ce2adf62989b00e0ba9b2e42671f5')
+
+package() {
+  install -d "$pkgdir/usr/share/icons/spotube"
+  install -d "$pkgdir/usr/share/applications"
+  install -d "$pkgdir/usr/share/appdata"
+  install -d "$pkgdir/usr/share/spotube-fork-bin"
+  install -d "$pkgdir/usr/bin"
+  mv ./spotube.desktop "$pkgdir/usr/share/applications"
+  mv ./spotube-logo.png "$pkgdir/usr/share/icons/spotube/"
+  mv ./com.github.KRTirtho.Spotube.appdata.xml "$pkgdir/usr/share/appdata/spotube.appdata.xml"
+  cp -ra ./data ./lib ./spotube "$pkgdir/usr/share/spotube-fork-bin"
+  sed -i 's|com.github.KRTirtho.Spotube|spotube|' "$pkgdir/usr/share/appdata/spotube.appdata.xml"
+  ln -s /usr/share/spotube-fork-bin/spotube "$pkgdir/usr/bin/spotube"
+}

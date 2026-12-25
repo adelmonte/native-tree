@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=boxes
+pkgver=2.3.2
+pkgrel=1
+pkgdesc="Text mode box and comment drawing filter"
+arch=(x86_64)
+url="http://boxes.thomasjensen.com/"
+license=(GPL-3.0-only)
+depends=(libunistring ncurses pcre2)
+source=("boxes-$pkgver.tar.gz::https://github.com/ascii-boxes/boxes/archive/refs/tags/v$pkgver.zip")
+sha256sums=('c6335bf4b7a5f6ed27e82d978e3f0fb41566b0b4da6dd142d3208b00e312b1b9')
+
+prepare() {
+  cd "boxes-$pkgver"
+  sed -i 290s/SAMPLE/DONE/ src/lexer.l
+  sed -i '264a BEGIN(DONE);' src/lexer.l
+  sed -i '105a %x DONE' src/lexer.l
+}
+
+build() {
+  cd "boxes-$pkgver"
+  make GLOBALCONF=/etc/boxes-config
+}
+
+package() {
+  cd "boxes-$pkgver"
+  install -Dm644 doc/boxes.1 "$pkgdir/usr/share/man/man1/boxes.1"
+  install -Dm644 boxes-config "$pkgdir/etc/boxes-config"
+  install -Dm755 out/boxes "$pkgdir/usr/bin/boxes"
+}

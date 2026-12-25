@@ -1,31 +1,28 @@
 # Maintainer: adelmonte
 
 pkgname=relic
-pkgver=8.3.0
+pkgver=0.7.0
 pkgrel=1
-pkgdesc="Service and a tool for adding digital signatures to operating system packages for Linux and Windows"
+pkgdesc="RELIC is an Efficient Library for Cryptography"
 arch=(x86_64)
-url="https://github.com/sassoftware/relic"
-license=(Apache-2.0)
-depends=(glibc)
-makedepends=(git go)
-source=("git+https://github.com/sassoftware/relic.git#commit=b28f05f9f2f53ad18cf2fb5b90cca5999e67b423")
-sha256sums=('SKIP')
-
-prepare() {
-  cd relic
-  go mod download -modcacherw
-}
+url="https://github.com/relic-toolkit/relic"
+license=(GPL)
+makedepends=(cmake doxygen)
+source=("https://github.com/relic-toolkit/relic/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('eb6b07ba7ca14af158c54701cbbe5eb5012b3d40a6e98f61a47e6543f636f417')
 
 build() {
-  cd relic
-  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
-  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
-  mkdir -p bin.out
-  go build -ldflags "-linkmode=external -X=main.version=$pkgver" -o bin.out/ ./...
+  cd "relic-$pkgver"
+  cmake -DCMAKE_INSTALL_PREFIX=/usr .
+  make
+}
+
+check() {
+  cd "relic-$pkgver"
+  ctest
 }
 
 package() {
-  cd relic
-  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+  cd "relic-$pkgver"
+  make DESTDIR="$pkgdir/" install
 }

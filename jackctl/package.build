@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=jackctl
+pkgver=0.2
+pkgrel=1
+pkgdesc="A no fuss solution to wrangling Pro-Audio on Linux"
+arch=(any)
+url="https://gitlab.com/IGBC/jackctl"
+license=(GPL3)
+depends=(gtk3 jack2 libappindicator-gtk3 alsa-lib)
+makedepends=(git rust cmake make clang)
+source=("https://gitlab.com/IGBC/jackctl/-/archive/v$pkgver/jackctl-v$pkgver.tar.gz")
+sha256sums=('3b53d9ac14414e2220decf5c644188249600953d8825ccee0a7e0f8b7c580213')
+
+prepare() {
+  cd "jackctl-v$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "jackctl-v$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  install -Dm755 "$srcdir/jackctl-v$pkgver/target/release/jackctl" "$pkgdir/usr/bin/jackctl"
+  install -Dm644 "$srcdir/jackctl-v$pkgver/LICENSE.txt" "$pkgdir/usr/share/licenses/jackctl/LICENSE"
+  install -Dm644 "$srcdir/jackctl-v$pkgver/jackctl.desktop" "$pkgdir/usr/share/applications/jackctl.desktop"
+  install -Dm644 "$srcdir/jackctl-v$pkgver/res/icons/jackctl-logo.svg" \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/jackctl.svg"
+}

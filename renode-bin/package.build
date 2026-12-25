@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=renode-bin
+pkgver=1.17.1
+pkgrel=1
+pkgdesc="A virtual development framework for multinode embedded networks"
+arch=(x86_64)
+url="https://www.renode.io"
+license=(MIT)
+depends=(
+  dotnet-runtime
+  gcc
+  polkit
+  python
+  python-matplotlib
+  python-pandas
+  python-pexpect
+  python-pip
+  python-psutil
+  python-pyelftools
+  python-yaml
+  screen
+)
+provides=(renode libllvm-disas.so)
+source=("renode-bin-$pkgver-1.tar.xz::https://github.com/renode/renode/releases/download/v$pkgver/renode-$pkgver-1-x86_64.pkg.tar.xz")
+sha256sums=('4ecac08793583c4d876c65912366a56e6a68c2eb39f655147d96dbf505934615')
+
+package() {
+  cp -a "$srcdir/opt" "$pkgdir/opt"
+  cp -a "$srcdir/usr" "$pkgdir/usr"
+  for licensefile in opt/renode/licenses/*; do
+    install -Dm644 "$licensefile" "$pkgdir/usr/share/licenses/renode-bin/$licensefile"
+  done
+}

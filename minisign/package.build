@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=minisign
+pkgver=2.0.1
+pkgrel=1
+pkgdesc="A dead-simple tool to sign files and verify digital signatures"
+arch=(x86_64)
+url="https://github.com/jedisct1/minisign"
+license=('ISC')
+depends=(
+  'glibc'
+)
+makedepends=(
+  'git'
+  'zig'
+)
+source=("git+https://github.com/jedisct1/minisign.git?signed#tag=$pkgver")
+sha512sums=('c7d6e969f9ab38a263c04c49e44a009fdb08adbb59af8c3a0fa5f9fefc4bb04a7727baa58b53201dbcc76967571e1619c0ba0ce44f53aff004b1840b64ea79cb')
+validpgpkeys=(54A2B8892CC3D6A597B92B6C210627AABA709FE1) # Frank Denis
+
+build() {
+  cd "$pkgname"
+  zig build --verbose -Dcpu=baseline -Doptimize=ReleaseSmall -Dwithout-libsodium
+}
+
+check() {
+  cd "$pkgname"
+  echo 'ohai!' > msg.txt
+
+  # SLH-DSA
+  zig-out/bin/minisign -GW -p test.slh-dsa.pub -s test.slh-dsa.sec
+  zig-out/bin/minisign -S -s test.slh-dsa.sec -m msg.txt
+  zig-out/bin/minisign -V -p test.slh-dsa.pub -m msg.txt -x msg.txt.minisig2
+
+  # Ed25519
+  zig-out/bin/minisign -GWE -p test.ed25519.pub -s test.ed25519.sec
+  zig-out/bin/minisign -S -s test.ed25519.sec -m msg.txt
+  zig-out/bin/minisign -V -p test.ed25519.pub -m msg.txt -x msg.txt.minisig
+}
+
+package() {
+  cd "$pkgname"
+  install -Dm755 -t "$pkgdir/usr/bin" zig-out/bin/minisign
+  install -Dm644 -t "$pkgdir/usr/share/man/man1" share/man/man1/*
+  install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSE
+}

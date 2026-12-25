@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=waterfox-bin
+pkgver=6.7.10
+pkgrel=1
+epoch=1
+pkgdesc="Web browser from Firefox, without its telemetry (its own binary)"
+arch=(x86_64)
+url="https://www.waterfox.com"
+license=(MPL-2.0)
+depends=(alsa-lib dbus-glib ffmpeg gtk3 libxt ttf-font)
+optdepends=('libnotify: notifications'
+            'libpulse: sound')
+provides=("waterfox=$pkgver")
+conflicts=(waterfox)
+options=('!strip' '!debug')
+source=("https://cdn.waterfox.com/waterfox/releases/$pkgver/Linux_x86_64/waterfox-$pkgver.tar.bz2"
+        'waterfox.desktop'
+        'policies.json')
+sha256sums=('e22b00ec2c52b53d8d82791472a0e7d36c82ee8ef88f7aa6c112577453aaaeb7'
+            'b6b5870e9f18811e158ca1807583a6611de729397d0a4f6642128e95061e6403'
+            'e977c3d690224dd727d8761d2c0a66ba41bfd02ae0fd7850c4545d06b5a8e63c')
+
+package() {
+  install -d "$pkgdir/opt" "$pkgdir/usr/bin"
+  cp -a waterfox "$pkgdir/opt/"
+  ln -s /opt/waterfox/waterfox "$pkgdir/usr/bin/waterfox"
+  install -Dm644 waterfox.desktop -t "$pkgdir/usr/share/applications/"
+  # native brings its updates.
+  install -Dm644 policies.json -t "$pkgdir/opt/waterfox/distribution/"
+
+  local size
+  for size in 16 22 24 32 48 64 128 256; do
+    install -Dm644 "waterfox/browser/chrome/icons/default/default$size.png" "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/waterfox.png"
+  done
+}

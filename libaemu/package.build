@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=libaemu
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="This is an utility library for common functions used in the Android Emulator"
+arch=(x86_64)
+url="https://android.googlesource.com/platform/hardware/google/aemu/"
+license=(Apache-2.0)
+depends=(glibc gcc-libs)
+makedepends=(cmake git clang)
+source=("git+https://android.googlesource.com/platform/hardware/google/aemu#tag=v$pkgver-aemu-release")
+sha256sums=('a971602ce7397fa13587a0c9d9cc38e4c0725110881d4a8520bed48f014da019')
+
+build() {
+  cmake -B build -S aemu \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd aemu
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

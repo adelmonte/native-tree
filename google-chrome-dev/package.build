@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=google-chrome-dev
+pkgver=162.0.8222.0
+pkgrel=1
+pkgdesc="Google's web browser (dev channel)"
+arch=(x86_64)
+url="https://www.google.com/chrome"
+license=(LicenseRef-Google-Chrome)
+depends=('alsa-lib'
+         'gtk3'
+         'libcups'
+         'libxss'
+         'libxtst'
+         'nss'
+         'ttf-liberation'
+         'xdg-utils')
+optdepends=('pipewire: sharing the screen'
+            'libnotify: notifications'
+            'org.freedesktop.secrets: keeping passwords in the keyring')
+options=('!strip' '!debug')
+source=("https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-unstable/google-chrome-unstable_$pkgver-1_amd64.deb"
+        'google-chrome-dev.sh')
+sha256sums=('d793eb2bd5d5fa3719b3a7499c39d267546e4dc743ada8896a91db33d27d37d8'
+            'f376d0cd089bb804a9c313424d2514e4853ca8a465ca8778287df93a5baa4197')
+
+package() {
+  bsdtar -xf data.tar.xz -C "$pkgdir"
+  # The job that sets up Google's own package source.
+  rm -r "$pkgdir/etc" "$pkgdir/opt/google/chrome-unstable/cron"
+  chmod 4755 "$pkgdir/opt/google/chrome-unstable/chrome-sandbox"
+
+  rm "$pkgdir/usr/bin/google-chrome-unstable"
+  install -Dm755 google-chrome-dev.sh "$pkgdir/usr/bin/google-chrome-unstable"
+
+  local size
+  for size in 16 24 32 48 64 128 256; do
+    install -Dm644 "$pkgdir/opt/google/chrome-unstable/product_logo_${size}_dev.png" "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/google-chrome-unstable.png"
+  done
+}

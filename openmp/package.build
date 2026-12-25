@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=openmp
+pkgver=23.1.8
+pkgrel=1
+pkgdesc="LLVM's OpenMP runtime"
+arch=(x86_64)
+url="https://openmp.llvm.org/"
+license=('Apache-2.0 WITH LLVM-exception')
+depends=(glibc)
+makedepends=(cmake ninja perl python)
+source=("https://github.com/llvm/llvm-project/releases/download/llvmorg-$pkgver/llvm-project-$pkgver.src.tar.xz")
+sha256sums=('3c29e3e3f31b01df916fabbbf3590bb1901e6e88f96daa1891f9722a33916433')
+
+build() {
+  # Without the aliases that would take the place of gcc's libgomp.
+  cmake -S llvm-project-$pkgver.src/runtimes -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+    -DLLVM_ENABLE_RUNTIMES=openmp -DLLVM_INCLUDE_TESTS=OFF -DLIBOMP_INSTALL_ALIASES=OFF
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 llvm-project-$pkgver.src/openmp/LICENSE.TXT "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

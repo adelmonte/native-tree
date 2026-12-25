@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=retrotetris
+pkgver=1.0
+pkgrel=1
+pkgdesc="a simple tetris remake"
+arch=(x86_64)
+url="https://sourceforge.net/projects/retropong/"
+license=(GPL2)
+depends=(sdl_mixer sdl_ttf bash)
+source=(
+  "https://downloads.sourceforge.net/project/retropong/retrotetris.tar.gz"
+  "retrotetris.desktop"
+)
+sha256sums=(
+  'b16bc5cfa28f79e5781934df68dd880463ada3e458e68f0c86d1b52d747c0288'
+  'e27f6253aaafdf08943efa615a95507398cf1302a19f55cb1d492822a4be6528'
+)
+
+build() {
+  cd retrotetris
+  gcc -o retrotetris -lSDL -lSDL_mixer -lSDL_ttf retrotetris.c
+}
+
+package() {
+  cd retrotetris
+  install -Dm755 ./retrotetris "$pkgdir/usr/share/retrotetris/retrotetris"
+  install -Dm644 ./retrofont.ttf "$pkgdir/usr/share/retrotetris/retrofont.ttf"
+  install -Dm644 ./*wav -t "$pkgdir/usr/share/retrotetris/"
+  echo -e '#!/bin/bash\ncd /usr/share/retrotetris/\n./retrotetris' > ./retrotetris.sh
+  install -Dm755 ./retrotetris.sh "$pkgdir/usr/bin/retrotetris"
+  install -Dm644 "$srcdir/retrotetris.desktop" "$pkgdir/usr/share/applications/retrotetris.desktop"
+}
