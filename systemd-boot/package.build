@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+# The boot manager and the EFI stub alone, from systemd's source. They run
+# before the system does, so they work with any init.
+pkgname=systemd-boot
+pkgver=263
+pkgrel=1
+pkgdesc="Boot manager for UEFI machines, for any init"
+arch=(x86_64)
+url="https://systemd.io/BOOT"
+license=(LGPL-2.1-or-later)
+makedepends=(git gperf libxcrypt linux-api-headers meson python-jinja python-pyelftools util-linux-libs)
+optdepends=('efibootmgr: add it to the firmware'\''s boot menu')
+# systemd's own package has the same files.
+conflicts=(systemd)
+validpgpkeys=('63CDA1E5D3FC22B998D20DD6327F26951A015CC4'  # Lennart Poettering <lennart@poettering.net>
+              'A9EA9081724FFAE0484C35A1A81CEA22BC8C7E2E'  # Luca Boccassi <luca.boccassi@gmail.com>
+              '9A774DB5DB996C154EBBFBFDA0099A18E29326E1'  # Yu Watanabe <watanabe.yu+github@gmail.com>
+              '5C251B5FC54EB2F80F407AAAC54CA336CFEB557E') # Zbigniew Jędrzejewski-Szmek <zbyszek@in.waw.pl>
+source=("git+https://github.com/systemd/systemd#tag=v$pkgver?signed")
+sha512sums=('37a59de78dc0b27b5a21e5ff0c747f30b11887ca07ce119cea3b2c80faf44e6b579d4ea05344757286654a826c2528784d92cfef7216ca74327e58b9113f2b23')
+
+build() {
+  meson setup systemd build \
+    --prefix=/usr \
+    --auto-features=disabled \
+    -Dbootloader=enabled \
+    -Defi-secondary-arch=disabled \
+    -Dmode=release \
+    -Dvcs-tag=false \
+    -Dversion-tag="$pkgver-$pkgrel-native" \
+    -Dsbat-distro=native \
+    -Dsbat-distro-summary=native \
+    -Dsbat-distro-pkgname="$pkgname" \
+    -Dsbat-distro-version="$pkgver" \
+    -Dsbat-distro-url="$url" \
+    -Dman=disabled
+  ninja -C build systemd-boot
+}
+
+package() {
+  install -Dm644 build/src/boot/systemd-bootx64.efi build/src/boot/linuxx64.efi.stub \
+    -t "$pkgdir/usr/lib/systemd/boot/efi"
+  install -Dm644 systemd/LICENSE.LGPL2.1 -t "$pkgdir/usr/share/licenses/$pkgname"
+}

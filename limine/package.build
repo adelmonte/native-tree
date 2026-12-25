@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=limine
+pkgver=12.12.0
+pkgrel=1
+pkgdesc="Boot loader for UEFI and BIOS machines"
+arch=(x86_64)
+url="https://github.com/Limine-Bootloader/Limine"
+license=(BSD-2-Clause)
+depends=(glibc)
+makedepends=(mtools nasm)
+optdepends=('efibootmgr: add it to the firmware'\''s boot menu')
+source=("https://github.com/Limine-Bootloader/Limine/releases/download/v$pkgver/limine-$pkgver.tar.xz")
+sha256sums=('5c33bcdccdf7bba02cd0be2d9621bb7db09187a0d9ed988d3babed6715ccb49d')
+
+build() {
+  cd limine-$pkgver
+  # Its own flags are for code that runs without a system. An empty prefix
+  # for the tools means gcc and binutils, not LLVM's.
+  ./configure \
+    --prefix=/usr \
+    --enable-bios \
+    --enable-bios-cd \
+    --enable-bios-pxe \
+    --enable-uefi-x86-64 \
+    --enable-uefi-ia32 \
+    --enable-uefi-cd \
+    TOOLCHAIN_FOR_TARGET=
+  make
+}
+
+package() {
+  cd limine-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}

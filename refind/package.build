@@ -1,0 +1,58 @@
+# Maintainer: adelmonte
+
+pkgname=refind
+pkgver=0.14.2
+pkgrel=1
+pkgdesc="Graphical boot manager for UEFI machines"
+arch=(x86_64)
+url="https://www.rodsbooks.com/refind/"
+license=(GPL-3.0-or-later GPL-2.0-or-later BSD-2-Clause LGPL-2.1-or-later CC-BY-SA-3.0 CC-BY-SA-4.0)
+depends=(bash dosfstools efibootmgr)
+makedepends=(gnu-efi)
+optdepends=('gptfdisk: find an EFI partition that is not FAT'
+            'imagemagick: make fonts for its menu'
+            'openssl: make keys to sign it with'
+            'python: refind-mkdefault'
+            'sbsigntools: sign it for Secure Boot')
+source=("https://downloads.sourceforge.net/project/refind/$pkgver/refind-src-$pkgver.tar.gz")
+sha256sums=('f7d93ce80da76b86c567281ea225b6a87907ce86ff77233c9357a522c115c8f0')
+
+prepare() {
+  cd refind-$pkgver
+  # Its files are beside the script, not in a folder further down.
+  sed -i 's|RefindDir="$ThisDir/refind"|RefindDir="$ThisDir"|' refind-install
+  # It is written for the functions as gnu-efi 3 had them, and brings some
+  # that gnu-efi 4 has too; objcopy reads one format and writes another.
+  sed -i 's|^GNUEFI_CFLAGS   = |&-DGNU_EFI_3_0_COMPAT |; s|^GNUEFI_LDFLAGS    = |&-z muldefs |; s|= --target=efi|= --output-target=efi|' Make.common
+  sed -i 's/CompareGuid(a, b)==0/CompareGuid_0(a, b)==0/' filesystems/fsw_efi.h
+}
+
+build() {
+  cd refind-$pkgver
+  # Its own flags are for code that runs without a system.
+  unset CFLAGS CPPFLAGS LDFLAGS
+  make -j1 gnuefi
+  make -j1 fs_gnuefi
+}
+
+package() {
+  cd refind-$pkgver
+  local share="$pkgdir/usr/share/refind"
+  install -Dm644 refind/refind_x64.efi refind.conf-sample -t "$share"
+  install -Dm644 drivers_x64/*.efi -t "$share/drivers_x64"
+  install -Dm644 gptsync/gptsync_x64.efi -t "$share/tools_x64"
+  install -Dm644 fonts/*.png -t "$share/fonts"
+  cp -r --no-preserve=ownership icons "$share/"
+  rm -rf "$share/icons/svg"
+  install -Dm644 keys/* -t "$pkgdir/etc/refind.d/keys"
+
+  # They change the machine only when they are run.
+  install -Dm755 refind-mkdefault refind-sb-healthcheck mkrlconf mvrefind -t "$pkgdir/usr/bin"
+  install -Dm755 refind-install -t "$share"
+  ln -s ../share/refind/refind-install "$pkgdir/usr/bin/refind-install"
+  install -Dm755 fonts/mkfont.sh "$pkgdir/usr/bin/refind-mkfont"
+
+  install -Dm644 docs/man/*.8 -t "$pkgdir/usr/share/man/man8"
+  install -Dm644 NEWS.txt README.txt CREDITS.txt -t "$pkgdir/usr/share/doc/$pkgname"
+  install -Dm644 LICENSE.txt COPYING.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}
