@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=r-gitcreds
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="Query 'git' Credentials from 'R'"
+arch=(any)
+url="https://cran.r-project.org/package=gitcreds"
+license=(MIT)
+depends=(git r)
+optdepends=(r-covr r-knitr r-mockery r-oskeyring r-rmarkdown r-testthat r-withr)
+source=("https://cran.r-project.org/src/contrib/gitcreds_$pkgver.tar.gz")
+b2sums=('a2ab5d96ef2150b16ee11361675f8d55faddb0eae35a034dd4a7471734818b6f387e342a4923f7ae91466887f648b7b3d965d2dcef9ff5d4ac72412d2dda05bc')
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build gitcreds
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/gitcreds "$pkgdir/usr/lib/R/library"
+  install -d "$pkgdir/usr/share/licenses/r-gitcreds"
+  ln -s /usr/lib/R/library/gitcreds/LICENSE "$pkgdir/usr/share/licenses/r-gitcreds"
+}

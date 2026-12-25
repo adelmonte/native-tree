@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=merecat
+pkgver=2.31
+pkgrel=1
+pkgdesc="Small and made-easy HTTP/HTTPS server based on Jef Poskanzer's thttpd"
+arch=(x86_64)
+url="https://github.com/troglobit/merecat/"
+license=(custom:2BSD)
+makedepends=(confuse)
+source=("https://github.com/troglobit/merecat/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('af8aba4e4992987873efc323dcc4079962fd7ed0a89667007e0f0ca08f7a969e')
+
+build() {
+  cd "merecat-$pkgver"
+  ./autogen.sh
+  ./configure --prefix=/usr --bindir=/usr/bin --sbindir=/usr/bin --sysconfdir=/etc \
+    --localstatedir=/usr/share/merecat
+  make
+}
+
+package() {
+  cd "merecat-$pkgver"
+  make DESTDIR="$pkgdir/" install
+  install -d "$pkgdir/usr/share/licenses/merecat"
+  ln -s ../../doc/merecat/LICENSE "$pkgdir/usr/share/licenses/merecat/LICENSE"
+}

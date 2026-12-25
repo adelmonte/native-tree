@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=shavee
+pkgver=0.7.3
+pkgrel=1
+pkgdesc="Program to automatically decrypt and mount ZFS datasets using Yubikey HMAC as 2FA or any File on USB/SFTP/HTTPS"
+arch=(x86_64)
+url="https://github.com/ashuio/shavee"
+license=(MIT)
+depends=(glibc openssl pam zlib)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/ashuio/shavee.git#commit=222b09b684e3b2a37c7aaca63bf77c4b798640e6")
+sha256sums=('SKIP')
+
+prepare() {
+  cd shavee
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd shavee
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd shavee
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

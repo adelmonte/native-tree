@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=ticketbooth
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="Keep track of your favorite shows"
+arch=(x86_64)
+url="https://github.com/aleiepure/ticketbooth"
+license=(CC0-1.0 LGPL-3.0-only GPL-3.0-or-later)
+depends=(libadwaita python-gobject python-pillow python-tmdbsimple)
+makedepends=(blueprint-compiler meson)
+checkdepends=(appstream-glib)
+source=("https://github.com/aleiepure/ticketbooth/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('4a9bc32f424d1bdc2a5007cc40ccf44cf21b146d483a8f67db47cffb35054ab7')
+
+prepare() {
+  cd "ticketbooth-$pkgver"
+  sed -i 's/app\/bin/usr\/share\/ticketbooth/g' install/ticketbooth-run-script.in
+}
+
+build() {
+  buildbot-meson "ticketbooth-$pkgver" build -Dprerelease=false
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --no-rebuild --print-errorlogs
+}
+
+package() {
+  meson install -C build --no-rebuild --destdir "$pkgdir"
+  cd "ticketbooth-$pkgver"
+  mv "$pkgdir/usr/bin/ticketbooth" "$pkgdir/usr/share/ticketbooth/ticketbooth-bin"
+  mv "$pkgdir/usr/ticketbooth/ticketbooth-run-script" "$pkgdir/usr/bin/ticketbooth"
+  chmod 0755 "$pkgdir/usr/bin/ticketbooth"
+  rm -rf "$pkgdir/usr/ticketbooth"
+}

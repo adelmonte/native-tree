@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-oslotest
+pkgver=6.2.0
+pkgrel=1
+pkgdesc="Oslo test framework"
+arch=(any)
+url="https://github.com/openstack/oslotest"
+license=(Apache-2.0)
+depends=(python-fixtures python-subunit python-testtools)
+makedepends=(git python-build python-installer python-wheel python-pbr)
+source=("https://files.pythonhosted.org/packages/source/o/oslotest/oslotest-$pkgver.tar.gz")
+sha256sums=('1bd4e2dfc6dfc6612346436b4e3fa3d859319dcbcce069f5d00c38cc31d101cf')
+
+build() {
+  cd oslotest-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd oslotest-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=openconcerto
+pkgver=1.7.6
+pkgrel=1
+pkgdesc="ERP ILM Openconcerto client multi and mono"
+arch=(any)
+url="https://www.openconcerto.org/"
+license=(GPL3)
+depends=(jre8-openjdk jre8-openjdk-headless)
+source=(
+  "https://www.openconcerto.org/fr/telechargement/1.7/openconcerto-$pkgver.deb"
+  "OpenConcerto-Caisse.desktop"
+  "OpenConcerto-Configuration.desktop"
+  "OpenConcerto.desktop"
+)
+sha256sums=(
+  'b58902ff3c8e6057de896380db21dea3e2f72d0098c3bd55d314382e7a72d843'
+  'd014141a55407e5c85b7037314a911bfff083ece743db08d8745fb0cd5d049a2'
+  '37d981db9835627ce08b4ba47b52bbbb78445c50fdf6ae99687f538cf2030916'
+  '7f3716a282d1d1162e214b03d1a653d6882a3b2ae288c1262268bcbe44c503fd'
+)
+
+package() {
+  bsdtar xf data.tar.gz
+  chmod -R g-w usr
+  mv usr "$pkgdir"
+  chmod -R g-w opt
+  mv opt "$pkgdir"
+  rm "$pkgdir/usr/share/applications/OpenConcerto-Configuration.desktop"
+  rm "$pkgdir/usr/share/applications/OpenConcerto-Caisse.desktop"
+  rm "$pkgdir/usr/share/applications/OpenConcerto.desktop"
+  install -Dm644 OpenConcerto.desktop "$pkgdir/usr/share/applications/OpenConcerto.desktop"
+  install -Dm644 OpenConcerto-Configuration.desktop \
+    "$pkgdir/usr/share/applications/OpenConcerto-Configuration.desktop"
+  install -Dm644 OpenConcerto-Caisse.desktop "$pkgdir/usr/share/applications/OpenConcerto-Caisse.desktop"
+}

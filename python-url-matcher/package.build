@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-url-matcher
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="URL matching rules to connect URLs with resources"
+arch=(any)
+url="https://github.com/zytedata/url-matcher"
+license=(BSD-3-Clause)
+depends=(python python-tldextract)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/u/url-matcher/url_matcher-$pkgver.tar.gz")
+sha256sums=('b5583392541e49fad0c64b287fca3af92de3eead7c004b35979b397d488f9e1b')
+
+build() {
+  cd url_matcher-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd url_matcher-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

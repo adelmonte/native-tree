@@ -7,13 +7,15 @@ pkgdesc="Fast, light and extensible IRC client (curses UI)"
 arch=(x86_64)
 url="https://www.weechat.org/"
 license=('GPL-3.0-only')
+choices=('+man: its manual pages'
+         '+spell: check spelling')
 depends=('curl'
          'gnutls'
          'cjson'
          'libgcrypt')
-makedepends=('asciidoctor'
+makedepends=($(pick man 'asciidoctor')
              'cmake'
-             'enchant'
+             $(pick spell 'enchant')
              'guile'
              'lua'
              'perl'
@@ -44,10 +46,10 @@ build() {
     -S $pkgname-$pkgver
     -DCMAKE_BUILD_TYPE=None
     -DCMAKE_INSTALL_PREFIX=/usr
-    -DENABLE_MAN=ON
+    $(pick man -DENABLE_MAN=ON -DENABLE_MAN=OFF)
     -DENABLE_DOC=ON
     -DENABLE_DOC_INCOMPLETE=ON
-    -DENABLE_ENCHANT=ON
+    $(pick spell -DENABLE_ENCHANT=ON -DENABLE_ENCHANT=OFF)
     -DENABLE_JAVASCRIPT=OFF
     -DENABLE_PHP=OFF
     -Wno-dev

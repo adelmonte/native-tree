@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=cloudmount-wizard-bin
+pkgver=1.4.0
+pkgrel=1
+epoch=1
+pkgdesc="Asistente para montar unidades de nube (Mega, Drive, etc) en Linux (Binario)"
+arch=(x86_64)
+url="https://github.com/AnabasaSoft/CloudMount-Wizard"
+license=(GPL-3.0-or-later)
+depends=(
+  libglvnd-glx
+  rclone
+  fuse3
+  libglvnd
+  libx11
+  libxcursor
+  libxrandr
+  libxinerama
+  libxi
+  libxkbcommon
+  wayland
+)
+provides=(cloudmount-wizard)
+conflicts=(cloudmount-wizard)
+source=(
+  "https://github.com/AnabasaSoft/CloudMount-Wizard/releases/download/v$pkgver/cloudmount-linux-amd64.tar.gz"
+  "cloudmount.png::https://raw.githubusercontent.com/AnabasaSoft/CloudMount-Wizard/main/icon.png"
+)
+sha256sums=(
+  'b91d840bd25f50e37900695bea3c91a1f64e56ff2e82e922806efc05df8a4a99'
+  '93a3103e8c27ca2f913efa775a44422f714f4e9cb514e162c49d454736bb3bf6'
+)
+
+package() {
+  install -Dm755 "$srcdir/CloudMount-Wizard" "$pkgdir/usr/bin/cloudmount-wizard"
+  install -Dm644 "$srcdir/cloudmount.png" "$pkgdir/usr/share/pixmaps/cloudmount-wizard.png"
+  install -d "$pkgdir/usr/share/applications"
+  printf '%s\n' '[Desktop Entry]' Type=Application Version="$pkgver" 'Name=CloudMount Wizard' \
+    'Comment=Gestor gráfico de nubes para Rclone' Exec=cloudmount-wizard Icon=cloudmount-wizard \
+    Terminal=false 'Categories=Utility;Network;FileTools;' \
+    'Keywords=rclone;cloud;mount;drive;mega;' StartupNotify=false > \
+    "$pkgdir/usr/share/applications/cloudmount-wizard.desktop"
+}

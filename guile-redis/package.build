@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=guile-redis
+pkgver=2.2.0
+pkgrel=1
+pkgdesc="Redis module for Guile"
+arch=(x86_64)
+url="https://github.com/aconchillo/guile-redis"
+license=(GPL-3.0-or-later)
+depends=(glibc guile)
+makedepends=(pkgconf git autoconf automake libtool)
+source=("git+https://github.com/aconchillo/guile-redis.git#commit=864a347c5d7ba1a0c8426c1a14ef4df793686524")
+sha256sums=('SKIP')
+
+build() {
+  cd guile-redis
+  autoreconf -fi
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd guile-redis
+  make DESTDIR="$pkgdir" install
+}

@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=yatto
+pkgver=1.4.0
+pkgrel=1
+pkgdesc="Interactive version-controlled todo-list for the command-line"
+arch=(x86_64)
+url="https://github.com/handlebargh/yatto"
+license=(MIT)
+depends=(git)
+makedepends=(go)
+source=("https://github.com/handlebargh/yatto/releases/download/v$pkgver/yatto-$pkgver.tar.gz")
+sha256sums=('912a6d3bcdade6187c9842d6705e0700767e59bc08391b077b1f61ce52c4a91f')
+
+prepare() {
+  go mod download
+}
+
+build() {
+  export CGO_ENABLED=0
+  export GOFLAGS='-trimpath -mod=readonly'
+  go build -ldflags '-s -w -buildid= -extldflags=-static-pie,-zrelro,-znow' -o yatto
+  chmod +x yatto
+  for shell in bash fish zsh; do
+    ./yatto completion "$shell" > "$shell-completion"
+  done
+}
+
+package() {
+  install -Dm755 yatto "$pkgdir/usr/bin/yatto"
+  install -Dm644 bash-completion "$pkgdir/usr/share/bash-completion/completions/yatto"
+  install -Dm644 fish-completion "$pkgdir/usr/share/fish/vendor_completions.d/yatto.fish"
+  install -Dm644 zsh-completion "$pkgdir/usr/share/zsh/site-functions/_yatto"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/yatto/LICENSE"
+}

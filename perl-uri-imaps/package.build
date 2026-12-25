@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgname=perl-uri-imaps
+pkgver=1.04
+pkgrel=1
+pkgdesc="Support IMAPS URI"
+arch=(any)
+url="https://metacpan.org/release/URI-imaps"
+license=(PerlArtistic GPL)
+depends=('perl-uri>=0')
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/A/AL/ALEXM/URI-imaps-$pkgver.tar.gz")
+sha512sums=('d1559823e346131801dad0da45ae8e5c0d1ad0c09a9a9c70f958489cd598ba5ebf79e31424b461ee6e42ffdd2ac5fb02a3273200e8999e54b069d4e1cbbc2919')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/URI-imaps-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "URI-imaps-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "URI-imaps-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

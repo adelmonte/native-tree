@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=libsemanage
+pkgver=3.11
+pkgrel=1
+pkgdesc="SELinux's library for changing the policy in use"
+arch=('x86_64')
+url="https://github.com/SELinuxProject/selinux"
+license=('LGPL-2.1-or-later')
+choices=('+python: use from Python')
+depends=('audit' 'bzip2' 'glibc' 'libselinux' 'libsepol')
+makedepends=('bison' 'flex' $(pick python python) $(pick python python-setuptools) $(pick python swig))
+optdepends=('python: use from Python')
+provides=('libsemanage.so')
+backup=('etc/selinux/semanage.conf')
+source=("https://github.com/SELinuxProject/selinux/releases/download/$pkgver/libsemanage-$pkgver.tar.gz"{,.asc})
+sha256sums=('e76160286bbfb0821602c6c0c3220ebcf366ad3246d3b9d0a0fbefcd35e86043'
+            'SKIP')
+validpgpkeys=('63191CE94183098689CAB8DB7EF137EC935B0EAF'
+              '68D21823342A13683AEB3E4EFB4C685B5DC1C13E')
+
+build() {
+  cd "libsemanage-$pkgver"
+  make all
+  if with python; then
+    make pywrap
+  fi
+}
+
+package() {
+  cd "libsemanage-$pkgver"
+  make DESTDIR="$pkgdir" SHLIBDIR=/usr/lib LIBEXECDIR=/usr/lib install
+  if with python; then
+    make DESTDIR="$pkgdir" SHLIBDIR=/usr/lib LIBEXECDIR=/usr/lib install-pywrap
+  fi
+}

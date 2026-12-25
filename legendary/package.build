@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=legendary
+pkgver=0.21.1
+pkgrel=1
+pkgdesc="A free and open-source replacement for the Epic Games Launcher"
+arch=(any)
+url="https://github.com/legendary-gl/legendary"
+license=(GPL-3.0-or-later)
+depends=(python python-filelock python-pycryptodomex python-requests)
+makedepends=(python-build python-installer python-uv-build python-wheel)
+optdepends=('proton: Windows binaries support' 'python-pywebview: Login support')
+source=("legendary-$pkgver.tar.gz::https://github.com/legendary-gl/legendary/archive/$pkgver.tar.gz")
+sha256sums=('b78e6dc73d859a324b228ea28839d06fc0561c7143c3d0838e00cba992643f57')
+
+prepare() {
+  cd "legendary-$pkgver"
+  sed -i 's/\(uv_build>=.*\),<[^"]*/\1/' pyproject.toml
+}
+
+build() {
+  cd "legendary-$pkgver"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd "legendary-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

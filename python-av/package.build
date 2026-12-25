@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-av
+pkgver=19.0.2
+pkgrel=1
+pkgdesc="Pythonic bindings for FFmpeg"
+arch=(x86_64)
+url="https://github.com/PyAV-Org/PyAV"
+license=(BSD-3-Clause)
+depends=(cython glibc ffmpeg python python-numpy python-pillow)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/a/av/av-$pkgver.tar.gz")
+sha256sums=('bebbc52598886480f4d861c575dc2b020785d6c04e1308680ddcc545e1b94c66')
+
+build() {
+  cd av-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd av-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

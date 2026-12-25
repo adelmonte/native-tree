@@ -7,7 +7,8 @@ pkgdesc="A daemon which implements the Point-to-Point Protocol for dial-up netwo
 arch=(x86_64)
 url="https://www.samba.org/ppp/"
 license=('GPL-2.0-or-later' 'BSD-3-Clause')
-depends=('glibc' 'libpcap' 'libxcrypt' 'openssl')
+choices=('systemd: report to systemd and its log')
+depends=('glibc' 'libpcap' 'libxcrypt' 'openssl' $(pick systemd systemd-libs))
 makedepends=('git')
 checkdepends=('iproute2' 'iputils' 'kmod' 'procps-ng' 'python' 'util-linux')
 backup=(etc/ppp/{chap-secrets,ip-down,ip-down.d/00-dns.sh,ip-up,ip-up.d/00-dns.sh,ipv6-down,ipv6-up,ipv6-up.d/00-iface-config.sh,options,pap-secrets})
@@ -44,7 +45,7 @@ prepare() {
 build() {
   cd ppp
   ./configure --prefix=/usr --sbindir=/usr/bin --sysconfdir=/etc --runstatedir=/run \
-              --disable-systemd --enable-cbcp --enable-multilink
+              $(pick systemd --enable-systemd --disable-systemd) --enable-cbcp --enable-multilink
   make
 }
 

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=lazycommit
+pkgver=1.5.3
+pkgrel=1
+pkgdesc="Simple cli for generating git commits"
+arch=(x86_64)
+url="https://github.com/m7medvision/lazycommit"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/m7medvision/lazycommit.git#commit=241618b0e06f2170064c042893d667bf1e2fa81a")
+sha256sums=('SKIP')
+
+prepare() {
+  cd lazycommit
+  go mod download -modcacherw
+}
+
+build() {
+  cd lazycommit
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X main.version=$pkgver -X main.buildSource=nix" -o bin.out/ ./...
+}
+
+package() {
+  cd lazycommit
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

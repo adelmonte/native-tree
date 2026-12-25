@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: smokeping
+
+pkgname=smokeping
+pkgver=2.9.0
+pkgrel=1
+pkgdesc="A tool to keep track of your network latency"
+arch=(any)
+url="https://oss.oetiker.ch/smokeping/"
+license=(GPL2)
+depends=(
+  perl-config-grammar
+  perl-digest-hmac
+  perl-libwww
+  rrdtool
+  perl-fcgi
+  perl-cgi-fast
+  perl-io-tty
+  perl-net-dns
+  perl-net-snmp
+  perl-net-telnet
+  perl-ldap
+  perl-net-openssh
+)
+source=("smokeping_release-$pkgver.tar.gz::https://github.com/oetiker/SmokePing/releases/download/v$pkgver/smokeping-$pkgver.tar.gz")
+sha256sums=('f1be35bfccc2ba1c9f75f76d222b29b57024efe89c5b564b86c1a37ce2d1ddb1')
+
+build() {
+  cd smokeping-$pkgver
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd smokeping-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE COPYRIGHT -t "$pkgdir/usr/share/licenses/$pkgname"
+}

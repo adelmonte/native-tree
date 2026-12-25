@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=resonanceid-cli
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="Shazam-style audio fingerprinting CLI that identifies songs from song clips"
+arch=(x86_64)
+url="https://github.com/rugbedbugg/ResonanceID-cli"
+license=(MIT)
+depends=(gcc-libs glibc alsa-lib)
+makedepends=(rust cargo)
+optdepends=('ffmpeg: audio conversion for the import command')
+options=('!lto')
+source=("resonanceid-cli-$pkgver.tar.gz::https://github.com/rugbedbugg/ResonanceID-cli/archive/v$pkgver.tar.gz")
+sha256sums=('8a1ed67e93ec3e2453c24db2e8739c4084d306d39f60a1f907cea0a7cf03ec17')
+
+prepare() {
+  cd "ResonanceID-cli-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "ResonanceID-cli-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --bin resonanceid-cli
+}
+
+check() {
+  cd "ResonanceID-cli-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo test --frozen --release
+}
+
+package() {
+  cd "ResonanceID-cli-$pkgver"
+  install -Dm755 target/release/resonanceid-cli "$pkgdir/usr/bin/resonanceid-cli"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/resonanceid-cli/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/resonanceid-cli/README.md"
+}

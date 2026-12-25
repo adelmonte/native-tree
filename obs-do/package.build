@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=obs-do
+pkgver=0.1.13
+pkgrel=1
+pkgdesc="CLI for common OBS operations while streaming using WebSocket"
+arch=(x86_64)
+url="https://github.com/jonhoo/obs-do"
+license=(Apache-2.0 MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/jonhoo/obs-do.git#commit=95f7099019071199ee41d13c73920d1588ee1223")
+sha256sums=('SKIP')
+
+prepare() {
+  cd obs-do
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd obs-do
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd obs-do
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

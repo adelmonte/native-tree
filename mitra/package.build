@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=mitra
+pkgver=5.6.0
+pkgrel=1
+pkgdesc="Federated micro-blogging platform"
+arch=(x86_64)
+url="https://codeberg.org/silverpill/mitra"
+license=(AGPL-3.0-only)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://codeberg.org/silverpill/mitra.git#commit=9ce126d14f1c42b21dc18512b07c852238d1464d")
+sha256sums=('SKIP')
+
+prepare() {
+  cd mitra
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd mitra
+  cargo build --release --locked --offline --features production
+}
+
+package() {
+  cd mitra
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=php-castor-bin
+pkgver=1.9.1
+pkgrel=1
+pkgdesc="A lightweight and modern task runner, automate everything in PHP (static binary, PHP embedded)"
+arch=(x86_64)
+url="https://castor.jolicode.com/"
+license=(MIT)
+provides=('php-castor=1.9.1')
+conflicts=(php-castor)
+options=('!strip')
+source=(
+  "LICENSE-$pkgver::https://raw.githubusercontent.com/jolicode/castor/v$pkgver/LICENSE"
+  "castor-$pkgver-x86_64::https://github.com/jolicode/castor/releases/download/v$pkgver/castor.linux-amd64"
+)
+sha256sums=(
+  '873ddfe436c906c14a9069c2358f2f81dd95d140c88a44c390419bcebc920409'
+  '487ec4748875128cca4a05e965b05327e5fb47f878e344f7dec41c8a79caf3d6'
+)
+
+build() {
+  install -Dm755 "castor-$pkgver-x86_64" castor
+  ./castor completion bash > castor.bash
+  ./castor completion zsh > _castor
+  ./castor completion fish > castor.fish
+}
+
+package() {
+  install -Dm755 castor "$pkgdir/usr/bin/castor"
+  install -Dm644 castor.bash "$pkgdir/usr/share/bash-completion/completions/castor"
+  install -Dm644 _castor "$pkgdir/usr/share/zsh/site-functions/_castor"
+  install -Dm644 castor.fish "$pkgdir/usr/share/fish/vendor_completions.d/castor.fish"
+  install -Dm644 "LICENSE-$pkgver" "$pkgdir/usr/share/licenses/php-castor-bin/LICENSE"
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-aniso8601
+pkgver=10.0.1
+pkgrel=1
+pkgdesc="A library for parsing ISO 8601 strings."
+arch=(any)
+url="https://codeberg.org/nielsenb-jf/aniso8601"
+license=(BSD-3-Clause)
+depends=(python)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/a/aniso8601/aniso8601-$pkgver.tar.gz")
+sha256sums=('25488f8663dd1528ae1f54f94ac1ea51ae25b4d531539b8bc707fed184d16845')
+
+build() {
+  cd aniso8601-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd aniso8601-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

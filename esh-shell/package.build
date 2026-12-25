@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=esh-shell
+pkgver=0.8.6
+pkgrel=1
+pkgdesc="Unix shell with LISP-like syntax created originally by Ivan Tkatchev"
+arch=(x86_64)
+url="https://codeberg.org/aperezdc/esh"
+license=(GPL-2.0-or-later)
+choices=('+readline: edit its prompt with readline')
+depends=($(pick readline readline))
+makedepends=(meson texinfo)
+source=(
+  "https://codeberg.org/aperezdc/esh/releases/download/v$pkgver/esh-$pkgver.tar.xz"
+  "https://codeberg.org/aperezdc/esh/releases/download/v$pkgver/esh-$pkgver.tar.xz.asc"
+)
+sha256sums=('35fe69def141aa73840fd3be9cd1c171ce5a6ed51dde83acd6a2ff7c2cea04e1' 'SKIP')
+validpgpkeys=('5AA3BC334FD7E3369E7C77B291C559DBE4C9123B')
+
+build() {
+  rm -rf _build
+  buildbot-meson -Ddocumentation=true $(pick readline -Dreadline=enabled -Dreadline=disabled) _build "esh-$pkgver"
+  meson compile -C _build
+}
+
+package() {
+  meson install -C _build --destdir="$pkgdir"
+  install -Dm644 _build/doc/esh.info "$pkgdir/usr/share/info/esh.info"
+}

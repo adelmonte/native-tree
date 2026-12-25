@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=thinkutils
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="ThinkPad fan control, battery care and system monitoring for Linux"
+arch=(x86_64)
+url="https://github.com/vietanhdev/ThinkUtils"
+license=(LGPL-3.0-or-later)
+depends=(webkit2gtk-4.1 gtk3 libayatana-appindicator librsvg polkit)
+makedepends=(cargo pkgconf nodejs npm)
+optdepends=(
+  'lm_sensors: temperature readings and the fan curve'
+  'clamav: virus scanning on the Security page'
+  'power-profiles-daemon: power profile switching'
+)
+source=("thinkutils-$pkgver.tar.gz::https://github.com/vietanhdev/ThinkUtils/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('ee93ca9f5c927f421b8308a3f6984f610c0ff271361601397f4b3e5517441f8d')
+
+prepare() {
+  cd "ThinkUtils-$pkgver/src-tauri"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "ThinkUtils-$pkgver/src-tauri"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "ThinkUtils-$pkgver"
+  install -Dm755 src-tauri/target/release/thinkutils "$pkgdir/usr/bin/thinkutils"
+  install -Dm755 packaging/helper/thinkutils-fan-control "$pkgdir/usr/lib/thinkutils/thinkutils-fan-control"
+  install -Dm644 packaging/polkit/50-thinkutils.rules "$pkgdir/usr/share/polkit-1/rules.d/50-thinkutils.rules"
+  install -Dm644 thinkutils.desktop "$pkgdir/usr/share/applications/thinkutils.desktop"
+  install -Dm644 src-tauri/icons/128x128.png "$pkgdir/usr/share/icons/hicolor/128x128/apps/thinkutils.png"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/thinkutils/LICENSE"
+}

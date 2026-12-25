@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=ndpi
+pkgver=6.0
+pkgrel=1
+pkgdesc="Open and Extensible Deep Packet Inspection Library"
+arch=(x86_64)
+url="https://www.ntop.org/products/deep-packet-inspection/ndpi/"
+license=(LGPL-3.0-or-later)
+choices=('+geoip: tell countries from addresses'
+         "+pcre: Perl's regular expressions")
+depends=(glibc $(pick geoip libmaxminddb) libpcap $(pick pcre pcre2))
+provides=(libndpi.so)
+conflicts=(ndpi-svn ndpi-git)
+source=("ndpi-$pkgver.tar.gz::https://github.com/ntop/nDPI/archive/$pkgver.tar.gz")
+sha256sums=('21fc40cab5505942c0b21d9bbaf73e9adf8162ddfe782e4cd072cab855a2eda9')
+
+prepare() {
+  cd "nDPI-$pkgver"
+  ./autogen.sh
+}
+
+build() {
+  cd "nDPI-$pkgver"
+  ./configure --prefix=/usr $(pick pcre --with-pcre2 --without-pcre2) $(pick geoip --with-maxminddb --without-maxminddb)
+  make
+}
+
+package() {
+  cd "nDPI-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

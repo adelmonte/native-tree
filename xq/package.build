@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=xq
+pkgver=1.5.1
+pkgrel=1
+pkgdesc="Command-line XML and HTML beautifier and content extractor"
+arch=(x86_64)
+url="https://github.com/sibprogrammer/xq"
+license=(MIT)
+makedepends=(go)
+conflicts=(yq)
+source=("xq-$pkgver.tar.gz::https://github.com/sibprogrammer/xq/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('d57579a6c2009f3bd0f6b6f66f12744eb895575b767e7a02a099003c6bdcda3d')
+
+prepare() {
+  cd "xq-$pkgver"
+  mkdir -p build/
+  go mod download -modcacherw
+}
+
+build() {
+  cd "xq-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o build .
+}
+
+package() {
+  cd "xq-$pkgver"
+  install -Dm755 build/xq "$pkgdir/usr/bin/xq"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/xq"
+  cp -r assets "$pkgdir/usr/share/doc/xq"
+  install -Dm644 docs/xq.man "$pkgdir/usr/share/man/man1/xq.1"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/xq"
+}

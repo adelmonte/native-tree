@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=lxtui
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="A modern terminal user interface for managing LXC/LXD containers with intuitive keyboard shortcuts"
+arch=(x86_64)
+url="https://github.com/FoleyBridge-Solutions/lxtui"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo git)
+source=("lxtui-$pkgver.tar.gz::https://github.com/FoleyBridge-Solutions/lxtui/archive/v$pkgver.tar.gz")
+sha256sums=('33c383538e3595e8a074995194111666ed4705a0d5828b41a38602aeb64e6d37')
+
+prepare() {
+  cd "lxtui-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "lxtui-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "lxtui-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "lxtui-$pkgver"
+  install -Dm755 target/release/lxtui -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/lxtui/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/lxtui/README.md"
+  install -Dm644 KEYBINDINGS.md "$pkgdir/usr/share/doc/lxtui/KEYBINDINGS.md"
+  install -Dm644 CONTRIBUTING.md "$pkgdir/usr/share/doc/lxtui/CONTRIBUTING.md"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/lxtui/CHANGELOG.md"
+}

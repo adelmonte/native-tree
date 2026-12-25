@@ -1,0 +1,55 @@
+# Maintainer: adelmonte
+
+pkgname=perl-moox-classattribute
+pkgver=0.011
+pkgrel=1
+pkgdesc="declare class attributes Moose-style... but without Moose"
+arch=(any)
+url="https://metacpan.org/release/MooX-ClassAttribute"
+license=(PerlArtistic GPL)
+depends=(
+  'perl-exporter-tiny>=0'
+  'perl-moo>=1.000000'
+  'perl-role-tiny>=1.000000'
+  'perl>=5.8.0'
+)
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/T/TO/TOBYINK/MooX-ClassAttribute-$pkgver.tar.gz")
+sha512sums=('00c62ff1a065a21f761357969e94bd45b2320bfc79e125635b87a034b141aed756ebae789602afb01b3341f5be980a2a8348305cb6c726a8d6b6cee2e3af1ccf')
+
+build() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "$srcdir/MooX-ClassAttribute-$pkgver"
+  perl Makefile.PL
+  make
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "MooX-ClassAttribute-$pkgver"
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=.
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=.
+  cd "MooX-ClassAttribute-$pkgver"
+  make install
+  find "$pkgdir" \( -name .packlist -o -name perllocal.pod \) -delete
+}

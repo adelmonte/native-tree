@@ -37,6 +37,7 @@ license=(
   SunPro
   Unicode-TOU
 )
+choices=('x11: run on an X server too')
 depends=(
   at-spi2-core
   atk
@@ -52,7 +53,7 @@ depends=(
   gst-plugins-bad-libs
   gst-plugins-base-libs
   gstreamer
-  gtk3
+  $(pick x11 gtk3-x11 gtk3)
   harfbuzz
   harfbuzz-icu
   hyphen
@@ -90,6 +91,7 @@ depends=(
   woff2
   xdg-dbus-proxy
   zlib
+  $(pick x11 libx11)
 )
 makedepends=(
   clang
@@ -153,7 +155,7 @@ build() {
   CFLAGS+=' -fcf-protection=none'
   CXXFLAGS+=' -fcf-protection=none'
 
-  cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so -D ENABLE_X11_TARGET=OFF -D ENABLE_JOURNALD_LOG=OFF -S webkitgtk-$pkgver -B build -G Ninja "${cmake_options[@]}"
+  cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so $(pick x11 '' '-D ENABLE_X11_TARGET=OFF') -D ENABLE_JOURNALD_LOG=OFF -S webkitgtk-$pkgver -B build -G Ninja "${cmake_options[@]}"
   cmake --build build
 }
 

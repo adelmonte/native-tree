@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=r-ids
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="Generate Random Identifiers"
+arch=(any)
+url="https://cran.r-project.org/package=ids"
+license=(MIT)
+depends=(r-openssl r-uuid)
+optdepends=(r-knitr r-rcorpora r-rmarkdown r-testthat)
+source=("https://cran.r-project.org/src/contrib/ids_$pkgver.tar.gz")
+b2sums=('550bd19df5ca0fc966e58b88a62afd1e6656d727e741517ca0128fe4ec5e22afde588d96f76218e559f6f30f188e1c86cba3ce4f6a50135a6203073706bfb990')
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build ids
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/ids "$pkgdir/usr/lib/R/library"
+  install -d "$pkgdir/usr/share/licenses/r-ids"
+  ln -s /usr/lib/R/library/ids/LICENSE "$pkgdir/usr/share/licenses/r-ids"
+}

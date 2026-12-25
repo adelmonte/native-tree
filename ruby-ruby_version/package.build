@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-ruby_version
+pkgver=1.0.3
+pkgrel=1
+pkgdesc="Adds the RubyVersion pseudo-constant"
+arch=(any)
+url="https://github.com/janlelis/ruby_version"
+license=(MIT)
+depends=(ruby)
+makedepends=(rubygems ruby-rdoc)
+options=('!emptydirs')
+source=("https://github.com/janlelis/ruby_version/archive/v$pkgver/ruby_version-$pkgver.tar.gz")
+sha256sums=('6ca78ef835ee1cd8259bf8cd65687b04d0c76724145888a6465ba29de141410f')
+
+prepare() {
+  cd "ruby_version-$pkgver"
+  sed -i 's|~>|>=|g' ruby_version.gemspec
+}
+
+build() {
+  cd "ruby_version-$pkgver"
+  gem build ruby_version.gemspec
+}
+
+package() {
+  cd "ruby_version-$pkgver"
+  gem install --local --ignore-dependencies --no-user-install -i "$pkgdir/$(gem env gemdir)" -n \
+    "$pkgdir/usr/bin" "ruby_version-$pkgver.gem"
+  rm -rf "$pkgdir/$(gem env gemdir)/cache"
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/ruby-ruby_version/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ruby-ruby_version/README.md"
+  install -Dm644 ChangeLog.md "$pkgdir/usr/share/doc/ruby-ruby_version/CHANGELOG.md"
+}

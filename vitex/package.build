@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=vitex
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="A latex templating tool"
+arch=(x86_64)
+url="https://github.com/MikMuellerDev/vitex"
+license=(GPL2)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("vitex-$pkgver.tar.gz::https://static.crates.io/crates/vitex/vitex-$pkgver.crate")
+b2sums=('f62190a473995880e3d86425af234e9b073b3ac36c6d70928ec4b7d87cf26efcc535d5700be8489d7aed463cc7ab0fcc349d0ff79bce35abe9fca7a84408f5e0')
+
+prepare() {
+  cd "vitex-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "vitex-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd "vitex-$pkgver"
+  install -Dm755 target/release/vitex -t "$pkgdir/usr/bin/"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/vitex/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/vitex/LICENSE"
+}

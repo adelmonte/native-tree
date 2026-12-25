@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=toml-f
+pkgver=0.4.3
+pkgrel=1
+pkgdesc="TOML Parser Implementation For Data Serialization and Deserialization in Fortran"
+arch=(x86_64)
+url="https://github.com/toml-f/toml-f"
+license=(MIT Apache-2.0)
+makedepends=('meson>=0.55' 'ninja>=1.7' 'gcc-fortran>=5.0')
+source=("https://github.com/toml-f/toml-f/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('d7fdd12a68c2e433785f453b20c1984bed037d213a35d8f0946da7e7f6b89c45')
+
+build() {
+  cd "toml-f-$pkgver"
+  meson setup _build --prefix=/usr
+  meson compile -C _build
+}
+
+check() {
+  cd "toml-f-$pkgver"
+  meson test -C _build --print-errorlogs
+}
+
+package() {
+  cd "toml-f-$pkgver"
+  meson install -C _build --destdir="$pkgdir"
+  install -Dm644 LICENSE-MIT "$pkgdir/usr/share/licenses/toml-f/LICENSE-MIT"
+  install -Dm644 LICENSE-Apache "$pkgdir/usr/share/licenses/toml-f/LICENSE-Apache"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/toml-f/README.md"
+}

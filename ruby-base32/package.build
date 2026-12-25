@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-base32
+pkgver=0.3.4
+pkgrel=1
+pkgdesc="A library which provides base32 decoding and encoding"
+arch=(any)
+url="https://github.com/stesla/base32"
+license=(MIT)
+depends=(ruby)
+makedepends=(rubygems ruby-rdoc)
+options=('!emptydirs')
+source=("https://github.com/stesla/base32/archive/$pkgver.tar.gz")
+sha256sums=('82e8d975eb3e2779af428b5b9c7a1bc59003040594158bfba7bde666a8882ab8')
+
+prepare() {
+  cd "base32-$pkgver"
+  sed -i 's/git ls-files/find/' base32.gemspec
+  sed -i /gem-release/d base32.gemspec
+}
+
+build() {
+  cd "base32-$pkgver"
+  gem build base32.gemspec
+}
+
+package() {
+  cd "base32-$pkgver"
+  gem install --local --ignore-dependencies --no-user-install -i "$pkgdir/$(gem env gemdir)" -n \
+    "$pkgdir/usr/bin" "base32-$pkgver.gem"
+  rm -rf "$pkgdir/$(gem env gemdir)/cache"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ruby-base32/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ruby-base32/README.md"
+}

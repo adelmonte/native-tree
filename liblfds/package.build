@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=liblfds
+pkgver=7.1.1
+pkgrel=1
+pkgdesc="Lock free data structures for C."
+arch=(x86_64)
+url="https://www.liblfds.org/"
+license=(custom:none)
+depends=(glibc)
+provides=(liblfds.so)
+source=("liblfds-$pkgver.tar.bz2::https://www.liblfds.org//downloads/liblfds%20release%20$pkgver%20source.tar.bz2")
+sha256sums=('4cb93868e5830bc02214b90bb76bdce836c38007757eec96d56eb5d9a4b78c47')
+
+build() {
+  cd "liblfds$pkgver/liblfds711"
+  cd build/gcc_gnumake
+  make clean
+  make ar_rel
+  cp ../../bin/liblfds711.a ../../
+  make clean
+  make so_rel
+}
+
+package() {
+  cd "liblfds$pkgver/liblfds711"
+  install -Dm644 liblfds711.a "$pkgdir/usr/lib/liblfds.a"
+  install -Dm644 bin/liblfds711.so.1.0.0 "$pkgdir/usr/lib/liblfds.so.1.0.0"
+  install -Dm644 inc/liblfds711.h "$pkgdir/usr/include/liblfds.h"
+  install -d "$pkgdir/usr/share/licenses/liblfds/"
+  echo \
+    'There is no license. You are free to use this software in any way, for any purpose. Go forth and create wealth!' \
+    > "$pkgdir/usr/share/licenses/liblfds/LICENSE"
+  cd "$pkgdir/usr/lib/"
+  ln -s liblfds.so.1.0.0 liblfds.so.1
+  ln -s liblfds.so.1.0.0 liblfds.so
+}

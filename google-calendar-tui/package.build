@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=google-calendar-tui
+pkgver=0.1.6
+pkgrel=1
+pkgdesc="Read-only terminal agenda for Google Calendar via GNOME Online Accounts"
+arch=(x86_64)
+url="https://github.com/akitaonrails/google-calendar-tui"
+license=(MIT)
+depends=(gcc-libs dbus gnome-online-accounts)
+makedepends=(cargo git nasm)
+conflicts=(google-calendar-tui-bin)
+options=('!lto')
+source=("google-calendar-tui-$pkgver.tar.gz::https://github.com/akitaonrails/google-calendar-tui/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('e47f496d572f80f9c5438e65248add7a90226ae7ad7ea2bb6ee89e8c65c9c0a6')
+
+prepare() {
+  cd "google-calendar-tui-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "google-calendar-tui-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "google-calendar-tui-$pkgver"
+  cargo test --frozen --release
+}
+
+package() {
+  cd "google-calendar-tui-$pkgver"
+  install -Dm755 target/release/google-calendar-tui -t "$pkgdir/usr/bin/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/google-calendar-tui/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/google-calendar-tui/LICENSE"
+}

@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=npiet
+pkgver=1.3h
+pkgrel=1
+pkgdesc="An interpreter for piet programs. Also includes npietedit and npiet-foogol"
+arch=(x86_64)
+url="https://www.bertnase.de/npiet/"
+license=(GPL)
+depends=(libpng gd giflib)
+optdepends=('tk: for npietedit')
+source=("https://www.bertnase.de/npiet/npiet-$pkgver.tar.gz")
+sha256sums=('742ffee2d2e30b84e7c1220806ae5a2339c20ad2c28377c660961cf444cd8f59')
+
+build() {
+  cd "npiet-$pkgver"
+  ./configure --prefix=/usr
+  make npiet npiet-foogol
+}
+
+package() {
+  cd "npiet-$pkgver"
+  make DESTDIR="$pkgdir" MANDIR=/usr/share/man/man1 install
+  for i in examples/*; do
+    install -Dm644 "$i" "$pkgdir/usr/share/npiet/$i"
+  done
+}

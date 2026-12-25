@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-softlayer
+pkgver=6.2.9
+pkgrel=1
+pkgdesc="A library for SoftLayer's API"
+arch=(any)
+url="https://github.com/softlayer/softlayer-python"
+license=(MIT)
+depends=(
+  python
+  python-click
+  python-requests
+  python-prompt_toolkit
+  python-urllib3
+  python-rich
+)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/s/SoftLayer/softlayer-$pkgver.tar.gz")
+sha256sums=('e47537caa1e2b40062500c95b906e079a9f490bb3b5bfc841501eea4fa5a7148')
+
+build() {
+  cd softlayer-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd softlayer-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

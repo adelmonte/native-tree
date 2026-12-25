@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=ringracers
+pkgver=2.4
+pkgrel=1
+pkgdesc="Kart racing video game originally based on the 3D Sonic the Hedgehog fangame Sonic Robo Blast 2"
+arch=(x86_64)
+url="https://www.kartkrew.org"
+license=(GPL-2.0)
+depends=('ringracers-data>=2.4' curl zlib libpng libvorbis libvpx libyuv sdl2 opus)
+makedepends=(cmake ninja)
+source=(
+  "ringracers-$pkgver.tar.gz::https://github.com/KartKrewDev/RingRacers/archive/e3daa1bbef09497fbd62668315d2eff4c20384c1.tar.gz"
+  "org.kartkrew.RingRacers.desktop"
+)
+sha256sums=(
+  '6b25ab52cd449f0b295b9742d64a8a9c1cd3d1707c1b37fbef8c0dd092d3e004'
+  '4a0ac07f97d11e95bb9627469f51613757a3d3357876f582169309274fe96b92'
+)
+
+build() {
+  export CXXFLAGS="$CXXFLAGS -Wp,-U_GLIBCXX_ASSERTIONS"
+  cd RingRacers-e3daa1bbef09497fbd62668315d2eff4c20384c1
+  cmake -G Ninja -Wno-dev -B build -DCMAKE_BUILD_TYPE=Release '-DCMAKE_C_FLAGS=-g1 -O3' \
+    '-DCMAKE_CXX_FLAGS=-g1 -O3 -fpermissive' -DSRB2_CONFIG_DEV_BUILD=OFF \
+    -DCMAKE_INSTALL_PREFIX=/usr -DSRB2_SDL2_EXE_NAME=ringracers -DACSVM_INSTALL_LIB=OFF
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install RingRacers-e3daa1bbef09497fbd62668315d2eff4c20384c1/build
+  install -d "$pkgdir/usr/bin/"
+  mv "$pkgdir/usr/ringracers" "$pkgdir/usr/bin/"
+  install -Dm644 RingRacers-e3daa1bbef09497fbd62668315d2eff4c20384c1/srb2.png \
+    "$pkgdir/usr/share/pixmaps/org.kartkrew.RingRacers.png"
+  install -Dm644 org.kartkrew.RingRacers.desktop \
+    "$pkgdir/usr/share/applications/org.kartkrew.RingRacers.desktop"
+}

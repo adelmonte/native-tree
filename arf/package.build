@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=arf
+pkgver=0.7.4
+pkgrel=1
+pkgdesc="A modern R console"
+arch=(x86_64)
+url="https://github.com/eitsupi/arf"
+license=(MIT)
+depends=(libgcc glibc)
+makedepends=(rust)
+conflicts=(arf-bin)
+options=('!lto')
+source=("arf-$pkgver.tar.gz::https://github.com/eitsupi/arf/archive/v$pkgver.tar.gz")
+sha512sums=('684569a138374c9dd6cdaaeeda7fd52eb85ae17c9a4a11ba3cbd7ab4052402ae6ac86623d4c504d29422bcbdcaa144d32ee3e90125734bf3c5b1cf8f6f5efbdd')
+
+prepare() {
+  cd "arf-$pkgver"
+  cargo fetch --locked
+}
+
+build() {
+  cd "arf-$pkgver"
+  cargo build --offline --release --locked
+}
+
+package() {
+  install -Dm755 "$srcdir/arf-$pkgver/target/release/arf" "$pkgdir/usr/bin/arf"
+  install -Dm644 "$srcdir/arf-$pkgver/LICENSE.md" "$pkgdir/usr/share/licenses/arf/LICENSE"
+}

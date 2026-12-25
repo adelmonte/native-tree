@@ -1,0 +1,59 @@
+# Maintainer: adelmonte
+
+pkgname=python-langsmith
+pkgver=0.16.9
+pkgrel=1
+pkgdesc="Client library to connect to the LangSmith Observability and Evaluation Platform"
+arch=(any)
+url="https://github.com/langchain-ai/langsmith-python"
+license=(MIT)
+depends=(
+  python
+  python-anyio
+  python-distro
+  python-httpx2
+  python-orjson
+  python-packaging
+  python-pydantic
+  python-requests
+  python-requests-toolbelt
+  python-sniffio
+  python-typing_extensions
+  python-uuid-utils
+  python-websockets
+  python-xxhash
+  python-zstandard
+)
+makedepends=(
+  git
+  python-build
+  python-hatch-fancy-pypi-readme
+  python-hatchling
+  python-installer
+  python-wheel
+)
+optdepends=(
+  'python-httpx-aiohttp: aiohttp HTTP backend'
+  'python-langchain-core: LangChain runnable integration support'
+  'python-mcp: MCP client and server tracing support'
+  'python-cachetools: LiveKit and Pipecat tracing support'
+  'python-pytest: LangSmith pytest plugin support'
+  'python-rich: enhanced pytest output support'
+  'python-vcrpy: VCR support'
+  'python-opentelemetry-api: OpenTelemetry tracing support'
+  'python-opentelemetry-sdk: OpenTelemetry tracing support'
+  'python-opentelemetry-exporter-otlp-proto-http: OpenTelemetry export support'
+)
+source=("https://files.pythonhosted.org/packages/source/l/langsmith/langsmith-$pkgver.tar.gz")
+sha256sums=('b6ad9fc5a779f53fcdaea525822f533a4f146f00e2749abf52074a6dd78d63fb')
+
+build() {
+  cd langsmith-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd langsmith-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

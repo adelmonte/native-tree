@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=ruget
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="Alternative to wget written in Rust"
+arch=(any)
+url="https://github.com/ksk001100/ruget"
+license=(MIT)
+makedepends=(cargo)
+source=("https://github.com/ksk001100/ruget/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('548c8f268646cd0101e977c6bfb02a668b9f10881033f4aceb4a05a2b5484590')
+
+prepare() {
+  cd "ruget-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "ruget-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "ruget-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "ruget-$pkgver"
+  install -Dm755 target/release/ruget -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ruget/LICENSE"
+}

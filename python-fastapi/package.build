@@ -1,0 +1,56 @@
+# Maintainer: adelmonte
+
+pkgname=python-fastapi
+pkgver=0.168.3
+pkgrel=1
+pkgdesc="FastAPI framework, high performance, easy to learn, fast to code, ready for production"
+arch=(any)
+url="https://github.com/fastapi/fastapi"
+license=(MIT)
+depends=(
+  python
+  python-annotated-doc
+  python-anyio
+  python-pydantic
+  python-pydantic-core
+  python-pydantic-extra-types
+  python-pydantic-settings
+  python-starlette
+  python-typing_extensions
+  python-opentelemetry-api
+)
+makedepends=(
+  python-build
+  python-dirty-equals
+  python-installer
+  python-pdm-backend
+  python-wheel
+)
+optdepends=(
+  'hypercorn: for Hypercorn as ASGI server'
+  'python-email-validator: for email validation'
+  'python-itsdangerous: for SessionMiddleware support'
+  'python-jinja: for default starlette template configuration'
+  'python-opentelemetry-sdk: OpenTelemetry instrumentation and telemetry processing'
+  'python-opentelemetry-exporter-otlp-proto-http: export telemetry over OTLP/HTTP'
+  'python-orjson: for ORJSONResponse'
+  'python-python-multipart: for form parsing support'
+  'python-pyyaml: for starlette SchemaGenerator support'
+  'python-httpx: for TestClient support'
+  'python-strawberry-graphql: for GraphQL support'
+  'python-ujson: for faster JSON parsing and UJSONResponse'
+  'uvicorn: for Uvicorn as ASGI server'
+)
+source=("https://files.pythonhosted.org/packages/source/f/fastapi/fastapi-$pkgver.tar.gz")
+sha256sums=('cf94ae7ed632d1aefcd67c57367eef87550e553be913298775648f731fcc6c02')
+
+build() {
+  cd fastapi-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd fastapi-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

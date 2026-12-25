@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=everest-mons
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="Commandline Everest installer and mod manager for Celeste"
+arch=(any)
+url="https://mons.coloursofnoise.ca/"
+license=(MIT)
+depends=(
+  python
+  python-dnfile
+  python-pefile
+  python-click
+  python-tqdm
+  python-xxhash
+  python-pyyaml
+  python-urllib3
+  python-platformdirs
+)
+makedepends=(python-setuptools python-setuptools-scm python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/m/mons/mons-$pkgver.tar.gz")
+sha256sums=('135c814f06784f60b7b17a0b1b3d2401cbdab34abcb4ee806a2cf7487ad3e191')
+
+build() {
+  cd mons-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd mons-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

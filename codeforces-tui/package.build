@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=codeforces-tui
+pkgver=0.2.3
+pkgrel=1
+pkgdesc="Terminal UI for Codeforces practice"
+arch=(x86_64)
+url="https://github.com/simonwinther/codeforces-tui"
+license=(unknown)
+makedepends=(go)
+optdepends=(
+  'python: system Python for optional cloudscraper submit flow'
+  'chromium: browser-backed auth and diagnostics'
+  'firefox: browser cookie auth and user-agent detection'
+)
+provides=(cftui codeforce-tui)
+conflicts=(cftui codeforce-tui)
+source=("codeforces-tui-$pkgver.tar.gz::https://github.com/simonwinther/codeforces-tui/releases/download/v$pkgver/codeforces-tui-$pkgver.tar.gz")
+sha256sums=('30f79fa9c0f2879149a6c004321c1391a79eff8cd31549dc060d4580d6b61dd9')
+
+prepare() {
+  cd "codeforces-tui-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "codeforces-tui-$pkgver"
+  export CGO_ENABLED=0
+  export GOFLAGS='-buildvcs=false -mod=readonly -trimpath'
+  go build -ldflags \
+    "-X main.version=v$pkgver -X main.commit=22705c3 -X main.date=2026-06-06T04:13:30Z" -o cftui \
+    ./cmd/cftui
+}
+
+package() {
+  cd "codeforces-tui-$pkgver"
+  install -Dm755 cftui "$pkgdir/usr/bin/cftui"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/codeforces-tui/README.md"
+}

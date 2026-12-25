@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=smartgit
+pkgver=26.1.057
+pkgrel=1
+pkgdesc="Git client with Hg and SVN support."
+arch=(x86_64)
+url="https://www.smartgit.dev/"
+license=(LicenseRef-custom)
+depends=(desktop-file-utils git gtk3 which)
+optdepends=('mercurial: hg repositories support')
+source=(
+  "https://download.smartgit.dev/smartgit/smartgit-26_1_057-linux-amd64.tar.gz"
+  "smartgit.desktop"
+)
+sha256sums=(
+  'a33ec72fbc46132fae1ee26488fa185fdc4db9db7b7889bb43d5ffe7dda3096f'
+  '484460643ac06a50eaaee70a1013eb47585f6a29bf1d3396832a75ad854a70b2'
+)
+
+package() {
+  install -d "$pkgdir/usr/share/licenses/smartgit"
+  mv smartgit/licenses/* "$pkgdir/usr/share/licenses/smartgit"
+  ln -s /opt/smartgit/license.html "$pkgdir/usr/share/licenses/smartgit"
+  rmdir smartgit/licenses
+  install -d "$pkgdir/opt"
+  mv smartgit "$pkgdir/opt/smartgit"
+  install -Dm644 smartgit.desktop "$pkgdir/usr/share/applications/smartgit.desktop"
+  install -d "$pkgdir/usr/share/icons/hicolor"
+  cd "$pkgdir/usr/share/icons/hicolor"
+  for _size in 32 48 64 128 256; do
+    install -d "${_size}x$_size/apps"
+    ln -s "/opt/smartgit/bin/smartgit-$_size.png" "${_size}x$_size/apps/smartgit.png"
+  done
+  chmod 755 "$pkgdir/opt/smartgit/bin/smartgit.sh"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/smartgit/bin/smartgit.sh "$pkgdir/usr/bin/smartgit"
+}

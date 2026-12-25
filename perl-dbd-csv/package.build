@@ -1,0 +1,55 @@
+# Maintainer: adelmonte
+
+pkgname=perl-dbd-csv
+pkgver=0.62
+pkgrel=1
+pkgdesc="DBI driver for CSV files"
+arch=(any)
+url="https://metacpan.org/release/DBD-CSV"
+license=(PerlArtistic GPL)
+depends=(perl-dbi 'perl-sql-statement>=1.405' 'perl-text-csv-xs>=1.01' 'perl>=5.8.1')
+makedepends=('perl-dbi>=1.628')
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/H/HM/HMBRAND/DBD-CSV-$pkgver.tgz")
+sha512sums=('088b182c502725ea63ed5d7d618560bbdb58ce4dd37e5b536c9ba88b4b5c5ee79f20026512950a009b6d82f0db83a870588af2ab63d46bf9cfa88094133b4239')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/DBD-CSV-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "DBD-CSV-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "DBD-CSV-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

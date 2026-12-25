@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-async-task-runner
+pkgver=1.0.3
+pkgrel=1
+pkgdesc="An asyncio-based asynchronous task runner, ready to use out of the box"
+arch=(any)
+url="https://pypi.org/project/async-task-runner/"
+license=(MIT)
+depends=(python)
+makedepends=(
+  python-setuptools
+  python-wheel
+  python-build
+  python-installer
+  python-uv-build
+  python-hatchling
+)
+source=("https://files.pythonhosted.org/packages/source/a/async_task_runner/async_task_runner-$pkgver.tar.gz")
+sha256sums=('ab995709daa71da027e2fadd6887aace65448d667bc9debed219461bb61ed889')
+
+build() {
+  cd "async_task_runner-$pkgver/"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd "async_task_runner-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/python-async-task-runner/README.md"
+}

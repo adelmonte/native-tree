@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=lefthook
+pkgver=2.3.3
+pkgrel=1
+pkgdesc="Git hooks manager"
+arch=(x86_64)
+url="https://github.com/evilmartians/lefthook"
+license=(MIT)
+makedepends=('go>=1.27')
+source=("https://github.com/evilmartians/lefthook/archive/v$pkgver.tar.gz")
+sha256sums=('e5dfe418bcacd852bdeb2f2b77a550650043c18f20232d4d192e3c7c3d982173')
+
+prepare() {
+  cd "lefthook-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "lefthook-$pkgver"
+  go build -trimpath -buildmode=pie -mod=readonly -modcacherw -ldflags \
+    "-linkmode external -extldflags \"$LDFLAGS\"" .
+}
+
+package() {
+  cd "lefthook-$pkgver"
+  install -Dm755 lefthook "$pkgdir/usr/bin/lefthook"
+}

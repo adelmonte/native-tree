@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=xidlehook-withdrawnwin
+pkgver=0.10.1
+pkgrel=1
+pkgdesc="xautolock rewrite in Rust, with a few extra features (withdrawn window patched fork)"
+arch=(x86_64)
+url="https://github.com/realSaltyFish/xidlehook"
+license=(MIT)
+depends=(libpulse libxcb)
+makedepends=(rust libxss python)
+provides=(xidlehook)
+conflicts=(xidlehook)
+source=("xidlehook-withdrawnwin-$pkgver.tar.gz::https://github.com/realSaltyFish/xidlehook/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('f2d5d400031a1a4aeeb6950fd04ff51350628153ec9c4d74d9d9f1070e827cb5')
+
+prepare() {
+  cd "xidlehook-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "xidlehook-$pkgver"
+  cargo build --offline --release
+}
+
+check() {
+  cd "xidlehook-$pkgver"
+  cargo test --offline --manifest-path xidlehook-core/Cargo.toml
+  cargo test --offline --all-features --manifest-path xidlehook-core/Cargo.toml
+  cargo test --offline --manifest-path xidlehook-daemon/Cargo.toml
+  cargo test --offline --all-features --manifest-path xidlehook-daemon/Cargo.toml
+}
+
+package() {
+  cd "xidlehook-$pkgver"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/xidlehook-withdrawnwin/LICENSE"
+  install -Dm755 target/release/xidlehook{,-client} -t "$pkgdir/usr/bin"
+}

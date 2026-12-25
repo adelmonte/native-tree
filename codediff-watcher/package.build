@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=codediff-watcher
+pkgver=0.52.0
+pkgrel=1
+pkgdesc="Native repository watcher for codediff.nvim"
+arch=(x86_64)
+url="https://github.com/esmuellert/codediff"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/esmuellert/codediff.git#commit=6c038fed6dbf9c9836692464874bd7f535f6c88e")
+sha256sums=('SKIP')
+
+prepare() {
+  cd codediff
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd codediff
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd codediff
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

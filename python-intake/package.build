@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=python-intake
+pkgver=2.0.9
+pkgrel=1
+pkgdesc="Data load and catalog system"
+arch=(any)
+url="https://github.com/ContinuumIO/intake"
+license=(BSD-2-Clause)
+depends=(
+  python
+  python-dask
+  python-entrypoints
+  python-fsspec
+  python-jinja
+  python-msgpack
+  python-networkx
+  python-pandas
+  python-platformdirs
+  python-pyyaml
+)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/intake/intake.git#commit=07f01815c542b526ee534f631038cf90a17a4002")
+sha256sums=('SKIP')
+
+build() {
+  cd intake
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd intake
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

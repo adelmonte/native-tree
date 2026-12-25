@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=gopanel-bin
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="A control panel that is written in Golang and is able to manage Caddy 2"
+arch=(x86_64)
+url="https://gitlab.com/xiayesuifeng/gopanel"
+license=(GPLv3)
+depends=(caddy)
+makedepends=(unzip)
+backup=(etc/gopanel/config.json)
+source=("gopanel-$pkgver.zip::https://gitlab.com/xiayesuifeng/gopanel/-/jobs/artifacts/$pkgver/download?job=build-gopanel")
+sha256sums=('87d4ebe76f052ab769989f581130521d3a9bd51c9d1d10a1dd9d9a2646292ddb')
+
+package() {
+  cd gopanel
+  install -d "$pkgdir/etc/gopanel/app.conf.d"
+  install -d "$pkgdir/usr/share/gopanel"
+  install -Dm755 gopanel "$pkgdir/usr/bin/gopanel"
+  install -Dm644 config.default.json "$pkgdir/etc/gopanel/config.json"
+  sed -i 's|http://localhost:2019|unix//run/caddy/admin.socket|g' "$pkgdir/etc/gopanel/config.json"
+  cp -rf web "$pkgdir/usr/share/gopanel/web"
+  chmod -R 0644 "$pkgdir/usr/share/gopanel/web"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-magicgui
+pkgver=0.10.2
+pkgrel=1
+pkgdesc="Build GUIs from python functions, using magic.  (napari/magicgui)"
+arch=(any)
+url="https://github.com/pyapp-kit/magicgui"
+license=(MIT)
+depends=(
+  python
+  python-typing_extensions
+  python-superqt
+  python-psygnal
+  python-docstring-parser
+)
+makedepends=(python-hatch-vcs python-hatchling git python-build python-installer)
+source=("git+https://github.com/pyapp-kit/magicgui.git#commit=34ddfed8362551436fcefa677de7afc4612242b6")
+sha256sums=('SKIP')
+
+build() {
+  cd magicgui
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd magicgui
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

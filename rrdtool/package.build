@@ -7,8 +7,11 @@ pkgdesc="Data logging and graphing application"
 arch=(x86_64)
 url="https://www.rrdtool.org"
 license=('GPL-2.0-or-later')
+choices=('+lua: Lua in it'
+         '+ruby: Ruby in it'
+         '+tcl: Tcl in it')
 depends=('libxml2' 'pango' 'ttf-dejavu')
-makedepends=('git' 'intltool' 'ruby' 'python-setuptools' 'python-wheel' 'python-installer' 'tcl' 'lua51')
+makedepends=('git' 'intltool' $(pick ruby 'ruby') 'python-setuptools' 'python-wheel' 'python-installer' $(pick tcl 'tcl') $(pick lua 'lua51'))
 optdepends=('perl: to use corresponding binding'
             'tcl: to use corresponding binding'
             'python: to use corresponding binding'
@@ -43,8 +46,8 @@ build() {
     CFLAGS+=" -Wno-incompatible-pointer-types" \
     ./configure --with-systemdsystemunitdir=no --prefix=/usr --localstatedir=/var --disable-rpath \
     --enable-perl --enable-perl-site-install --with-perl-options='INSTALLDIRS=vendor' \
-    --enable-ruby --enable-ruby-site-install --enable-python \
-    --enable-lua --enable-lua-site-install --enable-tcl --disable-libwrap
+    $(pick ruby --enable-ruby --disable-ruby) --enable-ruby-site-install --enable-python \
+    $(pick lua --enable-lua --disable-lua) --enable-lua-site-install $(pick tcl --enable-tcl --disable-tcl) --disable-libwrap
   make
 }
 

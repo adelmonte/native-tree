@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=decentr-browser
+pkgver=1.6.0
+pkgrel=1
+pkgdesc="A secure browser that gives you access to the blockchain"
+arch=(x86_64)
+url="https://decentr.net"
+license=(Apache)
+conflicts=(decentr-browser-unstable-bin)
+source=("https://decentr.net/Ubuntu_X64_Decentr_$pkgver.zip")
+sha256sums=('b89d1ab0fa0b90bc1faf90def6f0fadd45589d4f60e0f5c75aa9c3cbb4cef1f9')
+
+package() {
+  bsdtar -xf "$srcdir/decentr-browser-stable_"*_amd64.deb -C "$srcdir/"
+  bsdtar -xf "$srcdir/data.tar.xz" -C "$pkgdir/"
+  for i in 16x16 24x24 32x32 48x48 64x64 128x128 256x256; do
+    install -Dm644 "$pkgdir/opt/decentr.org/decentr/product_logo_${i/x*/}.png" \
+      "$pkgdir/usr/share/icons/hicolor/$i/apps/decentr-browser.png"
+  done
+  sed -i -e '/Exec=/i\StartupWMClass=Decentr-browser' -e 's/x-scheme-handler\/ftp;\?//g' \
+    "$pkgdir/usr/share/applications/decentr-browser.desktop"
+  rm -r "$pkgdir/etc/cron.daily/" "$pkgdir/opt/decentr.org/decentr/cron/" \
+    "$pkgdir/opt/decentr.org/decentr/product_logo_"*.{png,xpm} "$pkgdir/usr/share/menu/"
+}

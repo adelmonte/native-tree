@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=bishop
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Command-line utility for visualizing data using The Drunken Bishop algorithm"
+arch=(x86_64)
+url="https://github.com/AbsurdlySuspicious/bishop.rs"
+license=(MIT Apache)
+makedepends=(rust cargo)
+source=("bishop.tar.gz::https://github.com/AbsurdlySuspicious/bishop.rs/archive/app_$pkgver.tar.gz")
+sha256sums=('d9e42a162df51055e51893a75650e2da71b4aaaa201fa72cc1609983f61a3c45')
+
+prepare() {
+  cd "bishop.rs-app_$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "bishop.rs-app_$pkgver"
+  cargo build --offline --all --release --locked
+}
+
+check() {
+  cd "bishop.rs-app_$pkgver"
+  cargo test --offline --all --release --locked
+}
+
+package() {
+  install -Dm755 "$srcdir/bishop.rs-app_$pkgver/target/release/bishop" -t "$pkgdir/usr/bin"
+}

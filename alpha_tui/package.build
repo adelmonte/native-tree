@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=alpha_tui
+pkgver=1.8.1
+pkgrel=1
+pkgdesc="A TUI for interpreting and debugging programs written in alpha-notation"
+arch=(x86_64)
+url="https://github.com/LMH01/alpha_tui"
+license=(GPL-3.0-only)
+depends=(gcc-libs glibc)
+makedepends=(cargo)
+checkdepends=(cargo)
+source=("alpha_tui-$pkgver.tar.gz::https://github.com/LMH01/alpha_tui/archive/v$pkgver.tar.gz")
+sha256sums=('c8e9b6742a639daa8e2e0bb953ace1a394d0d989dba506906f655420d633f761')
+
+prepare() {
+  cd "alpha_tui-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "alpha_tui-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "alpha_tui-$pkgver"
+  cargo test --frozen --release --all-features
+}
+
+package() {
+  cd "alpha_tui-$pkgver"
+  install -Dm755 target/release/alpha_tui -t "$pkgdir/usr/bin/"
+  install -Dm644 {CONTRIBUTING,README}.md -t "$pkgdir/usr/share/alpha_tui"
+  install -Dm644 examples/*.json -t "$pkgdir/usr/share/alpha_tui/examples"
+  install -Dm644 examples/programs/*.alpha -t "$pkgdir/usr/share/alpha_tui/examples/programs"
+  install -Dm644 themes/*.{md,json} -t "$pkgdir/usr/share/alpha_tui/themes"
+  install -Dm644 themes/llm-generated/*.json -t "$pkgdir/usr/share/alpha_tui/themes/llm-generated"
+  install -Dm644 docs/*.md -t "$pkgdir/usr/share/doc/alpha_tui"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/alpha_tui"
+}

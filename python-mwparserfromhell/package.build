@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+_name=mwparserfromhell
+pkgname=python-$_name
+pkgver=0.7.3
+pkgrel=1
+pkgdesc="A Python parser for MediaWiki wikicode"
+arch=(x86_64)
+url="https://github.com/earwig/mwparserfromhell"
+license=(MIT)
+depends=(
+  glibc
+  python
+)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+checkdepends=(
+  python-pytest
+)
+source=(
+  $pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz
+)
+b2sums=('7a048de4fdd769ec818846ecaecab1826b00ac29b1617fae8dfd8cd81a50fc3e4fbb94340a17d15205cb0ec331920a6c88df439d613c0ab807ceda21afbe525a')
+
+build() {
+  cd $_name-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd $_name-$pkgver
+  local python_version=$(python -c 'import sys; print("".join(map(str, sys.version_info[:2])))')
+  PYTHONPATH="$PWD/build/lib.linux-$CARCH-cpython-$python_version" pytest
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd $_name-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -vDm 644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname/
+}

@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgname=perl-module-compile
+pkgver=0.38
+pkgrel=1
+pkgdesc="Perl Module Compilation"
+arch=(any)
+url="https://metacpan.org/release/Module-Compile"
+license=(PerlArtistic GPL)
+depends=('perl-digest-sha1>=2.13' perl-capture-tiny)
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/I/IN/INGY/Module-Compile-$pkgver.tar.gz")
+sha512sums=('50f17cf6e88f9834d69944e64a46b2ca260824220cf09fe962c29dd36a8d0cdd7a2d59c7e0cf360a7fb506252cdea3b13b99437e443735b35c7a713a0bea1f31')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Module-Compile-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Module-Compile-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "Module-Compile-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

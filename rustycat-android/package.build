@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=rustycat-android
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="A colorful Android logcat viewer with package filtering"
+arch=(x86_64)
+url="https://github.com/cesarferreira/rustycat"
+license=(MIT)
+depends=(glibc gcc-libs libgit2)
+makedepends=(rust pkgconf openssl)
+provides=(rcat)
+conflicts=(rustycat)
+source=("rustycat-$pkgver.crate::https://crates.io/api/v1/crates/rustycat-android/$pkgver/download")
+sha256sums=('75880986cef5802279e20813643e4b25132c95be42d60eac6a491ff18a76edcd')
+
+prepare() {
+  cd "rustycat-android-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "rustycat-android-$pkgver"
+  RUSTFLAGS=--remap-path-prefix="$PWD=/build/" cargo build --offline --release --locked
+}
+
+package() {
+  cd "rustycat-android-$pkgver"
+  install -Dm755 target/release/rcat "$pkgdir/usr/bin/rcat"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/rustycat-android/README.md"
+}

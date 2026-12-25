@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=webanalyze
+pkgver=0.4.6
+pkgrel=1
+pkgdesc="Tool to uncover technologies used on websites"
+arch=(x86_64)
+url="https://github.com/rverton/webanalyze"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/rverton/webanalyze.git#commit=1c20ce23d4aece1bd3d0fcb3f666e98d2fcd214f")
+sha256sums=('SKIP')
+
+prepare() {
+  cd webanalyze
+  go mod download -modcacherw
+}
+
+build() {
+  cd webanalyze
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd webanalyze
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

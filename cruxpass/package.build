@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=cruxpass
+pkgver=2.0.3
+pkgrel=1
+pkgdesc="A minimal CLI password manager designed to be simple, dependency-light, and transparent"
+arch=(x86_64)
+url="https://github.com/c0d-0x/cruxpass"
+license=(MIT)
+depends=(glibc sqlcipher libsodium)
+makedepends=(make gcc git)
+options=('!strip')
+source=("git+https://github.com/c0d-0x/cruxpass.git#tag=v$pkgver")
+sha256sums=('89496b7c40262b449ff01ab12c826b2967561ebdb5d8f573f35032f63253e27e')
+
+build() {
+  cd cruxpass/
+  make
+  mkdir -p completions
+  ./bin/cruxpass completion zsh > ./completions/cruxpass.zsh
+  ./bin/cruxpass completion bash > ./completions/cruxpass.bash
+  ./bin/cruxpass completion fish > ./completions/cruxpass.fish
+}
+
+package() {
+  cd cruxpass/
+  install -Dm755 bin/cruxpass "$pkgdir/usr/bin/cruxpass"
+  install -Dm644 ./completions/cruxpass.zsh "$pkgdir/usr/share/zsh/site-functions/_cruxpass"
+  install -Dm644 ./completions/cruxpass.bash "$pkgdir/usr/share/bash-completion/completions/cruxpass"
+  install -Dm644 ./completions/cruxpass.fish "$pkgdir/usr/share/fish/vendor_completions.d/cruxpass.fish"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/cruxpass/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/cruxpass/LICENSE"
+}

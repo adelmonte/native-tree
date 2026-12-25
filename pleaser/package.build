@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=pleaser
+pkgver=0.5.5
+pkgrel=1
+pkgdesc="please, a sudo like program with regex support written in rust, get involved!"
+arch=(any)
+url="https://gitlab.com/edneville/please"
+license=(GPL3)
+depends=(gcc-libs)
+makedepends=(cargo git)
+backup=(etc/please.ini,etc/pam.d/please,etc/pam.d/pleaseedit)
+source=("https://gitlab.com/edneville/please/-/archive/v$pkgver/please-v$pkgver.tar.gz")
+sha512sums=('8d8b05a06accdbd2ed5c9afed44e0c13c66d21970f9408aa6f72d7e1f3cc920d7c3c884ac7502e64def1dccfa72828d0702aba9a5db023999a3a3eba50bca3a7')
+
+prepare() {
+  cd "please-v$pkgver"
+  cargo fetch --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "please-v$pkgver"
+  cargo build --release --frozen --all-targets
+}
+
+check() {
+  cd "please-v$pkgver"
+  cargo test --release --frozen || true
+}
+
+package() {
+  cd "please-v$pkgver"
+  install -Dm4755 target/release/please -t "$pkgdir/usr/bin"
+  install -Dm4755 target/release/pleaseedit -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/pleaser"
+  install -Dm644 examples/please.ini -t "$pkgdir/usr/share/doc/pleaser"
+  install -Dm644 man/please.1 -t "$pkgdir/usr/share/man/man1"
+  install -Dm644 man/please.ini.5 -t "$pkgdir/usr/share/man/man5"
+  install -Dm600 examples/please.ini -t "$pkgdir/etc"
+  install -Dm644 completions/bash/please -t "$pkgdir/etc/bash_completion.d"
+  install -Dm644 completions/zsh/_please -t "$pkgdir/usr/share/zsh/functions/Completion/Unix"
+  install -d "$pkgdir/etc/please.d"
+  printf '%s\n' '#%PAM-1.0' 'auth            include         system-auth' \
+    'account         include         system-auth' 'session         include         system-auth' > \
+    "$srcdir/please.pam"
+  install -Dm644 "$srcdir/please.pam" "$pkgdir/etc/pam.d/pleaseedit"
+  install -Dm644 "$srcdir/please.pam" "$pkgdir/etc/pam.d/please"
+}

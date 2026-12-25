@@ -1,0 +1,55 @@
+# Maintainer: adelmonte
+
+pkgname=piper-tts
+pkgver=1.9.2
+pkgrel=1
+pkgdesc="Fast and local neural text-to-speech engine"
+arch=(x86_64)
+url="https://github.com/OHF-Voice/piper1-gpl"
+license=(GPL-3.0-or-later)
+depends=(glibc onnxruntime python-numpy python-onnxruntime python-pathvalidate)
+makedepends=(
+  git
+  python-setuptools
+  python-build
+  python-installer
+  python-wheel
+  python-scikit-build
+  cmake
+  ninja
+)
+optdepends=(
+  'espeak-ng: dictionaries'
+  'python-flask: http server'
+  'python-onnx: patch voice with alignment'
+  'python-pytorch: train'
+)
+source=("git+https://github.com/OHF-Voice/piper1-gpl.git#tag=v$pkgver")
+sha256sums=('f5392d2fbf561989a92f91aae1dc66d1395ec3eb70ae8f3fe2d33f152395a3e4')
+
+prepare() {
+  cd piper1-gpl
+  sed -i 's/"cmake", "ninja"//' pyproject.toml
+  sed -i 's/"piper",//' setup.py
+}
+
+build() {
+  cd piper1-gpl
+  python -m build --wheel --no-isolation
+  cmake -B build -S libpiper -DCMAKE_INSTALL_PREFIX=/usr -DPIPER_BUILD_TESTS=ON
+  cmake --build build
+}
+
+check() {
+  ctest --test-dir piper1-gpl/build --output-on-failure
+}
+
+package() {
+  cd piper1-gpl
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  DESTDIR="$pkgdir" cmake --install build
+  rm "$pkgdir/usr/bin/piper"
+  rm "$pkgdir/usr/CMakeLists.txt"
+  rm "$pkgdir/usr/COPYING"
+  rm -r "$pkgdir/usr/share"
+}

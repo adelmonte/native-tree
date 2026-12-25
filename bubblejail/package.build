@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=bubblejail
+pkgver=0.10.4
+pkgrel=1
+pkgdesc="Bubblewrap based sandboxing utility"
+arch=(x86_64)
+url="https://github.com/igo95862/bubblejail"
+license=(GPL-3.0-or-later)
+depends=(
+  python
+  python-pyxdg
+  bubblewrap
+  python-tomli-w
+  python-cattrs
+  xdg-dbus-proxy
+  hicolor-icon-theme
+  python-pyqt6
+  desktop-file-utils
+  libnotify
+)
+makedepends=(meson python-jinja scdoc gcc linux-headers)
+optdepends=(
+  'bash-completion: completions for bash shell'
+  'fish: completions for fish shell'
+  'slirp4netns: Namespaced networking stack'
+  'passt: Another namespace network stack with extra features'
+  'flatpak-xdg-utils: open files from sandbox with xdg-desktop-portals'
+)
+source=(
+  "https://github.com/igo95862/bubblejail/releases/download/$pkgver/bubblejail-$pkgver.tar.xz"
+  "https://github.com/igo95862/bubblejail/releases/download/$pkgver/bubblejail-$pkgver.tar.xz.sig"
+)
+sha512sums=(
+  '14cf538a980c4eec61567e29146b0b00cabb263c20bfa8191d7e4d314d4894904486d4092c268e46d9c1b292faa96fcfd55bc3389c6af47cdc34f158c8264562'
+  'SKIP'
+)
+validpgpkeys=('5A3D06576A6A67443DFBE856F1A55E62951B2143')
+
+build() {
+  buildbot-meson "$srcdir/bubblejail-$pkgver" build -Duse-vendored-python-lxns=enabled --wipe
+  meson compile -C build
+}
+
+package() {
+  DESTDIR="$pkgdir" meson install -C build
+}

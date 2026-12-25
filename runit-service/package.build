@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=runit-service
+pkgver=a0.2.2
+pkgrel=1
+pkgdesc="A custom tool to manage runit services."
+arch=(x86_64)
+url="https://gitlab.com/SimplyCEO/runit-service"
+license=(GPL-2.0-or-later)
+depends=(runit)
+makedepends=(make)
+optdepends=(gcc clang tcc)
+source=("runit-service-$pkgver.tar.gz::https://gitlab.com/SimplyCEO/runit-service/-/archive/$pkgver/runit-service-$pkgver.tar.gz")
+sha256sums=('41a5481f040f34380c1cdd2ca72b1d3fa75572f77340573a2f1689051eb04412')
+
+build() {
+  cd "runit-service-$pkgver"
+  make
+}
+
+package() {
+  cd "runit-service-$pkgver"
+  install -Dm755 bin/runit-service "$pkgdir/usr/bin/runit-service"
+  install -Dm755 service/runit-journal/run "$pkgdir/etc/runit/sv/runit-journal/run"
+  make clean
+}

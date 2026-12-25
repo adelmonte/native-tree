@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=python-anthropic
+pkgver=2.24.0
+pkgrel=1
+pkgdesc="Python client library for the Anthropic API"
+arch=(any)
+url="https://github.com/anthropics/anthropic-sdk-python"
+license=(Apache-2.0 MIT BSD-3-Clause)
+depends=(
+  python
+  python-anyio
+  python-docstring-parser
+  python-httpx2
+  python-jiter
+  python-opentelemetry-api
+  python-pydantic
+  python-sniffio
+  python-typing_extensions
+)
+makedepends=(
+  git
+  python-build
+  python-hatch-fancy-pypi-readme
+  python-hatchling
+  python-installer
+)
+optdepends=(
+  'python-aiohttp: aiohttp HTTP backend'
+  'python-boto3: AWS Bedrock support'
+  'python-google-auth: Google Cloud and Vertex AI support'
+  'python-mcp: MCP tool integration'
+  'python-requests: Google Cloud and Vertex AI support'
+  'python-standardwebhooks: webhook signature verification'
+)
+source=("https://files.pythonhosted.org/packages/source/a/anthropic/anthropic-$pkgver.tar.gz")
+sha256sums=('bb6f35e449a472d7ae2997c4228e4e6b61b88260e0a4f92ac7b1e0e5f63d2c4b')
+
+build() {
+  cd anthropic-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd anthropic-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE LICENSE-MIT -t "$pkgdir/usr/share/licenses/$pkgname"
+}

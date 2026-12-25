@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=fafarunner-bin
+pkgver=3.2.2
+pkgrel=1
+pkgdesc="Enjoy smooth gameplay, stunning graphics, and endless fun"
+arch=(x86_64)
+url="https://github.com/fafarunner/fafarunner"
+license=(MIT)
+depends=(fuse2 xdg-user-dirs libayatana-appindicator)
+provides=(fafarunner)
+conflicts=(fafarunner)
+source=("https://github.com/fafarunner/fafarunner/releases/download/v$pkgver.397/fafarunner-$pkgver.397-linux-amd64.deb")
+sha256sums=('ea2bc0ebd0c170f9499887487f65814699a9754d649c2f77bb40a529e68d78ca')
+
+prepare() {
+  tar -xf data.tar.zst
+}
+
+build() {
+  sed -i -E /^Version=/d "$srcdir/usr/share/applications/fafarunner.desktop"
+}
+
+package() {
+  install -Dm644 "$srcdir/usr/share/applications/fafarunner.desktop" \
+    "$pkgdir/usr/share/applications/fafarunner.desktop"
+  install -dm644 "$pkgdir/usr/share/icons/"
+  cp -a "$srcdir/usr/share/icons" "$pkgdir/usr/share"
+  for res in 128x128 256x256; do
+    mv "$pkgdir/usr/share/icons/hicolor/$res/apps/fafarunner.png" \
+      "$pkgdir/usr/share/icons/hicolor/$res/apps/fafarunner.png"
+  done
+  install -d "$pkgdir/opt/fafarunner/"
+  cp -a "$srcdir/opt/fafarunner/." "$pkgdir/opt/fafarunner"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/fafarunner/fafarunner "$pkgdir/usr/bin/fafarunner"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=kittycad-kcl-lsp
+pkgver=0.1.71
+pkgrel=1
+pkgdesc="KittyCAD KCL language server"
+arch=(x86_64)
+url="https://github.com/KittyCAD/kcl-lsp"
+license=(MIT)
+depends=(glibc)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/KittyCAD/kcl-lsp.git#commit=46ff41ceb1baf479227691bc0b6c271cbe63c4c3")
+sha256sums=('SKIP')
+
+prepare() {
+  cd kcl-lsp
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd kcl-lsp
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd kcl-lsp
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

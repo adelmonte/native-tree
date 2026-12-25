@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=grimoire-bin
+pkgver=1.36.0
+pkgrel=1
+pkgdesc="Mod manager and companion tool for Deadlock (GameBanana browser, hero locker, crosshair designer)"
+arch=(x86_64)
+url="https://github.com/Slush97/grimoire"
+license=(MIT)
+depends=(gtk3 nss alsa-lib libxss libnotify)
+provides=('grimoire=1.36.0')
+conflicts=(grimoire)
+options=('!emptydirs' '!strip')
+source=("grimoire-${pkgver}.deb::https://github.com/Slush97/grimoire/releases/download/v${pkgver}/grimoire_${pkgver}_amd64.deb")
+sha256sums=('d43e3e171bce10b4dfcfe1bd86589efdcb1f872f207f0c76a2621e40ccba9b25')
+
+package() {
+  bsdtar -xf "grimoire-$pkgver.deb" data.tar.xz
+  bsdtar -xf data.tar.xz -C "$pkgdir/"
+  chmod 4755 "$pkgdir/opt/Grimoire/chrome-sandbox"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/Grimoire/grimoire "$pkgdir/usr/bin/grimoire"
+  rm -rf "$pkgdir/usr/share/doc"
+}

@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-hatch-sphinx
+pkgver=0.0.5
+pkgrel=1
+pkgdesc="Hatchling build plugin for Sphinx documentation"
+arch=(any)
+url="https://github.com/llimeht/hatch-sphinx"
+license=(MIT)
+depends=(python python-hatchling python-sphinx)
+makedepends=(python-hatch-vcs git python-build python-installer)
+source=("git+https://github.com/llimeht/hatch-sphinx.git#commit=2924458e8ca76bb5af64d51bbf53b59e4ea96f2d")
+sha256sums=('SKIP')
+
+build() {
+  cd hatch-sphinx
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd hatch-sphinx
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

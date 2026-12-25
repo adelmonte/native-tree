@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=codemap-bin
+pkgver=4.9.0
+pkgrel=1
+pkgdesc="A project brain for your AI. Give LLMs instant architectural context without burning tokens"
+arch=(x86_64)
+url="https://github.com/JordanCoin/codemap"
+license=(MIT)
+depends=(git)
+optdepends=('ast-grep: for dependency flow mode')
+provides=(codemap)
+conflicts=(codemap)
+options=('!strip')
+source=("codemap-bin-${pkgver}-x86_64.tar.gz::https://github.com/JordanCoin/codemap/releases/download/v${pkgver}/codemap_${pkgver}_linux_amd64.tar.gz")
+sha256sums=('7667305ce54591f91d7a53fc12dcd857b0d52a9dfa989b599e8184d64f0bc53d')
+
+package() {
+  install -Dm755 codemap "$pkgdir/usr/bin/codemap"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/codemap-bin/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/codemap-bin/README.md"
+  if [[ -d sg-rules ]]; then
+    install -d "$pkgdir/usr/share/codemap/sg-rules"
+    install -Dm644 sg-rules/* -t "$pkgdir/usr/share/codemap/sg-rules/"
+  fi
+}

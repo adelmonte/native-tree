@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=gobal-player-tui
+pkgver=0.1.20
+pkgrel=1
+pkgdesc="Unofficial TUI app for Global Player radio."
+arch=(x86_64)
+url="https://github.com/jj-style/gobal-player"
+license=(GPL-3.0-or-later)
+depends=(vlc glibc)
+makedepends=('go>=1.22,' git)
+source=("gobal-player-$pkgver.tar.gz::https://github.com/jj-style/gobal-player/archive/v$pkgver.tar.gz")
+sha256sums=('9e6c64f0a45bcbd71e716aecf5416d8305a6bb3c35e15494f135531c592f2d2c')
+
+prepare() {
+  cd "gobal-player-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "gobal-player-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o gobal-player-tui ./cmd/gobal-player-tui
+}
+
+package() {
+  cd "gobal-player-$pkgver"
+  install -Dm755 gobal-player-tui -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/gobal-player-tui"
+}

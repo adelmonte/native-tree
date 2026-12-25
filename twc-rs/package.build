@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=twc-rs
+pkgver=4.1.2
+pkgrel=1
+pkgdesc="Fast CLI and interactive TUI dashboard for managing Timeweb Cloud infrastructure"
+arch=(x86_64)
+url="https://github.com/RAprogramm/twc-rs"
+license=(MIT)
+depends=(glibc libgcc libgcc_s.so)
+makedepends=(cargo)
+options=('!lto')
+source=("twc-rs-$pkgver.tar.gz::https://github.com/RAprogramm/twc-rs/archive/v$pkgver.tar.gz")
+sha256sums=('0013ec2bd57b441f9245f216cc44f5ba7220125fd2eb8d8452b77369810c5ef0')
+
+prepare() {
+  cd "twc-rs-$pkgver"
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  cd "twc-rs-$pkgver"
+  cargo build --frozen --release --all-features
+  ./target/release/twc-rs completions bash > twc-rs.bash
+  ./target/release/twc-rs completions zsh > twc-rs.zsh
+  ./target/release/twc-rs completions fish > twc-rs.fish
+  ./target/release/twc-rs completions nushell > twc-rs.nu
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "twc-rs-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "twc-rs-$pkgver"
+  install -Dm755 target/release/twc-rs -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/twc-rs/"
+  install -Dm644 README.md README.ru.md -t "$pkgdir/usr/share/doc/twc-rs/"
+  install -Dm644 twc-rs.bash "$pkgdir/usr/share/bash-completion/completions/twc-rs"
+  install -Dm644 twc-rs.zsh "$pkgdir/usr/share/zsh/site-functions/_twc-rs"
+  install -Dm644 twc-rs.fish -t "$pkgdir/usr/share/fish/vendor_completions.d/"
+  install -Dm644 twc-rs.nu -t "$pkgdir/usr/share/nushell/vendor/autoload/"
+}

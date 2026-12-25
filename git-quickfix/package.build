@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=git-quickfix
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Commit changes in your git repository to a new branch without leaving the current branch"
+arch=(x86_64)
+url="https://github.com/siedentop/git-quickfix"
+license=(GPL-3.0)
+depends=(glibc openssl)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/siedentop/git-quickfix.git#commit=67d68c88e8529cfefb63efaca40ee235da66108f")
+sha256sums=('SKIP')
+
+prepare() {
+  cd git-quickfix
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd git-quickfix
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd git-quickfix
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

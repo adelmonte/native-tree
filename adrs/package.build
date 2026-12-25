@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=adrs
+pkgver=0.13.1
+pkgrel=1
+pkgdesc="Command-line tool for managing Architectural Decision Records"
+arch=(x86_64)
+url="https://github.com/joshrotenberg/adrs"
+license=(MIT Apache-2.0)
+depends=(glibc oniguruma)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/joshrotenberg/adrs.git#commit=d57b24e3e2f87cf76d4a678e53842a90f1cf228e")
+sha256sums=('SKIP')
+
+prepare() {
+  cd adrs
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd adrs
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd adrs
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

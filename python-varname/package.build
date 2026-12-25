@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-varname
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="A Python library to retrieve variable names from functions or classes"
+arch=(any)
+url="https://github.com/pwwang/python-varname"
+license=(MIT)
+depends=(python python-executing python-typing_extensions)
+makedepends=(python-setuptools python-build python-installer python-wheel python-poetry)
+checkdepends=(python-pytest python-pytest-cov python-pure-eval python-asttokens)
+optdepends=(python-pure-eval python-asttokens)
+source=("python-varname-$pkgver.tar.gz::https://github.com/pwwang/python-varname/archive/refs/tags/$pkgver.tar.gz")
+b2sums=('adf2d193d302b1f1df51420cd54796656615c28d2d41f868ac685de69b4a863491ef9937c0038044b30556e1013bf2789e73e7dee8e51b063fc9e5896e6d8a45')
+
+build() {
+  cd "python-varname-$pkgver"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+check() {
+  cd "python-varname-$pkgver"
+  pytest
+}
+
+package() {
+  cd "python-varname-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-varname"
+}

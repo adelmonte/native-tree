@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=re-appintentsmetadataprocessor
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Open reimplementation of Apple's appintentsmetadataprocessor"
+arch=(x86_64)
+url="https://codeberg.org/viraptor/re-appintentsmetadataprocessor"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://codeberg.org/viraptor/re-appintentsmetadataprocessor.git#commit=074d2f640773a35e4f25e0b19aa2658163f9e8ec")
+sha256sums=('SKIP')
+
+prepare() {
+  cd re-appintentsmetadataprocessor
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd re-appintentsmetadataprocessor
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd re-appintentsmetadataprocessor
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

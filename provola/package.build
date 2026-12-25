@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=provola
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="A tool for quick development/test cycle in any language"
+arch=(x86_64)
+url="https://github.com/alepez/provola"
+license=(APACHE MIT)
+makedepends=(cargo clang cmake git rust libxcb)
+source=("provola-$pkgver.tar.gz::https://static.crates.io/crates/provola/provola-$pkgver.crate")
+sha256sums=('f78a4fccd25b7723cc8900b1bf2de44003853f47cb0c5eae53caf8d23fecd337')
+
+prepare() {
+  cd "provola-$pkgver"
+  cargo fetch --locked --target=x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "provola-$pkgver"
+  export RUSTFLAGS=--remap-path-prefix="$PWD="
+  export CARGO_TARGET_DIR=target
+  cargo build --release --frozen --all-features
+  ./target/release/provola --shell-compl bash > provola.bash
+  ./target/release/provola --shell-compl fish > provola.fish
+  ./target/release/provola --shell-compl zsh > provola.zsh
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "provola-$pkgver"
+  export RUSTFLAGS=--remap-path-prefix="$PWD="
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "provola-$pkgver"
+  install -Dm755 target/release/provola "$pkgdir/usr/bin/provola"
+  install -Dm644 LICENSE-APACHE "$pkgdir/usr/share/licenses/provola/LICENSE-APACHE"
+  install -Dm644 LICENSE-MIT "$pkgdir/usr/share/licenses/provola/LICENSE-MIT"
+  install -Dm644 provola.bash "$pkgdir/usr/share/bash-completion/completions/provola"
+  install -Dm644 provola.fish "$pkgdir/usr/share/fish/completions/provola.fish"
+  install -Dm644 provola.zsh "$pkgdir/usr/share/zsh/site-functions/_provola"
+}

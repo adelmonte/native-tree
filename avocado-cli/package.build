@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=avocado-cli
+pkgver=1.3.0
+pkgrel=1
+pkgdesc="Command line interface for Avocado Linux"
+arch=(x86_64)
+url="https://github.com/avocado-linux/avocado-cli"
+license=(Apache-2.0)
+depends=(libgcc glibc)
+makedepends=(rust cmake clang)
+provides=(avocado)
+options=('!lto')
+source=("avocado-cli-$pkgver.tar.gz::https://github.com/avocado-linux/avocado-cli/archive/$pkgver.tar.gz")
+sha256sums=('cd7c8d7181ae5cab1a8e1e458a377d698a872824eb24dc91990379c503c4604f')
+
+prepare() {
+  cd "avocado-cli-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "avocado-cli-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd "avocado-cli-$pkgver"
+  install -Dm755 target/release/avocado "$pkgdir/usr/bin/avocado"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/avocado-cli/LICENSE"
+}

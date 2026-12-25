@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=bouncer
+pkgver=51.1.0
+pkgrel=1
+pkgdesc="An application to help you choose the correct firewall zone for wireless connections."
+arch=(any)
+url="https://github.com/justinrdonnelly/bouncer"
+license=(MPL-2.0)
+depends=(firewalld gjs gtk4 libadwaita libportal libportal-gtk4 networkmanager)
+makedepends=(meson)
+checkdepends=(appstream desktop-file-utils)
+source=("bouncer-$pkgver.tar.gz::https://github.com/justinrdonnelly/bouncer/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('8d32482291aec49c4ae1e7f0d714e1f52b73031fdca520d6ef0c91771f4ee541')
+
+build() {
+  buildbot-meson "bouncer-$pkgver" build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --no-rebuild --print-errorlogs
+}
+
+package() {
+  meson install -C build --no-rebuild --destdir "$pkgdir"
+  ln -s /usr/bin/io.github.justinrdonnelly.bouncer "$pkgdir/usr/bin/bouncer"
+}

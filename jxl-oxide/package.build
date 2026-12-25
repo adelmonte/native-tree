@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=jxl-oxide
+pkgver=0.12.6
+pkgrel=1
+pkgdesc="Pure Rust implementation of JPEG XL decoder"
+arch=(x86_64)
+url="https://github.com/tirr-c/jxl-oxide"
+license=('Apache-2.0 AND MIT')
+depends=(glibc libgcc lcms2)
+makedepends=(cargo)
+source=("https://github.com/tirr-c/jxl-oxide/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('d4ddd94b8d9c5d34424e3e228e07a5399aee9a388339fd6cd81b073eebf1e6de')
+
+prepare() {
+  cd "jxl-oxide-$pkgver/crates/jxl-oxide-cli"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "jxl-oxide-$pkgver/crates/jxl-oxide-cli"
+  export CARGO_TARGET_DIR=target
+  export CFLAGS="$CFLAGS -ffat-lto-objects"
+  cargo build --frozen --release
+}
+
+package() {
+  cd "jxl-oxide-$pkgver/crates/jxl-oxide-cli"
+  install -Dm755 target/release/jxl-oxide "$pkgdir/usr/bin/jxl-oxide"
+  install -Dm655 "$srcdir/jxl-oxide-$pkgver/LICENSE-"{MIT,APACHE} -t "$pkgdir/usr/share/licenses/jxl-oxide"
+}

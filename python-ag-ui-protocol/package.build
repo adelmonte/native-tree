@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-ag-ui-protocol
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Python SDK for the Agent-User Interaction (AG-UI) Protocol."
+arch=(any)
+url="https://github.com/ag-ui-protocol/ag-ui/tree/main/sdks/python"
+license=(MIT)
+depends=(python python-pydantic)
+makedepends=(python-uv-build python-build python-installer python-wheel)
+source=("https://github.com/ag-ui-protocol/ag-ui/archive/refs/tags/ag-ui-protocol@$pkgver.tar.gz")
+sha256sums=('9ba875dfceceb7887018456d43bc22df2c9768fcf6f5d459dbe628d9944a7e7b')
+
+prepare() {
+  cd "ag-ui-ag-ui-protocol-$pkgver/sdks/python"
+  sed -i 's/uv_build>=0.8.0,<0.9/uv_build/g' pyproject.toml
+}
+
+build() {
+  cd "ag-ui-ag-ui-protocol-$pkgver/sdks/python"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+check() {
+  cd "ag-ui-ag-ui-protocol-$pkgver/sdks/python"
+  python -m unittest discover -vv tests
+}
+
+package() {
+  cd "ag-ui-ag-ui-protocol-$pkgver/sdks/python"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

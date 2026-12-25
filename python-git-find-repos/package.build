@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-git-find-repos
+pkgver=2.1.1
+pkgrel=1
+pkgdesc="Simple CLI tool for finding git repositories"
+arch=(any)
+url="https://github.com/acroz/git-find-repos"
+license=(MIT)
+depends=(python)
+makedepends=(python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/acroz/git-find-repos.git#commit=c34a455de0f67a9b9d269bb10ba56e5ae0c73cf4")
+sha256sums=('SKIP')
+
+build() {
+  cd git-find-repos
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd git-find-repos
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

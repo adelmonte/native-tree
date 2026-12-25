@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=icecream-cpp
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="Single header library for print debugging in C++11 and forward"
+arch=(x86_64)
+url="https://github.com/renatogarcia/icecream-cpp"
+license=(MIT)
+checkdepends=('cmake>=3.16' 'boost>=1.71.0')
+provides=(icecream-debugging)
+source=("icecream-cpp-$pkgver.tar.gz::https://github.com/renatogarcia/icecream-cpp/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('efad02e4fec7173fe87ae36f6179cbcee1dd3aa48240c7a02fcb80c5e956805e')
+
+check() {
+  export CPP_STANDARD=11
+  cmake -Wno-dev -B build -S "icecream-cpp-$pkgver"
+  make -C build
+  make -C build test
+}
+
+package() {
+  cd "icecream-cpp-$pkgver"
+  install -Dm644 icecream.hpp -t "$pkgdir/usr/include/"
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/icecream-cpp/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/icecream-cpp/"
+}

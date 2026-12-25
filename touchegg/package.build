@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: touchegg
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=touchegg
+pkgver=2.0.18
+pkgrel=1
+pkgdesc="Linux multi-touch gesture recognizer"
+arch=(x86_64)
+url="https://github.com/JoseExposito/touchegg"
+license=(GPL-3.0-or-later)
+depends=(libinput cairo systemd-libs libx11 libxi libxrandr libxtst pugixml gtk3 glib2)
+makedepends=(cmake)
+source=("https://github.com/JoseExposito/touchegg/archive/$pkgver/touchegg-$pkgver.tar.gz")
+sha512sums=('79c806dc21305a6a1ebe5ad8db3c7b632876ca24627cef02e7cd89b0ea4ab34ddd9ccc9f631bba34f19fa25508b1193307f2a79fbc875e52f29be2356c84e4ec')
+
+build() {
+  cmake -B build -S touchegg-$pkgver \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd touchegg-$pkgver
+  install -Dm644 COPYING COPYRIGHT -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=limit-computer-time
+pkgver=8
+pkgrel=1
+pkgdesc="Daily desktop time budget daemon for KDE Plasma on Wayland with countdown overlay and TUI configurator — suitable for parental control"
+arch=(x86_64)
+url="https://codeberg.org/LuminaNAO/limit-computer-time"
+license=(AGPL3)
+depends=(gtk3 gtk-layer-shell qt6-tools)
+makedepends=(rust git)
+optdepends=(
+  'pipewire: alarm sound playback via pw-play'
+  'libpulse: alarm sound playback fallback via paplay'
+  'libcanberra: alarm sound fallback via canberra-gtk-play'
+  'espeak-ng: spoken time-remaining alerts'
+  'speech-dispatcher: spoken alerts fallback via spd-say'
+  'zenity: notice shown when a paused browser is clicked'
+)
+source=("git+https://codeberg.org/LuminaNAO/limit-computer-time.git#commit=bfa710e5f50ff612e9c1c5786381f410745f0652")
+sha256sums=('SKIP')
+
+prepare() {
+  cd limit-computer-time
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd limit-computer-time
+  cargo build --offline --release
+}
+
+check() {
+  cd limit-computer-time
+  cargo test --offline --release
+}
+
+package() {
+  cd limit-computer-time
+  install -Dm755 target/release/lct "$pkgdir/usr/bin/lct"
+  install -Dm755 target/release/timer-overlay "$pkgdir/usr/bin/timer-overlay"
+  install -Dm755 target/release/limit-computer-time-tui "$pkgdir/usr/bin/limit-computer-time-tui"
+  install -Dm755 target/release/browser-gate "$pkgdir/usr/bin/browser-gate"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/limit-computer-time/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/limit-computer-time/LICENSE"
+}

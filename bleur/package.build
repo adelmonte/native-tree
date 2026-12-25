@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=bleur
+pkgver=0.0.7
+pkgrel=1
+pkgdesc="Template manager & buddy for bleur templates by Orzklv"
+arch=(x86_64)
+url="https://codeberg.org/bleur/bleur"
+license=(MIT Apache-2.0)
+depends=(glibc openssl libgit2 zstd)
+makedepends=(pkgconf git rust)
+source=("git+https://codeberg.org/bleur/bleur.git#commit=7ec23078197b7f73eff88309f30f9a9a6741db72")
+sha256sums=('SKIP')
+
+prepare() {
+  cd bleur
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd bleur
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd bleur
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

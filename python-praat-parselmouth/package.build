@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-praat-parselmouth
+pkgver=0.4.7
+pkgrel=1
+pkgdesc="Praat in Python, the Pythonic way"
+arch=(x86_64)
+url="https://github.com/YannickJadoul/Parselmouth"
+license=(GPL-3.0-or-later)
+depends=(python python-numpy gcc-libs glibc)
+makedepends=(
+  cmake
+  ninja
+  pybind11
+  python-build
+  python-installer
+  python-scikit-build
+  python-setuptools
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/p/praat-parselmouth/praat_parselmouth-$pkgver.tar.gz")
+sha256sums=('6dd81d246ce1eef5fd93d8cbdaf1bef61ca40ef1d2fc12aa23996a28071181e6')
+
+build() {
+  cd "praat_parselmouth-$pkgver"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd "praat_parselmouth-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-praat-parselmouth/LICENSE"
+}

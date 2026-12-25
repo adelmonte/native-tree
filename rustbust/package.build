@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=rustbust
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="A fast, async web reconnaissance tool. sehr quick."
+arch=(x86_64)
+url="https://github.com/PndaMan/rustbust"
+license=(MIT)
+makedepends=(cargo)
+source=("rustbust-$pkgver.tar.gz::https://github.com/PndaMan/rustbust/archive/v$pkgver.tar.gz")
+sha256sums=('9a0e02607628390445be4d957e2c92ba1ddd7ac0c96154a7f44b15886ccd4609')
+
+prepare() {
+  cd "rustbust-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "rustbust-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "rustbust-$pkgver"
+  install -Dm755 target/release/rustbust "$pkgdir/usr/bin/rustbust"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/rustbust/LICENSE"
+}

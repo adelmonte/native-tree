@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-pysr
+pkgver=2.7.3
+pkgrel=1
+pkgdesc="Simple and efficient symbolic regression"
+arch=(x86_64)
+url="https://github.com/MilesCranmer/PySR"
+license=(Apache-2.0)
+depends=(
+  python-sympy
+  python-pandas
+  python-scikit-learn
+  python-juliacall
+  python-click
+  python-typing_extensions
+)
+makedepends=(python-build python-installer python-hatchling)
+source=("PySR-$pkgver.tar.gz::https://github.com/MilesCranmer/PySR/archive/v$pkgver.tar.gz")
+sha512sums=('5edd0d21bcb40fd33776e1cd2cb9e656c052f38c340fbdfa2006501a1dc32bc5d4e19c6f36414a8ef57a8ecefb185be2015e005a6e3d4f93340cd904b4f5338d')
+
+build() {
+  cd "PySR-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "PySR-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-pysr"
+}

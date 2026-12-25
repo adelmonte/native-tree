@@ -7,6 +7,8 @@ pkgdesc="Operating system and container binary deployment and upgrades"
 url="https://ostreedev.github.io/ostree/"
 arch=(x86_64)
 license=(LGPL-2.0-or-later)
+choices=('systemd: report to systemd and its log'
+         '+doc: its documentation')
 depends=(
   bash
   composefs
@@ -19,6 +21,7 @@ depends=(
   util-linux
   which  # remove after https://github.com/ostreedev/ostree/pull/3154 is merged and released
   zlib
+  $(pick systemd systemd-libs)
 )
 makedepends=(
   avahi
@@ -29,7 +32,7 @@ makedepends=(
   glib2-devel
   gobject-introspection
   gpgme
-  gtk-doc
+  $(pick doc gtk-doc)
   libarchive
   libsoup3
   libxslt
@@ -77,7 +80,7 @@ build() {
   local configure_options=(
     --disable-static
     --enable-experimental-api
-    --enable-gtk-doc
+    $(pick doc --enable-gtk-doc --disable-gtk-doc)
     --libexecdir=/usr/lib
     --localstatedir=/var
     --prefix=/usr
@@ -91,7 +94,7 @@ build() {
   )
 
   cd $pkgname
-  ./configure --without-libsystemd "${configure_options[@]}"
+  ./configure $(pick systemd --with-libsystemd --without-libsystemd) "${configure_options[@]}"
   # prevent overlinking due to libtool
   sed -i -e 's/ -shared / -Wl,-O1,--as-needed\0/g' libtool
   make

@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-jsonref
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="Automatic dereferencing of JSON Reference objects for Python"
+arch=(any)
+url="https://github.com/gazpachoking/jsonref"
+license=(MIT)
+depends=(python)
+makedepends=(git python-build python-installer python-pdm-backend)
+optdepends=('python-requests: improved encoding detection for HTTP references')
+source=("https://files.pythonhosted.org/packages/source/j/jsonref/jsonref-$pkgver.tar.gz")
+sha256sums=('32fe8e1d85af0fdefbebce950af85590b22b60f9e95443176adbde4e1ecea552')
+
+build() {
+  cd jsonref-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd jsonref-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=sqlite-vec
+pkgver=0.1.9
+pkgrel=1
+pkgdesc="A vector search SQLite extension that runs anywhere!"
+arch=(x86_64)
+url="https://github.com/asg017/sqlite-vec/"
+license=(Apache)
+makedepends=(git gcc pkgconf sqlite)
+source=("https://github.com/asg017/sqlite-vec//archive/v$pkgver.tar.gz")
+sha256sums=('9823e737d9934dcbe85dff75d3fca81018a9beee803d70fa77b16faab5d61dc9')
+
+build() {
+  cd "sqlite-vec-$pkgver"
+  make loadable static
+}
+
+package() {
+  cd "sqlite-vec-$pkgver"
+  install -d "$pkgdir/usr/lib/"
+  install -d "$pkgdir/usr/include/"
+  install -Dm644 sqlite-vec.h -t "$pkgdir/usr/include/"
+  install -Dm644 dist/vec0.so -t "$pkgdir/usr/lib/"
+  install -Dm644 dist/libsqlite_vec0.a -t "$pkgdir/usr/lib/"
+}

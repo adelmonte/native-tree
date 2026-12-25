@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=autopen
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Cryptographic signing tool with an object‐capability interface"
+arch=(x86_64)
+url="https://github.com/emilazy/boot-security-tools"
+license=(BlueOak-1.0.0)
+depends=(glibc)
+makedepends=(capnproto git rust)
+source=("git+https://github.com/emilazy/boot-security-tools.git#commit=19e909cad0ea3b679755a650640cc1e1bd3b7063")
+sha256sums=('SKIP')
+
+prepare() {
+  cd boot-security-tools
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd boot-security-tools
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd boot-security-tools
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

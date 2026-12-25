@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=sqlite3-pcre
+pkgver=0.1
+pkgrel=1
+pkgdesc="Sqlite3 extension for REGEXP matching support"
+arch=(x86_64)
+url="https://git.altlinux.org/people/at/packages/?p=sqlite3-pcre.git"
+license=(CC0-1.0)
+makedepends=(doxygen sqlite pcre)
+source=("https://git.altlinux.org/people/at/packages?p=sqlite3-pcre.git;a=snapshot;h=HEAD;sf=tgz")
+b2sums=('541f0803917e65b06fd325660021bf1f30a53030f8be0e046598eba9e346bb5688476cb6451b71e6cfbc03140826c4a071368f4b136d34f7af2b2e216e0c0bf8')
+
+build() {
+  cd sqlite3-pcre-HEAD-4229ecc
+  cc -shared -o libsqlite3-pcre.so "$(pkg-config --cflags sqlite3 libpcre)" -fPIC -W -Werror \
+    pcre.c "$(pkg-config --libs libpcre)" -Wl,-z,defs
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/"
+  install -Dm755 sqlite3-pcre-HEAD-4229ecc/libsqlite3-pcre.so -t "$pkgdir/usr/lib/"
+}

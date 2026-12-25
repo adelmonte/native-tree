@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=joker
+pkgver=1.10.0
+pkgrel=1
+pkgdesc="Small Clojure interpreter, linter, and formatter"
+arch=(x86_64)
+url="https://github.com/candid82/joker"
+license=(EPL-1.0)
+depends=(glibc)
+makedepends=(go)
+source=("joker-$pkgver.tar.gz::https://github.com/candid82/joker/archive/v$pkgver.tar.gz")
+sha256sums=('cdb2878f1a6b46fe0ed54dc4296dfae0e4ac9a3fa1b7e842e12b8b5b703f3949')
+
+prepare() {
+  cd "joker-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "joker-$pkgver"
+  go generate ./...
+  go vet ./...
+  go build
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "joker-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "joker-$pkgver"
+  install -Dm755 joker -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/joker/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/joker/"
+}

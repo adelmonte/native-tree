@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=python-jaraco.versioning
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="More sophisticated version manipulation (than packaging)"
+arch=(any)
+url="https://github.com/jaraco/jaraco.versioning"
+license=(MIT)
+depends=(python-packaging)
+makedepends=(python-build python-installer python-setuptools-scm python-wheel)
+source=(
+  "jaraco.versioning-$pkgver.tar.gz::https://github.com/jaraco/jaraco.versioning/archive/refs/tags/v$pkgver.tar.gz"
+  "https://github.com/jaraco/jaraco.versioning/pull/5.patch"
+)
+sha256sums=(
+  'e160ba954c385e38b153ba1d00f27fb02ce65a63bfb2b23b0d0ec5c6fe963f35'
+  '4c6eb2b21f2b5f49301e1dc2ee84b41f73f9a857084104b7a4ece2b68017a455'
+)
+
+prepare() {
+  cd "jaraco.versioning-$pkgver"
+  patch -Np1 -i ../5.patch
+}
+
+build() {
+  cd "jaraco.versioning-$pkgver"
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  cd "jaraco.versioning-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-jaraco.versioning/"
+}

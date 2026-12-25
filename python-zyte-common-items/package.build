@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-zyte-common-items
+pkgver=0.31.0
+pkgrel=1
+pkgdesc="Item definitions for the Zyte API schema"
+arch=(any)
+url="https://github.com/zytedata/zyte-common-items"
+license=(BSD-3-Clause)
+depends=(
+  python
+  python-attrs
+  python-clear-html
+  python-itemadapter
+  python-jinja
+  python-price-parser
+  python-web-poet
+  python-zyte-parsers
+)
+makedepends=(git python-build python-hatchling python-installer)
+optdepends=('scrapy: Scrapy item adapters and pipelines')
+source=("https://files.pythonhosted.org/packages/source/z/zyte-common-items/zyte_common_items-$pkgver.tar.gz")
+sha256sums=('a41d576e6194ed3904ad2c5c9a96b83b17353f3188616efaef09728840cd8854')
+
+build() {
+  cd zyte_common_items-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd zyte_common_items-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

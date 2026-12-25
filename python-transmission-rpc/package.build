@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-transmission-rpc
+pkgver=7.0.13
+pkgrel=1
+pkgdesc="Python module that implements the Transmission bittorent client JSON-RPC protocol"
+arch=(any)
+url="https://github.com/trim21/transmission-rpc"
+license=(MIT)
+depends=(python-requests python-typing_extensions)
+makedepends=(python-build python-installer python-setuptools)
+checkdepends=(python-coverage python-pytest python-yarl)
+source=("transmission-rpc-$pkgver.tar.gz::https://github.com/trim21/transmission-rpc/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('d29694bec8e6e1178da3d8eb9617673aea0ed1921a7f7e17623106072e7e0176')
+
+build() {
+  cd "transmission-rpc-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "transmission-rpc-$pkgver"
+  pytest -v -k 'not (test_real or test_groups)'
+}
+
+package() {
+  cd "transmission-rpc-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-transmission-rpc/LICENSE"
+}

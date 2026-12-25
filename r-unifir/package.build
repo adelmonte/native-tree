@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=r-unifir
+pkgver=0.2.4
+pkgrel=1
+pkgdesc="A Unifying API for Calling the 'Unity' '3D' Video Game Engine"
+arch=(any)
+url="https://cran.r-project.org/package=unifir"
+license=(MIT)
+depends=('r>=3.5.0' r-glue r-proceduralnames r-r6)
+source=("https://cran.r-project.org/src/contrib/unifir_$pkgver.tar.gz")
+b2sums=('ddfbbde989b3453cf56fda0bfd723820dbd0cdaa7939c5233c623c9f296d49affd17b745c56976c89d70a7f27dfc2445de2b6df687c6d86295801ace5e4e777c')
+
+build() {
+  mkdir -p "$srcdir/build/"
+  R CMD INSTALL "unifir_$pkgver.tar.gz" -l "$srcdir/build/"
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership "$srcdir/build/unifir" "$pkgdir/usr/lib/R/library"
+  if [[ -f "$srcdir/build/unifir/LICENSE" ]]; then
+    install -Dm644 "$srcdir/build/unifir/LICENSE" "$pkgdir/usr/share/licenses/r-unifir/LICENSE"
+  fi
+}

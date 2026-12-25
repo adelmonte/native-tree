@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=bash-theft-auto
+pkgver=2.5.1
+pkgrel=1
+pkgdesc="A GTA-like open world game in your terminal, made with bash scripting."
+arch=(any)
+url="https://github.com/stuffbymax/Bash-Theft-Auto"
+license=(MIT)
+depends=(bash mpg123 bc zip unzip)
+source=("bash-theft-auto-$pkgver.tar.gz::https://github.com/stuffbymax/Bash-Theft-Auto/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('477d4696f20602c6eae6b8aa7c225a3c30bb82220d7b154fa34c25f4e99aa835')
+
+package() {
+  cd "Bash-Theft-Auto-$pkgver"
+  install -d "$pkgdir/usr/share/bash-theft-auto"
+  cp -r bta.sh music sfx "$pkgdir/usr/share/bash-theft-auto/"
+  chmod +x "$pkgdir/usr/share/bash-theft-auto/bta.sh"
+  install -d "$pkgdir/usr/bin"
+  printf '%s\n' '#!/bin/bash' "# Create local save directory if it doesn't exist" \
+    'SAVE_DIR="$HOME/.local/share/bash-theft-auto/saves"' 'mkdir -p "$SAVE_DIR"' '' \
+    '# Link the local saves into a temporary working environment or just run' \
+    "# This game expects 'saves/' to be in the current working directory." \
+    "# We'll create a symlink in the user's home to handle this." \
+    'cd "/usr/share/bash-theft-auto"' '' '# Run the game' 'exec ./bta.sh "$@"' > \
+    "$pkgdir/usr/bin/bta"
+  chmod +x "$pkgdir/usr/bin/bta"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/bash-theft-auto/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/bash-theft-auto/README.md"
+}

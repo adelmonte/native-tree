@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=python-dinero
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Precise, Type-Safe Monetary Calculations in Python"
+arch=(any)
+url="https://github.com/wilfredinni/dinero"
+license=(MIT)
+depends=(python python-typing_extensions)
+makedepends=(
+  python-setuptools
+  python-wheel
+  python-build
+  python-installer
+  python-uv-build
+  python-hatchling
+)
+source=("https://files.pythonhosted.org/packages/source/d/dinero/dinero-$pkgver.tar.gz")
+sha256sums=('87b55cc17dd5a9a2acf7bd044d460c769f869100e3d5a286a7a94c065af84125')
+
+prepare() {
+  cd "dinero-$pkgver/"
+  sed -e 's|\(requires = \["uv_build\)[^"]*\("\]\)|\1\2|g' -i ./pyproject.toml
+}
+
+build() {
+  cd "dinero-$pkgver/"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd "dinero-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/python-dinero/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-dinero/LICENSE"
+}

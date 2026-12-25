@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=run0-sudo-shim
+pkgver=1.4.2
+pkgrel=1
+pkgdesc="An imitation of sudo, using run0 internally - WARNING: !!! THIS REPLACES SUDO !!!"
+arch=(any)
+url="https://github.com/GrimmTheShrimp/run0-sudo-shim"
+license=(BSD-3-Clause)
+depends=('systemd>=256.0')
+makedepends=(rust)
+provides=(sudo)
+conflicts=(sudo run0-sudo-shim-git)
+source=("run0-sudo-shim-$pkgver.tar.gz::https://github.com/GrimmTheShrimp/run0-sudo-shim/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('ddb7e16e95f8f2a3eba2d7cc489919e3a636586b93d41e113778ce3b8caf2f70')
+
+prepare() {
+  cd "run0-sudo-shim-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "run0-sudo-shim-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  cd "run0-sudo-shim-$pkgver"
+  install -Dm644 target/tmp/run0-sudo-shim/manpage/sudo.8 "$pkgdir/usr/share/man/man8/sudo.8"
+  install -Dm755 target/release/run0-sudo-shim "$pkgdir/usr/bin/sudo"
+}

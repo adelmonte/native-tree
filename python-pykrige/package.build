@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-pykrige
+pkgver=1.7.3
+pkgrel=1
+pkgdesc="Kriging Toolkit for Python"
+arch=(x86_64)
+url="https://github.com/GeoStat-Framework/PyKrige"
+license=(BSD-3-Clause)
+depends=(python python-numpy python-scipy)
+makedepends=(
+  cython
+  python-pentapy
+  python-setuptools
+  python-setuptools-scm
+  git
+  python-build
+  python-installer
+)
+source=("git+https://github.com/GeoStat-Framework/PyKrige.git#commit=5e896fb3398cc86acd735d170fb758a02528b70e")
+sha256sums=('SKIP')
+
+build() {
+  cd PyKrige
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd PyKrige
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

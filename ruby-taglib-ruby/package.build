@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-taglib-ruby
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="Ruby interface for the taglib C++ library"
+arch=(x86_64)
+url="http://robinst.github.io/taglib-ruby/"
+license=(MIT)
+depends=(ruby taglib)
+makedepends=(ruby-rdoc)
+options=('!emptydirs')
+noextract=(taglib-ruby-2.0.0.gem)
+source=("https://rubygems.org/downloads/taglib-ruby-$pkgver.gem")
+sha256sums=('51b90f23ab2d775921a097690fcc772b5009f60b1f913ee4f40b3a9afeccb1ae')
+
+package() {
+  gem install --local --ignore-dependencies --no-user-install -i "$pkgdir/$(gem env gemdir)" -n \
+    "$pkgdir/usr/bin" "taglib-ruby-$pkgver.gem"
+  rm --recursive "$pkgdir/$(gem env gemdir)/cache/" \
+    "$pkgdir/$(gem env gemdir)/gems/taglib-ruby-$pkgver/vendor/" \
+    "$pkgdir/$(gem env gemdir)/doc/taglib-ruby-$pkgver/ri/ext/"
+  find "$pkgdir/$(gem env gemdir)/gems/" -type f \( -iname '*.o' -o -iname '*.c' -o -iname '*.so' \
+    -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
+  find "$pkgdir/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname gem_make.out \) -delete
+  install -Dm644 "$pkgdir/$(gem env gemdir)/gems/taglib-ruby-$pkgver/LICENSE.txt" \
+    "$pkgdir/usr/share/licenses/ruby-taglib-ruby/LICENSE.txt"
+}

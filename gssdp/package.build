@@ -10,6 +10,8 @@ pkgdesc="GObject-based API for handling resource discovery and announcement over
 url="https://wiki.gnome.org/Projects/GUPnP"
 arch=(x86_64)
 license=(LGPL-2.1-or-later)
+choices=('doc: its documentation'
+         'man: its manual pages')
 depends=(
   glib2
   glibc
@@ -23,6 +25,8 @@ makedepends=(
   gtk4
   meson
   vala
+  $(pick doc gtk-doc)
+  $(pick man scdoc)
 )
 source=("git+https://gitlab.gnome.org/GNOME/gssdp.git?signed#tag=gssdp-$pkgver")
 b2sums=('1190a504be9483c7fae07706e3c6cbeb8fd510f25a283b36cf990d392576ce0110c731cd70575d2b7003791a64c15282e17dba503ba913b6fb5bfd508eefd1d9')
@@ -36,10 +40,10 @@ prepare() {
 
 build() {
   local meson_options=(
-    -D gtk_doc=false
+    -D $(pick doc gtk_doc=true gtk_doc=false)
   )
 
-  buildbot-meson -D manpages=false gssdp build "${meson_options[@]}"
+  buildbot-meson -D $(pick man manpages=true manpages=false) gssdp build "${meson_options[@]}"
   meson compile -C build
 }
 

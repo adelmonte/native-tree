@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=dkron-bin
+pkgver=4.2.1
+pkgrel=1
+pkgdesc="Distributed, fault tolerant job scheduling system"
+arch=(x86_64)
+url="https://dkron.io"
+license=(LGPL-3.0)
+provides=(dkron)
+conflicts=(dkron)
+backup=(etc/dkron/dkron.yml)
+options=('!strip')
+source=(
+  "CONFIG-$pkgver.yml::https://raw.githubusercontent.com/dkron-io/dkron/v$pkgver/builder/files/dkron.yml"
+  "SERVICE-$pkgver.service::https://raw.githubusercontent.com/dkron-io/dkron/v$pkgver/builder/files/dkron.service"
+  "dkron-x86_64-${pkgver}.tgz::https://github.com/dkron-io/dkron/releases/download/v${pkgver}/dkron_${pkgver}_linux_amd64.tar.gz"
+)
+sha256sums=(
+  '16e2582c09b22c23e2aa479f7aea410c8d092f56a288144d75fd8b88fd95da35'
+  '6aa819ebd51f6ac1c327e9c2fb7c48e692ea8f0b592c359d27e1b24633be775b'
+  '8f139950f5491cada9f048794cce44bc705060c5dce30dd614c7100744e63216'
+)
+
+package() {
+  install -Dm755 dkron "$pkgdir/usr/bin/dkron"
+  for executor in dkron-executor-*; do
+    install -Dm755 "$executor" "$pkgdir/usr/bin/$executor"
+  done
+  for processor in dkron-processor-*; do
+    install -Dm755 "$processor" "$pkgdir/usr/bin/$processor"
+  done
+  install -Dm644 "CONFIG-$pkgver.yml" "$pkgdir/etc/dkron/dkron.yml"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/dkron-bin/README.md"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/dkron-bin/CHANGELOG.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/dkron-bin/LICENSE"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=micr0fetch
+pkgver=1.0
+pkgrel=1
+pkgdesc="Tool that pulls and displays system information"
+arch=(x86_64)
+url="https://github.com/MiraslauKavaliou/micr0fetch"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+source=("micr0fetch-$pkgver.tar.gz::https://github.com/MiraslauKavaliou/micr0fetch/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('9495aa72622f86cabf2190e877446d17aeeb7dc1a4b1bd12fc622ba9572cd24a')
+
+prepare() {
+  cd "micr0fetch-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "micr0fetch-$pkgver"
+  go mod download
+  go build -o micr0fetch .
+}
+
+package() {
+  cd "micr0fetch-$pkgver"
+  install -Dm755 micr0fetch "$pkgdir/usr/bin/micr0fetch"
+}

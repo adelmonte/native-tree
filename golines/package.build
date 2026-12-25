@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=golines
+pkgver=0.12.2
+pkgrel=1
+pkgdesc="A golang formatter that fixes long lines"
+arch=(x86_64)
+url="https://github.com/segmentio/golines"
+license=(MIT)
+makedepends=(go make)
+source=("https://github.com/segmentio/golines/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('6f3c462dc707b4441733dbcbef624c61cce829271db64bd994d43e50be95a211')
+
+prepare() {
+  cd "golines-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "golines-$pkgver"
+  GOAMD64=v3 go build -o golines -trimpath .
+}
+
+package() {
+  cd "golines-$pkgver"
+  install -Dm755 golines "$pkgdir/usr/bin/golines"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/golines"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/golines"
+}

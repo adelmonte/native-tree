@@ -1,0 +1,51 @@
+# Maintainer: adelmonte
+
+pkgname=traycer-desktop-bin
+pkgver=1.1.8
+pkgrel=1
+pkgdesc="Traycer standalone desktop shell (Electron) hosting the gui-app renderer"
+arch=(x86_64)
+url="https://traycer.ai"
+license=(MIT)
+depends=(
+  gtk3
+  libnotify
+  nss
+  libxss
+  libxtst
+  xdg-utils
+  at-spi2-core
+  util-linux-libs
+  libsecret
+)
+optdepends=(
+  'libappindicator-gtk3: system tray indicator'
+  'apparmor: AppArmor profile (auto-installed by upstream postinst)'
+)
+provides=('traycer-desktop=1.1.8')
+conflicts=(traycer-desktop)
+options=('!emptydirs' '!strip')
+noextract=(traycer-desktop-1.1.8.deb)
+source=("traycer-desktop-$pkgver.deb::https://github.com/traycerai/traycer/releases/download/desktop-v$pkgver/traycer-desktop-linux-amd64.deb")
+sha256sums=('9dc8379ccbe5450b164ce7339ff3985204bd40b63c7f8bde12eb4a43ff9a69de')
+
+build() {
+  ar x "traycer-desktop-$pkgver.deb" data.tar.xz
+  bsdtar -xf data.tar.xz -C "$srcdir"
+}
+
+package() {
+  install -d "$pkgdir/opt" "$pkgdir/usr/bin"
+  cp -a opt/Traycer "$pkgdir/opt/"
+  ln -s /opt/Traycer/traycer-desktop "$pkgdir/usr/bin/traycer-desktop"
+  install -Dm644 usr/share/applications/traycer-desktop.desktop \
+    "$pkgdir/usr/share/applications/traycer-desktop.desktop"
+  cp -a usr/share/icons "$pkgdir/usr/share/"
+  install -Dm644 opt/Traycer/LICENSE.electron.txt \
+    "$pkgdir/usr/share/licenses/traycer-desktop-bin/LICENSE.electron.txt"
+  if [[ -f opt/Traycer/resources/apparmor-profile ]]; then
+    install -Dm644 opt/Traycer/resources/apparmor-profile "$pkgdir/etc/apparmor.d/traycer-desktop"
+  fi
+  chmod 0755 "$pkgdir/opt/Traycer/chrome-sandbox"
+  rm -rf "$pkgdir/usr/share/doc"
+}

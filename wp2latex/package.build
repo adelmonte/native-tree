@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=wp2latex
+pkgver=3.113
+pkgrel=1
+pkgdesc="Converts WordPerfect document formats to LaTeX"
+arch=(x86_64)
+url="http://www.penguin.cz/~fojtik/wp2latex/wp2latex.htm"
+license=(GPL)
+depends=(libjpeg gcc-libs libpng)
+options=('!strip')
+source=("http://www.penguin.cz/~fojtik/wp2latex/wp2latex-$pkgver.zip")
+sha256sums=('220d8253c4347cf744435877acba5d2112194ef5834f31de84171b28454a2f24')
+
+build() {
+  cd "wp2latex-$pkgver"
+  CPPFLAGS='-fpermissive -std=c++11' ./configure --prefix=/usr
+  make x2latex
+}
+
+package() {
+  cd "wp2latex-$pkgver"
+  install -Dm755 "$srcdir/wp2latex-$pkgver/bin/linux/wp2latex" "$pkgdir/usr/bin/wp2latex"
+  install -Dm644 "$srcdir/wp2latex-$pkgver/doc/wp2latex.man" "$pkgdir/usr/share/man/man1/wp2latex.1"
+  install -d "$pkgdir/usr/share/wp2latex/doc"
+  cp -R "$srcdir/wp2latex-$pkgver/doc/program.man/"* "$pkgdir/usr/share/wp2latex/doc"
+  install -d "$pkgdir/usr/share/texmf/tex/latex/wp2latex"
+  cp "$srcdir/wp2latex-$pkgver/styles.tex/"* "$pkgdir/usr/share/texmf/tex/latex/wp2latex"
+}

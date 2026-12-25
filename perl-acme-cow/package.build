@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=perl-acme-cow
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="Acme_Perfect Perl support for cowsay cowfiles"
+arch=(any)
+url="https://metacpan.org/pod/Acme::Cow"
+license=(Artistic-2.0)
+depends=(perl perl-text-template)
+options=('!emptydirs' purge)
+source=("https://cpan.metacpan.org/authors/id/H/HA/HADFL/Acme-Cow-$pkgver.tar.gz")
+sha256sums=('1da3037d254ebb58d391549300677f6bcadaf08c3bc52d8ccd07cdeec7fc03d4')
+
+build() {
+  cd "Acme-Cow-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  perl Makefile.PL
+  make
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "Acme-Cow-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_USE_DEFAULT=1
+  cd "Acme-Cow-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+}

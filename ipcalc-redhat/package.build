@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=ipcalc-redhat
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="Redhat's modernized ipcalc fork with IPv6 support"
+arch=(x86_64)
+url="https://gitlab.com/ipcalc/ipcalc"
+license=(GPL-2.0-or-later)
+choices=('+geoip: tell countries from addresses')
+depends=(glibc)
+makedepends=(jq $(pick geoip libmaxminddb) meson pkgconf ruby-ronn)
+optdepends=('libmaxminddb: display geoinfo for IP with -g')
+conflicts=(ipcalc)
+source=("https://gitlab.com/ipcalc/ipcalc/-/archive/$pkgver/ipcalc-$pkgver.tar.gz")
+sha256sums=('f6fc9076d3f1a64d1e050e1d6edd3fd61b91db71d0dfa1d9d184618e81865747')
+
+build() {
+  cd "ipcalc-$pkgver"
+  meson setup build $(pick geoip -Duse_maxminddb=enabled -Duse_maxminddb=disabled) -Duse_runtime_linking=enabled
+  ninja -C build
+}
+
+check() {
+  cd "ipcalc-$pkgver"
+  ninja -C build test
+}
+
+package() {
+  cd "ipcalc-$pkgver"
+  install -Dm755 build/ipcalc -t "$pkgdir/usr/bin/"
+  install -Dm644 build/ipcalc.1 -t "$pkgdir/usr/share/man/man1/"
+}

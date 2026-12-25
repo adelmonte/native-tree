@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=gitprompt
+pkgver=0.8.2
+pkgrel=1
+pkgdesc="Informative git prompt for zsh and bash"
+arch=(x86_64)
+url="https://github.com/abhinav/gitprompt"
+license=(MIT)
+makedepends=(go)
+source=("gitprompt-$pkgver.tar.gz::https://github.com/abhinav/gitprompt/archive/v$pkgver.tar.gz")
+sha256sums=('cca7b6ff53ae11cda4a5465bdda01fb72add7c170c4a4b419a43a8731b5126e0')
+
+prepare() {
+  cd "gitprompt-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "gitprompt-$pkgver"
+  export CGO_ENABLED=0
+  export GOFLAGS='-buildmode=pie -trimpath -modcacherw'
+  go build -o gitprompt github.com/abhinav/gitprompt/cmd/gitprompt
+}
+
+package() {
+  cd "gitprompt-$pkgver"
+  install -Dm755 gitprompt "$pkgdir/usr/bin/gitprompt"
+}

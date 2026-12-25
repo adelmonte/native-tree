@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=fastannoy
+pkgver=9
+pkgrel=1
+pkgdesc="typos that are actually annoying"
+arch=(x86_64)
+url="https://github.com/CallMeAlphabet/fastannoy"
+license=(Apache-2.0)
+depends=(gcc-libs)
+makedepends=(cargo git)
+provides=(gti gerp sudp cst vom)
+conflicts=(gti gerp sudp cst vom)
+source=("git+https://github.com/CallMeAlphabet/fastannoy.git#commit=3432edbcee1eaaa601e18709273331b2f9671f72")
+sha256sums=('SKIP')
+
+prepare() {
+  cd fastannoy
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd fastannoy
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd fastannoy
+  install -Dm755 target/release/fastannoy "$pkgdir/usr/bin/fastannoy"
+  for typo in gti gerp sudp cst vom; do
+    install -Dm755 target/release/fastannoy "$pkgdir/usr/bin/$typo"
+  done
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/fastannoy/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/fastannoy/README.md"
+}

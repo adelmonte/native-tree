@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=bigedit
+pkgver=0.1.19
+pkgrel=1
+pkgdesc="A fast text editor for very large files using journaling and FUSE"
+arch=(x86_64)
+url="https://github.com/jopdorp/bigedit"
+license=(MIT)
+depends=(fuse3 inotify-tools)
+makedepends=(cargo git)
+source=("bigedit-$pkgver.tar.gz::https://github.com/jopdorp/bigedit/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('5e830b36a3ba3769980bbd22c9181a705305a950787a15fccdb8efda73ed0977')
+
+prepare() {
+  cd "bigedit-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "bigedit-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --offline --release
+}
+
+package() {
+  cd "bigedit-$pkgver"
+  install -Dm755 target/release/bigedit "$pkgdir/usr/bin/bigedit"
+  install -Dm755 target/release/bigedit-fuse "$pkgdir/usr/bin/bigedit-fuse"
+  install -Dm755 systemd/bigedit-watcher "$pkgdir/usr/bin/bigedit-watcher"
+  install -Dm644 systemd/bigedit-watcher.service "$pkgdir/usr/lib/systemd/user/bigedit-watcher.service"
+  install -Dm644 systemd/bigedit-fuse@.service "$pkgdir/usr/lib/systemd/user/bigedit-fuse@.service"
+  install -Dm644 systemd/90-bigedit.preset "$pkgdir/usr/lib/systemd/user-preset/90-bigedit.preset"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/bigedit/LICENSE"
+}

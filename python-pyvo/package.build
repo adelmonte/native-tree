@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyvo
+pkgver=1.10.0
+pkgrel=1
+pkgdesc="Astropy affiliated package for accessing Virtual Observatory data and services"
+arch=(any)
+url="https://github.com/astropy/pyvo"
+license=(BSD-3-Clause)
+depends=(python python-astropy python-requests)
+makedepends=(python-setuptools python-setuptools-scm python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/p/pyvo/pyvo-$pkgver.tar.gz")
+sha256sums=('6b70048d114b8dc827588e571ba84bebb6e7eb6d5b9121a17cb307ad2fe9081e')
+
+build() {
+  cd pyvo-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pyvo-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

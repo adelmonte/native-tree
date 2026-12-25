@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=parasocial
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="A CLI-only lightweight Twitch channel points miner."
+arch=(x86_64)
+url="https://github.com/ruinivist/parasocial"
+license=(MIT)
+makedepends=(go git)
+source=("https://github.com/ruinivist/parasocial/releases/download/v${pkgver}/parasocial_${pkgver}_source.tar.gz")
+sha256sums=('500b7c966b0c54e4e24e5e3d4630962f7e7d2227546ccf879261805b4f6a97df')
+
+prepare() {
+  cd "parasocial_$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "parasocial_$pkgver"
+  export CGO_ENABLED=0
+  export GOFLAGS='-trimpath -mod=readonly -modcacherw'
+  go build '-ldflags=-s -w -buildid=' -o parasocial ./cmd/parasocial
+}
+
+package() {
+  export GOFLAGS='-trimpath -mod=readonly -modcacherw'
+  cd "parasocial_$pkgver"
+  install -Dm755 ./parasocial "$pkgdir/usr/bin/parasocial"
+  install -Dm644 ./LICENSE "$pkgdir/usr/share/licenses/parasocial/LICENSE"
+}

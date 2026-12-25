@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-failprint
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="Run a command, print its output only if it fails."
+arch=(any)
+url="https://pawamoy.github.io/failprint"
+license=(ISC)
+depends=(
+  'python>=3.10'
+  python-ansimarkup
+  'python-jinja>=2.11'
+  python-ptyprocess
+  python-typing_extensions
+)
+makedepends=(python-pdm-backend python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/f/failprint/failprint-$pkgver.tar.gz")
+sha256sums=('2c16e134781a743e6ee1e4a3d7acf314faa132e5435a8b5a8b774e87a34dc694')
+
+build() {
+  cd "failprint-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "failprint-$pkgver"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-failprint"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/python-failprint"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

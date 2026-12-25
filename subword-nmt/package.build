@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=subword-nmt
+pkgver=0.3.8
+pkgrel=1
+pkgdesc="Unsupervised Word Segmentation for Neural Machine Translation and Text Generation"
+arch=(any)
+url="https://github.com/rsennrich/subword-nmt"
+license=(MIT)
+depends=(python python-tqdm)
+makedepends=(python-build python-setuptools python-installer)
+checkdepends=(python-pytest python-mock)
+source=("subword-nmt-$pkgver.tar.gz::https://github.com/rsennrich/subword-nmt/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('1cec159a11e9b1aac0332663d175be57729b555169ee156583cf0d13e5a6e9b66188964faf25e5bd7aab6d3ff951d3d756ae4b62aa62acc68a7fe34156df0bed')
+
+build() {
+  cd "subword-nmt-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "subword-nmt-$pkgver"
+  pytest
+}
+
+package() {
+  cd "subword-nmt-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/subword-nmt/README.md"
+  rm -rf "$pkgdir/$(python -c 'import site; print(site.getsitepackages()[0])')/subword_nmt/tests"
+  install -d "$pkgdir/usr/share/licenses/subword-nmt"
+  ln -sf \
+    "$(python -c 'import site; print(site.getsitepackages()[0])')/subword_nmt-$pkgver.dist-info/licenses/LICENSE" \
+    "$pkgdir/usr/share/licenses/subword-nmt/LICENSE"
+}

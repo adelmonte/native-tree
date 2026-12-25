@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=chess-cat
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Visualize chess boards in your terminal"
+arch=(x86_64)
+url="https://github.com/ptsouchlos/chess-cat"
+license=(MIT)
+makedepends=(cargo)
+conflicts=(chess-cat-git chess-cat-bin)
+source=("chess-cat-$pkgver.tar.gz::https://github.com/ptsouchlos/chess-cat/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('3c07624e1eee99a966adc363e8bba77bc0d6098b99eb16da17b4bca61b6d0090')
+
+prepare() {
+  cd "chess-cat-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "chess-cat-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "chess-cat-$pkgver"
+  install -Dm755 target/release/chess-cat "$pkgdir/usr/bin/chess-cat"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/chess-cat/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/chess-cat/"
+}

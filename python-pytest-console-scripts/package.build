@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-console-scripts
+pkgver=1.4.1
+pkgrel=1
+pkgdesc="Pytest plugin for testing console scripts"
+arch=(any)
+url="https://github.com/kvas-it/pytest-console-scripts"
+license=(MIT)
+depends=(python-pytest)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools-scm
+  python-wheel
+  python-setuptools
+)
+source=("https://files.pythonhosted.org/packages/source/p/pytest-console-scripts/pytest-console-scripts-$pkgver.tar.gz")
+sha256sums=('5a826ed84cc0afa202eb9e44381d7d762f7bdda8e0c23f9f79a7f1f44cf4a895')
+
+build() {
+  cd pytest-console-scripts-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pytest-console-scripts-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

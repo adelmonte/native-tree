@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=r-later
+pkgver=1.4.8
+pkgrel=1
+pkgdesc="Utilities for Scheduling Functions to Execute Later with Event Loops"
+arch=(x86_64)
+url="https://cran.r-project.org/package=later"
+license=(MIT)
+depends=(r-rcpp r-rlang)
+optdepends=(r-knitr r-nanonext r-promises r-rmarkdown r-testthat)
+source=("https://cran.r-project.org/src/contrib/later_$pkgver.tar.gz")
+b2sums=('c5b15f9d385e7030eb2daf214a2411446dc94f66c9398cf4742b6716148d89fd48cec2d69e65d53193b36cd0bfe615c5d9c2be0dc5f1de45fda0679bd3018d9d')
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build later
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/later "$pkgdir/usr/lib/R/library"
+  install -d "$pkgdir/usr/share/licenses/r-later"
+  ln -s /usr/lib/R/library/later/LICENSE "$pkgdir/usr/share/licenses/r-later"
+}

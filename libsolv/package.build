@@ -1,0 +1,74 @@
+# Maintainer: adelmonte
+
+pkgname=libsolv
+pkgver=0.7.41
+pkgrel=1
+pkgdesc="Library for solving packages and reading repositories"
+arch=(x86_64)
+url="https://github.com/openSUSE/libsolv"
+license=('BSD-3-Clause')
+choices=('+python: Python in it'
+         '+perl: Perl in it'
+         '+ruby: Ruby in it'
+         'tcl: Tcl in it')
+depends=('bzip2' 'expat' 'rpm-tools' 'xz' 'zlib' 'zstd' $(pick tcl tcl))
+makedepends=('cmake' $(pick perl 'perl') 'python' $(pick ruby 'ruby') $(pick python 'swig'))
+optdepends=('perl: for perl bindings'
+            'python: for python bindings'
+            'ruby: for ruby bindings')
+source=("$url/archive/$pkgver/$pkgname-$pkgver.tar.gz")
+sha256sums=('38b4ee1924f8bd1ec0f6b2ec147e4c54c6deac132db5f90b4214b43ccd32fdd6')
+
+build() {
+  cd "$pkgname-$pkgver"
+
+  cmake -B build \
+        -DCMAKE_BUILD_TYPE=None \
+        -DCMAKE_C_FLAGS_RELEASE='-DNDEBUG' \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_INSTALL_LIBDIR=lib \
+        -DUSE_VENDORDIRS=ON \
+        -DFEDORA=1 \
+        -DENABLE_APPDATA=ON \
+        -DENABLE_ARCHREPO=ON \
+        -DENABLE_BZIP2_COMPRESSION=ON \
+        -DENABLE_COMPLEX_DEPS=1 \
+        -DENABLE_COMPS=ON \
+        -DENABLE_CONDA=ON \
+        -DENABLE_CUDFREPO=ON \
+        -DENABLE_DEBIAN=ON \
+        -DENABLE_HAIKU=OFF \
+        -DENABLE_HELIXREPO=ON \
+        -DENABLE_LZMA_COMPRESSION=ON \
+        -DENABLE_MDKREPO=ON \
+        $(pick perl -DENABLE_PERL=ON -DENABLE_PERL=OFF) \
+        -DENABLE_PUBKEY=ON \
+        $(pick python -DENABLE_PYTHON=ON -DENABLE_PYTHON=OFF) \
+        -DENABLE_RPMDB=ON \
+        -DENABLE_RPMDB_BYRPMHEADER=ON \
+        -DENABLE_RPMDB_LIBRPM=ON \
+        -DENABLE_RPMMD=ON \
+        -DENABLE_RPMPKG=ON \
+        $(pick ruby -DENABLE_RUBY=ON -DENABLE_RUBY=OFF) \
+        -DENABLE_SUSEREPO=ON \
+        $(pick tcl -DENABLE_TCL=ON -DENABLE_TCL=OFF) \
+        -DENABLE_ZSTD_COMPRESSION=ON \
+        -DMULTI_SEMANTICS=ON
+
+  make -C build
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+
+  make -C build ARGS="-V" test
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+
+  make -C build DESTDIR="$pkgdir/" install
+
+  install -Dp -m644 LICENSE.BSD "$pkgdir/usr/share/licenses/$pkgname/LICENSE.BSD"
+  install -Dp -m644 README      "$pkgdir/usr/share/doc/$pkgname/README"
+}

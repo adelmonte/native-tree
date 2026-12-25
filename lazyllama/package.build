@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=lazyllama
+pkgver=0.5.3
+pkgrel=1
+pkgdesc="A lightweight TUI client for Ollama with markdown support and smart scrolling"
+arch=(x86_64)
+url="https://github.com/Pommersche92/lazyllama"
+license=(GPL-2.0-or-later)
+makedepends=(cargo)
+conflicts=(lazyllama-bin)
+source=("lazyllama-$pkgver.tar.gz::https://static.crates.io/crates/lazyllama/lazyllama-$pkgver.crate")
+sha256sums=('3c60dc955168a97f7da3d8bec8385caff231aa772b201fbe36b01584ac12b12e')
+
+prepare() {
+  cd "lazyllama-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "lazyllama-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --release --frozen --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "lazyllama-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "lazyllama-$pkgver"
+  install -Dm755 target/release/lazyllama "$pkgdir/usr/bin/lazyllama"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/lazyllama/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/lazyllama/README.md"
+}

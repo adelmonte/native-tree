@@ -7,7 +7,8 @@ pkgdesc="Go execution trace frontend"
 arch=(x86_64)
 url="https://github.com/dominikh/gotraceui"
 license=('MIT')
-depends=('wayland' 'libxkbcommon' 'libglvnd')
+choices=('x11: run on an X server too')
+depends=('wayland' 'libxkbcommon' 'libglvnd' $(pick x11 'libx11 libxcursor libxkbcommon-x11'))
 makedepends=('go' 'git' 'vulkan-headers')
 source=("${pkgname}-${pkgver}.tar.gz::https://github.com/dominikh/gotraceui/archive/v${pkgver}.tar.gz"
         "switch_to_gio_fork.patch")
@@ -29,7 +30,7 @@ build(){
   export CGO_LDFLAGS="${LDFLAGS}"
   export GOFLAGS="-buildmode=pie -mod=readonly -modcacherw"
   export GOPATH="${srcdir}"
-  go build -tags nox11 -ldflags="-s -w -X gioui.org/app.ID=co.honnef.Gotraceui -compressdwarf=false -linkmode=external -buildid=''" ./cmd/gotraceui
+  go build $(pick x11 '' '-tags nox11') -ldflags="-s -w -X gioui.org/app.ID=co.honnef.Gotraceui -compressdwarf=false -linkmode=external -buildid=''" ./cmd/gotraceui
 }
 
 check(){
@@ -40,7 +41,7 @@ check(){
   export CGO_LDFLAGS="${LDFLAGS}"
   export GOFLAGS="-buildmode=pie -mod=readonly -modcacherw"
   export GOPATH="${srcdir}"
-  go test -tags nox11 -v ./...
+  go test $(pick x11 '' '-tags nox11') -v ./...
 }
 
 package() {

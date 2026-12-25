@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=go-i18n
+pkgver=2.7.0
+pkgrel=1
+pkgdesc="Translate your Go program into multiple languages"
+arch=(x86_64)
+url="https://github.com/nicksnyder/go-i18n"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/nicksnyder/go-i18n.git#commit=d2149e6cd80a3beec19a1a7fdf1e8074b7bed8ed")
+sha256sums=('SKIP')
+
+prepare() {
+  cd go-i18n
+  go mod download -modcacherw
+}
+
+build() {
+  cd go-i18n
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./goi18n
+}
+
+package() {
+  cd go-i18n
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

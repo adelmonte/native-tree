@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=otpauth
+pkgver=0.7.0
+pkgrel=1
+pkgdesc="Google Authenticator migration decoder"
+arch=(x86_64)
+url="https://github.com/dim13/otpauth"
+license=(ISC)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/dim13/otpauth.git#commit=c18cba07ea90c2281be43d020d308eab55836fbc")
+sha256sums=('SKIP')
+
+prepare() {
+  cd otpauth
+  go mod download -modcacherw
+}
+
+build() {
+  cd otpauth
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd otpauth
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

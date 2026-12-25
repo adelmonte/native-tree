@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=virtme-ng
+pkgver=1.42
+pkgrel=1
+pkgdesc="A tool that allows to easily and quickly recompile and test a Linux kernel, starting from the source code."
+arch=(x86_64)
+url="https://github.com/arighi/virtme-ng"
+license=(GPL-2.0-only)
+depends=(
+  bash
+  busybox
+  coreutils
+  glibc
+  python
+  python-requests
+  qemu
+  python-argcomplete
+  python-argparse-manpage
+  python-setuptools
+)
+makedepends=(cargo git python-build python-installer python-wheel)
+optdepends=('virtiofsd: better filesystem performance inside the virtme-ng guests')
+source=("https://files.pythonhosted.org/packages/source/v/virtme-ng/virtme_ng-$pkgver.tar.gz")
+sha256sums=('40c4cb9ae341bddf5aec8fbf3bf2eaf68f69a7c5d228c094be13dec3c3413365')
+
+build() {
+  cd virtme_ng-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd virtme_ng-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=drone-scp
+pkgver=1.8.4
+pkgrel=1
+pkgdesc="Copy files and artifacts via SSH using a binary, docker or Drone CI"
+arch=(x86_64)
+url="https://github.com/appleboy/drone-scp"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/appleboy/drone-scp.git#commit=ac836ba4550580676105eff9facade7c783fcdc8")
+sha256sums=('SKIP')
+
+prepare() {
+  cd drone-scp
+  go mod download -modcacherw
+}
+
+build() {
+  cd drone-scp
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd drone-scp
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

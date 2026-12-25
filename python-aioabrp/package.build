@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-aioabrp
+pkgver=0.10.0
+pkgrel=1
+pkgdesc="Async Python client for the A Better Routeplanner (ABRP) / Iternio telemetry API"
+arch=(any)
+url="https://github.com/mtandersson/aioabrp"
+license=(MIT)
+depends=(python python-aiohttp)
+makedepends=(python-hatch-vcs python-hatchling git python-build python-installer)
+source=("git+https://github.com/mtandersson/aioabrp.git#commit=b2233014fb362a9e464bcb2bd41253c2a7d737e0")
+sha256sums=('SKIP')
+
+build() {
+  cd aioabrp
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd aioabrp
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

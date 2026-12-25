@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=seedfiles
+pkgver=1.7.2
+pkgrel=1
+pkgdesc="Portable drop-in reimplementation of systemd-tmpfiles"
+arch=(x86_64)
+url="https://codeberg.org/Gardenhouse/seedfiles"
+license=(GPL-3.0-only)
+depends=(glibc acl libcap)
+makedepends=(meson ninja pkgconf git)
+source=("git+https://codeberg.org/Gardenhouse/seedfiles.git#commit=f6289ee4b6ffbd6548b8a78f93d4e9e21990db53")
+sha256sums=('SKIP')
+
+build() {
+  buildbot-meson seedfiles build \
+    -Ddefault_configs=disabled
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

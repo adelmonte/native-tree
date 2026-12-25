@@ -8,7 +8,8 @@ pkgdesc="Open source implementation of the DKIM sender authentication system. Ba
 arch=(x86_64)
 url="http://www.opendkim.org/"
 license=('BSD' 'custom:Sendmail')
-depends=("db" "openssl" "libbsd" "opendbx" "libldap" "libmilter")
+choices=('+ldap: LDAP directories')
+depends=("db" "openssl" "libbsd" "opendbx" $(pick ldap "libldap") "libmilter")
 optdepends=("perl: for opendkim-genkey")
 makedepends=("git")
 options=(!emptydirs)
@@ -33,7 +34,7 @@ prepare() {
 build() {
   cd "$srcdir/OpenDKIM"
   ./configure --prefix=/usr --sbindir=/usr/bin --with-db --sysconfdir="/etc/$pkgname" \
-    --with-odbx --with-sql-backend --with-openldap
+    --with-odbx --with-sql-backend $(pick ldap --with-openldap --without-openldap)
   make
 }
 

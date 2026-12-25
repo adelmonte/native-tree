@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=python-asdf
+pkgver=5.2.0
+pkgrel=1
+pkgdesc="Python tools to handle ASDF files"
+arch=(x86_64)
+url="https://github.com/asdf-format/asdf"
+license=(BSD-3-Clause)
+depends=(
+  python
+  python-asdf-standard
+  python-asdf-transform-schemas
+  python-importlib-metadata
+  python-jmespath
+  python-numpy
+  python-packaging
+  python-pyyaml
+  python-semantic-version
+  python-attrs
+)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/asdf-format/asdf.git#commit=f757db772aa98bf27e6299bc84e9b4889e3b9424")
+sha256sums=('SKIP')
+
+build() {
+  cd asdf
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd asdf
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=python-smithy-aws-core
+pkgver=0.19.0
+pkgrel=1
+pkgdesc="Core Smithy components for AWS services and protocols."
+arch=(any)
+url="https://github.com/smithy-lang/smithy-python/tree/develop/packages/smithy-aws-core"
+license=(Apache-2.0)
+depends=(python python-smithy-core python-smithy-http python-aws-sdk-signers)
+makedepends=(python-hatchling python-build python-installer)
+checkdepends=(
+  python-pytest
+  python-pytest-asyncio
+  python-smithy-aws-checksums
+  python-smithy-aws-event-stream
+  python-smithy-json
+  python-smithy-xml
+  python-smithy-cbor
+)
+optdepends=(
+  'python-smithy-aws-checksums: checksums'
+  'python-smithy-aws-event-stream: eventstream'
+  'python-smithy-json: json'
+  'python-smithy-xml: xml'
+)
+source=("smithy-aws-core-$pkgver.tar.gz::https://github.com/smithy-lang/smithy-python/archive/refs/tags/smithy-aws-core/v$pkgver.tar.gz")
+sha256sums=('7ef3cf5a94d8c0195686008ae758a61a4842fd43dd610259fccbe30cee881b6a')
+
+build() {
+  cd "smithy-python-smithy-aws-core-v$pkgver/packages/smithy-aws-core"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "smithy-python-smithy-aws-core-v$pkgver/packages/smithy-aws-core"
+  PYTHONPATH="$PWD/src" pytest -vv --disable-warnings --override-ini=addopts= --import-mode=importlib tests
+}
+
+package() {
+  cd "smithy-python-smithy-aws-core-v$pkgver/packages/smithy-aws-core"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

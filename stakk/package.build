@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=stakk
+pkgver=3.0.12
+pkgrel=1
+pkgdesc="Bridge Jujutsu (jj) bookmarks to GitHub stacked pull requests"
+arch=(x86_64)
+url="https://github.com/glennib/stakk"
+license=(Apache-2.0 MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/glennib/stakk.git#commit=5723c30bccb41d27bcf4bee8fb7321f2450a867c")
+sha256sums=('SKIP')
+
+prepare() {
+  cd stakk
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd stakk
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd stakk
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

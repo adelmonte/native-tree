@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=tsync
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="Synchronize directory trees and subtrees using rsync"
+arch=(any)
+url="https://github.com/jayghoshrao/tsync"
+license=(MIT)
+depends=(rsync python python-deepdiff python-magic python-ruamel-yaml python-rich)
+makedepends=(python-setuptools python-wheel python-build python-installer)
+conflicts=(python-tsync)
+source=("tsync-$pkgver.tar.gz::https://github.com/jayghoshrao/tsync/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('7372da1573741315e3f3fe1eba139fc9e07061c5ecea8d74215d78afa75ccf97')
+
+build() {
+  cd "tsync-$pkgver/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "tsync-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/tsync/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/tsync/LICENSE"
+}

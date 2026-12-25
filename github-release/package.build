@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=github-release
+pkgver=0.11.0
+pkgrel=1
+pkgdesc="Commandline app to create and edit releases on Github (and upload artifacts)"
+arch=(x86_64)
+url="https://github.com/github-release/github-release"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/github-release/github-release.git#commit=fd5c623f87a849917af4e6a0eca43ec7db9b1bb6")
+sha256sums=('SKIP')
+
+build() {
+  cd github-release
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=vendor -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd github-release
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

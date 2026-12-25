@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-hatch-deps-selector
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="Select variants of your dependencies with environment variables"
+arch=(any)
+url="https://github.com/jupyter-book/hatch-deps-selector"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer python-hatchling)
+source=("hatch-deps-selector-$pkgver.tar.gz::https://github.com/jupyter-book/hatch-deps-selector/archive/v$pkgver.tar.gz")
+sha512sums=('34efa22174bc6830209bc5570973863d5faec8673a98e3444c682fdd55ae5b728f90c43e74330d34d5366e523906b2cd0ab7ddb855bc2ea00f4c7b27e2ba1aff')
+
+build() {
+  cd "hatch-deps-selector-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "hatch-deps-selector-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE* -t "$pkgdir/usr/share/licenses/python-hatch-deps-selector"
+}

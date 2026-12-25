@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=gitea-mcp
+pkgver=1.14.0
+pkgrel=1
+pkgdesc="A Model Context Protocol (MCP) server for interacting with Gitea instances"
+arch=(x86_64)
+url="https://gitea.com/gitea/gitea-mcp"
+license=(MIT)
+depends=(glibc)
+makedepends=(go git)
+source=("git+https://gitea.com/gitea/gitea-mcp.git#tag=v$pkgver")
+sha256sums=('6a5d3454d7e6ca9898f62aa8eebb765dd547d743cd2d56ea3d485c0a751ce427')
+
+prepare() {
+  cd gitea-mcp
+  go mod download -modcacherw
+}
+
+build() {
+  cd gitea-mcp
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  go build -v -ldflags -linkmode="external -X main.Version=$pkgver" -o gitea-mcp .
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  cd gitea-mcp
+  go test ./... || true
+}
+
+package() {
+  cd gitea-mcp
+  install -Dm755 gitea-mcp "$pkgdir/usr/bin/gitea-mcp"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/gitea-mcp/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/gitea-mcp/README.md"
+}

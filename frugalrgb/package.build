@@ -1,0 +1,55 @@
+# Maintainer: adelmonte
+
+pkgname=frugalrgb
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="Lightweight standalone RGB controller for PC hardware (no bloat, just LEDs)"
+arch=(x86_64)
+url="https://github.com/emaspa/frugalRGB"
+license=(AGPL-3.0-or-later)
+depends=(
+  gcc-libs
+  glibc
+  fontconfig
+  libudev
+  libxkbcommon
+  wayland
+  libx11
+  libxcursor
+  libxi
+  libxrandr
+)
+makedepends=(cargo)
+source=("frugalrgb-$pkgver.tar.gz::https://github.com/emaspa/frugalRGB/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('da093af72c2687c8e5aa29c496ba5dfa613cefaa603eb4605a2ff3d839e62424')
+
+prepare() {
+  cd "frugalRGB-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "frugalRGB-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export RUSTFLAGS="$RUSTFLAGS --remap-path-prefix=$srcdir=/build"
+  cargo build --frozen --release -p frugalrgb
+}
+
+check() {
+  cd "frugalRGB-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export RUSTFLAGS="$RUSTFLAGS --remap-path-prefix=$srcdir=/build"
+  cargo test --frozen --release -p frugalrgb-core
+}
+
+package() {
+  cd "frugalRGB-$pkgver"
+  install -Dm755 target/release/frugalrgb "$pkgdir/usr/bin/frugalrgb"
+  install -Dm644 70-frugalrgb.rules "$pkgdir/usr/lib/udev/rules.d/70-frugalrgb.rules"
+  install -d "$pkgdir/usr/lib/modules-load.d"
+  printf 'i2c-dev\ni2c-piix4\ni2c-i801\n' > "$pkgdir/usr/lib/modules-load.d/frugalrgb.conf"
+  chmod 644 "$pkgdir/usr/lib/modules-load.d/frugalrgb.conf"
+  install -Dm644 packaging/frugalrgb.desktop "$pkgdir/usr/share/applications/frugalrgb.desktop"
+  install -Dm644 packaging/frugalrgb.png "$pkgdir/usr/share/icons/hicolor/256x256/apps/frugalrgb.png"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/frugalrgb/LICENSE"
+}

@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=python-notus-scanner
+pkgver=23.0.1
+pkgrel=1
+pkgdesc="Helper to create results from local security checks"
+arch=(any)
+url="https://github.com/greenbone/notus-scanner"
+license=(AGPL-3.0-or-later)
+depends=(python python-paho-mqtt python-psutil python-gnupg python-sentry_sdk)
+makedepends=(python-poetry-core git python-build python-installer)
+source=("git+https://github.com/greenbone/notus-scanner.git#commit=0caa352f759a0b4ac79408aaad1fd770b5700e0d")
+sha256sums=('SKIP')
+
+build() {
+  cd notus-scanner
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd notus-scanner
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-scrypt
+pkgver=0.9.4
+pkgrel=1
+pkgdesc="Bindings for the scrypt key derivation function library"
+arch=(x86_64)
+url="https://github.com/holgern/py-scrypt"
+license=(BSD-2-Clause)
+depends=(python glibc openssl)
+makedepends=(python-setuptools python-build python-installer python-wheel)
+source=("https://files.pythonhosted.org/packages/source/s/scrypt/scrypt-$pkgver.tar.gz")
+sha256sums=('0d212010ba8c2e55475ba6258f30cee4da0432017514d8f6e855b7f1f8c55c77')
+
+build() {
+  cd scrypt-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd scrypt-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

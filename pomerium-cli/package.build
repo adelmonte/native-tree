@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=pomerium-cli
+pkgver=0.34.1
+pkgrel=1
+pkgdesc="CLI component for Pomerium"
+arch=(x86_64)
+url="https://github.com/pomerium/cli"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(go)
+source=("pomerium-cli-$pkgver.tar.gz::https://github.com/pomerium/cli/archive/v$pkgver.tar.gz")
+sha256sums=('10c71e688c8a9d6defc4eb33803f08d19ac8879ec046828ed4ad513db646e8c7')
+
+prepare() {
+  cd "cli-$pkgver"
+  mkdir -p build
+  go mod download -modcacherw
+}
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  cd "cli-$pkgver"
+  go build -o build -ldflags \
+    "-linkmode external -extldflags \"$LDFLAGS\"
+            -X github.com/pomerium/cli/version.ProjectName=pomerium-cli -X github.com/pomerium/cli/version.ProjectURL=github.com/pomerium/cli" \
+    ./cmd/pomerium-cli
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  cd "cli-$pkgver"
+  go test -ldflags "-linkmode external -extldflags \"$LDFLAGS\"" ./...
+}
+
+package() {
+  cd "cli-$pkgver"
+  install -Dm755 build/pomerium-cli -t "$pkgdir/usr/bin/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/pomerium-cli/"
+}

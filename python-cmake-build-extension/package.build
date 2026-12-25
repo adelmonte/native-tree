@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-cmake-build-extension
+pkgver=0.6.1
+pkgrel=1
+pkgdesc="Setuptools extension to build and package CMake projects"
+arch=(any)
+url="https://github.com/diegoferigo/cmake-build-extension"
+license=(MIT)
+depends=(
+  cmake
+  python
+  python-gitpython
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+  ninja
+)
+makedepends=(git python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/c/cmake-build-extension/cmake_build_extension-$pkgver.tar.gz")
+sha256sums=('bfb5edbe2d62b3ae82c6d54a5f0bac5a3c8692d70f816386a4a022dfd18c9c3e')
+
+build() {
+  cd cmake_build_extension-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd cmake_build_extension-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

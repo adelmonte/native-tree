@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=rx
+pkgver=0.5.2
+pkgrel=1
+pkgdesc="A modern and extensible pixel editor implemented in rust."
+arch=(x86_64)
+url="https://rx.cloudhead.io/"
+license=(GPL3)
+makedepends=(clang cargo cmake libxcursor xorg-xinput)
+source=("https://github.com/cloudhead/rx/archive/v$pkgver.tar.gz")
+sha256sums=('1a2a28afd7ea8a0cde030a12cb5d0d8543a68829edd789215cc4f1eaa5cc4d12')
+
+prepare() {
+  cd "rx-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  cd "rx-$pkgver"
+  cargo build --frozen --release
+}
+
+package() {
+  install -Dm755 "$srcdir/rx-$pkgver/target/release/rx" -t "$pkgdir/usr/bin"
+  install -Dm644 "$srcdir/rx-$pkgver/rx.desktop" -t "$pkgdir/usr/share/applications"
+  install -Dm644 "$srcdir/rx-$pkgver/rx.png" -t "$pkgdir/usr/share/pixmaps"
+  install -Dm644 "$srcdir/rx-$pkgver/rx.png" -t "$pkgdir/usr/share/icons/hicolor/128x128/apps"
+}

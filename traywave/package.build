@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=traywave
+pkgver=0.4.2
+pkgrel=1
+pkgdesc="Internet radio player in your system tray (Qt6/C++)"
+arch=(x86_64)
+url="https://github.com/Kosava/TrayWave"
+license=(MIT)
+depends=(
+  gcc-libs
+  glibc
+  qt6-base
+  qt6-multimedia
+  qt6-multimedia-ffmpeg
+  qt6-svg
+  layer-shell-qt
+  wayland
+)
+makedepends=(cmake ninja)
+optdepends=(
+  'gnome-shell-extension-appindicator: tray icon on GNOME'
+  'noto-fonts-emoji: colored emoji icons for categories and themes'
+)
+source=("traywave-$pkgver.tar.gz::https://github.com/Kosava/TrayWave/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('374ccde4fc74ff00c5f077284c295cf7faf6b6e60ec52f2c846eb15fffc019cd')
+
+build() {
+  cmake -S "$srcdir/"[Tt]ray[Ww]"ave-$pkgver" -B build -G Ninja -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 "$srcdir/"[Tt]ray[Ww]"ave-$pkgver/LICENSE" -t "$pkgdir/usr/share/licenses/traywave/LICENSE"
+}

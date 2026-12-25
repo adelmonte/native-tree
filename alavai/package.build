@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=alavai
+pkgver=0.2.7
+pkgrel=1
+pkgdesc="Lightweight Tailscale client for Linux with one-click tailnet switching"
+arch=(x86_64)
+url="https://github.com/alex-poor/alavai"
+license=(GPL-3.0-or-later)
+depends=(tailscale xdg-utils wayland libxkbcommon libx11 gcc-libs glibc)
+makedepends=(cargo pkgconf)
+optdepends=('ttf-dejavu: a sans + monospace font for the UI')
+source=("alavai-$pkgver.tar.gz::https://github.com/alex-poor/alavai/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('a40c07788df436cff58751830769605da1692990c4ea4b3b8a475e63a9646129')
+
+prepare() {
+  cd "alavai-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "alavai-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  cd "alavai-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo test --frozen --release
+}
+
+package() {
+  cd "alavai-$pkgver"
+  install -Dm755 target/release/alavai "$pkgdir/usr/bin/alavai"
+  install -Dm644 man/alavai.1 "$pkgdir/usr/share/man/man1/alavai.1"
+  install -Dm644 dist/alavai.desktop "$pkgdir/usr/share/applications/alavai.desktop"
+  install -Dm644 dist/alavai.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/alavai.svg"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/alavai/LICENSE"
+  install -Dm644 dist/alavai-tray.desktop "$pkgdir/etc/xdg/autostart/alavai-tray.desktop"
+}

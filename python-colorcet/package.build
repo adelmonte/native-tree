@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-colorcet
+pkgver=3.2.1
+pkgrel=1
+pkgdesc="Set of useful perceptually uniform colormaps for plotting scientific data"
+arch=(any)
+url="https://colorcet.holoviz.org/"
+license=(CC-BY-4.0)
+depends=(python-pyct)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/c/colorcet/colorcet-$pkgver.tar.gz")
+sha256sums=('48d9a67e6e59dc5c0a965aa1b46fe5d59cdc95cc36a95949f29313f950ac59f7')
+
+build() {
+  cd colorcet-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd colorcet-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

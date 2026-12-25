@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-typeprof
+pkgver=0.30.1
+pkgrel=1
+pkgdesc="An experimental type-level Ruby interpreter for testing and understanding Ruby code"
+arch=(any)
+url="https://github.com/ruby/typeprof"
+license=(MIT)
+depends=(ruby)
+makedepends=(ruby-rdoc)
+options=('!emptydirs')
+source=("https://github.com/ruby/typeprof/archive/v$pkgver/ruby-typeprof-$pkgver.tar.gz")
+b2sums=('5477e77ddd48dfee82940c5830ada699d8f074856fb2462850311ed7aa184e089c574cc2d33d50eb7c30a1bcf62c9cac6854c5aa4f7ef41ab3b6e4e4341943fe')
+
+build() {
+  cd typeprof-$pkgver
+  gem build typeprof.gemspec
+}
+
+package() {
+  cd typeprof-$pkgver
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin ./*.gem
+  rm "$pkgdir$gems/cache/"*.gem
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

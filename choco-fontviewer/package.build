@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=choco-fontviewer
+pkgver=1.3.0
+pkgrel=1
+pkgdesc="View and install fonts with Google Fonts support"
+arch=(x86_64)
+url="https://github.com/chocolateimage/fontviewer"
+license=(GPL)
+depends=(gtk3 fontconfig)
+makedepends=(gcc meson gtkmm3 json-glib curl pangomm glibmm gettext)
+source=("fontviewer-$pkgver.tar.gz::https://github.com/chocolateimage/fontviewer/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('699f5156fb0319cb48dc2f23160f1f7c1be00ed3df580923219a919910528b00')
+
+build() {
+  cd "fontviewer-$pkgver"
+  meson setup builddir -Dbuildtype=release --prefix /usr
+  cd builddir
+  meson compile
+}
+
+package() {
+  cd "fontviewer-$pkgver"
+  cd builddir
+  meson install --no-rebuild --destdir="$pkgdir"
+}

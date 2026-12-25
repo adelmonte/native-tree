@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=telepresence2
+pkgver=2.34.1
+pkgrel=1
+pkgdesc="Local development against a remote Kubernetes or OpenShift cluster"
+arch=(any)
+url="https://github.com/telepresenceio/telepresence"
+license=(Apache-2.0)
+depends=(sshfs)
+makedepends=(go git make jq fuse2)
+source=("telepresence2-$pkgver.tar.gz::https://github.com/telepresenceio/telepresence/archive/refs/tags/v$pkgver.tar.gz")
+sha512sums=('f9184dcab8b5f08924a96856d8e8b5703dd1b0c649bc420f0f4d95b0daaf421a167c11e519ffcab40571fc1b8e62934ac30ebf52d531c330ebc4628639e2365f')
+
+package() {
+  cd "telepresence-$pkgver"
+  TELEPRESENCE_VERSION="v$pkgver" make build
+  install -Dm755 ./build-output/bin/telepresence "$pkgdir/usr/bin/telepresence"
+  "$pkgdir/usr/bin/telepresence" completion zsh > "$srcdir/zsh_telepresence"
+  "$pkgdir/usr/bin/telepresence" completion fish > "$srcdir/fish_telepresence"
+  "$pkgdir/usr/bin/telepresence" completion bash > "$srcdir/bash_telepresence"
+  install -Dm644 "$srcdir/zsh_telepresence" "$pkgdir/usr/share/zsh/site-functions/_telepresence"
+  install -Dm644 "$srcdir/fish_telepresence" "$pkgdir/usr/share/fish/completions/telepresence.fish"
+  install -Dm644 "$srcdir/bash_telepresence" "$pkgdir/usr/share/bash-completion/completions/telepresence"
+}

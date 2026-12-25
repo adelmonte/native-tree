@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=basic256
+pkgver=2.4.0
+pkgrel=1
+pkgdesc="Educational BASIC programming environment"
+arch=(x86_64)
+url="https://basic256.org/"
+license=(GPL-3.0-or-later MIT)
+depends=(qt6-base qt6-multimedia qt6-serialport qt6-speech)
+makedepends=(cmake bison flex qt6-tools qt6-declarative)
+source=(
+  "basic256-$pkgver.tar.gz::https://github.com/uglymike17/basic256/archive/refs/tags/v$pkgver.tar.gz"
+  "basic256.desktop"
+)
+sha256sums=(
+  '9f07e748eb1bebad4acce7aa7eafe5db1d01ab5cb54f88f7c4b759cfdafc202f'
+  '0f59296f457603da971ea896ba197763812a604d6344e8ed4a5de6ee56e0d735'
+)
+
+build() {
+  cmake -B build -S "basic256-$pkgver" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -d "$pkgdir/usr/bin/Modules"
+  install -Dm644 "basic256-$pkgver/Modules/"*.kbs -t "$pkgdir/usr/bin/Modules/"
+  install -Dm644 "basic256-$pkgver/license.txt" "$pkgdir/usr/share/licenses/basic256/license.txt"
+  install -Dm644 "basic256-$pkgver/third_party/msf_gif/LICENSE" \
+    "$pkgdir/usr/share/licenses/basic256/LICENSE.msf_gif"
+  install -Dm755 "basic256-$pkgver/resources/icons/basic256.png" "$pkgdir/usr/share/icons/basic256.png"
+  install -Dm755 "$srcdir/basic256.desktop" "$pkgdir/usr/share/applications/basic256.desktop"
+  install -d "$pkgdir/usr/share/basic256/examples"
+  cp -pr "basic256-$pkgver/Examples/"* "$pkgdir/usr/share/basic256/examples"
+}

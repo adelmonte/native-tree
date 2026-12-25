@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-vharfbuzz
+pkgver=0.3.1
+pkgrel=1
+pkgdesc="Utility for removing hinting data from TrueType and OpenType fonts"
+arch=(any)
+url="https://github.com/source-foundry/dehinter"
+license=(Apache-2.0)
+depends=(python python-fonttools python-uharfbuzz)
+makedepends=(python-setuptools python-setuptools-scm python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/v/vharfbuzz/vharfbuzz-$pkgver.tar.gz")
+sha256sums=('cc5570f0dc61edc449364fd2ec3dee88819284132267f25eb92757e2137de247')
+
+build() {
+  cd vharfbuzz-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd vharfbuzz-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

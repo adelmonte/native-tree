@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=intellij-idea-ultimate-edition
+pkgver=2026.3.2
+pkgrel=1
+pkgdesc="An intelligent IDE for Java, Groovy and other programming languages with advanced refactoring features intensely focused on developer productivity."
+arch=(x86_64)
+url="https://www.jetbrains.com/idea/"
+license=(custom:commercial)
+depends=(giflib libxtst libxrender)
+optdepends=(
+  'intellij-idea-ultimate-edition-jre: JetBrains custom JRE (Recommended)'
+  'java-environment: Required if intellij-idea-ultimate-edition-jre is not installed'
+  'libdbusmenu-glib: For global menu support'
+)
+provides=(intellij-idea-ultimate-edition-jre)
+conflicts=(intellij-idea-ultimate-edition-jre)
+backup=(
+  opt/intellij-idea-ultimate-edition/bin/idea64.vmoptions
+  opt/intellij-idea-ultimate-edition/bin/idea.properties
+)
+options=('!strip')
+source=(
+  "https://download.jetbrains.com/idea/ideaIU-$pkgver.tar.gz"
+  "jetbrains-idea.desktop"
+)
+sha256sums=(
+  'c19461659dc07ec581cb4e43b8ad1849a4242bd90b574395187748cc1e879070'
+  '83af2ba8f9f14275a6684e79d6d4bd9b48cd852c047dacfc81324588fa2ff92b'
+)
+
+prepare() {
+  if [[ -d "$srcdir/jbr" ]]; then
+    rm -rf "$srcdir/jbr"
+  fi
+  mv "$srcdir/idea-IU-"*/jbr "$srcdir/jbr"
+}
+
+package() {
+  install -d "$pkgdir/"{opt/intellij-idea-ultimate-edition,usr/bin}
+  mv idea-IU-*/* "$pkgdir/opt/intellij-idea-ultimate-edition"
+  mv "$srcdir/jbr" "$pkgdir/opt/intellij-idea-ultimate-edition"
+  chmod +x "$pkgdir/opt/intellij-idea-ultimate-edition/plugins/maven-plugin/lib/maven3/bin/mvn"
+  ln -s /opt/intellij-idea-ultimate-edition/bin/idea "$pkgdir/usr/bin/intellij-idea-ultimate-edition"
+  ln -s /opt/intellij-idea-ultimate-edition/bin/idea.sh "$pkgdir/usr/bin/idea"
+  install -Dm644 "$srcdir/jetbrains-idea.desktop" "$pkgdir/usr/share/applications/jetbrains-idea.desktop"
+  install -Dm644 "$pkgdir/opt/intellij-idea-ultimate-edition/bin/idea.svg" \
+    "$pkgdir/usr/share/pixmaps/intellij-idea-ultimate-edition.svg"
+  sed -i 's|lcd|on|' "$pkgdir/opt/intellij-idea-ultimate-edition/bin/"*.vmoptions
+}

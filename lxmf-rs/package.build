@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=lxmf-rs
+pkgver=0.9.8
+pkgrel=1
+pkgdesc="Full port of Reticulum and LXMF to Rust with added SDK"
+arch=(x86_64)
+url="https://github.com/FreeTAKTeam/LXMF-rs"
+license=(EPL-2.0)
+depends=(glibc bzip2 dbus sqlite)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/FreeTAKTeam/LXMF-rs.git#commit=5f7c962fcb6b26d96224d0f30a51b90858d1e6c6")
+sha256sums=('SKIP')
+
+prepare() {
+  cd LXMF-rs
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd LXMF-rs
+  cargo build --release --locked --offline --workspace --exclude xtask
+}
+
+package() {
+  cd LXMF-rs
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

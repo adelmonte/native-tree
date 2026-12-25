@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=websocketd
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="Turn any program that uses STDIN/STDOUT into a WebSocket server"
+arch=(x86_64)
+url="http://websocketd.com/"
+license=(BSD-2-Clause)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/joewalnes/websocketd.git#commit=035c18cc3e6962dabd5ea2ad8845260726a4a99e")
+sha256sums=('SKIP')
+
+prepare() {
+  cd websocketd
+  go mod download -modcacherw
+}
+
+build() {
+  cd websocketd
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd websocketd
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=runex
+pkgver=0.1.21
+pkgrel=1
+pkgdesc="Cross-shell abbreviation engine that expands short tokens into full commands"
+arch=(x86_64)
+url="https://github.com/ShortArrow/runex"
+license=(MIT Apache-2.0)
+depends=(glibc libgcc openssl)
+makedepends=(rust pkgconf)
+conflicts=(runex-bin)
+source=("runex-$pkgver.crate::https://crates.io/api/v1/crates/runex/$pkgver/download")
+sha256sums=('66e46cbc8c9ea06c4ba98dccb08f9fc4ffc2f063653af19a166ef4be2a35b553')
+
+prepare() {
+  cd "runex-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "runex-$pkgver"
+  RUSTFLAGS=--remap-path-prefix="$PWD=/build/" cargo build --offline --release --locked
+}
+
+package() {
+  cd "runex-$pkgver"
+  install -Dm755 target/release/runex "$pkgdir/usr/bin/runex"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/runex/README.md"
+}

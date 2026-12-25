@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyarrow-hotfix
+pkgver=0.6
+pkgrel=1
+pkgdesc="Hotfix for PyArrow security vulnerability CVE-2023-47248"
+arch=(any)
+url="https://github.com/pitrou/pyarrow-hotfix"
+license=(Apache-2.0)
+depends=(python python-pyarrow)
+makedepends=(python-build python-installer python-wheel)
+checkdepends=(python-pytest)
+source=("https://files.pythonhosted.org/packages/source/p/pyarrow_hotfix/pyarrow_hotfix-$pkgver.tar.gz")
+sha256sums=('79d3e030f7ff890d408a100ac16d6f00b14d44a502d7897cd9fc3e3a534e9945')
+
+build() {
+  cd "pyarrow_hotfix-$pkgver"
+  python -m build -wn
+}
+
+check() {
+  cd "pyarrow_hotfix-$pkgver"
+  PYTHONPATH=src pytest tests
+}
+
+package() {
+  cd "pyarrow_hotfix-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

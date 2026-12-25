@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=richmond-council-rss
+pkgver=0.0.7
+pkgrel=1
+pkgdesc="Scrapes the Richmond upon Thames council news pages and serves them as an RSS feed"
+arch=(x86_64)
+url="https://github.com/dcelasun/richmond-council-rss"
+license=(MIT)
+makedepends=(go)
+source=("richmond-council-rss-$pkgver.tar.gz::https://github.com/dcelasun/richmond-council-rss/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('08396cfff1917fbd208b7281772a1d05e197813e54ba8c65a62b23970970f935')
+
+prepare() {
+  cd "richmond-council-rss-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "richmond-council-rss-$pkgver"
+  go build -o build/ .
+}
+
+package() {
+  cd "richmond-council-rss-$pkgver"
+  install -Dm755 build/richmond-council-rss "$pkgdir/usr/bin/richmond-council-rss"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/richmond-council-rss"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/richmond-council-rss"
+}

@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-jack-client
+pkgver=0.5.7
+pkgrel=1
+pkgdesc="JACK Audio Connection Kit (JACK) Client for Python"
+arch=(any)
+url="https://github.com/spatialaudio/jackclient-python/"
+license=(MIT)
+depends=(jack python python-cffi)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+optdepends=('python-numpy: Access input/output buffers as numpy arrays')
+source=("https://files.pythonhosted.org/packages/source/j/JACK-Client/jack_client-$pkgver.tar.gz")
+sha256sums=('573b13b2c231b671ffa3f9dddc5ed53fe534744190c1ff27a62e3915846067e5')
+
+build() {
+  cd jack_client-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd jack_client-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

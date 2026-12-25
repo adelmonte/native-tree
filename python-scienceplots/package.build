@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=python-scienceplots
+pkgver=2.2.2
+pkgrel=1
+pkgdesc="Format Matplotlib for scientific plotting"
+arch=(any)
+url="https://github.com/garrettj403/SciencePlots"
+license=(MIT)
+depends=(python-matplotlib)
+makedepends=(python-build python-installer python-setuptools-scm python-wheel)
+conflicts=(python-scienceplots-git)
+source=("SciencePlots-$pkgver.tar.gz::https://github.com/garrettj403/SciencePlots/archive/$pkgver.tar.gz")
+sha512sums=('735af50c86f3ac807081d1a0fa1b87f0c0e251f037774ad18cdfe593d7ba96cbde60b5a4deb831f207423b6682cc73141c864a991eb136e82c56f03052c0f43a')
+
+build() {
+  cd "SciencePlots-$pkgver"
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  cd "SciencePlots-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-scienceplots"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/python-scienceplots"
+}

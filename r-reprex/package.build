@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=r-reprex
+pkgver=2.1.1
+pkgrel=1
+pkgdesc="Prepare Reproducible Example Code via the Clipboard"
+arch=(any)
+url="https://cran.r-project.org/package=reprex"
+license=(MIT)
+depends=(
+  pandoc
+  r-callr
+  r-cli
+  r-clipr
+  r-fs
+  r-glue
+  r-knitr
+  r-lifecycle
+  r-rlang
+  r-rmarkdown
+  r-rstudioapi
+  r-withr
+)
+optdepends=(
+  r-covr
+  r-fortunes
+  r-miniui
+  r-rprojroot
+  r-sessioninfo
+  r-shiny
+  r-spelling
+  r-styler
+  r-testthat
+)
+source=("https://cran.r-project.org/src/contrib/reprex_$pkgver.tar.gz")
+b2sums=('62cf9caf503472824e6f29dceb389248a644034654333c2e21cdd982eca868bf1d4f9cb7d8a52a85d3b79200d6a851f9389860843a7d69ebe2b23af229bed39a')
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build reprex
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/reprex "$pkgdir/usr/lib/R/library"
+  install -d "$pkgdir/usr/share/licenses/r-reprex"
+  ln -s /usr/lib/R/library/reprex/LICENSE "$pkgdir/usr/share/licenses/r-reprex"
+}

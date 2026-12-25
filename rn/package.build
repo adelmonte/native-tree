@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=rn
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Rename files and directories."
+arch=(x86_64)
+url="https://github.com/thled/rn"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("rn-$pkgver.tar.gz::https://github.com/thled/rn/archive/v$pkgver.tar.gz")
+sha256sums=('d853e33480f05af2b7a396acc979b575b342856ccfd2ffc2d22f5f03ed991e78')
+
+prepare() {
+  cd "rn-$pkgver/app"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "rn-$pkgver/app"
+  cargo build --offline --release --locked --all-features --target-dir=target
+}
+
+check() {
+  cd "rn-$pkgver/app"
+  cargo test --offline --release --locked --target-dir=target
+}
+
+package() {
+  cd "rn-$pkgver"
+  install -Dm755 app/target/release/rn -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/rn/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/rn/"
+}

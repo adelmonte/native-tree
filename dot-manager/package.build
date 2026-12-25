@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=dot-manager
+pkgver=0.3.3
+pkgrel=1
+pkgdesc="CLI Utility for easy dotfile management"
+arch=(x86_64)
+url="https://github.com/WithoutAName25/DotManager"
+license=(MIT)
+depends=(gcc-libs glibc)
+makedepends=(cargo)
+source=("dot-manager-$pkgver.tar.gz::https://github.com/WithoutAName25/DotManager/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('d3ec998cdadf8e56e40109b088a4ba073fb13a41fcf0d0724d1a59e2bf376991')
+
+prepare() {
+  cd "DotManager-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "DotManager-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --no-default-features
+}
+
+package() {
+  cd "DotManager-$pkgver"
+  install -Dm755 target/release/dot-manager "$pkgdir/usr/bin/dot-manager"
+  install -Dm644 target/generated/completions/dot-manager.bash \
+    "$pkgdir/usr/share/bash-completion/completions/dot-manager"
+  install -Dm644 target/generated/completions/dot-manager.fish \
+    "$pkgdir/usr/share/fish/vendor_completions.d/dot-manager.fish"
+  install -Dm644 target/generated/completions/_dot-manager "$pkgdir/usr/share/zsh/site-functions/_dot-manager"
+  for file in target/generated/manpage/dot-manager*.1; do
+    install -Dm644 "$file" "$pkgdir/usr/share/man/man1/$(basename "$file")"
+    gzip "$pkgdir/usr/share/man/man1/$(basename "$file")"
+  done
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/dot-manager/LICENSE"
+}

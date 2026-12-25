@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=boost-sml
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="Header only state machine library with no dependencies"
+arch=(x86_64)
+url="https://github.com/boost-ext/sml"
+license=(BSL-1.0)
+depends=(glibc boost)
+makedepends=(cmake git)
+source=("git+https://github.com/boost-ext/sml.git#commit=2d8485da6661519a7697b5f800c7165c543fa499")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S sml \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -DSML_BUILD_BENCHMARKS=OFF \
+    -DSML_BUILD_EXAMPLES=OFF \
+    -DSML_BUILD_TESTS=ON \
+    -DSML_USE_EXCEPTIONS=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

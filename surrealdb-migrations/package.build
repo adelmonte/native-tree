@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=surrealdb-migrations
+pkgver=2.4.0
+pkgrel=1
+pkgdesc="Awesome SurrealDB migration tool, with a user-friendly CLI and a versatile Rust library that enables seamless integration into any project"
+arch=(x86_64)
+url="https://crates.io/crates/surrealdb-migrations"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/Odonno/surrealdb-migrations.git#commit=01a69859b1f15916b2b54aa446d2305e61f9054f")
+sha256sums=('SKIP')
+
+prepare() {
+  cd surrealdb-migrations
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd surrealdb-migrations
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd surrealdb-migrations
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

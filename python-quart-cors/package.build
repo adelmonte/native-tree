@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-quart-cors
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="A Quart extension to provide Cross Origin Resource Sharing, access control, support"
+arch=(any)
+url="https://github.com/pgjones/quart-cors"
+license=(MIT)
+depends=(python python-quart python-typing_extensions)
+makedepends=(git python-build python-installer python-pdm-backend python-poetry-core)
+source=("https://files.pythonhosted.org/packages/source/q/quart-cors/quart_cors-$pkgver.tar.gz")
+sha256sums=('ac32c4931da6fba944e9e2d3f856f2db4fd82e3fb905a09646086780c221a118')
+
+build() {
+  cd quart_cors-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd quart_cors-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

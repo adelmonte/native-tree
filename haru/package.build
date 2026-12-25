@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=haru
+pkgver=1.0.3
+pkgrel=1
+pkgdesc="A tiny cat living in your terminal"
+arch=(x86_64)
+url="https://haru.cat"
+license=(MIT)
+depends=(gcc-libs glibc)
+makedepends=(cargo)
+source=("haru-cat-$pkgver.crate::https://static.crates.io/crates/haru-cat/haru-cat-$pkgver.crate")
+sha256sums=('d9b1c21d45280976280506eeb1ee8d096a3207b6fec61e3991055d7974d03bc2')
+
+prepare() {
+  cd "haru-cat-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "haru-cat-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "haru-cat-$pkgver"
+  cargo test --frozen --release
+}
+
+package() {
+  cd "haru-cat-$pkgver"
+  install -Dm755 target/release/haru "$pkgdir/usr/bin/haru"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/haru/LICENSE"
+}

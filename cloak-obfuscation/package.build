@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=cloak-obfuscation
+pkgver=2.12.0
+pkgrel=1
+pkgdesc="A pluggable transport that works alongside traditional proxy tools like OpenVPN to evade deep-packet-inspection based censorship"
+arch=(x86_64)
+url="https://github.com/cbeuw/Cloak"
+license=(GPL3)
+makedepends=(go)
+conflicts=(cloak-obfuscation-bin cloak-obfuscation-git)
+backup=(etc/cloak/ckclient.json etc/cloak/ckserver.json)
+source=("cloak-obfuscation-$pkgver.tar.gz::https://github.com/cbeuw/Cloak/archive/refs/tags/v$pkgver.tar.gz")
+sha512sums=('a8d4457c028a6bd71e30a57399665657a0a491f1da0be3b69f0a608334e7c68fee40d493fa2c4958832e3e29cc9d3b62f803b97121aa568654c7fa79a3ed888f')
+
+prepare() {
+  cd "Cloak-$pkgver"
+  mkdir -p build
+  go mod download -modcacherw
+}
+
+build() {
+  cd "Cloak-$pkgver"
+  export CGO_ENABLED=0
+  go build -ldflags "-X main.version=v$pkgver" -o build ./cmd/...
+}
+
+check() {
+  export CGO_ENABLED=0
+  cd "Cloak-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "Cloak-$pkgver"
+  pushd build > /dev/null
+  install -Dm755 ck-client ck-server -t "$pkgdir/usr/bin"
+  popd > /dev/null
+  pushd example_config > /dev/null
+  install -Dm644 ckclient.json ckserver.json -t "$pkgdir/etc/cloak"
+  popd > /dev/null
+  chmod -R u+w "$srcdir/gopath"
+}

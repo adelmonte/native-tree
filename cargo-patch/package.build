@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-patch
+pkgver=0.3.2
+pkgrel=1
+pkgdesc="Cargo subcommand for patching dependencies using patch files"
+arch=(x86_64)
+url="https://github.com/mettke/cargo-patch"
+license=(MIT)
+depends=(curl)
+makedepends=(cargo)
+source=("cargo-patch-$pkgver.tar.gz::https://github.com/mettke/cargo-patch/archive/v$pkgver.tar.gz")
+sha512sums=('f6bdff204b6fd9d5efe31678404a6ef40168a0aa8400f1b6550d7c40e25f0c5013c33a15c516ea58bff1226e2bca04cf7201c21be9d5ebcff16d68512af5a90f')
+
+prepare() {
+  cd "cargo-patch-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "cargo-patch-$pkgver"
+  export CFLAGS=' -ffat-lto-objects'
+  cargo build --release --frozen
+}
+
+check() {
+  export CFLAGS=' -ffat-lto-objects'
+  cd "cargo-patch-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "cargo-patch-$pkgver"
+  install -Dm755 target/release/cargo-patch -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/cargo-patch"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/cargo-patch"
+}

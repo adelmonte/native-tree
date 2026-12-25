@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=laptop-standby
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Rust-based daemon for managing laptop power states"
+arch=(x86_64)
+url="https://github.com/Historya/laptop-standby"
+license=(MIT)
+depends=(dbus systemd)
+makedepends=(rust cargo git)
+checkdepends=(cargo)
+options=('!lto')
+source=("git+https://github.com/Historya/laptop-standby.git#commit=ca57c056b3ae9ab8b8f30fb4ee9f71175a1c5f87")
+sha256sums=('SKIP')
+
+prepare() {
+  cd laptop-standby
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd laptop-standby
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd laptop-standby
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd laptop-standby
+  install -Dm755 target/release/laptop-standby "$pkgdir/usr/local/bin/laptop-standby"
+  install -Dm644 laptop-standby.service "$pkgdir/usr/lib/systemd/system/laptop-standby.service"
+  install -Dm644 config.toml "$pkgdir/etc/laptop-standby/config.toml"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/laptop-standby/README.md"
+}

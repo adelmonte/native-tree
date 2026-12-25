@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=flare
+pkgver=0.23.3
+pkgrel=1
+pkgdesc="Chat with your friends on Signal"
+arch=(x86_64)
+url="https://gitlab.com/schmiddi-on-mobile/flare"
+license=(AGPL-3.0-only)
+depends=(libadwaita libsecret protobuf gst-libav gtksourceview5)
+makedepends=(blueprint-compiler cargo meson)
+optdepends=(
+  'feedbackd: for vibrating notifications'
+  'libspelling: for spell-checking support'
+)
+options=('!lto')
+source=("https://gitlab.com/schmiddi-on-mobile/flare/-/archive/$pkgver/flare-$pkgver.tar.gz")
+sha256sums=('199b71147cb7e11d62f5bceb8a1114e40af074f05f9c9c8a9983973703f812d1')
+
+build() {
+  cd "flare-$pkgver"
+  buildbot-meson . _build
+}
+
+package() {
+  cd "flare-$pkgver"
+  DESTDIR="$pkgdir" ninja -C _build install
+}

@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgname=python-huggingface-hub
+pkgver=2.8.0
+pkgrel=1
+epoch=1
+pkgdesc="All the open source things related to the Hugging Face Hub"
+arch=(any)
+url="https://github.com/huggingface/huggingface_hub"
+license=(Apache-2.0)
+depends=(
+  python
+  python-click
+  python-filelock
+  python-fsspec
+  python-hf-xet
+  python-httpx2
+  python-numpy
+  python-packaging
+  python-pydantic
+  python-tqdm
+  python-typing_extensions
+  python-urllib3
+  python-yaml
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=(
+  'python-authlib: for OAuth'
+  'python-fastapi: for OAuth'
+  'python-itsdangerous: for OAuth'
+  'python-gradio: for the webhooks server'
+  'python-duckdb: for hf datasets sql'
+  python-graphviz
+  python-jinja
+  python-mcp
+  python-pillow
+  python-pydot
+  python-pytorch
+  python-safetensors
+  python-fastai
+)
+source=("https://files.pythonhosted.org/packages/source/h/huggingface-hub/huggingface_hub-$pkgver.tar.gz")
+sha256sums=('4c14389247457225fa4f2eddbf59d39ec7fa5dcaec3d5d3aa641df19f443fa3e')
+
+build() {
+  cd huggingface_hub-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd huggingface_hub-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-cmarkgfm
+pkgver=2025.10.22
+pkgrel=1
+pkgdesc="Minimal bindings to GitHub's fork of cmark"
+arch=(x86_64)
+url="https://github.com/theacodes/cmarkgfm"
+license=(MIT)
+depends=(cmark-gfm python-cffi)
+makedepends=(cython python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/c/cmarkgfm/cmarkgfm-$pkgver.tar.gz")
+sha256sums=('5bec61007b65b919488442c838c58a6c8bf4741f5103c593b2ef180d39818eda')
+
+build() {
+  cd cmarkgfm-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd cmarkgfm-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

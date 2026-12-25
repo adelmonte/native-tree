@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=xm3-ama-bridge
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="Impersonates an Alexa Mobile Accessory gateway so a Sony WH-1000XM3 assistant button triggers local actions on Linux"
+arch=(x86_64)
+url="https://github.com/sizeak/xm3-ama-bridge"
+license=(MIT)
+depends=(sbc pipewire bluez)
+makedepends=(cargo clang pkgconf)
+source=("xm3-ama-bridge-$pkgver.tar.gz::https://github.com/sizeak/xm3-ama-bridge/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('8d592d2e9bb7cafd28df5ff0c8ddd130e3cc5403bae9112faa61ea0129dfcfb3')
+
+prepare() {
+  cd "xm3-ama-bridge-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "xm3-ama-bridge-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "xm3-ama-bridge-$pkgver"
+  install -Dm755 target/release/xm3-ama-bridge -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/xm3-ama-bridge/"
+}

@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=xviewer-plugins
+pkgver=3.4.5
+pkgrel=1
+pkgdesc="Plugins for Xviewer"
+arch=(x86_64)
+url="https://github.com/linuxmint/xviewer-plugins"
+license=(GPL-2.0-or-later)
+depends=(
+  cairo
+  dconf
+  gdk-pixbuf2
+  glib2
+  glibc
+  gtk3
+  libexif
+  libpeas
+  osm-gps-map
+  pango
+  python
+  python-gobject
+  xviewer
+)
+makedepends=(git meson)
+source=("git+https://github.com/linuxmint/xviewer-plugins.git#commit=31023f6344f72fb22f2d7b8020779c3878de0f65")
+sha256sums=('SKIP')
+
+build() {
+  buildbot-meson $pkgname build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  cd $pkgname
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}

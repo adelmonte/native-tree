@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-observer
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="Implementation of the Observer object-oriented design pattern"
+arch=(any)
+url="https://github.com/ruby/observer"
+license=(Ruby BSD-Clause-2)
+depends=(ruby)
+makedepends=(ruby-rdoc)
+options=('!emptydirs')
+source=("https://github.com/ruby/observer/archive/v$pkgver/ruby-observer-$pkgver.tar.gz")
+b2sums=('4ef4a17e3f30420bbfc8c01c83c433b331234cf0c905221759ac3a6f3d8e004657a3ed7e0c3509980effab71ed7213cac6531f34b142570c6877e55e9f5032c0')
+
+build() {
+  cd observer-$pkgver
+  gem build observer.gemspec
+}
+
+package() {
+  cd observer-$pkgver
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin ./*.gem
+  rm "$pkgdir$gems/cache/"*.gem
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

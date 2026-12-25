@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-async-cron
+pkgver=1.6.3
+pkgrel=1
+pkgdesc="Crontab for python, with asyncio"
+arch=(any)
+url="https://github.com/aohan237/async_cron"
+license=(MIT)
+depends=(python python-arrow python-dateutil)
+makedepends=(python-setuptools python-wheel python-build python-installer)
+source=("async-cron-$pkgver.tgz::https://github.com/aohan237/async_cron/archive/$pkgver.tar.gz")
+sha256sums=('bd05ac13c2675f159d3c6cf02bcafed0de998584f7bb32238008bd8272ddd74b')
+
+build() {
+  cd "async_cron-$pkgver/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "async_cron-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/python-async-cron/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-async-cron/LICENSE"
+}

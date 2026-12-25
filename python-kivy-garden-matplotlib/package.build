@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=python-kivy-garden-matplotlib
+pkgver=r60.gf08698d
+pkgrel=1
+pkgdesc="Matplotlib backends using kivy"
+arch=(any)
+url="https://github.com/kivy-garden/matplotlib"
+license=(Apache)
+depends=(python-kivy python-matplotlib)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("python-kivy-garden-matplotlib-$pkgver.tar.gz::https://github.com/kivy-garden/matplotlib/archive/f08698d1816b5574b58b96c4466cf91eefd0248e.tar.gz")
+sha256sums=('4f00f669a3a5b9ccd89b02dc1e9b262294dd7269a86d010f2ac86a5ba7e4835b')
+
+prepare() {
+  ln -sf matplotlib-f08698d1816b5574b58b96c4466cf91eefd0248e "kivy-garden-matplotlib-$pkgver"
+}
+
+build() {
+  python -m build -nw "$srcdir/kivy-garden-matplotlib-$pkgver"
+}
+
+package() {
+  python -m installer --compile-bytecode=1 --destdir="$pkgdir" \
+    "$srcdir/kivy-garden-matplotlib-$pkgver/dist/"*.whl
+}

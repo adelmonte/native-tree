@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytermgui
+pkgver=7.7.4
+pkgrel=1
+pkgdesc="Easy building of TUIs in Python"
+arch=(any)
+url="https://ptg.bczsalba.com/"
+license=(MIT)
+depends=('python>=3.8' python-wcwidth python-typing_extensions)
+makedepends=(python-hatch-fancy-pypi-readme python-build python-installer)
+optdepends=(
+  'python-yaml: YAML related features'
+  'python-pytermgui-doc: Documentation for PyTermGUI'
+)
+source=("https://files.pythonhosted.org/packages/source/p/pytermgui/pytermgui-$pkgver.tar.gz")
+sha256sums=('f29598693ee299192f50be648933d65820e4b9a6e258007fd4bf898e3eb6c47d')
+
+build() {
+  cd "pytermgui-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "pytermgui-$pkgver"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-pytermgui"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/python-pytermgui"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

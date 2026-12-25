@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=healpix
+pkgver=3.83
+pkgrel=1
+pkgdesc="Software for pixelization, hierarchical indexation, synthesis, analysis, and visualization of data on the sphere."
+arch=(x86_64)
+url="https://healpix.jpl.nasa.gov/"
+license=(GPL-2.0-or-later)
+depends=(glibc gcc-libs cfitsio)
+conflicts=(libsharp)
+options=('!emptydirs')
+source=("https://downloads.sourceforge.net/project/healpix/Healpix_${pkgver}/Healpix_${pkgver}_2024Nov13.tar.gz")
+sha256sums=('8876c18efc596fd706b2a004ac15f2fb60b795f2db6fbabea9d8ccf549531dda')
+
+build() {
+  cd "Healpix_$pkgver/src/C/autotools"
+  autoreconf --install
+  ./configure --prefix=/usr
+  make
+  cd "$srcdir/Healpix_$pkgver/src/common_libraries/libsharp"
+  ./configure --prefix=/usr
+  make
+  cd "$srcdir/Healpix_$pkgver/src/cxx"
+  autoreconf --install
+  export SHARP_CFLAGS="-I$srcdir/Healpix_$pkgver/src/common_libraries/libsharp/"
+  export SHARP_LIBS="-L$srcdir/Healpix_$pkgver/src/common_libraries/libsharp/.libs -lsharp"
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  export SHARP_CFLAGS="-I$srcdir/Healpix_$pkgver/src/common_libraries/libsharp/"
+  export SHARP_LIBS="-L$srcdir/Healpix_$pkgver/src/common_libraries/libsharp/.libs -lsharp"
+  cd "Healpix_$pkgver/src/C/autotools"
+  make DESTDIR="$pkgdir" install
+  cd "$srcdir/Healpix_$pkgver/src/common_libraries/libsharp"
+  make DESTDIR="$pkgdir" install
+  cd "$srcdir/Healpix_$pkgver/src/cxx"
+  make DESTDIR="$pkgdir" install
+}

@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=alter
+pkgver=0.3.1
+pkgrel=1
+pkgdesc="Switch git username and email and credential in one-line."
+arch=(x86_64)
+url="https://github.com/AmaseCocoa/alter"
+license=(MIT)
+depends=(glibc openssl)
+makedepends=(rust cargo)
+source=("alter-v$pkgver.tar.gz::https://github.com/AmaseCocoa/alter/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('b99a409837c883d03b35b10a200aca637feaeb58c6386525650902ef42cd5c72')
+
+prepare() {
+  cd "alter-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "alter-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  cd "alter-$pkgver"
+  install -Dm755 target/release/alter "$pkgdir/usr/bin/alter"
+}

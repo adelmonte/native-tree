@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=915resolution
+pkgver=0.5.3
+pkgrel=1
+pkgdesc="Modify the video BIOS of the 800 and 900 series Intel graphics chipsets"
+arch=(x86_64)
+url="https://915resolution.mango-lang.org"
+license=('custom:Public Domain')
+depends=(glibc sh)
+provides=(dump_bios)
+conflicts=(dump_bios)
+source=("915resolution-$pkgver.tar.gz::https://915resolution.mango-lang.org/915resolution-$pkgver.tar.gz")
+sha256sums=('b64cab834b5e410bca555dc9db8e69f62f6f02496942f35ff4a68f3f27f1b542')
+
+build() {
+  cd "915resolution-$pkgver"
+  gcc "$CFLAGS" "$LDFLAGS" -o 915resolution 915resolution.c
+}
+
+package() {
+  cd "915resolution-$pkgver"
+  install -Dm755 915resolution "$pkgdir/usr/bin/915resolution"
+  install -Dm755 dump_bios "$pkgdir/usr/bin/915dump_bios"
+  install -Dm644 changes.log "$pkgdir/usr/share/doc/915resolution/changes.log"
+  install -Dm644 chipset_info.txt "$pkgdir/usr/share/doc/915resolution/chipset_info.txt"
+  install -Dm644 README.txt "$pkgdir/usr/share/doc/915resolution/README.txt"
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/915resolution/LICENSE"
+}

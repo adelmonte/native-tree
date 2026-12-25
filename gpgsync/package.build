@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=gpgsync
+pkgver=0.3.6
+pkgrel=1
+pkgdesc="Designed to let users always have up-to-date public keys for other members of their organization"
+arch=(any)
+url="https://github.com/firstlookmedia/gpgsync"
+license=(GPL3)
+depends=(
+  gnupg
+  python-dateutil
+  python-packaging
+  python-pyqt5
+  python-pysocks
+  python-requests
+)
+makedepends=(
+  python-build
+  python-installer
+  python-poetry-core
+  python-setuptools
+  python-wheel
+)
+source=("gpgsync-$pkgver.tar.gz::https://github.com/firstlookmedia/gpgsync/archive/v$pkgver.tar.gz")
+sha256sums=('f630127830bdf532ef324c18bf55c932d072ccf4e98a1730b33499891d87a604')
+
+build() {
+  cd "gpgsync-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "gpgsync-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 "$srcdir/gpgsync."{service,timer} -t "$pkgdir/usr/lib/systemd/user/"
+}

@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=python-eradicate
+pkgver=3.0.1
+pkgrel=1
+pkgdesc="Removes commented-out code from Python files"
+arch=(any)
+url="https://github.com/PyCQA/eradicate"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer python-wheel python-setuptools)
+source=("python-eradicate-$pkgver.tar.gz::https://github.com/PyCQA/eradicate/archive/$pkgver.tar.gz")
+sha512sums=('623ce5431f93ba0f4b9cb1bdf18411ae9df98df770c0551d72175b3f910ee64dff9faadda27625651f653b1029a6144b8f331805ec11627cf5dff0c73319d863')
+
+build() {
+  cd "eradicate-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "eradicate-$pkgver"
+  python -m unittest discover -v
+}
+
+package() {
+  cd "eradicate-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

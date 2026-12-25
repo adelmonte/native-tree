@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=python-apng
+pkgver=0.3.4
+pkgrel=1
+pkgdesc="Python module to deal with APNG files"
+arch=(any)
+url="https://github.com/eight04/pyapng"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=(python-pillow)
+source=("python-apng-$pkgver.tar.gz::https://github.com/eight04/pyapng/archive/v$pkgver.tar.gz")
+sha256sums=('8982a12d8e3d7244a59e3543db6152bea16c25d03fa66a32d1dacd32b193bf8d')
+
+build() {
+  cd "pyAPNG-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "pyAPNG-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -d "$pkgdir/usr/share/licenses/python-apng/"
+  ln -s \
+    "$(python -c 'import site; print(site.getsitepackages()[0])')/apng-$pkgver.dist-info/LICENSE" \
+    "$pkgdir/usr/share/licenses/python-apng/"
+}

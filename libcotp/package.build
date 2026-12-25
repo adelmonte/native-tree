@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=libcotp
+pkgver=4.2.1
+pkgrel=1
+pkgdesc="C library that generates TOTP and HOTP"
+arch=(x86_64)
+url="https://github.com/paolostivanin/libcotp"
+license=(APACHE)
+depends=(libgcrypt)
+makedepends=(cmake)
+source=(
+  "libcotp-$pkgver.tar.gz::https://github.com/paolostivanin/libcotp/archive/v$pkgver.tar.gz"
+  "libcotp-$pkgver.tar.gz.asc::https://github.com/paolostivanin/libcotp/releases/download/v$pkgver/v$pkgver.tar.gz.asc"
+)
+sha256sums=('5f0cc41049e9fa296c1edf09c6fb0bb6dae588b149d5049adbc41d21aefc1bb1' 'SKIP')
+validpgpkeys=('060C6B7D3869F148C4C4ACD43C9BE9B64EC1EA64')
+
+build() {
+  cd "libcotp-$pkgver"
+  mkdir -p build
+  cd build
+  cmake .. -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib
+  cmake --build . --target all
+}
+
+package() {
+  cd "libcotp-$pkgver/build"
+  cmake --install . --prefix="$pkgdir/usr"
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=rustotpony
+pkgver=0.5.5
+pkgrel=1
+pkgdesc="RusTOTPony — CLI manager of one-time password generators like Google Authenticator"
+arch=(x86_64)
+url="https://github.com/zebradil/rustotpony"
+license=(MIT)
+depends=(gcc-libs glibc)
+makedepends=(rust)
+provides=(totp)
+conflicts=(rustotpony-bin)
+options=('!lto')
+source=("rustotpony-$pkgver::https://github.com/zebradil/rustotpony/archive/$pkgver.tar.gz")
+sha256sums=('ce8fdef451c5e14c86531cf1f5089e6f8ee557de50cbac3ca905c21150be9007')
+
+prepare() {
+  cd "rustotpony-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "rustotpony-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  install -Dm755 "$srcdir/rustotpony-$pkgver/target/release/totp" "$pkgdir/usr/bin/totp"
+}

@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=mkdocs-click
+pkgver=0.9.0
+pkgrel=1
+pkgdesc="An MkDocs extension to generate documentation for Click command line applications"
+arch=(any)
+url="https://github.com/mkdocs/mkdocs-click"
+license=(Apache-2.0)
+depends=('python>=3.9' 'python-click>=8.1' 'python-markdown>=3.3')
+makedepends=(python-hatchling python-build python-installer)
+provides=('python-mkdocs-click=0.9.0')
+conflicts=(python-mkdocs-click)
+source=("https://files.pythonhosted.org/packages/source/m/mkdocs_click/mkdocs_click-$pkgver.tar.gz")
+sha256sums=('6050917628d4740517541422b607404d044117bc31b770c4f9e9e1939a50c908')
+
+build() {
+  cd "mkdocs_click-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "mkdocs_click-$pkgver"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/mkdocs-click"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/mkdocs-click"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

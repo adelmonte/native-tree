@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=s3dns
+pkgver=0.2.20
+pkgrel=1
+pkgdesc="Find S3 AWS/GCP/Azure buckets while surfing. S3DNS acts as DNS server."
+arch=(any)
+url="https://github.com/olizimmermann/s3dns"
+license=(MIT)
+depends=(python python-dnspython python-requests python-yaml)
+source=("s3dns-$pkgver.tar.gz::https://github.com/olizimmermann/s3dns/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('f67508a7f12ffdc21cae1427b44bf7a635ed442296d65781dedde0eb1deeceb3')
+
+prepare() {
+  cd "s3dns-$pkgver"
+  sed -i 's/"s3dns.log"/"\/tmp\/s3dns.log"/g' s3dns.py
+}
+
+package() {
+  cd "s3dns-$pkgver"
+  install -d "$pkgdir/usr/share/s3dns"
+  install -d "$pkgdir/usr/bin"
+  install -Dm644 s3dns.py -t "$pkgdir/usr/share/s3dns/"
+  cp -r helpers ip_ranges patterns images "$pkgdir/usr/share/s3dns/"
+  printf '%s\n' '#!/bin/sh' 'cd /usr/share/s3dns' 'exec python3 s3dns.py "$@"' > "$pkgdir/usr/bin/s3dns"
+  chmod 755 "$pkgdir/usr/bin/s3dns"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/s3dns/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/s3dns/README.md"
+}

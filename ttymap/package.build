@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=ttymap
+pkgver=0.16.0
+pkgrel=1
+pkgdesc="The world in your terminal. Pan it, tilt it into 3D, fly over it, and script all of it in Lua."
+arch=(x86_64)
+url="https://github.com/Kohei-Wada/ttymap"
+license=(MIT Apache-2.0 OFL-1.1)
+depends=(gcc-libs git openssl)
+makedepends=(cargo)
+options=('!lto')
+source=("ttymap-$pkgver.tar.gz::https://github.com/Kohei-Wada/ttymap/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('d9a0c11886ac7fb3dfde318d9d5c5cc64c3662b4dee077ff4f0da85450d94295')
+
+prepare() {
+  cd "ttymap-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "ttymap-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --profile dist
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "ttymap-$pkgver"
+  export CARGO_HUSKY_DONT_INSTALL_HOOKS=1
+  cargo test --frozen --profile dist
+}
+
+package() {
+  export CARGO_TARGET_DIR=target
+  export CARGO_HUSKY_DONT_INSTALL_HOOKS=1
+  cd "ttymap-$pkgver"
+  make install-system DESTDIR="$pkgdir" PREFIX=/usr PROFILE=dist
+  install -Dm644 LICENSE-MIT "$pkgdir/usr/share/licenses/ttymap/LICENSE-MIT"
+  install -Dm644 LICENSE-APACHE "$pkgdir/usr/share/licenses/ttymap/LICENSE-APACHE"
+  install -Dm644 ttymap-app/assets/fonts/OFL.txt "$pkgdir/usr/share/licenses/ttymap/OFL-JetBrainsMono.txt"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ttymap/README.md"
+}

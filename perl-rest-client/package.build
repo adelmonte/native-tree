@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgname=perl-rest-client
+pkgver=281
+pkgrel=1
+pkgdesc="A simple client for interacting with RESTful http/https resources"
+arch=(any)
+url="https://metacpan.org/release/REST-Client"
+license=(PerlArtistic GPL)
+depends=(perl-lwp-protocol-https perl-uri perl-libwww 'perl>=5.8.0')
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/A/AK/AKHUETTEL/REST-Client-$pkgver.tar.gz")
+sha512sums=('de40602e3a4428ee2fd8705c4544214a8c062f813e6050c315877e497ed68a458561b9b234f633529de01ab24080cd5ee4719b8ab275b4e4595274d2ba1194b7')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/REST-Client-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "REST-Client-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "REST-Client-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

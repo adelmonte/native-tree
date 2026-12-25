@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=python-gotranx
+pkgver=2.11.1
+pkgrel=1
+pkgdesc="A declarative language describing ordinary differential equations"
+arch=(any)
+url="https://github.com/finsberg/gotranx"
+license=(MIT)
+depends=(
+  python-attrs
+  python-lark-parser
+  python-pint
+  python-structlog
+  python-sympy
+  python-typer
+  python-myokit
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=(
+  'python-clang-format-docs: for formatter support'
+  'python-black: for formatter support'
+)
+source=("gotranx-$pkgver.tar.gz::https://github.com/finsberg/gotranx/archive/v$pkgver.tar.gz")
+sha512sums=('043c7e665ed51b603e6ce29d7acf94982755c2d6e62dc7091310a4b08e2c7166b7ae3546e11df51c3f41a96d9d7f58ba73998eae5b025ab41ad09a7bdcba88f6')
+
+build() {
+  cd "gotranx-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "gotranx-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-gotranx"
+}

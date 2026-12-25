@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-stravaweblib
+pkgver=0.0.10
+pkgrel=1
+pkgdesc="Python library for extending the Strava v3 API using web scraping"
+arch=(any)
+url="https://github.com/pR0Ps/stravaweblib"
+license=(MPL-2.0)
+depends=(python python-stravalib python-beautifulsoup4)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/pR0Ps/stravaweblib.git#commit=63328f5f044c7a4b65e2a2ea29ab299ccd14d933")
+sha256sums=('SKIP')
+
+build() {
+  cd stravaweblib
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd stravaweblib
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=minidump-stackwalk
+pkgver=0.27.0
+pkgrel=1
+pkgdesc="A CLI minidump analyzer"
+arch=(x86_64)
+url="https://crates.io/crates/minidump-stackwalk"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(rust cargo)
+options=('!lto')
+source=("minidump-stackwalk-$pkgver.tar.gz::https://static.crates.io/crates/minidump-stackwalk/minidump-stackwalk-$pkgver.crate")
+sha256sums=('e9527f1e47fc491d3645f7d372d10bed80307774209489fd7828291c71b0237a')
+
+prepare() {
+  cd "minidump-stackwalk-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "minidump-stackwalk-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd "minidump-stackwalk-$pkgver"
+  install -Dm755 target/release/minidump-stackwalk -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/minidump-stackwalk/LICENSE"
+}

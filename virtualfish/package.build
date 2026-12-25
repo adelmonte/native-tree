@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=virtualfish
+pkgver=2.5.9
+pkgrel=1
+pkgdesc="Fish shell tool for managing Python virtual environments"
+arch=(any)
+url="https://github.com/justinmayer/virtualfish"
+license=(MIT)
+depends=(
+  fish
+  python-packaging
+  python-pkgconfig
+  python-psutil
+  python-virtualenv
+  python-setuptools
+)
+makedepends=(python-build python-wheel python-installer python-poetry-core)
+checkdepends=(python-pytest python-pytest-xdist)
+source=("https://files.pythonhosted.org/packages/source/v/virtualfish/virtualfish-$pkgver.tar.gz")
+sha256sums=('9beada15b00c5b38c700ed8dfd76fe35ad0c716dec391536cc322ddd1bccf5e2')
+
+build() {
+  cd "virtualfish-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "virtualfish-$pkgver"
+  pytest -n auto
+}
+
+package() {
+  cd "virtualfish-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/virtualfish/LICENSE"
+}

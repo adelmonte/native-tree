@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=xeus
+pkgver=6.1.0
+pkgrel=1
+pkgdesc="C++ implementation of the Jupyter Kernel protocol"
+arch=(x86_64)
+url="https://xeus.readthedocs.io"
+license=(BSD-3-Clause)
+depends=(glibc nlohmann-json util-linux-libs)
+makedepends=(cmake doctest git)
+source=("git+https://github.com/jupyter-xeus/xeus.git#commit=45ea4507a3a66102a07d91bc14627b5651515a13")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S xeus \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -DXEUS_BUILD_TESTS=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=simdzone
+pkgver=0.2.8
+pkgrel=1
+pkgdesc="Fast and standards compliant DNS presentation format parser"
+arch=(x86_64)
+url="https://github.com/NLnetLabs/simdzone"
+license=(BSD)
+makedepends=(cmake)
+source=("simdzone-$pkgver.tar.gz::https://github.com/NLnetLabs/simdzone/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('0c7c3ee7da711d3caf1c44eea8ba9ae28e824fd864f2623765da4b193e0db73c')
+
+build() {
+  cmake -B build -S "simdzone-$pkgver" -W no-dev -D CMAKE_BUILD_TYPE=Release -D CMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm755 build/zone-bench "$pkgdir/usr/bin/zone-bench"
+  install -Dm644 "simdzone-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/simdzone/LICENSE"
+}

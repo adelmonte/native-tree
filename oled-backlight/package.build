@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=oled-backlight
+pkgver=0.7
+pkgrel=1
+pkgdesc="CLI tool to Manage OLED backlight brightness"
+arch=(x86_64)
+url="https://github.com/deimosfr/oled-backlight"
+license=(GPL)
+makedepends=(git go)
+source=("https://github.com/deimosfr/oled-backlight/archive/v$pkgver.tar.gz")
+sha256sums=('5db421d707ad336aef23c7e0ed109dcddff8496afd6ee16ba4b3eb7783f13009')
+
+prepare() {
+  cd "oled-backlight-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "oled-backlight-$pkgver"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  go build -o oled-backlight oled-backlight.go
+}
+
+package() {
+  cd "oled-backlight-$pkgver"
+  install -Dm755 oled-backlight "$pkgdir/usr/bin/oled-backlight"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/oled-backlight/LICENSE"
+}

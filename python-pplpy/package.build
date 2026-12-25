@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-pplpy
+pkgver=0.10.0
+pkgrel=1
+pkgdesc="Python wrapper to the C++ Parma Polyhedra Library (PPL)"
+arch=(x86_64)
+url="https://gitlab.com/videlec/pplpy/"
+license=(GPL-3.0-or-later)
+depends=(glibc gmp libgcc libstdc++ ppl python python-cysignals python-gmpy2)
+makedepends=(cython git meson-python python-build python-installer python-sphinx meson)
+source=("https://files.pythonhosted.org/packages/source/p/pplpy/pplpy-$pkgver.tar.gz")
+sha256sums=('edc53c9bc59a5de51eff05ea752d08d5152b50700576eb1f59ce1e2d7d35917e')
+
+build() {
+  buildbot-meson pplpy-$pkgver build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  cd pplpy-$pkgver
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

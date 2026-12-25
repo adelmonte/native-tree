@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=docx-you-want
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="An unusual PDF-to-DOCX converter"
+arch=(x86_64)
+url="https://github.com/MikeWalrus/docx-you-want"
+license=(GPL3)
+depends=(inkscape)
+makedepends=(cargo)
+source=("docx-you-want-$pkgver.tar.gz::https://github.com/MikeWalrus/docx-you-want/archive/v$pkgver.tar.gz")
+sha256sums=('3ecb3ddcd6c5f64a5c23e21a25ec6f002544665ea15dbcd7c6c050e8ad8d8a5a')
+
+prepare() {
+  cd "docx-you-want-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "docx-you-want-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "docx-you-want-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "docx-you-want-$pkgver"
+  install -Dm755 target/release/docx-you-want -t "$pkgdir/usr/bin/"
+}

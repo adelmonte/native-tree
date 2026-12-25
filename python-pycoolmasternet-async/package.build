@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-pycoolmasternet-async
+pkgver=0.2.6
+pkgrel=1
+pkgdesc="Python library to control CoolMasterNet HVAC bridges over asyncio"
+arch=(any)
+url="https://github.com/OnFreund/pycoolmasternet-async"
+license=(MIT)
+depends=(python)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/OnFreund/pycoolmasternet-async.git#commit=a188922c944c2b705ed4098075bce19ef2d545a5")
+sha256sums=('SKIP')
+
+build() {
+  cd pycoolmasternet-async
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pycoolmasternet-async
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

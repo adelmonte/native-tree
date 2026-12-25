@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=nedots
+pkgver=1.0.2
+pkgrel=1
+pkgdesc="A dotfile management tool"
+arch=(any)
+url="https://git.sr.ht/~nedia/nedots"
+license=(MIT)
+makedepends=(go)
+source=("nedots-v$pkgver.tar.gz::https://git.sr.ht/~nedia/nedots/archive/v$pkgver.tar.gz")
+sha256sums=('c3c51caac7a055dee4dfb447b4ebf450ba9ab015cc6bfb797910f3025ac88afa')
+
+prepare() {
+  cd "nedots-v$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "nedots-v$pkgver"
+  go build -o nedots .
+  ./nedots completion bash > nedots.bash
+  ./nedots completion zsh > nedots.zsh
+  ./nedots completion fish > nedots.fish
+}
+
+package() {
+  cd "nedots-v$pkgver"
+  install -Dm755 nedots -t "$pkgdir/usr/bin"
+  install -Dm644 nedots.bash "$pkgdir/usr/share/bash-completion/completions/nedots"
+  install -Dm644 nedots.zsh "$pkgdir/usr/share/zsh/site-functions/_nedots"
+  install -Dm644 nedots.fish "$pkgdir/usr/share/fish/vendor_completions.d/nedots.fish"
+}

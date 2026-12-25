@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-geoip2fast
+pkgver=1.2.2
+pkgrel=1
+pkgdesc="GeoIP2Fast is the fastest GeoIP2 country/city/asn lookup library."
+arch=(any)
+url="https://github.com/rabuchaim/geoip2fast"
+license=(MIT)
+depends=(python python-geoip2)
+makedepends=(
+  python-setuptools
+  python-wheel
+  python-build
+  python-installer
+  python-hatchling
+)
+provides=(geoip2fast)
+source=("https://files.pythonhosted.org/packages/source/g/geoip2fast/geoip2fast-$pkgver.tar.gz")
+sha256sums=('38815700cedfeb197d51b4b8733b0d4f7965b36de15147c125527124f8b45d6b')
+
+build() {
+  cd "geoip2fast-$pkgver/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "geoip2fast-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/python-geoip2fast/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-geoip2fast/LICENSE"
+}

@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=xsv
+pkgver=0.13.0
+pkgrel=1
+pkgdesc="A CLI for indexing, slicing, analyzing, splitting and joining CSV files"
+arch=(x86_64)
+url="https://github.com/BurntSushi/xsv"
+license=(Unlicense MIT)
+depends=(glibc libgcc)
+makedepends=(git rust)
+source=("git+https://github.com/BurntSushi/xsv.git#commit=2b4cbaa0eecf7b507a612632fe00289b1b358c15")
+sha256sums=('SKIP')
+
+prepare() {
+  cd $pkgname
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd $pkgname
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd $pkgname
+  cargo test --locked --offline
+}
+
+package() {
+  cd $pkgname
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 COPYING LICENSE-MIT UNLICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=python-nokap
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Capture screenshots and PDFs from web pages using headless Chrome via CDP"
+arch=(any)
+url="https://github.com/posit-dev/nokap"
+license=(MIT)
+depends=(python python-click python-websockets)
+makedepends=(python-build python-installer python-setuptools-scm python-wheel)
+checkdepends=(python-pytest)
+optdepends=(
+  'python-pillow: image processing helpers'
+  'chromium: headless browser backend'
+)
+source=("https://files.pythonhosted.org/packages/source/n/nokap/nokap-$pkgver.tar.gz")
+sha256sums=('63071cf5e7c4f0487532f6281c6ea85d90673d5cd835ffe5e64c913989742eb9')
+
+build() {
+  cd "nokap-$pkgver"
+  SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver" python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "nokap-$pkgver"
+  PYTHONPATH=. pytest --ignore=tests/test_integration.py --deselect \
+    tests/test_browser.py::test_find_chrome_env_var_missing_file --deselect \
+    tests/test_browser.py::test_find_chrome_no_env_var
+}
+
+package() {
+  cd "nokap-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-nokap/LICENSE"
+}

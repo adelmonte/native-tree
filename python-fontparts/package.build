@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=python-fontparts
+pkgver=1.1.2
+pkgrel=1
+pkgdesc="The replacement for RoboFab"
+arch=(any)
+url="https://github.com/robotools/fontParts"
+license=(MIT)
+depends=(
+  python
+  python-booleanoperations
+  python-defcon
+  python-fontmath
+  python-fontpens
+  python-fonttools
+  python-fs
+  python-lxml
+  python-unicodedata2
+)
+makedepends=(
+  python-build
+  python-installer
+  python-wheel
+  python-setuptools-scm
+  python-setuptools
+)
+source=("https://files.pythonhosted.org/packages/source/f/fontParts/fontparts-$pkgver.tar.gz")
+sha256sums=('36b0b37433c4c00d9d1f23bd8afe70827b1e9e5a7a7fe46109537880ba327d4d')
+
+build() {
+  cd fontparts-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd fontparts-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

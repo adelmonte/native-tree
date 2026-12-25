@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=python-npx
+pkgver=0.1.8
+pkgrel=1
+pkgdesc="Some useful extensions for NumPy"
+arch=(any)
+url="https://github.com/sigma-py/npx"
+license=(BSD-3-Clause)
+depends=(python-numpy)
+makedepends=(python-build python-setuptools python-installer python-wheel)
+source=("npx-$pkgver.tar.gz::https://github.com/sigma-py/npx/archive/v$pkgver.tar.gz")
+sha512sums=('fcb0d960ba1e3d9702c5037ba730a17da8131dfdda5ab5dd645e4eb4bf3d7b4fe5aee3d654113d8da94581ca17e66e1940773d3b6d6c11b55f9c5c6d450c4f3c')
+
+build() {
+  cd "npx-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "npx-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -d "$pkgdir/usr/share/licenses/python-npx"
+  ln -s \
+    "$(python -c 'import site; print(site.getsitepackages()[0])')/npx-$pkgver.dist-info/LICENSE" \
+    "$pkgdir/usr/share/licenses/python-npx/LICENSE"
+}

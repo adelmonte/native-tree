@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=ghupload-bin
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="ghupload - smee.io forwarder in go"
+arch=(x86_64)
+url="https://github.com/chmouel/ghupload"
+license=('Apache 2.0')
+provides=(ghupload)
+conflicts=(ghupload)
+source=("https://github.com/chmouel/ghupload/releases/download/v${pkgver}/ghupload_${pkgver}_Linux_x86_64.tar.gz")
+sha256sums=('d8f9af213016edb0b87d0ccba4a163b8e86db3b98543e6980eadaafe258541a0')
+
+package() {
+  install -Dm755 ./ghupload "$pkgdir/usr/bin/ghupload"
+  install -Dm644 ./LICENSE "$pkgdir/usr/share/licenses/ghupload/LICENSE"
+  install -d "$pkgdir/usr/share/bash-completion/completions/"
+  install -d "$pkgdir/usr/share/zsh/site-functions/"
+  ./ghupload completion zsh > ghupload.zsh
+  ./ghupload completion bash > ghupload.bash
+  install -Dm644 ghupload.bash "$pkgdir/usr/share/bash-completion/completions/ghupload"
+  install -Dm644 ghupload.zsh "$pkgdir/usr/share/zsh/site-functions/_ghupload"
+}

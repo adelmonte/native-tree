@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=hermes-dec
+pkgver=0.1.7
+pkgrel=1
+pkgdesc="A reverse engineering tool for decompiling and disassembling the React Native Hermes bytecode"
+arch=(any)
+url="https://github.com/P1sec/hermes-dec"
+license=(AGPL-3.0-or-later)
+depends=('python>=3.10')
+makedepends=(python-build python-installer 'python-setuptools>=69')
+provides=('python-hermes-dec=0.1.7')
+conflicts=(python-hermes-dec)
+options=('!strip')
+source=("https://github.com/P1sec/hermes-dec/archive/refs/tags/$pkgver/hermes-dec-$pkgver.tar.gz")
+sha256sums=('96195726549e4aaa455a2efb8313226f268e7187bb56d8e4a20850488f4be22b')
+
+build() {
+  cd "hermes-dec-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "hermes-dec-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/hermes-dec/README.md"
+  install -d "$pkgdir/usr/share/licenses/hermes-dec"
+  ln -sf \
+    "$(python -c 'import site; print(site.getsitepackages()[0])')/hermes_dec-$pkgver.dist-info/licenses/LICENSE" \
+    "$pkgdir/usr/share/licenses/hermes-dec/LICENSE"
+}

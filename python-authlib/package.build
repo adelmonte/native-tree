@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-authlib
+pkgver=1.10.0
+pkgrel=1
+pkgdesc="The ultimate Python library in building OAuth and OpenID Connect servers & clients"
+arch=(any)
+url="https://github.com/authlib/authlib"
+license=(BSD-3-Clause)
+depends=(python python-cryptography python-joserfc)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/a/Authlib/authlib-$pkgver.tar.gz")
+sha256sums=('8c233b38d02c2fbae1da0c88b57f7b2333b433e25f930e06468d96f9c6570db7')
+
+build() {
+  cd authlib-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd authlib-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

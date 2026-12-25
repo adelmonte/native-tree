@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=epubmerge
+pkgver=3.3.0
+pkgrel=1
+pkgdesc="A tool for merging multiple epub files into one."
+arch=(any)
+url="https://github.com/JimmXinu/EpubMerge"
+license=(GPL-3.0-or-later)
+depends=(python python-six)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("epubmerge-v$pkgver.tar.gz::https://github.com/JimmXinu/EpubMerge/archive/refs/tags/v$pkgver.tar.gz")
+sha512sums=('50a9250f27bd3fffdf09b2ea53ce50b1d43ca13a2354aeda643b91bd905c0cd46ce3bbf98c99a9eba3e2df8dc06519dbdaefd9e276309ca3781927f8d899afc3')
+
+build() {
+  cd "EpubMerge-$pkgver/"
+  python -m build -nw
+}
+
+package() {
+  install -d "$pkgdir/usr/share/doc/epubmerge/"
+  python -m installer -d "$pkgdir" "$srcdir/EpubMerge-$pkgver/dist/"*.whl
+  install -Dm644 "$srcdir/EpubMerge-$pkgver/README.md" -t "$pkgdir/usr/share/doc/epubmerge/"
+}

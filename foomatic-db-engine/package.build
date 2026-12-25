@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=foomatic-db-engine
+pkgver=20200131
+pkgrel=1
+pkgdesc="Makes printer descriptions (PPD files) from Foomatic's database"
+arch=('x86_64')
+url="https://github.com/OpenPrinting/foomatic-db-engine"
+license=('GPL-2.0-or-later')
+depends=('bash' 'cups-filters' 'glibc' 'libxml2' 'perl' 'perl-clone' 'perl-dbi' 'perl-xml-libxml')
+makedepends=('autoconf' 'cups' 'foomatic-db' 'ghostscript' 'git')
+optdepends=('foomatic-db: the database')
+backup=('etc/foomatic/defaultspooler')
+# The newest of the stable 4.0 line, which has no releases.
+source=("foomatic-db-engine::git+https://github.com/OpenPrinting/foomatic-db-engine-4.git#commit=bd265b77a9f66f672bf1e3f0803145f2eccabf06")
+sha256sums=('SKIP')
+
+build() {
+  cd foomatic-db-engine
+  export LIB_CUPS=/usr/lib/cups
+  ./make_configure
+  PERL_INSTALLDIRS=vendor ./configure --prefix=/usr --sbindir=/usr/bin
+  make
+}
+
+package() {
+  cd foomatic-db-engine
+  make DESTDIR="$pkgdir" install
+  echo cups > "$pkgdir/etc/foomatic/defaultspooler"
+  install -Dm644 README USAGE -t "$pkgdir/usr/share/doc/$pkgname/"
+  # What perl notes of an installation.
+  find "$pkgdir" -name perllocal.pod -delete
+}

@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=openmesh
+pkgver=11.0.0
+pkgrel=1
+pkgdesc="A generic and efficient data structure for representing and manipulating polygonal meshes"
+arch=(x86_64)
+url="http://www.openmesh.org"
+license=(BSD-3-Clause)
+depends=(gcc-libs glibc libglvnd qt5-base)
+makedepends=(cmake)
+source=("openmesh-$pkgver.tar.bz2::https://www.graphics.rwth-aachen.de/media/openmesh_static/Releases/11.0/OpenMesh-$pkgver.tar.bz2")
+b2sums=('5f4eb34365cfeedab8e5de818db955ed1a5ab42d2289e9ab686efda0f3057462848bdee0b53af0f81ddc6ea388ef64eecde923f468beb2078a77f2dff5c04753')
+
+build() {
+  cd "OpenMesh-$pkgver"
+  mkdir -p build
+  cd build
+  cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_APPS=ON ..
+  make
+}
+
+package() {
+  cd "OpenMesh-$pkgver/build"
+  make DESTDIR="$pkgdir" install
+  install -d "$pkgdir/usr/share/licenses/openmesh/"
+  install -Dm644 ../LICENSE -t "$pkgdir/usr/share/licenses/openmesh/"
+}

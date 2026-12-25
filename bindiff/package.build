@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=bindiff
+pkgver=8
+pkgrel=1
+pkgdesc="A comparison tool for binary files that assists vulnerability researchers and engineers to quickly find differences and similarities in disassembled code."
+arch=(x86_64)
+url="https://www.zynamics.com/bindiff.html"
+license=(Apache-2.0)
+depends=('java-runtime>=11')
+backup=(etc/opt/bindiff/bindiff.json)
+options=('!strip')
+source=(
+  "https://github.com/google/bindiff/releases/download/v8/bindiff_8_amd64.deb"
+  "https://github.com/google/bindiff/releases/download/v8/bindiff_8_amd64.deb.asc"
+)
+sha256sums=('821990e3974a9df6733794370e485486ac276ba5d777a06b4ebe575f092f4dda' 'SKIP')
+validpgpkeys=('EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796')
+
+package() {
+  tar -xJf data.tar.xz --exclude=usr/share/lintian -C "$pkgdir/"
+  rm -r "$pkgdir/opt/bindiff/jre"
+  sed -i \
+    's/^StartupWMClass=com-google-security-zynamics-bindiff-Launcher$/StartupWMClass=com-google-security-zynamics-bindiff-BinDiff/' \
+    "$pkgdir/usr/share/applications/com-google-security-zynamics-bindiff-Launcher.desktop"
+  sed -i 's/^\( "directory": "\)\(",\)/\1\/opt\/bindiff\/\2/' "$pkgdir/etc/opt/bindiff/bindiff.json"
+}

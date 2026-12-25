@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=libfprint-egis0575
+pkgver=0.2.5
+pkgrel=1
+pkgdesc="libfprint with the experimental EgisTec EH575 (1c7a:0575) fingerprint driver (press-snapshot + Windows-engine matcher port)"
+arch=(x86_64)
+url="https://github.com/cosct/libfprint-egis0575"
+license=(LGPL-2.1-or-later)
+choices=('doc: its documentation'
+         'introspection: use from other languages, through GObject introspection')
+depends=(libusb libgusb openssl pixman glib2 libgudev)
+makedepends=(meson ninja glib2-devel $(pick doc gtk-doc) $(pick introspection gobject-introspection))
+provides=('libfprint=1.94.100' 'libfprint-2.so=2-64')
+conflicts=(libfprint libfprint-egis-0575 libfprint-egis0575-experimental)
+source=("libfprint-egis0575-$pkgver.tar.gz::https://github.com/cosct/libfprint-egis0575/archive/refs/tags/egis0575-v$pkgver.tar.gz")
+sha256sums=('4c5fd3669aa76efc06400a3862ecdaaecd342e65a9f5b1bab49f1df55f96e243')
+
+build() {
+  buildbot-meson "libfprint-egis0575-egis0575-v$pkgver/libfprint" build -D $(pick introspection introspection=true introspection=false) -D \
+    $(pick doc doc=true doc=false) -D installed-tests=false -D gtk-examples=false -D \
+    udev_rules_dir=/usr/lib/udev/rules.d -D udev_hwdb=enabled -D \
+    udev_hwdb_dir=/usr/lib/udev/hwdb.d
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-termgraph
+pkgver=0.8.1
+pkgrel=1
+pkgdesc="A Python command-line and library that draws basic graphs in the terminal"
+arch=(any)
+url="https://github.com/mkaz/termgraph"
+license=(MIT)
+depends=(python python-colorama)
+makedepends=(
+  python-setuptools
+  python-wheel
+  python-build
+  python-installer
+  python-hatchling
+)
+provides=(termgraph)
+source=("https://files.pythonhosted.org/packages/source/t/termgraph/termgraph-$pkgver.tar.gz")
+sha256sums=('3bf9f3684fcb0443735fd4625e43489ab7a2dbd828edc8bc9135fb1398e10410')
+
+build() {
+  cd "termgraph-$pkgver/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "termgraph-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/python-termgraph/README.md"
+  install -Dm644 data/*.{dat,py} -t "$pkgdir/usr/share/doc/python-termgraph/data"
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/python-termgraph/LICENSE"
+}

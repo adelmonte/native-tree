@@ -1,0 +1,61 @@
+# Maintainer: adelmonte
+
+pkgname=dwarfs
+pkgver=0.15.10
+pkgrel=1
+pkgdesc="A fast high compression read-only file system"
+arch=(x86_64)
+url="https://github.com/mhx/dwarfs"
+license=(GPL-3.0-only)
+depends=(
+  fuse3
+  openssl
+  boost-libs
+  jemalloc
+  xxhash
+  fmt
+  lz4
+  xz
+  zstd
+  brotli
+  libarchive
+  flac
+  glibc
+  libgcc
+  libstdc++
+)
+makedepends=(
+  cmake
+  boost
+  libdwarf
+  chrono-date
+  utf8cpp
+  range-v3
+  nlohmann-json
+  gtest
+  parallel-hashmap
+)
+source=("dwarfs-$pkgver.tar.xz::https://github.com/mhx/dwarfs/releases/download/v$pkgver/dwarfs-$pkgver.tar.xz")
+b2sums=('470ad25748e559318e1a9fd8e6d3d2e48aa4fc087af385ff21761a6b5853652bf4309b908df75af42511a24a950449024b933bd87dc84a0804b342fc4b2c5981')
+
+build() {
+  export CFLAGS="$CFLAGS -DNDEBUG"
+  export CXXFLAGS="$CXXFLAGS -DNDEBUG"
+  cmake -B build -S "dwarfs-$pkgver" -W no-dev -D CMAKE_INSTALL_PREFIX=/usr -D \
+    CMAKE_INSTALL_SBINDIR=bin -D CMAKE_BUILD_TYPE=None -D WITH_TESTS=ON -D PREFER_SYSTEM_GTEST=ON \
+    -D DISABLE_CCACHE=ON -D DISABLE_MOLD=ON
+  cmake --build build
+}
+
+check() {
+  export CFLAGS="$CFLAGS -DNDEBUG"
+  export CXXFLAGS="$CXXFLAGS -DNDEBUG"
+  ctest --test-dir build --exclude-regex 'sparse|os_access_generic\.symlink_info'
+}
+
+package() {
+  cmake --install build --prefix "$pkgdir/usr"
+  rm "$pkgdir/usr/bin/mount.dwarfs"
+  ln -s dwarfs "$pkgdir/usr/bin/mount.dwarfs"
+  install -Dm644 "dwarfs-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/dwarfs/LICENSE"
+}

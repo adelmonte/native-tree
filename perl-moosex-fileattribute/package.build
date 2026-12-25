@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=perl-moosex-fileattribute
+pkgver=0.03
+pkgrel=1
+pkgdesc="Sugar for classes that have file or directory attributes"
+arch=(any)
+url="https://metacpan.org/dist/MooseX-FileAttribute"
+license=(PerlArtistic GPL)
+depends=(perl-moose perl-moosex-types perl-moosex-types-path-class)
+makedepends=(perl-extutils-makemaker perl-module-install git)
+checkdepends=(perl-test-simple perl-test-exception)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/E/ET/ETHER/MooseX-FileAttribute-$pkgver.tar.gz")
+sha512sums=('e2e94f679318fa3a0ebeb28143bcf4692177c49dd7c143b6064f3a5f86990c9f9867f1ba79f1c12cbbd20dcbb51ac180e4b102fd152243a07fe3e2d97faaeb88')
+
+build() {
+  cd "MooseX-FileAttribute-$pkgver"
+  PERL_MM_USE_DEFAULT=1 perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd "MooseX-FileAttribute-$pkgver"
+  make test
+}
+
+package() {
+  cd "MooseX-FileAttribute-$pkgver"
+  make DESTDIR="$pkgdir" install
+  find "$pkgdir" \( -name .packlist -o -name perllocal.pod \) -delete
+}

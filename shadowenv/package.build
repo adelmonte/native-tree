@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=shadowenv
+pkgver=3.4.0
+pkgrel=1
+pkgdesc="reversible directory-local environment variable manipulations"
+arch=(x86_64)
+url="https://shopify.github.io/shadowenv"
+license=(MIT)
+makedepends=(cargo)
+source=("shadowenv-$pkgver.tar.gz::https://github.com/Shopify/shadowenv/archive/$pkgver.tar.gz")
+b2sums=('5ec973677e27003f2e0d72fd62809c27e77f2235253f7a74cedde160f5b2bd65b75bde8cb2eb020b110316faec95df5f2807499c719d26d3e6043059f9945b61')
+
+prepare() {
+  cd "shadowenv-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "shadowenv-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "shadowenv-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "shadowenv-$pkgver"
+  install -Dm755 target/release/shadowenv -t "$pkgdir/usr/bin/"
+  install -Dm644 man/man1/shadowenv.1 -t "$pkgdir/usr/share/man/man1/"
+  install -Dm644 man/man5/shadowlisp.5 -t "$pkgdir/usr/share/man/man5/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/shadowenv/"
+}

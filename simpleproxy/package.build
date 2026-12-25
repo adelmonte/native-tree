@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=simpleproxy
+pkgver=3.6
+pkgrel=1
+pkgdesc="Simple TCP proxy"
+arch=(x86_64)
+url="https://github.com/vzaliva/simpleproxy"
+license=(GPL-2.0-or-later)
+depends=(glibc)
+makedepends=(git autoconf automake libtool)
+source=("git+https://github.com/vzaliva/simpleproxy.git#commit=6f56aa69f3d3fcdd2cd4559e9165e953ff1e0371")
+sha256sums=('SKIP')
+
+build() {
+  cd simpleproxy
+  autoreconf -fi
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd simpleproxy
+  make DESTDIR="$pkgdir" install
+}

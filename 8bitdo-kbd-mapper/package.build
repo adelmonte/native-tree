@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=8bitdo-kbd-mapper
+pkgver=0.2.3
+pkgrel=1
+pkgdesc="Key mapper for 8BitDo's Retro Mechanical Keyboard"
+arch=(x86_64)
+url="https://github.com/goncalor/8bitdo-kbd-mapper"
+license=(GPL-3.0)
+depends=(python python-pyusb)
+makedepends=(git python-build python-installer python-wheel python-setuptools-scm)
+source=("8bitdo-kbd-mapper::git+https://github.com/goncalor/8bitdo-kbd-mapper.git#tag=v$pkgver")
+sha256sums=('3f843eb63b59e8260059c213e47a389394f60cba3108afc8977b714f0b8264ec')
+
+prepare() {
+  cd 8bitdo-kbd-mapper
+  sed -i 's/ \\ / \\\\ /' src/eightbdkbd/keys.py
+}
+
+build() {
+  cd 8bitdo-kbd-mapper
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd 8bitdo-kbd-mapper
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  if [[ -f 50-8bitdo-kdb.rules ]]; then
+    install -Dm644 50-8bitdo-kdb.rules "$pkgdir/usr/lib/udev/rules.d/50-8bitdo-kdb.rules"
+  fi
+  if [[ -f LICENSE.txt ]]; then
+    install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/8bitdo-kbd-mapper/LICENSE.txt"
+  fi
+}

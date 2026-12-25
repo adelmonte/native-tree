@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgname=clai
+pkgver=1.10.8
+pkgrel=1
+pkgdesc="Command line artificial intelligence - Your local LLM context-feeder"
+arch=(x86_64)
+url="https://github.com/baalimago/clai"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+optdepends=('glow: for formatted markdown output when querying text responses')
+source=("clai-$pkgver.tar.gz::https://github.com/baalimago/clai/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('e646a49b22522420d39f73d5f1131ae26b6637507faa226e81948ce26ea32918')
+
+prepare() {
+  cd "clai-$pkgver"
+  go mod download -x
+  find "$srcdir/go-mod-cache" -type d -exec chmod 755 {} +
+  find "$srcdir/go-mod-cache" -type f -exec chmod 644 {} +
+  mkdir -p build
+}
+
+build() {
+  cd "clai-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -v -o build/clai .
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "clai-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "clai-$pkgver"
+  install -Dm755 build/clai "$pkgdir/usr/bin/clai"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/clai/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/clai/LICENSE"
+}

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-joserfc
+pkgver=1.7.5
+pkgrel=1
+pkgdesc="Implementations of JOSE RFCs in Python"
+arch=(any)
+url="https://github.com/authlib/joserfc"
+license=(BSD-3-Clause)
+depends=(python python-cryptography)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-pycryptodome
+  python-setuptools
+  python-wheel
+)
+optdepends=('python-pycryptodome: for draft RFCs')
+source=("https://files.pythonhosted.org/packages/source/j/joserfc/joserfc-$pkgver.tar.gz")
+sha256sums=('d5ff536e658e17664f8c1b1ab60dc4aa62aa973fcef1edd33cc44bda45d6f5ea')
+
+build() {
+  cd joserfc-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd joserfc-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

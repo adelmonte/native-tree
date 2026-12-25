@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-rubytest
+pkgver=0.11.1
+pkgrel=1
+pkgdesc="Core API for Ruby Universal Test Harness"
+arch=(any)
+url="https://github.com/rubyworks/rubytest"
+license=(BSD-2-Clause)
+depends=(ruby ruby-ansi)
+makedepends=(git ruby-rdoc)
+optdepends=('ruby-rake: Rake task integration')
+conflicts=(ruby-rubytest-cli)
+options=('!emptydirs')
+source=("https://rubygems.org/downloads/rubytest-$pkgver.gem")
+sha256sums=('5abb062475bc671fbcdc04e0fa333a4e509dcbfa70b090fb461344f520e7fc31')
+
+package() {
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin "$srcdir/rubytest-$pkgver.gem"
+  rm "$pkgdir$gems/cache/"*.gem
+}

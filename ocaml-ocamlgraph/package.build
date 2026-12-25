@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=ocaml-ocamlgraph
+pkgver=2.2.0
+pkgrel=1
+pkgdesc="Graph library for OCaml"
+arch=(x86_64)
+url="https://github.com/backtracking/ocamlgraph"
+license=(LGPL-2.1-only)
+depends=(glibc ocaml-stdlib-shims 'ocaml>=4.08.0')
+makedepends=('dune>=2.0')
+checkdepends=(ocaml-graphics)
+conflicts=(ocaml-ocamlgraph-git)
+source=("ocaml-ocamlgraph-$pkgver.tar.gz::https://github.com/backtracking/ocamlgraph/archive/refs/tags/$pkgver.tar.gz")
+b2sums=('25062ebd7ff6bffb2dbcc003fec0e23c90ecddbc2da0235124c81cbc05391debc363855612532af55a93313d4cea0ea2a76eec64534a0cc0d4dfcc4d567f2e5a')
+
+build() {
+  cd "ocamlgraph-$pkgver"
+  dune build -p ocamlgraph
+}
+
+check() {
+  cd "ocamlgraph-$pkgver"
+  dune runtest --release
+}
+
+package() {
+  cd "ocamlgraph-$pkgver"
+  DESTDIR="$pkgdir" dune install --prefix /usr --libdir /usr/lib/ocaml --docdir /usr/share/doc -p ocamlgraph
+  mv "$pkgdir/usr/share/doc/ocamlgraph" "$pkgdir/usr/share/doc/ocaml-ocamlgraph"
+}

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=rget-cli
+pkgver=0.3.3
+pkgrel=1
+pkgdesc="High-performance resumable download manager"
+arch=(x86_64)
+url="https://github.com/cesarferreira/rget"
+license=(MIT)
+depends=(glibc gcc-libs)
+makedepends=(rust)
+provides=(rget)
+conflicts=(rget)
+source=("rget-$pkgver.crate::https://crates.io/api/v1/crates/rget-cli/$pkgver/download")
+sha256sums=('2575f7503704c099b0855ec85f259df1ee2ea1954a365fc9f3addebe1ef8cfdf')
+
+prepare() {
+  cd "rget-cli-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "rget-cli-$pkgver"
+  RUSTFLAGS=--remap-path-prefix="$PWD=/build/" cargo build --offline --release --locked
+}
+
+package() {
+  cd "rget-cli-$pkgver"
+  install -Dm755 target/release/rget "$pkgdir/usr/bin/rget"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/rget-cli/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/rget-cli/LICENSE"
+}

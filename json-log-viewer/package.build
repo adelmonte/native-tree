@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=json-log-viewer
+pkgver=1.9.2
+pkgrel=1
+pkgdesc="Interactive viewer for JSON logs."
+arch=(x86_64)
+url="https://github.com/hedhyw/json-log-viewer"
+license=(MIT)
+depends=(glibc)
+makedepends=(go git)
+options=('!lto')
+source=("git+https://github.com/hedhyw/json-log-viewer#tag=v$pkgver")
+sha256sums=('f6c56ecc309bbe512af1572fefce71c74ecd6d7c33ab65aa21fc9b9de60c2fa9')
+
+prepare() {
+  cd json-log-viewer
+  mkdir -p build/
+  go mod download -modcacherw
+}
+
+build() {
+  cd json-log-viewer
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o ./build/jlv --ldflags "-s -w -X main.version=$pkgver" ./cmd/jlv
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd json-log-viewer
+  go test ./...
+}
+
+package() {
+  cd json-log-viewer
+  install -Dm755 build/jlv "$pkgdir/usr/bin/jlv"
+  install -Dm644 example.jlv.jsonc "$pkgdir/usr/share/json-log-viewer/example.jlv.jsonc"
+}

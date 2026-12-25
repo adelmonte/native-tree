@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=monitorctl-bin
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="A way to control monitor brightness through the command line (binary release)"
+arch=(x86_64)
+url="https://github.com/5iddy/monitorctl"
+license=(MIT)
+depends=(ddcutil gcc-libs systemd-libs)
+provides=(monitorctl)
+conflicts=(monitorctl)
+source=(
+  "monitorctl-$pkgver::https://github.com/5iddy/monitorctl/releases/download/monitorctl-v$pkgver/monitorctl"
+  "https://github.com/5iddy/monitorctl/raw/v$pkgver/README.md"
+  "https://github.com/5iddy/monitorctl/raw/3c65d23b23d75f7228a083f6ea040b3d02be7a7a/LICENSE"
+)
+sha256sums=(
+  '7e577700d305b385baec20b6fda148ab3f263475041a09ce574cdfe920b739d8'
+  '238f884828183be6b0b5d42188947d4b3aa2abb09e72e0b76ee26e9a76682277'
+  '3427471c4b875f2374c3bcc25e88cd2732bb61049212b3c9a18afabdf4450bc3'
+)
+
+prepare() {
+  echo i2c-dev > i2c-dev.conf
+}
+
+package() {
+  install -Dm644 i2c-dev.conf -t "$pkgdir/etc/modules-load.d"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/monitorctl"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/monitorctl"
+  install -Dm755 "monitorctl-$pkgver" "$pkgdir/usr/bin/monitorctl"
+}

@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=python-opt_einsum
+pkgver=3.4.0
+pkgrel=1
+pkgdesc="Optimizing einsum functions in NumPy, Tensorflow, Dask, and more with contraction order optimization"
+arch=(any)
+url="https://github.com/dgasmith/opt_einsum"
+license=(MIT)
+depends=(python python-numpy)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+  python-hatchling
+  python-hatch-vcs
+  python-hatch-fancy-pypi-readme
+  git
+)
+source=("https://files.pythonhosted.org/packages/source/o/opt-einsum/opt_einsum-$pkgver.tar.gz")
+sha256sums=('96ca72f1b886d148241348783498194c577fa30a8faac108586b14f1ba4473ac')
+
+build() {
+  cd opt_einsum-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd opt_einsum-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=pdfcpu
+pkgver=0.16.4
+pkgrel=1
+pkgdesc="A PDF processor written in Go."
+arch=(x86_64)
+url="https://github.com/pdfcpu/pdfcpu"
+license=(Apache-2.0)
+makedepends=(go)
+source=("pdfcpu-$pkgver.tar.gz::https://github.com/pdfcpu/pdfcpu/archive/v$pkgver.tar.gz")
+b2sums=('fabe66144939ef8df6a7b8dd645ada74a96168cf912ced649b76ff371c741ec395b97900546c1d2c570c1f49ed84f1411abcca8484726274931e2aded82e9b70')
+
+prepare() {
+  cd "pdfcpu-$pkgver/cmd/pdfcpu"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "pdfcpu-$pkgver/cmd/pdfcpu"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -buildvcs=false
+}
+
+package() {
+  cd "pdfcpu-$pkgver/cmd/pdfcpu"
+  install -Dm755 pdfcpu "$pkgdir/usr/bin/pdfcpu"
+}

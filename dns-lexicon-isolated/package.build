@@ -1,0 +1,67 @@
+# Maintainer: adelmonte
+
+pkgname=dns-lexicon-isolated
+pkgver=3.25.2
+pkgrel=1
+pkgdesc="Manipulate DNS records on various DNS providers in a standardized/agnostic way - Use dns_lexicon namespace to avoid conflict with python-lexicon"
+arch=(any)
+url="https://github.com/dns-lexicon/dns-lexicon"
+license=(MIT)
+depends=(
+  python-beautifulsoup4
+  python-cryptography
+  python-yaml
+  python-requests
+  python-requests-unixsocket
+  python-tldextract
+  python-importlib-metadata
+  python-pyotp
+  python-dnspython
+)
+makedepends=(git python-build python-installer python-hatchling)
+checkdepends=(
+  python-pytest
+  python-vcrpy
+  python-boto3
+  python-localzone
+  python-softlayer
+  python-zeep
+  bind
+)
+optdepends=(
+  'python-boto3: for Route53 support'
+  'python-localzone: for localzone support'
+  'python-softlayer: for SoftLayer support'
+  'python-zeep: for Gransy support'
+)
+source=("dns-lexicon-isolated::git+https://github.com/dns-lexicon/dns-lexicon#tag=v$pkgver")
+b2sums=('44b0aedac30daafe78596e2a5531283cceadf83a5036d768ee6979fe7a1285292dde4dbff3af521f585452a45f7d0e9dca1c74a5a07b932f3acb7f9f4e576e31')
+
+prepare() {
+  cd dns-lexicon-isolated
+  mv src/lexicon src/dns_lexicon
+  find src tests -type f -name '*.py' -exec sed -i -e 's/\bfrom lexicon\b/from dns_lexicon/g' -e \
+    's/\bimport lexicon\b/import dns_lexicon/g' -e 's/\blexicon\./dns_lexicon./g' {} +
+  find src tests -type f -name '*.py' -exec sed -i -E -e \
+    's/\bdns_lexicon\.(yml|yaml|json|toml|cfg|ini|tests|com|net|org|io|fr|local|example)\b/lexicon.\1/g' \
+    {} +
+  sed -i -e 's|"src/lexicon"|"src/dns_lexicon"|' -e \
+    's|"lexicon\._private\.cli:main"|"dns_lexicon._private.cli:main"|' -e \
+    's|--cov=lexicon|--cov=dns_lexicon|' -e 's|^lexicon = |dns-lexicon = |' pyproject.toml
+}
+
+build() {
+  cd dns-lexicon-isolated
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd dns-lexicon-isolated
+  PYTHONPATH="$PWD/src" pytest --ignore=tests/providers/test_transip.py
+}
+
+package() {
+  cd dns-lexicon-isolated
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/dns-lexicon-isolated"
+}

@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=python-apscheduler
+pkgver=3.11.4
+pkgrel=1
+pkgdesc="In-process task scheduler with Cron-like capabilities"
+arch=(any)
+url="https://github.com/agronholm/apscheduler"
+license=(MIT)
+depends=(python python-setuptools python-six python-pytz python-tzlocal)
+makedepends=(
+  python-build
+  python-packaging
+  python-wheel
+  python-installer
+  python-setuptools-scm
+)
+optdepends=(
+  'python-twisted: For schedulers/twisted'
+  'python-tornado: For schedulers/tornado'
+  'python-gevent: For schedulers/gevent'
+  'python-sqlalchemy: For jobstores/sqlalchemy'
+  'python-kazoo: For jobstores/zookeeper'
+  'python-pymongo: For jobstores/mongo'
+  'python-redis: For jobstores/redis'
+)
+source=("https://files.pythonhosted.org/packages/source/a/apscheduler/apscheduler-$pkgver.tar.gz")
+b2sums=('43379bdc63d332fb7ca096cd13f7cf0ce7b7eeecc73d45fafefb7022cb214d3ce734c194b2750a264308563aa19290e539c80ba1f181c02804ddf7ba7dec4410')
+
+build() {
+  cd "apscheduler-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "apscheduler-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/python-apscheduler/"
+}

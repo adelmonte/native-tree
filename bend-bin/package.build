@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=bend-bin
+pkgver=2.0.41
+pkgrel=1
+pkgdesc="Bend programming language"
+arch=(x86_64)
+url="https://github.com/bendlang/bend"
+license=(Apache-2.0)
+depends=(glibc)
+optdepends=(
+  'clang: compile Bend programs to native binaries (clang 14+, 19+ for GPU programs)'
+  'cuda: build GPU programs (NVRTC headers/libs at /opt/cuda) and run them on NVIDIA GPUs (needs the NVIDIA driver)'
+  'alsa-lib: build programs that play audio'
+)
+provides=(bend)
+conflicts=(bend)
+options=('!strip')
+source=("bend-$pkgver-linux-x64.tar.gz::https://github.com/bendlang/bend/releases/download/v$pkgver/bend-$pkgver-linux-x64.tar.gz")
+sha256sums=('dd76436bd4f9fca944ca3a9afe5c4bfeb1d0049ec82186f174da470ffb73e25b')
+
+package() {
+  install -d "$pkgdir/usr/lib/bend"
+  cp -a "$srcdir/bend/bin" "$srcdir/bend/bend2" "$srcdir/bend/guide" "$pkgdir/usr/lib/bend/"
+  install -d "$pkgdir/usr/bin"
+  printf \
+    '#!/bin/sh\nexport CUDA_HOME="${CUDA_HOME:-/opt/cuda}"\nexec /usr/lib/bend/bin/bend "$@"\n' > \
+    "$pkgdir/usr/bin/bend"
+  chmod 755 "$pkgdir/usr/bin/bend"
+}

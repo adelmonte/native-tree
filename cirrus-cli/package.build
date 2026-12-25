@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=cirrus-cli
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="CLI for executing Cirrus tasks locally and in any CI"
+arch=(x86_64)
+url="https://github.com/cirruslabs/cirrus-cli"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/cirruslabs/cirrus-cli.git#commit=1769788a20dc72f6aef85bcdc92abaa1bf061cdc")
+sha256sums=('SKIP')
+
+prepare() {
+  cd cirrus-cli
+  go mod download -modcacherw
+}
+
+build() {
+  cd cirrus-cli
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X github.com/cirruslabs/cirrus-cli/internal/version.Version=v$pkgver -X github.com/cirruslabs/cirrus-cli/internal/version.Commit=v$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd cirrus-cli
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

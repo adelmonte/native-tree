@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-morecantile
+pkgver=6.1.0
+pkgrel=1
+pkgdesc="Construct and use OGC TileMatrixSets (TMS)"
+arch=(any)
+url="https://github.com/developmentseed/morecantile"
+license=(MIT)
+depends=(python-pyproj python-attrs python-pydantic)
+makedepends=(git python-setuptools)
+source=("morecantile-$pkgver.tar.gz::https://github.com/developmentseed/morecantile/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('59e1bdfd79381bab245a9428941104ceee31c09461312ba63cd13a9ddda407bf')
+
+build() {
+  cd "morecantile-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "morecantile-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/morecantile"
+}

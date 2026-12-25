@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-pystache
+pkgver=0.6.8
+pkgrel=1
+pkgdesc="The mustache template engine written in python"
+arch=(any)
+url="https://github.com/PennyDreadfulMTG/pystache"
+license=(MIT)
+depends=(python)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools-scm
+  python-wheel
+  python-setuptools
+)
+source=("https://files.pythonhosted.org/packages/source/p/pystache/pystache-$pkgver.tar.gz")
+sha256sums=('3707518e6a4d26dd189b07c10c669b1fc17df72684617c327bd3550e7075c72c')
+
+build() {
+  cd pystache-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pystache-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=python-html5tagger
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="Pythonic HTML generation/templating (no template files)"
+arch=(any)
+url="https://github.com/sanic-org/html5tagger"
+license=(Unlicense)
+depends=(python)
+makedepends=(git python-build python-hatchling python-hatch-vcs python-installer)
+source=("https://files.pythonhosted.org/packages/source/h/html5tagger/html5tagger-$pkgver.tar.gz")
+sha256sums=('0dee3c9054443930e9a3225edcc810b6df76c0aeabfee463e9437a90a1ac1624')
+
+build() {
+  cd html5tagger-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd html5tagger-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

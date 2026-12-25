@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=fingerprintx
+pkgver=1.1.19
+pkgrel=1
+pkgdesc="Standalone utility for service discovery on open ports!"
+arch=(x86_64)
+url="https://github.com/praetorian-inc/fingerprintx"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(go)
+source=("fingerprintx-$pkgver.tar.gz::https://github.com/praetorian-inc/fingerprintx/archive/v$pkgver.tar.gz")
+sha256sums=('90cf8b96f3d1ad0f525486d10bc83588144b3eed62ef2b431629f5bb030a5468')
+
+prepare() {
+  cd "fingerprintx-$pkgver"
+  mkdir -p build
+  go mod download
+}
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "fingerprintx-$pkgver"
+  go build -v -o build ./cmd/fingerprintx
+}
+
+package() {
+  cd "fingerprintx-$pkgver"
+  install -Dm755 build/fingerprintx -t "$pkgdir/usr/bin"
+}

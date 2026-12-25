@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=sudokuki
+pkgver=1.2.4
+pkgrel=1
+pkgdesc="A free graphical sudoku game written in Java"
+arch=(any)
+url="http://sudokuki.sourceforge.net/"
+license=(GPL-3.0-or-later)
+depends=(java-runtime)
+makedepends=(java-environment)
+options=('!emptydirs' '!libtool')
+source=(
+  "http://downloads.sourceforge.net/sudokuki/sudokuki-$pkgver.tar.bz2"
+  "sudokuki.desktop"
+)
+sha256sums=(
+  'ecaed07651ce96888815a046e2f25c54a2fcb926823da0fa77b7250fe7d1a9f1'
+  '6b86cad17b8fbbae290b509d46fc3c77a711daa89afc871ea8e885a97a1c713c'
+)
+
+prepare() {
+  cd "sudokuki-$pkgver"
+  sed -i 's|^# GMOFILES|GMOFILES|' po/Makefile.in.in
+}
+
+build() {
+  cd "sudokuki-$pkgver"
+  ./configure --prefix=/usr
+  make -C po update-po
+  make
+}
+
+package() {
+  cd "sudokuki-$pkgver"
+  make DESTDIR="$pkgdir" noinst_libdir= install
+  install -Dm644 src/resources/files/net/jankenpoi/sudokuki/resources/images/logo.png \
+    "$pkgdir/usr/share/pixmaps/sudokuki.png"
+  install -Dm644 "$srcdir/sudokuki.desktop" "$pkgdir/usr/share/applications/sudokuki.desktop"
+  install -Dm644 README "$pkgdir/usr/share/doc/sudokuki/README"
+}

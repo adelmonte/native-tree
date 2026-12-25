@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-railties
+pkgver=8.0.2
+pkgrel=1
+pkgdesc="Tools for creating, working with, and running Rails applications"
+arch=(any)
+url="https://rubyonrails.org"
+license=(MIT)
+depends=(ruby ruby-actionpack ruby-activesupport ruby-method_source ruby-rake ruby-thor)
+options=('!emptydirs')
+source=("https://github.com/rails/rails/archive/v$pkgver/rails-$pkgver.tar.gz")
+sha512sums=('d359714b510efe2876b8c800cc1faba517f5586c50c755428b73bf8e659ba915d10390c9992bb2b6915b229ce86a801862d26bbd43be965e081cdb12c9bb8e21')
+
+prepare() {
+  cd "rails-$pkgver/railties"
+  sed -r 's|~>|>=|g' -i railties.gemspec
+  rm ../Gemfile.lock
+}
+
+build() {
+  cd "rails-$pkgver/railties"
+  gem build railties.gemspec
+}
+
+package() {
+  cd "rails-$pkgver/railties"
+  gem install --local --ignore-dependencies --no-user-install -i "$pkgdir/$(gem env gemdir)" -n \
+    "$pkgdir/usr/bin" "railties-$pkgver.gem"
+  rm "$pkgdir/$(gem env gemdir)/cache/railties-$pkgver.gem"
+  install -Dm644 MIT-LICENSE "$pkgdir/usr/share/licenses/ruby-railties/LICENSE"
+  install -Dm644 CHANGELOG.md RDOC_MAIN.md README.rdoc --target-directory -t \
+    "$pkgdir/usr/share/doc/ruby-railties"
+}

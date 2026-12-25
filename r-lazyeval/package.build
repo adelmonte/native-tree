@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=r-lazyeval
+pkgver=0.2.3
+pkgrel=1
+pkgdesc="Lazy (Non-Standard) Evaluation"
+arch=(any)
+url="https://cran.r-project.org/package=lazyeval"
+license=(GPL-3.0-only)
+depends=(r r-rlang)
+optdepends=(r-knitr r-rmarkdown r-testthat r-covr)
+source=("https://cran.r-project.org/src/contrib/lazyeval_$pkgver.tar.gz")
+b2sums=('68fc5fee96f2aaf896f6e9e1c706aa36ba5313599a1c3d6feb75718e87ef45dd104c0d7df4c956a38d8235148a5f6f052f8b0b2e9691612f8231dbb5443398e3')
+
+build() {
+  mkdir -p "$srcdir/build"
+  R CMD INSTALL "lazyeval_$pkgver.tar.gz" -l "$srcdir/build"
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership "$srcdir/build/lazyeval" "$pkgdir/usr/lib/R/library"
+  if [[ -f "$srcdir/build/lazyeval/LICENSE" ]]; then
+    install -Dm644 "$srcdir/build/lazyeval/LICENSE" "$pkgdir/usr/share/licenses/r-lazyeval/LICENSE"
+  fi
+}

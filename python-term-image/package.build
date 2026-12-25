@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-term-image
+pkgver=0.7.2
+pkgrel=1
+pkgdesc="Display images in the terminal with Python"
+arch=(any)
+url="https://github.com/AnonymouX47/term-image"
+license=(MIT)
+depends=(python python-pillow python-requests python-typing_extensions python-urwid)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/t/term-image/term_image-$pkgver.tar.gz")
+sha256sums=('07320573baa667dcde145d55e94769cbaafeea43b61245245153ff5075b55ffb')
+
+build() {
+  cd term_image-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd term_image-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

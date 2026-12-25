@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=mpris-ctl
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Control any music player that follows the MPRIS specification from the command line"
+arch=(x86_64)
+url="https://git.sr.ht/~mariusor/mpris-ctl"
+license=(MIT)
+depends=(dbus)
+makedepends=(scdoc)
+source=("mpris-ctl-$pkgver::https://git.sr.ht/~mariusor/mpris-ctl/archive/v$pkgver.tar.gz")
+sha256sums=('098f56b8b7eebe17d337f0ccb416ac00e44b72ff00c507fe14c841d251ca0503')
+validpgpkeys=('2AEC637FA54CA7A0EBB1F2F170BC3F8784FBD057')
+
+build() {
+  cd "mpris-ctl-v$pkgver"
+  make VERSION="$pkgver-1" release
+}
+
+package() {
+  cd "mpris-ctl-v$pkgver"
+  install -d "$pkgdir/usr/bin"
+  install -d "$pkgdir/usr/share/man/man1"
+  make CFALGS=-DDEBUG DESTDIR="$pkgdir/" INSTALL_PREFIX=usr install
+}

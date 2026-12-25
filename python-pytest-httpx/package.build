@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-httpx
+pkgver=0.36.2
+pkgrel=1
+pkgdesc="Send responses to httpx"
+arch=(any)
+url="https://colin-b.github.io/pytest_httpx"
+license=(MIT)
+depends=(python-httpx python-pytest)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools-scm
+  python-wheel
+  python-setuptools
+)
+source=("https://files.pythonhosted.org/packages/source/p/pytest-httpx/pytest_httpx-$pkgver.tar.gz")
+sha256sums=('05a56527484f7f4e8c856419ea379b8dc359c36801c4992fdb330f294c690356')
+
+build() {
+  cd pytest_httpx-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pytest_httpx-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

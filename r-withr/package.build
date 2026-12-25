@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=r-withr
+pkgver=3.0.3
+pkgrel=1
+pkgdesc="Run Code 'With' Temporarily Modified Global State"
+arch=(any)
+url="https://cran.r-project.org/package=withr"
+license=(MIT)
+depends=('r>=3.6.0')
+optdepends=(r-callr r-dbi r-knitr r-rlang 'r-rmarkdown>=2.12' r-rsqlite)
+source=("https://cran.r-project.org/src/contrib/withr_$pkgver.tar.gz")
+b2sums=('12d91b7600b57b4816c5d9fcb1fbb1f4af0fb5a9dd1b28e79fe08d89a0c85ba35a202b2a48e9a6988e341ac50497d5ffdd5e1cc2776b89d5b45f2720d1a98b16')
+
+build() {
+  mkdir -p "$srcdir/build/"
+  R CMD INSTALL "withr_$pkgver.tar.gz" -l "$srcdir/build/"
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership "$srcdir/build/withr" "$pkgdir/usr/lib/R/library"
+  if [[ -f "$srcdir/withr/LICENSE" ]]; then
+    install -Dm644 "$srcdir/withr/LICENSE" "$pkgdir/usr/share/licenses/r-withr/LICENSE"
+  fi
+}

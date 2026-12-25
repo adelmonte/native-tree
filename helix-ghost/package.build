@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=helix-ghost
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="Helix client for GhostText"
+arch=(x86_64)
+url="https://github.com/rahji/helix-ghost"
+license=(MIT)
+depends=(glibc helix)
+makedepends=(go)
+source=("helix-ghost-$pkgver.tar.gz::https://github.com/rahji/helix-ghost/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('46c70349162c5ed374234716a7677fe0ea6dd01ef7089e27ea4de0a676ef6afe')
+
+prepare() {
+  cd "helix-ghost-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "helix-ghost-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build .
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "helix-ghost-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "helix-ghost-$pkgver"
+  install -Dm755 helix-ghost "$pkgdir/usr/bin/helix-ghost"
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/helix-ghost/LICENSE.txt"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/helix-ghost/README.md"
+}

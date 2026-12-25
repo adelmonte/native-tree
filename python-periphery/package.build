@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-periphery
+pkgver=2.4.1
+pkgrel=1
+pkgdesc="A pure Python 2/3 library for peripheral I/O (GPIO, LED, PWM, SPI, I2C, MMIO, Serial) in Linux"
+arch=(any)
+url="https://github.com/vsergeev/python-periphery"
+license=(MIT)
+depends=(python)
+makedepends=(python-setuptools python-build python-installer python-wheel)
+source=("python-periphery-$pkgver.tar.gz::https://github.com/vsergeev/python-periphery/archive/v$pkgver.tar.gz")
+sha512sums=('3ea16ce51f135aefc4b438d80bbd15c1ec867c87f2224e3ee28ba41f636cc6f61a383c7bb63077e18c31fa63a441efa3f30ad9b550430e24cb7ef403439e98ba')
+
+build() {
+  cd "python-periphery-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "python-periphery-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-periphery/LICENSE"
+}

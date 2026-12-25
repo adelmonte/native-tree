@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=python-imageio
+pkgver=2.38.2
+pkgrel=1
+pkgdesc="Python library for reading and writing image data"
+arch=(any)
+url="https://github.com/imageio/imageio"
+license=(BSD-2-Clause)
+depends=(python python-numpy python-pillow)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+optdepends=(
+  'python-av: for the PyAV plugin'
+  'python-opencv: for the OpenCV plugin'
+  'python-tifffile: for the TIFF plugin'
+  'python-rawpy: for the RawPy plugin'
+  'freeimage: for the FreeImage plugin (legacy)'
+  'python-astropy: for the FITS plugin (legacy)'
+  'python-imageio-ffmpeg: for the FFMPEG plugin (legacy)'
+  'python-gdal: for the GDAL plugin (legacy)'
+  'python-simpleitk: for the ITK plugin (legacy)'
+)
+source=("https://files.pythonhosted.org/packages/source/i/ImageIO/imageio-$pkgver.tar.gz")
+sha256sums=('62e338ea5c19a5547521b3b590a8a9ed1177e5d6c3fd1df076029053eacc73ca')
+
+build() {
+  cd imageio-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd imageio-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

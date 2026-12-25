@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=gpp
+pkgver=2.28
+pkgrel=1
+pkgdesc="A general-purpose preprocessor with customizable syntax, suitable for a wide range of preprocessing tasks"
+arch=(x86_64)
+url="https://logological.org/gpp"
+license=(LGPL-2.1-or-later FSFAP GPL-2.0-or-later X11)
+depends=(glibc)
+makedepends=(git)
+source=("gpp::git+https://github.com/logological/gpp.git#tag=$pkgver")
+sha256sums=('b75e2a19d22fa8cbc2649edb99fc0f57fac1b3e990fd775f1fd123c35b63c7da')
+validpgpkeys=('28F47A15AB82C216D278DEB92B119C3AEFBF4915')
+
+build() {
+  cd gpp
+  aclocal
+  autoheader
+  automake --add-missing
+  autoconf
+  ./configure --prefix=/usr --mandir=/usr/share/man
+  make
+}
+
+package() {
+  cd gpp
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/gpp/COPYING"
+  install -Dm644 COPYING.LESSER "$pkgdir/usr/share/licenses/gpp/COPYING.LESSER"
+  make DESTDIR="$pkgdir/" install
+}

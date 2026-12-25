@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-ulid-transform
+pkgver=2.2.9
+pkgrel=1
+pkgdesc="Create and transform ULIDs"
+arch=(x86_64)
+url="https://github.com/bdraco/ulid-transform"
+license=(MIT)
+depends=(glibc libgcc libstdc++ python)
+makedepends=(
+  cython
+  git
+  python-build
+  python-installer
+  python-poetry-core
+  python-setuptools
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/u/ulid-transform/ulid_transform-$pkgver.tar.gz")
+sha256sums=('6a8b573de0158ab4bd0424f26ed4d1cef42f15afaa718c924a8427fe24a3838f')
+
+build() {
+  cd ulid_transform-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd ulid_transform-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

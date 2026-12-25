@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=clipbox
+pkgver=0.1.3
+pkgrel=1
+pkgdesc="A powerful clipboard manager for Wayland with rofi integration"
+arch=(x86_64)
+url="https://github.com/exynil/clipbox"
+license=(GPL3)
+depends=(wl-clipboard)
+makedepends=(go git)
+optdepends=('rofi: for interactive UI')
+source=("git+https://github.com/exynil/clipbox.git#commit=655de1443077c4b12c07a39736a05eaac0b2b2c0")
+sha256sums=('SKIP')
+
+prepare() {
+  cd clipbox
+  mkdir -p build
+  go mod download -modcacherw
+}
+
+build() {
+  cd clipbox
+  export CGO_ENABLED=1
+  export GOOS=linux
+  go build -trimpath -buildmode=pie -mod=readonly -modcacherw -ldflags \
+    "-linkmode external -extldflags \"$LDFLAGS\"" -o build/clipbox .
+}
+
+package() {
+  cd clipbox
+  install -Dm755 build/clipbox "$pkgdir/usr/bin/clipbox"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/clipbox/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/clipbox/README.md"
+}

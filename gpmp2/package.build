@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=gpmp2
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Gaussian Process Motion Planner 2"
+arch=(x86_64)
+url="https://github.com/gtrll/gpmp2"
+license=(BSD)
+depends=(boost gtsam)
+makedepends=(cmake)
+source=("gpmp2-$pkgver::https://github.com/gtrll/gpmp2/archive/$pkgver.tar.gz")
+sha256sums=('d2c6dafe1518b4dad6bb6210b23d195843d0fa3b59feb3dda986ec0512ac5166')
+
+prepare() {
+  sed -i s/GPMP2_VERSION_STRING/gpmp2_VERSION_STRING/g "$srcdir/gpmp2-$pkgver/CMakeLists.txt"
+}
+
+build() {
+  mkdir -p "$srcdir/gpmp2-$pkgver-build"
+  cd "$srcdir/gpmp2-$pkgver-build"
+  cmake -DCMAKE_INSTALL_PREFIX=/usr "$srcdir/gpmp2-$pkgver"
+  make
+}
+
+package() {
+  cd "gpmp2-$pkgver-build"
+  make DESTDIR="$pkgdir/" install
+}

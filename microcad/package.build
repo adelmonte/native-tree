@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=microcad
+pkgver=0.5.1
+pkgrel=1
+pkgdesc="a description language for modeling parameterizable geometric objects"
+arch=(x86_64)
+url="https://codeberg.org/microcad/microcad"
+license=(AGPL-3.0-or-later)
+depends=(gcc-libs glibc manifold)
+makedepends=(cargo cmake git ninja)
+options=('!lto')
+source=("microcad-$pkgver.tar.gz::https://codeberg.org/microcad/microcad/archive/v$pkgver.tar.gz")
+sha256sums=('4086e15234856fadb5f60c929bc451b2c1ae1b1115ad77bea401efc115c8249d')
+
+prepare() {
+  cd microcad
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd microcad
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  cd microcad
+  export CARGO_TARGET_DIR=target
+  cargo test --frozen --release
+}
+
+package() {
+  cd microcad
+  install -Dm755 target/release/microcad -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/microcad/"
+}

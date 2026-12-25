@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=go-bin
+pkgver=1.27.5
+pkgrel=1
+pkgdesc="Go programming language (binary release)"
+arch=(x86_64)
+url="https://go.dev/"
+license=(BSD)
+depends=(glibc)
+provides=(go)
+conflicts=(go)
+options=('!strip' staticlibs)
+source=("https://go.dev/dl/go$pkgver.linux-amd64.tar.gz")
+sha256sums=('174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91')
+
+package() {
+  install -d "$pkgdir/usr/lib"
+  cp -a go "$pkgdir/usr/lib/go"
+  install -d "$pkgdir/usr/bin"
+  for tool in go gofmt; do
+    ln -s "../lib/go/bin/$tool" "$pkgdir/usr/bin/$tool"
+  done
+  install -d "$pkgdir/usr/share/licenses/go-bin"
+  install -Dm644 go/LICENSE "$pkgdir/usr/share/licenses/go-bin/LICENSE"
+}

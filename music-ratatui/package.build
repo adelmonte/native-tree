@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=music-ratatui
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="A terminal musicplayer build with Ratatui."
+arch=(x86_64)
+url="https://gitlab.com/figr/music-ratatui"
+license=(GPL-3.0)
+depends=(gcc sqlite)
+makedepends=(
+  rust
+  cargo
+  pkgconf
+  git
+  gst-plugins-base
+  gst-plugins-good
+  gst-plugins-bad
+  gst-plugins-ugly
+  gst-libav
+)
+conflicts=(music-ratatui-bin music-ratatui-bin-debug)
+options=('!lto')
+source=("git+https://gitlab.com/figr/music-ratatui.git#tag=v$pkgver")
+sha256sums=('2a4b18f6373777ddc1f4d10b615fca597bb7efcd2bc50e129cde053807e38a99')
+
+prepare() {
+  cd music-ratatui
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd music-ratatui
+  cargo build --offline --release
+}
+
+package() {
+  cd music-ratatui
+  install -Dm755 target/release/music-ratatui "$pkgdir/usr/bin/music-ratatui"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/music-ratatui/"
+}

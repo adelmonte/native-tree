@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=protoc-gen-doc
+pkgver=1.5.1
+pkgrel=1
+pkgdesc="Documentation generator plugin for Google Protocol Buffers"
+arch=(x86_64)
+url="https://github.com/pseudomuto/protoc-gen-doc"
+license=(MIT)
+depends=(glibc protobuf)
+makedepends=(go)
+source=("protoc-gen-doc-$pkgver.tar.gz::https://github.com/pseudomuto/protoc-gen-doc/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('75667f5e4f9b4fecf5c38f85a046180745fc73f518d85422d9c71cb845cd3d43')
+
+prepare() {
+  cd "protoc-gen-doc-$pkgver"
+  go mod download -x
+  chmod -R ug+Xwr "$srcdir/go-mod-cache"
+  mkdir -p build
+}
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "$srcdir/protoc-gen-doc-$pkgver"
+  go build -v -o build/protoc-gen-doc ./cmd/protoc-gen-doc
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "protoc-gen-doc-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "protoc-gen-doc-$pkgver"
+  install -Dm755 build/protoc-gen-doc "$pkgdir/usr/bin/protoc-gen-doc"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/protoc-gen-doc/CHANGELOG.md"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/protoc-gen-doc/README.md"
+  install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/protoc-gen-doc/LICENSE.md"
+}

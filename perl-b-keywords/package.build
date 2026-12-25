@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-b-keywords
+pkgver=1.30
+pkgrel=1
+pkgdesc="Lists of reserved barewords and symbol names"
+arch=(any)
+url="https://metacpan.org/release/B-Keywords"
+license=('Artistic-1.0-Perl OR GPL-2.0-only')
+depends=(perl)
+checkdepends=(perl-test-pod)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/R/RU/RURBAN/B-Keywords-$pkgver.tar.gz")
+sha256sums=('f40bf9b1719854ee97eada2ba81a2603a5c9c9a17066492585f3686f7ce8cf7f')
+
+build() {
+  cd B-Keywords-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd B-Keywords-$pkgver
+  make test
+}
+
+package() {
+  cd B-Keywords-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

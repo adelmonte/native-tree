@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=gsty
+pkgver=0.1.21
+pkgrel=1
+pkgdesc="Ghostty terminal theme browser with live preview TUI"
+arch=(x86_64)
+url="https://github.com/tappunk/gsty"
+license=(MIT)
+depends=(glibc libgcc ghostty)
+makedepends=(cargo)
+options=('!lto')
+source=("gsty-$pkgver.tgz::https://github.com/tappunk/gsty/archive/v$pkgver.tar.gz")
+sha256sums=('b07c64762fff9620c62d6654709c962393e91f7dbd3c8194707a236de261fb61')
+
+prepare() {
+  cd "gsty-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "gsty-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  cd "gsty-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo test --frozen --release
+}
+
+package() {
+  cd "gsty-$pkgver"
+  install -Dm755 target/release/gsty "$pkgdir/usr/bin/gsty"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/gsty/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/gsty/LICENSE"
+}

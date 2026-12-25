@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=textadept-gtk3
+pkgver=13.1
+pkgrel=1
+pkgdesc="Fast, minimalist, and remarkably extensible cross-platform text editor"
+arch=(x86_64)
+url="https://github.com/orbitalquark/textadept"
+license=(MIT)
+choices=('qt: a Qt window')
+depends=(gtk3 ncurses $(pick qt qt6-base))
+makedepends=(wget unzip cmake)
+conflicts=(textadept textadept-gtk2)
+source=("https://github.com/orbitalquark/textadept/archive/textadept_$pkgver.tar.gz")
+sha256sums=('7446ab98f1bec8ae65bfdc6c1c3a46fa0c734dae00a250f62fa0d4589372c6e2')
+
+build() {
+  cd "textadept-textadept_$pkgver"
+  export LDFLAGS=-Wl,-z,relro,-z,now
+  cmake -B build_dir -D CMAKE_INSTALL_PREFIX="$pkgdir/usr" -D CMAKE_BUILD_TYPE=None -D $(pick qt QT=ON QT=OFF)
+  cmake --build build_dir
+}
+
+package() {
+  cd "textadept-textadept_$pkgver"
+  cmake --install build_dir
+}

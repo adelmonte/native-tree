@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=vpxtool
+pkgver=0.40.5
+pkgrel=1
+pkgdesc="Terminal based frontend and utilities for Visual Pinball"
+arch=(x86_64)
+url="https://github.com/francisdb/vpxtool"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/francisdb/vpxtool.git#commit=baf64e0c63affb31b5bba51554026efc4e7095a6")
+sha256sums=('SKIP')
+
+prepare() {
+  cd vpxtool
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd vpxtool
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd vpxtool
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

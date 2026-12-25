@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=liszt
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="GNU ls reimplementation: byte-identical output, radix sorts, parallel stat"
+arch=(x86_64)
+url="https://github.com/tenseleyFlow/liszt"
+license=(GPL-3.0-or-later)
+makedepends=(gcc)
+optdepends=('ttf-font-nerd: glyphs for --icons (any Nerd Font provider)')
+source=("https://github.com/tenseleyFlow/liszt/releases/download/v$pkgver/liszt-$pkgver.tar.gz")
+sha256sums=('fd3924a74174f8086ebb0141d6e3b039629cb0c8579dc304ce0d6206a219e8c4')
+
+build() {
+  cd "liszt-$pkgver"
+  ./configure
+  make
+}
+
+package() {
+  cd "liszt-$pkgver"
+  make DESTDIR="$pkgdir" PREFIX=/usr install
+  rm "$pkgdir/usr/bin/lz" "$pkgdir/usr/share/man/man1/lz.1"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/liszt/LICENSE"
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-vcrpy
+pkgver=10.0.0
+pkgrel=1
+pkgdesc="Automatically mock your HTTP interactions to simplify and speed up testing"
+arch=(any)
+url="https://github.com/kevin1024/vcrpy"
+license=(MIT)
+depends=(python python-pyyaml python-wrapt)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/v/vcrpy/vcrpy-$pkgver.tar.gz")
+sha256sums=('6a83f2fd75f12fb87758d19cea1e8af91cc59b18b84052f6ae1858db97d06b77')
+
+build() {
+  cd vcrpy-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd vcrpy-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

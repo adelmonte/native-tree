@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=nacrypt
+pkgver=1.2.7
+pkgrel=1
+pkgdesc="A simple & secure file encryption utility"
+arch=(x86_64)
+url="https://github.com/basicallygit/nacrypt"
+license=(Apache-2.0)
+depends=(libsodium)
+makedepends=(rust cargo pkg-config)
+source=("nacrypt-$pkgver.tar.gz::https://github.com/basicallygit/nacrypt/archive/$pkgver.tar.gz")
+b2sums=('3f452a1c26c616baa2a0e34ca30597b92d7b31b519f2beeb4b685e970a956c20edb708bed25698e4f4299e317423a4676c3e22e39ba8f707280db1a6586ca3f6')
+
+prepare() {
+  export SODIUM_USE_PKG_CONFIG=1
+  export SODIUM_SHARED=1
+  cd "nacrypt-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  export SODIUM_USE_PKG_CONFIG=1
+  export SODIUM_SHARED=1
+  cd "nacrypt-$pkgver"
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export SODIUM_USE_PKG_CONFIG=1
+  export SODIUM_SHARED=1
+  export SODIUM_USE_PKG_CONFIG=1
+  export SODIUM_SHARED=1
+  cd "nacrypt-$pkgver"
+  cargo test --frozen --release
+}
+
+package() {
+  cd "nacrypt-$pkgver"
+  install -Dm755 target/release/nacrypt "$pkgdir/usr/bin/nacrypt"
+  install -Dm755 target/release/nacrypt-inspect "$pkgdir/usr/bin/nacrypt-inspect"
+  install -Dm755 target/release/nacrypt-overhead "$pkgdir/usr/bin/nacrypt-overhead"
+}

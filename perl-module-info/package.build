@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgname=perl-module-info
+pkgver=0.39
+pkgrel=1
+pkgdesc="Information about Perl modules"
+arch=(any)
+url="https://metacpan.org/release/Module-Info"
+license=(PerlArtistic GPL)
+depends=('perl-b-utils>=0.27' 'perl>=5.006')
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/N/NE/NEILB/Module-Info-$pkgver.tar.gz")
+sha512sums=('f433c97935d4f099b83eb191b902b34831003db2bacf07ebe4700edbbff4d8b42dce50065d7769ab01384b60728010a0c14676fceda1648c5394cd77b1228ab9')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Module-Info-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Module-Info-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "Module-Info-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=bilibili-live-obs-bin
+pkgver=0.7.0
+pkgrel=1
+pkgdesc="B站直播工具 OBS 插件 - 扫码登录/开播/停播/分区管理（官方 .deb 预编译版）"
+arch=(x86_64)
+url="https://github.com/devcxl/bilibili-live-obs-plugin"
+license=(MIT)
+depends=(
+  'obs-studio>=30.0'
+  qt6-base
+  qt6-websockets
+  qt6-multimedia
+  curl
+  qrencode
+  openssl
+  brotli
+  zlib
+)
+provides=(bilibili-live-obs)
+conflicts=(bilibili-live-obs)
+options=('!strip')
+source=("bilibili-live-obs-${pkgver}.deb::https://github.com/devcxl/bilibili-live-obs-plugin/releases/download/v${pkgver}/bilibili-live-obs_${pkgver}_amd64.deb")
+sha256sums=('7a9ea0ed6018a85d744e513d7023ec8c947c612be63aa973aa19f518e634ae9d')
+
+package() {
+  rm -rf "$srcdir/deb"
+  mkdir -p "$srcdir/deb"
+  bsdtar --no-same-owner -xf "$srcdir/data.tar."* -C "$srcdir/deb"
+  install -Dm755 "$srcdir/deb/usr/lib/x86_64-linux-gnu/obs-plugins/libbilibili-live-obs.so" \
+    "$pkgdir/usr/lib/obs-plugins/libbilibili-live-obs.so"
+  install -d "$pkgdir/usr/share/obs/obs-plugins"
+  cp -r "$srcdir/deb/usr/share/obs/obs-plugins/bilibili-live-obs" "$pkgdir/usr/share/obs/obs-plugins/"
+  rm -f "$pkgdir/usr/share/obs/obs-plugins/bilibili-live-obs/locale/.gitkeep"
+}

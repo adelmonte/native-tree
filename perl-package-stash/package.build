@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-package-stash
+pkgver=0.40
+pkgrel=1
+pkgdesc="Routines for manipulating stashes"
+arch=(any)
+url="https://search.cpan.org/dist/Package-Stash"
+license=(PerlArtistic GPL)
+depends=(perl-dist-checkconflicts perl-package-stash-xs perl-module-implementation)
+checkdepends=(perl-cpan-meta-check perl-test-fatal perl-test-needs)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/E/ET/ETHER/Package-Stash-$pkgver.tar.gz")
+sha256sums=('5a9722c6d9cb29ee133e5f7b08a5362762a0b5633ff5170642a5b0686e95e066')
+
+build() {
+  cd Package-Stash-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Package-Stash-$pkgver
+  make test
+}
+
+package() {
+  cd Package-Stash-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

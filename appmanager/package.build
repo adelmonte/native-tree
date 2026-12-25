@@ -1,0 +1,65 @@
+# Maintainer: adelmonte
+
+pkgname=appmanager
+pkgver=4.0.1
+pkgrel=1
+pkgdesc="MacOS style AppImage installer and management application"
+arch=(x86_64)
+url="https://github.com/kem-a/AppManager"
+license=(GPL-3.0-or-later)
+choices=('+seccomp: limit its own system calls')
+depends=(
+  bubblewrap
+  ca-certificates-utils
+  dwarfs
+  fuse3
+  glib-networking
+  gnutls
+  gtk4
+  json-glib
+  libadwaita
+  libgee
+  $(pick seccomp libseccomp)
+  libsecret
+  libsoup3
+  squashfs-tools
+  squashfuse
+  wayland
+  xdg-dbus-proxy
+)
+makedepends=(cargo meson vala)
+optdepends=('appimage-thumbnailer: generate thumbnails for AppImages')
+noextract=(zsync-rs-0.3.0.zip)
+source=(
+  "AppManager-$pkgver.tar.gz::https://github.com/kem-a/AppManager/archive/refs/tags/v$pkgver.tar.gz"
+  "https://static.crates.io/crates/zsync-rs/zsync-rs-0.3.0.zip"
+)
+sha256sums=(
+  'db12249d54e6a75a985316ee11537f458b2223094fc989071baf3d5f5d950598'
+  'adcdeb2c59a85783aa6062d6d27d09d4693c98b3f03f64c120af0b9fa7bb8a0e'
+)
+
+prepare() {
+  mkdir -p zsync-rs-0.3.0
+  bsdtar xf zsync-rs-0.3.0.zip -C zsync-rs-0.3.0
+  cargo fetch --manifest-path zsync-rs-0.3.0/Cargo.toml --locked --target host-tuple
+}
+
+build() {
+  pushd zsync-rs-0.3.0 > /dev/null
+  export CFLAGS=' -ffat-lto-objects'
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --bin zsync
+  popd > /dev/null
+  buildbot-meson "AppManager-$pkgver" build -Dbundle_dwarfs=false -Dbundle_zsync=false \
+    -Dbundle_unsquashfs=false -Dbundle_squashfuse=false $(pick seccomp -Dseccomp=enabled -Dseccomp=disabled) \
+    -Dwayland_security_context=enabled
+  meson compile -C build
+}
+
+package() {
+  export CARGO_TARGET_DIR=target
+  meson install -C build --no-rebuild --destdir "$pkgdir"
+  install -Dm755 zsync-rs-0.3.0/target/release/zsync "$pkgdir/usr/bin/zsync-rs"
+  rm "$pkgdir/usr/share/glib-2.0/schemas/gschemas.compiled"
+}

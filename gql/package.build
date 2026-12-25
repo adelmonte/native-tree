@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=gql
+pkgver=0.42.0
+pkgrel=1
+pkgdesc="Git Query language (GQL) is an SQL like language to perform queries on .git files"
+arch=(x86_64)
+url="https://github.com/AmrDeveloper/GQL"
+license=(MIT)
+depends=(gcc-libs glibc)
+makedepends=(cargo cmake)
+provides=(gitql)
+conflicts=(gitql)
+options=('!lto')
+source=("gql-$pkgver.tar.gz::https://github.com/AmrDeveloper/GQL/archive/$pkgver.tar.gz")
+sha512sums=('ceb11473e875c98711708b3d9cb9466b711b14e87013e6320e5fccc016c30e731557b4249e68370d23ffe229a884ce5e0b0a3374f319398adf890fc150dd5173')
+
+prepare() {
+  cd "GQL-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "GQL-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "GQL-$pkgver"
+  cargo test --frozen --all-features --package gitql-cli
+}
+
+package() {
+  export CARGO_TARGET_DIR=target
+  cd "GQL-$pkgver"
+  install -Dm755 target/release/gitql -t "$pkgdir/usr/bin"
+  ln -rsf "$pkgdir/usr/bin/gitql" "$pkgdir/usr/bin/gql"
+  install -Dm644 ./*.md -t "$pkgdir/usr/share/doc/gql"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/gql"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=digitalclock4-bin
+pkgver=4.7.9
+pkgrel=1
+pkgdesc="Beautiful customizable clock with plugins"
+arch=(x86_64)
+url="https://sourceforge.net/projects/digitalclock4"
+license=(GPL3)
+depends=(qt5-speech libnotify qt5-svg gtk2 qt5-x11extras)
+provides=(digitalclock4)
+options=('!strip')
+source=("digitalclock4-bin-$pkgver.tar.xz::https://netcologne.dl.sourceforge.net/project/digitalclock4/$pkgver/digital_clock_4-linux_x64.tar.xz")
+sha256sums=('5f0033fecfa3e2c1810e8e24556c8c7d4a2c1c5efd42a325135c23603c296411')
+
+package() {
+  mv "$srcdir/Digital Clock 4" "$srcdir/digitalclock4"
+  install -d "$pkgdir/usr/" "$pkgdir/usr/share/applications" "$pkgdir/usr/share/pixmaps" \
+    "$pkgdir/usr/bin" "$pkgdir/usr/share/digitalclock4"
+  mv "$srcdir/digitalclock4" "$pkgdir/usr/share/"
+  mv "$pkgdir/usr/share/digitalclock4/digital_clock.desktop" "$pkgdir/usr/share/applications"
+  mv "$pkgdir/usr/share/digitalclock4/digital_clock.svg" "$pkgdir/usr/share/pixmaps"
+  echo \
+    '#!/usr/bin/env bash
+LD_LIBRARY_PATH=/usr/share/digitalclock4/ /usr/share/digitalclock4/digital_clock.sh
+' \
+    > "$pkgdir/usr/bin/digitalclock4"
+  chmod 755 "$pkgdir/usr/bin/digitalclock4"
+}

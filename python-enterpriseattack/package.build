@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-enterpriseattack
+pkgver=1.0.4
+pkgrel=1
+pkgdesc="Module to interact with the Mitre Att&ck Enterprise dataset"
+arch=(any)
+url="https://github.com/xakepnz/enterpriseattack"
+license=(MIT)
+depends=(python python-requests python-ujson)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/xakepnz/enterpriseattack.git#commit=5f98a996aa2b4ee9302c0d2aa7e95b971387e6aa")
+sha256sums=('SKIP')
+
+build() {
+  cd enterpriseattack
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd enterpriseattack
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

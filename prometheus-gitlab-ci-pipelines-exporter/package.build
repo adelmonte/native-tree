@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=prometheus-gitlab-ci-pipelines-exporter
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="Prometheus / OpenMetrics exporter for GitLab CI pipelines insights"
+arch=(x86_64)
+url="https://github.com/mvisonneau/gitlab-ci-pipelines-exporter"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/mvisonneau/gitlab-ci-pipelines-exporter.git#commit=c50ef849a541cd2a826167b9494fa7d0d7d134b4")
+sha256sums=('SKIP')
+
+prepare() {
+  cd gitlab-ci-pipelines-exporter
+  go mod download -modcacherw
+}
+
+build() {
+  cd gitlab-ci-pipelines-exporter
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X main.version=v$pkgver" -o bin.out/ ./cmd/gitlab-ci-pipelines-exporter
+}
+
+package() {
+  cd gitlab-ci-pipelines-exporter
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

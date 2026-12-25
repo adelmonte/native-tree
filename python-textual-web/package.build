@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=python-textual-web
+pkgver=0.7.0
+pkgrel=1
+pkgdesc="Run TUIs and terminals in your browser"
+arch=(any)
+url="https://github.com/Textualize/textual-web"
+license=(MIT)
+depends=(
+  python-uvloop
+  python-click
+  python-tomli
+  python
+  python-aiohttp
+  python-typing_extensions
+  python-importlib-metadata
+  python-rich
+  python-httpx
+  python-msgpack
+  python-pydantic
+  python-textual
+  python-pyxdg
+)
+makedepends=(python-build python-installer python-poetry-core python-wheel)
+source=("textual-web-$pkgver.tar.gz::https://github.com/Textualize/textual-web/archive/v$pkgver.tar.gz")
+sha512sums=('31a718f87dd74b9737a9c9f305cc66118d124d18348b4cc59988700c453b2ffeaa7760809d3025aec7892a741a2ccbcafb23a1e19c60b1384ac2480700114efe')
+
+build() {
+  cd "textual-web-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "textual-web-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-textual-web"
+}

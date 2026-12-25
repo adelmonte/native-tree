@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=skesa
+pkgver=2.4.0
+pkgrel=1
+pkgdesc="A de-novo sequence read assembler and a de Bruijn graph based target enriched de-novo assembler."
+arch=(x86_64)
+url="https://github.com/ncbi/SKESA"
+license=(custom)
+makedepends=(gcc cmake boost make sed gcc-libs zlib)
+provides=('skesa=2.4.0' 'saute=1.3.0' 'gfa_connector=1.1.0' 'kmercounter=2.2.0')
+source=("https://github.com/ncbi/SKESA/archive/refs/tags/skesa.${pkgver}_saute.1.3.0_1.tar.gz")
+b2sums=('08b0477670a3e7751f598e903eb227e766bce91ba2e44cca1b8accbc7abff7191b3f9117e639d48f4d99c86bee3773385c25767bd755dae14d4186e8cfc264bf')
+
+build() {
+  cd "SKESA-skesa.${pkgver}_saute.1.3.0_1/"
+  make skesa
+  make saute
+  make saute_prot
+  make gfa_connector
+  make kmercounter
+}
+
+package() {
+  cd "SKESA-skesa.${pkgver}_saute.1.3.0_1/"
+  install -Dm755 skesa -t "$pkgdir/usr/bin"
+  install -Dm755 saute -t "$pkgdir/usr/bin"
+  install -Dm755 saute_prot -t "$pkgdir/usr/bin"
+  install -Dm755 gfa_connector -t "$pkgdir/usr/bin"
+  install -Dm755 kmercounter -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/skesa"
+}

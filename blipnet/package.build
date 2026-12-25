@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=blipnet
+pkgver=1.2.9
+pkgrel=1
+pkgdesc="Send files to people and devices around the world"
+arch=(x86_64)
+url="https://blip.net"
+license=(LicenseRef-proprietary)
+depends=(alsa-lib gcc-libs glibc fontconfig freetype2 libx11 xdg-utils)
+options=('!strip')
+source=("https://static.blip.net/linux/blip-$pkgver-linux-amd64.tar.gz")
+sha256sums=('9309b9a8bc25f470eb26f8b3bc62d1e1780521b451d6f50e4b4c7b6923a91b1f')
+
+package() {
+  cd "blip-$pkgver"
+  install -d "$pkgdir/opt/blip"
+  cp -r bin lib "$pkgdir/opt/blip/"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/blip/bin/blip "$pkgdir/usr/bin/blip"
+  install -d "$pkgdir/usr"
+  cp -r share "$pkgdir/usr/"
+  install -Dm644 lib/app/LICENSE.txt "$pkgdir/usr/share/licenses/blipnet/LICENSE.txt"
+  find "$pkgdir/usr/share" -type f -exec chmod 644 {} +
+  find "$pkgdir/usr/share" -type d -exec chmod 755 {} +
+}

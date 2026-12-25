@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=dreamchess
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="An open source chess game. It comes with its own engine called Dreamer"
+arch=(x86_64)
+url="https://github.com/dreamchess/dreamchess"
+license=(GPL-3.0-only CC-BY-3.0)
+depends=(expat glew glibc glu hicolor-icon-theme libglvnd sdl2 sdl2_image sdl2_mixer)
+makedepends=(flex bison cmake)
+source=(
+  "dreamchess-$pkgver.tar.gz::https://github.com/dreamchess/dreamchess/archive/refs/tags/$pkgver.tar.gz"
+  "dreamchess-music-1.0.tar.gz::https://github.com/dreamchess/dreamchess-music/archive/refs/tags/1.0.tar.gz"
+)
+sha256sums=(
+  'b070a34acf69ed92e523902683d104abb295d78b6f37663f4668e929b9e90470'
+  '2067e7415318edbc95f5aefab7ba1d196fb070809bf613e46492d8084ff18f9d'
+)
+
+build() {
+  cd "dreamchess-$pkgver"
+  cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so -DCMAKE_BUILD_TYPE=None -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_INSTALL_PREFIX=/usr \
+    -Wno-dev -B cmake
+  make -C cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so
+}
+
+package() {
+  cd "dreamchess-$pkgver"
+  make -C cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so DESTDIR="$pkgdir" install
+  cp -a --no-preserve=ownership,mode "$srcdir/dreamchess-music-1.0/data/music" "$pkgdir/usr/share/dreamchess"
+}

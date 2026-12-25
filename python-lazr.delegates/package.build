@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-lazr.delegates
+pkgver=2.1.1
+pkgrel=1
+pkgdesc="Easily write objects that delegate behavior"
+arch=(any)
+url="https://launchpad.net/lazr.delegates"
+license=(LGPL-3.0-only)
+depends=(python python-importlib-metadata python-zope-interface)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/l/lazr.delegates/lazr_delegates-$pkgver.tar.gz")
+sha256sums=('aeceb2616e51b73f327fbf12c4ec2b7d7670cb820bd5e4f6851215fb796c02dc')
+
+build() {
+  cd lazr_delegates-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd lazr_delegates-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 COPYING.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-responses
+pkgver=0.26.3
+pkgrel=1
+pkgdesc="A utility library for mocking out the \`requests\` Python library"
+arch=(any)
+url="https://github.com/getsentry/responses"
+license=(Apache-2.0)
+depends=(python python-requests python-urllib3 python-yaml)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/r/responses/responses-$pkgver.tar.gz")
+sha256sums=('b0c11ca8131b8b227b8d5108e6ed39772222bd5aab030ed430e8f99057c4c409')
+
+build() {
+  cd responses-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd responses-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

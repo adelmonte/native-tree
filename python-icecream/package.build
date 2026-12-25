@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-icecream
+pkgver=2.3.1
+pkgrel=1
+pkgdesc="Sweet and creamy print debugging"
+arch=(any)
+url="https://github.com/gruns/icecream"
+license=(MIT)
+depends=(python python-colorama python-pygments python-executing python-asttokens)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/i/icecream/icecream-$pkgver.tar.gz")
+sha256sums=('a727d0972775510b216da6cc314d100411690a85b73884fd13a66eaaa1ed690d')
+
+build() {
+  cd icecream-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd icecream-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

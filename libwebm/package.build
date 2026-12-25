@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=libwebm
+pkgver=1.0.0.32
+pkgrel=1
+pkgdesc="WebM video file parser"
+arch=(x86_64)
+url="https://www.webmproject.org/"
+license=(BSD)
+makedepends=(cmake)
+source=("https://github.com/webmproject/libwebm/archive/libwebm-$pkgver.tar.gz")
+sha256sums=('7fd5e085bda9f8031cf2ad2a1e52d9b7b29cba9c0b96ad2ce794ce89e4249eb8')
+
+build() {
+  mkdir -p build
+  cd build
+  cmake -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DBUILD_SHARED_LIBS=ON -DENABLE_IWYU=ON \
+    -DENABLE_WEBM_PARSER=ON "../libwebm-libwebm-$pkgver"
+  make
+}
+
+package() {
+  cd build
+  make DESTDIR="$pkgdir" install
+  cd "../libwebm-libwebm-$pkgver"
+  install -Dm644 LICENSE.TXT "$pkgdir/usr/share/licenses/libwebm/LICENSE"
+}

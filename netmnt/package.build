@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=netmnt
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Mount SMB/NFS network shares from Dolphin's right-click menu (Rust + D-Bus + polkit)"
+arch=(x86_64)
+url="https://github.com/thongor77/netmnt"
+license=(MIT)
+depends=(cifs-utils nfs-utils polkit)
+makedepends=(cargo gettext)
+optdepends=(
+  'kdialog: graphical credential prompt for "Mount as…"'
+  'kwallet: store credentials for authenticated shares'
+  'dolphin: file-manager integration (KDE service menus)'
+)
+source=("netmnt-$pkgver.tar.gz::https://github.com/thongor77/netmnt/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('70af41fc6b4467acc669554700fcb45b037b7028ceaa4c6e1c5a39d711a29de9')
+
+prepare() {
+  cd "netmnt-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "netmnt-$pkgver"
+  export CARGO_TARGET_DIR=target
+  make i18n
+  NETMNT_DEFAULT_LOCALE_DIR=/usr/share/locale cargo build --frozen --release --all
+  install -d build
+  printf '%s\n' /usr > build/install-prefix
+}
+
+check() {
+  cd "netmnt-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo test --frozen --release --all
+}
+
+package() {
+  export CARGO_TARGET_DIR=target
+  cd "netmnt-$pkgver"
+  make install DESTDIR="$pkgdir" PREFIX=/usr
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/netmnt/LICENSE"
+}

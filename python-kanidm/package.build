@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-kanidm
+pkgver=1.3.0
+pkgrel=1
+pkgdesc="Kanidm client library"
+arch=(any)
+url="https://github.com/kanidm/kanidm/tree/master/pykanidm"
+license=(MPL-2.0)
+depends=(
+  python
+  python-aiohttp
+  python-aiohttp-retry
+  python-authlib
+  python-pydantic
+  python-dateutil
+  python-toml
+  python-typing_extensions
+)
+makedepends=(python-pdm-backend python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/k/kanidm/kanidm-$pkgver.tar.gz")
+sha256sums=('2a55315bf6c9072427ccf75177d679a52b47dbb4a95ab0a28d97398e5553e631')
+
+build() {
+  cd kanidm-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd kanidm-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

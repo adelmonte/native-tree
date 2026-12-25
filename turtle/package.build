@@ -1,0 +1,57 @@
+# Maintainer: adelmonte
+
+pkgname=turtle
+pkgver=0.14.1
+pkgrel=1
+pkgdesc="Manage your git repositories with easy-to-use dialogs in Nautilus."
+arch=(any)
+url="https://gitlab.gnome.org/philippun1/turtle"
+license=(GPL-3.0-or-later)
+depends=(
+  gtk4
+  libadwaita
+  meld
+  openssl
+  python-dbus
+  python-gobject
+  python-gnupg
+  python-nautilus
+  python-pygit2
+  python-secretstorage
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=(
+  'nemo-python: Nemo plugin'
+  'python-caja: Caja plugin'
+  'thunarx-python: Thunar plugin'
+  'seahorse: sign commits'
+)
+conflicts=(turtlegit)
+source=("https://gitlab.gnome.org/philippun1/turtle/-/archive/$pkgver/turtle-$pkgver.tar.gz")
+sha256sums=('b1771b6f1deef5ba042ef4bb5dde2e8127edb8471374ee3a1270a94c472952d8')
+
+build() {
+  cd "turtle-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "turtle-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm755 turtle{_cli,_service} -t "$pkgdir/usr/bin/"
+  install -Dm644 data/completions/turtle_cli -t "$pkgdir/usr/share/bash-completion/completions/"
+  install -Dm644 data/icons/hicolor/scalable/apps/de.philippun1.turtle.svg -t \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/"
+  install -Dm644 data/icons/hicolor/symbolic/apps/de.philippun1.turtle-symbolic.svg -t \
+    "$pkgdir/usr/share/icons/hicolor/symbolic/apps/"
+  install -Dm644 data/de.philippun1.turtle.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm644 data/de.philippun1.turtle.gschema.xml -t "$pkgdir/usr/share/glib-2.0/schemas/"
+  install -Dm644 data/de.philippun1.turtle.metainfo.xml -t "$pkgdir/usr/share/metainfo/"
+  install -Dm644 data/de.philippun1.turtle.service -t "$pkgdir/usr/share/dbus-1/services/"
+  install -Dm644 data/man/turtle{_cli,_service}.1 -t "$pkgdir/usr/share/man/man1/"
+  install -Dm644 plugins/turtle{_nautilus.py,_nautilus_compare.py} -t \
+    "$pkgdir/usr/share/nautilus-python/extensions/"
+  install -Dm644 plugins/turtle_thunar.py -t "$pkgdir/usr/share/thunarx-python/extensions/"
+  install -Dm644 plugins/turtle_nemo.py -t "$pkgdir/usr/share/nemo-python/extensions/"
+  install -Dm644 plugins/turtle_caja.py -t "$pkgdir/usr/share/caja-python/extensions/"
+}

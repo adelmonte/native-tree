@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=hyprcorrect-bin
+pkgver=0.7.1
+pkgrel=1
+pkgdesc="Keyboard-driven desktop spelling and typo corrector (prebuilt binary)"
+arch=(x86_64)
+url="https://github.com/jondkinney/hyprcorrect"
+license=(MIT Apache-2.0)
+depends=(
+  at-spi2-core
+  gsettings-desktop-schemas
+  python
+  dbus
+  fontconfig
+  freetype2
+  hyprland
+  libglvnd
+  libsecret
+  libxkbcommon
+  wayland
+)
+optdepends=(
+  'gnome-keyring: persistent LLM credential storage (or another Secret Service provider)'
+  'polkit: authenticate explicit Docker actions when the system socket is restricted'
+)
+provides=('hyprcorrect=0.7.1')
+conflicts=(hyprcorrect hyprcorrect-git)
+source=("hyprcorrect-$pkgver-x86_64.tar.gz::https://github.com/jondkinney/hyprcorrect/releases/download/v$pkgver/hyprcorrect-$pkgver-x86_64.tar.gz")
+sha256sums=('a092e179042b5305bc2d804d2219baae408398204f624b27bd8c93723cc3fac2')
+
+package() {
+  cd "hyprcorrect-$pkgver-x86_64"
+  install -Dm755 hyprcorrect "$pkgdir/usr/bin/hyprcorrect"
+  install -Dm644 hyprcorrect.desktop "$pkgdir/usr/share/applications/hyprcorrect.desktop"
+  install -Dm644 icons/hicolor/scalable/apps/hyprcorrect.svg \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/hyprcorrect.svg"
+  for size in 16 22 24 32 48 64 128 256 512; do
+    install -Dm644 "icons/hicolor/${size}x$size/apps/hyprcorrect.png" \
+      "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/hyprcorrect.png"
+  done
+  install -Dm644 LICENSE-MIT "$pkgdir/usr/share/licenses/hyprcorrect-bin/LICENSE-MIT"
+  install -Dm644 LICENSE-APACHE "$pkgdir/usr/share/licenses/hyprcorrect-bin/LICENSE-APACHE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/hyprcorrect-bin/README.md"
+}

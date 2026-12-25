@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=zeekstd
+pkgver=0.4.6
+pkgrel=1
+pkgdesc="CLI tool that works with the zstd seekable format"
+arch=(x86_64)
+url="https://github.com/rorosen/zeekstd"
+license=(BSD-2-Clause)
+depends=(glibc zstd)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/rorosen/zeekstd.git#commit=8cf16763fac907eb201f647c92b98654dcf7b018")
+sha256sums=('SKIP')
+
+prepare() {
+  cd zeekstd
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd zeekstd
+  cargo build --release --locked --offline --package=zeekstd_cli
+}
+
+package() {
+  cd zeekstd
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

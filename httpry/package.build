@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=httpry
+pkgver=0.1.8
+pkgrel=1
+pkgdesc="A specialized packet sniffer designed for displaying and logging HTTP traffic."
+arch=(x86_64)
+url="http://dumpsterventures.com/jason/httpry/"
+license=(GPL2)
+depends=(libpcap)
+optdepends=('perl: if you want to use the scripts/plugins')
+source=("http://dumpsterventures.com/jason/httpry/httpry-$pkgver.tar.gz")
+sha256sums=('ef53454f895f68005f7b9ab634d1b433c4df839eacea9109e4ee48d4296fb613')
+
+build() {
+  make -C "httpry-$pkgver"
+}
+
+package() {
+  cd "httpry-$pkgver"
+  install -Dm755 httpry "$pkgdir/usr/bin/httpry"
+  install -Dm644 httpry.1 "$pkgdir/usr/share/man/man1/httpry.1"
+  install -Dm644 scripts/parse_log.pl "$pkgdir/usr/lib/httpry/scripts/parse_log.pl"
+  cp -rup scripts/plugins "$pkgdir/usr/lib/httpry/scripts/"
+  ln -s /usr/share/doc/httpry/perl-tools "$pkgdir/usr/lib/httpry/scripts/perl-tools"
+  install -d "$pkgdir/usr/share/doc/httpry"
+  install -Dm644 doc/* -t "$pkgdir/usr/share/doc/httpry"
+}

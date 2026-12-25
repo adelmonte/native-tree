@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=mdbook-man
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="A mdbook backend that generates man pages"
+arch=(x86_64)
+url="https://github.com/vv9k/mdbook-man"
+license=(MIT)
+depends=(gcc-libs mdbook)
+makedepends=(rust)
+source=("mdbook-man-$pkgver.tar.gz::https://static.crates.io/crates/mdbook-man/mdbook-man-$pkgver.crate")
+b2sums=('7f2e05d06c667ae17d90e6d45af6179e2b0e0479322d7635ae0fee3a23efb5c51a97ccebaef8fb3c5f2e657f36b23726f436dc371ba302d6bad65e24bac8584b')
+
+prepare() {
+  cd "mdbook-man-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "mdbook-man-$pkgver"
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd "mdbook-man-$pkgver"
+  install -Dm755 target/release/mdbook-man -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/mdbook-man"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/mdbook-man"
+}

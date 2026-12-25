@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=integrity-scrub
+pkgver=0.6.6
+pkgrel=1
+pkgdesc="Scrub dm-integrity devices"
+arch=(x86_64)
+url="https://github.com/illdefined/integrity-scrub"
+license=(CC0-1.0)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/illdefined/integrity-scrub.git#commit=6a467102ce704fc805543a1732383a3ab2c7b81a")
+sha256sums=('SKIP')
+
+prepare() {
+  cd integrity-scrub
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd integrity-scrub
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd integrity-scrub
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

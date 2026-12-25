@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=guile-gnutls
+pkgver=5.0.1
+pkgrel=1
+pkgdesc="Guile bindings for the GnuTLS library"
+arch=(x86_64)
+url="https://codeberg.org/guile-gnutls/guile-gnutls"
+license=(LGPL-3.0-or-later)
+depends=(guile gnutls glibc)
+source=("guile-gnutls-$pkgver.tar.gz::https://codeberg.org/guile-gnutls/guile-gnutls/archive/v$pkgver.tar.gz")
+sha256sums=('8c7ac6cca191b132cf4878f6e99e44fe42836779edd55f676e39c02ac9fa50b8')
+validpgpkeys=('B1D2BD1375BECB784CF4F8C4D73CF638C53C06BE')
+
+prepare() {
+  cd guile-gnutls
+  sed -i '/tests\/list-pk-algorithms\.scm[[:space:]]*\\$/d' guile/Makefile.am
+}
+
+build() {
+  cd guile-gnutls
+  ./bootstrap
+  ./configure --prefix=/usr --disable-srp-authentication
+  make
+}
+
+check() {
+  cd guile-gnutls
+  make check
+}
+
+package() {
+  cd guile-gnutls
+  make DESTDIR="$pkgdir" install
+}

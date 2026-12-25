@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=bite
+pkgver=0.3
+pkgrel=1
+pkgdesc="Disassembler focused on comprehensive rust support"
+arch=(x86_64)
+url="https://github.com/WINSDK/bite"
+license=(MIT)
+depends=(gcc-libs glibc)
+makedepends=(cargo)
+options=('!lto')
+source=("bite-$pkgver.tar.gz::https://github.com/WINSDK/bite/archive/V$pkgver.tar.gz")
+sha256sums=('601b8de971300983d30dccf0925cd067e355061201d2d7fb2bd56063b1987669')
+
+prepare() {
+  cd "bite-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "bite-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "bite-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  export CARGO_TARGET_DIR=target
+  cd "bite-$pkgver"
+  install -Dm755 target/release/bite -t "$pkgdir/usr/bin"
+  install -Dm644 ./*.md -t "$pkgdir/usr/share/doc/bite"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/bite"
+}

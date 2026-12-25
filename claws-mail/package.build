@@ -7,9 +7,11 @@ pkgdesc="A GTK based e-mail client"
 arch=(x86_64)
 license=('GPL-3.0-or-later')
 url="https://www.claws-mail.org"
-depends=('gtk3' 'gnutls' 'startup-notification' 'enchant' 'gpgme'
+choices=('+ldap: LDAP directories'
+         '+spell: check spelling')
+depends=('gtk3' 'gnutls' 'startup-notification' $(pick spell 'enchant') 'gpgme'
          'libetpan' 'compface' 'libsm' 'librsvg'
-         'libldap' 'glib2' 'pango' 'libice' 'gdk-pixbuf2' 'cairo'
+         $(pick ldap 'libldap') 'glib2' 'pango' 'libice' 'gdk-pixbuf2' 'cairo'
          'nettle' 'glibc' 'hicolor-icon-theme' 'sh')
 makedepends=('spamassassin' 'bogofilter' 'networkmanager' 'valgrind'
              # dependencies for plugins
@@ -52,9 +54,9 @@ prepare() {
 build() {
   cd "${pkgname}"-${pkgver}
   ./configure --prefix=/usr --disable-static \
-    --enable-enchant \
+    $(pick spell --enable-enchant --disable-enchant) \
     --enable-gnutls \
-    --enable-ldap \
+    $(pick ldap --enable-ldap --disable-ldap) \
     --enable-crash-dialog \
     --enable-pgpmime-plugin \
     --enable-spamassassin-plugin \

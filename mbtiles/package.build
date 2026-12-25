@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=mbtiles
+pkgver=0.24.3
+pkgrel=1
+pkgdesc="Examine, copy, validate vector tile sets"
+arch=(x86_64)
+url="https://maplibre.org/martin/mbtiles.html"
+license=('Apache-2.0 OR MIT')
+depends=(glibc libgcc)
+makedepends=(cargo npm)
+options=('!lto')
+source=(
+  "mbtiles-$pkgver.tar.gz::https://github.com/maplibre/martin/archive/refs/tags/mbtiles-v$pkgver.tar.gz"
+  "mbtiles-$pkgver-LICENSE-APACHE::https://github.com/maplibre/martin/raw/refs/tags/mbtiles-v$pkgver/LICENSE-APACHE"
+  "mbtiles-$pkgver-LICENSE-MIT::https://github.com/maplibre/martin/raw/refs/tags/mbtiles-v$pkgver/LICENSE-MIT"
+)
+b2sums=(
+  '59a5d4016ec95af3eb3b743693ab68a396cba05c57f9b2894d0e486af96d7f02f741d36c5cb9ac9ce521ce1380ab5ce798c138951213480f80a0691bd4d2258b'
+  'cb5ba44d3653218aa76bc8b1d7c1d26b3a72dd35da7490d430a5dda727e9750015c28206d8d7e7c29701dd0c3d24198ff159f2566aff72f9f6edb1f493c0a968'
+  'fc19c34e958648930a8d8cc56542ffd8eabdea36954d61e9e2f8c6b7f48bef66a61233c5097a5b4f40b79321bfb16b8ef445de0460af115413f7fd3dea825bc9'
+)
+
+prepare() {
+  cd "martin-mbtiles-v$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "martin-mbtiles-v$pkgver"
+  export CARGO_TARGET_DIR=target
+  export CFLAGS=''
+  cargo build --frozen --release --all-features --package mbtiles
+}
+
+package() {
+  cd "martin-mbtiles-v$pkgver"
+  install -Dm755 target/release/mbtiles "$pkgdir/usr/bin/mbtiles"
+  cd "$srcdir"
+  install -Dm644 "mbtiles-$pkgver-LICENSE-APACHE" "$pkgdir/usr/share/licenses/mbtiles/LICENSE-APACHE"
+  install -Dm644 "mbtiles-$pkgver-LICENSE-MIT" "$pkgdir/usr/share/licenses/mbtiles/LICENSE-MIT"
+}

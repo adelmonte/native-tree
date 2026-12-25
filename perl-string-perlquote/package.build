@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=perl-string-perlquote
+pkgver=0.02
+pkgrel=1
+pkgdesc="Quote a string as Perl does"
+arch=(any)
+url="https://metacpan.org/release/String-PerlQuote"
+license=(PerlArtistic GPL)
+depends=('perl>=5.10.1')
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/P/PE/PERLANCAR/String-PerlQuote-$pkgver.tar.gz")
+sha512sums=('8ee33dfb27fd239c9171d088fde221678f8c6bfe7cae170eda052a293b76912cd1fa18557eae0ac3565ddae49185e500db2f527c6790f58e354fbc8ff1160dd1')
+
+build() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "$srcdir/String-PerlQuote-$pkgver"
+  perl Makefile.PL
+  make
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "String-PerlQuote-$pkgver"
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=.
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=.
+  cd "String-PerlQuote-$pkgver"
+  make install
+  find "$pkgdir" \( -name .packlist -o -name perllocal.pod \) -delete
+}

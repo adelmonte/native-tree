@@ -7,10 +7,12 @@ pkgdesc='Userspace tools to interact with the Netfilter connection tracking syst
 arch=(x86_64)
 url='https://www.netfilter.org/projects/conntrack-tools/'
 license=('GPL-2.0-or-later')
+choices=('systemd: report to systemd and its log')
 makedepends=('libtirpc')
 depends=('glibc' 'libnetfilter_conntrack' 'libnetfilter_cttimeout'
          'libnetfilter_cthelper' 'libnetfilter_queue' 'libmnl'
-         'libnfnetlink')
+         'libnfnetlink'
+         $(pick systemd systemd-libs))
 backup=('etc/conntrackd.conf')
 validpgpkeys=('8C5F7146A1757A65E2422A94D70D1A666ACF2B21') # Netfilter Core Team
 source=("https://www.netfilter.org/projects/$pkgname/files/$pkgname-$pkgver.tar.xz"{,.sig}
@@ -31,7 +33,7 @@ build() {
     --prefix=/usr \
     --sysconfdir=/etc \
     --sbindir=/usr/bin \
-    --disable-systemd
+    $(pick systemd --enable-systemd --disable-systemd)
   make
 }
 

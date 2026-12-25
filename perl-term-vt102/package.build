@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=perl-term-vt102
+pkgver=0.91
+pkgrel=1
+pkgdesc="a class to emulate a DEC VT102 terminal"
+arch=(any)
+url="https://metacpan.org/release/Term-VT102"
+license=(GPL-1.0-or-later Artistic-1.0-Perl)
+depends=(perl)
+options=('!emptydirs' purge)
+source=("https://cpan.metacpan.org/authors/id/A/AJ/AJWOOD/Term-VT102-$pkgver.tar.gz")
+sha256sums=('f954e0310941d45c0fc3eb4a40f5d3a00d68119e277d303a1e6af11ded6fbd94')
+
+build() {
+  cd "Term-VT102-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  perl Makefile.PL
+  make
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "Term-VT102-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_USE_DEFAULT=1
+  cd "Term-VT102-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+}

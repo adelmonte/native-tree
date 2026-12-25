@@ -8,14 +8,17 @@ pkgdesc='ASCII art graphic library'
 arch=(x86_64)
 url='https://aa-project.sourceforge.net/aalib/'
 license=(LGPL-2.0-or-later)
+choices=('+ncurses: a window in the terminal')
 depends=(
   glibc
   gpm
   libx11
-  ncurses
+  $(pick ncurses ncurses)
   slang
 )
 optdepends=(
+  'xorg-fonts-misc: x11 driver'
+  'xorg-mkfontscale: x11 driver'
 )
 source=(
   "https://downloads.sourceforge.net/aa-project/$pkgname-$pkgver.tar.gz"
@@ -83,7 +86,7 @@ build() {
     --prefix=/usr \
     --sysconfdir=/etc \
     --localstatedir=/var \
-    --with-curses-driver
+    $(pick ncurses --with-curses-driver --without-curses-driver)
   make
 }
 

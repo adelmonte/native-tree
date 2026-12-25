@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=wormhole-rs
+pkgver=0.8.1
+pkgrel=1
+pkgdesc="Rust implementation of Magic Wormhole, with new features and enhancements"
+arch=(x86_64)
+url="https://github.com/magic-wormhole/magic-wormhole.rs"
+license=(custom:EUPL-1.2+)
+depends=(libxcb)
+makedepends=(cargo)
+source=("https://github.com/magic-wormhole/magic-wormhole.rs/archive/$pkgver/magic-wormhole.rs-$pkgver.tar.gz")
+sha256sums=('90e8b1d7270a4c251f78376e10948c994df1a559152eca7eedd4aecbf70b70d9')
+
+prepare() {
+  cd "magic-wormhole.rs-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "magic-wormhole.rs-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+  mkdir -p completions/{bash,zsh,fish}
+  target/release/wormhole-rs completion bash > completions/bash/wormhole-rs
+  target/release/wormhole-rs completion zsh > completions/zsh/_wormhole-rs
+  target/release/wormhole-rs completion fish > completions/fish/wormhole-rs.fish
+}
+
+package() {
+  cd "magic-wormhole.rs-$pkgver"
+  install -Dm755 target/release/wormhole-rs -t "$pkgdir/usr/bin/"
+  install -Dm644 wormhole.1 "$pkgdir/usr/share/man/man1/wormhole-rs.1"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/wormhole-rs/LICENSE-EUPL-1.2"
+  install -Dm644 completions/bash/wormhole-rs -t "$pkgdir/usr/share/bash-completion/completions/"
+  install -Dm644 completions/zsh/_wormhole-rs -t "$pkgdir/usr/share/zsh/site-functions/"
+  install -Dm644 completions/fish/wormhole-rs.fish -t "$pkgdir/usr/share/fish/vendor_completions.d/"
+}

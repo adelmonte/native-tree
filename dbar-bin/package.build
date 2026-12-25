@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=dbar-bin
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="A small, event-driven Wayland status bar for Sway, SwayFX, niri and Hyprland (prebuilt)"
+arch=(x86_64)
+url="https://github.com/dborovcanin/dbar"
+license=(Apache-2.0)
+depends=(glibc libgcc libpipewire)
+optdepends=(
+  'noto-fonts: the default font family and the Latin fallback'
+  'noto-fonts-emoji: colour emoji in window titles and track names'
+  'noto-fonts-cjk: Chinese, Japanese and Korean window titles'
+  'ttf-nerd-fonts-symbols: Nerd Font glyphs in workspace names'
+  'sway: one of the compositors dbar reads workspaces and window titles from'
+  'niri: one of the compositors dbar reads workspaces and window titles from'
+  'hyprland: one of the compositors dbar reads workspaces and window titles from'
+)
+provides=('dbar=1.0.0')
+conflicts=(dbar dbar-git)
+options=('!strip')
+source=(
+  "dbar-$pkgver-linux-x86_64::https://github.com/dborovcanin/dbar/releases/download/v$pkgver/dbar-linux-x86_64"
+  "dbar-$pkgver.tar.gz::https://github.com/dborovcanin/dbar/archive/refs/tags/v$pkgver.tar.gz"
+)
+sha256sums=(
+  '3a8a82a0289f562333584b2fb0445bf350119273b3373dc8f254b0a0bb89f44a'
+  'c2a64ee5765fed85accd5732b7579339eaa8d1b9c5694f55e7d1986307f03a42'
+)
+
+package() {
+  install -Dm755 "$srcdir/dbar-$pkgver-linux-x86_64" "$pkgdir/usr/bin/dbar"
+  cd "dbar-$pkgver"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/dbar/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/dbar/README.md"
+  install -Dm644 spec.md "$pkgdir/usr/share/doc/dbar/spec.md"
+  install -Dm644 examples/*.toml -t "$pkgdir/usr/share/doc/dbar/examples"
+  install -Dm755 examples/*.sh -t "$pkgdir/usr/share/doc/dbar/examples"
+}

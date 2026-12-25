@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-flaky
+pkgver=3.8.1
+pkgrel=1
+pkgdesc="Plugin for nose or py.test that automatically reruns flaky tests"
+arch=(any)
+url="https://github.com/box/flaky"
+license=(Apache-2.0)
+depends=(python)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/f/flaky/flaky-$pkgver.tar.gz")
+sha256sums=('47204a81ec905f3d5acfbd61daeabcada8f9d4031616d9bcb0618461729699f5')
+
+build() {
+  cd flaky-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd flaky-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

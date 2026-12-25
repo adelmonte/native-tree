@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-oslo-rootwrap
+pkgver=7.8.0
+pkgrel=1
+pkgdesc="OpenStack library for rootwrap"
+arch=(any)
+url="https://opendev.org/openstack/oslo.rootwrap"
+license=(Apache-2.0)
+depends=(
+  python
+  python-pbr
+  python-eventlet
+  python-fixtures
+  python-testtools
+  python-debtcollector
+)
+makedepends=(python-build python-installer python-setuptools python-wheel git)
+source=("python-oslo-rootwrap-$pkgver::git+https://opendev.org/openstack/oslo.rootwrap.git#tag=$pkgver")
+b2sums=('63adb2963c75efaf58f503132219671564e250fe1be05b6b13567edd0e0b00f8e38f74869ac5cacbc4e3c34d7abc36179828edd858cc490587b895bf335a92b9')
+
+build() {
+  cd "python-oslo-rootwrap-$pkgver"
+  PBR_VERSION="$pkgver" python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "python-oslo-rootwrap-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.rst -t "$pkgdir/usr/share/python-oslo-rootwrap/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-oslo-rootwrap/"
+}

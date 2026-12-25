@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=mousam
+pkgver=3.1.0
+pkgrel=1
+pkgdesc="Weather at a Glance"
+arch=(x86_64)
+url="https://github.com/amit9838/mousam"
+license=(GPL-3.0-or-later)
+depends=(python-gobject libadwaita python-cairo python-requests)
+makedepends=(git meson)
+checkdepends=(appstream-glib)
+source=("https://github.com/amit9838/mousam/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('bc9f337c3a5c246c59eaf8472d6af0dc59c7f73971e0fc04dc10ddf346d88d12')
+
+build() {
+  buildbot-meson "mousam-$pkgver" build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs || true
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

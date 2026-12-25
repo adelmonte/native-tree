@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-ipinfo
+pkgver=5.3.0
+pkgrel=1
+pkgdesc="Official Python library for IPInfo"
+arch=(any)
+url="https://github.com/ipinfo/python"
+license=(Apache)
+depends=(python python-requests python-cachetools python-aiohttp)
+makedepends=(python-build python-installer python-wheel)
+source=("https://files.pythonhosted.org/packages/source/i/ipinfo/ipinfo-$pkgver.tar.gz")
+sha256sums=('7953f66a4fd28a8f2808b353402e595d8310a455008f954e1a878cce7b4e7133')
+
+build() {
+  cd "ipinfo-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "ipinfo-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  chmod -R 655 "$pkgdir/usr/lib/python"*/site-packages/ipinfo*
+}

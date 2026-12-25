@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=demoinfo
+pkgver=1.1
+pkgrel=1
+pkgdesc="Displays info about a source engine demo file."
+arch=(any)
+url="https://github.com/mads256h/demoinfo"
+license=(GPL3)
+makedepends=(cmake)
+source=("demoinfo-$pkgver.tar.gz::https://github.com/mads256h/demoinfo/archive/v$pkgver.tar.gz")
+sha256sums=('081e20b230a46b0371e6aef3e528a7320ad71b7b9463c5ffc5e0f7b1875e3bea')
+
+build() {
+  mkdir -p "$srcdir/build"
+  pushd "$srcdir/build" > /dev/null
+  cmake "$srcdir/demoinfo-$pkgver" -DCMAKE_BUILD_TYPE=MinSizeRel
+  cmake --build . --config MinSizeRel
+  popd > /dev/null
+}
+
+package() {
+  install -Dm755 "$srcdir/build/demoinfo" "$pkgdir/usr/bin/demoinfo"
+}

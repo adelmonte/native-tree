@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=x86-64-level
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Get the x86-64 microarchitecture level on the current machine"
+arch=(any)
+url="https://github.com/HenrikBengtsson/x86-64-level"
+license=(CC-BY-SA-4.0)
+depends=(bash)
+checkdepends=(make shellcheck)
+source=("x86-64-level-$pkgver.tar.gz::https://github.com/HenrikBengtsson/x86-64-level/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('d0e9fd8c1181e4a43390e84992b4e0398a398ae069235c6c4b23c23da7df265e')
+
+check() {
+  cd "x86-64-level-$pkgver"
+  make check
+}
+
+package() {
+  cd "x86-64-level-$pkgver"
+  install -Dm755 x86-64-level "$pkgdir/usr/bin/x86-64-level"
+  for _file in *.md; do
+    install -Dm644 "$_file" "$pkgdir/usr/share/doc/x86-64-level/$(basename "$_file")"
+  done
+}

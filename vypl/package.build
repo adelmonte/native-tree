@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=vypl
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="A lightweight Python REPL with Vim like inputs"
+arch=(any)
+url="https://github.com/HoraDomu/vypl"
+license=(GPL-3.0-or-later)
+depends=(
+  python
+  python-cwcwidth
+  python-greenlet
+  python-pygments
+  python-watchdog
+  python-curtsies
+  python-pyxdg
+  python-jedi
+  python-pyperclip
+)
+makedepends=(
+  python-setuptools
+  python-wheel
+  python-build
+  python-installer
+  python-hatchling
+)
+source=("https://files.pythonhosted.org/packages/source/v/vypl/vypl-$pkgver.tar.gz")
+sha256sums=('72b952c9072291661f13147538b0d9ae224e282f9ef3c1269c9286e39724ba1c')
+
+build() {
+  cd "vypl-$pkgver/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "vypl-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/vypl/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/vypl/LICENSE"
+}

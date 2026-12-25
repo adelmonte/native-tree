@@ -1,0 +1,52 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=ausweisapp
+pkgver=2.6.3
+pkgrel=1
+pkgdesc="official client for using the German electronic ID card (eID)"
+arch=(x86_64)
+license=('EUPL-1.2')
+url="https://www.ausweisapp.bund.de/"
+depends=(
+	'qt6-declarative' 'qt6-svg' 'qt6-websockets' 'qt6-scxml' 'pcsclite' 'llhttp'
+	'hicolor-icon-theme' 'openssl' 'libstdc++' 'glibc' 'systemd-libs' 'qt6-base'
+)
+makedepends=('cmake' 'qt6-tools' 'ninja' 'pkgconf')
+optdepends=(
+	'ccid: driver for generic smart card readers'
+	'acsccid: driver for ACS card readers'
+	'pcsc-cyberjack: driver for CyberJack card readers'
+)
+source=(
+	"https://github.com/Governikus/AusweisApp2/releases/download/${pkgver}/AusweisApp-${pkgver}.tar.gz"{,.asc}
+	"vendor.patch"
+)
+validpgpkeys=('699BF3055B0A49224EFDE7C72D7479A531451088') # Governikus (AusweisApp2)
+sha256sums=('87a9a0546ee82aac2d21efa62eb5d42dd1538e93bf748d7ae230f590d528bde8'
+            'SKIP'
+            '5275ea107a9cca2a37918a37027d26278f8aba1a71ea3ed6099c01a451202753')
+
+prepare() {
+	cd AusweisApp-$pkgver
+
+	# Fix build on 2.6.3
+	patch -Np1 -i ../vendor.patch
+}
+
+build() {
+	local cmake_options=(
+		-B build
+		-S AusweisApp-$pkgver
+		-G Ninja
+		-DCMAKE_BUILD_TYPE=MinSizeRel # "None" is not supported
+		-DCMAKE_INSTALL_PREFIX=/usr
+	)
+	cmake "${cmake_options[@]}"
+	cmake --build build
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --install build
+	install -Dm644 AusweisApp-${pkgver}/LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

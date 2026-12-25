@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=rasdaemon
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="Rasdaemon is a RAS (Reliability, Availability and Serviceability) logging tool."
+arch=(x86_64)
+url="https://github.com/mchehab/rasdaemon"
+license=(GPL-2.0-or-later)
+depends=(libtraceevent pciutils python-sqlalchemy sqlite dmidecode)
+makedepends=(meson)
+optdepends=(
+  'mariadb-libs: if MySQL/MariaDB will be used'
+  'postgresql-libs: if PostgreSQL will be used'
+  'python-mysqlclient: to query MySQL/MariaDB with ras-mc-ctl'
+  'python-psycopg2: to query PostgreSQL with ras-mc-ctl'
+)
+backup=(
+  etc/logrotate.d/rasdaemon
+  etc/rsyslog.d/rasdaemon.conf
+  etc/sysconfig/rasdaemon
+  etc/syslog-ng/conf.d/rasdaemon.conf
+)
+source=("https://github.com/mchehab/rasdaemon/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('5c6c0c5439e4273f16493dd8c9bda67393735a353a45faa402fc28f7f3dc5081')
+
+build() {
+  cd "rasdaemon-$pkgver"
+  meson setup --prefix=/usr --sbindir=bin build -Dcxl=disabled -Dreri=disabled
+  make
+}
+
+package() {
+  cd "rasdaemon-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

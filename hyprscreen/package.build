@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=hyprscreen
+pkgver=0.1.6
+pkgrel=1
+pkgdesc="A first-class screenshot and screen-recording app built for Hyprland"
+arch=(x86_64)
+url="https://github.com/franlol/hyprscreen"
+license=(MIT)
+depends=(
+  gtk4
+  grim
+  slurp
+  wf-recorder
+  wl-clipboard
+  hyprland
+  ffmpeg
+  gstreamer
+  gst-plugins-base
+  gst-plugins-good
+  gst-plugin-gtk4
+)
+makedepends=(cargo pkg-config)
+source=("hyprscreen-$pkgver.tar.gz::https://github.com/franlol/hyprscreen/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('262a4a7cf6fcf6cbeacf36dffe6ed305b0bb49ed90c1ba6d7c94a1913f88390f')
+
+prepare() {
+  cd "hyprscreen-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "hyprscreen-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd "hyprscreen-$pkgver"
+  install -Dm755 target/release/hyprscreen "$pkgdir/usr/bin/hyprscreen"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/hyprscreen/LICENSE"
+}

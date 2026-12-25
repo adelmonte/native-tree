@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=awsweeper
+pkgver=0.12.0
+pkgrel=1
+pkgdesc="Tool to clean out your AWS account"
+arch=(x86_64)
+url="https://github.com/jckuester/awsweeper"
+license=(MPL-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/jckuester/awsweeper.git#commit=09952cea9426d8649b82ab46fce1e0413e80c557")
+sha256sums=('SKIP')
+
+prepare() {
+  cd awsweeper
+  go mod download -modcacherw
+}
+
+build() {
+  cd awsweeper
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X github.com/jckuester/awsweeper/internal.version=$pkgver -X github.com/jckuester/awsweeper/internal.date=unknown" -o bin.out/ ./...
+}
+
+package() {
+  cd awsweeper
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

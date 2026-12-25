@@ -1,0 +1,84 @@
+# Maintainer: adelmonte
+
+pkgname=nikola
+pkgver=8.3.3
+pkgrel=1
+pkgdesc="A static site and blog generator"
+arch=(any)
+url="https://getnikola.com/"
+license=(MIT)
+depends=(
+  python
+  python-babel
+  python-blinker
+  python-doit
+  python-dateutil
+  python-docutils
+  python-lxml
+  python-mako
+  python-markdown
+  python-natsort
+  python-piexif
+  python-pillow
+  python-pygments
+  python-pyrss2gen
+  python-requests
+  python-setuptools
+  python-unidecode
+)
+makedepends=(
+  git
+  jupyter-notebook
+  python-aiohttp
+  python-build
+  python-ghp-import
+  python-hsluv
+  python-html5lib
+  python-installer
+  python-ipykernel
+  python-jinja
+  python-micawber
+  python-phpserialize
+  python-pygal
+  python-pyphen
+  python-ruamel-yaml
+  python-toml
+  python-typogrify
+  python-watchdog
+  python-wheel
+  zeromq
+)
+optdepends=(
+  'libwebp: for WEBP image file support'
+  'jupyter-notebook: for .ipynb support'
+  'python-aiohttp: for nikola auto'
+  'python-ghp-import: for upload to Github pages'
+  'python-hsluv: for section color mixing'
+  'python-html5lib: for HTML5 minify and format support'
+  'python-hsluv: for optional color support'
+  'python-ipykernel: for .ipynb support'
+  'python-jinja: for jinja2 based themes'
+  'python-micawber: for embedding media in posts'
+  'python-phpserialize: for Wordpress import'
+  'python-pygal: for SVG graph plotting'
+  'python-pyphen: for hyphenation support'
+  'python-ruamel-yaml: for YAML support'
+  'python-toml: for TOML support'
+  'python-typogrify: for typographical enhancements'
+  'python-watchdog: for nikola auto'
+)
+source=("https://files.pythonhosted.org/packages/source/n/Nikola/nikola-$pkgver.tar.gz")
+sha256sums=('636d7d6ffc2ab24f4c2649e8695f8bb5604e309153ea4b60b786facae03ab1c7')
+
+build() {
+  cd nikola-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd nikola-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 logo/nikola.png "$pkgdir"/usr/share/pixmaps/nikola.png
+  install -Dm644 logo/nikola.svg "$pkgdir"/usr/share/icons/hicolor/scalable/apps/nikola.svg
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

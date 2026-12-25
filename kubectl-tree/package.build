@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=kubectl-tree
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="kubectl plugin to browse Kubernetes object hierarchies as a tree"
+arch=(x86_64)
+url="https://github.com/ahmetb/kubectl-tree"
+license=(Apache-2.0)
+depends=(glibc kubectl)
+makedepends=(go)
+options=('!lto')
+source=("https://github.com/ahmetb/kubectl-tree/archive/v$pkgver/kubectl-tree-$pkgver.tar.gz")
+b2sums=('cabfb56c3c5fd4bd5aadb8d18faef5712f9352fa8d407e593d2ac2f5bc72157c007972657c3e0745007f128c84851c357ca84c11be1fcab138e5f4fc136c30df')
+
+prepare() {
+  cd "kubectl-tree-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "kubectl-tree-$pkgver"
+  go build -v -buildmode=pie -mod=readonly -modcacherw -ldflags \
+    -compressdwarf="false -linkmode external -extldflags \"$LDFLAGS\" -X main.version=$pkgver" -o \
+    kubectl-tree ./cmd/kubectl-tree
+}
+
+package() {
+  cd "kubectl-tree-$pkgver"
+  install -Dm755 kubectl-tree -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/kubectl-tree/"
+}

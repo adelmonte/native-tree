@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-napari-svg
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="Plugin for writing svg files from napari"
+arch=(x86_64)
+url="https://github.com/napari/napari-svg"
+license=(BSD-3-Clause)
+depends=(python python-imageio napari-plugin-engine python-numpy python-vispy)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/napari/napari-svg.git#commit=7b25b5324cabf00ed821018992ff7730abb4f589")
+sha256sums=('SKIP')
+
+build() {
+  cd napari-svg
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd napari-svg
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

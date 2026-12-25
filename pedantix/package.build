@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=pedantix
+pkgver=1.2.2
+pkgrel=1
+pkgdesc="The pedantic nix formatter"
+arch=(x86_64)
+url="https://github.com/Swarsel/pedantix"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/Swarsel/pedantix.git#commit=b78f55ac88a0ecf2f809e7d5c45a88e5f2337697")
+sha256sums=('SKIP')
+
+prepare() {
+  cd pedantix
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd pedantix
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd pedantix
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

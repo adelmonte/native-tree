@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=alfae-bin
+pkgver=1.4.3
+pkgrel=1
+pkgdesc="An Itch.io/Epic Games/GOG launcher that works through plugins (binary release)"
+arch=(x86_64)
+url="https://github.com/suchmememanyskill/Alfae"
+license=(GPL-3.0-or-later)
+provides=(alfae)
+conflicts=(alfae)
+options=('!strip')
+source=(
+  "alfae-$pkgver.zip::https://github.com/suchmememanyskill/Alfae/releases/download/$pkgver/Linux.zip"
+  "https://github.com/suchmememanyskill/Alfae/raw/$pkgver/Launcher/Assets/icon.png"
+)
+sha256sums=(
+  '15b2e23fd61a304d4883ff43309f288ed713838d2caeb1201adfb2500ac2a1e9'
+  '776e6aa9151e508ecd2dc2a54bfa8f149974e96b945371c112befdd97e370a9b'
+)
+
+prepare() {
+  echo -e \
+    '[Desktop Entry]\nName=Alfae\nIcon=alfae\nExec=/opt/Alfae/Alfae %U\nTerminal=false\nType=Application\nStartupWMClass=Alfae\nComment=An Itch.io/Epic Games/GOG launcher that works through plugins\nCategories=Game;' \
+    > alfae.desktop
+}
+
+package() {
+  install -d "$pkgdir/opt/Alfae" "$pkgdir/usr/bin"
+  mv Release/* "$pkgdir/opt/Alfae"
+  ln -s /opt/Alfae/Alfae "$pkgdir/usr/bin/alfae"
+  install -Dm644 icon.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/alfae.png"
+  install -Dm644 alfae.desktop -t "$pkgdir/usr/share/applications"
+}

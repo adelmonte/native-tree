@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=wkg
+pkgver=0.15.1
+pkgrel=1
+pkgdesc="Tools to package up WASM Components"
+arch=(x86_64)
+url="https://github.com/bytecodealliance/wasm-pkg-tools"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/bytecodealliance/wasm-pkg-tools.git#commit=df5a25565552cdacfc09f39e24a5f3caf882dbb1")
+sha256sums=('SKIP')
+
+prepare() {
+  cd wasm-pkg-tools
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd wasm-pkg-tools
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd wasm-pkg-tools
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

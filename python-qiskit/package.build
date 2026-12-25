@@ -1,0 +1,74 @@
+# Maintainer: adelmonte
+
+pkgname=python-qiskit
+pkgver=2.6.3
+pkgrel=1
+epoch=1
+pkgdesc="An open-source SDK for working with (IBM) quantum computers"
+arch=(x86_64)
+url="https://github.com/Qiskit/qiskit"
+license=(Apache-2.0)
+depends=(
+  python-dill
+  python-numpy
+  python-rustworkx
+  python-scipy
+  python-stevedore
+  python-typing_extensions
+)
+makedepends=(
+  cargo
+  cbindgen
+  cmake
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-rust
+  python-wheel
+)
+optdepends=(
+  'ipython: interactivity'
+  'python-constraint: support for handling CSPs (Constraint Solving Problems)'
+  'python-cvxpy: convex optimization problems'
+  'python-matplotlib: plotting support'
+  'python-pillow: image support'
+  'python-pydot: Graphviz'\''s Dot support'
+  'python-pylatexenc: LaTeX support emoji selector'
+  'python-qiskit-aer: high performance simulator for quantum circuits'
+  'python-qiskit-experiments: tools for building, running, and analysis of experiments on noisy quantum computers'
+  'python-qiskit-finance: stock/securities problems, portfolio optimizations and finance experiments'
+  'python-qiskit-machine-learning: sample datasets and quantum classification algorithms'
+  'python-qiskit-nature: ground state energy computations, excited states and dipole moments of molecules'
+  'python-qiskit-optimization: quantum optimization algorithms'
+  'python-qiskit-qasm3-import: import OpenQASM 3 files'
+  'python-scikit-learn: machine learning and data mining'
+  'python-seaborn: statistical data visualization'
+  'python-z3-solver: theorem prover'
+)
+provides=(libqiskit.so)
+conflicts=(python-qiskit-terra)
+source=("qiskit::git+https://github.com/Qiskit/qiskit#tag=$pkgver")
+b2sums=('a949dc7167d342d5b3f04c7c262a72baf177559b9a64b174c8222a6ea3a98674597b1d89d35fe534e89820be480adadfc45131e1d8cf9ea9539592d07f873acc')
+
+build() {
+  cd qiskit
+  export CARGO_TARGET_DIR=target
+  python -m build --wheel --no-isolation
+  make c
+}
+
+package() {
+  export CARGO_TARGET_DIR=target
+  cd qiskit
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm755 dist/c/lib/libqiskit.so "$pkgdir/usr/lib/libqiskit.so"
+  install -Dm644 dist/c/include/qiskit.h "$pkgdir/usr/include/qiskit.h"
+  install -Dm644 dist/c/include/qiskit/attributes.h "$pkgdir/usr/include/qiskit/attributes.h"
+  install -Dm644 dist/c/include/qiskit/complex.h "$pkgdir/usr/include/qiskit/complex.h"
+  install -Dm644 dist/c/include/qiskit/funcs.h "$pkgdir/usr/include/qiskit/funcs.h"
+  install -Dm644 dist/c/include/qiskit/funcs_py.h "$pkgdir/usr/include/qiskit/funcs_py.h"
+  install -Dm644 dist/c/include/qiskit/types.h "$pkgdir/usr/include/qiskit/types.h"
+  install -Dm644 dist/c/include/qiskit/version.h "$pkgdir/usr/include/qiskit/version.h"
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/python-qiskit/LICENSE"
+}

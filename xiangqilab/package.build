@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=xiangqilab
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="A fully local Xiangqi desktop app"
+arch=(any)
+url="https://gitlab.com/xiangqilab/xiangqilab"
+license=(AGPL-3.0-or-later)
+depends=(python tk)
+makedepends=(python-build python-installer python-wheel)
+optdepends=(
+  'fairy-stockfish: Chess AI engine with Xiangqi support'
+  'fairy-stockfish-xiangqi-nnue: Xiangqi neural network'
+)
+source=("xiangqilab-$pkgver.tar.gz::https://gitlab.com/xiangqilab/xiangqilab/-/archive/v$pkgver/xiangqilab-v$pkgver.tar.gz")
+sha256sums=('fb04ecdf9910b1158e97309c073b7529b576112cc14efe6ca4cdd4bafef453f4')
+
+build() {
+  cd "xiangqilab-v$pkgver"
+  python -m build --no-isolation --wheel
+}
+
+package() {
+  cd "xiangqilab-v$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/xiangqilab/LICENSE"
+  install -Dm644 xiangqilab.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/xiangqilab.png"
+  install -Dm644 xiangqilab.desktop "$pkgdir/usr/share/applications/xiangqilab.desktop"
+}

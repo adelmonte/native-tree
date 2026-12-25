@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=ctdb
+pkgver=0.2.1a
+pkgrel=1
+pkgdesc="For controlling discord bots"
+arch=(any)
+url="https://github.com/makk-r/CTDB"
+license=(GPL)
+depends=(python3 python-requests python-dotenv)
+source=("https://raw.githubusercontent.com/makk-r/CTDB/main/Program/Download/ctdb-$pkgver.tar.gz")
+sha256sums=('34beb66342f924fc11ead3c73d92b8c2b1608eac087b4600abbb17b41f1ce5e5')
+
+package() {
+  cd "CTDB-$pkgver"
+  install -d "$pkgdir/usr/lib/ctdb"
+  cp -r usr/lib/* "$pkgdir/usr/lib/ctdb/"
+  find "$pkgdir/usr/lib/ctdb" -type f -exec chmod 644 {} \;
+  install -d "$pkgdir/usr/share/ctdb"
+  cp -r usr/share/* "$pkgdir/usr/share/ctdb/"
+  find "$pkgdir/usr/share/ctdb" -type f -exec chmod 644 {} \;
+  install -Dm755 /dev/null "$pkgdir/usr/bin/ctdb"
+  printf '%s\n' '#!/bin/bash' 'python3 /usr/lib/ctdb/main.py "$@"' > "$pkgdir/usr/bin/ctdb"
+}

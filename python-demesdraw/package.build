@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-demesdraw
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="Drawing functions for Demes demographic models"
+arch=(x86_64)
+url="https://github.com/grahamgower/demesdraw"
+license=(ISC)
+depends=(python python-demes python-matplotlib python-numpy python-scipy)
+makedepends=(python-setuptools-scm python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/d/demesdraw/demesdraw-$pkgver.tar.gz")
+sha256sums=('b0fc5d49759187aaa750a98ff60fc0821397e5876bc6fd8b7b689a75e7d00f0b')
+
+build() {
+  cd demesdraw-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd demesdraw-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

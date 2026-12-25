@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=clink
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="Clean URLs copied to clipboard"
+arch=(x86_64)
+url="https://github.com/Lurk/clink"
+license=(MIT)
+makedepends=(cargo libxcb libxkbcommon)
+source=("clink-$pkgver.tar.gz::https://github.com/Lurk/clink/archive/refs/tags/$pkgver.tar.gz")
+b2sums=('c7ece9a4d1c7e038f17726180a26160cd042c5cb8c0cf2cfaee81606fd34db14e76b61b900e10c94d37f0dcbbe381104c604a21dc878adcb3dd65465caae8d6c')
+
+prepare() {
+  cd "clink-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "clink-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  cd "clink-$pkgver"
+  install -Dm755 target/release/clink "$pkgdir/usr/bin/clink"
+  install -Dm644 readme.md "$pkgdir/usr/share/doc/clink/readme.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/clink/LICENSE"
+}

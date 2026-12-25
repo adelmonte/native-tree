@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=python-altair
+pkgver=6.4.0
+pkgrel=1
+pkgdesc="Declarative statistical visualization library for Python"
+arch=(any)
+url="https://altair-viz.github.io/"
+license=(BSD-3-Clause)
+depends=(
+  python
+  python-jinja
+  python-jsonschema
+  python-narwhals
+  python-packaging
+  python-typing_extensions
+)
+makedepends=(
+  python-build
+  python-hatchling
+  python-installer
+  python-versioningit
+  python-wheel
+)
+optdepends=(
+  'python-anywidget: for using JupyterChart widget'
+  'python-numpy: for NumPy and Pandas imports'
+  'python-pandas: for Pandas imports'
+  'python-polars: for Polars imports'
+  'python-pyarrow: for PyArrow imports'
+  'python-vl-convert: PNG and SVG export via Vega-Lite specifications'
+)
+source=("https://files.pythonhosted.org/packages/source/a/altair/altair-$pkgver.tar.gz")
+sha256sums=('629a90e78fcac23dcbefb154ce9c98343b1906be59d7542e77b2c84b5dfceb36')
+
+build() {
+  cd altair-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd altair-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=eventlog
+pkgver=0.2.13
+pkgrel=1
+pkgdesc="Syslog event logger library"
+arch=(x86_64)
+url="https://www.balabit.com/support/community/products/"
+license=(BSD-3-Clause)
+depends=(glibc)
+makedepends=(git autoconf automake libtool)
+source=("git+https://github.com/balabit/eventlog.git#commit=a5c19163ba131f79452c6dfe4e31c2b4ce4be741")
+sha256sums=('SKIP')
+
+build() {
+  cd eventlog
+  autoreconf -fi
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd eventlog
+  make DESTDIR="$pkgdir" install
+}

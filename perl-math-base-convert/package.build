@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=perl-math-base-convert
+pkgver=0.11
+pkgrel=1
+pkgdesc="very fast base to base conversion"
+arch=(any)
+url="https://metacpan.org/release/Math-Base-Convert"
+license=(PerlArtistic GPL)
+depends=('perl>=0')
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/M/MI/MIKER/Math-Base-Convert-$pkgver.tar.gz")
+sha512sums=('4451b41d557d7b3538389bbb525f566264f6c9462339e3b48843b6bb7952576b73a194523716ab44e1fa1df19c243f23fbbfdbae3deef504066d36761526c664')
+
+build() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "$srcdir/Math-Base-Convert-$pkgver"
+  perl Makefile.PL
+  make
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Math-Base-Convert-$pkgver"
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=.
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=.
+  cd "Math-Base-Convert-$pkgver"
+  make install
+  find "$pkgdir" \( -name .packlist -o -name perllocal.pod \) -delete
+}

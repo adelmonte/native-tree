@@ -1,0 +1,52 @@
+# Maintainer: adelmonte
+
+pkgname=synfig-dev
+pkgver=1.5.5
+pkgrel=1
+pkgdesc="Professional vector animation program (CLI renderer only)"
+arch=(x86_64)
+url="https://synfig.org"
+license=(GPL3)
+choices=('+ffmpeg: sound and video through FFmpeg')
+depends=(
+  libxml++2.6
+  libsigc++2.0
+  'etl-dev>=1.5.0'
+  imagemagick
+  $(pick ffmpeg ffmpeg)
+  fontconfig
+  libpng
+  libtiff
+  libdv
+  libmng
+  cairo
+  pango
+  boost-libs
+  mlt
+  fftw
+)
+makedepends=(boost intltool)
+optdepends=(openexr libsigc++)
+conflicts=(synfig)
+source=("https://github.com/synfig/synfig/archive/v$pkgver.tar.gz")
+sha512sums=('afb4c946935795deb85dedb1d722ad1c316051748bb34fedb1ded09633fc42b1f6d1053d2fef91dc6b6d5667b80190563ba1ba247c7671b52bd270fd8c3c2d3b')
+
+build() {
+  cd "synfig-$pkgver/synfig-core"
+  export PKG_CONFIG_PATH=/usr/lib/imagemagick6/pkgconfig
+  ./bootstrap.sh
+  intltoolize --force --copy
+  export LDFLAGS=-L/usr/lib/ffmpeg4.4/
+  export CFLAGS=-I/usr/include/ffmpeg4.4/
+  export CPPFLAGS=-I/usr/include/ffmpeg4.4/
+  ./configure --prefix=/usr --sysconfdir=/etc --disable-static --with-imagemagick --with-magickpp \
+    $(pick ffmpeg --with-libavcodec --without-libavcodec) --with-libdv
+  sed -i -e 's/ -shared / -Wl,-O1,--as-needed\0/g' libtool
+  make
+}
+
+package() {
+  export PKG_CONFIG_PATH=/usr/lib/imagemagick6/pkgconfig
+  cd "synfig-$pkgver/synfig-core"
+  make DESTDIR="$pkgdir" install
+}

@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=streamlink
+pkgver=8.6.3
+pkgrel=1
+pkgdesc="CLI program that launches streams from various streaming services in a custom video player (livestreamer fork)"
+arch=(any)
+url="https://streamlink.github.io/"
+license=(BSD)
+depends=(
+  python-certifi
+  python-isodate
+  python-lxml
+  python-pycountry
+  python-pycryptodome
+  python-pysocks
+  python-requests
+  python-trio
+  python-trio-websocket
+  python-websocket-client
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=('ffmpeg: Required to play streams that are made up of separate audio and video streams, eg. YouTube 1080p+')
+source=("https://files.pythonhosted.org/packages/source/s/streamlink/streamlink-$pkgver.tar.gz")
+sha256sums=('d3602a2629b62d935a7ddc2f31dcea7797b3780654dcccbd5c3dd5b5f7e380c8')
+
+build() {
+  cd streamlink-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd streamlink-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 completions/bash/streamlink "$pkgdir"/usr/share/bash-completion/completions/streamlink
+  install -Dm644 completions/fish/streamlink.fish "$pkgdir"/usr/share/fish/vendor_completions.d/streamlink.fish
+  install -Dm644 completions/zsh/_streamlink "$pkgdir"/usr/share/zsh/site-functions/_streamlink
+  install -Dm644 docs/_build/man/streamlink.1 "$pkgdir"/usr/share/man/man1/streamlink.1
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

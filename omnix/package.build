@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=omnix
+pkgver=1.3.2
+pkgrel=1
+pkgdesc="Nix companion to improve developer experience"
+arch=(x86_64)
+url="https://omnix.page"
+license=(AGPL-3.0-only)
+depends=(glibc oniguruma openssl)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/juspay/omnix.git#commit=ccda191140205c0cd1aa95bec4bb0726c0146496")
+sha256sums=('SKIP')
+
+prepare() {
+  cd omnix
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd omnix
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd omnix
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

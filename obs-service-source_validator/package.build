@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=obs-service-source_validator
+pkgver=0.48
+pkgrel=1
+pkgdesc="An OBS source service: running all the osc source-validator checks"
+arch=(any)
+url="https://github.com/openSUSE/obs-service-source_validator"
+license=(GPL-2.0-or-later)
+depends=(
+  obs-build
+  bzip2
+  cpio
+  diffutils
+  gnupg
+  libxml2
+  patch
+  perl-timedate
+  unzip
+  xz
+  zstd
+  git
+  python
+)
+optdepends=('minisign: verify minisign signatures')
+source=("obs-service-source_validator-$pkgver.tar.gz::https://github.com/openSUSE/obs-service-source_validator/archive/$pkgver.tar.gz")
+sha256sums=('39e2eb0d03ed2d22b38bc18edbe258246f1a1d939e8673dd2059b11160c575a7')
+
+check() {
+  cd "obs-service-source_validator-$pkgver"
+  make VERBOSE=1 test
+}
+
+package() {
+  cd "obs-service-source_validator-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=tui-slides
+pkgver=0.1.4
+pkgrel=1
+pkgdesc="Terminal presentation utility with a modern TUI"
+arch=(x86_64)
+url="https://github.com/Chleba/tui-slides"
+license=(Apache-2.0)
+depends=(gcc-libs)
+makedepends=(cargo)
+options=('!lto')
+source=("tui-slides-$pkgver.tar.gz::https://github.com/Chleba/tui-slides/archive/v$pkgver.tar.gz")
+sha512sums=('bf9faf4dbfbc59472f140116591c564a178df20cbf52c0dfc9c3d5852ec716589d255b2d0e791decec15a0ca52d8808bbaaa975b9a04502e99b67327e2ebaecf')
+
+prepare() {
+  cd "tui-slides-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)" --locked
+}
+
+build() {
+  cd "tui-slides-$pkgver"
+  cargo build --release --frozen
+}
+
+check() {
+  cd "tui-slides-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "tui-slides-$pkgver"
+  install -Dm755 target/release/tui-slides -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/tui-slides"
+}

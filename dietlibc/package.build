@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=dietlibc
+pkgver=0.35
+pkgrel=1
+pkgdesc="a libc optimized for small size"
+arch=(x86_64)
+url="https://www.fefe.de/dietlibc/"
+license=(GPL-2.0-only)
+options=(staticlibs)
+source=(
+  "http://www.fefe.de/dietlibc/dietlibc-$pkgver.tar.xz"
+  "http://www.fefe.de/dietlibc/dietlibc-$pkgver.tar.xz.sig"
+)
+sha256sums=('5aa5599039ae58bba7b4a1566fc453485cd1a155a20b313e15cd1bd0e19c0beb' 'SKIP')
+validpgpkeys=('2DEC330151BB9F7DAD8B0BDCFC32CEECA534A9C6')
+
+build() {
+  cd "dietlibc-$pkgver"
+  make CFLAGS=-std=gnu17
+}
+
+package() {
+  cd "dietlibc-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -d "$pkgdir/usr/bin/" "$pkgdir/usr/man/man1/"
+  for bin in "$pkgdir/opt/diet/bin/"*; do
+    ln -s "/opt/diet/bin/$(basename "$bin")" -t "$pkgdir/usr/bin/"
+  done
+  ln -s /opt/diet/man/man1/diet.1 -t "$pkgdir/usr/man/man1/"
+}

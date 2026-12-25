@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-purl
+pkgver=1.6
+pkgrel=1
+pkgdesc="An immutable URL class for easy URL-building and manipulation"
+arch=(any)
+url="https://github.com/codeinthehole/purl"
+license=(MIT)
+depends=(python)
+makedepends=(git python-build python-installer python-wheel python-setuptools)
+source=("https://files.pythonhosted.org/packages/source/p/purl/purl-$pkgver.tar.gz")
+sha256sums=('ba0babadbd0c981c495a45715c544ad34cdad35102e99fb4fcd7a78625627ce3')
+
+build() {
+  cd purl-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd purl-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

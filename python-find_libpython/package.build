@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-find_libpython
+pkgver=0.5.1
+pkgrel=1
+pkgdesc="Finds the libpython associated with your environment, wherever it may be hiding."
+arch=(any)
+url="https://github.com/ktbarrett/find_libpython"
+license=(MIT)
+depends=(python)
+makedepends=(python-setuptools python-build python-installer)
+checkdepends=(python-pytest)
+source=("https://github.com/ktbarrett/find_libpython/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('47935e2d0a7442d5097f74a20483297f2d5d2faf76160354b6416034494d2858')
+
+build() {
+  cd "find_libpython-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "find_libpython-$pkgver"
+  PYTHONPATH="$PWD/src" pytest -vv --disable-warnings tests
+}
+
+package() {
+  cd "find_libpython-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

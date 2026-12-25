@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=podctl-bin
+pkgver=0.5.2
+pkgrel=1
+pkgdesc="Linux control suite for AirPods — daemon, CLI, tray icon and case-open popup"
+arch=(x86_64)
+url="https://github.com/Rockykln/podctl"
+license=(MIT Apache-2.0)
+depends=(bluez-utils dbus)
+optdepends=(
+  'libpulse: audio verbs (volume, mute, profile, codec, default sink, latency, podctl meter)'
+  'pipewire-audio: conversation-awareness volume stage measures the music level (pw-record)'
+)
+provides=(podctl)
+conflicts=(podctl podctl-git)
+options=('!strip')
+source=("podctl-$pkgver-x86_64-linux-musl.tar.gz::https://github.com/Rockykln/podctl/releases/download/v$pkgver/podctl-$pkgver-x86_64-linux-musl.tar.gz")
+sha256sums=('4dc85b63b747509804b7b0d9d23f7b528e136adb2b2ce21b6a0261803df08df6')
+
+package() {
+  cd "podctl-$pkgver-x86_64-linux-musl"
+  install -Dm755 podctl "$pkgdir/usr/bin/podctl"
+  install -Dm755 podctld "$pkgdir/usr/bin/podctld"
+  install -Dm755 podctl-tray "$pkgdir/usr/bin/podctl-tray"
+  install -Dm755 podctl-popup "$pkgdir/usr/bin/podctl-popup"
+  install -Dm644 podctl.1 "$pkgdir/usr/share/man/man1/podctl.1"
+  install -Dm644 podctld.1 "$pkgdir/usr/share/man/man1/podctld.1"
+  install -Dm644 completion/podctl.bash "$pkgdir/usr/share/bash-completion/completions/podctl"
+  install -Dm644 completion/_podctl.zsh "$pkgdir/usr/share/zsh/site-functions/_podctl"
+  install -Dm644 completion/podctl.fish "$pkgdir/usr/share/fish/vendor_completions.d/podctl.fish"
+  for unit in podctld.service podctl-tray.service podctl-popup.service; do
+    sed 's|/usr/local/bin|/usr/bin|g' "$unit" > "$srcdir/$unit.fixed"
+  done
+  install -Dm644 gnome-shell-extension/podctl@rockykln.com/metadata.json \
+    "$pkgdir/usr/share/gnome-shell/extensions/podctl@rockykln.com/metadata.json"
+  install -Dm644 gnome-shell-extension/podctl@rockykln.com/extension.js \
+    "$pkgdir/usr/share/gnome-shell/extensions/podctl@rockykln.com/extension.js"
+  for f in bar/*; do
+    install -Dm644 "$f" "$pkgdir/usr/share/doc/podctl-bin/$f"
+  done
+  install -Dm644 LICENSE-MIT "$pkgdir/usr/share/licenses/podctl-bin/LICENSE-MIT"
+  install -Dm644 LICENSE-APACHE "$pkgdir/usr/share/licenses/podctl-bin/LICENSE-APACHE"
+  install -Dm644 NOTICE.md "$pkgdir/usr/share/licenses/podctl-bin/NOTICE.md"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/podctl-bin/README.md"
+  install -Dm644 INSTALL.md "$pkgdir/usr/share/doc/podctl-bin/INSTALL.md"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/podctl-bin/CHANGELOG.md"
+}

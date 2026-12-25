@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=doi2bib
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Generate a bibtex given a doi"
+arch=(any)
+url="https://github.com/bibcure/doi2bib"
+license=(MIT)
+depends=(python python-bibtexparser python-requests)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+  python-packaging
+)
+source=("doi2bib-$pkgver.tar.gz::https://github.com/bibcure/doi2bib/archive/$pkgver.tar.gz")
+sha256sums=('272458eb88a34ab0fd4c69c6a4f2698496ccd9791d827f52b6c2b3ae6a3a221c')
+
+build() {
+  cd "doi2bib-$pkgver"
+  PYTHONNOUSERSITE=1 python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "doi2bib-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/doi2bib/README.md"
+  install -d "$pkgdir/usr/share/licenses/doi2bib"
+  cd "$pkgdir/usr/share/licenses/doi2bib"
+  ln -s \
+    "$(python -c 'import site; print(site.getsitepackages()[0])')/doi2bib-$pkgver.dist-info/LICENSE" \
+    LICENSE
+}

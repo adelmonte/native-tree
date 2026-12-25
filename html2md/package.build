@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=html2md
+pkgver=1.6.0
+pkgrel=1
+pkgdesc="HTML to Markdown converter"
+arch=(x86_64)
+url="https://github.com/suntong/html2md"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+options=('!lto')
+source=("html2md-$pkgver::git+https://github.com/suntong/html2md.git#tag=v$pkgver")
+sha256sums=('9df1f93b4a88ed0000afffd63ea8c07670f60faa91ae7e6ae10426c5685053aa')
+
+prepare() {
+  cd "html2md-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "html2md-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -v .
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "html2md-$pkgver"
+  go test -v ./...
+}
+
+package() {
+  cd "html2md-$pkgver"
+  install -Dm755 html2md -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/html2md"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/html2md"
+}

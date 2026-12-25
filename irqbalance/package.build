@@ -7,9 +7,11 @@ pkgdesc="IRQ balancing daemon for SMP systems"
 arch=(x86_64)
 url="https://github.com/irqbalance/irqbalance"
 license=(GPL-2.0-only)
+choices=('systemd: report to systemd and its log')
 depends=(
   glibc
   libnl
+  $(pick systemd systemd-libs)
 )
 makedepends=(
   glib2
@@ -28,7 +30,7 @@ b2sums=('9a8576ca0c8df2212a95820fe999da4b640cbe04977319bc9fea54b32df07f5cfbb986a
         '24fab7c7824f2dc8b17819eeb520ed0fce95e11b86bfedd4c449987aa8d350b530cd148a5ae6c9e2f1a8ae12e9a8d6fb84fb689eea29859853b00204990b6fdf')
 
 build() {
-  buildbot-meson -D systemd=disabled -D systemd-service=false $pkgname-$pkgver -D pkgconfdir=/usr/share/$pkgname build
+  buildbot-meson -D $(pick systemd systemd=enabled systemd=disabled) -D systemd-service=false $pkgname-$pkgver -D pkgconfdir=/usr/share/$pkgname build
   meson compile -C build
 }
 

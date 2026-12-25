@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-asyncio
+pkgver=1.5.0
+pkgrel=1
+pkgdesc="Pytest support for asyncio."
+arch=(any)
+url="https://github.com/pytest-dev/pytest-asyncio"
+license=(Apache-2.0)
+depends=(python python-pytest)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools-scm
+  python-setuptools
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/p/pytest-asyncio/pytest_asyncio-$pkgver.tar.gz")
+sha256sums=('92c8fa83ca419fd0d4bd6a34df6520dae435841d3733c319343249492adf37f7')
+
+build() {
+  cd pytest_asyncio-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pytest_asyncio-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

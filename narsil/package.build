@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=narsil
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="A terminal-based system resource monitor — GPU-aware, Braille charts, per-char label inversion"
+arch=(x86_64)
+url="https://github.com/Pommersche92/narsil"
+license=(GPL-3.0-only)
+makedepends=(cargo)
+conflicts=(narsil-bin)
+source=("narsil-$pkgver.tar.gz::https://static.crates.io/crates/narsil/narsil-$pkgver.crate")
+sha256sums=('c2afdec453af171b4161276df777033367634a8da31941ff6f277deab16429ef')
+
+prepare() {
+  cd "narsil-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "narsil-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --release --frozen
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "narsil-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "narsil-$pkgver"
+  install -Dm755 target/release/narsil "$pkgdir/usr/bin/narsil"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/narsil/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/narsil/README.md"
+}

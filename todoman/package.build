@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=todoman
+pkgver=4.7.0
+pkgrel=1
+pkgdesc="A simple, standards-based, cli todo (aka: task) manager"
+arch=(any)
+url="https://github.com/pimutils/todoman"
+license=(ISC)
+depends=(
+  python
+  python-click
+  python-click-log
+  python-dateutil
+  python-humanize
+  python-icalendar
+  python-parsedatetime
+  python-pyxdg
+  python-urwid
+)
+makedepends=(
+  python-build
+  python-installer
+  python-sphinx-autorun
+  python-sphinx-click
+  python-sphinx_rtd_theme
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+optdepends=('python-click-repl: REPL command')
+source=("https://files.pythonhosted.org/packages/source/t/todoman/todoman-$pkgver.tar.gz")
+sha256sums=('59f26db40eaa049c48a06b052dbfb5db86fb493eef6f65cd61fefc12c12b389d')
+
+build() {
+  cd todoman-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd todoman-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENCE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

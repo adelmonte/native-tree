@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=servo-bin
+pkgver=0.9.0
+pkgrel=1
+pkgdesc="A prototype web browser engine written in the Rust language"
+arch=(x86_64)
+url="https://servo.org"
+license=(MPL-2.0)
+depends=(
+  fontconfig
+  glib2
+  glibc
+  gst-plugins-bad-libs
+  gst-plugins-base-libs
+  gstreamer
+  hicolor-icon-theme
+  libgcc
+  libstdc++
+  systemd-libs
+  zlib
+)
+provides=(servo)
+conflicts=(servo)
+source=("servo-bin-$pkgver.tar.gz::https://github.com/servo/servo/releases/download/v$pkgver/servo-x86_64-linux-gnu.tar.gz")
+sha256sums=('c4426acafa27794883e852bda70a68abf04e26dbe1ffe8d8099571bba3bac9ab')
+
+prepare() {
+  sed -i '/^Exec=/s|SERVO_SRC_PATH/target/release/||;/TODO:/d' servo/resources/org.servo.Servo.desktop
+}
+
+package() {
+  cd servo/
+  install -Dm755 servoshell -t "$pkgdir/usr/lib/servo/"
+  install -d "$pkgdir/usr/bin/"
+  ln -s /usr/lib/servo/servoshell "$pkgdir/usr/bin/servoshell"
+  cp -a resources "$pkgdir/usr/lib/servo/"
+  cd resources
+  install -Dm644 org.servo.Servo.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm644 servo.svg -t "$pkgdir/usr/share/icons/hicolor/scalable/apps/"
+  install -Dm644 servo_64.png -t "$pkgdir/usr/share/icons/hicolor/64x64/apps/"
+  install -Dm644 servo_1024.png -t "$pkgdir/usr/share/icons/hicolor/1024x1024/apps/"
+}

@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgname=uni
+pkgver=2.10.0
+pkgrel=1
+pkgdesc="Query the Unicode database from the commandline, with good support for emojis"
+arch=(x86_64)
+url="https://github.com/arp242/uni"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+source=("uni-$pkgver.tar.gz::https://github.com/arp242/uni/archive/v$pkgver.tar.gz")
+sha256sums=('e9208bc0028d239f9cfbb701d98b14e93eddd138ac6433c6f2f5718244ffa5bf')
+
+prepare() {
+  cd "uni-$pkgver"
+  go mod tidy
+}
+
+build() {
+  cd "uni-$pkgver"
+  export CGO_ENABLED=1
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  export CGO_LDFLAGS="$LDFLAGS"
+  go build -buildmode=pie -ldflags=-linkmode=external -mod=readonly -modcacherw -trimpath -o uni .
+}
+
+check() {
+  export CGO_ENABLED=1
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  export CGO_LDFLAGS="$LDFLAGS"
+  cd "uni-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "uni-$pkgver"
+  install -Dm755 uni -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/uni"
+  install -Dm644 CHANGELOG.md README.md dmenu-uni uni.vim -t "$pkgdir/usr/share/doc/uni"
+}

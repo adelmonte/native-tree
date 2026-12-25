@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=fanflow
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Fan controller for Linux with a native HTML GUI (hwmon + NVIDIA NVML)"
+arch=(x86_64)
+url="https://github.com/Smokey-thc/Fanflow"
+license=(MIT)
+depends=(gtk3 webkit2gtk-4.1)
+makedepends=(rust cargo)
+optdepends=('nvidia-utils: NVIDIA GPU fan control via NVML')
+source=("fanflow-$pkgver.tar.gz::https://github.com/Smokey-thc/Fanflow/archive/v$pkgver.tar.gz")
+sha256sums=('418d07b6275e20725911ee8933ece17366c43f80d0996647a7bcfc6a262e6177')
+
+prepare() {
+  cd "Fanflow-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "Fanflow-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  cd "Fanflow-$pkgver"
+  install -Dm755 target/release/fanflow "$pkgdir/usr/bin/fanflow"
+  install -Dm644 packaging/fanflow.desktop "$pkgdir/usr/share/applications/fanflow.desktop"
+  install -Dm644 packaging/fanflow.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/fanflow.svg"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/fanflow/LICENSE"
+}

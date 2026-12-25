@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-booleanoperations
+pkgver=0.10.0
+pkgrel=1
+pkgdesc="Boolean operations on paths"
+arch=(any)
+url="https://github.com/typemytype/booleanOperations"
+license=(MIT)
+depends=(python python-pyclipper python-fonttools)
+makedepends=(
+  python-build
+  python-installer
+  python-wheel
+  python-setuptools-scm
+  python-setuptools
+)
+source=("https://files.pythonhosted.org/packages/source/b/booleanOperations/booleanoperations-$pkgver.tar.gz")
+sha256sums=('6d719f560d2a1dd676c812b844ecceb693c96791c76579089ab7d0f5db5cedbe')
+
+build() {
+  cd booleanoperations-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd booleanoperations-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

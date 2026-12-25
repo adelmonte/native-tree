@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgname=osv-scanner
+pkgver=2.8.0
+pkgrel=1
+pkgdesc="Vulnerability scanner written in Go which uses the data provided by https://osv.dev"
+url='https://github.com/google/osv-scanner'
+arch=(x86_64)
+license=('Apache-2.0')
+depends=('glibc')
+makedepends=('go')
+options=('!lto')
+source=(https://github.com/google/${pkgname}/archive/v${pkgver}/${pkgname}-${pkgver}.tar.gz)
+sha256sums=('24f5d55b3ae6b0deb77591112a10d9646d337cbeeb3226c655ca75b5cc62a25d')
+b2sums=('0e52fdae0888db62679ba8db8c69a37e3767f43c848f548c74ab218dac5ba247f8fc7932874c4bf6bedeb4acddf27fdcc51d6720933bd31b35f014eac107b52d')
+
+build() {
+  cd ${pkgname}-${pkgver}
+  export CGO_CPPFLAGS="${CPPFLAGS}"
+  export CGO_CFLAGS="${CFLAGS}"
+  export CGO_CXXFLAGS="${CXXFLAGS}"
+  export CGO_LDFLAGS="${LDFLAGS}"
+  export CGO_REQUIRED="1"
+
+  go build \
+    -buildmode=pie \
+    -mod=readonly \
+    -modcacherw \
+    -ldflags '-compressdwarf=false -linkmode=external' \
+    ./cmd/osv-scanner
+}
+
+check() {
+  export CGO_CPPFLAGS="${CPPFLAGS}"
+  export CGO_CFLAGS="${CFLAGS}"
+  export CGO_CXXFLAGS="${CXXFLAGS}"
+  export CGO_LDFLAGS="${LDFLAGS}"
+  export CGO_REQUIRED="1"
+  cd ${pkgname}-${pkgver}
+  ./osv-scanner --help || true
+}
+
+package() {
+  cd ${pkgname}-${pkgver}
+  install -Dm 755 -t "${pkgdir}/usr/bin" \
+    osv-scanner
+}
+
+# vim: ts=2 sw=2 et:

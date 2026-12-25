@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=linky
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Extract and check links from Markdown files"
+arch=(x86_64)
+url="https://github.com/mattias-p/linky"
+license=(Apache)
+makedepends=(cargo)
+conflicts=(linky-git)
+source=("linky-$pkgver.tar.gz::https://github.com/mattias-p/linky/archive/$pkgver.tar.gz")
+sha256sums=('5d19dc730f5e3e5046f43030f847fe24e4fe196bf4322aee50d39be148ad8c0c')
+
+prepare() {
+  cd "linky-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "linky-$pkgver"
+  cargo build --offline --release --locked
+}
+
+package() {
+  install -Dm755 "$srcdir/linky-$pkgver/target/release/linky" "$pkgdir/usr/bin/linky"
+  install -Dm644 "$srcdir/linky-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/linky/LICENSE"
+}

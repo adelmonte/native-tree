@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=flyline-bin
+pkgver=1.11.0
+pkgrel=1
+pkgdesc="Bash plugin to replace readline for a modern line editing experience: syntax highlighting, agent integration, rich prompts, tooltips, fuzzy history search, and more"
+arch=(x86_64)
+url="https://github.com/HalFrgrd/flyline"
+license=(MIT GPL-3.0-only)
+depends=(bash gcc-libs)
+provides=(libflyline.so.1.11.0)
+conflicts=(flyline flyline-git)
+options=('!lto' '!strip')
+source=(
+  "flyline-README-$pkgver.md::https://raw.githubusercontent.com/HalFrgrd/flyline/refs/tags/v$pkgver/README.md"
+  "flyline-LICENSE-MIT-$pkgver::https://raw.githubusercontent.com/HalFrgrd/flyline/refs/tags/v$pkgver/LICENSE-MIT"
+  "flyline-LICENSE-GPLv3-$pkgver::https://raw.githubusercontent.com/HalFrgrd/flyline/refs/tags/v$pkgver/LICENSE-GPLv3"
+  "libflyline-$pkgver.tar.gz::https://github.com/HalFrgrd/flyline/releases/download/v$pkgver/libflyline-v$pkgver-x86_64-unknown-linux-gnu.tar.gz"
+)
+sha256sums=(
+  'f377208a55db6017fe446365cc52f1ce45786c8f4f65a0ab9a73014db379c0bf'
+  'bb423e9f9dd6e3331b822117e164b147ea1a8223b3046c4ab58af70c2e1f1fac'
+  '3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986'
+  '40b30c88aabc8baf23e547af9ffd3388cbfa4b044df1ab53f2ba997a66bf436a'
+)
+
+package() {
+  install -Dm755 "libflyline.so.$pkgver" "$pkgdir/usr/lib/libflyline.so.$pkgver"
+  ln -sf "libflyline.so.$pkgver" "$pkgdir/usr/lib/libflyline.so"
+  install -Dm644 "flyline-LICENSE-MIT-$pkgver" "$pkgdir/usr/share/licenses/flyline-bin/LICENSE-MIT"
+  install -Dm644 "flyline-LICENSE-GPLv3-$pkgver" "$pkgdir/usr/share/licenses/flyline-bin/LICENSE-GPLv3"
+  install -Dm644 "flyline-README-$pkgver.md" "$pkgdir/usr/share/doc/flyline-bin/README.md"
+}

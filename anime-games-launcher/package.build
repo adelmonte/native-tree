@@ -1,0 +1,63 @@
+# Maintainer: adelmonte
+
+pkgname=anime-games-launcher
+pkgver=2.4.0
+pkgrel=1
+pkgdesc="Universal linux launcher for anime games"
+arch=(x86_64)
+url="https://github.com/an-anime-team/anime-games-launcher"
+license=(GPL-3.0-only)
+depends=(
+  gtk4
+  libadwaita
+  glibc
+  hicolor-icon-theme
+  glib2
+  pango
+  cairo
+  libstdc++
+  libgcc
+  wayland
+  git
+  unzip
+  7zip
+)
+makedepends=(cargo)
+optdepends=(
+  'mangohud: FPS Overlay'
+  'gamescope: Micro-Compositor'
+  'gamemode: CPU Scaling Control'
+)
+source=("anime-games-launcher-$pkgver.tar.gz::https://github.com/an-anime-team/anime-games-launcher/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('440a59d879a78ea51e1b55658a96865c03d22f46e2203d5a2c51cbdbd633184e')
+
+prepare() {
+  cd "anime-games-launcher-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "anime-games-launcher-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export CFLAGS=' -ffat-lto-objects'
+  export CXXFLAGS=' -ffat-lto-objects'
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd "anime-games-launcher-$pkgver"
+  install -Dm755 target/release/anime-games-launcher "$pkgdir/usr/bin/anime-games-launcher"
+  install -Dm755 target/release/anirun "$pkgdir/usr/bin/anirun"
+  install -Dm644 crates/anime-games-launcher/assets/anime-games-launcher.desktop \
+    "$pkgdir/usr/share/applications/anime-games-launcher.desktop"
+  install -Dm644 crates/anime-games-launcher/assets/images/icon.png \
+    "$pkgdir/usr/share/icons/hicolor/512x512/apps/moe.launcher.anime-games-launcher.png"
+  install -d "$pkgdir/usr/share/pixmaps"
+  ln -s /usr/share/icons/hicolor/512x512/apps/moe.launcher.anime-games-launcher.png \
+    "$pkgdir/usr/share/pixmaps/anime-games-launcher.png"
+  sed -i s/Exec=AppRun/Exec=anime-games-launcher/g \
+    "$pkgdir/usr/share/applications/anime-games-launcher.desktop"
+  sed -i s/Icon=icon/Icon=anime-games-launcher/g "$pkgdir/usr/share/applications/anime-games-launcher.desktop"
+  echo StartupWMClass=moe.launcher.anime-games-launcher >> \
+    "$pkgdir/usr/share/applications/anime-games-launcher.desktop"
+}

@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=rainfrog
+pkgver=0.4.7
+pkgrel=1
+pkgdesc="A database management TUI for Postgres"
+arch=(x86_64)
+url="https://github.com/achristmascarl/rainfrog"
+license=(MIT)
+depends=(duckdb libgcc sqlite)
+makedepends=(cargo clang rust git)
+source=("git+https://github.com/achristmascarl/rainfrog.git#commit=2c7b5e61be6b842385cfc643a949dc7824a43366")
+sha256sums=('SKIP')
+
+prepare() {
+  cd $pkgname
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd $pkgname
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd $pkgname
+  cargo test --locked --offline
+}
+
+package() {
+  cd $pkgname
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

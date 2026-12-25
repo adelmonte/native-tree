@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=ptags
+pkgver=0.3.5
+pkgrel=1
+pkgdesc="A parallel universal-ctags wrapper for git repository."
+arch=(x86_64)
+url="https://github.com/dalance/ptags"
+license=(MIT)
+depends=(git ctags)
+makedepends=(cargo)
+optdepends=('git-lfs: git-lfs indexing')
+conflicts=(ptags-git)
+source=("ptags-$pkgver.zip::https://github.com/dalance/ptags/archive/v$pkgver.zip")
+sha256sums=('724ededc33fd3f39ef81325668089bd64cf5c0721f52768ced98eb6a14805bf2')
+
+prepare() {
+  cd "ptags-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "ptags-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  cd "ptags-$pkgver"
+  install -Dm755 target/release/ptags "$pkgdir/usr/bin/ptags"
+  install -Dm755 LICENSE "$pkgdir/usr/share/licenses/ptags/LICENSE"
+}

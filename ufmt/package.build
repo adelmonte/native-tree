@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=ufmt
+pkgver=2.9.1
+pkgrel=1
+pkgdesc="Safe, atomic formatting with black and µsort"
+arch=(any)
+url="https://github.com/omnilib/ufmt"
+license=(MIT)
+depends=(
+  python-black
+  python-click
+  python-libcst
+  python-moreorless
+  python-tomlkit
+  python-trailrunner
+  python-typing_extensions
+  usort
+)
+makedepends=(python-build python-installer python-flit-core python-wheel)
+optdepends=(
+  'python-pygls: for the LSP formatting server'
+  'python-ruff-api: for Ruff formatter support'
+)
+source=("https://files.pythonhosted.org/packages/source/u/ufmt/ufmt-$pkgver.tar.gz")
+sha256sums=('7b81af4f05b332354d08f86e80e8a3b916617c11fb886f7084635c9c6e762791')
+
+build() {
+  cd ufmt-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd ufmt-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

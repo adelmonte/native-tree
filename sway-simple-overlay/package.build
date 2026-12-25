@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=sway-simple-overlay
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Lightweight GTK-based overlay for Sway (Wayland), Conky-like, with multi-monitor support"
+arch=(any)
+url="https://github.com/paulequilibrio/sway-simple-overlay"
+license=(MIT)
+depends=(python python-gobject gtk3 gtk-layer-shell python-yaml)
+makedepends=(git)
+source=("sway-simple-overlay-$pkgver.tar.gz::https://github.com/paulequilibrio/sway-simple-overlay/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('057d99595b8f687f78402c560f8c4aff1aaea4d28ed21c04499624e1a4820dbd')
+
+prepare() {
+  tar -xf "sway-simple-overlay-$pkgver.tar.gz"
+}
+
+package() {
+  cd "sway-simple-overlay-$pkgver"
+  install -Dm755 sway-simple-overlay.py "$pkgdir/usr/bin/sway-simple-overlay"
+  install -Dm644 config.yaml "$pkgdir/usr/share/sway-simple-overlay/config.yaml.example"
+  install -Dm644 sway-simple-overlay.1 "$pkgdir/usr/share/man/man1/sway-simple-overlay.1"
+  if [[ -f style.css ]]; then
+    install -Dm644 style.css "$pkgdir/usr/share/sway-simple-overlay/style.css.example"
+  fi
+  if [[ -f LICENSE ]]; then
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/sway-simple-overlay/LICENSE"
+  fi
+  if [[ -f README.md ]]; then
+    install -Dm644 README.md "$pkgdir/usr/share/doc/sway-simple-overlay/README.md"
+  fi
+}

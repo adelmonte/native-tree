@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=sifter
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="Catalog photos, videos and audio into a date-structured library by capture date"
+arch=(x86_64)
+url="https://github.com/SelfRef/sifter"
+license=(GPL-3.0-or-later)
+depends=(gcc-libs glibc)
+makedepends=(cargo git)
+options=('!lto')
+source=("sifter::git+https://github.com/SelfRef/sifter.git#tag=v$pkgver")
+sha256sums=('b7bf62bbeb053feceb7fbfa91baf79d103e678caa25290cc5253fe1fa9f381c6')
+
+prepare() {
+  cd sifter
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd sifter
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd sifter
+  cargo test --frozen
+}
+
+package() {
+  cd sifter
+  install -Dm755 target/release/sifter "$pkgdir/usr/bin/sifter"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/sifter/README.md"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/sifter/CHANGELOG.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/sifter/LICENSE"
+}

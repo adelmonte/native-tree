@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-urllib3-future
+pkgver=2.25.912
+pkgrel=1
+pkgdesc="HTTP/1.1, HTTP/2 and HTTP/3 client with synchronous and asynchronous APIs"
+arch=(any)
+url="https://github.com/jawah/urllib3.future"
+license=(MIT)
+depends=(python python-h11 python-jh2 python-qh3)
+makedepends=(git python-build python-hatchling python-installer)
+optdepends=(
+  'python-brotli: Brotli decompression'
+  'python-python-socks: SOCKS proxy support'
+  'python-websockets: WebSocket support with compression'
+  'python-wsproto: WebSocket support'
+)
+source=("https://files.pythonhosted.org/packages/source/u/urllib3-future/urllib3_future-$pkgver.tar.gz")
+sha256sums=('d8c6154c4e876913e1620d20365060887f70ed088259756397cf39f1d2a18e4c')
+
+build() {
+  cd urllib3_future-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd urllib3_future-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

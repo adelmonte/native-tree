@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=tascli
+pkgver=0.14.1
+pkgrel=1
+pkgdesc="A simple, fast, local task and record manager in CLI"
+arch=(x86_64)
+url="https://github.com/Aperocky/tascli"
+license=(MIT)
+makedepends=(cargo)
+source=("tascli-$pkgver.tar.gz::https://codeload.github.com/Aperocky/tascli/tar.gz/refs/tags/v$pkgver")
+sha256sums=('e7ce1b10383724bac04ca8927895693945838e8bee5c43cf89c4ab458b65fb1d')
+
+prepare() {
+  cd "tascli-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "tascli-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "tascli-$pkgver"
+  install -Dm755 target/release/tascli "$pkgdir/usr/bin/tascli"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/tascli/README.md"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/tascli/CHANGELOG.md"
+  install -Dm644 SKILL.md "$pkgdir/usr/share/doc/tascli/SKILL.md"
+  install -Dm644 AGENTS.md "$pkgdir/usr/share/doc/tascli/AGENTS.md"
+  install -d "$pkgdir/usr/share/tascli/bench" "$pkgdir/usr/share/tascli/demo"
+  install -Dm755 bench/*.sh bench/README.md -t "$pkgdir/usr/share/tascli/bench/"
+  install -Dm644 demo/* -t "$pkgdir/usr/share/tascli/demo/"
+  install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/tascli/LICENSE"
+}

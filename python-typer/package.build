@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-typer
+pkgver=0.29.5
+pkgrel=1
+pkgdesc="Build great CLIs. Easy to code. Based on Python type hints"
+arch=(any)
+url="https://typer.tiangolo.com/"
+license=(MIT)
+depends=(python-pydantic python-rich python-shellingham python-annotated-doc)
+makedepends=(
+  python-setuptools
+  python-build
+  python-installer
+  python-flit-core
+  python-pdm-backend
+)
+source=("https://files.pythonhosted.org/packages/source/t/typer/typer-$pkgver.tar.gz")
+sha256sums=('10a9806f2b03a5579ab2ebce39c5daba9c268b61b1a3e485db040ea0e1342e68')
+
+build() {
+  cd typer-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd typer-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

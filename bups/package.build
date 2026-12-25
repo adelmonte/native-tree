@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=bups
+pkgver=0.3.5
+pkgrel=1
+pkgdesc="USB print server for Brother PT and QL label printers"
+arch=(x86_64)
+url="https://github.com/metaneutrons/bups"
+license=(GPL-3.0-or-later)
+depends=(libudev)
+makedepends=(cargo libudev)
+source=("bups-$pkgver.tar.gz::https://github.com/metaneutrons/bups/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('7c0988c02f7cb8874c4b338130fd40947b15afd4adcd9c428a85c66853386e8a')
+
+prepare() {
+  cd "bups-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "bups-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "bups-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "bups-$pkgver"
+  install -Dm755 target/release/bups "$pkgdir/usr/bin/bups"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/bups/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/bups/README.md"
+  install -Dm644 debian/bups.udev "$pkgdir/usr/lib/udev/rules.d/60-bups.rules"
+}

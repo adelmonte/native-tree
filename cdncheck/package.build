@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=cdncheck
+pkgver=1.4.0
+pkgrel=1
+pkgdesc="A utility to detect various technology for a given IP address"
+arch=(x86_64)
+url="https://github.com/projectdiscovery/cdncheck"
+license=(MIT)
+depends=(glibc)
+makedepends=('go>=1.19')
+source=("https://github.com/projectdiscovery/cdncheck/archive/refs/tags/v$pkgver/cdncheck-$pkgver.tar.gz")
+sha256sums=('4bc726abe474033408f01b0f5cc488de1b3211836a5bec9446c6fa8a431d72c0')
+
+prepare() {
+  cd "cdncheck-$pkgver"
+  go mod download -modcacherw -x
+}
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "$srcdir/cdncheck-$pkgver"
+  go build -v -o build/cdncheck ./cmd/cdncheck
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "cdncheck-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "cdncheck-$pkgver"
+  install -Dm755 build/cdncheck "$pkgdir/usr/bin/cdncheck"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/cdncheck/README.md"
+  install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/cdncheck/LICENSE.md"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=konf
+pkgver=0.7.0
+pkgrel=1
+pkgdesc="Lightweight and blazing fast kubeconfig manager which allows to use different kubeconfigs at the same time"
+arch=(x86_64)
+url="https://github.com/SimonTheLeg/konf-go"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/SimonTheLeg/konf-go.git#commit=f3ddb8ada827179e8c1e4479f43d6bc01788f066")
+sha256sums=('SKIP')
+
+prepare() {
+  cd konf-go
+  go mod download -modcacherw
+}
+
+build() {
+  cd konf-go
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd konf-go
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

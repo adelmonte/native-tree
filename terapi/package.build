@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=terapi
+pkgver=0.10.18
+pkgrel=1
+pkgdesc="Terminal + API — a keyboard-driven TUI for exploring, testing, and automating REST and GraphQL APIs, without leaving your terminal"
+arch=(x86_64)
+url="https://github.com/TSODev/terapi"
+license=(MIT)
+depends=(glibc libgcc openssl)
+makedepends=(rust cargo)
+source=("terapi-$pkgver.crate::https://crates.io/api/v1/crates/terapi/$pkgver/download")
+sha256sums=('6fdd4d8fc3756a873bc85edb114bd4dcdd51ccef71aab738ba7c16e149ab2c78')
+
+prepare() {
+  cd "terapi-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "terapi-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "terapi-$pkgver"
+  install -Dm755 target/release/terapi "$pkgdir/usr/bin/terapi"
+  install -d "$pkgdir/usr/share/terapi/"
+  cp -rf examples "$pkgdir/usr/share/terapi/"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/terapi/README.md"
+}

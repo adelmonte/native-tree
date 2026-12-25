@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-falcon
+pkgver=0.57.0
+pkgrel=1
+pkgdesc="A fast, asynchronous, rack-compatible web server"
+arch=(any)
+url="https://github.com/socketry/falcon"
+license=(MIT)
+depends=(
+  ruby
+  ruby-async
+  ruby-async-container
+  ruby-async-http
+  ruby-async-http-cache
+  ruby-async-service
+  ruby-async-service-supervisor
+  ruby-async-utilization
+  ruby-bundler
+  ruby-localhost
+  ruby-protocol-http
+  ruby-protocol-rack
+  ruby-samovar
+)
+makedepends=(git ruby-rdoc)
+options=('!emptydirs')
+source=("https://rubygems.org/downloads/falcon-$pkgver.gem")
+sha256sums=('c9b060bc23a3b90a80376078aae037d8f48e0b2f12f5f30f360d4b29d7baf0f7')
+
+package() {
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin "$srcdir/falcon-$pkgver.gem"
+  rm "$pkgdir$gems/cache/"*.gem
+}

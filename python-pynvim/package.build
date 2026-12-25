@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-pynvim
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="Python client for Neovim"
+arch=(any)
+url="https://github.com/neovim/pynvim"
+license=(Apache)
+depends=(python python-msgpack python-greenlet)
+makedepends=(python-setuptools python-build python-wheel python-installer)
+provides=(python-neovim)
+source=("https://files.pythonhosted.org/packages/source/p/pynvim/pynvim-$pkgver.tar.gz")
+sha256sums=('0ffcb879322d08f9e9061e1123dd58ba3a5ccfbd4999bb1157bac525822aa590')
+
+build() {
+  cd pynvim-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pynvim-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

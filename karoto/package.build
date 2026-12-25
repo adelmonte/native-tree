@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=karoto
+pkgver=0.2
+pkgrel=1
+pkgdesc="A shopping list app for Linux Mobile."
+arch=(any)
+url="https://codeberg.org/DrRac27/karoto"
+license=(MIT)
+depends=(python-pyqt6)
+makedepends=(git python-build python-installer python-poetry-core)
+source=("git+https://codeberg.org/DrRac27/karoto.git#commit=19417c116fef4a6bb91ef7ed465781a5811cff07")
+sha512sums=('SKIP')
+
+prepare() {
+  cd karoto
+  sed -i 's/= "^[0-9.]*"/= "*"/' pyproject.toml
+}
+
+build() {
+  cd karoto
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd karoto
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 packaging/karoto.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/karoto.svg"
+  install -Dm644 packaging/karoto.desktop "$pkgdir/usr/share/applications/karoto.desktop"
+}

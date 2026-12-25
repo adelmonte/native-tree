@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgname=brscan5
+pkgver=1.8.1_0
+pkgrel=1
+pkgdesc="SANE drivers from Brother for compatible models"
+arch=(x86_64)
+url="http://support.brother.com"
+license=(GPL custom:Brother)
+depends=(sane libusb-compat)
+optdepends=('gtk2: for running brscan_gnetconfig')
+source=("https://download.brother.com/welcome/dlf104036/brscan5-1.8.1-0.x86_64.rpm")
+sha256sums=('a085e529e2193f050f489639c70e19f52afdec7252b2ac5240eaaddec4febdf7')
+
+build() {
+  mkdir -p usr/lib/udev/rules.d
+  mkdir -p etc/sane.d/dll.d
+}
+
+package() {
+  cp -r "$srcdir/etc" "$pkgdir"
+  cp -r "$srcdir/opt" "$pkgdir"
+  cp -r "$srcdir/usr" "$pkgdir"
+  install -Dm644 "$srcdir/opt/brother/scanner/brscan5/doc/LICENSE_ENG.txt" \
+    "$pkgdir/usr/share/licenses/brscan5/LICENSE_ENG.txt"
+  install -Dm644 "$srcdir/opt/brother/scanner/brscan5/doc/LICENSE_JPN.txt" \
+    "$pkgdir/usr/share/licenses/brscan5/LICENSE_JPN.txt"
+  echo brother5 > "$pkgdir/etc/sane.d/dll.d/brother5.conf"
+  chmod 644 "$pkgdir/etc/sane.d/dll.d/brother5.conf"
+  install -Dm644 \
+    "$srcdir/opt/brother/scanner/brscan5/udev-rules/NN-brother-mfp-brscan5-1.0.2-2.rules" \
+    "$pkgdir/usr/lib/udev/rules.d/40-brscan5.rules"
+  sed -i /SYSFS/d "$pkgdir/usr/lib/udev/rules.d/40-brscan5.rules"
+  install -d "$pkgdir/usr/lib/sane"
+  cd "$pkgdir/usr/lib/sane"
+  mv "$pkgdir/opt/brother/scanner/brscan5/libsane-brother5.so.1.0.7" "$pkgdir/usr/lib/sane"
+  ln -sf libsane-brother5.so.1.0.7 libsane-brother5.so.1
+  ln -sf libsane-brother5.so.1 libsane-brother5.so
+  cd "$pkgdir/usr/lib"
+  mv "$pkgdir/opt/brother/scanner/brscan5/libLxBsScanCoreApi.so.3.2.6" "$pkgdir/usr/lib"
+  ln -sf libLxBsScanCoreApi.so.3.2.6 libLxBsScanCoreApi.so.3
+  ln -sf libLxBsScanCoreApi.so.3 libLxBsScanCoreApi.so
+  for lib in libLxBsNetDevAccs libLxBsDeviceAccs libLxBsUsbDevAccs; do
+    mv "$pkgdir/opt/brother/scanner/brscan5/$lib.so.1.0.0" "$pkgdir/usr/lib"
+    ln -sf "$lib.so.1.0.0" "$lib.so.1"
+    ln -sf "$lib.so.1" "$lib.so"
+  done
+  install -d "$pkgdir/usr/bin"
+  cd "$pkgdir/usr/bin"
+  for bin in brsaneconfig5 brscan_cnetconfig brscan_gnetconfig setupSaneScan5; do
+    mv "$pkgdir/opt/brother/scanner/brscan5/$bin" "$bin"
+    ln -s "/usr/bin/$bin" "$pkgdir/opt/brother/scanner/brscan5/$bin"
+  done
+}

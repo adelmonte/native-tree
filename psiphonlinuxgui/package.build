@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=psiphonlinuxgui
+pkgver=1.5.0
+pkgrel=1
+pkgdesc="PsiphonLinuxGUI is an unofficial Linux app for managing the Psiphon VPN and browser settings."
+arch=(x86_64)
+url="https://github.com/Alessandros-Hube/PsiphonLinuxGUI"
+license=(MIT)
+depends=(nodejs)
+source=("https://github.com/Alessandros-Hube/PsiphonLinuxGUI/releases/download/v${pkgver}/psiphonlinuxgui_${pkgver}_amd64.deb")
+sha256sums=('e2f7a94796187367eb7ab2880ac6eb1737e73c84ca43f87db2652bde7bcb9866')
+
+package() {
+  ar x "psiphonlinuxgui_${pkgver}_amd64.deb"
+  tar xf data.tar.* -C "$pkgdir"
+  install -d "$pkgdir/opt/psiphonlinuxgui"
+  install -d "$pkgdir/usr/share/applications"
+  if [[ -e "$pkgdir/usr/share/applications/psiphonlinuxgui.desktop" ]]; then
+    sed -i 's|Exec=.*|& --no-sandbox|' "$pkgdir/usr/share/applications/psiphonlinuxgui.desktop"
+  fi
+  install -d "$pkgdir/usr/local/bin/"
+  ln -sf /opt/psiphonlinuxgui/psiphonlinuxgui "$pkgdir/usr/local/bin/psiphonlinuxgui"
+}

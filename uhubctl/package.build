@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=uhubctl
+pkgver=2.6.0
+pkgrel=1
+pkgdesc="control USB per-port power switching on PPPS smart USB hubs"
+arch=(x86_64)
+url="https://github.com/mvp/uhubctl"
+license=(GPL-2.0-only)
+depends=(glibc 'libusb>=1.0.16')
+source=("uhubctl-$pkgver.tgz::https://github.com/mvp/uhubctl/archive/v$pkgver.tar.gz")
+sha256sums=('56ca15ddf96d39ab0bf8ee12d3daca13cea45af01bcd5a9732ffcc01664fdfa2')
+
+prepare() {
+  cd "uhubctl-$pkgver"
+  sed -e 's/^GIT_VERSION :=/#&/g' -i Makefile
+}
+
+build() {
+  cd "uhubctl-$pkgver"
+  export CFLAGS=' -Wformat-overflow=2'
+  make -s GIT_VERSION="$pkgver"
+}
+
+package() {
+  cd "uhubctl-$pkgver"
+  make -s install DESTDIR="$pkgdir" sbindir=/usr/bin
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/uhubctl"
+}

@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=pi-im
+pkgver=3.1i
+pkgrel=1
+pkgdesc="the XMPP client from hell"
+arch=(x86_64)
+url="https://forge.sunglocto.net/sunglocto/pi-im"
+license=(AGPL)
+makedepends=(go)
+source=("https://forge.sunglocto.net/sunglocto/pi-im/archive/$pkgver.tar.gz")
+sha256sums=('902a17cd6f46afb158164253392cf452f712528391f7e78b69d1991496868b02')
+
+prepare() {
+  cd pi-im/
+  mkdir -p build/
+  go mod download -modcacherw
+}
+
+build() {
+  cd pi-im/
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o pi-im .
+}
+
+package() {
+  cd pi-im/
+  install -Dm755 pi-im "$pkgdir/usr/bin/pi-im"
+}

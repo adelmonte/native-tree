@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-curio
+pkgver=1.6
+pkgrel=1
+pkgdesc="Concurrent I/O"
+arch=(any)
+url="https://github.com/dabeaz/curio"
+license=(BSD)
+depends=(python)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+provides=(python-multio-provider)
+source=("https://files.pythonhosted.org/packages/source/c/curio/curio-$pkgver.tar.gz")
+sha256sums=('562a586db20216ba7d2be8263deb9eb079e56048f9b8906d11d5f45aa81c5247')
+
+build() {
+  cd curio-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd curio-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

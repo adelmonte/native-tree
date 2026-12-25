@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-qdldl
+pkgver=0.1.9.post1
+pkgrel=1
+pkgdesc="Python interface to the QDLDL free LDL factorization routine for quasi-definite linear systems"
+arch=(x86_64)
+url="https://github.com/oxfordcontrol/qdldl-python/"
+license=(Apache-2.0)
+depends=(glibc libgcc libstdc++ python python-scipy)
+makedepends=(
+  cmake
+  git
+  pybind11
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/q/qdldl/qdldl-$pkgver.tar.gz")
+sha256sums=('da2016d541c26cefc79bca4d8b5bebfa00f35db19704abb20efbd1c08df3b4c7')
+
+build() {
+  cd qdldl-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd qdldl-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

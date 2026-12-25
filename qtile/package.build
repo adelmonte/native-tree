@@ -1,0 +1,73 @@
+# Maintainer: adelmonte
+
+pkgname=qtile
+pkgver=0.37.1
+pkgrel=1
+pkgdesc="A full-featured, pure-Python tiling window manager"
+arch=(x86_64)
+url="https://qtile.org/"
+license=(MIT)
+depends=(
+  cairo
+  gdk-pixbuf2
+  glibc
+  libinput
+  libnotify
+  librsvg
+  pango
+  python
+  python-cairocffi
+  python-cffi
+  python-gobject
+  python-xcffib
+  wayland
+  wlroots0.20
+)
+makedepends=(
+  git
+  libpulse
+  python-build
+  python-installer
+  python-setuptools-scm
+  python-wheel
+  wayland-protocols
+)
+optdepends=(
+  'alsa-utils: for volume widget'
+  'canto-daemon: for canto widget'
+  'jupyter_console: for interaction with qtile via Jupyter'
+  'khal: for khal_calendar widget'
+  'libpulse: for pulse_volume and pulseaudio_ffi widget'
+  'lm_sensors: for sensors widget'
+  'python-aiohttp: for generic poll text widget'
+  'python-bowler: for migrating configuration files'
+  'python-dbus-fast: for utils, notifications and several widgets'
+  'python-isort: for migrating configuration files'
+  'python-iwlib: for wlan widget'
+  'python-keyring: for imapwidget widget'
+  'python-libcst: for migrations'
+  'python-mpd2: mpd2widget widget'
+  'python-prompt_toolkit: for repl script'
+  'python-psutil: graph, net and memory widget'
+  'python-setproctitle: change process name to qtile'
+  'python-xdg: launchbar widget'
+  'xorg-xwayland: for XWayland support'
+)
+source=("https://files.pythonhosted.org/packages/source/q/qtile/qtile-$pkgver.tar.gz")
+sha256sums=('f398635d1c24703527ae870d37ca2588f7a810a7aa366498c4af4a80c926d83f')
+
+build() {
+  cd qtile-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd qtile-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 resources/qtile-generic.desktop "$pkgdir"/usr/share/applications/qtile-generic.desktop
+  install -Dm644 resources/qtile-wayland.desktop "$pkgdir"/usr/share/applications/qtile-wayland.desktop
+  install -Dm644 resources/qtile.desktop "$pkgdir"/usr/share/applications/qtile.desktop
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

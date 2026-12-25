@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-ghp-import
+pkgver=2.1.0
+pkgrel=1
+pkgdesc="Easily import docs to your gh-pages branch"
+arch=(any)
+url="https://github.com/c-w/ghp-import"
+license=(Apache-2.0)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+conflicts=(ghp-import)
+source=("https://files.pythonhosted.org/packages/source/g/ghp-import/ghp-import-$pkgver.tar.gz")
+sha256sums=('9c535c4c61193c2df8871222567d7fd7e5014d835f97dc7b7439069e2413d343')
+
+build() {
+  cd ghp-import-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd ghp-import-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

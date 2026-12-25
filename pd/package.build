@@ -1,0 +1,84 @@
+# Maintainer: adelmonte
+
+_name=pure-data
+pkgname=pd
+pkgver=0.57.1
+_ver=${pkgver%.*}-${pkgver##*.}
+pkgrel=1
+pkgdesc="The Pure Data real-time music and multimedia environment"
+arch=(x86_64)
+url="http://msp.ucsd.edu/software.html"
+license=(BSD-3-Clause)
+groups=(pro-audio)
+depends=(
+  glibc
+  hicolor-icon-theme
+  sh
+  tcl
+  tk
+)
+makedepends=(
+  alsa-lib
+  fftw
+  jack
+  portaudio
+  portmidi
+)
+provides=(
+  puredata
+  libpd.so
+)
+source=($pkgname-$_ver.tar.gz::https://github.com/pure-data/pure-data/archive/refs/tags/$_ver.tar.gz)
+sha512sums=('782cb02eb99ef8efa02f45954b968af056fcf264cccb9bb10c8d7e30f5e18aa551abb355106c8a28b9b5d8105a906a96d76541616072d1d94a02248dd858bea5')
+b2sums=('da692eaf55c295c7ea741faf61fc8483151936c7092588234990ee73ac8fc6d851e5bf0a0fa38c73c5f645d5350c6a2521aa95a0f9af93e9cda38734cea867bc')
+
+prepare() {
+  cd $_name-$_ver
+  autoreconf -fiv
+}
+
+build() {
+  local configure_options=(
+    --prefix=/usr
+    --enable-alsa
+    --enable-fftw
+    --enable-jack
+    --enable-libpd
+    --enable-libpd-utils
+    --enable-libpd-instance
+    --enable-libpd-extra
+    --enable-portaudio
+    --enable-portmidi
+    --disable-oss
+    --without-local-portaudio
+    --without-local-portmidi
+  )
+
+  cd $_name-$_ver
+  export EXTERNAL_LDFLAGS="$LDFLAGS"
+  ./configure "${configure_options[@]}"
+  # prevent excessive overlinking due to libtool
+  sed -i -e 's/ -shared / -Wl,-O1,--as-needed\0/g' libtool
+  make
+}
+
+package() {
+  export EXTERNAL_LDFLAGS="$LDFLAGS"
+  depends+=(
+    alsa-lib libasound.so
+    fftw libfftw3f.so
+    jack libjack.so
+    portaudio libportaudio.so
+    portmidi libportmidi.so
+  )
+
+  cd $_name-$_ver
+  # use one job as install target is flaky otherwise: https://github.com/pure-data/pure-data/issues/2345
+  make DESTDIR="$pkgdir" install -j1
+
+  # license
+  install -vDm 644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+
+  # readme
+  install -vDm 644 README.txt -t "$pkgdir/usr/share/doc/$pkgname/"
+}

@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=go-jsonnet
+pkgver=0.22.0
+pkgrel=1
+pkgdesc="An implementation of Jsonnet in pure Go"
+arch=(x86_64)
+url="https://github.com/google/go-jsonnet"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(go)
+provides=('jsonnet=0.22.0')
+conflicts=(jsonnet go-jsonnet-git)
+source=("https://github.com/google/go-jsonnet/releases/download/v$pkgver/go-jsonnet-v$pkgver.tar.gz")
+sha256sums=('aa5950b15fcd6b5add8a6aafb0aaaaee495071742f3abc6825e78aa8f5faa4dc')
+
+prepare() {
+  cd "go-jsonnet-v$pkgver"
+  go mod download
+}
+
+build() {
+  cd "go-jsonnet-v$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o build/ ./cmd/...
+}
+
+package() {
+  cd "go-jsonnet-v$pkgver"
+  install -Dm755 build/jsonnet -t "$pkgdir/usr/bin/"
+  install -Dm755 build/jsonnetfmt -t "$pkgdir/usr/bin/"
+  install -Dm755 build/jsonnet-deps -t "$pkgdir/usr/bin/"
+  install -Dm755 build/jsonnet-lint -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/go-jsonnet"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/go-jsonnet/"
+}

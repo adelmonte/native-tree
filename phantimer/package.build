@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=phantimer
+pkgver=0.1.4
+pkgrel=1
+pkgdesc="A ghost timer window spawner for Hyprland"
+arch=(x86_64)
+url="https://github.com/aman-sanin/phantimer"
+license=(MIT)
+depends=(gcc-libs hyprland)
+makedepends=(cargo)
+optdepends=('foot: The default terminal emulator used')
+source=("phantimer-$pkgver.tar.gz::https://github.com/aman-sanin/phantimer/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('0c9b2a5ce1c7b38879d4499539c6a1a4f903a1a6c29bf2da8af6472d9e45a0e3')
+
+prepare() {
+  cd "phantimer-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "phantimer-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "phantimer-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "phantimer-$pkgver"
+  install -Dm755 target/release/phantimer "$pkgdir/usr/bin/phantimer"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/phantimer/LICENSE"
+}

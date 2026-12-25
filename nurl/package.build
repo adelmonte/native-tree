@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=nurl
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="Generate Nix fetcher calls from repository URLs"
+arch=(x86_64)
+url="https://github.com/nix-community/nurl"
+license=(MPL-2.0)
+depends=(glibc libgcc)
+makedepends=(cargo)
+options=('!lto')
+source=("nurl-$pkgver.tar.gz::https://github.com/nix-community/nurl/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('8793628eaba6abd5983d599384e206a418f1dd7cf6af3a4b9ee2e7c4c47a3af77aa93b27483c2fbbce04171cc5ea1cf4dc792b3fc7b312c8964467269775ffb3')
+
+prepare() {
+  cd "nurl-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "nurl-$pkgver"
+  CARGO_TARGET_DIR=target cargo build --frozen --release
+}
+
+package() {
+  cd "nurl-$pkgver"
+  install -Dm755 target/release/nurl -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/nurl"
+}

@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=debug-tui
+pkgver=0.3.1
+pkgrel=1
+pkgdesc="Interactive PHP step debugger for your terminal. Made on planet earth with"
+arch=(x86_64)
+url="https://github.com/dantleech/debug-tui"
+license=(unknown)
+makedepends=(cargo gcc-libs glibc)
+source=("debug-tui-$pkgver.tar.gz::https://github.com/dantleech/debug-tui/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('a02d6905b074ea49a5e86b3872d282a9a8483c6f49435070c107a23e746de4eb')
+
+prepare() {
+  cd "debug-tui-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "debug-tui-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export CFLAGS=' -ffat-lto-objects'
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  export CFLAGS=' -ffat-lto-objects'
+  cd "debug-tui-$pkgver"
+  cargo test --frozen --release --all-features
+}
+
+package() {
+  cd "debug-tui-$pkgver"
+  install -Dm755 target/release/debug-tui -t "$pkgdir/usr/bin/"
+}

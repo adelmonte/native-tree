@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=ocaml-lablgl
+pkgver=1.07
+pkgrel=1
+pkgdesc="OCaml interface to OpenGL"
+arch=(x86_64)
+url="https://github.com/garrigue/lablgl"
+license=(BSD)
+depends=(libglvnd-glx camlp-streams glu glut libxi libxmu libgl 'ocaml>=4.14.0')
+makedepends=(ocaml-findlib)
+options=('!makeflags' '!strip' staticlibs)
+source=("ocaml-lablgl-$pkgver.tar.gz::https://github.com/garrigue/lablgl/archive/v$pkgver.tar.gz")
+sha256sums=('845477ed8d5aeaad63907a9edfc1d8f8d62b932c6e37a32502926ee402a6271f')
+
+prepare() {
+  cd "lablgl-$pkgver"
+  printf 'RANLIB = :\n' > Makefile.config
+  printf 'GLLIBS = -lGL -lGLU\n' >> Makefile.config
+  printf 'GLUTLIBS = -lglut\n' >> Makefile.config
+}
+
+build() {
+  cd "lablgl-$pkgver"
+  make lib
+  make libopt
+}
+
+package() {
+  cd "lablgl-$pkgver"
+  install -d "$pkgdir/usr/lib/ocaml/stublibs"
+  make install BINDIR="$pkgdir/usr/bin/" LIBDIR="$pkgdir/usr/lib/ocaml/" \
+    DDLDIR="$pkgdir/usr/lib/ocaml/stublibs/" INSTALLDIR="$pkgdir/usr/lib/ocaml/lablGL/"
+  install -Dm644 src/lablgl.cmxa "$pkgdir/usr/lib/ocaml/lablgl.cmxa"
+  install -Dm644 COPYRIGHT "$pkgdir/usr/share/licenses/ocaml-lablgl/LICENSE"
+}

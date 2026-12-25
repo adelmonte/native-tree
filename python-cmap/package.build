@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=python-cmap
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="Scientific colormaps for python, with only numpy dependency"
+arch=(any)
+url="https://github.com/pyapp-kit/cmap"
+license=('BSD 3-Clause')
+depends=(python-numpy)
+makedepends=(python-build python-hatch-vcs python-installer)
+source=("https://github.com/pyapp-kit/cmap/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('fc70e047d3a17543c56493110d6606a92aec7b3e32c4775c00c9c063b1d50347')
+
+build() {
+  cd "cmap-$pkgver"
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  cd "cmap-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/python-cmap/README.md"
+  install -Dm644 LICENSES/BSD-3-Clause.txt "$pkgdir/usr/share/licenses/python-cmap/LICENSE"
+}

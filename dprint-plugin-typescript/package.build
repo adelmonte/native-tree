@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=dprint-plugin-typescript
+pkgver=0.104.2
+pkgrel=1
+pkgdesc="TypeScript and JavaScript code formatting plugin for dprint."
+arch=(any)
+url="https://github.com/dprint/dprint-plugin-typescript"
+license=(MIT)
+depends=(dprint)
+makedepends=(rust rust-wasm)
+source=("dprint-plugin-typescript-v$pkgver.tar.gz::https://github.com/dprint/dprint-plugin-typescript/archive/refs/tags/$pkgver.tar.gz")
+sha512sums=('0c119d74b981d0a5938a1cce9012e6a3ca7238992085943ca55b1577c62afcd35dfd12f2ebc9ddd6ac5b941d3085a379d99b54b1277a58888ad626284342de4c')
+
+prepare() {
+  cd "dprint-plugin-typescript-$pkgver/"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "dprint-plugin-typescript-$pkgver/"
+  export CARGO_TARGET_DIR=target/
+  cargo build --frozen -F wasm -r --target wasm32-unknown-unknown
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/dprint/"
+  install -d "$pkgdir/usr/share/doc/dprint-plugin-typescript/"
+  install -d "$pkgdir/usr/share/licenses/dprint-plugin-typescript/"
+  install -Dm755 \
+    "$srcdir/dprint-plugin-typescript-$pkgver/target/wasm32-unknown-unknown/release/dprint_plugin_typescript.wasm" \
+    -t "$pkgdir/usr/lib/dprint/"
+  install -Dm644 "$srcdir/dprint-plugin-typescript-$pkgver/README.md" -t \
+    "$pkgdir/usr/share/doc/dprint-plugin-typescript/"
+  install -Dm644 "$srcdir/dprint-plugin-typescript-$pkgver/LICENSE" -t \
+    "$pkgdir/usr/share/licenses/dprint-plugin-typescript/"
+}

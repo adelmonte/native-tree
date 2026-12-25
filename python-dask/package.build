@@ -1,0 +1,57 @@
+# Maintainer: adelmonte
+
+pkgname=python-dask
+pkgver=2026.11.0
+pkgrel=1
+pkgdesc="Parallel computing with task scheduling"
+arch=(any)
+url="https://dask.org"
+license=(BSD-3-Clause)
+depends=(
+  python
+  python-click
+  python-cloudpickle
+  python-fsspec
+  python-packaging
+  python-partd
+  python-yaml
+  python-toolz
+)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+optdepends=(
+  'python-distributed: distributed computing'
+  'python-graphviz: graph visualization using the graphviz engine'
+  'python-jinja: HTML representations of Dask objects in Jupyter notebooks'
+  'python-lz4: transparent use of lz4 compression algorithm'
+  'python-matplotlib: color map support for graph visualization'
+  'python-numpy: arrays and dataframes support'
+  'python-pandas: dataframes support'
+  'python-psutil: more accurate CPU count'
+  'python-pyarrow: Apache Arrow, for parquet support'
+  'python-scipy: for dask.array.stats, dask.array.fft, and dask.array.linalg.lu'
+  'python-snappy: snappy compression for reading/writing Avro or Parquet files'
+  'python-sqlalchemy: writing and reading from SQL databases'
+  'python-xarray: N-D labeled arrays and datasets'
+  'python-xxhash: faster hashing of arrays'
+)
+source=("https://files.pythonhosted.org/packages/source/d/dask/dask-$pkgver.tar.gz")
+sha256sums=('75448e361e733aff98a57e2075a2a2398329c60eb6c567a3aa35de91970f1c7e')
+
+build() {
+  cd dask-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd dask-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

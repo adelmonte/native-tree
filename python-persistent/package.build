@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-persistent
+pkgver=6.9
+pkgrel=1
+pkgdesc="Translucent persistent objects"
+arch=(x86_64)
+url="https://github.com/zopefoundation/persistent/"
+license=(ZPL-2.1)
+depends=(python-cffi python-zope-interface python-zope-deferredimport)
+makedepends=(git python-build python-installer python-wheel python-setuptools)
+source=("https://files.pythonhosted.org/packages/source/p/persistent/persistent-$pkgver.tar.gz")
+sha256sums=('85727c3d638ff8830878abf816acfaa8c288a3b372ab77ba482367eba970e2b2')
+
+build() {
+  cd persistent-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd persistent-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 COPYRIGHT.txt LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

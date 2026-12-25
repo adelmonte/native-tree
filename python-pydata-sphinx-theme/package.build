@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=python-pydata-sphinx-theme
+pkgver=0.16.1
+pkgrel=1
+pkgdesc="Clean, Bootstrap-based Sphinx theme by and for the PyData community."
+arch=(any)
+url="https://pydata-sphinx-theme.readthedocs.io"
+license=(BSD-3-Clause)
+depends=(
+  python
+  python-accessible-pygments
+  python-babel
+  python-beautifulsoup4
+  python-docutils
+  python-jinja
+  python-pygments
+  python-requests
+  python-sphinx
+  python-typing_extensions
+)
+makedepends=(git python-build python-installer python-sphinx-theme-builder)
+source=("https://files.pythonhosted.org/packages/source/p/pydata-sphinx-theme/pydata_sphinx_theme-$pkgver.tar.gz")
+sha256sums=('a08b7f0b7f70387219dc659bff0893a7554d5eb39b59d3b8ef37b8401b7642d7')
+
+build() {
+  cd pydata_sphinx_theme-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pydata_sphinx_theme-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

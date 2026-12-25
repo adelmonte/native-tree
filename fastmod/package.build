@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=fastmod
+pkgver=0.4.4
+pkgrel=1
+pkgdesc="A fast partial replacement for the codemod tool"
+arch=(x86_64)
+url="https://github.com/facebookincubator/fastmod"
+license=(Apache)
+depends=(gcc-libs glibc)
+makedepends=(cargo)
+source=("fastmod-$pkgver.tar.gz::https://github.com/facebookincubator/fastmod/archive/v$pkgver.tar.gz")
+sha256sums=('b438cc7564ef34d01f27cdd3cd50ee66a9915b9c50939ca021c6bee2e9c1f069')
+
+prepare() {
+  cd "fastmod-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "fastmod-$pkgver"
+  cargo build --offline --release --locked --all-features --target-dir=target
+}
+
+package() {
+  cd "fastmod-$pkgver"
+  install -Dm755 target/release/fastmod -t "$pkgdir/usr/bin/"
+}

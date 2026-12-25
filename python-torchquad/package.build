@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-torchquad
+pkgver=0.7.1
+pkgrel=1
+pkgdesc="Package providing torch-based numerical integration methods"
+arch=(any)
+url="https://github.com/esa/torchquad"
+license=(GPL-3.0-or-later)
+depends=(python-loguru python-scipy python-autoray)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("torchquad-$pkgver.tar.gz::https://github.com/esa/torchquad/archive/v$pkgver.tar.gz")
+sha512sums=('da10f7b9f6100c98909dc1c62040e93bf9e91e74eb567839fbebdca42b65a5078330d8ff973af437bd47a6cb4ec4421e5215b571f79111695d88b46e6b80938e')
+
+build() {
+  cd "torchquad-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "torchquad-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-torchquad"
+}

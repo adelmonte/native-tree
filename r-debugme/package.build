@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=r-debugme
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="Specify debug messages as special string constants, and control debugging of packages via environment variables."
+arch=(any)
+url="https://cran.r-project.org/package=debugme"
+license=(MIT)
+depends=('r>=3.6' r-crayon)
+optdepends=(r-covr r-mockery r-r6 r-withr)
+source=("https://cran.r-project.org/src/contrib/debugme_$pkgver.tar.gz")
+b2sums=('2322eb2726f06af4d89cdc05a11cb5a2b011e484d16a4f2b9941549769bf6bb30b2cee8272263ec72bc1a62a411ea70a7a449101d94184c9b9df89acd73da762')
+
+build() {
+  mkdir -p "$srcdir/build/"
+  R CMD INSTALL "debugme_$pkgver.tar.gz" -l "$srcdir/build/"
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership "$srcdir/build/debugme" "$pkgdir/usr/lib/R/library"
+  if [[ -f debugme/LICENSE ]]; then
+    install -Dm644 debugme/LICENSE "$pkgdir/usr/share/licenses/r-debugme/LICENSE"
+  fi
+}

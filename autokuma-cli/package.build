@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=autokuma-cli
+pkgver=2.1.0_rc.2
+pkgrel=1
+pkgdesc="kuma-cli tool from the AutoKuma project"
+arch=(x86_64)
+url="https://github.com/BigBoot/AutoKuma"
+license=(MIT)
+depends=(glibc openssl libgcc libstdc++)
+makedepends=(cargo)
+options=('!lto')
+source=("autokuma-cli-$pkgver.tar.gz::https://github.com/BigBoot/AutoKuma/archive/refs/tags/v2.1.0-rc.2.tar.gz")
+sha256sums=('d33c3115eae4969f322a77ec0688b07dddd4e2f08714b0a12bcc054fad07fea0')
+
+prepare() {
+  cd AutoKuma-2.1.0-rc.2/kuma-cli
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd AutoKuma-2.1.0-rc.2/kuma-cli
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd AutoKuma-2.1.0-rc.2/kuma-cli
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd AutoKuma-2.1.0-rc.2
+  install -Dm755 kuma-cli/target/release/kuma -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/autokuma-cli/"
+}

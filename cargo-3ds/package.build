@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-3ds
+pkgver=0.1.5
+pkgrel=1
+pkgdesc="Cargo command to work with Nintendo 3DS project binaries"
+arch=(x86_64)
+url="https://github.com/rust3ds/cargo-3ds"
+license=(MIT Apache-2.0)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/rust3ds/cargo-3ds.git#commit=4cadb6f6d80a05a04ef001422f6a1055d2d52014")
+sha256sums=('SKIP')
+
+prepare() {
+  cd cargo-3ds
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd cargo-3ds
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd cargo-3ds
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

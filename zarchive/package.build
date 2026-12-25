@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=zarchive
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="Library for creating and reading zstd-compressed file archives (.zar)"
+arch=(x86_64)
+url="https://github.com/Exzap/ZArchive"
+license=(MIT)
+depends=(glibc libgcc zstd)
+makedepends=(cmake git ninja)
+source=("git+https://github.com/Exzap/ZArchive.git#commit=d2c717730092c7bf8cbb033b12fd4001b7c4d932")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S ZArchive \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd ZArchive
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

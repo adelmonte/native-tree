@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=alertmanager-gotify-bridge
+pkgver=2.3.3
+pkgrel=1
+pkgdesc="Bridge between Prometheus AlertManager and a Gotify server"
+arch=(x86_64)
+url="https://github.com/DRuggeri/alertmanager_gotify_bridge"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/DRuggeri/alertmanager_gotify_bridge.git#commit=fc8d21587fb1c9b1a5ad5ad38df4fd8eb78cfcda")
+sha256sums=('SKIP')
+
+prepare() {
+  cd alertmanager_gotify_bridge
+  go mod download -modcacherw
+}
+
+build() {
+  cd alertmanager_gotify_bridge
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X main.Version=$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd alertmanager_gotify_bridge
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

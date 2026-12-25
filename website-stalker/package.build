@@ -1,0 +1,52 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=website-stalker
+pkgver=0.27.1
+pkgrel=1
+pkgdesc="Track changes on websites via git"
+arch=(x86_64)
+url="https://github.com/EdJoPaTo/website-stalker"
+license=(LGPL-2.1-or-later)
+depends=(gcc-libs)
+makedepends=(cargo)
+optdepends=('git: git commit support')
+options=('!lto')
+source=("website-stalker-$pkgver.tar.gz::https://github.com/EdJoPaTo/website-stalker/archive/v$pkgver.tar.gz")
+sha256sums=('c498fc49e29db30e91d6eda296df39e3198a0378e526e5143026ef545cb98f4f')
+
+prepare() {
+  cd "website-stalker-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "website-stalker-$pkgver"
+  cargo build --release --frozen
+}
+
+check() {
+  cd "website-stalker-$pkgver"
+  cargo run --release --frozen -- --help
+}
+
+package() {
+  cd "website-stalker-$pkgver"
+  install -Dm755 target/release/website-stalker -t "$pkgdir/usr/bin/"
+  install -Dm644 CHANGELOG.md -t "$pkgdir/usr/share/doc/website-stalker/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/website-stalker/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/website-stalker/"
+  install -Dm644 target/completions/website-stalker.bash -t "$pkgdir/usr/share/bash-completion/completions/"
+  install -Dm644 target/completions/website-stalker.fish -t "$pkgdir/usr/share/fish/vendor_completions.d/"
+  install -Dm644 target/completions/_website-stalker -t "$pkgdir/usr/share/zsh/site-functions/"
+  for man in target/manpages/*; do
+    install -Dm644 "$man" -t "$pkgdir/usr/share/man/man1/"
+  done
+  install -Dm644 systemd/system/service "$pkgdir/usr/lib/systemd/system/website-stalker.service"
+  install -Dm644 systemd/system/timer "$pkgdir/usr/lib/systemd/system/website-stalker.timer"
+  install -Dm644 systemd/system/sysuser "$pkgdir/usr/lib/sysusers.d/website-stalker.conf"
+  install -Dm644 systemd/system/tmpfile "$pkgdir/usr/lib/tmpfiles.d/website-stalker.conf"
+  install -Dm644 systemd/user/service "$pkgdir/usr/lib/systemd/user/website-stalker.service"
+  install -Dm644 systemd/user/timer "$pkgdir/usr/lib/systemd/user/website-stalker.timer"
+}

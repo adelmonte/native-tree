@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=gnome-shell-extension-vicinae
+pkgver=1.8.2
+pkgrel=1
+pkgdesc="Companion GNOME extension for the Vicinae launcher with clipboard monitoring and window management APIs"
+arch=(any)
+url="https://github.com/vicinaehq/gnome-extension"
+license=(MIT)
+depends=(gnome-shell)
+conflicts=(gnome-shell-extension-vicinae-git)
+noextract=(vicinae@dagimg-dot.shell-extension-v1.8.2.zip)
+source=("https://github.com/vicinaehq/gnome-extension/releases/download/v$pkgver/vicinae@dagimg-dot.shell-extension-v$pkgver.zip")
+sha256sums=('768ac1e9b959f07c29c8bce5a1abf5a34496c56960105f74e8b9395fffa35b24')
+
+package() {
+  install -d "$pkgdir/usr/share/gnome-shell/extensions/vicinae@dagimg-dot"
+  bsdtar -xf "vicinae@dagimg-dot.shell-extension-v$pkgver.zip" -C \
+    "$pkgdir/usr/share/gnome-shell/extensions/vicinae@dagimg-dot" --no-same-owner
+  install -Dm644 \
+    "$pkgdir/usr/share/gnome-shell/extensions/vicinae@dagimg-dot/schemas/org.gnome.shell.extensions.vicinae.gschema.xml" \
+    -t "$pkgdir/usr/share/glib-2.0/schemas/"
+  rm -r "$pkgdir/usr/share/gnome-shell/extensions/vicinae@dagimg-dot/schemas"
+  install -Dm644 "$pkgdir/usr/share/gnome-shell/extensions/vicinae@dagimg-dot/LICENSE" \
+    "$pkgdir/usr/share/licenses/gnome-shell-extension-vicinae/LICENSE"
+}

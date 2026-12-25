@@ -1,0 +1,22 @@
+# Maintainer: adelmonte
+
+pkgname=papertrail-cli
+pkgver=0.11.2
+pkgrel=1
+pkgdesc="Command-line client for Papertrail hosted log management service."
+arch=(any)
+url="http://github.com/papertrail/papertrail-cli"
+license=(MIT)
+depends=(ruby ruby-chronic ruby-ansi)
+options=('!emptydirs')
+noextract=(papertrail-0.11.2.gem)
+source=("https://rubygems.org/downloads/papertrail-$pkgver.gem")
+sha256sums=('1eea2e93c019bdc1ebc5bb4c8cd47ec931ec090848f6b41891fcbe0cd5831f9c')
+
+package() {
+  gem install --local --ignore-dependencies --no-user-install -i "$pkgdir/$(gem env gemdir)" -n \
+    "$pkgdir/usr/bin" "papertrail-$pkgver.gem"
+  rm "$pkgdir/$(gem env gemdir)/cache/papertrail-$pkgver.gem"
+  install -Dm644 "$pkgdir/$(gem env gemdir)/gems/papertrail-$pkgver/LICENSE" \
+    "$pkgdir/usr/share/licenses/papertrail-cli/LICENSE"
+}

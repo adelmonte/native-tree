@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=reuse
+pkgver=6.3.0
+pkgrel=1
+pkgdesc="Helper tool for providing and confirming copyright and licensing information"
+arch=(any)
+url="https://reuse.software/"
+license=(Apache-2.0 CC-BY-SA-4.0 CC0-1.0 GPL-3.0-or-later)
+depends=(
+  python
+  python-debian
+  python-license-expression
+  python-boolean.py
+  python-jinja
+  python-binaryornot
+  python-attrs
+  python-tomlkit
+  python-click
+)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-wheel
+  python-poetry-core
+  python-sphinx
+  python-sphinxcontrib-apidoc
+  python-myst-parser
+  python-sphinx-furo
+)
+optdepends=('git: git repository support' 'mercurial: mercurial repository support')
+source=("https://files.pythonhosted.org/packages/source/r/reuse/reuse-$pkgver.tar.gz")
+sha256sums=('5a6ca437057c07ca22a67256520e2783ab03b5524d3a4535603c3d49e3d4b001')
+
+build() {
+  cd reuse-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd reuse-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

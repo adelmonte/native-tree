@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=toipe
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="yet another typing test, but crab flavoured"
+arch=(x86_64)
+url="https://github.com/Samyak2/toipe"
+license=(MIT)
+makedepends=(cargo)
+source=("toipe-$pkgver.tar.gz::https://github.com/Samyak2/toipe/archive/v$pkgver.tar.gz")
+sha256sums=('fd1fdeffecdf5cb664d3b5c675ecde62476df689b2314c5c223eb988a1ef2209')
+
+prepare() {
+  cd "toipe-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "toipe-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  cd "toipe-$pkgver"
+  install -Dm755 target/release/toipe "$pkgdir/usr/bin/toipe"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/toipe/LICENSE"
+}

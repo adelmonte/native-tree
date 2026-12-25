@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=librius
+pkgver=0.5.1
+pkgrel=1
+pkgdesc="A fast, minimalist CLI to manage your personal book collection — built in Rust."
+arch=(x86_64)
+url="https://github.com/umpire274/librius"
+license=(MIT)
+depends=(sqlite)
+makedepends=(rust cargo)
+source=("librius-$pkgver.tar.gz::https://github.com/umpire274/librius/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('6bb8014ee7fcb36431f12a54e8880995fc9394901b234d0ca2e64df347a88a7c')
+
+prepare() {
+  cd "librius-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "librius-$pkgver"
+  cargo build --offline --release --locked
+}
+
+check() {
+  cd "librius-$pkgver"
+  cargo test --offline --release --locked
+}
+
+package() {
+  cd "librius-$pkgver"
+  install -Dm755 target/release/librius "$pkgdir/usr/bin/librius"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/librius/README.md"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/librius/CHANGELOG.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/librius/LICENSE"
+}

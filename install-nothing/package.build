@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=install-nothing
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="Terminal application that simulates installing things but doesn't actually install anything"
+arch=(x86_64)
+url="https://github.com/buyukakyuz/install-nothing"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/buyukakyuz/install-nothing.git#commit=df44e56d9683924a67b4c4b1ef4e3b6aad9e9692")
+sha256sums=('SKIP')
+
+prepare() {
+  cd install-nothing
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd install-nothing
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd install-nothing
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

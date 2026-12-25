@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-cdifflib
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="C-extension drop-in replacement for stdlib difflib (faster diff)"
+arch=(x86_64)
+url="https://github.com/mduggan/cdifflib"
+license=(BSD-3-Clause)
+depends=(python glibc)
+makedepends=(python-build python-installer python-wheel python-setuptools)
+source=("python-cdifflib-$pkgver.tar.gz::https://github.com/mduggan/cdifflib/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('f0628d6408a0b0a619bec6ad80dbd67e0d7098cd7303ec902efd0d890ee42f05')
+
+build() {
+  cd "cdifflib-$pkgver"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd "cdifflib-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-cdifflib/LICENSE"
+}

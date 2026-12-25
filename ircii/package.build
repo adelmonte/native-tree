@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=ircii
+pkgver=20260115
+pkgrel=1
+pkgdesc="IRC and ICB client that runs under most UNIX platforms."
+arch=(x86_64)
+url="http://www.eterna23.net/ircii/"
+license=(BSD-Source-Code)
+depends=(lftp ncurses)
+conflicts=(ircii-current)
+source=("http://ircii.warped.com/ircii-$pkgver.tar.gz")
+sha512sums=('318ea2eabc6c8aac331842eed450813788e9d5bb7f6789f0d145c8ec2b88b3a04d1cecb1f86b5997d768f40665ccc34b3e34995dd42e786a795141ea37796979')
+
+build() {
+  cd "ircii-$pkgver"
+  ./configure --prefix=/usr --mandir=/usr/share/man
+  make
+}
+
+package() {
+  cd "ircii-$pkgver"
+  make DESTDIR="$pkgdir/" libexecdir="$pkgdir/usr/bin" mandir="$pkgdir/usr/share/man/man1" install
+  install -Dm644 doc/Copyright "$pkgdir/usr/share/licenses/ircii/COPYRIGHT"
+}

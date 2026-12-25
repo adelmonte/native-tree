@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=python-pypdfium2
+pkgver=5.16.0
+pkgrel=1
+pkgdesc="Python bindings to PDFium (community package)"
+arch=(x86_64)
+url="https://github.com/pypdfium2-team"
+license=('Apache-2.0 OR BSD-3-Clause')
+depends=(python libpdfium)
+makedepends=(
+  git
+  pkgconf
+  python-build
+  python-installer
+  python-packaging
+  python-setuptools
+)
+optdepends=(
+  'python-numpy: NumPy views of rendered bitmaps'
+  'python-opencv: saving renders with OpenCV in the CLI'
+  'python-pillow: PIL image conversion and image saving in the CLI'
+  'python-tabulate: nicer table output in the CLI'
+)
+source=(
+  "pypdfium2::git+https://github.com/pypdfium2-team/pypdfium2.git#tag=$pkgver"
+  "pypdfium2-ctypesgen::git+https://github.com/pypdfium2-team/ctypesgen.git#commit=4f5d6e46aa40bb6bc55c5377434eee75ec0ef346"
+)
+sha256sums=(
+  '4e8ec7a83c884acc46e10bb3ccaba530fff96e6dadc1400ae4c7a4d3b502d589'
+  'ecd369d9dd6d640030c0088d8645afb1adede7117f9c4f46d48c431b9a93763b'
+)
+
+prepare() {
+  cd pypdfium2
+  ln -sfn "$srcdir/pypdfium2-ctypesgen" deps/ctypesgen
+}
+
+build() {
+  cd pypdfium2
+  export PDFIUM_PLATFORM=system-search
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  export PDFIUM_PLATFORM=system-search
+  cd pypdfium2
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSES/BSD-3-Clause.txt -t "$pkgdir/usr/share/licenses/python-pypdfium2"
+}

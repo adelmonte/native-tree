@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=libsha2
+pkgver=1.1.5
+pkgrel=1
+pkgdesc="SHA-2-family hashing library"
+arch=(x86_64)
+url="https://codeberg.org/maandree/libsha2"
+license=(custom:ISC)
+source=("libsha2-$pkgver.tar.gz::https://codeberg.org/maandree/libsha2/archive/$pkgver.tar.gz")
+sha256sums=('f4c8234a5c0516c562635bbb8e586e175d11f2028c6d95c15bbeaf3a02544639')
+
+build() {
+  cd libsha2
+  make CONFIGFILE=config-armv8.mk PREFIX=/usr
+}
+
+check() {
+  cd libsha2
+  make CONFIGFILE=config-armv8.mk CHECK_FLAGS=skip-huge check
+}
+
+package() {
+  cd libsha2
+  make CONFIGFILE=config-armv8.mk PREFIX=/usr DESTDIR="$pkgdir" install
+}

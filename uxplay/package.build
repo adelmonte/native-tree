@@ -1,0 +1,58 @@
+# Maintainer: adelmonte
+
+pkgname=uxplay
+pkgver=1.73.7
+pkgrel=1
+epoch=1
+pkgdesc="AirPlay Unix mirroring server"
+arch=(x86_64)
+url="https://github.com/FDH2/UxPlay"
+license=(GPL-3.0-or-later LGPL-2.1-or-later MIT)
+depends=(
+  glibc
+  libgcc
+  libstdc++
+  glib2
+  openssl
+  libplist
+  avahi
+  libx11
+  dbus
+  gstreamer
+  gst-plugins-base
+  gst-plugins-base-libs
+  gst-plugins-good
+  gst-plugins-bad
+  gst-libav
+)
+makedepends=(cmake)
+optdepends=(
+  'gst-plugin-va: VA-API hardware video decoding'
+  'python-gobject: Bluetooth LE beacon (uxplay-beacon.py)'
+  'python-psutil: Bluetooth LE beacon (uxplay-beacon.py)'
+  'python-dbus: Bluetooth LE beacon with BlueZ'
+  'python-pyserial: Bluetooth LE beacon with a BleuIO dongle'
+)
+source=(
+  "UxPlay-$pkgver.tar.gz::https://github.com/FDH2/UxPlay/archive/refs/tags/v$pkgver.tar.gz"
+  "uxplay.desktop"
+)
+sha256sums=(
+  '65feb8732de666a7161a9e562aa603a7f5fe0ebb890c2a30c5e1a9c85c76309f'
+  'bd9682ebc293b6325f7a91dc7e87b2471e5c1684fd81ff088a8c5f80ef0ccbc1'
+)
+
+build() {
+  cmake -B build -S "UxPlay-$pkgver" -W no-dev -D CMAKE_BUILD_TYPE=None -D CMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -d "$pkgdir/usr/lib/uxplay"
+  mv "$pkgdir/usr/bin/uxplay-beacon.py" "$pkgdir/usr/bin/uxplay_beacon_module_"*.py "$pkgdir/usr/lib/uxplay/"
+  ln -s /usr/lib/uxplay/uxplay-beacon.py "$pkgdir/usr/bin/uxplay-beacon.py"
+  install -Dm644 "UxPlay-$pkgver/lib/llhttp/LICENSE-MIT" \
+    "$pkgdir/usr/share/licenses/uxplay/llhttp-LICENSE-MIT"
+  install -Dm644 uxplay.desktop -t "$pkgdir/usr/share/applications"
+}

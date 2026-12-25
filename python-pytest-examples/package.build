@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-examples
+pkgver=0.0.18
+pkgrel=1
+pkgdesc="Pytest plugin for testing examples in docstrings and markdown files"
+arch=(any)
+url="https://github.com/pydantic/pytest-examples"
+license=(MIT)
+depends=(python python-black python-pytest python-ruff)
+makedepends=(python-build python-hatchling python-installer)
+source=("https://files.pythonhosted.org/packages/source/p/pytest-examples/pytest_examples-$pkgver.tar.gz")
+sha256sums=('9a464f007f805b113677a15e2f8942ebb92d7d3eb5312e9a405d018478ec9801')
+
+build() {
+  cd pytest_examples-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pytest_examples-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

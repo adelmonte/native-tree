@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=autotag-bin
+pkgver=4.1.7
+pkgrel=1
+pkgdesc="Automatic tagging and renaming of TV show episodes and movies"
+arch=(x86_64)
+url="https://github.com/jamerst/AutoTag"
+license=(MIT)
+depends=(gcc-libs glibc zlib)
+makedepends=(unzip)
+provides=(autotag)
+conflicts=(autotag)
+options=('!strip')
+source=(
+  "autotag-bin-${pkgver}_linux-x64.zip::https://github.com/jamerst/AutoTag/releases/download/v${pkgver}/autotag-v${pkgver}_linux-x64.zip"
+  "autotag-bin-${pkgver}_linux-x64.LICENSE::https://raw.githubusercontent.com/jamerst/AutoTag/refs/tags/v${pkgver}/LICENSE"
+)
+b2sums=(
+  '4d7b98ba3655e723aeb9fc8601acbbe76c6c22ed1a3f5fa48459a3b0bfb0440e6272c2a308e48a0c26f75c28b197e5b61d3706f15eae3207397792a781f0839f'
+  'd07bd39d4a2fb2574463c9f3b17e4b9075e8e5169a19d7499a0ed12e91b24075f6e33eba723b57019e43e261b8abb21d89b1e2f156c1d7170e4605e545302d10'
+)
+
+prepare() {
+  unzip "autotag-bin-${pkgver}_linux-x64.zip" -d "autotag-bin-$pkgver"
+  mv "autotag-bin-${pkgver}_linux-x64.LICENSE" "autotag-bin-$pkgver/LICENSE"
+}
+
+package() {
+  cd "autotag-bin-$pkgver"
+  install -Dm755 autotag -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/autotag-bin"
+}

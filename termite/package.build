@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=termite
+pkgver=16.17
+pkgrel=1
+pkgdesc="A simple VTE-based terminal"
+arch=(x86_64)
+url="https://github.com/barbuk/termite"
+license=(LGPL-2.1-only)
+depends=(gtk3 pcre2 gnutls vte-common)
+makedepends=(gperf 'meson>=1.0' ninja glib2-devel)
+backup=(etc/xdg/termite/config)
+source=("https://github.com/barbuk/termite/releases/download/v$pkgver/termite-v$pkgver.tar.zst")
+sha256sums=('026db619d4cce5d22e691a31c86d77b51cd89a2cbdfe11f55a6bb7030b378ab2')
+validpgpkeys=('9F59A49568EE372AF17E5452B6D01F84A7519939')
+
+build() {
+  buildbot-meson _build . -Dvte:_systemd=false
+  meson compile -C _build
+}
+
+package() {
+  meson install -C _build --skip-subprojects vte --destdir "$pkgdir"
+}

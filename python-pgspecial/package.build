@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-pgspecial
+pkgver=2.3.0
+pkgrel=1
+pkgdesc="Meta-commands handler for PostgreSQL"
+arch=(any)
+url="https://github.com/dbcli/pgspecial"
+license=(BSD-3-Clause)
+depends=(python python-click python-sqlparse python-psycopg)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+source=("git+https://github.com/dbcli/pgspecial.git#commit=3460cac48f3e88d220fd9ebac8b4c1125718ed9b")
+sha256sums=('SKIP')
+
+build() {
+  cd pgspecial
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pgspecial
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 License.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

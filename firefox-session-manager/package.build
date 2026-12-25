@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=firefox-session-manager
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="Manager for your Firefox sessions"
+arch=(x86_64)
+url="https://gitlab.com/Arisa_Snowbell/firefox-session-manager"
+license=(GPL3)
+makedepends=(cargo)
+source=("https://gitlab.com/Arisa_Snowbell/firefox-session-manager/-/archive/v$pkgver/firefox-session-manager-v$pkgver.tar.gz")
+sha256sums=('4301bf21cef5867df3fdfce1ea0c27d20ceb9a115d07ea1d40d166bdf54d752b')
+
+prepare() {
+  cd "firefox-session-manager-v$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "firefox-session-manager-v$pkgver"
+  cargo build --offline --release --target-dir target
+}
+
+package() {
+  cd "firefox-session-manager-v$pkgver"
+  install -Dm755 target/release/firefox-session-manager "$pkgdir/usr/bin/fsm"
+}

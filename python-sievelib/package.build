@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=python-sievelib
+pkgver=1.7.0
+pkgrel=1
+pkgdesc="Client-side Sieve and Managesieve library written in Python"
+arch=(any)
+url="https://github.com/tonioo/sievelib"
+license=(MIT)
+depends=('python>=3.10')
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+  python-typing_extensions
+)
+checkdepends=(python-pytest)
+source=("python-sievelib-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/s/sievelib/sievelib-$pkgver.tar.gz")
+sha256sums=('b7e55e9c61e15a3f1c43e2e40cf80daae280f3eb52099759d9f7822456d3b8cd')
+
+prepare() {
+  cd "sievelib-$pkgver"
+  sed -i 2d MANIFEST.in
+  rm -rf sievelib.egg-info
+}
+
+build() {
+  cd "sievelib-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "sievelib-$pkgver"
+  pytest -x --disable-warnings
+}
+
+package() {
+  cd "sievelib-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -d "$pkgdir/usr/share/licenses/python-sievelib/"
+  ln -s \
+    "$(python -c 'import site; print(site.getsitepackages()[0])')/sievelib-$pkgver.dist-info/COPYING" \
+    "$pkgdir/usr/share/licenses/python-sievelib/LICENSE"
+}

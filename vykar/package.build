@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=vykar
+pkgver=0.31.0
+pkgrel=1
+pkgdesc="Fast, encrypted, deduplicated backups in Rust"
+arch=(x86_64)
+url="https://github.com/borgbase/vykar"
+license=(GPL-3.0-or-later)
+depends=(glibc libgcc libstdc++ freetype2 gtk3 fontconfig gdk-pixbuf2 glib2 xdotool)
+makedepends=(cargo cairo pango atk)
+source=("vykar-$pkgver.tar.gz::https://github.com/borgbase/vykar/archive/v$pkgver.tar.gz")
+b2sums=('2ac5a227c8f54cfad0541ce7a0ef4aceb9cdb490e5a989ad1aea8d73a4092afa391b4f3ab25e8d7ecc40e9b7cd04375e5268a1a20b30fc935371cf405e7ffb78')
+
+prepare() {
+  cd "vykar-$pkgver"
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd "vykar-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export CFLAGS=' -ffat-lto-objects'
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  export CFLAGS=' -ffat-lto-objects'
+  cd "vykar-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "vykar-$pkgver"
+  install -Dm755 target/release/vykar target/release/vykar-server target/release/vykar-gui -t \
+    "$pkgdir/usr/bin/"
+  install -Dm644 vykar.example.yaml -t "$pkgdir/etc/vykar/"
+  install -Dm644 crates/vykar-gui/linux/vykar-gui.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm644 docs/public/images/logo-colored-gradient.svg \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/vykar-gui.svg"
+}

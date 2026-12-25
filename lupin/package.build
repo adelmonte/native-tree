@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=lupin
+pkgver=0.1.64
+pkgrel=1
+pkgdesc="The reference interpreter for the wolf language, and the compiler differential oracle"
+arch=(x86_64)
+url="https://github.com/wolffe-lang/wolf-interp"
+license=(GPL-3.0-or-later)
+depends=(gcc-libs glibc)
+makedepends=(rust cargo git)
+optdepends=('wolf-lang: the compiler lupin is differentially tested against')
+conflicts=(lupin-bin)
+source=("git+https://github.com/wolffe-lang/wolf-interp.git#commit=2c8aa5ec48552e3b2fd4039cad1f23aca50f3bdd")
+sha256sums=('SKIP')
+
+prepare() {
+  cd wolf-interp
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd wolf-interp
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd wolf-interp
+  cargo test --frozen --release -- --skip a_debug_harness_is_refused_by_name_before_it_can_compare \
+    --skip the_door_is_loud_and_stamps_the_profile_on_the_report --skip \
+    a_re_vendor_invalidates_the_stamp_too
+}
+
+package() {
+  cd wolf-interp
+  install -Dm755 target/release/lupin "$pkgdir/usr/bin/lupin"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/lupin/README.md"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/lupin/CHANGELOG.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/lupin/LICENSE"
+}

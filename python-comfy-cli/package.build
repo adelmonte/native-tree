@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=python-comfy-cli
+pkgver=1.32.0
+pkgrel=1
+pkgdesc="Command Line Interface for Managing ComfyUI"
+arch=(any)
+url="https://github.com/Comfy-Org/comfy-cli"
+license=(GPL-3.0-only)
+depends=(
+  python-httpx
+  python-requests
+  python-cookiecutter
+  python-charset-normalizer
+  python-gitpython
+  python-mixpanel
+  python-pathspec
+  python-psutil
+  python-pyyaml
+  python-posthog
+  python-rich
+  python-semver
+  python-questionary
+  python-tomlkit
+  python-typer
+  python-websocket-client
+)
+makedepends=(python-build python-installer uv)
+optdepends=('aria2: aria2 RPC download backend' git-lfs)
+source=("comfy-cli-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/c/comfy-cli/comfy_cli-$pkgver.tar.gz")
+sha256sums=('087d0fe5032a2f6b9532c1c01c459b1c5896ab4af4ec0dfb91510a5f78798ea8')
+
+prepare() {
+  sed -i -e '/"typing-extensions/d' -e '/"ruff",/d' "comfy_cli-$pkgver/pyproject.toml"
+}
+
+build() {
+  cd "comfy_cli-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "comfy_cli-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-comfy-cli/LICENSE"
+}

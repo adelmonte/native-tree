@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyclibrary
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="C parser and bindings automation for Python"
+arch=(any)
+url="https://github.com/MatthieuDartiailh/pyclibrary"
+license=(MIT)
+depends=(python python-pyparsing)
+makedepends=(python-build python-installer python-hatchling python-hatch-vcs)
+source=("https://files.pythonhosted.org/packages/source/p/pyclibrary/pyclibrary-$pkgver.tar.gz")
+sha256sums=('5c33fd723d79b5f77f442c26fa0fb50786813622f037515864313caad9705760')
+
+build() {
+  cd pyclibrary-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pyclibrary-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

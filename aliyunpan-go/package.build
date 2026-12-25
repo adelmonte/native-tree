@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=aliyunpan-go
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="阿里云盘命令行客户端，支持webdav文件服务，支持JavaScript插件，支持同步备份功能。"
+arch=(x86_64)
+url="https://github.com/tickstep/aliyunpan"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(go)
+conflicts=(aliyunpan-go-bin aliyunpan-go-git)
+source=("aliyunpan-go-$pkgver.tar.gz::https://github.com/tickstep/aliyunpan/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('b68726a13bcaba6353b1c89950695a71397ad2c722aa25750b82583701121fdd')
+
+prepare() {
+  cd "aliyunpan-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "aliyunpan-$pkgver"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  export CGO_LDFLAGS="$LDFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  go build -o ./aliyunpan-go -ldflags "-s -w -X main.Version=v$pkgver"
+}
+
+package() {
+  cd "aliyunpan-$pkgver"
+  install -Dm755 aliyunpan-go "$pkgdir/usr/bin/aliyunpan-go"
+}

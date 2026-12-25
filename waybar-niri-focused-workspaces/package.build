@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=waybar-niri-focused-workspaces
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Waybar module showing the niri workspaces of the focused output on every bar"
+arch=(x86_64)
+url="https://github.com/pentago/waybar-niri-focused-workspaces-module"
+license=(MIT)
+depends=(gcc-libs glib2 glibc gtk3)
+makedepends=(cargo scdoc)
+optdepends=('niri: the compositor this module talks to')
+source=("waybar-niri-focused-workspaces-$pkgver.tar.gz::https://github.com/pentago/waybar-niri-focused-workspaces-module/archive/v$pkgver.tar.gz")
+sha256sums=('b3fd9d4d6df50761e291079e1cbe2cba99cd4c44f6c05fb863378242581e71b4')
+
+prepare() {
+  cd "waybar-niri-focused-workspaces-module-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "waybar-niri-focused-workspaces-module-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+  make man/waybar-niri-focused-workspaces.5
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "waybar-niri-focused-workspaces-module-$pkgver"
+  cargo test --frozen --release
+}
+
+package() {
+  export CARGO_TARGET_DIR=target
+  cd "waybar-niri-focused-workspaces-module-$pkgver"
+  make PREFIX=/usr DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/waybar-niri-focused-workspaces/"
+}

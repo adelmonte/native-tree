@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=restic-rest-server
+pkgver=0.14.0
+pkgrel=1
+pkgdesc="High-performance HTTP server that implements restic's REST backend API"
+arch=(x86_64)
+url="https://github.com/restic/rest-server"
+license=(BSD)
+makedepends=(go)
+optdepends=('apache: htpasswd manipulation')
+source=("restic-rest-server-$pkgver.tar.gz::https://github.com/restic/rest-server/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('578a8872e60060aeece99366fe7eadd0d694e3052a1553a309c5fd100d753c3b0c90f8fd231c1f338fc8c8b70553b00a3ba44b029361629e359bb1cf28742caf')
+
+prepare() {
+  cd "rest-server-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "rest-server-$pkgver"
+  go build -buildmode=pie -trimpath -ldflags="-linkmode=external -extldflags \"$LDFLAGS\"" \
+    -mod=readonly -modcacherw -o restic-rest-server ./cmd/rest-server
+}
+
+check() {
+  cd "rest-server-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "rest-server-$pkgver"
+  install -Dm755 restic-rest-server -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/restic-rest-server"
+  install -Dm644 {CHANGELOG,README}.md -t "$pkgdir/usr/share/doc/restic-rest-server"
+}

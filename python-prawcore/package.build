@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-prawcore
+pkgver=4.0.0
+pkgrel=1
+pkgdesc="Low-level communication layer for PRAW 4+."
+arch=(any)
+url="https://github.com/praw-dev/prawcore"
+license=(BSD-2-Clause)
+depends=(python python-requests)
+makedepends=(git python-build python-installer python-hatchling)
+source=("https://files.pythonhosted.org/packages/source/p/prawcore/prawcore-$pkgver.tar.gz")
+sha256sums=('c7e4d6e1b71e2b9c88680aee467e3e07d22df4c91bb01488ce2a3ab43d76b076')
+
+build() {
+  cd prawcore-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd prawcore-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

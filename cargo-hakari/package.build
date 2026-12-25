@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-hakari
+pkgver=0.9.14
+pkgrel=1
+pkgdesc="Manage workspace-hack packages to speed up builds in large workspaces"
+arch=(x86_64)
+url="https://github.com/facebookincubator/cargo-guppy"
+license=(MIT Apache)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("cargo-hakari-$pkgver.tar.gz::https://github.com/facebookincubator/cargo-guppy/archive/cargo-hakari-$pkgver.tar.gz")
+sha512sums=('83fd807c65554fa2ad17ebea05286bb97951c370bdf1301ae993e6c6d48930e24ba0ce392940caa14782d4a464126a57afadcd9ddfaf8a2917c95e8c81e6941c')
+
+prepare() {
+  mv "cargo-guppy-cargo-hakari-$pkgver" "cargo-hakari-$pkgver"
+  cd "cargo-hakari-$pkgver/tools/cargo-hakari"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "cargo-hakari-$pkgver/tools/cargo-hakari"
+  export CFLAGS=' -ffat-lto-objects'
+  cargo build --release --frozen
+}
+
+check() {
+  export CFLAGS=' -ffat-lto-objects'
+  cd "cargo-hakari-$pkgver/tools/cargo-hakari"
+  cargo test --frozen
+}
+
+package() {
+  cd "cargo-hakari-$pkgver"
+  install -Dm755 target/release/cargo-hakari -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/cargo-hakari"
+  install -Dm644 LICENSE-MIT -t "$pkgdir/usr/share/licenses/cargo-hakari"
+}

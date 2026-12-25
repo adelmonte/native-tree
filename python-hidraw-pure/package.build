@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-hidraw-pure
+pkgver=1.2
+pkgrel=1
+pkgdesc="Pythonic binding for Linux's hidraw ioctls"
+arch=(any)
+url="https://github.com/vpelletier/python-hidraw"
+license=(GPL-2.0-or-later)
+depends=(python python-ioctl-opt)
+makedepends=(python-build python-installer python-setuptools python-wheel git)
+conflicts=(python-hidapi)
+source=("git+https://github.com/vpelletier/python-hidraw.git#commit=af6527160d2c0c0f61d737f383e35fd767ce25be")
+sha256sums=('SKIP')
+
+build() {
+  cd python-hidraw
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd python-hidraw
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}

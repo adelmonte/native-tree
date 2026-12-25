@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=emcee
+pkgver=0.9.1
+pkgrel=1
+pkgdesc="Connect agents to APIs"
+arch=(x86_64)
+url="https://github.com/mattt/emcee"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/mattt/emcee.git#commit=ea5124e9b9fe923cab4eb43415f1fd963a06e5c9")
+sha256sums=('SKIP')
+
+prepare() {
+  cd emcee
+  go mod download -modcacherw
+}
+
+build() {
+  cd emcee
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X main.version=$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd emcee
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

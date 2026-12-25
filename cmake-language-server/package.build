@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=cmake-language-server
+pkgver=0.1.11
+pkgrel=1
+pkgdesc="Python based cmake language server"
+arch=(any)
+url="https://github.com/regen100/cmake-language-server"
+license=(MIT)
+depends=(python-pygls cmake-format cmake)
+makedepends=(python-build python-installer python-pdm-backend)
+source=("cmake-language-server-$pkgver.tar.gz::https://github.com/regen100/cmake-language-server/archive/v$pkgver.tar.gz")
+sha256sums=('67c0ae4749d367f5f3c79f969ae1355f6dac6c287ac9bbfb2e2adcfbe57f7013')
+
+prepare() {
+  find "$srcdir/cmake-language-server-$pkgver" -type f -name '*.py' -exec sed -i \
+    's/from pygls.server/from pygls.lsp.server/' {} +
+}
+
+build() {
+  cd "cmake-language-server-$pkgver"
+  PDM_BUILD_SCM_VERSION="$pkgver" python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "cmake-language-server-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/cmake-language-server/LICENSE"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=ratherapia
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="blends ambient sound, rain textures, reactive terminal particles, and an optional inline 3D rat scene into a quiet TUI instrument."
+arch=(x86_64)
+url="https://github.com/ozzyocak/ratherapia"
+license=(MIT)
+makedepends=(cargo)
+conflicts=(ratherapia-git)
+source=("ratherapia-$pkgver.tar.gz::https://github.com/ozzyocak/ratherapia/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('d7d6e71495ef591735a75312492c39d0dafa2ae66ce8f424f312338ec245532d')
+
+prepare() {
+  cd "ratherapia-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "ratherapia-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "ratherapia-$pkgver"
+  install -Dm755 target/release/ratherapia "$pkgdir/usr/bin/ratherapia"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/ratherapia/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/ratherapia/"
+}

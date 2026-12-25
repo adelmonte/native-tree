@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=hex
+_pkgname=hx
+pkgver=0.7.1
+pkgrel=1
+pkgdesc="Futuristic take on hexdump"
+arch=(x86_64)
+url="https://github.com/sitkevij/hex"
+license=(MIT)
+depends=(
+  'glibc'
+  'libgcc'
+)
+makedepends=('cargo')
+source=($pkgname-$pkgver.tar.gz::https://github.com/sitkevij/hex/archive/v${pkgver}.tar.gz)
+sha512sums=('724f84a643304b414d1773519b7a541623eeb9dade1290ef77ecad693364708b0b50bc1cb0270ddf7d9b4b6a3df7a0db68bf0f54959a16706d6c2a07e7f0e1c2')
+
+prepare() {
+  cd "$srcdir/$pkgname-$pkgver"
+
+  cargo fetch --locked
+}
+
+build() {
+  cd "$srcdir/$pkgname-$pkgver"
+
+  cargo build --release --frozen
+}
+
+check() {
+  cd "$srcdir/$pkgname-$pkgver"
+
+  cargo build --frozen
+  cargo test --frozen
+}
+
+package() {
+  cd "$srcdir/$pkgname-$pkgver"
+
+  install -Dm755 "target/release/$_pkgname" "$pkgdir/usr/bin/$_pkgname"
+  install -Dm644 LICENSE "$pkgdir"/usr/share/licenses/$pkgname/LICENSE
+  install -Dm644 README.md "$pkgdir"/usr/share/doc/$pkgname/README.md
+  install -Dm644 "$_pkgname.1" "$pkgdir/usr/share/man/man1/$_pkgname.1"
+}
+
+# vim:set ts=2 sw=2 et:

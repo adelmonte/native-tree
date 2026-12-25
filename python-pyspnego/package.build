@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyspnego
+pkgver=0.12.4
+pkgrel=1
+pkgdesc="SPNEGO Authentication library"
+arch=(any)
+url="https://github.com/jborean93/pyspnego"
+license=(MIT)
+depends=(python-cryptography)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=(
+  'python-gssapi: Kerberos support'
+  'python-krb5: Kerberos support'
+  'python-ruamel-yaml: YAML configuration'
+)
+source=("https://files.pythonhosted.org/packages/source/p/pyspnego/pyspnego-$pkgver.tar.gz")
+sha256sums=('acb314d6ca5c9ce87994b1eebbe2d8b687e0d564f9d650b306afb4c8f9c2ffd5')
+
+build() {
+  cd pyspnego-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pyspnego-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

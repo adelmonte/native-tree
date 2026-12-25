@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=python-forgekit
+pkgver=0.10.0
+pkgrel=1
+pkgdesc="Shared Textual TUI shell library for the Forge Suite — menu bar, dialogs, settings forms and save flows, a start-up check, a centred password box, Catppuccin theme"
+arch=(any)
+url="https://github.com/jetomev/forge-suite/tree/main/forgekit"
+license=(GPL3)
+depends=(python python-textual python-rich python-pyte)
+optdepends=(
+  'python-gobject: the polkit password asked inside the app (grubForge)'
+  'polkit: the same'
+)
+source=(
+  "forgekit-$pkgver.tar.gz::https://github.com/jetomev/forge-suite/releases/download/forgekit-v$pkgver/forgekit-$pkgver.tar.gz"
+  "forgekit-$pkgver.tar.gz.asc::https://github.com/jetomev/forge-suite/releases/download/forgekit-v$pkgver/forgekit-$pkgver.tar.gz.asc"
+)
+sha256sums=('8a64cca88613c04fd23a4281f510eb6c36201247ddeb8bacbd12bdb3e8454bf5' 'SKIP')
+validpgpkeys=('32E1D2AB9380BFD6BFE3BC1EAC2A3407CC070F9E')
+
+package() {
+  cd "forgekit-$pkgver"
+  find forgekit -type d -name __pycache__ -exec rm -rf {} + || true
+  install -d "$pkgdir$(python -c 'import site; print(site.getsitepackages()[0])')"
+  cp -r forgekit "$pkgdir$(python -c 'import site; print(site.getsitepackages()[0])')/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-forgekit/LICENSE"
+}

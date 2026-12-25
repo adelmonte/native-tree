@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=kubetrim
+pkgver=0.0.2
+pkgrel=1
+pkgdesc="Trim your KUBECONFIG automatically"
+arch=(x86_64)
+url="https://github.com/alexellis/kubetrim"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/alexellis/kubetrim.git#commit=6ae80fe7043eceb6bab328449bb88b4b92a01e2d")
+sha256sums=('SKIP')
+
+prepare() {
+  cd kubetrim
+  go mod download -modcacherw
+}
+
+build() {
+  cd kubetrim
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X github.com/alexellis/kubetrim/pkg.Version=$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd kubetrim
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

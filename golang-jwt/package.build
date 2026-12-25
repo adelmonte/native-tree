@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=golang-jwt
+pkgver=5.3.1
+pkgrel=1
+pkgdesc="Go JWT simple CLI to sign, verify and show tokens."
+arch=(x86_64)
+url="https://golang-jwt.github.io/jwt/"
+license=(MIT)
+makedepends=(go)
+conflicts=(golang-jwt-git)
+source=("https://github.com/golang-jwt/jwt/archive/refs/tags/v$pkgver.tar.gz")
+sha512sums=('e730a0aae7af5243016ac71290687b41b185a01956c2690ca4c8a7ec9fd9a3d8f57d4a0ce4a8b8e633ee313662b0d9a622a72d86ae8c1c541946a7fe85f3284b')
+
+prepare() {
+  cd "jwt-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "jwt-$pkgver"
+  GOPATH="$srcdir" go mod download
+  GOPATH="$srcdir" go build -trimpath -buildmode=pie -mod=readonly -modcacherw -ldflags '-s -w' -o \
+    jwt ./cmd/jwt
+}
+
+package() {
+  cd "jwt-$pkgver"
+  install -Dm755 jwt "$pkgdir/usr/bin/golang-jwt"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/golang-jwt/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/golang-jwt/LICENSE"
+}

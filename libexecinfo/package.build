@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=libexecinfo
+pkgver=1.1.0.28
+pkgrel=1
+pkgdesc="BSD-licensed clone of backtrace facility found in GNU libc"
+arch=(x86_64)
+url="https://github.com/fam007e/libexecinfo"
+license=(BSD)
+depends=(glibc)
+makedepends=(python)
+provides=(libexecinfo.so)
+conflicts=(libexecinfo-git)
+options=(staticlibs)
+source=("libexecinfo-$pkgver.tar.gz::https://github.com/fam007e/libexecinfo/releases/download/v$pkgver/libexecinfo-$pkgver.tar.gz")
+sha256sums=('b5e0f336aa11badb82dc045697c1f4e6f4011434ac3305b3a73a6d0ea605265f')
+
+build() {
+  cd "libexecinfo-$pkgver"
+  make PREFIX=/usr LIBDIR=/usr/lib INCLUDEDIR=/usr/include/libexecinfo all libexecinfo.pc
+}
+
+check() {
+  cd "libexecinfo-$pkgver"
+  make test
+}
+
+package() {
+  cd "libexecinfo-$pkgver"
+  make install DESTDIR="$pkgdir" PREFIX=/usr LIBDIR=/usr/lib INCLUDEDIR=/usr/include/libexecinfo
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/libexecinfo/LICENSE"
+}

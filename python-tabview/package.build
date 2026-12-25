@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-tabview
+pkgver=1.5.0
+pkgrel=1
+pkgdesc="A curses command-line CSV and list (tabular data) viewer"
+arch=(any)
+url="https://github.com/TabViewer/tabview"
+license=(MIT)
+depends=(python)
+makedepends=(git python-build python-installer python-hatchling)
+source=("https://files.pythonhosted.org/packages/source/t/tabview/tabview-$pkgver.tar.gz")
+sha256sums=('d28f1a638c5bcf01280b8fc292a83caa872a5001293f04dcb35a9afe60bd7c96')
+
+build() {
+  cd tabview-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd tabview-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

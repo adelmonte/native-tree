@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-pydevicetree
+pkgver=0.0.13
+pkgrel=1
+pkgdesc="This is a Python 3 library for parsing, querying, and modifying Devicetree Source v1 files as described in the Devicetree Specification v0.2."
+arch=(any)
+url="https://pypi.org/project/pydevicetree"
+license=(Apache-2.0)
+depends=(python python-pyparsing)
+makedepends=(python-build python-installer python-wheel python-setuptools)
+options=('!strip')
+source=("pydevicetree-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/p/pydevicetree/pydevicetree-$pkgver.tar.gz")
+sha256sums=('5700c05df89bad8fd729c11aa6f764a3323bcb3796f13b32481ae34445cfc1b7')
+
+build() {
+  cd "pydevicetree-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "pydevicetree-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  rm -rf "$pkgdir/usr/lib/python"*/site-packages/tests/
+}

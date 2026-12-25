@@ -9,7 +9,8 @@ pkgdesc='A C standard library implementation intended for use on embedded system
 arch=(any)
 url='https://www.sourceware.org/newlib/'
 license=(BSD)
-makedepends=($_target-gcc)
+choices=('nls: other languages than English')
+makedepends=($_target-gcc $(pick nls gettext))
 options=(!emptydirs !strip)
 source=(https://sourceware.org/pub/newlib/newlib-$_upstream_ver.tar.gz)
 sha256sums=('6ff27e3bf022666f43f7802255be680eeff722ac181b1725d21e2e8318604ee3')
@@ -28,7 +29,7 @@ build() {
     --enable-newlib-register-fini \
     --enable-newlib-retargetable-locking \
     --disable-newlib-supplied-syscalls \
-    --disable-nls
+    $(pick nls --enable-nls --disable-nls)
   make
 
   export CFLAGS_FOR_TARGET='-g -Os -ffunction-sections -fdata-sections'
@@ -47,7 +48,7 @@ build() {
     --enable-lite-exit \
     --enable-newlib-global-atexit \
     --enable-newlib-nano-formatted-io \
-    --disable-nls
+    $(pick nls --enable-nls --disable-nls)
   make
 }
 

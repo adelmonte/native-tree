@@ -1,0 +1,56 @@
+# Maintainer: adelmonte
+
+pkgname=mvt
+pkgver=2026.12.17
+pkgrel=1
+pkgdesc="Mobile Verification Toolkit, a forensics tool looking for signs of device compromise"
+arch=(any)
+url="https://github.com/mvt-project/mvt"
+license=(MVT-1.1)
+depends=(
+  androidqf
+  libusb
+  python
+  python-adb-shell
+  python-appdirs
+  python-betterproto2
+  python-click
+  python-cryptography
+  python-dateutil
+  python-fastpbkdf2
+  python-iphone-backup-decrypt
+  python-libusb1
+  python-packaging
+  python-pyahocorasick
+  python-pycryptodome
+  python-pydantic
+  python-pydantic-settings
+  python-requests
+  python-rich
+  python-simplejson
+  python-tld
+  python-tqdm
+  python-yaml
+)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/m/mvt/mvt-$pkgver.tar.gz")
+sha256sums=('dd10b15fa56ada40e7a8e8cdc52654e07cfe7ce1335b09d80c4618f8caa752e0')
+
+build() {
+  cd mvt-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd mvt-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

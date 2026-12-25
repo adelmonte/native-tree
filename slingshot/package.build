@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=slingshot
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Lightweight command line tool to quickly navigate across folders"
+arch=(x86_64)
+url="https://github.com/caio-ishikawa/slingshot"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/caio-ishikawa/slingshot.git#commit=c68f4bfb6e39c1dbed625e1f60dc3b5df4797f71")
+sha256sums=('SKIP')
+
+prepare() {
+  cd slingshot
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd slingshot
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd slingshot
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

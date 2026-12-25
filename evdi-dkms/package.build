@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=evdi-dkms
+pkgver=1.15.1
+pkgrel=1
+pkgdesc="Kernel module to enable management of multiple screens"
+arch=(x86_64)
+url="https://github.com/DisplayLink/evdi"
+license=(GPL-2.0-only LGPL-2.1-only MIT)
+depends=(dkms)
+makedepends=(libdrm pybind11 python-setuptools)
+optdepends=('python: for pyevdi')
+provides=('evdi=1.15.1')
+conflicts=(evdi python-pyevdi)
+source=("evdi-$pkgver.tar.gz::https://github.com/DisplayLink/evdi/archive/v$pkgver/evdi-$pkgver.tar.gz")
+sha256sums=('b120df303d14be09062157aab17a8598746c0caf2e076ff3388b4091186cf2d9')
+
+prepare() {
+  sed -E -e /^CLEAN=/d -i "evdi-$pkgver/module/dkms.conf"
+}
+
+build() {
+  cd "evdi-$pkgver"
+  (
+    cd library
+    make
+  )
+  (
+    cd pyevdi
+    make
+  )
+}
+
+package() {
+  cd "evdi-$pkgver"
+  make -C library install DESTDIR="$pkgdir" PREFIX=/usr
+  install -Dm644 library/evdi_lib.h -t "$pkgdir/usr/include/"
+  make -C pyevdi install DESTDIR="$pkgdir" PREFIX=/usr
+  install -d "$pkgdir/usr/src/evdi-$pkgver"
+  cp -a module/* "$pkgdir/usr/src/evdi-$pkgver/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/evdi-dkms/LICENSE.MIT"
+  install -Dm644 library/LICENSE "$pkgdir/usr/share/licenses/evdi-dkms/LICENSE.LGPL-2.1-only"
+  install -Dm644 module/LICENSE "$pkgdir/usr/share/licenses/evdi-dkms/LICENSE.GPL-2.0-only"
+}

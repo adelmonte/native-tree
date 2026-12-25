@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=termagotchi
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="A terminal-based Tamagotchi simulation written in Go, featuring a beautiful TUI interface."
+arch=(x86_64)
+url="https://github.com/ezeoleaf/termagotchi"
+license=(MIT)
+makedepends=(go git)
+source=("termagotchi-$pkgver.tar.gz::https://github.com/ezeoleaf/termagotchi/archive/v$pkgver.tar.gz")
+sha256sums=('6926a5f7df755c4a7c0f18f3be95cb2e7cc55c75889b9862aca12107736f81f9')
+
+build() {
+  cd "termagotchi-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  make
+}
+
+package() {
+  cd "termagotchi-$pkgver"
+  install -Dm755 bin/termagotchi "$pkgdir/usr/bin/termagotchi"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/termagotchi/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/termagotchi/LICENSE"
+}

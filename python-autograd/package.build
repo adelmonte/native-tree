@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=python-autograd
+pkgver=1.8.0
+pkgrel=1
+pkgdesc="Efficiently computes derivatives of numpy code"
+arch=(any)
+url="https://github.com/HIPS/autograd"
+license=(MIT)
+depends=(python python-numpy python-scipy)
+makedepends=(
+  python-build
+  python-hatchling
+  python-installer
+  python-setuptools
+  python-wheel
+)
+checkdepends=(python-pytest)
+source=("https://pypi.org/packages/source/a/autograd/autograd-$pkgver.tar.gz")
+sha256sums=('107374ded5b09fc8643ac925348c0369e7b0e73bbed9565ffd61b8fd04425683')
+
+build() {
+  cd "autograd-$pkgver"
+  python -m build -wn
+}
+
+check() {
+  cd "autograd-$pkgver"
+  PYTHONPATH=. pytest tests
+}
+
+package() {
+  cd "autograd-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 license.txt "$pkgdir/usr/share/licenses/python-autograd/license.txt"
+}

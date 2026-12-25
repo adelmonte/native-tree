@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=cuenv
+pkgver=0.94.0
+pkgrel=1
+pkgdesc=""
+arch=(x86_64)
+url="https://github.com/cuenv/cuenv"
+license=(AGPL-3.0-only)
+depends=(glibc sqlite xz zstd)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/cuenv/cuenv.git#commit=2e479314e5e76fa587b2bb9902b36e5a49995535")
+sha256sums=('SKIP')
+
+prepare() {
+  cd cuenv
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd cuenv
+  cargo build --release --locked --offline --package=cuenv
+}
+
+package() {
+  cd cuenv
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

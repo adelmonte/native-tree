@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-test-mock-guard
+pkgver=0.10
+pkgrel=1
+pkgdesc="Simple mock test library using RAII."
+arch=(any)
+url="https://metacpan.org/release/Test-Mock-Guard"
+license=(GPL)
+depends=(perl-class-load)
+makedepends=(perl-module-build)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/X/XA/XAICRON/Test-Mock-Guard-$pkgver.tar.gz")
+sha256sums=('7f228a63f8d6ceb92aa784080a13e85073121b2835eca06d794f9709950dbd3d')
+
+build() {
+  cd Test-Mock-Guard-$pkgver
+  perl Build.PL installdirs=vendor
+  ./Build
+}
+
+check() {
+  cd Test-Mock-Guard-$pkgver
+  ./Build test
+}
+
+package() {
+  cd Test-Mock-Guard-$pkgver
+  ./Build install destdir="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

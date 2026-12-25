@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=coreuniverse
+pkgver=5.0.0
+pkgrel=1
+pkgdesc="Shows information about apps from the C Suite"
+arch=(x86_64)
+url="https://gitlab.com/cubocore/coreapps/coreuniverse"
+license=(GPL-3.0-or-later)
+depends=(qt6-base hicolor-icon-theme libcprime)
+makedepends=(cmake ninja)
+source=("https://gitlab.com/cubocore/coreapps/coreuniverse/-/archive/v$pkgver/coreuniverse-v$pkgver.tar.gz")
+sha256sums=('1ea573c7848c16c643c3a4828b18688cfe30c68a20eede4f054f828432f0abc0')
+
+prepare() {
+  mkdir -p build
+}
+
+build() {
+  cd build
+  cmake "../coreuniverse-v$pkgver" -GNinja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib
+  ninja
+}
+
+package() {
+  cd build
+  DESTDIR="$pkgdir" ninja install
+}

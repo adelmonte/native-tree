@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-fcgi-client
+pkgver=0.09
+pkgrel=1
+pkgdesc="client library for fastcgi protocol"
+arch=(any)
+url="https://metacpan.org/release/FCGI-Client"
+license=(PerlArtistic GPL)
+depends=('perl>=5.8.1' 'perl-moo>=2' perl-type-tiny)
+makedepends=('perl-module-build-tiny>=0.035')
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/T/TO/TOKUHIROM/FCGI-Client-$pkgver.tar.gz")
+sha256sums=('d537cb09ce5aab3f447a6bb4415e46cc06efe01611cd56289b5582bdb46221e8')
+
+build() {
+  cd FCGI-Client-$pkgver
+  perl Build.PL installdirs=vendor
+  ./Build
+}
+
+check() {
+  cd FCGI-Client-$pkgver
+  ./Build test
+}
+
+package() {
+  cd FCGI-Client-$pkgver
+  ./Build install destdir="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

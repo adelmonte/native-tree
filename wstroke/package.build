@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=wstroke
+pkgver=2.4.0
+pkgrel=1
+pkgdesc="a mouse gesture plug-in for wayfire. port of easystroke"
+arch=(x86_64)
+url="https://github.com/dkondor/wstroke"
+license=(ISC)
+depends=('wayfire>=0.10' 'wayfire<0.11' wlroots0.19 cairo glib2 gtk3 gtkmm3 boost-libs)
+makedepends=(git meson ninja vala boost)
+optdepends=(wcm 'libinput>=1.17')
+conflicts=(wstroke-git)
+source=("wstroke-$pkgver.tar.gz::https://github.com/dkondor/wstroke/archive/v$pkgver.tar.gz")
+sha256sums=('8324efeea450b3bf5670b66f15a2a02ba87654fbd66752b1d57248a23f12da19')
+
+build() {
+  cd "wstroke-$pkgver"
+  meson setup build --prefix=/usr
+  ninja -C build
+}
+
+package() {
+  cd "wstroke-$pkgver"
+  DESTDIR="$pkgdir/" ninja -C build install
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/wstroke/LICENSE"
+}

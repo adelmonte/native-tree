@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=tcp_pubsub
+pkgver=2.0.1
+pkgrel=1
+pkgdesc="TCP based publish-subscribe library for C++"
+arch=(x86_64)
+url="https://github.com/eclipse-ecal/tcp_pubsub"
+license=(MIT)
+depends=(gcc-libs glibc)
+makedepends=(asio cmake recycle gtest)
+source=("tcp_pubsub-$pkgver.tar.gz::https://github.com/eclipse-ecal/tcp_pubsub/archive/v$pkgver.tar.gz")
+sha256sums=('5631a65534073fbcef8e241bb0fffff9e88be54481c624a1c5a9ecf7d5b80a03')
+
+build() {
+  cmake -S "tcp_pubsub-$pkgver" -B build -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr \
+    -DBUILD_SHARED_LIBS=ON -DTCP_PUBSUB_BUILD_SAMPLES=OFF -DTCP_PUBSUB_BUILD_TESTS=ON \
+    -DTCP_PUBSUB_USE_BUILTIN_ASIO=OFF -DTCP_PUBSUB_USE_BUILTIN_RECYCLE=OFF \
+    -DTCP_PUBSUB_USE_BUILTIN_GTEST=OFF \
+    -DCMAKE_MODULE_PATH="$PWD/tcp_pubsub-$pkgver/thirdparty/asio/Module;$PWD/" \
+    -Dasio_INCLUDE_DIR=/usr/include/
+  cmake --build build
+}
+
+check() {
+  ctest --test-dir build --output-on-failure
+}
+
+package() {
+  install -Dm644 "tcp_pubsub-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/tcp_pubsub/LICENSE"
+  DESTDIR="$pkgdir" cmake --install build
+}

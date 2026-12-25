@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=flowy
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="A lean, privacy-preserving dynamic wallpaper changer written in Rust"
+arch=(x86_64)
+url="https://github.com/vineetred/flowy"
+license=(GPL)
+makedepends=(cargo)
+conflicts=(flowy-git)
+source=("flowy-$pkgver.tar.gz::https://github.com/vineetred/flowy/archive/$pkgver.tar.gz")
+sha256sums=('a0c4b98140df25f4c0a6d129dd9f5394c930c304c93527b5a7c664d649b9d677')
+
+prepare() {
+  cd "flowy-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "flowy-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd "flowy-$pkgver"
+  install -Dm755 target/release/flowy -t "$pkgdir/usr/bin/"
+}

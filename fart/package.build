@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=fart
+pkgver=1.99d
+pkgrel=1
+pkgdesc="Find And Replace Text command line utility. New & improved version of the well-known grep command."
+arch=(x86_64)
+url="https://github.com/lionello/fart-it"
+license=(custom:None)
+depends=(glibc)
+provides=(libfart.so)
+source=("fart-it-$pkgver.tar.gz::https://github.com/lionello/fart-it/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('7841aeba26d09a902bf1bf36b65e1baa4b1fd48d1199843b7ad3a2a02ca05e90e0bf8efc7c00dfa23a2343c392adbd200f362da071a0413f339b0ebcbea277db')
+
+build() {
+  cd "fart-it-$pkgver"
+  gcc "$CFLAGS" -fPIC -c wildmat.c -o wildmat.o
+  gcc "$CFLAGS" -fPIC -c fart_shared.c -o fart_shared.o
+  gcc -shared -o libfart.so.1 wildmat.o fart_shared.o "$LDFLAGS"
+  g++ "$CXXFLAGS" -c fart.cpp -o fart.o
+  g++ fart.o -L. -lfart -o fart "$LDFLAGS"
+}
+
+package() {
+  cd "fart-it-$pkgver"
+  install -Dm755 fart "$pkgdir/usr/bin/fart"
+  install -Dm644 libfart.so.1 "$pkgdir/usr/lib/libfart.so.1"
+  install -Dm644 fart_shared.h "$pkgdir/usr/include/fart.h"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/fart/README.md"
+  cd "$pkgdir/usr/lib"
+  ln -sf libfart.so.1 libfart.so
+}

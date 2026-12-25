@@ -1,0 +1,66 @@
+# Maintainer: adelmonte
+
+pkgname=pdfapps-bin
+pkgver=1.15.3
+pkgrel=1
+pkgdesc="Fast, offline, subscription-free PDF editor (PyInstaller binary)"
+arch=(x86_64)
+url="https://nelsonduarte.github.io/PDFApps/"
+license=(MIT)
+depends=(
+  libglvnd-glx
+  glibc
+  fontconfig
+  libxcb
+  libxkbcommon
+  libxkbcommon-x11
+  xcb-util-keysyms
+  xcb-util-wm
+  libglvnd
+  wayland
+  libdrm
+  ttf-font
+)
+optdepends=(
+  'tesseract: OCR text recognition'
+  'tesseract-data-eng: English OCR'
+  'tesseract-data-por: Portuguese OCR'
+  'tesseract-data-spa: Spanish OCR'
+  'tesseract-data-fra: French OCR'
+  'tesseract-data-deu: German OCR'
+  'ghostscript: advanced PDF compression'
+  'xdg-utils: open the output folder'
+)
+provides=('pdfapps=1.15.3')
+conflicts=(pdfapps)
+source=(
+  "pdfapps-$pkgver.tar.gz::https://github.com/nelsonduarte/PDFApps/releases/download/v$pkgver/PDFApps-Linux-x86_64.tar.gz"
+  "pdfapps-$pkgver.LICENSE::https://raw.githubusercontent.com/nelsonduarte/PDFApps/v$pkgver/LICENSE"
+  "pdfapps-$pkgver.desktop::https://raw.githubusercontent.com/nelsonduarte/PDFApps/v$pkgver/data/io.github.nelsonduarte.PDFApps.desktop"
+  "pdfapps-$pkgver.metainfo.xml::https://raw.githubusercontent.com/nelsonduarte/PDFApps/v$pkgver/data/io.github.nelsonduarte.PDFApps.metainfo.xml"
+  "pdfapps-$pkgver.png::https://raw.githubusercontent.com/nelsonduarte/PDFApps/v$pkgver/icon_512.png"
+  "pdfapps-$pkgver.svg::https://raw.githubusercontent.com/nelsonduarte/PDFApps/v$pkgver/pdfapps.svg"
+)
+sha256sums=(
+  '758d04fe9d115c47df71a96346b54f8298fcc63f9efdb03fa2281c97d0cf5b5d'
+  '7db363c32a832c173e807e3737b50425dd2554acf93b25715a68483c4ff68c51'
+  '0d7610911a09ee9c5ff3770de433bc61c31d81825ff433e8c42e46eedc6324b5'
+  '8edad10a1821d5217cff638365d6e1fccc55cc57390b65f709bc064dbbf16920'
+  '79800a6233787dc82b3ea31c7de75be10149e387d1180029ec14e59301663c77'
+  '97d82b76f38a287d8eaaee1f295ed3848052f35855439a44f57197854ac20361'
+)
+
+package() {
+  install -Dm755 "$srcdir/PDFApps" "$pkgdir/opt/pdfapps/PDFApps"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/pdfapps/PDFApps "$pkgdir/usr/bin/pdfapps"
+  install -Dm644 "$srcdir/pdfapps-$pkgver.desktop" \
+    "$pkgdir/usr/share/applications/io.github.nelsonduarte.PDFApps.desktop"
+  install -Dm644 "$srcdir/pdfapps-$pkgver.metainfo.xml" \
+    "$pkgdir/usr/share/metainfo/io.github.nelsonduarte.PDFApps.metainfo.xml"
+  install -Dm644 "$srcdir/pdfapps-$pkgver.png" \
+    "$pkgdir/usr/share/icons/hicolor/512x512/apps/io.github.nelsonduarte.PDFApps.png"
+  install -Dm644 "$srcdir/pdfapps-$pkgver.svg" \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/io.github.nelsonduarte.PDFApps.svg"
+  install -Dm644 "$srcdir/pdfapps-$pkgver.LICENSE" "$pkgdir/usr/share/licenses/pdfapps-bin/LICENSE"
+}

@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=pipeform
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="Terraform runtime terminal user interface"
+arch=(x86_64)
+url="https://github.com/magodo/pipeform"
+license=(MPL-2.0)
+depends=(glibc)
+makedepends=(go libx11)
+options=(buildflags strip)
+source=("https://github.com/magodo/pipeform/archive/refs/tags/v$pkgver/pipeform-$pkgver.tar.gz")
+sha256sums=('0b251f3d0d259b0e3d15b08b95567f3eef123afae9c3d0e20107cd6f08aa6278')
+
+prepare() {
+  cd "pipeform-$pkgver"
+  mkdir -p build
+  go mod download -modcacherw
+}
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export CGO_ENABLED=2
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "pipeform-$pkgver"
+  go build -o build/pipeform
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export CGO_ENABLED=2
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "pipeform-$pkgver"
+  go test
+}
+
+package() {
+  cd "pipeform-$pkgver"
+  install -Dm755 build/pipeform "$pkgdir/usr/bin/pipeform"
+}

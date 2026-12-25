@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=moderncsv-bin
+pkgver=2.4.5
+pkgrel=1
+pkgdesc="An Intuitive CSV File Editor/Viewer"
+arch=(x86_64)
+url="https://www.moderncsv.com/"
+license=(custom:Proprietary)
+source=("https://www.moderncsv.com/release/ModernCSV-Linux-v$pkgver.tar.gz")
+sha256sums=('135271b60f2581f877acb24eeb11da4c87bf9dff4f61d23f8cf14284d7545e58')
+
+package() {
+  cd "moderncsv$pkgver"
+  install -d "$pkgdir/opt/moderncsv"
+  cp -a . "$pkgdir/opt/moderncsv"
+  install -Dm644 moderncsv.desktop "$pkgdir/usr/share/applications/moderncsv.desktop"
+  sed -i 's|Exec=/opt/moderncsv/moderncsv|Exec=env QT_QPA_PLATFORM=xcb /opt/moderncsv/moderncsv|' \
+    "$pkgdir/usr/share/applications/moderncsv.desktop"
+  install -d "$pkgdir/usr/share/icons"
+  cp -a icons/hicolor "$pkgdir/usr/share/icons/"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/moderncsv/moderncsv "$pkgdir/usr/bin/moderncsv"
+}

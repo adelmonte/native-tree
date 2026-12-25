@@ -7,7 +7,8 @@ pkgdesc="Authoritative only, high performance and simple DNS server"
 arch=(x86_64)
 url="https://www.nlnetlabs.nl/nsd/"
 license=(BSD)
-depends=(openssl libevent fstrm protobuf-c)
+choices=('systemd: report to systemd and its log')
+depends=(openssl libevent fstrm protobuf-c $(pick systemd systemd-libs))
 makedepends=(git)
 validpgpkeys=(EDFAA3F2CA4E6EB05681AF8E9F6F1C2D7E045F8D  # W.C.A. Wijngaards
               C3E356788FAD0179D872D092BA811E62E7194568
@@ -46,7 +47,7 @@ build() {
     --enable-relro-now \
     --enable-pie \
     --enable-dnstap \
-    --disable-systemd \
+    $(pick systemd --enable-systemd --disable-systemd) \
     --enable-tcp-fastopen
   make
 }

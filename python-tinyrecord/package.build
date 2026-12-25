@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-tinyrecord
+pkgver=0.2.1.r6.g96223e9
+pkgrel=1
+pkgdesc="Atomic transactions for TinyDB"
+arch=(any)
+url="https://github.com/eugene-eeo/tinyrecord"
+license=(MIT)
+depends=(python-tinydb)
+makedepends=(python-build python-installer python-setuptools python-wheel git)
+checkdepends=(python-pytest)
+source=("python-tinyrecord::git+https://github.com/eugene-eeo/tinyrecord#commit=96223e9f472ef3353aa3c4a63d1e46501edd8452")
+sha256sums=('SKIP')
+
+build() {
+  cd python-tinyrecord
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd python-tinyrecord
+  pytest -x tests.py
+}
+
+package() {
+  cd python-tinyrecord
+  PYTHONHASHSEED=0 python -m installer --destdir="$pkgdir/" dist/*.whl
+  install -Dm644 README.rst -t "$pkgdir/usr/share/doc/python-tinyrecord/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-tinyrecord/"
+}

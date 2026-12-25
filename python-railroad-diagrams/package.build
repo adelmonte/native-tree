@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-railroad-diagrams
+pkgver=4.0.0
+pkgrel=1
+pkgdesc="Generate SVG railroad syntax diagrams, like on JSON.org."
+arch=(any)
+url="https://github.com/tabatkins/railroad-diagrams"
+license=(MIT)
+depends=(python python-kdl-py)
+makedepends=(git python-build python-installer python-wheel python-setuptools)
+source=("https://files.pythonhosted.org/packages/source/r/railroad-diagrams/railroad_diagrams-$pkgver.tar.gz")
+sha256sums=('5c7790b5e86f4cc3d128558cdf061576758b3c1478bbef597f3742a334026400')
+
+build() {
+  cd railroad_diagrams-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd railroad_diagrams-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

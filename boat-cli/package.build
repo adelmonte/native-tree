@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=boat-cli
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="Basic Opinionated Activity Tracker, a command line interface inspired by bartib."
+arch=(x86_64)
+url="https://github.com/coko7/boat"
+license=(GPL-3.0-only)
+depends=(glibc sqlite)
+makedepends=(git rust)
+source=("git+https://github.com/coko7/boat.git#commit=fba4583f405a65af3245024424d0ce811533c18a")
+sha256sums=('SKIP')
+
+prepare() {
+  cd boat
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd boat
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd boat
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

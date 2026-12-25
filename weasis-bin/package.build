@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=weasis-bin
+pkgver=4.8.2
+pkgrel=1
+pkgdesc="Weasis is a free medical DICOM viewer used in healthcare by hospitals, health networks, multicenter research trials, and patients."
+arch=(x86_64)
+url="https://nroduit.github.io/"
+license=(EPL-2.0)
+options=('!emptydirs' '!strip')
+source=("https://github.com/nroduit/Weasis/releases/download/v$pkgver/weasis_$pkgver-1_amd64.deb")
+sha512sums=('4af8e78d47c53ae3730ca0752afa4be4a231653b6a7ecfb45bf2276bb969f37ece2cbde0c335223bd4bfb56b23fd7e7bb13075773c985e2a28defd128b17117e')
+
+package() {
+  tar --zstd -xC "$pkgdir" -f data.tar.zst
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/weasis/bin/Weasis "$pkgdir/usr/bin/weasis"
+  ln -s /opt/weasis/bin/Dicomizer "$pkgdir/usr/bin/dicomizer"
+  install -Dm644 "$pkgdir/opt/weasis/lib/weasis-Weasis.desktop" \
+    "$pkgdir/usr/share/applications/Weasis.desktop"
+  install -Dm644 "$pkgdir/opt/weasis/lib/weasis-Dicomizer.desktop" \
+    "$pkgdir/usr/share/applications/Dicomizer.desktop"
+}

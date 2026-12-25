@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-pendulum
+pkgver=3.3.0
+pkgrel=1
+pkgdesc="Python datetimes made easy"
+arch=(x86_64)
+url="https://pendulum.eustace.io/"
+license=(MIT)
+depends=(libgcc glibc python python-dateutil python-time-machine)
+makedepends=(python-build python-installer python-maturin python-wheel maturin)
+source=("https://files.pythonhosted.org/packages/source/p/pendulum/pendulum-$pkgver.tar.gz")
+sha256sums=('9aceb5b24e9f55381df08187397e88546b5ba82f698b741cbf1a05c5e2369116')
+
+build() {
+  cd pendulum-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pendulum-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

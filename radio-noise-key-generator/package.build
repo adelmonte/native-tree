@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=radio-noise-key-generator
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Passwords and keys from RTL-SDR radio noise — SP 800-90B health tests, measured entropy credit, SHAKE-256, getrandom() always mixed in"
+arch=(x86_64)
+url="https://github.com/OK1BR/radio-noise-key-generator"
+license=(GPL-3.0-or-later)
+depends=(gtk4 libadwaita glib2 libgcrypt rtl-sdr)
+makedepends=(meson desktop-file-utils gtk-update-icon-cache)
+source=("radio-noise-key-generator-$pkgver.tar.gz::https://github.com/OK1BR/radio-noise-key-generator/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('cebc02e804a7fd25406a6ba2e6ecb1d05004ec605a04ca14422b855c5b9a735d')
+
+build() {
+  buildbot-meson "radio-noise-key-generator-$pkgver" build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  install -Dm644 "radio-noise-key-generator-$pkgver/LICENSE" \
+    "$pkgdir/usr/share/licenses/radio-noise-key-generator/LICENSE"
+}

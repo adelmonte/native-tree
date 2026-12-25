@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=bookmark-cd
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="Bookmark directories and move to them"
+arch=(x86_64)
+url="https://github.com/a1ecbr0wn/bcd"
+license=(Apache-2.0)
+makedepends=(cargo)
+optdepends=(
+  'bash: shell integration'
+  'zsh: shell integration'
+  'ksh: shell integration'
+  'fish: shell integration'
+)
+source=("bookmark-cd-$pkgver.tar.gz::https://static.crates.io/crates/bookmark-cd/bookmark-cd-$pkgver.crate")
+sha256sums=('2fc8a3ebbb75c72ed35a9549b032ad7c15dafab117e596a8ffc0f00544c990ca')
+
+prepare() {
+  cd "bookmark-cd-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "bookmark-cd-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "bookmark-cd-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "bookmark-cd-$pkgver"
+  install -Dm755 target/release/bookmark-cd -t "$pkgdir/usr/bin/"
+}

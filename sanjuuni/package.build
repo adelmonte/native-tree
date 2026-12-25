@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=sanjuuni
+pkgver=0.5
+pkgrel=1
+pkgdesc="Converts images and videos into a format that can be displayed in ComputerCraft."
+arch=(x86_64)
+url="https://github.com/MCJack123/sanjuuni"
+license=(GPL)
+depends=(ffmpeg poco zlib)
+makedepends=(opencl-clhpp)
+optdepends=('ocl-icd: OpenCL GPU support')
+source=("https://github.com/MCJack123/sanjuuni/archive/$pkgver.tar.gz")
+sha256sums=('1d9e8f69dd4eb1b4287e2a899eaecf0bde1a0367bd2f0f9643fff8aaa8ed0f93')
+
+prepare() {
+  cd "sanjuuni-$pkgver"
+  sed s/swr_alloc_set_opts/swr_alloc_set_opts2/ configure > configure.new
+  mv configure.new configure
+  chmod +x configure
+}
+
+build() {
+  cd "sanjuuni-$pkgver"
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd "sanjuuni-$pkgver"
+  install -Dm755 sanjuuni "$pkgdir/usr/lib/sanjuuni/sanjuuni"
+  install -d "$pkgdir/usr/bin"
+  ln -s ../lib/sanjuuni/sanjuuni "$pkgdir/usr/bin/sanjuuni"
+  install -Dm644 32vid-player.lua "$pkgdir/usr/lib/sanjuuni/32vid-player.lua"
+  install -Dm644 32vid-player-mini.lua "$pkgdir/usr/lib/sanjuuni/32vid-player-mini.lua"
+  install -Dm644 bimg-player.lua "$pkgdir/usr/lib/sanjuuni/bimg-player.lua"
+  install -Dm644 raw-player.lua "$pkgdir/usr/lib/sanjuuni/raw-player.lua"
+  install -Dm644 websocket-player.lua "$pkgdir/usr/lib/sanjuuni/websocket-player.lua"
+}

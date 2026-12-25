@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=phylum
+pkgver=7.5.0
+pkgrel=1
+pkgdesc="Command line interface for the Phylum API"
+arch=(x86_64)
+url="https://phylum.io"
+license=(MIT)
+depends=(glibc libgcc zlib)
+makedepends=(cargo git)
+options=('!lto')
+source=("phylum-cli::git+https://github.com/phylum-dev/cli.git#tag=v$pkgver")
+b2sums=('7b0e27f7a36f7b94debb4fd9606c6c2d4f93bfe03d0e63cf4b8e08b5a2024785d6638a1b8623aab9270d0dc68935ba483cedc8a600600935e95509889af70228')
+
+prepare() {
+  export CARGO_TARGET_DIR=target
+  export CARGO_PROFILE_RELEASE_LTO=false
+  cd "$srcdir/phylum-cli"
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  export CARGO_PROFILE_RELEASE_LTO=false
+  cd "$srcdir/phylum-cli"
+  cargo build --frozen --release --all-features
+  cargo run --offline --package xtask gencomp
+}
+
+package() {
+  cd phylum-cli
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/phylum/CHANGELOG.md"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/phylum/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/phylum/LICENSE"
+  cd target
+  install -Dm755 release/phylum "$pkgdir/usr/bin/phylum"
+  cd completions
+  install -Dm644 phylum.bash "$pkgdir/usr/share/bash-completion/completions/phylum"
+  install -Dm644 phylum.fish "$pkgdir/usr/share/fish/vendor_completions.d/phylum.fish"
+  install -Dm644 _phylum "$pkgdir/usr/share/zsh/site-functions/_phylum"
+}

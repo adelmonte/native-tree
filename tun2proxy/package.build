@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=tun2proxy
+pkgver=0.8.10
+pkgrel=1
+pkgdesc="Tunnel (TUN) interface for SOCKS and HTTP proxies"
+arch=(x86_64)
+url="https://github.com/tun2proxy/tun2proxy"
+license=(MIT)
+depends=(glibc gcc-libs)
+makedepends=(cargo)
+source=("https://github.com/tun2proxy/tun2proxy/archive/v$pkgver/tun2proxy-$pkgver.tar.gz")
+sha256sums=('e8c23c1754a2cb5a4ce956beb2dae6f0f65159e16eaf035147a77f6137c692d8')
+
+prepare() {
+  cd "tun2proxy-$pkgver"
+  export CARGO_TARGET_DIR="$srcdir/cargo-target"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "tun2proxy-$pkgver"
+  export CARGO_TARGET_DIR="$srcdir/cargo-target"
+  cargo build --offline --release
+}
+
+check() {
+  cd "tun2proxy-$pkgver"
+  export CARGO_TARGET_DIR="$srcdir/cargo-target"
+  cargo test --offline --release
+}
+
+package() {
+  cd "tun2proxy-$pkgver"
+  install -Dm755 "$srcdir/cargo-target/release/tun2proxy-bin" "$pkgdir/usr/bin/tun2proxy"
+  install -Dm755 "$srcdir/cargo-target/release/udpgw-server" "$pkgdir/usr/bin/udpgw-server"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/tun2proxy"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/tun2proxy"
+}

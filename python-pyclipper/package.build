@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyclipper
+pkgver=1.4.0
+pkgrel=1
+pkgdesc="Cython wrapper for the C++ translation of the Angus Johnson’s Clipper library"
+arch=(x86_64)
+url="https://github.com/fonttools/pyclipper"
+license=(MIT)
+depends=(python)
+makedepends=(
+  cython
+  python-build
+  python-installer
+  python-wheel
+  python-setuptools-scm
+  python-setuptools
+)
+source=("https://files.pythonhosted.org/packages/source/p/pyclipper/pyclipper-$pkgver.tar.gz")
+sha256sums=('9882bd889f27da78add4dd6f881d25697efc740bf840274e749988d25496c8e1')
+
+build() {
+  cd pyclipper-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pyclipper-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=goplantuml
+pkgver=1.6.3
+pkgrel=1
+pkgdesc="PlantUML Class Diagram Generator for golang projects"
+arch=(x86_64)
+url="https://github.com/jfeliu007/goplantuml"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/jfeliu007/goplantuml.git#commit=81d136b30c93094a3a54e46940f9e9ef3bf0ee18")
+sha256sums=('SKIP')
+
+prepare() {
+  cd goplantuml
+  go mod download -modcacherw
+}
+
+build() {
+  cd goplantuml
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd goplantuml
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

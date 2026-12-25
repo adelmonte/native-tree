@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-zope-hookable
+pkgver=8.4
+pkgrel=1
+pkgdesc="Represents the core of the Zope hookable Architecture"
+arch=(x86_64)
+url="https://github.com/zopefoundation/zope.hookable"
+license=(ZPL-2.1)
+depends=(glibc python)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/z/zope.hookable/zope_hookable-$pkgver.tar.gz")
+sha256sums=('ca0ffaf3d3bbca83e90378395ab31bdf7c66bdf3ded4d788cc1c6451146a69ec')
+
+build() {
+  cd zope_hookable-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd zope_hookable-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 COPYRIGHT.txt LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

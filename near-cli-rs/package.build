@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=near-cli-rs
+pkgver=0.33.0
+pkgrel=1
+pkgdesc="Your human-friendly companion that helps to interact with NEAR Protocol from command line"
+arch=(any)
+url="https://github.com/near/near-cli-rs"
+license=(MIT)
+makedepends=(cargo)
+options=('!lto')
+source=("near-cli-rs-$pkgver.tar.gz::https://github.com/near/near-cli-rs/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('e5ceea4659f55749e7d063d9286dafd8ffdc0a98570049f6ae3bbc92d88fd45c')
+
+prepare() {
+  cd "near-cli-rs-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "near-cli-rs-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "near-cli-rs-$pkgver"
+  cargo test --frozen --release --all-features
+}
+
+package() {
+  cd "near-cli-rs-$pkgver"
+  install -Dm755 target/release/near -t "$pkgdir/usr/bin/"
+}

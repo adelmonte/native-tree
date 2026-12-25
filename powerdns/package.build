@@ -7,8 +7,9 @@ pkgdesc='Authoritative DNS server'
 url='https://www.powerdns.com/'
 arch=(x86_64)
 license=('GPL-2.0-only')
+choices=('systemd: report to systemd and its log')
 depends=('boost-libs' 'gnutls' 'libcurl.so' 'libsodium' 'lmdb' 'luajit'
-         'openssl' 'sqlite')
+         'openssl' 'sqlite' $(pick systemd systemd-libs))
 makedepends=('boost' 'geoip' 'libldap' 'mariadb-libs' 'curl' 'libmaxminddb'
              'postgresql-libs' 'tinycdb' 'unixodbc' 'yaml-cpp')
 optdepends=('geoip: GeoIP backend'
@@ -63,7 +64,7 @@ build() {
     --disable-silent-rules \
     --enable-reproducible \
     --enable-unit-tests \
-    --disable-systemd \
+    $(pick systemd --enable-systemd --disable-systemd) \
     --enable-lto=thin \
     --enable-auto-var-init=zero \
     --with-service-user=powerdns \

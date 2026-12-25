@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=libgdiplus
+pkgver=6.2
+pkgrel=1
+pkgdesc="C-based implementation of the GDI+ API"
+arch=(x86_64)
+url="https://gitlab.winehq.org/mono/libgdiplus"
+license=(MIT)
+depends=(
+  cairo
+  fontconfig
+  glib2
+  glibc
+  harfbuzz
+  libexif
+  libjpeg-turbo
+  libpng
+  libtiff
+  libx11
+  pango
+  giflib
+  libgif.so
+)
+source=("https://gitlab.winehq.org/mono/libgdiplus/-/archive/$pkgver/libgdiplus-$pkgver.tar.gz")
+b2sums=('f9d604934c566cb3bab16793fba18b4da088b7d63c132e5ca74ab5b8119d80c76508425436fadd43767ab666729a1f91ecba253a1aaed4271371e017024dc4a7')
+
+build() {
+  cd libgdiplus-$pkgver
+  NOCONFIGURE=1 ./autogen.sh
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd libgdiplus-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -Dm644 COPYING LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

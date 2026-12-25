@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=py-spy
+pkgver=0.4.4
+pkgrel=1
+pkgdesc="Sampling profiler for Python programs"
+arch=(x86_64)
+url="https://github.com/benfred/py-spy"
+license=(MIT)
+makedepends=(rust cargo libunwind)
+source=("py-spy-$pkgver.tar.gz::https://github.com/benfred/py-spy/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('7bfa9af280f9c154585d44746fffdb52eccbb4abe010bf0b767d370ab23d4c9c')
+
+prepare() {
+  cd "py-spy-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "py-spy-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd "py-spy-$pkgver"
+  install -Dm755 target/release/py-spy "$pkgdir/usr/bin/py-spy"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/py-spy/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/py-spy/README.md"
+}

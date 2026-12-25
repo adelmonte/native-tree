@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=jellyfin-tui
+pkgver=1.6.3
+pkgrel=1
+pkgdesc="Music streaming TUI client for Jellyfin"
+arch=(x86_64)
+url="https://github.com/dhonus/jellyfin-tui"
+license=(GPL-3.0-only)
+depends=(openssl mpv gcc-libs glibc sqlite)
+makedepends=(cargo pkgconf)
+options=('!lto')
+source=("jellyfin-tui-$pkgver.tar.gz::https://github.com/dhonus/jellyfin-tui/archive/v$pkgver.tar.gz")
+sha256sums=('5e62bf5d826dd49c503bf215efe2c36e2bd3ee6064798717f2c609f2a31dff1e')
+
+prepare() {
+  cd "jellyfin-tui-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  cd "jellyfin-tui-$pkgver"
+  export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
+  export PKG_CONFIG_ALLOW_CROSS=1
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd "jellyfin-tui-$pkgver"
+  install -Dm755 target/release/jellyfin-tui -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/jellyfin-tui"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/jellyfin-tui"
+  install -Dm644 src/extra/jellyfin-tui.desktop "$pkgdir/usr/share/applications/jellyfin-tui.desktop"
+}

@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=clipgrab-qt6
+pkgver=4.0.0
+pkgrel=1
+pkgdesc="A video downloader and converter for YouTube, Veoh, DailyMotion, MyVideo, ..."
+arch=(x86_64)
+url="https://github.com/Richardk2n/ClipGrab"
+license=(GPL-3.0-only)
+depends=(gcc-libs glibc qt6-base qt6-webengine yt-dlp)
+optdepends=('ffmpeg: for the conversion functionality')
+provides=(clipgrab)
+conflicts=(clipgrab)
+source=(
+  "https://github.com/Richardk2n/ClipGrab/archive/refs/tags/v$pkgver.tar.gz"
+  "clipgrab.desktop"
+)
+sha256sums=(
+  'f1c092b5a0d46be66db53478f531d604a8287d4d931207000390d1612d1537d8'
+  'ec0bbddced7985962d0fcd717dbf63bb4fc22613da5d4803e439b7b99e5634b0'
+)
+
+build() {
+  cd "ClipGrab-$pkgver"
+  cmake .
+  cmake --build .
+}
+
+package() {
+  cd "ClipGrab-$pkgver"
+  install -Dm755 src/clipgrab -t "$pkgdir/usr/bin"
+  install -Dm644 images/icon.png "$pkgdir/usr/share/pixmaps/clipgrab.png"
+  install -Dm644 "$srcdir/clipgrab.desktop" -t "$pkgdir/usr/share/applications"
+}

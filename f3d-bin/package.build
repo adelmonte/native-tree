@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=f3d-bin
+pkgver=3.4.1
+pkgrel=1
+epoch=1
+pkgdesc="A fast and minimalist 3D viewer"
+arch=(x86_64)
+url="https://github.com/f3d-app/f3d"
+license=(BSD-3-Clause)
+depends=(libglvnd-glx libglvnd libxcb libxau libxdmcp)
+provides=(f3d)
+conflicts=(f3d)
+backup=(etc/f3d/)
+source=("https://github.com/f3d-app/f3d/releases/download/v$pkgver/F3D-$pkgver-Linux-x86_64-raytracing.tar.xz")
+sha256sums=('c126066a5c24e47421f7f44a19a3d250d64ae39353e60e408778f846fed8adcc')
+
+package() {
+  install -d "$pkgdir/opt/"
+  install -d "$pkgdir/usr/bin/"
+  install -d "$pkgdir/usr/share/licenses/f3d"
+  cp -a "$srcdir/F3D-$pkgver-Linux-x86_64-raytracing" "$pkgdir/opt/f3d"
+  ln -s /opt/f3d/bin/f3d "$pkgdir/usr/bin/f3d"
+  install -Dm755 "$srcdir/F3D-$pkgver-Linux-x86_64-raytracing/lib/libf3d.so" -t "$pkgdir/usr/lib"
+  mv "$srcdir/F3D-$pkgver-Linux-x86_64-raytracing/share/licenses/f3d" -t "$pkgdir/usr/share/licenses"
+  rm -r "$srcdir/F3D-$pkgver-Linux-x86_64-raytracing/share/licenses/"
+  install -Dm644 "$srcdir/F3D-$pkgver-Linux-x86_64-raytracing/include/f3d/"* -t "$pkgdir/usr/include/f3d"
+  install -Dm644 "$srcdir/F3D-$pkgver-Linux-x86_64-raytracing/lib/cmake/f3d/"* -t "$pkgdir/usr/lib/cmake/f3d"
+  cp -ar "$srcdir/F3D-$pkgver-Linux-x86_64-raytracing/share" "$pkgdir/usr/"
+}

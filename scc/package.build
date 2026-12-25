@@ -1,0 +1,52 @@
+# Maintainer: adelmonte
+
+pkgname=scc
+pkgver=4.1.0
+pkgrel=1
+pkgdesc="Sloc, Cloc and Code: a very fast accurate code counter with complexity calculations and COCOMO estimates written in pure Go"
+arch=(x86_64)
+url="https://github.com/boyter/scc"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+optdepends=('bash: bash completion' 'fish: fish completion' 'zsh: zsh completion')
+source=("scc-$pkgver::https://github.com/boyter/scc/archive/v$pkgver.tar.gz")
+sha256sums=('4f3cf36010c542b10d5582afb91c668b26889160b184deee21b4319347030a7c')
+
+prepare() {
+  cd "scc-$pkgver"
+  go mod download -modcacherw
+  mkdir -p build/
+}
+
+build() {
+  cd "scc-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o build ./...
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "scc-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "scc-$pkgver"
+  install -Dm755 build/scc "$pkgdir/usr/bin/scc"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/scc/LICENSE"
+  install -d "$pkgdir/usr/share/bash-completion/completions"
+  build/scc completion --shell bash > "$pkgdir/usr/share/bash-completion/completions/scc"
+  install -d "$pkgdir/usr/share/fish/vendor_completions.d"
+  build/scc completion --shell fish > "$pkgdir/usr/share/fish/vendor_completions.d/scc.fish"
+  install -d "$pkgdir/usr/share/zsh/site-functions"
+  build/scc completion --shell zsh > "$pkgdir/usr/share/zsh/site-functions/_scc"
+}

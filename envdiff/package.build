@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=envdiff
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="A sleek CLI tool to compare and sync .env files with templates"
+arch=(x86_64)
+url="https://github.com/nekef/envdiff"
+license=(MIT)
+depends=(gcc-libs glibc)
+makedepends=(cargo)
+source=("envdiff-$pkgver.tar.gz::https://github.com/nekef/envdiff/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('06e0f528536043b76a54a1aec14b66cd49f9e1bb34b9d6e14287ab52b254dc8a')
+
+prepare() {
+  cd "envdiff-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "envdiff-$pkgver"
+  CARGO_TARGET_DIR=target cargo build --frozen --release
+}
+
+package() {
+  cd "envdiff-$pkgver"
+  install -Dm755 target/release/envdiff "$pkgdir/usr/bin/envdiff"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/envdiff/LICENSE"
+}

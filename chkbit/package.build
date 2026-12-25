@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=chkbit
+pkgver=6.6.0
+pkgrel=1
+pkgdesc="Check your files for data corruption and deduplicate."
+arch=(x86_64)
+url="https://github.com/laktak/chkbit"
+license=(MIT)
+makedepends=(go help2man)
+source=("https://github.com/laktak/chkbit/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('69a5c709d78604ed9d21b5439b2fbae96e21f729d7d36f417d50348dc9fdcc81')
+
+prepare() {
+  cd "chkbit-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "chkbit-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  go build -ldflags "-linkmode external -extldflags \"$LDFLAGS\" -X main.appVersion=$pkgver" ./cmd/chkbit
+  help2man ./chkbit --output chkbit.1 --no-info
+  gzip -f chkbit.1
+}
+
+package() {
+  cd "chkbit-$pkgver"
+  install -Dm755 chkbit "$pkgdir/usr/bin/chkbit"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/chkbit/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/chkbit/README.md"
+  install -Dm644 chkbit.1.gz "$pkgdir/usr/share/man/man1/chkbit.1.gz"
+}

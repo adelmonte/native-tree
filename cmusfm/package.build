@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=cmusfm
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="Last.fm scrobbler for cmus music player"
+arch=(x86_64)
+url="https://github.com/Arkq/cmusfm"
+license=(GPL3)
+choices=('+notify: desktop notifications')
+depends=(cmus curl $(pick notify libnotify) openssl-1.1)
+source=("cmusfm-$pkgver.tar.gz::https://github.com/Arkq/cmusfm/archive/v$pkgver.tar.gz")
+sha256sums=('17aae8fc805e79b367053ad170854edceee5f4c51a9880200d193db9862d8363')
+
+build() {
+  cd "cmusfm-$pkgver"
+  autoreconf --install
+  ./configure --prefix=/usr $(pick notify --enable-libnotify --disable-libnotify)
+  make
+}
+
+package() {
+  cd "cmusfm-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

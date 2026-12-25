@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=minesweep-rs
+pkgver=6.0.54
+pkgrel=1
+pkgdesc="Sweep some mines for fun, and probably not for profit"
+arch=(x86_64)
+url="https://github.com/cpcloud/minesweep-rs"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/cpcloud/minesweep-rs.git#commit=42823e65285b0b6b1ff35c989c490b2717979408")
+sha256sums=('SKIP')
+
+prepare() {
+  cd minesweep-rs
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd minesweep-rs
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd minesweep-rs
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

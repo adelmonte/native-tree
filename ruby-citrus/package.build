@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-citrus
+pkgver=3.0.2
+pkgrel=1
+pkgdesc="Parsing Expressions for Ruby"
+arch=(any)
+url="https://github.com/mjackson/citrus"
+license=(MIT)
+depends=(ruby)
+makedepends=(rubygems ruby-rdoc)
+options=('!emptydirs')
+source=("https://github.com/mjackson/citrus/archive/v$pkgver.tar.gz")
+sha256sums=('7f8dee99fa00bd134655ddf60f82771af46a7f581d10d8f807498ca92bba877c')
+
+prepare() {
+  cd "citrus-$pkgver"
+  sed '/# License/,$!d' README.md > LICENSE
+}
+
+build() {
+  cd "citrus-$pkgver"
+  gem build citrus.gemspec
+  gem install --local --verbose --ignore-dependencies --no-user-install --install-dir \
+    "tmp_install/$(gem env gemdir)" --bindir tmp_install/usr/bin "citrus-$pkgver.gem"
+  rm --recursive "tmp_install/$(gem env gemdir)/cache/" \
+    "tmp_install/$(gem env gemdir)/gems/citrus-$pkgver/vendor/" \
+    "tmp_install/$(gem env gemdir)/doc/citrus-$pkgver/ri/ext/"
+  find "tmp_install/$(gem env gemdir)/gems/" -type f \( -iname '*.o' -o -iname '*.c' -o -iname \
+    '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
+  find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
+    gem_make.out \) -delete
+}
+
+package() {
+  cd "citrus-$pkgver"
+  cp --archive tmp_install/* "$pkgdir"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ruby-citrus/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ruby-citrus/README.md"
+}

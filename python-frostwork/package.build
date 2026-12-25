@@ -1,0 +1,52 @@
+# Maintainer: adelmonte
+
+pkgname=python-frostwork
+pkgver=0.2.2
+pkgrel=1
+pkgdesc="Streaming HTML extraction with CSS and XPath selectors"
+arch=(x86_64)
+url="https://github.com/scrapy/frostwork"
+license=(Apache-2.0)
+depends=(glibc libgcc python python-typing_extensions)
+makedepends=(cargo git python-build python-installer python-maturin rust)
+checkdepends=(
+  mypy
+  python-andi
+  python-attrs
+  python-clear-html
+  python-cssselect
+  python-html-text
+  python-lxml
+  python-parsel
+  python-price-parser
+  python-pytest
+  python-w3lib
+  python-web-poet
+  python-zyte-common-items
+  python-zyte-parsers
+)
+optdepends=('python-web-poet: web-poet page object integration')
+source=("https://files.pythonhosted.org/packages/source/f/frostwork/frostwork-$pkgver.tar.gz")
+sha256sums=('da4ac35a703b68a6fd1ad92dba53abeed4d38bcfaa5125b6f7f50b4405de7066')
+
+prepare() {
+  cd frostwork-$pkgver
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd frostwork-$pkgver
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd frostwork-$pkgver
+  cargo test --locked --offline
+}
+
+package() {
+  cd frostwork-$pkgver
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

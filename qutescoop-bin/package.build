@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=qutescoop-bin
+pkgver=2.10.0
+pkgrel=1
+pkgdesc="Status indicator for the online flight simulation community VATSIM"
+arch=(x86_64)
+url="https://github.com/qutescoop/qutescoop"
+license=(GPL-3.0-or-later)
+depends=(qt5-base libglvnd glibc gcc-libs glu)
+makedepends=(patchelf)
+source=("qutescoop-bin-$pkgver.tgz::https://github.com/qutescoop/qutescoop/releases/download/v$pkgver/QuteScoop-v$pkgver-linux.tgz")
+sha256sums=('dc8c07455cc5c7eb7639f578c7823eaa4f2e7b5fe7d3992c393bdde13a23aef4')
+
+prepare() {
+  patchelf --remove-rpath ./QuteScoop
+  rm "$srcdir/lib" -rf
+  rm "$srcdir/xcbglintegrations" -rf
+  rm "$srcdir/platforms" -rf
+  rm "$srcdir/QuteScoop.sh" -rf
+  sed -i 's|^Exec=.*|Exec=/opt/qutescoop-bin/QuteScoop|' "$srcdir/QuteScoop.desktop"
+  sed -i 's|^Icon=.*|Icon=/opt/qutescoop-bin/qutescoop.png|' "$srcdir/QuteScoop.desktop"
+  sed -i '/^Path.*/d' "$srcdir/QuteScoop.desktop"
+  rm "$srcdir/qutescoop-bin-$pkgver.tgz"
+}
+
+package() {
+  install -d "$pkgdir/opt/qutescoop-bin"
+  cp -r "$srcdir/"* "$pkgdir/opt/qutescoop-bin/"
+  chmod 755 "$pkgdir/opt/qutescoop-bin"
+  chmod -R 777 "$pkgdir/opt/qutescoop-bin/data"
+  touch "$pkgdir/opt/qutescoop-bin/log.txt"
+  chmod 777 "$pkgdir/opt/qutescoop-bin/log.txt"
+  install -d "$pkgdir/usr/share/applications"
+  ln -s /opt/qutescoop-bin/QuteScoop.desktop "$pkgdir/usr/share/applications/QuteScoop.desktop"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/qutescoop-bin/QuteScoop "$pkgdir/usr/bin/QuteScoop"
+}

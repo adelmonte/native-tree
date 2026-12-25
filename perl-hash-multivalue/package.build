@@ -1,0 +1,55 @@
+# Maintainer: adelmonte
+
+pkgname=perl-hash-multivalue
+pkgver=0.16
+pkgrel=1
+pkgdesc="Perl/CPAN Module Hash::MultiValue: Store multiple values per key"
+arch=(any)
+url="https://metacpan.org/release/Hash-MultiValue"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=('perl>=5.8.1')
+checkdepends=(perl-universal-ref)
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/A/AR/ARISTOTLE/Hash-MultiValue-$pkgver.tar.gz")
+sha512sums=('a6e1cab00ff24492bc84343b83a1282ad0eaded6633e7c511389dfb1d21cd8987dc2f1ad9ab69df69f36b651d68c70df3160666ff9ee584dbb1b6ab7095b78ac')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Hash-MultiValue-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Hash-MultiValue-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "Hash-MultiValue-$pkgver"
+  make install
+  find "$pkgdir" \( -name .packlist -o -name perllocal.pod \) -delete
+}

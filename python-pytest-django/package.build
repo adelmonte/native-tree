@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-django
+pkgver=4.14.0
+pkgrel=1
+pkgdesc="A Django plugin for py.test"
+arch=(any)
+url="https://github.com/pytest-dev/pytest-django"
+license=(BSD-3-Clause)
+depends=(python-pytest)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/p/pytest-django/pytest_django-$pkgver.tar.gz")
+sha256sums=('26787dd3f422cfbab8f55b80a776e2edea7a11092cb74e960bef1312515708ef')
+
+build() {
+  cd pytest_django-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pytest_django-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

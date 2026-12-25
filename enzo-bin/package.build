@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=enzo-bin
+pkgver=1.4.0
+pkgrel=1
+pkgdesc="Terminal video player with a graphical interface (prebuilt portable binary)"
+arch=(x86_64)
+url="https://github.com/MiguelRegueiro/enzo"
+license=('MIT AND LGPL-2.1-or-later AND BSD-2-Clause')
+depends=(
+  freetype2
+  fribidi
+  gcc-libs
+  glibc
+  gnutls
+  harfbuzz
+  hicolor-icon-theme
+  libpulse
+  xz
+  zlib
+)
+provides=('enzo=1.4.0')
+conflicts=(enzo)
+source=("https://github.com/MiguelRegueiro/enzo/releases/download/v$pkgver/enzo-$pkgver-x86_64-unknown-linux-gnu.tar.gz")
+sha256sums=('1f22dab9fb0e9d6037df727b4c02331ff32dde8b7a4d96003fa5c94a9efb207e')
+
+package() {
+  cd "enzo-$pkgver-x86_64-unknown-linux-gnu"
+  install -Dm755 enzo "$pkgdir/usr/bin/enzo"
+  install -Dm644 README.md CHANGELOG.md THIRD_PARTY_NOTICES.md -t "$pkgdir/usr/share/doc/enzo"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/enzo-bin/LICENSE"
+  install -Dm644 LICENSES/* -t "$pkgdir/usr/share/licenses/enzo-bin"
+  install -Dm644 share/enzo.desktop "$pkgdir/usr/share/applications/enzo.desktop"
+  for size in 48 128 256 512; do
+    install -Dm644 "share/icons/hicolor/${size}x$size/apps/enzo.png" \
+      "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/enzo.png"
+  done
+}

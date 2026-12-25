@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-digest-crc
+pkgver=0.7.0
+pkgrel=1
+pkgdesc="A Cyclic Redundancy Check (CRC) library for Ruby"
+arch=(x86_64)
+url="https://github.com/postmodern/digest-crc"
+license=(MIT)
+depends=(ruby ruby-rake)
+makedepends=(rubygems ruby-rdoc ruby-bundler ruby-rubygems-tasks)
+options=('!emptydirs')
+source=("https://github.com/postmodern/digest-crc/archive/v$pkgver/digest-crc-$pkgver.tar.gz")
+sha256sums=('1c95920174e0ed0ed92e588519148f6fd722d0897a5e59c53e1994f84efac1c3')
+
+prepare() {
+  cd "digest-crc-$pkgver"
+  sed -i 's/git ls-files/find/' digest-crc.gemspec
+  sed -i /kramdown/d Gemfile
+  sed -i /github-markup/d Gemfile
+}
+
+build() {
+  cd "digest-crc-$pkgver"
+  gem build digest-crc.gemspec
+  gem install --local --verbose --ignore-dependencies --no-user-install --install-dir \
+    "tmp_install/$(gem env gemdir)" --bindir tmp_install/usr/bin "digest-crc-$pkgver.gem"
+  rm --recursive "tmp_install/$(gem env gemdir)/cache/" \
+    "tmp_install/$(gem env gemdir)/gems/digest-crc-$pkgver/vendor/" \
+    "tmp_install/$(gem env gemdir)/doc/digest-crc-$pkgver/ri/ext/"
+  find "tmp_install/$(gem env gemdir)/gems/" -type f \( -iname '*.o' -o -iname '*.c' -o -iname \
+    '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
+  find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
+    gem_make.out \) -delete
+}
+
+package() {
+  cd "digest-crc-$pkgver"
+  cp --archive tmp_install/* "$pkgdir"
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/ruby-digest-crc/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ruby-digest-crc/README.md"
+  install -Dm644 ChangeLog.md "$pkgdir/usr/share/doc/ruby-digest-crc/CHANGELOG.md"
+}

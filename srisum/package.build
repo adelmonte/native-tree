@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=srisum
+pkgver=5.0.0
+pkgrel=1
+pkgdesc="Command-line utility to compute and check subresource integrity hashes"
+arch=(x86_64)
+url="https://github.com/zkat/srisum-rs"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/zkat/srisum-rs.git#commit=86f0aa802e6aefa0230a527270c26f5177ccd148")
+sha256sums=('SKIP')
+
+prepare() {
+  cd srisum-rs
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd srisum-rs
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd srisum-rs
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

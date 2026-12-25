@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=xiba
+pkgver=0.1.4
+pkgrel=1
+pkgdesc="A Baldur's Gate 3 mod manager for Linux"
+arch=(x86_64)
+url="https://gitlab.com/saghm/xiba-mod-manager"
+license=(Apache-2.0)
+depends=(gcc-libs)
+makedepends=(cargo)
+optdepends=(
+  'libxkbcommon: Wayland keyboard support'
+  'wayland: native Wayland display support'
+  'vulkan-driver: Vulkan rendering backend'
+  'opengl-driver: OpenGL rendering fallback'
+)
+source=("xiba-$pkgver.tar.gz::https://gitlab.com/saghm/xiba-mod-manager/-/archive/v$pkgver/xiba-mod-manager-v$pkgver.tar.gz")
+sha512sums=('9bc56a87778573ac601e6d378d14038ce6948e56a5f0dcda2ec3c790f2cba9b0edcfe38325e2fb903bb3b6d06987332c8722162f65c91e92a8d8a57b8759aa33')
+
+prepare() {
+  cd "xiba-mod-manager-v$pkgver"
+  cargo fetch --locked --target="$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "xiba-mod-manager-v$pkgver"
+  export CARGO_TARGET_DIR="$srcdir/target"
+  cargo build --frozen --release
+}
+
+package() {
+  cd "xiba-mod-manager-v$pkgver"
+  install -Dm755 "$srcdir/target/release/xiba-mod-manager" "$pkgdir/usr/bin/xiba"
+  printf '%s\n' '[Desktop Entry]' Type=Application Name=Xiba Exec=/usr/bin/xiba Icon=xiba \
+    'Categories=Game;Utility;' > "$srcdir/xiba.desktop"
+  install -Dm644 "$srcdir/xiba.desktop" "$pkgdir/usr/share/applications/xiba.desktop"
+  install -Dm644 build-helpers/icon.png "$pkgdir/usr/share/icons/hicolor/256x256/apps/xiba.png"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/xiba/LICENSE"
+}

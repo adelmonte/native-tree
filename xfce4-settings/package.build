@@ -8,10 +8,12 @@ arch=(x86_64)
 url="https://docs.xfce.org/xfce/xfce4-settings/start"
 license=('GPL-2.0-or-later')
 groups=('xfce4')
-depends=('exo' 'garcon' 'libxfce4ui' 'xfconf' 'libnotify' 'libcanberra'
+choices=('+notify: desktop notifications')
+depends=('exo' 'garcon' 'libxfce4ui' 'xfconf' $(pick notify 'libnotify') 'libcanberra'
          'colord' 'libxklavier' 'elementary-icon-theme' 'gnome-themes-extra')
 makedepends=('git' 'glib2-devel' 'xfce4-dev-tools' 'xf86-input-libinput')
 optdepends=('python: xfce4-compose-mail -- "mailto:" URI handling'
+            'xiccd: for displays support in xfce4-color-settings'
             'cups: for printers support in xfce4-color-settings'
             'sane: for scanners support in xfce4-color-settings')
 source=("git+https://gitlab.xfce.org/xfce/xfce4-settings.git#tag=$pkgname-$pkgver"
@@ -46,7 +48,7 @@ build() {
     --enable-wayland \
     --enable-xrandr \
     --enable-xcursor \
-    --enable-libnotify \
+    $(pick notify --enable-libnotify --disable-libnotify) \
     --enable-libxklavier \
     --enable-pluggable-dialogs \
     --enable-sound-settings \

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-sqlframe
+pkgver=3.46.2
+pkgrel=1
+pkgdesc="Turning PySpark Into a Universal DataFrame API"
+arch=(any)
+url="https://github.com/eakmanrq/sqlframe"
+license=(MIT)
+depends=(
+  python
+  python-more-itertools
+  python-prettytable
+  python-sqlglot
+  python-typing_extensions
+)
+makedepends=(python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/eakmanrq/sqlframe.git#commit=bdde1cb5b3f4f8bfb55c9756062b9df526dc2e62")
+sha256sums=('SKIP')
+
+build() {
+  cd sqlframe
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd sqlframe
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

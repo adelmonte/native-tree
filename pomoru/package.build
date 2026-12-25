@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=pomoru
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="Minimal TUI Pomodoro timer with task list"
+arch=(x86_64)
+url="https://github.com/RanXom/pomoru"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(rust cargo)
+source=("pomoru-$pkgver.tar.gz::https://github.com/RanXom/pomoru/archive/v$pkgver.tar.gz")
+sha256sums=('7d66be138fd8e640acf535c1fd195356750f3262311e268eeb4678d9f713bc00')
+
+prepare() {
+  cd "pomoru-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "pomoru-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  cd "pomoru-$pkgver"
+  install -Dm755 target/release/pomoru "$pkgdir/usr/bin/pomoru"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/pomoru/LICENSE"
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=mmaid
+pkgver=0.7.0
+pkgrel=1
+pkgdesc="Terminal Mermaid diagram renderer - inline diagrams from Mermaid syntax in your terminal"
+arch=(x86_64)
+url="https://github.com/aaronsb/mmaid-go"
+license=(MIT)
+makedepends=('go>=1.23')
+source=("mmaid-$pkgver.tar.gz::https://github.com/aaronsb/mmaid-go/archive/v$pkgver.tar.gz")
+sha256sums=('ff9899ad129e8fdbdf55359e94fbed870093a5b86fbbd3cdb24b6f3aa6a2ac11')
+
+prepare() {
+  cd "mmaid-go-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "mmaid-go-$pkgver"
+  export CGO_ENABLED=0
+  go build -trimpath '-ldflags=-s -w' -o mmaid ./cmd/mmaid
+}
+
+package() {
+  cd "mmaid-go-$pkgver"
+  install -Dm755 mmaid "$pkgdir/usr/bin/mmaid"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/mmaid/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/mmaid/README.md"
+}

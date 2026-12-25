@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=mcp-k8s-go
+pkgver=0.6.7
+pkgrel=1
+pkgdesc="MCP server connecting to Kubernetes"
+arch=(x86_64)
+url="https://github.com/strowk/mcp-k8s-go"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/strowk/mcp-k8s-go.git#commit=5c4843e199f9dbf2f4e30a72063ca40ff97cdff4")
+sha256sums=('SKIP')
+
+prepare() {
+  cd mcp-k8s-go
+  go mod download -modcacherw
+}
+
+build() {
+  cd mcp-k8s-go
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X main.version=$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd mcp-k8s-go
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

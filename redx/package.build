@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=redx
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Find and delete empty directories: Linux port of RED"
+arch=(any)
+url="https://github.com/mescon/redx"
+license=(LGPL-3.0-or-later)
+depends=(python pyside6 python-send2trash)
+makedepends=(
+  python-build
+  python-installer
+  python-hatchling
+  python-wheel
+  python-pytest
+  python-pytest-qt
+)
+source=("redx-$pkgver.tar.gz::https://github.com/mescon/redx/archive/v$pkgver.tar.gz")
+sha256sums=('98ee5f5ea1f6ebf44fe46a5dccb0ed69785ed6cc14311bc6bc1081cdf9827ddd')
+
+build() {
+  cd "redx-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "redx-$pkgver"
+  QT_QPA_PLATFORM=offscreen python -m pytest -q
+}
+
+package() {
+  cd "redx-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 packaging/redx.desktop "$pkgdir/usr/share/applications/redx.desktop"
+  install -Dm644 redx/resources/redx.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/redx.svg"
+  install -Dm644 redx/resources/redx.svg "$pkgdir/usr/share/pixmaps/redx.svg"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/redx/LICENSE"
+}

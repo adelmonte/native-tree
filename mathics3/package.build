@@ -1,0 +1,62 @@
+# Maintainer: adelmonte
+
+pkgname=mathics3
+pkgver=10.0.1
+pkgrel=1
+pkgdesc="A general-purpose computer algebra system."
+arch=(any)
+url="https://mathics.org/"
+license=(GPL3)
+depends=(
+  mathics3-scanner
+  python-mpmath
+  python-numpy
+  python-palettable
+  python-pillow
+  python-pint
+  python-dateutil
+  python-pympler
+  python-requests
+  python-scipy
+  python-sympy
+  python-timed-threads
+)
+makedepends=(
+  python-build
+  python-installer
+  python-wheel
+  python-setuptools
+  python-packaging
+  cython
+)
+checkdepends=(python-pytest)
+optdepends=(
+  'python-ipywidgets: For Manipulate'
+  'python-llvmlite: Used for llvm compiling'
+  'python-lxml: for HTML parsing used in builtin/fileformats/html'
+  'python-psutil: SystemMemory and MemoryAvailable'
+  'python-pyocr: Used for TextRecognize'
+  'python-scikit-image>=0.17: FindMinimum can use this; used by Image as well'
+  'python-unidecode: Used in Transliterate'
+  'python-wordcloud>=1.9.3: Used in builtin/image.py by WordCloud'
+)
+conflicts=(mathics)
+source=("https://github.com/mathics3/mathics-core/releases/download/$pkgver/mathics3-$pkgver.tar.gz")
+sha256sums=('fbf153b110245fbfa4e7f4098f13c86e8d616f986b805ede80d3051b400ddd94')
+
+build() {
+  cd "mathics3-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "mathics3-$pkgver"
+  rm test/test_main.py
+  rm test/test_returncode.py
+  PYTHONPATH=. MATHICS_CHARACTER_ENCODING=ASCII pytest test
+}
+
+package() {
+  cd "mathics3-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

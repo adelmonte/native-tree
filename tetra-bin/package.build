@@ -1,0 +1,20 @@
+# Maintainer: adelmonte
+
+pkgname=tetra-bin
+pkgver=1.8.0
+pkgrel=1
+pkgdesc="eBPF-based Security Observability and Runtime Enforcement - CLI"
+arch=(x86_64)
+url="https://github.com/cilium/tetragon"
+license=(Apache-2.0)
+conflicts=(tetra tetra-git)
+source=("tetra-$pkgver.tar.gz::https://github.com/cilium/tetragon/releases/download/v$pkgver/tetra-linux-amd64.tar.gz")
+sha512sums=('3db3560e02376d59c49a3a6393103a0801d53f743f376a8698723f6e7ac9888e66da1800e23b88f6fb6102ecee06e5e3e8aa9d4e9a0bf74bc16620c0cd35a82e')
+
+package() {
+  install -Dm755 "$srcdir/tetra" "$pkgdir/usr/bin/tetra"
+  "$srcdir/tetra" completion zsh > "$srcdir/zsh_tetra"
+  "$srcdir/tetra" completion bash > "$srcdir/bash_tetra"
+  install -Dm644 "$srcdir/zsh_tetra" "$pkgdir/usr/share/zsh/site-functions/_tetra"
+  install -Dm644 "$srcdir/bash_tetra" "$pkgdir/usr/share/bash-completion/completions/tetra"
+}

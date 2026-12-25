@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgname=perl-cpan-distnameinfo
+pkgver=0.12_01
+pkgrel=1
+pkgdesc="Extract distribution name and version from a distribution filename"
+arch=(any)
+url="https://metacpan.org/release/CPAN-DistnameInfo"
+license=(Artistic-1.0-Perl)
+depends=('perl>=0')
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/R/RJ/RJBS/CPAN-DistnameInfo-$pkgver.tar.gz")
+sha512sums=('b2cc9a201e41721a4abe6e117ef2bff4835397855ecff5f86bbbc703816cebc2114010c909b16cd3659d07b7db6b5efbde6f5f3627c4e8c776ff07b37ead1b3b')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/CPAN-DistnameInfo-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "CPAN-DistnameInfo-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "CPAN-DistnameInfo-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

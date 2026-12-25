@@ -10,16 +10,19 @@ license=(
   'BSD-3-Clause'
   'GPL-3.0-or-later'
 )
+choices=('+wayland: run as a Wayland client'
+         '+pulse: sound through PulseAudio'
+         '+curl: fetch things with curl')
 depends=(
   'cairo'
-  'curl' libcurl.so
+  $(pick curl 'curl') $(pick curl libcurl.so)
   'fontconfig'
   'glib2'
   'glibc'
   'hicolor-icon-theme'
   'imlib2'
   'libgcc'
-  'libpulse' libpulse.so
+  $(pick pulse 'libpulse') $(pick pulse libpulse.so)
   'librsvg' librsvg-2.so
   'libstdc++'
   'libx11'
@@ -35,7 +38,7 @@ depends=(
   'ncurses' libncursesw.so
   'pango'
 
-  'wayland'
+  $(pick wayland 'wayland')
   'wireless_tools'
 )
 makedepends=(
@@ -49,7 +52,7 @@ makedepends=(
   'pandoc'
   'python-jinja'
   'python-yaml'
-  'wayland-protocols'
+  $(pick wayland 'wayland-protocols')
 )
 source=(
   "git+$url.git#tag=v${pkgver}?signed"
@@ -87,12 +90,12 @@ build() {
     -D BUILD_XDBE=ON \
     -D BUILD_XSHAPE=ON \
     -D BUILD_IMLIB2=ON \
-    -D BUILD_CURL=ON \
+    -D $(pick curl BUILD_CURL=ON BUILD_CURL=OFF) \
     -D BUILD_RSS=ON \
     -D BUILD_NVIDIA=ON \
-    -D BUILD_PULSEAUDIO=ON \
+    -D $(pick pulse BUILD_PULSEAUDIO=ON BUILD_PULSEAUDIO=OFF) \
     -D BUILD_JOURNAL=OFF \
-    -D BUILD_WAYLAND=ON \
+    -D $(pick wayland BUILD_WAYLAND=ON BUILD_WAYLAND=OFF) \
     -D BUILD_LUA_CAIRO=ON \
     -D BUILD_LUA_IMLIB2=ON \
     -D BUILD_LUA_RSVG=ON \

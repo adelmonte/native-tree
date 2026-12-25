@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=certinfo-go
+pkgver=0.1.78
+pkgrel=1
+pkgdesc="Tool to analyze and troubleshoot x.509 & ssh certificates, encoded keys"
+arch=(x86_64)
+url="https://paepcke.de/certinfo"
+license=(BSD-3-Clause)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/paepckehh/certinfo.git#commit=bde78fed46ef896bb9d0c26d9e166c5d53d9b9ef")
+sha256sums=('SKIP')
+
+prepare() {
+  cd certinfo
+  go mod download -modcacherw
+}
+
+build() {
+  cd certinfo
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd certinfo
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

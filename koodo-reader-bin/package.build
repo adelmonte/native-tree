@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=koodo-reader-bin
+pkgver=2.5.1
+pkgrel=1
+pkgdesc="A modern ebook manager and reader with sync and backup capacities"
+arch=(x86_64)
+url="https://github.com/koodo-reader/koodo-reader"
+license=(AGPL-3.0-only)
+depends=(
+  gtk3
+  libnotify
+  nss
+  libxss
+  libxtst
+  xdg-utils
+  python-atspi
+  util-linux-libs
+  libappindicator-gtk3
+  libsecret
+)
+provides=(koodo-reader)
+source=(
+  "koodo-reader-bin-$pkgver.deb::https://github.com/koodo-reader/koodo-reader/releases/download/v$pkgver/Koodo-Reader-$pkgver-amd64.deb"
+  "koodo-reader.desktop"
+)
+sha256sums=(
+  '3a0930460eb24ac633fc0bd124ec604549c264fe8080d565fad3f4905a27ffce'
+  '9fd70a6316a1fd9369bd1c1c0b1b6583da0eed85502804deea2042b4a38aaa0e'
+)
+
+prepare() {
+  tar -Jxvf data.tar.xz -C "$srcdir"
+}
+
+package() {
+  install -d "$pkgdir/opt/koodo-reader-bin"
+  mv 'opt/Koodo Reader/'* "$pkgdir/opt/koodo-reader-bin/"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/koodo-reader-bin/koodo-reader "$pkgdir/usr/bin/koodo-reader"
+  install -Dm644 koodo-reader.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm644 "$srcdir/usr/share/icons/hicolor/256x256/apps/koodo-reader.png" \
+    "$pkgdir/usr/share/icons/hicolor/256x256/apps/koodo-reader.png"
+}

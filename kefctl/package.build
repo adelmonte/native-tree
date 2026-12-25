@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=kefctl
+pkgver=0.7.1
+pkgrel=1
+pkgdesc="TUI controller for KEF W2 speakers (LSX II, LS50 Wireless II, LS60 Wireless)"
+arch=(x86_64)
+url="https://github.com/douglas/kefctl"
+license=(MIT)
+depends=(gcc-libs glibc)
+makedepends=(cargo rust)
+options=('!lto')
+source=("kefctl-$pkgver.tar.gz::https://github.com/douglas/kefctl/archive/v$pkgver.tar.gz")
+sha256sums=('35f17f173050005d2347b49e95817c0f8c73e4c760fa1b424da75b63f656cf0c')
+
+prepare() {
+  cd "kefctl-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "kefctl-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "kefctl-$pkgver"
+  install -Dm755 target/release/kefctl "$pkgdir/usr/bin/kefctl"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/kefctl/LICENSE"
+}

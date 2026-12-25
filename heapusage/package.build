@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=heapusage
+pkgver=2.39
+pkgrel=1
+pkgdesc="Find memory leaks in Linux applications"
+arch=(x86_64)
+url="https://github.com/d99kris/heapusage"
+license=(BSD-3-Clause)
+depends=(glibc libgcc libstdc++ libelf bash)
+makedepends=(cmake binutils)
+source=("https://github.com/d99kris/heapusage/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('f45c5997e84e993d24bd2375bb8d0e77c0af5a11ba1db90a7080decc7a1ee979')
+
+prepare() {
+  cd "heapusage-$pkgver"
+  sed -i -e \
+    's/cmake_minimum_required(VERSION 3.0...3.22 FATAL_ERROR)/cmake_minimum_required(VERSION 3.5 FATAL_ERROR)/g' \
+    ./CMakeLists.txt
+}
+
+build() {
+  cd "heapusage-$pkgver/"
+  cmake -S ./ -B ./build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=None -Wno-dev
+  cmake --build build
+}
+
+package() {
+  cd "heapusage-$pkgver/"
+  DESTDIR="$pkgdir" cmake --install ./build
+  install -Dm644 README.md "$pkgdir/usr/share/doc/heapusage/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/heapusage/LICENSE"
+}

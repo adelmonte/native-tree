@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=python-luigi
+pkgver=3.8.1
+pkgrel=1
+pkgdesc="Python package that helps you build complex pipelines of batch jobs"
+arch=(any)
+url="https://github.com/spotify/luigi"
+license=(Apache-2.0)
+depends=(
+  python
+  python-dateutil
+  python-tornado
+  python-daemon
+  python-tenacity
+  python-typing_extensions
+)
+makedepends=(
+  python-hatchling
+  python-hatch-fancy-pypi-readme
+  python-build
+  python-installer
+)
+source=("https://files.pythonhosted.org/packages/source/l/luigi/luigi-$pkgver.tar.gz")
+sha256sums=('2fa5eb5d3474e495de09bd964f502936c08f8b1eb6e0f3ca3c8a69116c38d0c3')
+
+build() {
+  cd luigi-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd luigi-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

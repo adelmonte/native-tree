@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=curseforge
+pkgver=1.342.0_45837
+pkgrel=1
+pkgdesc="CurseForge desktop client for Linux"
+arch=(x86_64)
+url="https://curseforge.com"
+license=(LicenseRef-overwolf MIT LicenseRef-chromium-licenses)
+depends=(dbus expat gcc-libs glib2 glibc hicolor-icon-theme systemd-libs zlib)
+options=('!strip')
+source=("CurseForge_1.342.0-45837_amd64.deb::https://curseforge.overwolf.com/electron/linux/CurseForge_1.342.0-45837_amd64.deb")
+sha256sums=('cb0008d24e05580dc86c5a4f2b2d8d2edef53e07d1d87075750bda372e89396d')
+
+package() {
+  bsdtar -xf data.tar.xz -C "$pkgdir/"
+  mv "$pkgdir/opt/CurseForge" "$pkgdir/opt/curseforge"
+  sed -i s:/opt/CurseForge:/opt/curseforge: "$pkgdir/usr/share/applications/curseforge.desktop"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/curseforge/curseforge "$pkgdir/usr/bin/curseforge"
+  install -Dm644 "$pkgdir/opt/curseforge/LICENSE.electron.txt" -t "$pkgdir/usr/share/licenses/curseforge"
+  install -Dm644 "$pkgdir/opt/curseforge/LICENSES.chromium.html" -t "$pkgdir/usr/share/licenses/curseforge"
+}

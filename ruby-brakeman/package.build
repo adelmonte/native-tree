@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-brakeman
+pkgver=8.1.1
+pkgrel=1
+pkgdesc="Static analysis security vulnerability scanner for Ruby on Rails applications (non-commercial use license)"
+arch=(any)
+url="https://brakemanscanner.org/"
+license=(LicenseRef-Brakeman-Public-Use-License)
+depends=(ruby ruby-racc)
+options=('!emptydirs')
+noextract=(brakeman-8.1.1.gem)
+source=(
+  "https://rubygems.org/downloads/brakeman-$pkgver.gem"
+  "LICENSE.md::https://raw.githubusercontent.com/presidentbeef/brakeman/v$pkgver/LICENSE.md"
+)
+sha256sums=(
+  'a038d25ef911be910171222d2355e11ff5b5048cc4e2f08e7a4c11eccd4f418a'
+  '2b0196c05fef771ab071d34b346f9fa625a5faceed3ef4a541fe8f7c8af42c64'
+)
+
+package() {
+  gem install --local --no-user-install --ignore-dependencies --no-document --install-dir \
+    "$pkgdir/$(gem env gemdir)" --bindir "$pkgdir/usr/bin" "$srcdir/brakeman-$pkgver.gem"
+  rm "$pkgdir/$(gem env gemdir)/cache/brakeman-$pkgver.gem"
+  install -Dm644 "$srcdir/LICENSE.md" "$pkgdir/usr/share/licenses/ruby-brakeman/LICENSE.md"
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-cliff
+pkgver=4.17.0
+pkgrel=1
+pkgdesc="Command Line Interface Formulation Framework"
+arch=(any)
+url="https://docs.openstack.org/cliff/latest/"
+license=(Apache-2.0)
+depends=(python-autopage python-cmd2 python-prettytable python-stevedore python-yaml)
+makedepends=(git python-build python-installer python-wheel python-pbr)
+source=("https://files.pythonhosted.org/packages/source/c/cliff/cliff-$pkgver.tar.gz")
+sha256sums=('3ad61eee415a48784b42d88bdae4e17eef2a704ef64dbc529bb7936f68f0a200')
+
+build() {
+  cd cliff-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd cliff-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

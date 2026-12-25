@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=python-streamz
+pkgver=0.6.6
+pkgrel=1
+pkgdesc="Real-time stream processing for python"
+arch=(any)
+url="https://github.com/python-streamz/streamz"
+license=(BSD-3-Clause)
+depends=(
+  python-tornado
+  python-toolz
+  python-zict
+  python-six
+  python-setuptools
+  lzo
+  snappy
+)
+makedepends=(python-build python-installer python-wheel)
+optdepends=(
+  'python-pandas: for supports streams of Pandas dataframes or Pandas series'
+  'python-graphviz: for visualize the stream graph'
+  'python-networkx: for visualize the stream graph'
+)
+source=("streamz-$pkgver.tar.gz::https://github.com/python-streamz/streamz/archive/$pkgver.tar.gz")
+sha512sums=('ff1f0335c870f26726d287a2a65fe56a7ce53792b19bee824201b9411e955b88ad2837b5cade01d7b2e08ce93da12312acc0710442b698e0933bdc4f19a9572b')
+
+build() {
+  cd "streamz-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "streamz-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -d "$pkgdir/usr/share/licenses/python-streamz"
+  ln -s \
+    "$(python -c 'import site; print(site.getsitepackages()[0])')/streamz-$pkgver.dist-info/LICENSE" \
+    "$pkgdir/usr/share/licenses/python-streamz/LICENSE"
+}

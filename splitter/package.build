@@ -1,0 +1,22 @@
+# Maintainer: adelmonte
+
+pkgname=splitter
+pkgver=654
+pkgrel=1
+pkgdesc="Utility for splitting OpenStreetMap maps into tiles."
+arch=(any)
+url="http://www.mkgmap.org.uk/"
+license=(GPL)
+depends=('java-runtime>=8' sh libcups)
+source=("http://www.mkgmap.org.uk/download/splitter-r$pkgver.zip")
+sha256sums=('e82934a18195197340b1d364a2bf6dbf44e35a41f27e08e8192f41854962d977')
+
+package() {
+  cd "splitter-r$pkgver"
+  install -d "$pkgdir/usr/bin"
+  echo '#!/usr/bin/env sh
+java -jar /usr/share/java/splitter/splitter.jar $@' > "$pkgdir/usr/bin/splitter"
+  chmod a+x "$pkgdir/usr/bin/splitter"
+  install -Dm644 splitter.jar "$pkgdir/usr/share/java/splitter/splitter.jar"
+  cp -r lib/ "$pkgdir/usr/share/java/splitter/"
+}

@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=perl-tree-rb-xs
+pkgver=0.22
+pkgrel=1
+pkgdesc="Red/Black Tree and LRU Cache implemented in C"
+arch=(x86_64)
+url="https://metacpan.org/dist/Tree-RB-XS"
+license=('GPL-1.0-or-later OR Artistic-1.0-Perl')
+depends=(perl-carp perl-exporter perl-scalar-list-utils perl-xsloader perl)
+makedepends=('perl-extutils-depends>=0.405' perl-extutils-makemaker)
+checkdepends=(
+  perl-findbin
+  perl-storable
+  'perl-test-simple>=1.302200'
+  perl-time-hires
+  perl-lib
+  perl-parent
+)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/N/NE/NERDVANA/Tree-RB-XS-$pkgver.tar.gz")
+b2sums=('386218e77495f448e9c888f98c1c9557960981ad5d1be81e96cb41a86a4de144e4b287a1213a034dece47c84f7c1a7a3b3245a2542d2da7ed26e223cf8654a3b')
+
+build() {
+  cd "Tree-RB-XS-$pkgver"
+  unset PERL_MM_OPT PERL5LIB PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  perl Makefile.PL NO_PACKLIST=1 NO_PERLLOCAL=1
+  make
+}
+
+check() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "Tree-RB-XS-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "Tree-RB-XS-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+  chmod -c -R u+w "$pkgdir"
+}

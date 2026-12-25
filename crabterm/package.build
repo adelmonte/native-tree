@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=crabterm
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="A bit like picocom/minicom but also with server capabilities"
+arch=(x86_64)
+url="https://github.com/allannielsen/crabterm"
+license=(MIT)
+depends=(glibc libgcc)
+makedepends=(rust)
+source=("https://github.com/allannielsen/crabterm/archive/refs/tags/v$pkgver.tar.gz")
+sha512sums=('8ed4807f8d8daa16daa7c8e5570bcdf77376e4c3b34aff97aa2dd1d55132e031acbcea1d3329d6d169d41d80059c49385dd4f05f7b431ce7317d1abec8019b9c')
+
+prepare() {
+  cd "crabterm-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "crabterm-$pkgver"
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd "crabterm-$pkgver"
+  install -Dm755 target/release/crabterm -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/crabterm"
+  install -Dm644 crabterm.1 -t "$pkgdir/usr/share/man/man1"
+}

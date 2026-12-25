@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=lareview-bin
+pkgver=0.1.10
+pkgrel=1
+pkgdesc="The code review workbench"
+arch=(x86_64)
+url="https://github.com/puemos/lareview"
+license=(Apache-2.0 MIT)
+depends=(
+  glibc
+  libgcc
+  glib2
+  gtk3
+  gdk-pixbuf2
+  cairo
+  libsoup3
+  webkit2gtk-4.1
+  hicolor-icon-theme
+)
+provides=(lareview)
+conflicts=(lareview)
+options=('!strip')
+source=(
+  "README-$pkgver.md::https://raw.githubusercontent.com/puemos/lareview/v$pkgver/README.md"
+  "lareview-x86_64-${pkgver}.deb::https://github.com/puemos/lareview/releases/download/v${pkgver}/lareview_${pkgver}_amd64.deb"
+)
+sha256sums=(
+  'fa24521a947d863c0e6fdd64f6fc0f33274ee1f3adcdb74d47f415bc3803e41b'
+  'e1fd71f6090cef5abaa81979e686573422ef20ac55be85c70469f8cff002f329'
+)
+
+package() {
+  cd "$pkgdir"
+  tar -xf "$srcdir/data.tar.gz"
+  sed -i -e 's/Categories=/Categories=Development;Utility;/g' \
+    "$pkgdir/usr/share/applications/LaReview.desktop"
+  install -Dm644 "$srcdir/README-$pkgver.md" "$pkgdir/usr/share/doc/lareview-bin/README.md"
+}

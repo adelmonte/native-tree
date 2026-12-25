@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=anylogic-university
+pkgver=8.9.10
+pkgrel=1
+pkgdesc="AnyLogic University Edition - for public research in universities"
+arch=(x86_64)
+url="https://www.anylogic.com"
+license=(custom)
+depends=(glibc)
+optdepends=(
+  'chromium: alternative browser for model animating'
+  'firefox: alternative browser for model animating'
+  'webkitgtk: it may be required because of libwebkitgtk-1.0 dependency (not building as of now, only binary)'
+)
+provides=(anylogic)
+conflicts=(anylogic)
+options=('!strip')
+source=(
+  "https://files.anylogic.com/anylogic-university-$pkgver.linux.x86_64.tgz.bin"
+  "anylogic-university.desktop"
+)
+sha256sums=(
+  '4d81deccb0454933dc23b5bf7e6582f90c13e83053704c36a4d3de37733e747f'
+  'e25bb0f2fe71b8f6eda7b8de3cbd9286073e2a594ccc63792ab2fbcd9997fe66'
+)
+
+prepare() {
+  tail -n +545 "$srcdir/anylogic-university-$pkgver.linux.x86_64.tgz.bin" > \
+    "anylogic-university-$pkgver.linux.x86_64.tgz"
+  tar -xf "anylogic-university-$pkgver.linux.x86_64.tgz"
+}
+
+package() {
+  install -d "$pkgdir/opt"
+  cp -R "$srcdir/anylogic" "$pkgdir/opt"
+  install -Dm644 "$srcdir/anylogic/icon.xpm" "$pkgdir/usr/share/pixmaps/anylogic-university.xpm"
+  install -Dm644 anylogic-university.desktop "$pkgdir/usr/share/applications/anylogic-university.desktop"
+  install -Dm644 "$srcdir/anylogic/license/Software Licensing Agreement for AnyLogic.txt" \
+    "$pkgdir/usr/share/licenses/anylogic/LICENSE"
+}

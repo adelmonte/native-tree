@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=zed-discord-presence
+pkgver=0.12.0
+pkgrel=1
+pkgdesc="Discord rich presence for Zed"
+arch=(x86_64)
+url="https://github.com/xhyrom/zed-discord-presence"
+license=(GPL-3.0-or-later)
+depends=(glibc libgit2)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/xhyrom/zed-discord-presence.git#commit=d6f8d8601c081999fd3a959760dfecbabc2f6825")
+sha256sums=('SKIP')
+
+prepare() {
+  cd zed-discord-presence
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd zed-discord-presence
+  cargo build --release --locked --offline --package=discord-presence-lsp
+}
+
+package() {
+  cd zed-discord-presence
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

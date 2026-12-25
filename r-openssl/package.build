@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=r-openssl
+pkgver=3.0.0
+pkgrel=1
+pkgdesc="Toolkit for Encryption, Signatures and Certificates Based on OpenSSL"
+arch=(x86_64)
+url="https://cran.r-project.org/package=openssl"
+license=(MIT)
+depends=(openssl r-askpass)
+optdepends=(r-curl r-digest r-jose r-jsonlite r-knitr r-rmarkdown r-sodium r-testthat)
+source=("https://cran.r-project.org/src/contrib/openssl_$pkgver.tar.gz")
+b2sums=('0177955bb041aa121b30d8f50943c74a0f21a2690b200fd7d391eeab8026c43a238bdfac49f1736b8f95e5e196ef0a0125918eddf31d85b7bbd86c8c95a8c86f')
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build openssl
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/openssl "$pkgdir/usr/lib/R/library"
+  install -d "$pkgdir/usr/share/licenses/r-openssl"
+  ln -s /usr/lib/R/library/openssl/LICENSE "$pkgdir/usr/share/licenses/r-openssl"
+}

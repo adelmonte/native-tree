@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=python-sqlalchemy-utils
+pkgver=0.43.0
+pkgrel=1
+epoch=1
+pkgdesc="Various utility functions, new data types and helpers for SQLAlchemy"
+arch=(any)
+url="https://github.com/kvesteri/sqlalchemy-utils"
+license=(BSD-3-Clause)
+depends=(
+  python
+  python-sqlalchemy
+  python-babel
+  python-arrow
+  python-intervals
+  python-phonenumbers
+  python-passlib
+  python-colour
+  python-dateutil
+  python-furl
+  python-cryptography
+  python-pendulum
+)
+makedepends=(python-setuptools python-build python-installer python-wheel)
+source=("https://files.pythonhosted.org/packages/source/s/SQLAlchemy-Utils/sqlalchemy_utils-$pkgver.tar.gz")
+sha256sums=('7e8741dbc2c0f992d2181cd69de13de292b3a2a5305a9da832e10d540abcedbf')
+
+build() {
+  cd sqlalchemy_utils-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd sqlalchemy_utils-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

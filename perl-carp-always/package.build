@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-carp-always
+pkgver=0.16
+pkgrel=1
+pkgdesc="Warns and dies noisily with stack backtraces"
+arch=(any)
+url="https://metacpan.org/release/Carp-Always"
+license=(PerlArtistic GPL)
+depends=(perl)
+checkdepends=(perl-test-base)
+options=('!emptydirs')
+source=("https://www.cpan.org/modules/by-module/Carp/Carp-Always-$pkgver.tar.gz")
+sha512sums=('208e8d8435aebcc8c8345a453d17daaf35976c40e2b91cf528b92e9f6afba81cff9b31b656d71a6736838631e4b110cd12e49cfc48810872d39109b137fa074b')
+
+build() {
+  cd Carp-Always-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Carp-Always-$pkgver
+  make test
+}
+
+package() {
+  cd Carp-Always-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

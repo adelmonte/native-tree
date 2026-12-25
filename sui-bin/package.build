@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=sui-bin
+pkgver=1.86.1
+pkgrel=1
+pkgdesc="A next-generation smart contract platform with high throughput, low latency, and an asset-oriented programming model"
+arch=(x86_64)
+url="https://github.com/MystenLabs/sui"
+license=(Apache-2.0)
+makedepends=(debugedit fakeroot)
+provides=(sui)
+conflicts=(sui)
+source=("sui-$pkgver-x86_64.tgz::https://github.com/MystenLabs/sui/releases/download/mainnet-v$pkgver/sui-mainnet-v$pkgver-ubuntu-x86_64.tgz")
+sha256sums=('9a632333709e0b61703e0cf63def76082ebec2b14dbc33aedf734107d41139f0')
+
+prepare() {
+  mkdir -p "$srcdir/sui-$pkgver-x86_64/bin"
+  bsdtar -xzf "sui-$pkgver-x86_64.tgz" -C "$srcdir/sui-$pkgver-x86_64/bin"
+}
+
+package() {
+  cd "sui-$pkgver-x86_64"
+  find bin -type f -exec install -vDm755 '{}' "$pkgdir/usr/local/{}" \;
+}

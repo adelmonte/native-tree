@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=r-bindrcpp
+pkgver=0.2.4
+pkgrel=1
+pkgdesc="An 'Rcpp' Interface to Active Bindings"
+arch=(x86_64)
+url="https://cran.r-project.org/package=bindrcpp"
+license=(MIT)
+depends=(r-bindr r-rcpp)
+optdepends=(r-testthat)
+source=("https://cran.r-project.org/src/contrib/bindrcpp_$pkgver.tar.gz")
+b2sums=('84c77187cd8b3149194a7809ea18223c80eda0dcbb9098b42fdde6f1e55b0fc3b9c26b8e817bdfa694de3b87c36eeeead06537786cb55f88b09517ed61edb734')
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build bindrcpp
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/bindrcpp "$pkgdir/usr/lib/R/library"
+  install -d "$pkgdir/usr/share/licenses/r-bindrcpp"
+  ln -s /usr/lib/R/library/bindrcpp/LICENSE "$pkgdir/usr/share/licenses/r-bindrcpp"
+}

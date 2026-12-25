@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=eatmemory
+pkgver=0.1.10
+pkgrel=1
+pkgdesc="Simple C program to allocate memory from the command line. Useful to test programs or systems under high memory usage conditions"
+arch=(x86_64)
+url="https://github.com/julman99/eatmemory"
+license=(MIT)
+source=("eatmemory-$pkgver.tar.gz::https://github.com/julman99/eatmemory/archive/v$pkgver.tar.gz")
+sha256sums=('568622f6aef9e20e7d5c5bb66ab7ce74bec458415b8135921fe6d2425450b374')
+
+prepare() {
+  cd "eatmemory-$pkgver"
+  sed -i '/#include <stdio.h>/i #define _POSIX_SOURCE' eatmemory.c
+}
+
+build() {
+  cd "eatmemory-$pkgver"
+  make
+}
+
+package() {
+  cd "eatmemory-$pkgver"
+  make PREFIX="\"$pkgdir\"/usr" install
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/eatmemory/LICENSE"
+}

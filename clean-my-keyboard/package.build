@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=clean-my-keyboard
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="Temporarily disable keyboard input for cleaning"
+arch=(x86_64)
+url="https://github.com/HyperAfnan/clean-my-keyboard"
+license=(MIT)
+depends=(gtk4 polkit hicolor-icon-theme)
+makedepends=(cmake pkgconf)
+source=("clean-my-keyboard-$pkgver.tar.gz::https://github.com/HyperAfnan/clean-my-keyboard/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('5ff8517eb699896f86e9f253548483d371576d0493497b0d5b52f70d4bd5fc64')
+
+build() {
+  cd "clean-my-keyboard-$pkgver"
+  cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+package() {
+  cd "clean-my-keyboard-$pkgver"
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/clean-my-keyboard/LICENSE"
+}

@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=fnord
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="A Discordian calendar, lunar phase calculator, and chaos utility. Weighs exactly 5 tons of flax."
+arch=(x86_64)
+url="https://github.com/maravexa/fnord"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("fn0rd-$pkgver.tar.gz::https://static.crates.io/crates/fn0rd/fn0rd-$pkgver.crate")
+b2sums=('ceb24982da0cf8f580bfa3982f2ea43d40eb8911538ae2072271c165addaeeb901f8a6bb98f2439fe48ef8e04305690a2a19303af5408964de2933f181fb2f31')
+
+prepare() {
+  cd "fn0rd-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "fn0rd-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  cd "fn0rd-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "fn0rd-$pkgver"
+  install -Dm755 target/release/fnord -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/fnord/LICENSE"
+}

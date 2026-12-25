@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=mdsf
+pkgver=0.12.1
+pkgrel=1
+pkgdesc="Format markdown code blocks using your favorite tools"
+arch=(x86_64)
+url="https://github.com/hougesen/mdsf"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/hougesen/mdsf.git#commit=ffbfa89dbb3aed2704e73d0e801c7875fbea491a")
+sha256sums=('SKIP')
+
+prepare() {
+  cd mdsf
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd mdsf
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd mdsf
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

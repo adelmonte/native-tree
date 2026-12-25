@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=ecapture
+pkgver=2.12.2
+pkgrel=1
+pkgdesc="capture SSL/TLS text content without CA cert using eBPF"
+arch=(x86_64)
+url="https://github.com/gojue/ecapture"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(clang go bpf git linux-headers libelf llvm pkgconf)
+source=("ecapture::git+https://github.com/gojue/ecapture#tag=v$pkgver")
+sha256sums=('8a7498fed01c9c2287a3557f1676f9845638c5d61a1cc6a7f3141aeb2a5caf06')
+
+prepare() {
+  cd ecapture
+  sed -i 's/^EXTRA_CFLAGS_NOCORE ?= -emit-llvm -O2 -S/& -fms-extensions -DCC_USING_FENTRY/' variables.mk
+}
+
+build() {
+  cd ecapture
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -mod=readonly -modcacherw'
+  make
+}
+
+package() {
+  cd ecapture
+  install -Dm755 bin/ecapture -t "$pkgdir/usr/bin"
+}

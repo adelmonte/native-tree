@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=mdbook-footnote
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="A preprocessor for mdbook to support the inclusion of footnotes"
+arch=(x86_64)
+url="https://github.com/daviddrysdale/mdbook-footnote"
+license=(Apache-2.0)
+depends=(mdbook)
+makedepends=(cargo)
+source=("https://github.com/daviddrysdale/mdbook-footnote/archive/v$pkgver.tar.gz")
+sha256sums=('f814ea4195734e59701565bb008f0f432628806d28e580af1038774448cbffeb')
+
+prepare() {
+  cd "mdbook-footnote-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "mdbook-footnote-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "mdbook-footnote-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "mdbook-footnote-$pkgver"
+  install -Dm755 target/release/mdbook-footnote "$pkgdir/usr/bin/mdbook-footnote"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=ory-talos
+pkgver=26.2.0
+pkgrel=1
+pkgdesc="Server for issuing, verifying, and managing API keys"
+arch=(x86_64)
+url="https://github.com/ory/talos"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/ory/talos.git#commit=7fd7c2131500c3ce09006672e2aef66f9a96d9c3")
+sha256sums=('SKIP')
+
+prepare() {
+  cd talos
+  go mod download -modcacherw
+}
+
+build() {
+  cd talos
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd talos
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

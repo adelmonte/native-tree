@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=zaproxy-bin
+pkgver=2.17.0
+pkgrel=1
+pkgdesc="Integrated penetration testing tool for finding vulnerabilities in web applications, binary package"
+arch=(x86_64)
+url="https://github.com/zaproxy/zaproxy"
+license=(Apache-2.0)
+depends=(java-runtime ttf-font)
+conflicts=(zaproxy)
+source=("ZAP_${pkgver}_Linux.tar.gz::https://github.com/zaproxy/zaproxy/releases/download/v${pkgver}/ZAP_${pkgver}_Linux.tar.gz")
+b2sums=('4f13dad82229e0d71a8792d76c38e52b4727dc1cd00b2fb195b74e376e8aa5a7091c64cbc739dc905bd994688983ad082f5e87f7f0b647a0c2ae6db7c738b569')
+
+prepare() {
+  cd "ZAP_$pkgver"
+  printf '%s\n' '#!/bin/sh' 'cd /usr/share/zaproxy' ./zap.sh 'cd -' > zaproxy
+}
+
+package() {
+  cd "ZAP_$pkgver"
+  install -d "$pkgdir/usr/share/zaproxy"
+  cp -pR . "$pkgdir/usr/share/zaproxy"
+  install -Dm755 zaproxy "$pkgdir/usr/bin/zaproxy"
+}

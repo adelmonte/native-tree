@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=hackernews_tui
+pkgver=0.13.5
+pkgrel=1
+pkgdesc="A Terminal UI to browse hacker news."
+arch=(x86_64)
+url="https://github.com/aome510/hackernews-TUI"
+license=(MIT)
+makedepends=(cargo)
+options=('!lto')
+source=("hackernews_tui-$pkgver.tar.gz::https://github.com/aome510/hackernews-TUI/archive/v$pkgver.tar.gz")
+sha512sums=('b2d93e83f88d56bf45db789582c0f4f67ef4fd70202e048bfec82c6a93fc4b5d12316ac50cb96daba89f8969c58d53e7c8a5cfbe60b72dee8f66a5a9c5ab5eb9')
+
+prepare() {
+  cd "hackernews-TUI-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "hackernews-TUI-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "hackernews-TUI-$pkgver"
+  cargo test --frozen --workspace
+}
+
+package() {
+  cd "hackernews-TUI-$pkgver"
+  install -Dm755 target/release/hackernews_tui -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/hackernews_tui/LICENSE"
+  install -Dm644 README.md docs/config.md -t "$pkgdir/usr/share/doc/hackernews_tui"
+  install -Dm644 examples/hn-tui.toml -t "$pkgdir/usr/share/doc/hackernews_tui/examples"
+}

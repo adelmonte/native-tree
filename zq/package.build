@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=zq
+pkgver=1.18.0
+pkgrel=1
+pkgdesc="Tooling for super-structured data"
+arch=(x86_64)
+url="https://zed.brimdata.io/"
+license=(BSD-3-Clause)
+depends=(glibc)
+makedepends=(go)
+options=('!lto')
+source=("https://github.com/brimdata/zed/archive/v$pkgver/zq-zed-$pkgver.tar.gz")
+sha256sums=('ad26518d589f565a3859177066a2ad08f067910fa204a51436a55af837198175')
+
+prepare() {
+  cd "zed-$pkgver"
+  mkdir -p dist
+  go mod download
+}
+
+build() {
+  cd "zed-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  go build -v -trimpath -buildmode=pie -mod=readonly -modcacherw -ldflags \
+    "-linkmode external -extldflags \"$LDFLAGS\" 		  -X github.com/brimdata/zed/cli.Version=$pkgver" \
+    -o dist ./cmd/{zed,zq}
+}
+
+package() {
+  cd "zed-$pkgver"
+  install -Dm755 dist/{zq,zed} -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/zq/"
+}

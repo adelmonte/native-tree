@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-zope-proxy
+pkgver=7.4
+pkgrel=1
+pkgdesc="Generic Transparent Proxies"
+arch=(x86_64)
+url="https://github.com/zopefoundation/zope.proxy"
+license=(ZPL-2.1)
+depends=(glibc python python-zope-interface)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/z/zope.proxy/zope_proxy-$pkgver.tar.gz")
+sha256sums=('b21a47889098a31a019f4489a5fdea6449b936a37014519899db0ad8863c4881')
+
+build() {
+  cd zope_proxy-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd zope_proxy-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 COPYRIGHT.txt LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

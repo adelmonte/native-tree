@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=xboxdrv
+pkgver=0.8.15
+pkgrel=1
+pkgdesc="Userspace Xbox gamepad driver and input remapper"
+arch=(x86_64)
+url="https://github.com/xiota/xboxdrv"
+license=(GPL-3.0-or-later)
+depends=(python dbus-glib python-dbus libusb libx11)
+makedepends=(git glib2-devel meson ninja)
+backup=(etc/default/xboxdrv)
+source=("xboxdrv::git+https://github.com/xiota/xboxdrv.git#tag=v$pkgver")
+sha256sums=('4a2c6d523c52c455214b772dcbf9d03489168ebdb6fb540d3143abf6e881159a')
+
+build() {
+  buildbot-meson build xboxdrv
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=gorae
+pkgver=2.6.0
+pkgrel=1
+pkgdesc="Terminal-first knowledge base for PDFs, EPUBs, and Markdown — with a built-in AI assistant"
+arch=(x86_64)
+url="https://github.com/Han8931/gorae"
+license=(MIT)
+depends=(poppler)
+makedepends=('go>=1.21' git)
+optdepends=(
+  'chafa: ASCII/sixel preview fallback for non-Kitty/iTerm2 terminals'
+  'zathura: recommended PDF viewer with vi-style navigation'
+  'zathura-pdf-mupdf: MuPDF backend for zathura'
+)
+source=("gorae::git+https://github.com/Han8931/gorae.git#commit=2319719971954d90b353d409297f9cdfd7921473")
+sha256sums=('SKIP')
+
+prepare() {
+  cd gorae
+  mkdir -p build/
+  go mod download -modcacherw
+}
+
+build() {
+  cd gorae
+  export CGO_ENABLED=0
+  export GOFLAGS='-trimpath -mod=readonly -buildvcs=false'
+  go build '-ldflags=-s -w' -o build/gorae ./cmd/gorae
+}
+
+package() {
+  cd gorae
+  install -Dm755 build/gorae "$pkgdir/usr/bin/gorae"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/gorae/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/gorae/README.md"
+}

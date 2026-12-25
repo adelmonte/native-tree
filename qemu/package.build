@@ -9,8 +9,10 @@ pkgdesc='Virtual machines for x86_64, without a display window'
 arch=('x86_64')
 url='https://www.qemu.org/'
 license=('GPL-2.0-only')
-depends=('glib2' 'glibc' 'libgcc' 'pixman' 'zlib' 'zstd')
-makedepends=('bison' 'flex' 'meson' 'ninja' 'pkgconf' 'python')
+choices=('doc: its documentation'
+         '+zstd: Zstandard compression')
+depends=('glib2' 'glibc' 'libgcc' 'pixman' 'zlib' $(pick zstd 'zstd'))
+makedepends=('bison' 'flex' 'meson' 'ninja' 'pkgconf' 'python' $(pick doc 'python-sphinx python-sphinx_rtd_theme'))
 options=('!lto')
 source=("https://download.qemu.org/qemu-$pkgver.tar.xz"{,.sig}
         'qemu-pr-helper.toml'
@@ -26,8 +28,8 @@ build() {
   cd build
   ../qemu-$pkgver/configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var \
     --libexecdir=/usr/lib/qemu --target-list=x86_64-softmmu --without-default-features \
-    --enable-kvm --enable-tcg --enable-tools --enable-pixman --enable-zstd --enable-system \
-    --enable-install-blobs --disable-docs --disable-werror --disable-fdt
+    --enable-kvm --enable-tcg --enable-tools --enable-pixman $(pick zstd --enable-zstd --disable-zstd) --enable-system \
+    --enable-install-blobs $(pick doc --enable-docs --disable-docs) --disable-werror --disable-fdt
   ninja
 }
 

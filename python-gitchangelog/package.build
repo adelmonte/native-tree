@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-gitchangelog
+pkgver=3.2.2
+pkgrel=1
+pkgdesc="Creates a changelog from git log history."
+arch=(any)
+url="https://github.com/sarnold/gitchangelog"
+license=('BSD-3-Clause AND MIT')
+depends=(python)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+optdepends=(python-pystache python-mako)
+source=("https://github.com/sarnold/gitchangelog/releases/download/$pkgver/gitchangelog-$pkgver.tar.gz")
+sha256sums=('08c863fd91447ab58e64e50e787ee7f0f3d2f2184369fe4f7ae3d8fda8ce1632')
+
+build() {
+  cd "gitchangelog-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "gitchangelog-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-gitchangelog/LICENSE"
+}

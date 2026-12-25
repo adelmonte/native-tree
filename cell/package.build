@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=cell
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="Fast terminal spreadsheet editor with Vim keybindings"
+arch=(x86_64)
+url="https://github.com/garritfra/cell"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/garritfra/cell.git#commit=063b93a9f66b11f7400d80d8fa4004c260795464")
+sha256sums=('SKIP')
+
+prepare() {
+  cd cell
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd cell
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd cell
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

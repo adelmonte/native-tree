@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=pokemon-colorscripts-go
+pkgver=0.0.3
+pkgrel=1
+pkgdesc="pokemon-colorscripts rewritten in Go"
+arch=(x86_64)
+url="https://github.com/ollyjarvis/pokemon-colorscripts-go"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+source=("pokemon-colorscripts-go-$pkgver.tar.gz::https://github.com/ollyjarvis/pokemon-colorscripts-go/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('3b9d154e603183fdf0fee877ef9e81bdbbf7d20843ddda7c7a6915f45ce85218')
+
+prepare() {
+  go mod download -modcacherw
+}
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "pokemon-colorscripts-go-$pkgver"
+  go build -o pokemon-colorscripts-go .
+}
+
+package() {
+  cd "pokemon-colorscripts-go-$pkgver"
+  install -d "$pkgdir/usr/share/pokemon-colorscripts-go/colorscripts/small/regular"
+  install -d "$pkgdir/usr/share/pokemon-colorscripts-go/colorscripts/small/shiny"
+  install -d "$pkgdir/usr/share/pokemon-colorscripts-go/colorscripts/large/regular"
+  install -d "$pkgdir/usr/share/pokemon-colorscripts-go/colorscripts/large/shiny"
+  install -Dm644 colorscripts/small/regular/* -t \
+    "$pkgdir/usr/share/pokemon-colorscripts-go/colorscripts/small/regular"
+  install -Dm644 colorscripts/small/shiny/* -t \
+    "$pkgdir/usr/share/pokemon-colorscripts-go/colorscripts/small/shiny"
+  install -Dm644 colorscripts/large/regular/* -t \
+    "$pkgdir/usr/share/pokemon-colorscripts-go/colorscripts/large/regular"
+  install -Dm644 colorscripts/large/shiny/* -t \
+    "$pkgdir/usr/share/pokemon-colorscripts-go/colorscripts/large/shiny"
+  install -Dm644 pokemon.json "$pkgdir/usr/share/pokemon-colorscripts-go/pokemon.json"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/pokemon-colorscripts-go/LICENSE"
+  install -Dm755 pokemon-colorscripts-go "$pkgdir/usr/bin/pokemon-colorscripts-go"
+}

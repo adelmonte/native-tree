@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=reckless
+pkgver=0.9.0
+pkgrel=1
+pkgdesc="Competitive UCI chess engine written in Rust"
+arch=(x86_64)
+url="https://github.com/codedeliveryservice/Reckless"
+license=(AGPL-3.0-only)
+depends=(libgcc glibc)
+makedepends=(cargo clang)
+conflicts=(reckless-git reckless-bin)
+source=("reckless-$pkgver.tar.gz::https://github.com/codedeliveryservice/Reckless/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('39a69c82b5bd8ef2b57db6c115128479a51dcd716c509360853bff41dbf9d273')
+
+prepare() {
+  cd "Reckless-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "Reckless-$pkgver"
+  make
+}
+
+check() {
+  cd "Reckless-$pkgver"
+  cargo test --offline --release --locked
+}
+
+package() {
+  cd "Reckless-$pkgver"
+  install -Dm755 reckless "$pkgdir/usr/bin/reckless"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/reckless/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/reckless/README.md"
+}

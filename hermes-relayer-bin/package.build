@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=hermes-relayer-bin
+pkgver=1.13.3
+pkgrel=1
+pkgdesc="Hermes IBC Relayer"
+arch=(x86_64)
+url="https://hermes.informal.systems/"
+license=(Apache)
+provides=(hermes-relayer)
+conflicts=(hermes-relayer)
+source=(
+  "https://raw.githubusercontent.com/informalsystems/hermes/v$pkgver/LICENSE"
+  "https://github.com/informalsystems/hermes/releases/download/v$pkgver/hermes-v$pkgver-x86_64-unknown-linux-gnu.tar.gz"
+)
+sha256sums=(
+  '1816dfba29b8182ddffbc675e228906b2acaa338fcaada5e330065e650092689'
+  '3582136824ac1984c8884b310c63940a1489f091fa45faca38ed80e5dfe7d51b'
+)
+
+package() {
+  install -Dm755 hermes -t "$pkgdir/usr/local/bin"
+  install -d "$pkgdir/usr/share/bash-completion/completions"
+  "$pkgdir/usr/local/bin/hermes" completions --shell bash > \
+    "$pkgdir/usr/share/bash-completion/completions/hermes"
+  install -d "$pkgdir/usr/share/fish/vendor_completions.d"
+  "$pkgdir/usr/local/bin/hermes" completions --shell fish > \
+    "$pkgdir/usr/share/fish/vendor_completions.d/hermes.fish"
+  install -d "$pkgdir/usr/share/zsh/site-functions"
+  "$pkgdir/usr/local/bin/hermes" completions --shell zsh > "$pkgdir/usr/share/zsh/site-functions/hermes"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/hermes-relayer"
+}

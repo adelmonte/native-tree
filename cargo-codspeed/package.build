@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-codspeed
+pkgver=6.1.0
+pkgrel=1
+pkgdesc="Cargo extension to build & run your codspeed benchmarks"
+arch=(x86_64)
+url="https://github.com/CodSpeedHQ/codspeed-rust"
+license=(MIT Apache-2.0)
+depends=(glibc curl libgit2 openssl zlib)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/CodSpeedHQ/codspeed-rust.git#commit=6ab62f6d0545adf2052e413e349c8b5d9904e575")
+sha256sums=('SKIP')
+
+prepare() {
+  cd codspeed-rust
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd codspeed-rust
+  cargo build --release --locked --offline -p=cargo-codspeed
+}
+
+package() {
+  cd codspeed-rust
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

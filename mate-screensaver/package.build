@@ -7,6 +7,7 @@ pkgdesc='Screensaver for MATE'
 arch=(x86_64)
 url='https://github.com/mate-desktop/mate-screensaver'
 license=(GPL-2.0-or-later)
+choices=('systemd: report to systemd and its log')
 depends=(
   libglvnd-glx
   cairo
@@ -31,6 +32,7 @@ depends=(
   mate-session-manager
   pam
   pango
+  $(pick systemd systemd-libs)
 )
 makedepends=(
   git
@@ -51,7 +53,7 @@ prepare() {
 
 build() {
   cd $pkgname
-  ./configure --without-systemd \
+  ./configure $(pick systemd --with-systemd --without-systemd) \
     --prefix=/usr \
     --libexecdir="/usr/lib/$pkgname" \
     --sysconfdir=/etc \

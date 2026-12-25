@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=scx-ppd-autopilot
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="A daemon that listens for power-profiles-daemon profile changes and switches scx schedulers/modes accordingly."
+arch=(x86_64)
+url="https://codeberg.org/grassblock/scx_ppd_autopilot"
+license=(AGPL-3.0-or-later)
+depends=(scx-scheds power-profiles-daemon systemd)
+makedepends=(cargo)
+source=("scx-ppd-autopilot-$pkgver.tar.gz::https://codeberg.org/grassblock/scx_ppd_autopilot/archive/$pkgver.tar.gz")
+sha256sums=('7276be9cfce403135f9ea96ac2524af1df28f60040aeff8554a1311ab8c460ba')
+
+prepare() {
+  cd scx_ppd_autopilot
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd scx_ppd_autopilot
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd scx_ppd_autopilot
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd scx_ppd_autopilot
+  install -Dm755 target/release/scx_ppd_autopilot -t "$pkgdir/usr/bin/"
+  install -Dm644 config.example.toml "$pkgdir/usr/share/scx_ppd_autopilot/config.toml"
+  install -Dm644 etc/systemd/scx_ppd_autopilot.service -t "$pkgdir/usr/lib/systemd/system/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/scx-ppd-autopilot/"
+}

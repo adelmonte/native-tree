@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=ax25-apps
+pkgver=0.0.8_rc5
+pkgrel=1
+pkgdesc="Programs for the Amateur (Ham) Radio protocol AX.25."
+arch=(x86_64)
+url="https://linux-ax25.in-berlin.de"
+license=(GPL-2.0-only)
+depends=(libax25 ncurses)
+backup=(etc/ax25/ax25ipd.conf etc/ax25/ax25mond.conf etc/ax25/ax25rtd.conf)
+source=("https://linux-ax25.in-berlin.de/pub/ax25-apps/ax25-apps-0.0.8-rc5.tar.xz")
+sha256sums=('5071419bb3648594fa4b49190bb4c0c2ac4c9285ce0f80b2dacf8a2f9910dc4b')
+
+prepare() {
+  cd ax25-apps-0.0.8-rc5
+  sed -i -e 's#ncursesw/ncurses.h#ncurses.h#' call/call.c
+  sed -i -e '8i #include <stdlib.h>' ax25ipd/routing.c
+  sed -i -e 's#termio.h#termios.h#' ax25ipd/io.c
+  sed -i -e 's#struct termio#struct termios#' ax25ipd/io.c
+  sed -i -e '29i #include <sys/ioctl.h>' ax25ipd/io.c
+}
+
+build() {
+  cd ax25-apps-0.0.8-rc5
+  ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var/cache --sbindir=/usr/bin
+  make clean
+  make
+}
+
+package() {
+  cd ax25-apps-0.0.8-rc5
+  make install DESTDIR="$pkgdir"
+  make installconf DESTDIR="$pkgdir"
+}

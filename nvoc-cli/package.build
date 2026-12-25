@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=nvoc-cli
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="NVIDIA Blackwell GPU overclocking utility for Linux"
+arch=(x86_64)
+url="https://github.com/martinstark/nvoc"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo)
+optdepends=('nvidia-utils: required for GPU communication via NVML')
+source=("nvoc-cli-$pkgver.tar.gz::https://github.com/martinstark/nvoc/archive/v$pkgver.tar.gz")
+sha256sums=('e2eb7b3875148876cb0746b29e3953142eac129aa96ab6397fc2ab08daeeae29')
+
+prepare() {
+  cd "nvoc-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "nvoc-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "nvoc-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "nvoc-$pkgver"
+  install -Dm755 target/release/nvoc -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/nvoc-cli/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/nvoc-cli/README.md"
+  install -Dm644 docs/rm-xbar-direct.md "$pkgdir/usr/share/doc/nvoc-cli/docs/rm-xbar-direct.md"
+  install -Dm644 src/nvml/NOTICE "$pkgdir/usr/share/licenses/nvoc-cli/NOTICE-nvml"
+  install -Dm644 src/rm/NOTICE "$pkgdir/usr/share/licenses/nvoc-cli/NOTICE-rm"
+}

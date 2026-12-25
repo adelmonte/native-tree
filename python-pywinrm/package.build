@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=python-pywinrm
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="Python library for Windows Remote Management"
+arch=(any)
+url="https://pypi.python.org/pypi/pywinrm"
+license=(MIT)
+depends=(python-requests python-xmltodict python-requests-ntlm)
+makedepends=(python-setuptools python-installer python-wheel python-build)
+optdepends=(
+  'python-requests-kerberos: for kerberos authentication'
+  'python-requests-credssp: for CredSSP authenication'
+)
+source=("https://files.pythonhosted.org/packages/source/p/pywinrm/pywinrm-$pkgver.tar.gz")
+sha256sums=('5428eb1e494af7954546cd4ff15c9ef1a30a75e05b25a39fd606cef22201e9f1')
+
+build() {
+  cd pywinrm-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pywinrm-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

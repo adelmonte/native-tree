@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=calamares
+pkgver=3.4.2
+pkgrel=1
+pkgdesc="Distribution-independent installer framework"
+arch=(x86_64)
+url="https://codeberg.org/Calamares/calamares"
+license=(GPL-3.0-or-later)
+choices=('+qt: a Qt window')
+depends=(kcoreaddons kpmcore libpwquality qt6-declarative $(pick qt qt6-svg) yaml-cpp)
+makedepends=(extra-cmake-modules libglvnd ninja $(pick qt qt6-tools) qt6-translations)
+source=("calamares-$pkgver.tar.gz::https://codeberg.org/Calamares/calamares/releases/download/v$pkgver/calamares-$pkgver.tar.gz")
+sha256sums=('733bbbb00dc9f84874bd5c22960952f317ea2537565431179fa2152b2fbfdccc')
+
+build() {
+  cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so -B build -S "$srcdir/calamares-$pkgver" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib $(pick qt -DWITH_QT6=ON -DWITH_QT6=OFF) -DINSTALL_CONFIG=ON \
+    -DSKIP_MODULES=dracut -DBUILD_TESTING=OFF -DKDE_INSTALL_BINDIR=/usr/bin \
+    -DKDE_INSTALL_SBINDIR=/usr/sbin -DKDE_INSTALL_LIBDIR=/usr/lib \
+    -DKDE_INSTALL_LIBEXECDIR=/usr/libexec -DKDE_INSTALL_INCLUDEDIR=/usr/include \
+    -DKDE_INSTALL_LOCALSTATEDIR=/var -DKDE_INSTALL_SHAREDSTATEDIR=/usr/share \
+    -DKDE_INSTALL_DATAROOTDIR=/usr/share -DKDE_INSTALL_DATADIR=/usr/share \
+    -DKDE_INSTALL_LOCALEDIR=/usr/share/locale -DKDE_INSTALL_MANDIR=/usr/share/man \
+    -DKDE_INSTALL_INFODIR=/usr/share/info -DKDE_INSTALL_SYSCONFDIR=/etc -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

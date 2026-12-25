@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-fuzzyfinder
+pkgver=2.3.0
+pkgrel=1
+pkgdesc="Fuzzy Finder implemented in Python"
+arch=(any)
+url="https://github.com/amjith/fuzzyfinder"
+license=(BSD-3-Clause)
+depends=(python)
+makedepends=(python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/amjith/fuzzyfinder.git#commit=ff29abb6150e37deb8a9087df7057c27b55ac381")
+sha256sums=('SKIP')
+
+build() {
+  cd fuzzyfinder
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd fuzzyfinder
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

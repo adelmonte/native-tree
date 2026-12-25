@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=tlafmt
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="Formatter for TLA+ specs"
+arch=(x86_64)
+url="https://github.com/domodwyer/tlafmt"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/domodwyer/tlafmt.git#commit=604ac83b0b7de9a83ad624e811cfdb2eb7ed3fb4")
+sha256sums=('SKIP')
+
+prepare() {
+  cd tlafmt
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd tlafmt
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd tlafmt
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

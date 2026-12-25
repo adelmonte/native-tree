@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=dangerzone-bin
+pkgver=0.11.2
+pkgrel=1
+pkgdesc="Take potentially dangerous PDFs, office documents, or images and convert them to a safe PDF"
+arch=(x86_64)
+url="https://github.com/freedomofpress/dangerzone"
+license=(AGPL-3.0)
+depends=(
+  python-appdirs
+  python-markdown
+  python-click
+  python-colorama
+  python-pyxdg
+  python-requests
+  pyside6
+  python-termcolor
+  python-pip
+  podman
+)
+makedepends=(python-setuptools)
+source=("dangerzone-${pkgver}.deb::https://packages.freedom.press/apt-tools-prod/pool/main/d/dangerzone/dangerzone_${pkgver}_amd64.deb")
+sha256sums=('2b7f8fcd6886da4bc847b34fdf70fc17e5a336889ac89e7b2306b1f9f792dfe2')
+
+package() {
+  install -d "$pkgdir/usr/"
+  install -d "$pkgdir/usr/lib/python3.14/site-packages/"
+  ar x "dangerzone-$pkgver.deb"
+  tar xf data.tar.xz
+  cp -r "$srcdir/usr" "$pkgdir/"
+  mv "$pkgdir/usr/lib/python3/dist-packages/dangerzone" "$pkgdir/usr/lib/python3.14/site-packages/"
+  mv "$pkgdir/usr/lib/python3/dist-packages/dangerzone-$pkgver.egg-info" \
+    "$pkgdir/usr/lib/python3.14/site-packages/"
+  rm -r "$pkgdir/usr/lib/python3"
+}

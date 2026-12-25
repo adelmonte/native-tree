@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=chameleos
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="Screen annotation tool for niri and Hyprland"
+arch=(x86_64)
+url="https://github.com/Treeniks/chameleos"
+license=(GPL-3.0-or-later)
+depends=(wayland)
+makedepends=(cargo rust)
+provides=(chamel)
+conflicts=(chameleos-bin chameleos-git)
+source=("chameleos-$pkgver.tar.gz::https://github.com/Treeniks/chameleos/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('f763bf4cd16e766773f1a326458c55a506c151b99f9330284d1e3ece5f08ae5d')
+
+prepare() {
+  cd "chameleos-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "chameleos-$pkgver"
+  cargo build --frozen --release
+}
+
+package() {
+  cd "chameleos-$pkgver"
+  install -Dm755 target/release/chameleos "$pkgdir/usr/bin/chameleos"
+  install -Dm755 target/release/chamel "$pkgdir/usr/bin/chamel"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/chameleos/LICENSE"
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-respx
+pkgver=0.23.1
+pkgrel=1
+pkgdesc="Mock HTTPX with awesome request patterns and response side effects"
+arch=(any)
+url="https://github.com/lundberg/respx"
+license=(BSD-3-Clause)
+depends=(python python-httpcore python-httpx python-pytest)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/r/respx/respx-$pkgver.tar.gz")
+sha256sums=('242dcc6ce6b5b9bf621f5870c82a63997e8e82bc7c947f9ffe272b8f3dd5a780')
+
+build() {
+  cd respx-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd respx-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/$pkgname"
+}

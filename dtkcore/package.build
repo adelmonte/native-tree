@@ -10,9 +10,12 @@ arch=(x86_64)
 url="https://github.com/linuxdeepin/dtkcore"
 license=('LGPL-2.1-or-later' 'LGPL-3.0-or-later' 'BSD-3-Clause' 'CC-BY-4.0' 'CC0-1.0')
 groups=('deepin')
-makedepends=('git' 'cmake' 'ninja' 'qt5-tools' 'qt6-tools' 'gtest' 'doxygen'
+choices=('systemd: report to systemd and its log'
+         '+doc: its documentation')
+makedepends=('git' 'cmake' 'ninja' 'qt5-tools' 'qt6-tools' 'gtest' $(pick doc 'doxygen')
              'dbus' 'deepin-desktop-base' 'dtkcommon' 'dtklog' 'dtk6log'
              'gsettings-qt' 'icu' 'lshw' 'qt5-base' 'qt6-base' 'uchardet')
+depends=($(pick systemd systemd-libs))
 source=("git+https://github.com/linuxdeepin/dtkcore.git#tag=$pkgver"
         'qt-test-compat.patch')
 sha512sums=('055910010fa20dc11433f77907785040f0eac0881f4704b709fe1b60ad1c8cc7ce7fd0f6501af97a76a1eab45be6b3490fcb0be01c2eabf2784978352283c355'
@@ -33,7 +36,7 @@ build() {
   # Build Qt5 variant (dtkcore)
   cmake . -Bbuild-qt5 -GNinja \
     -DDTK5=ON \
-    -DBUILD_WITH_SYSTEMD=OFF \
+    $(pick systemd -DBUILD_WITH_SYSTEMD=ON -DBUILD_WITH_SYSTEMD=OFF) \
     -DBUILD_TESTING=ON \
     -DMKSPECS_INSTALL_DIR=lib/qt/mkspecs/modules \
     -DFEATURES_INSTALL_DIR=lib/qt/mkspecs/features \
@@ -46,8 +49,8 @@ build() {
   # Build Qt6 variant (dtk6core)
   cmake . -Bbuild-qt6 -GNinja \
     -DDTK5=OFF \
-    -DBUILD_WITH_SYSTEMD=OFF \
-    -DBUILD_DOCS=ON \
+    $(pick systemd -DBUILD_WITH_SYSTEMD=ON -DBUILD_WITH_SYSTEMD=OFF) \
+    $(pick doc -DBUILD_DOCS=ON -DBUILD_DOCS=OFF) \
     -DBUILD_TESTING=ON \
     -DCMAKE_INSTALL_LIBDIR=lib \
     -DCMAKE_INSTALL_LIBEXECDIR=lib \

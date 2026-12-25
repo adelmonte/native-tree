@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=cshatag
+pkgver=2.2.1
+pkgrel=1
+pkgdesc="Detect silent data corruption using checksums in Ext4 extended attributes"
+arch=(x86_64)
+url="https://github.com/rfjakob/cshatag"
+license=(MIT)
+makedepends=(bats go)
+optdepends=('attr: Inspect extended file attributes')
+source=("https://github.com/rfjakob/cshatag/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('7b7b3c5e0261335c1fff8383f85beefc59ffa9d1fa762b5bd897b97a303ef401')
+
+build() {
+  cd "cshatag-$pkgver"
+  make
+  make test
+}
+
+package() {
+  cd "cshatag-$pkgver"
+  install -Dm755 cshatag "$pkgdir/usr/bin/cshatag"
+  install -Dm644 cshatag.1 "$pkgdir/usr/share/man/man1/cshatag.1"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/cshatag/README.md"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/cshatag/CHANGELOG.md"
+}

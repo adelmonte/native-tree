@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-standardwebhooks
+pkgver=1.4.2
+pkgrel=1
+pkgdesc="Python library for verifying and signing Standard Webhooks"
+arch=(any)
+url="https://github.com/standard-webhooks/standard-webhooks"
+license=(MIT)
+depends=(python)
+makedepends=(git python-build python-hatchling python-installer)
+optdepends=('python-cryptography: Ed25519 webhook signing and verification')
+source=("https://files.pythonhosted.org/packages/source/s/standardwebhooks/standardwebhooks-$pkgver.tar.gz")
+sha256sums=('2170492f09d5922189a33a45202b00f478051fa9f0d3dcba1bfae0fc8dc66a75')
+
+build() {
+  cd standardwebhooks-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd standardwebhooks-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,55 @@
+# Maintainer: adelmonte
+
+pkgname=perl-html-fromansi-tiny
+pkgver=0.107
+pkgrel=1
+pkgdesc="Perl/CPAN Module HTML::FromANSI::Tiny: Easily convert colored command line output to HTML"
+arch=(any)
+url="https://metacpan.org/release/HTML-FromANSI-Tiny"
+license=(PerlArtistic GPL)
+depends=('perl>=5.006' perl-html-parser 'perl-parse-ansicolor-tiny>=0.600')
+checkdepends=(perl-test-differences perl-test-requires)
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/R/RW/RWSTAUNER/HTML-FromANSI-Tiny-$pkgver.tar.gz")
+sha512sums=('12858157c14ae808f59e4856fb62247f4f8073bb68e617cfc191f3615e22038041b9262a3e45926a61f4ec767b52057328845e378b5f0851d343c3c80a17ea1a')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/HTML-FromANSI-Tiny-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "HTML-FromANSI-Tiny-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "HTML-FromANSI-Tiny-$pkgver"
+  make install
+  find "$pkgdir" \( -name .packlist -o -name perllocal.pod \) -delete
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=opensiddur-hebrew-fonts
+pkgver=20240803
+pkgrel=1
+epoch=1
+pkgdesc="The Open Siddur Project's Unicode Hebrew font pack. A large collection of open source Hebrew fonts, as well as a few for Latin, Greek, Cyrillic, Arabic, and Amharic"
+arch=(any)
+url="https://github.com/aharonium/fonts"
+license=(GPL3 GPL-FE custom:OFL APACHE UBL LPPL GPL2)
+conflicts=(culmus ttf-sil-ezra ttf-symbola)
+source=("opensiddur-hebrew-fonts-$pkgver.zip::https://github.com/aharonium/fonts/archive/bbde28cbfdb434807d480e3eac5b1ba796c79f47.zip")
+sha256sums=('293d59fe29f04ec57fd543afc6105736f41bf4ad1f9668ab6658307673b325cf')
+
+prepare() {
+  find "$srcdir" -type f ! -perm 644 -exec chmod 644 {} +
+}
+
+package() {
+  install -d "$pkgdir/usr/"
+  install -d "$pkgdir/usr/share/"
+  install -d "$pkgdir/usr/share/fonts/"
+  install -d "$pkgdir/usr/share/fonts/TTF/"
+  install -d "$pkgdir/usr/share/fonts/OTF/"
+  find "$srcdir" -type f -name '*.ttf' -exec cp '{}' "$pkgdir/usr/share/fonts/TTF/" \;
+  find "$srcdir" -type f -name '*.otf' -exec cp '{}' "$pkgdir/usr/share/fonts/OTF/" \;
+  find "$pkgdir" -type f -name 'Liberation*' -exec rm '{}' \;
+  install -Dm644 "$srcdir/fonts-bbde28cbfdb434807d480e3eac5b1ba796c79f47/LICENSES.txt" \
+    "$pkgdir/usr/share/licenses/opensiddur-hebrew-fonts/LICENSE"
+}

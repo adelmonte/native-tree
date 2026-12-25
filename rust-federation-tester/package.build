@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=rust-federation-tester
+pkgver=0.5.2
+pkgrel=1
+pkgdesc="Matrix-Federation-Tester in Rust"
+arch=(x86_64)
+url="https://connectivity-tester.mtrnord.blog/"
+license=(AGPL-3.0-only)
+depends=(glibc sqlite)
+makedepends=(git rust)
+source=("git+https://github.com/MTRNord/rust-federation-tester.git#commit=85ee6b40a09dd59699fe00669da84140aaa53c6b")
+sha256sums=('SKIP')
+
+prepare() {
+  cd rust-federation-tester
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd rust-federation-tester
+  cargo build --release --locked --offline -p rust-federation-tester -p migration
+}
+
+package() {
+  cd rust-federation-tester
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

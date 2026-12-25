@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=python-garth
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="Python module for Garmin SSO auth + Connect client"
+arch=(any)
+url="https://github.com/matin/garth"
+license=(MIT)
+depends=(
+  python-oauthlib
+  python-requests-oauthlib
+  python-pydantic
+  python-pydantic-settings
+  python-pdm-backend
+)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+  python-hatchling
+)
+source=("python-garth.tar.gz::https://github.com/matin/garth/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('4f7cec1de5f58015e56c712be0eee07a6bfd1563d160f90aabe51d103b917240')
+
+build() {
+  cd "garth-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "garth-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-garth/LICENSE"
+}

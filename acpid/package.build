@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=acpid
+pkgver=2.0.34
+pkgrel=2
+pkgdesc="Runs commands when the lid closes, a button is pressed or the power goes"
+arch=('x86_64')
+url="https://sourceforge.net/projects/acpid2/"
+license=('GPL-2.0-or-later')
+depends=('bash' 'glibc')
+backup=('etc/acpi/handler.sh' 'etc/acpi/events/anything')
+source=("https://downloads.sourceforge.net/sourceforge/acpid2/acpid-$pkgver.tar.xz"
+        'anything'
+        'handler.sh'
+        'acpid.toml')
+sha256sums=('2d095c8cfcbc847caec746d62cdc8d0bff1ec1bc72ef7c674c721e04da6ab333'
+            'b682906c3afd14326c59631678ce87f6ebf93ffbb86e53f59d0e2dd7c6eba118'
+            '4ba18d6500b6639e0f384798957dfbe4938a247e4f05614977631bbb68f88f60'
+            'e0a69dd0480c65db6e0bb58e2f4f50e54231db38e0959357be99b78ed37fb86e')
+
+build() {
+  cd "acpid-$pkgver"
+  ./configure --prefix=/usr --sbindir=/usr/bin
+  make
+}
+
+package() {
+  cd "acpid-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -Dm644 ../anything -t "$pkgdir/etc/acpi/events/"
+  install -Dm755 ../handler.sh -t "$pkgdir/etc/acpi/"
+
+  install -Dm644 "$srcdir/acpid.toml" -t "$pkgdir/usr/lib/supervisor/"
+}

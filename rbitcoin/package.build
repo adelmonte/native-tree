@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=rbitcoin
+pkgver=0.10.3
+pkgrel=1
+pkgdesc="Bitcoin full node and command-line client written in Rust"
+arch=(x86_64)
+url="https://github.com/rbitcoin-org/rbitcoin"
+license=(MIT Apache-2.0)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/rbitcoin-org/rbitcoin.git#commit=9de2ab1509bf7dd53b3833e6b7c4becbe8f671ba")
+sha256sums=('SKIP')
+
+prepare() {
+  cd rbitcoin
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd rbitcoin
+  cargo build --release --locked --offline -p rbitcoin-node -p rbitcoin-cli
+}
+
+package() {
+  cd rbitcoin
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

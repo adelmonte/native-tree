@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=python-mitmproxy-rs
+pkgver=0.12.16
+pkgrel=1
+pkgdesc="Python bindings for mitmproxy's Rust code"
+arch=(x86_64)
+url="https://github.com/mitmproxy/mitmproxy_rs"
+license=(MIT)
+depends=(glibc libgcc python)
+makedepends=(git bpf-linker rustup maturin python-installer rust-src rust)
+source=("https://files.pythonhosted.org/packages/source/m/mitmproxy-rs/mitmproxy_rs-$pkgver.tar.gz")
+sha256sums=('4781c3b282a9cd2937e87d7db25ede8f22651f1961a92ec1ecd026b4fab5eb72')
+
+prepare() {
+  cd mitmproxy_rs-$pkgver
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd mitmproxy_rs-$pkgver
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd mitmproxy_rs-$pkgver
+  cargo test --locked --offline
+}
+
+package() {
+  cd mitmproxy_rs-$pkgver
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -7,20 +7,27 @@ pkgdesc='A secure, fast, compliant and very flexible web-server'
 license=('BSD-3-Clause')
 arch=(x86_64)
 url="https://www.lighttpd.net/"
+choices=('+lua: Lua in it'
+         '+ldap: LDAP directories'
+         '+kerberos: Kerberos'
+         '+brotli: Brotli compression'
+         '+mysql: MariaDB and MySQL databases'
+         '+geoip: tell countries from addresses'
+         "+pcre: Perl's regular expressions")
 depends=(
 	'http-user'
-	'pcre2'
+	$(pick pcre 'pcre2')
 )
 makedepends=(
-	'brotli'
+	$(pick brotli 'brotli')
 	'git'
-	'krb5'
+	$(pick kerberos 'krb5')
 	'libdbi'
-	'libldap'
-	'libmaxminddb'
+	$(pick ldap 'libldap')
+	$(pick geoip 'libmaxminddb')
 	'libxml2'
-	'lua'
-	'mariadb-libs'
+	$(pick lua 'lua')
+	$(pick mysql 'mariadb-libs')
 	'meson'
 	'sqlite'
 )
@@ -59,15 +66,15 @@ validpgpkeys=('C7CA1E9E29DC77F5480894B2E0E7D0171E95BAD7'
 build() {
 	buildbot-meson ${pkgname}1.4 build \
 	  -D with_xattr=true \
-	  -D with_brotli=enabled \
+	  -D $(pick brotli with_brotli=enabled with_brotli=disabled) \
 	  -D with_dbi=enabled \
-	  -D with_krb5=enabled \
-	  -D with_ldap=enabled \
-	  -D with_lua=true \
-	  -D with_maxminddb=enabled \
-	  -D with_mysql=enabled \
+	  -D $(pick kerberos with_krb5=enabled with_krb5=disabled) \
+	  -D $(pick ldap with_ldap=enabled with_ldap=disabled) \
+	  -D $(pick lua with_lua=true with_lua=false) \
+	  -D $(pick geoip with_maxminddb=enabled with_maxminddb=disabled) \
+	  -D $(pick mysql with_mysql=enabled with_mysql=disabled) \
 	  -D with_openssl=true \
-	  -D with_pcre2=true \
+	  -D $(pick pcre with_pcre2=true with_pcre2=false) \
 	  -D with_webdav_props=enabled \
 	  -D with_webdav_locks=enabled
 

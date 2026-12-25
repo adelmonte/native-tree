@@ -1,0 +1,62 @@
+# Maintainer: adelmonte
+
+pkgname=python-pdm
+pkgver=2.29.8
+pkgrel=1
+pkgdesc="A modern Python package and dependency manager supporting the latest PEP standards"
+arch=(any)
+url="https://github.com/pdm-project/pdm"
+license=(MIT)
+depends=(
+  python
+  python-anyio
+  python-anysqlite
+  python-argcomplete
+  python-blinker
+  python-certifi
+  python-dep-logic
+  python-dotenv
+  python-filelock
+  python-findpython
+  python-hishel
+  python-httpcore
+  python-httpx2
+  python-id
+  python-installer
+  python-msgpack
+  python-packaging
+  python-pbs-installer
+  python-platformdirs
+  python-pyproject-hooks
+  python-resolvelib
+  python-rich
+  python-shellingham
+  python-socksio
+  python-tomlkit
+  python-truststore
+  python-unearth
+  python-virtualenv
+)
+makedepends=(python-build python-pdm-backend python-pdm-build-locked python-wheel)
+optdepends=(
+  'python-cookiecutter: for using cookiecutter when generating project'
+  'python-keyring: for storing credentials'
+  'python-pytest-mock: for pytest plugin'
+  'python-setuptools: for parsing setup.py files'
+  'python-uv: use uv as installer and resolver'
+)
+source=("https://files.pythonhosted.org/packages/source/p/pdm/pdm-$pkgver.tar.gz")
+sha256sums=('be2299898a4e3eeca88fcc7eb5dfa6e6bc882e619936cad8205710c23ac45305')
+
+build() {
+  cd pdm-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pdm-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

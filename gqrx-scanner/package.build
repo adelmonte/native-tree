@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=gqrx-scanner
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="A frequency scanner for Gqrx Software Defined Radio receiver"
+arch=(x86_64)
+url="https://github.com/neural75/gqrx-scanner"
+license=(MIT)
+depends=(glibc)
+makedepends=(cmake)
+optdepends=('gqrx: Software Defined Radio receiver')
+source=("gqrx-scanner-$pkgver.tar.gz::https://github.com/neural75/gqrx-scanner/archive/v$pkgver.tar.gz")
+sha256sums=('2f0c8b0b334f06c3fef31ff5cfa861f35688f0822c2c7c29e991dab57e9f5786')
+
+build() {
+  cmake -B build -S "gqrx-scanner-$pkgver" -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 "$srcdir/gqrx-scanner-$pkgver/LICENSE" -t "$pkgdir/usr/share/licenses/gqrx-scanner/LICENSE"
+}

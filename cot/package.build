@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=cot
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="The Rust web framework for lazy developers - CLI tool"
+arch=(x86_64)
+url="https://cot.rs"
+license=('MIT OR Apache-2.0')
+depends=(glibc libgcc)
+makedepends=(rust)
+source=("cot-cli-$pkgver.tar.gz::https://github.com/cot-rs/cot/archive/cot-cli-v$pkgver.tar.gz")
+b2sums=('6572deb19ce19a95d12ae4981540ba000e32f17eebef2d42c5f90f7a7c372bd6e5fab113d6b55a8fea64b48b284f22a0e043edb03cba79bf91ceec2f1f19ce57')
+
+prepare() {
+  cd "cot-cot-cli-v$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "cot-cot-cli-v$pkgver"
+  cargo build --frozen --release --all-features --target-dir target --bin cot
+  mkdir -p man completions
+  cargo run --frozen --release --bin cot -- cli manpages --output-dir man
+  cargo run --frozen --release --bin cot -- cli completions bash > completions/cot
+  cargo run --frozen --release --bin cot -- cli completions elvish > completions/cot.elv
+  cargo run --frozen --release --bin cot -- cli completions fish > completions/cot.fish
+  cargo run --frozen --release --bin cot -- cli completions zsh > completions/_cot
+}
+
+package() {
+  cd "cot-cot-cli-v$pkgver"
+  install -Dm755 target/release/cot -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE-APACHE "$pkgdir/usr/share/licenses/cot/LICENSE"
+  install -Dm644 LICENSE-MIT "$pkgdir/usr/share/licenses/cot/LICENSE"
+  find man -maxdepth 1 -type f -exec install -Dm 644 -t "$pkgdir/usr/share/man/man1/" {} +
+  install -Dm644 completions/cot -t "$pkgdir/usr/share/bash-completion/completions/"
+  install -Dm644 completions/cot.elv -t "$pkgdir/usr/share/elvish/lib/"
+  install -Dm644 completions/cot.fish -t "$pkgdir/usr/share/fish/vendor_completions.d/"
+  install -Dm644 completions/_cot -t "$pkgdir/usr/share/zsh/site-functions/"
+}

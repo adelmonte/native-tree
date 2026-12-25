@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=mockgen
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="Mocking framework for the Go programming language"
+arch=(x86_64)
+url="https://github.com/uber-go/mock"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/uber-go/mock.git#commit=2d1c58167e30f380cf78e44a43b100a14767e817")
+sha256sums=('SKIP')
+
+prepare() {
+  cd mock
+  go mod download -modcacherw
+}
+
+build() {
+  cd mock
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X=main.version=$pkgver -X=main.date=1970-01-01T00:00:00Z" -o bin.out/ ./mockgen
+}
+
+package() {
+  cd mock
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=zfind-bin
+pkgver=0.4.7
+pkgrel=1
+pkgdesc="Search for files (even inside tar/zip/7z/rar) using a SQL-WHERE filter"
+arch=(x86_64)
+url="https://github.com/laktak/zfind"
+license=(MIT)
+makedepends=(help2man)
+provides=(zfind)
+conflicts=(zfind zfind-git)
+source=(
+  "LICENSE_$pkgver::https://raw.githubusercontent.com/laktak/zfind/v$pkgver/LICENSE"
+  "README_$pkgver.md::https://raw.githubusercontent.com/laktak/zfind/v$pkgver/README.md"
+  "zfind_${pkgver}_x86_64.tar.gz::https://github.com/laktak/zfind/releases/download/v${pkgver}/zfind-linux-amd64.tar.gz"
+)
+sha256sums=(
+  'f7ebb783a3ebbfd8d9871f0e1b69729c153e66c0d61a715ce58675021cffa748'
+  '3b2bb02267ae086d6f1e74d9f5ed81015a5c19cb149ea3f0ee779bb465ef7d70'
+  'fb016f67fda4be03ca781f4092aa8274fd72b6dbbe3491562b77cb6ecac53757'
+)
+
+build() {
+  help2man ./zfind --output "MAN-$pkgver.1" --no-info
+  gzip "MAN-$pkgver.1"
+}
+
+package() {
+  install -Dm755 zfind "$pkgdir/usr/bin/zfind"
+  install -Dm644 "LICENSE_$pkgver" "$pkgdir/usr/share/licenses/zfind-bin/LICENSE"
+  install -Dm644 "README_$pkgver.md" "$pkgdir/usr/share/doc/zfind-bin/README.md"
+  install -Dm644 "MAN-$pkgver.1.gz" "$pkgdir/usr/share/man/man1/zfind.1.gz"
+}

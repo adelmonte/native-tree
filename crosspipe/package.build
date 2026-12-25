@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=crosspipe
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="Visual PipeWire graph manager"
+arch=(x86_64)
+url="https://github.com/dp0sk/crosspipe"
+license=(GPL-3.0-or-later)
+depends=(libadwaita libgee libpipewire)
+makedepends=(vala meson)
+source=("crosspipe-$pkgver.tar.gz::https://github.com/dp0sk/crosspipe/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('fc5ea6fbf18816e92c39a93dd5ee25b6bf7128b2b7df957c5336412817dd5c61')
+
+build() {
+  rm -rf _build
+  buildbot-meson "Crosspipe-$pkgver" _build
+  meson compile -C _build
+}
+
+check() {
+  meson test -C _build
+}
+
+package() {
+  meson install -C _build --destdir "$pkgdir"
+}

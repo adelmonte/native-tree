@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=opencode-kanban
+pkgver=0.6.3
+pkgrel=1
+pkgdesc="Terminal kanban board for managing OpenCode tmux sessions and Git worktrees"
+arch=(x86_64)
+url="https://github.com/qrafty-ai/opencode-kanban"
+license=(MIT)
+depends=(tmux)
+makedepends=(rust cargo)
+source=("opencode-kanban-$pkgver.tar.gz::https://github.com/qrafty-ai/opencode-kanban/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('d06892f05959d367e96c65b7149d5e2cb65af175e4750d6de4a7f8433dfa5982')
+
+prepare() {
+  cd "opencode-kanban-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "opencode-kanban-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export OPENCODE_KANBAN_VERSION="$pkgver"
+  unset CFLAGS CXXFLAGS LDFLAGS
+  cargo build --frozen --release
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "opencode-kanban-$pkgver"
+  export OPENCODE_KANBAN_VERSION="$pkgver"
+  unset CFLAGS CXXFLAGS LDFLAGS
+  cargo test --frozen --lib || true
+}
+
+package() {
+  cd "opencode-kanban-$pkgver"
+  install -Dm755 target/release/opencode-kanban "$pkgdir/usr/bin/opencode-kanban"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/opencode-kanban/README.md"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=zp-cpp
+pkgver=0.14.1
+pkgrel=1
+pkgdesc="C++ utility and Vulkan abstraction library"
+arch=(x86_64)
+url="https://github.com/zacharypepin/zp_cpp"
+license=(ZLIB)
+depends=(glfw vulkan-icd-loader openssl enet)
+makedepends=(cmake ninja gtest glm vulkan-headers)
+options=('!lto')
+source=("zp-cpp-$pkgver.tar.gz::https://github.com/zacharypepin/zp_cpp/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('4ae36768fc5106bc50f2111bd6232ca52098dda4e866fc5d386b99d0b8e548d6')
+
+build() {
+  cmake -S "$srcdir/zp_cpp-$pkgver/zp_cpp" -B "$srcdir/build" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_TESTS=ON
+  cmake --build "$srcdir/build"
+}
+
+check() {
+  ctest --test-dir "$srcdir/build" --output-on-failure
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install "$srcdir/build"
+  install -Dm644 "$srcdir/zp_cpp-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/zp-cpp/LICENSE"
+}

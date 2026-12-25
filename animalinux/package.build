@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=animalinux
+pkgver=0.9.0
+pkgrel=1
+pkgdesc="Mascotas animadas para tu escritorio (Hyprland, KDE, GNOME…): reaccionan a tu PC, juegan y hasta te juegan un partido; con editor de píxeles y de animación"
+arch=(x86_64)
+url="https://github.com/Sergi122/AnimalinuxApp"
+license=(MIT)
+depends=(
+  python
+  python-gobject
+  gtk4
+  python-pillow
+  python-numpy
+  python-xlib
+  gtk4-layer-shell
+  libayatana-appindicator
+  python-onnxruntime
+  ffmpeg
+  mpv
+)
+makedepends=(python-build python-installer python-wheel python-setuptools)
+source=("animalinux-$pkgver.tar.gz::https://github.com/Sergi122/AnimalinuxApp/archive/v$pkgver.tar.gz")
+sha256sums=('4e2f87b71bfed27838ef5fc8937099ac1cc0385dcba138121f78c70e0c922564')
+
+build() {
+  cd "AnimalinuxApp-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "AnimalinuxApp-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/animalinux/LICENSE"
+  install -Dm644 animalinux.desktop "$pkgdir/usr/share/applications/animalinux.desktop"
+  install -Dm644 animalinux.png "$pkgdir/usr/share/icons/hicolor/256x256/apps/animalinux.png"
+}

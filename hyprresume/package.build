@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=hyprresume
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="Session persistence daemon for Hyprland"
+arch=(x86_64)
+url="https://github.com/IraSkyx/hyprresume"
+license=(BSD-3-Clause)
+depends=(gcc-libs)
+makedepends=(cargo mold)
+source=("hyprresume-$pkgver.tar.gz::https://github.com/IraSkyx/hyprresume/archive/v$pkgver.tar.gz")
+sha256sums=('efbfe4d1a75a0d78969332d163e9f40a18d3d0033b5d85d1a90f8ffdf1017935')
+
+prepare() {
+  cd "hyprresume-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "hyprresume-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "hyprresume-$pkgver"
+  install -Dm755 target/release/hyprresume "$pkgdir/usr/bin/hyprresume"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/hyprresume/LICENSE"
+}

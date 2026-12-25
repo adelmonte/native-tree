@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=hush
+pkgver=1.03
+pkgrel=1
+pkgdesc="Suppress stdout for commands executed successfully on Linux"
+arch=(x86_64)
+url="https://github.com/d99kris/hush"
+license=(BSD-3-Clause)
+depends=(glibc libgcc libstdc++ bash)
+makedepends=(cmake binutils)
+provides=(faketty)
+source=("https://github.com/d99kris/hush/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('7f792e274da659ca833a24a66a53ec6be8c769fcdf4ac11194ad2d397a78d674')
+
+prepare() {
+  cd "hush-$pkgver"
+  sed -i -e \
+    's/cmake_minimum_required(VERSION 3.0...3.22 FATAL_ERROR)/cmake_minimum_required(VERSION 3.5 FATAL_ERROR)/g' \
+    ./CMakeLists.txt
+}
+
+build() {
+  cd "hush-$pkgver/"
+  cmake -S ./ -B ./build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=None -Wno-dev
+  cmake --build build
+}
+
+package() {
+  cd "hush-$pkgver/"
+  DESTDIR="$pkgdir" cmake --install ./build
+  install -Dm644 README.md "$pkgdir/usr/share/doc/hush/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/hush/LICENSE"
+}

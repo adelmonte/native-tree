@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyclip
+pkgver=0.7.0
+pkgrel=1
+pkgdesc="Cross-platform clipboard utilities supporting both binary and text data"
+arch=(any)
+url="https://pypi.org/project/pyclip/"
+license=(Apache-2.0)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=('wl-clipboard: Support for Wayland')
+source=("https://files.pythonhosted.org/packages/source/p/pyclip/pyclip-$pkgver.tar.gz")
+sha256sums=('57602047a4ceab709bdcd42f3dde6449a3349b95c16154cfdce27376a2072491')
+
+build() {
+  cd pyclip-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pyclip-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

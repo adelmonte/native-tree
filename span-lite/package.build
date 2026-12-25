@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=span-lite
+pkgver=0.11.0
+pkgrel=1
+pkgdesc="C++20-like span for C++98, C++11 and later in a single-file header-only library"
+arch=(x86_64)
+url="https://github.com/nonstd-lite/span-lite"
+license=(BSL-1.0)
+depends=(glibc)
+makedepends=(cmake git)
+source=("git+https://github.com/nonstd-lite/span-lite.git#commit=50f55c59d1b66910837313c40d11328d03447a41")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S span-lite \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

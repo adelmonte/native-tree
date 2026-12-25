@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=realitlscanner
+pkgver=0.2.3
+pkgrel=1
+pkgdesc="A TLS server scanner for Reality"
+arch=(x86_64)
+url="https://github.com/XTLS/RealiTLScanner"
+license=(MPL2)
+depends=(glibc)
+makedepends=(go)
+source=("RealiTLScanner-$pkgver.tar.gz::https://github.com/XTLS/RealiTLScanner/archive/v$pkgver.tar.gz")
+sha256sums=('55c389bea50e2a26c2965d99a8666c45d81e0f7ab70e57c32aaf689a53222edd')
+
+prepare() {
+  cd "RealiTLScanner-$pkgver/"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "RealiTLScanner-$pkgver/"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external'
+  export CGO_LDFLAGS="$LDFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  go build -o realitlscanner .
+}
+
+package() {
+  cd "RealiTLScanner-$pkgver/"
+  install -Dm755 realitlscanner -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/realitlscanner/"
+}

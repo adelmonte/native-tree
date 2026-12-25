@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=lime-juice
+pkgver=0.2.4
+pkgrel=1
+pkgdesc="C++ port of Tomyun's 'Juice' de/recompiler for PC-98 games using the ADV engine"
+arch=(x86_64)
+url="https://github.com/FuzionCD/lime-juice"
+license=(GPL-3.0-or-later)
+depends=(glibc)
+makedepends=(cmake git)
+source=("git+https://github.com/FuzionCD/lime-juice.git#commit=1b862f087e3b9b985f17af3ee744aca2607c72be")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S lime-juice \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=tpdf
+pkgver=0.5.2
+pkgrel=1
+pkgdesc="A terminal PDF viewer written in Rust, with vim key-bindings and watch mode."
+arch=(x86_64)
+url="https://www.github.com/NiJingzhe/TermPDF"
+license=(MIT)
+depends=(libpdfium)
+makedepends=(git cargo)
+conflicts=(tpdf-git tpdf-bin)
+source=("git+https://www.github.com/NiJingzhe/TermPDF.git#tag=v$pkgver")
+sha256sums=('3a7306b418169fc5b6e9a8fa4a6b232e92791f1bee5092ff2407e9f79f97d9f0')
+
+prepare() {
+  cd TermPDF
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd TermPDF
+  export CARGO_TARGET_DIR=target
+  TERMPDF_PDFIUM_VARIANT=SYSTEM cargo build --frozen --release --all-features
+}
+
+check() {
+  cd TermPDF
+  export CARGO_TARGET_DIR=target
+  TERMPDF_PDFIUM_VARIANT=SYSTEM cargo test --frozen --all-features
+}
+
+package() {
+  cd TermPDF
+  install -Dm755 target/release/termpdf -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/tpdf/"
+}

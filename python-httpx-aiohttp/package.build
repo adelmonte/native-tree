@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-httpx-aiohttp
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="aiohttp-powered httpx client"
+arch=(any)
+url="https://github.com/karpetrosyan/httpx-aiohttp"
+license=(BSD-3-Clause)
+depends=(python python-aiohttp python-httpx)
+makedepends=(
+  git
+  python-build
+  python-hatch-fancy-pypi-readme
+  python-hatchling
+  python-installer
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/h/httpx-aiohttp/httpx_aiohttp-$pkgver.tar.gz")
+sha256sums=('d4796b981f04734f1d1db9b4d9326ea16bc994f126460b93b69036262cd4a9d8')
+
+build() {
+  cd httpx_aiohttp-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd httpx_aiohttp-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

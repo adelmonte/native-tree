@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=glicol-cli
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Music live coding in terminal"
+arch=(x86_64)
+url="https://github.com/glicol/glicol-cli"
+license=(MIT)
+depends=(gcc-libs alsa-lib)
+makedepends=(cargo)
+source=("glicol-cli-$pkgver.tar.gz::https://github.com/glicol/glicol-cli/archive/v$pkgver.tar.gz")
+sha256sums=('b14c086ead33a00ec7739a510eec644312f6be87c3443c90fcf2e53719f30518')
+
+prepare() {
+  cd "glicol-cli-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "glicol-cli-$pkgver"
+  cargo build --release --frozen
+}
+
+check() {
+  cd "glicol-cli-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "glicol-cli-$pkgver"
+  install -Dm755 target/release/glicol-cli -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/glicol-cli"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/glicol-cli"
+}

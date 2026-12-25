@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-yamlloader
+pkgver=1.6.0
+pkgrel=1
+pkgdesc="Case-insensitive list for Python"
+arch=(any)
+url="https://github.com/Phynix/yamlloader"
+license=(MIT)
+depends=(python python-pyyaml)
+makedepends=(python-hatch-vcs python-hatchling git python-build python-installer)
+source=("git+https://github.com/Phynix/yamlloader.git#commit=0bdcab21f9450aa7b88890687ffae9e7aeb03094")
+sha256sums=('SKIP')
+
+build() {
+  cd yamlloader
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd yamlloader
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

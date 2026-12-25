@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=r-gpumagic
+pkgver=1.23.0
+pkgrel=1
+pkgdesc="An openCL compiler with the capacity to compile R functions and run the code on GPU"
+arch=(x86_64)
+url="https://bioconductor.org/packages/gpuMagic"
+license=(GPL)
+depends=(r r-biocgenerics r-deriv r-desctools r-digest r-pryr r-rcpp r-stringr ocl-icd)
+optdepends=(r-biocstyle r-knitr r-rmarkdown r-testthat)
+source=("https://bioconductor.org/packages/release/bioc/src/contrib/gpuMagic_$pkgver.tar.gz")
+sha256sums=('0a0683afffeabc42eb9127cbbe847b65cbe044a013daa857882990110de16f6a')
+
+prepare() {
+  sed -i gpuMagic/src/Tools.cpp -e 's|error(|&"%s",|g' -e 's|warning(|&"%s",|g' -e 's|Rprintf(|&"%s",|g'
+}
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build gpuMagic
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/gpuMagic "$pkgdir/usr/lib/R/library"
+}

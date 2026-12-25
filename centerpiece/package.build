@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=centerpiece
+pkgver=1.1.1
+pkgrel=1
+pkgdesc="Your trusty omnibox search"
+arch=(x86_64)
+url="https://github.com/friedow/centerpiece"
+license=(MIT)
+depends=(gcc-libs glibc)
+makedepends=(cargo)
+source=("centerpiece-$pkgver.tar.gz::https://github.com/friedow/centerpiece/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('9c339f28c7b492f74c0e5697cc37c25ba4f6121603c528d08e772405bf37a4cf4e427467171b4332c2e5d4267374147ea8d9ca94aacecae0e6175fee3cae9a33')
+
+prepare() {
+  cd "centerpiece-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "centerpiece-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "centerpiece-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "centerpiece-$pkgver"
+  install -Dm755 target/release/centerpiece "$pkgdir/usr/bin/centerpiece"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/centerpiece/README.md"
+}

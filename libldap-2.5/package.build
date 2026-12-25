@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=libldap-2.5
+pkgver=2.5.18
+pkgrel=1
+pkgdesc="Lightweight Directory Access Protocol (LDAP) client libraries"
+arch=(x86_64)
+url="https://www.openldap.org/"
+license=(custom)
+choices=('+sasl: SASL logins')
+depends=($(pick sasl libsasl) e2fsprogs)
+makedepends=(libtool util-linux chrpath unixodbc libsodium)
+options=('!makeflags' emptydirs)
+source=("https://www.openldap.org/software/download/OpenLDAP/openldap-release/openldap-$pkgver.tgz")
+sha256sums=('2670ae43d8d99dd6b1ba182101d982350d613d09c098eb1607ea6b36e6b51d3e')
+
+build() {
+  cd "openldap-$pkgver"
+  autoconf
+  CFLAGS="$CFLAGS -DLDAP_CONNECTIONLESS" ./configure --prefix=/usr --libexecdir=/usr/lib \
+    --sysconfdir=/etc --localstatedir=/var/lib/openldap --sbindir=/usr/bin --enable-dynamic \
+    --enable-syslog --enable-ipv6 --enable-local --enable-crypt --enable-spasswd --enable-modules \
+    --enable-backends --disable-ndb --enable-overlays=mod $(pick sasl --with-cyrus-sasl --without-cyrus-sasl) --with-threads \
+    --disable-bdb --disable-hdb --disable-wt --enable-static=no
+  sed -i -e 's/ -shared / -Wl,-O1,--as-needed\0/g' libtool
+  make
+}
+
+package() {
+  cd "openldap-$pkgver"
+  for dir in libraries; do
+    pushd "$dir" > /dev/null
+    make DESTDIR="$pkgdir" install
+    popd > /dev/null
+  done
+  rm "$pkgdir/etc/openldap/"*.default
+  rm "$pkgdir/usr/lib/"{liblber.so,libldap.so}
+  rm "$pkgdir/etc/openldap/ldap.conf"
+  rm "$pkgdir/usr/lib/pkgconfig/"{lber.pc,ldap.pc}
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/libldap-2.5/LICENSE"
+}

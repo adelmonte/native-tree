@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-versioningit
+pkgver=3.3.0
+pkgrel=1
+pkgdesc="Versioning It with your Version In Git"
+arch=(any)
+url="https://github.com/jwodder/versioningit"
+license=(MIT)
+depends=(python python-packaging)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+  python-hatchling
+)
+source=("https://files.pythonhosted.org/packages/source/v/versioningit/versioningit-$pkgver.tar.gz")
+sha256sums=('b91ad7d73e73d21220e69540f20213f2b729a1f9b35c04e9e137eaf28d2214da')
+
+build() {
+  cd versioningit-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd versioningit-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

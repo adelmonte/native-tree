@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=vcsh
+pkgver=2.0.10
+pkgrel=1
+pkgdesc="Version Control System for \$HOME that manages multiple Git repositories"
+arch=(any)
+url="https://github.com/RichiH/vcsh"
+license=(GPL-2.0-only)
+depends=(git)
+optdepends=('myrepos: manage multiple vcsh repos through mr')
+source=("git+https://github.com/RichiH/vcsh.git#commit=b981fdd628cc3f91159a887d50135793e2d77fe4")
+sha256sums=('SKIP')
+
+build() {
+  cd $pkgname
+  autoreconf -fi
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd $pkgname
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/$pkgname"
+}

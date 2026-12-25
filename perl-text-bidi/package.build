@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgname=perl-text-bidi
+pkgver=2.18
+pkgrel=1
+pkgdesc="Perl/CPAN Module Text::Bidi: Unicode bidi algorithm using libfribidi"
+arch=(any)
+url="https://metacpan.org/release/Text-Bidi"
+license=(PerlArtistic GPL)
+depends=('fribidi>=1.0.12' 'perl>=5.10.0')
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/K/KA/KAMENSKY/Text-Bidi-$pkgver.tar.gz")
+sha512sums=('07cb29eb4ecb2649b1327a486d6d52af025469762c1944291b35c5e17bde351308bc6aa070e3fd548307131e28c7d00cf231af457353dd683daa16adef1a45d1')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Text-Bidi-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Text-Bidi-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "Text-Bidi-$pkgver"
+  make install
+  find "$pkgdir" \( -name .packlist -o -name perllocal.pod \) -delete
+}

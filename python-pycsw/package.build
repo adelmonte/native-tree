@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-pycsw
+pkgver=2.6.1
+pkgrel=1
+pkgdesc="pycsw is an OGC API - Records and CSW server implementation written in Python."
+arch=(any)
+url="https://github.com/geopython/pycsw"
+license=(MIT)
+depends=(
+  python-click
+  python-geolinks
+  python-lxml
+  python-owslib
+  python-pyproj
+  python-dateutil
+  python-pyaml
+  python-shapely
+  python-xmltodict
+)
+makedepends=(git python-setuptools)
+source=("pycsw-$pkgver.tar.gz::https://github.com/geopython/pycsw/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('bf00b6d62d1781f85980ff60d522fb4782f3938a60df6720347354e7b4604fb7')
+
+build() {
+  cd "pycsw-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "pycsw-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.rst -t "$pkgdir/usr/share/doc/pycsw"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=macmon
+pkgver=0.11.0
+pkgrel=1
+pkgdesc="Sudoless performance monitoring for Apple Silicon processors"
+arch=(x86_64)
+url="https://github.com/vladkens/macmon"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/vladkens/macmon.git#commit=08653ddeb3c1206b6cc35d5a2bb442b4c64ad810")
+sha256sums=('SKIP')
+
+prepare() {
+  cd macmon
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd macmon
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd macmon
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

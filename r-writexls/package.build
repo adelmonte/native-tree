@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=r-writexls
+pkgver=6.8.0
+pkgrel=1
+pkgdesc="Cross-Platform Perl Based R Function to Create Excel 2003 (XLS) and Excel 2007 (XLSX) Files"
+arch=(any)
+url="https://cran.r-project.org/package=WriteXLS"
+license=(GPL-2.0-or-later)
+depends=(perl-archive-zip perl-parse-recdescent perl-text-csv r)
+source=("https://cran.r-project.org/src/contrib/WriteXLS_$pkgver.tar.gz")
+b2sums=('7dfae3f9f0914460eeb704da9b5e0b7c160063194d182fe01ab768a3e2b7a7104075714566a508c964bc7363c3bad1542e91f79a62ef8a08fe8856224c63edf0')
+
+prepare() {
+  cd WriteXLS/inst/Perl
+  rm -r Archive File Getopt Parse Text
+}
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build WriteXLS
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/WriteXLS "$pkgdir/usr/lib/R/library"
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=terraform-provider-gandi
+pkgver=2.3.0
+pkgrel=1
+pkgdesc="Terraform provider for Gandi LiveDNS"
+arch=(x86_64)
+url="https://github.com/tiramiseb/terraform-provider-gandi"
+license=(MPL)
+makedepends=(go git)
+source=("https://github.com/tiramiseb/terraform-provider-gandi/archive/v$pkgver.tar.gz")
+sha256sums=('4155dfda35c3484d10ad38d0d00406812c6716fd00a2d5dc7e2a55d0c1e9f697')
+
+prepare() {
+  cd "terraform-provider-gandi-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "terraform-provider-gandi-$pkgver"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -modcacherw'
+  go build -o terraform-provider-gandi
+}
+
+package() {
+  cd "terraform-provider-gandi-$pkgver"
+  install -Dm755 terraform-provider-gandi "$pkgdir/usr/bin/terraform-provider-gandi"
+}

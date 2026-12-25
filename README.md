@@ -23,6 +23,14 @@ Where `index.toml` says `system = true`, the package does more than put a progra
 
 `x11 = true` means that the program uses X11. Most build files that could go without it are made without; a few, such as `gtk3-x11` and `mesa-x11`, are a second build with it, in place of the plain one, for the desktops that need that. Nothing in base or desktop needs those. A `note` says what else a package needs.
 
+## Choices
+
+Some build files let you say what to build in: `choices` in `index.toml`, with `+` before those that are on unless you turn them off. A name means the same in every build file: `x11`, `doc`, `vaapi`, `systemd`.
+
+## Bundles
+
+`bundles.toml` has sets of build files for one purpose: a desktop environment, a web server, printing, a programming language.
+
 ## Licence
 
 The build files are under 0BSD (`LICENSE`). That covers the packaging, not the programs, whose licences are in each build file's `license` field. Patches under another licence are listed in the `REUSE.toml` beside them, with the text in `LICENSES/`; keep those together. Base and desktop, and what they need to be built, don't have these lists yet: a patch there may be under the licence of the program it changes.

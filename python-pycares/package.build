@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-pycares
+pkgver=5.0.1
+pkgrel=1
+pkgdesc="Python interface for c-ares"
+arch=(x86_64)
+url="https://github.com/saghul/pycares"
+license=(MIT)
+depends=(c-ares python-cffi)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+optdepends=(python-idna)
+source=("https://files.pythonhosted.org/packages/source/p/pycares/pycares-$pkgver.tar.gz")
+sha256sums=('5a3c249c830432631439815f9a818463416f2a8cbdb1e988e78757de9ae75081')
+
+build() {
+  cd pycares-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pycares-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

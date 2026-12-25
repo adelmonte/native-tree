@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=prometheus-imap-mailstat-exporter
+pkgver=0.7.6
+pkgrel=1
+pkgdesc="Export Prometheus-style metrics about how many emails you have in your INBOX and in additional configured folders"
+arch=(x86_64)
+url="https://github.com/bt909/imap-mailstat-exporter"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/bt909/imap-mailstat-exporter.git#commit=26e4a0e05f5a9d16e37f4beda0bac9d823a74adf")
+sha256sums=('SKIP')
+
+prepare() {
+  cd imap-mailstat-exporter
+  go mod download -modcacherw
+}
+
+build() {
+  cd imap-mailstat-exporter
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd imap-mailstat-exporter
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

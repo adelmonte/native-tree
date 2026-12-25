@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=lua-evm
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Pure-Lua client for Ethereum and EVM-compatible blockchains"
+arch=(any)
+url="https://gitlab.com/NathanTheTerrible/lua-evm"
+license=(MIT)
+depends=(lua)
+makedepends=(make)
+optdepends=(
+  'luajit: required for transaction signing (v0.2+)'
+  'libsecp256k1: required for transaction signing (v0.2+)'
+  'gmp: required for transaction signing (v0.2+)'
+  'curl: default HTTP transport (already on most systems)'
+  'lua51-bitop: bitwise ops for stock Lua 5.1 users'
+)
+provides=('lua-evm=0.3.0')
+source=("lua-evm-$pkgver.tar.gz::https://gitlab.com/NathanTheTerrible/lua-evm/-/archive/v$pkgver/lua-evm-v$pkgver.tar.gz")
+sha256sums=('700354c7cd9b811b305d17ca34d2bc69fbf89db0837f12a3b1330fe8cb148b78')
+
+check() {
+  cd "lua-evm-v$pkgver"
+  make test LUA=lua
+}
+
+package() {
+  cd "lua-evm-v$pkgver"
+  for dest in "$pkgdir/usr/share/lua/5.4/evm" "$pkgdir/usr/share/lua/5.1/evm"; do
+    install -d "$dest"
+    install -Dm644 src/evm/*.lua -t "$dest/"
+  done
+  install -Dm644 src/evm.lua "$pkgdir/usr/share/lua/5.4/evm.lua"
+  install -Dm644 src/evm.lua "$pkgdir/usr/share/lua/5.1/evm.lua"
+  install -d "$pkgdir/usr/share/doc/lua-evm/examples"
+  install -Dm644 examples/*.lua -t "$pkgdir/usr/share/doc/lua-evm/examples/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/lua-evm/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/lua-evm/README.md"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/lua-evm/CHANGELOG.md"
+}

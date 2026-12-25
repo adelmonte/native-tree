@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=pdfannots2json
+pkgver=1.0.16
+pkgrel=1
+pkgdesc="Tool to convert PDF annotations to JSON"
+arch=(x86_64)
+url="https://github.com/mgmeyers/pdfannots2json"
+license=(AGPL-3.0-only)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/mgmeyers/pdfannots2json.git#commit=7e443b9d313ab89788ec39f1538feddb2c6e8e81")
+sha256sums=('SKIP')
+
+build() {
+  cd pdfannots2json
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=vendor -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd pdfannots2json
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

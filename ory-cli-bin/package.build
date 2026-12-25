@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=ory-cli-bin
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="ORY Command Line Interface (CLI)"
+arch=(x86_64)
+url="https://ory.sh"
+license=(Apache)
+provides=(ory-cli)
+source=("https://github.com/ory/cli/releases/download/v$pkgver/ory_$pkgver-linux_64bit.tar.gz")
+sha256sums=('9abe0325309515977c8611c20aa88585846ff68535c9c72ad3e49ae5ebd01058')
+
+build() {
+  mkdir -p "$srcdir/fish/vendor_completions.d/"
+  "$srcdir/ory" completion fish > "$srcdir/fish/vendor_completions.d/ory.fish"
+  mkdir -p "$srcdir/bash-completion/completions/"
+  "$srcdir/ory" completion bash > "$srcdir/bash-completion/completions/ory"
+  mkdir -p "$srcdir/zsh/site-functions/"
+  "$srcdir/ory" completion zsh > "$srcdir/zsh/site-functions/_ory"
+}
+
+package() {
+  install -Dm644 "$srcdir/fish/vendor_completions.d/ory.fish" \
+    "$pkgdir/usr/share/fish/vendor_completions.d/ory.fish"
+  install -Dm644 "$srcdir/bash-completion/completions/ory" "$pkgdir/usr/share/bash-completion/completions/ory"
+  install -Dm644 "$srcdir/zsh/site-functions/_ory" "$pkgdir/usr/share/zsh/site-functions/_ory"
+  install -Dm755 "$srcdir/ory" "$pkgdir/usr/bin/ory"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ory-cli-bin/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ory-cli-bin/README.md"
+}

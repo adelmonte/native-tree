@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=pnpm-shell-completion
+pkgver=0.5.5
+pkgrel=1
+pkgdesc="Complete your pnpm command fastly"
+arch=(x86_64)
+url="https://github.com/g-plane/pnpm-shell-completion"
+license=(MIT)
+depends=(glibc libgcc)
+makedepends=(cargo)
+source=("pnpm-shell-completion-$pkgver.tar.gz::https://github.com/g-plane/pnpm-shell-completion/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('b6a8006927862682a4758df67b635d84871a2dce65fb3a59dc7bcd33aebf22c052d9e5c79364851e274272609e36208135b6c4a36a5b0a02cddb8e8228431830')
+
+prepare() {
+  cd "pnpm-shell-completion-$pkgver"
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd "pnpm-shell-completion-$pkgver"
+  export CARGO_PROFILE_RELEASE_STRIP=false
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --all-features --release
+}
+
+package() {
+  cd "pnpm-shell-completion-$pkgver"
+  install -Dm755 target/release/pnpm-shell-completion -t "$pkgdir/usr/bin"
+  install -Dm644 -T pnpm-shell-completion.plugin.zsh \
+    "$pkgdir/usr/share/zsh/plugins/pnpm-shell-completion/pnpm-shell-completion.zsh"
+  install -Dm644 pnpm.fish -t "$pkgdir/usr/share/fish/vendor_completions.d"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/pnpm-shell-completion"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=thumper
+pkgver=0.2.2
+pkgrel=1
+pkgdesc="Tool to sync files from a local folder into a folder in a BunnyCDN Storage Zone"
+arch=(x86_64)
+url="https://github.com/kaaveland/thumper"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/kaaveland/thumper.git#commit=f85d7c3760c5c05d4707bba233b4292cff8a1bf9")
+sha256sums=('SKIP')
+
+prepare() {
+  cd thumper
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd thumper
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd thumper
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

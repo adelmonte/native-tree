@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=python-aistore
+pkgver=1.26.0
+pkgrel=1
+pkgdesc="Client-side APIs to access and utilize clusters, buckets, and objects on AIStore"
+arch=(any)
+url="https://aistore.nvidia.com"
+license=(MIT)
+depends=(
+  python
+  python-braceexpand
+  python-cloudpickle
+  python-humanize
+  python-msgspec
+  python-overrides
+  python-packaging
+  python-pydantic
+  python-dateutil
+  python-pyyaml
+  python-requests
+  python-tenacity
+  python-urllib3
+  python-xxhash
+)
+makedepends=(python-hatchling python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/a/aistore/aistore-$pkgver.tar.gz")
+sha256sums=('7936d687a22d9442c5e7b8a543cc0e2790353e65fc734b2e57c9acd9987bdc63')
+
+build() {
+  cd aistore-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd aistore-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

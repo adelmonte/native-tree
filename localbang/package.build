@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=localbang
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Cross-platform, cross-browser, cross-search-engine duckduckgo-like bangs"
+arch=(x86_64)
+url="https://github.com/jakob-kruse/localbang"
+license=(MIT)
+makedepends=(cargo)
+source=("localbang-$pkgver.tar.gz::https://static.crates.io/crates/localbang/localbang-$pkgver.crate")
+sha256sums=('d6151dc2b2ebf83e0f61db6a9d2462686a336e3b8921cb9abaaf85c27b423ba2')
+
+prepare() {
+  cd "localbang-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "localbang-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --offline --release --all-features
+}
+
+package() {
+  cd "localbang-$pkgver"
+  install -Dm755 target/release/localbang -t "$pkgdir/usr/bin/"
+}

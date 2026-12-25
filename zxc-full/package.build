@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=zxc-full
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="Asymmetric lossless compression library for ultra-fast decode (development: CLI + C library + headers + CMake — source build)"
+arch=(x86_64)
+url="https://github.com/hellobertrand/zxc"
+license=(BSD-3-Clause)
+depends=(glibc bash)
+makedepends=(cmake gcc)
+provides=(zxc)
+conflicts=(zxc)
+source=("zxc-full-$pkgver.tar.gz::https://github.com/hellobertrand/zxc/releases/download/v$pkgver/zxc-$pkgver.tar.gz")
+sha256sums=('61ff7cbdae16f192a4b2e505a37e36ea24983c1350ed549884905a6495082e75')
+
+build() {
+  cmake -S "zxc-$pkgver" -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS="$CFLAGS -fno-lto" \
+    '-DCMAKE_C_FLAGS_RELEASE=-O3 -DNDEBUG' -DZXC_BUILD_TESTS=OFF -DZXC_NATIVE_ARCH=OFF \
+    -DZXC_ENABLE_LTO=OFF -Wno-dev -DZXC_BUILD_CLI=ON -DZXC_INSTALL=ON
+  cmake --build build --parallel
+}
+
+package() {
+  cd "zxc-$pkgver"
+  DESTDIR="$pkgdir" cmake --install "$srcdir/build" --prefix /usr
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/zxc-full/LICENSE"
+  install -Dm644 THIRD_PARTY_NOTICES "$pkgdir/usr/share/licenses/zxc-full/THIRD_PARTY_NOTICES"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=prototext
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Lossless converter between binary protobuf and enhanced textproto"
+arch=(x86_64)
+url="https://github.com/douzebis/prototools"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/douzebis/prototools.git#commit=4da0f2d64b2fcd9ab6e0684c28b5b4f11a668e60")
+sha256sums=('SKIP')
+
+prepare() {
+  cd prototools
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd prototools
+  cargo build --release --locked --offline -p prototext
+}
+
+package() {
+  cd prototools
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

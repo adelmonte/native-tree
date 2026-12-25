@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=framework-tool-tui
+pkgver=0.10.1
+pkgrel=1
+pkgdesc="TUI for controlling and monitoring Framework Computers hardware built in Rust"
+arch=(x86_64)
+url="https://github.com/grouzen/framework-tool-tui"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("framework-tool-tui-$pkgver.tar.gz::https://github.com/grouzen/framework-tool-tui/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('009698f132ea60ab834e853e30f68ddedcda74e800acd1516ff9be876e631c80')
+
+prepare() {
+  cd "framework-tool-tui-$pkgver/"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "framework-tool-tui-$pkgver/"
+  export CARGO_TARGET_DIR=target
+  CFLAGS=' -ffat-lto-objects' cargo build --frozen --release --all-features
+}
+
+package() {
+  cd "framework-tool-tui-$pkgver/"
+  install -Dm755 target/release/framework-tool-tui -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/framework-tool-tui/"
+  install -d "$pkgdir/usr/share/doc/framework-tool-tui/"
+  cp -a docs/* "$pkgdir/usr/share/doc/framework-tool-tui/"
+}

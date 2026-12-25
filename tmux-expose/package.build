@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=tmux-expose
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="Mission Control-style tmux session switcher with live terminal previews"
+arch=(x86_64)
+url="https://github.com/cesarferreira/tmux.expose"
+license=(MIT)
+depends=(glibc gcc-libs tmux)
+makedepends=(rust)
+source=("tmux-expose-$pkgver.crate::https://crates.io/api/v1/crates/tmux-expose/$pkgver/download")
+sha256sums=('c7ef26aba4e8811510f748dc8def9824a5805516c8f5d4d09d13a2180a431410')
+
+prepare() {
+  cd "tmux-expose-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "tmux-expose-$pkgver"
+  RUSTFLAGS=--remap-path-prefix="$PWD=/build/" cargo build --offline --release --locked
+}
+
+package() {
+  cd "tmux-expose-$pkgver"
+  install -Dm755 target/release/tmux-expose "$pkgdir/usr/bin/tmux-expose"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/tmux-expose/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/tmux-expose/LICENSE"
+}

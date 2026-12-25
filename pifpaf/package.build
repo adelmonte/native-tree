@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=pifpaf
+pkgver=3.4.0
+pkgrel=1
+pkgdesc="Suite of tools and fixtures to manage daemons for testing"
+arch=(any)
+url="https://github.com/jd/pifpaf"
+license=(Apache-2.0)
+depends=(
+  python
+  python-click
+  python-daiquiri
+  python-fixtures
+  python-jinja
+  python-packaging
+  python-psutil
+  python-xattr
+)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+provides=('python-pifpaf=3.4.0')
+conflicts=(python-pifpaf)
+source=("https://files.pythonhosted.org/packages/source/p/pifpaf/pifpaf-$pkgver.tar.gz")
+sha256sums=('7fd9cf6f8f37b6ebcd93cdb00edb81eb9e77cf5f2a63fc74b60cf535b5465161')
+
+build() {
+  cd pifpaf-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pifpaf-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

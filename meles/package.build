@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=meles
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="Malware scanner for container images: daemonless, layer-aware, ClamAV and YARA"
+arch=(x86_64)
+url="https://github.com/movray/meles"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/movray/meles.git#commit=ed15ce776b0f6585f92234e14ed792b15e1cac16")
+sha256sums=('SKIP')
+
+prepare() {
+  cd meles
+  go mod download -modcacherw
+}
+
+build() {
+  cd meles
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X=main.version=$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd meles
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

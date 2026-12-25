@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=remora-ssh
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Simple SSH manager with TUI"
+arch=(x86_64)
+url="https://github.com/desyatkoff/remora-ssh"
+license=(GPL-3.0-or-later)
+depends=(gcc-libs glibc)
+makedepends=(cargo)
+source=("https://github.com/desyatkoff/remora-ssh/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('568b4acee79447df12821d080551bcd5acd460aefded2c643966b7b0e75437c8')
+
+prepare() {
+  cd "remora-ssh-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "remora-ssh-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  cd "remora-ssh-$pkgver"
+  install -Dm755 target/release/remora-ssh "$pkgdir/usr/bin/remora-ssh"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/remora-ssh/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/remora-ssh/LICENSE"
+}

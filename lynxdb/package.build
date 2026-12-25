@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=lynxdb
+pkgver=0.1.8
+pkgrel=1
+pkgdesc="A lightweight schema-on-read analytics in a single binary"
+arch=(x86_64)
+url="https://github.com/lynxbase/lynxdb"
+license=('Apache-2.0 license')
+makedepends=('go>=1.25' bun git make)
+options=('!emptydirs' '!strip')
+source=("lynxdb-$pkgver.tar.gz::https://github.com/lynxbase/lynxdb/archive/v$pkgver.tar.gz")
+sha256sums=('66875ecf1763353a3a903c6ae15568542052dfb7a551610f254308a733fc9e5a')
+
+build() {
+  cd "lynxdb-$pkgver"
+  make webui build
+}
+
+package() {
+  cd "lynxdb-$pkgver"
+  install -Dm755 "$srcdir/lynxdb-$pkgver/lynxdb" -t "$pkgdir/usr/bin/"
+  install -Dm644 "$srcdir/lynxdb-$pkgver/README.md" -t "$pkgdir/usr/share/lynxdb/"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=gqlgen
+pkgver=0.17.98
+pkgrel=1
+pkgdesc="Go generate based GraphQL server library"
+arch=(x86_64)
+url="https://github.com/99designs/gqlgen"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/99designs/gqlgen.git#commit=19830bc7cf54b8c53a46d4d685b7a18f10d23be1")
+sha256sums=('SKIP')
+
+prepare() {
+  cd gqlgen
+  go mod download -modcacherw
+}
+
+build() {
+  cd gqlgen
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ .
+}
+
+package() {
+  cd gqlgen
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

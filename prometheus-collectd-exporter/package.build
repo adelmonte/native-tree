@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=prometheus-collectd-exporter
+pkgver=0.7.1
+pkgrel=1
+pkgdesc="Relay server for exporting metrics from collectd to Prometheus"
+arch=(x86_64)
+url="https://github.com/prometheus/collectd_exporter"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/prometheus/collectd_exporter.git#commit=ab4d892ea90ab4d7c556d6d2b790777be8b648ed")
+sha256sums=('SKIP')
+
+prepare() {
+  cd collectd_exporter
+  go mod download -modcacherw
+}
+
+build() {
+  cd collectd_exporter
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd collectd_exporter
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=arity
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Language server, formatter, and linter for R"
+arch=(x86_64)
+url="https://github.com/jolars/arity"
+license=(MIT)
+depends=(libgcc glibc)
+makedepends=(rust)
+conflicts=(arity-bin)
+options=('!lto')
+source=("arity-$pkgver.tar.gz::https://github.com/jolars/arity/archive/v$pkgver.tar.gz")
+sha512sums=('630ff2e501311baf5aa21c36efdbe39297acfc554666bd508d41ba129f44ddf391ec17ae8cc0c2ddeadfb529df5cd89aeaa0f93f17a8ab03d27a7eea41e28f3b')
+
+prepare() {
+  cd "arity-$pkgver"
+  cargo fetch --locked
+}
+
+build() {
+  cd "arity-$pkgver"
+  cargo build --offline --release --locked
+}
+
+package() {
+  install -Dm755 "$srcdir/arity-$pkgver/target/release/arity" "$pkgdir/usr/bin/arity"
+  install -Dm644 "$srcdir/arity-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/arity/LICENSE"
+}

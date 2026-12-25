@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=dnglab
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="Camera RAW to DNG file format converter"
+arch=(x86_64)
+url="https://github.com/dnglab/dnglab"
+license=(LGPL-2.1-only)
+depends=(glibc gcc-libs)
+makedepends=(cargo)
+source=("https://github.com/dnglab/dnglab/archive/v$pkgver/dnglab-$pkgver.tar.gz")
+sha256sums=('432b8ac8f553289e06c0d78b37ae6f9546e80b736ef879f2ee66b66345590c4d')
+
+prepare() {
+  cd "dnglab-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "dnglab-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "dnglab-$pkgver"
+  cargo test --all --release --frozen
+}
+
+package() {
+  cd "dnglab-$pkgver"
+  install -Dm755 target/release/dnglab "$pkgdir/usr/bin/dnglab"
+  install -Dm644 *.md -t "$pkgdir/usr/share/doc/dnglab/"
+  install -Dm644 bin/dnglab/manpages/*.1 -t "$pkgdir/usr/share/man/man1/"
+  install -Dm644 bin/dnglab/completions/dnglab.bash "$pkgdir/usr/share/bash-completion/completions/dnglab"
+  install -Dm644 bin/dnglab/completions/dnglab.fish "$pkgdir/usr/share/fish/vendor_completions.d/dnglab.fish"
+  install -Dm644 bin/dnglab/completions/_dnglab "$pkgdir/usr/share/zsh/site_functions/_dnglab"
+}

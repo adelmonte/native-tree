@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-art
+pkgver=6.5
+pkgrel=1
+pkgdesc="ASCII art library for Python"
+arch=(any)
+url="https://github.com/sepandhaghighi/art"
+license=(MIT)
+depends=(python)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/a/art/art-$pkgver.tar.gz")
+sha256sums=('a98d77b42c278697ec6cf4b5bdcdfd997f6b2425332da078d4e31e31377d1844')
+
+build() {
+  cd art-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd art-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=foondot
+pkgver=1.0.4
+pkgrel=1
+pkgdesc="A simple dotfile sync utility written in Go."
+arch=(x86_64)
+url="https://github.com/foonly/foondot"
+license=(GPL-2.0-or-later)
+makedepends=(go)
+optdepends=('git: for the sync command')
+options=('!lto')
+source=("foondot-$pkgver.tar.gz::https://github.com/foonly/foondot/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('d74c4711ee05c86c5879a387db077a4fce856497cb7827a0d81868e6c177a29b')
+
+prepare() {
+  cd "foondot-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "foondot-$pkgver"
+  CGO_ENABLED=0 go build -v -trimpath -ldflags="-X main.version=v$pkgver"
+}
+
+package() {
+  cd "foondot-$pkgver"
+  install -Dm755 foondot "$pkgdir/usr/bin/foondot"
+}

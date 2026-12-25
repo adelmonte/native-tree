@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-webrobots
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="A Ruby library to help write robots.txt compliant web robots"
+arch=(any)
+url="https://github.com/knu/webrobots"
+license=(BSD-2-Clause)
+depends=(ruby)
+makedepends=(rubygems ruby-rdoc)
+options=('!emptydirs')
+source=("https://github.com/knu/webrobots/archive/v$pkgver.tar.gz")
+sha256sums=('08a5d80307c7654d90294ed4a9742506cc6638ef467afe93fcd1906b49228c69')
+
+prepare() {
+  cd "webrobots-$pkgver"
+  sed -i 's/git ls-files/find/' webrobots.gemspec
+  sed -i 's|~>|>=|g' webrobots.gemspec
+  sed -i /coveralls/Id test/simplecov_start.rb
+  sed -i /coveralls/d webrobots.gemspec
+}
+
+build() {
+  cd "webrobots-$pkgver"
+  gem build webrobots.gemspec
+  gem install --local --verbose --ignore-dependencies --no-user-install --install-dir \
+    "tmp_install/$(gem env gemdir)" --bindir tmp_install/usr/bin "webrobots-$pkgver.gem"
+  rm --recursive "tmp_install/$(gem env gemdir)/cache/" \
+    "tmp_install/$(gem env gemdir)/gems/webrobots-$pkgver/vendor/" \
+    "tmp_install/$(gem env gemdir)/doc/webrobots-$pkgver/ri/ext/"
+  find "tmp_install/$(gem env gemdir)/gems/" -type f \( -iname '*.o' -o -iname '*.c' -o -iname \
+    '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
+  find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
+    gem_make.out \) -delete
+}
+
+package() {
+  cd "webrobots-$pkgver"
+  cp --archive tmp_install/* "$pkgdir"
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/ruby-webrobots/LICENSE"
+  install -Dm644 README.rdoc "$pkgdir/usr/share/doc/ruby-webrobots/README.rdoc"
+}

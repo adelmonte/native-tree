@@ -7,6 +7,8 @@ pkgdesc='A daemon to provide haptic feedback on events'
 arch=(x86_64)
 url='https://gitlab.freedesktop.org/agx/feedbackd'
 license=(GPL-3.0-or-later)
+choices=('+doc: its documentation'
+         '+man: its manual pages')
 depends=(
   dconf
   libgcc
@@ -19,12 +21,12 @@ depends=(
   libgudev
 )
 makedepends=(
-  gi-docgen
+  $(pick doc gi-docgen)
   git
   glib2-devel
   gobject-introspection
   meson
-  python-docutils
+  $(pick man python-docutils)
   umockdev
   vala
 )
@@ -38,8 +40,8 @@ prepare() {
 
 build() {
   buildbot-meson $pkgname build \
-    -D gtk_doc=true \
-    -D man=true
+    -D $(pick doc gtk_doc=true gtk_doc=false) \
+    -D $(pick man man=true man=false)
   meson compile -C build
 }
 

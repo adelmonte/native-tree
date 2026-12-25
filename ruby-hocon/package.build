@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-hocon
+pkgver=1.4.0
+pkgrel=1
+pkgdesc="Ruby support for the HOCON configuration file format"
+arch=(any)
+url="https://github.com/puppetlabs/ruby-hocon"
+license=(Apache)
+depends=(ruby)
+makedepends=(ruby-rdoc)
+options=('!emptydirs')
+source=("https://github.com/puppetlabs/ruby-hocon/archive/$pkgver/ruby-hocon-$pkgver.tar.gz")
+sha512sums=('735cd6344d96e5e5e42a94da875476483c6cb993c9d2f6c144b74713e1eb5cbdadcd8a2c73414d456ff9fa565a6dcc575507ee1a6df339ffe1c1944ed6d15e33')
+
+build() {
+  cd ruby-hocon-$pkgver
+  gem build hocon.gemspec
+}
+
+package() {
+  cd ruby-hocon-$pkgver
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin ./*.gem
+  rm "$pkgdir$gems/cache/"*.gem
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=chalkak
+pkgver=0.5.3
+pkgrel=1
+pkgdesc="Hyprland screenshot preview and editor utility"
+arch=(x86_64)
+url="https://github.com/bityoungjae/chalkak"
+license=(MIT Apache-2.0)
+depends=(gtk4 hyprland grim slurp wl-clipboard)
+makedepends=(rust cargo pkgconf cmake clang git)
+optdepends=('chalkak-ocr-models: OCR text recognition support')
+options=('!lto')
+source=("chalkak-$pkgver.tar.gz::https://github.com/bityoungjae/chalkak/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('94fe1de8e2e422d8e1649a82fe03c764ee8b7daace25c3262d5717558c613a06')
+
+prepare() {
+  cd "ChalKak-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "ChalKak-$pkgver"
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd "ChalKak-$pkgver"
+  install -Dm755 target/release/chalkak "$pkgdir/usr/bin/chalkak"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/chalkak/README.md"
+  install -Dm644 README.ko.md "$pkgdir/usr/share/doc/chalkak/README.ko.md"
+  install -Dm644 LICENSE-MIT "$pkgdir/usr/share/licenses/chalkak/LICENSE-MIT"
+  install -Dm644 LICENSE-APACHE "$pkgdir/usr/share/licenses/chalkak/LICENSE-APACHE"
+}

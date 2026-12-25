@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-anysqlite
+pkgver=0.0.5
+pkgrel=1
+pkgdesc="Sqlite3 for asyncio and trio"
+arch=(any)
+url="https://github.com/karpetrosyan/anysqlite"
+license=(BSD-3-Clause)
+depends=(python python-anyio)
+makedepends=(
+  python-build
+  python-hatch-fancy-pypi-readme
+  python-hatchling
+  python-installer
+)
+source=("https://files.pythonhosted.org/packages/source/a/anysqlite/anysqlite-$pkgver.tar.gz")
+sha256sums=('9dfcf87baf6b93426ad1d9118088c41dbf24ef01b445eea4a5d486bac2755cce')
+
+build() {
+  cd anysqlite-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd anysqlite-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

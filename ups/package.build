@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=ups
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="Command line tool for creating and applying UPS patch files"
+arch=(x86_64)
+url="https://github.com/rameshvarun/ups"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/rameshvarun/ups.git#commit=1371d4bcc8bbdc3f3d2385c0563979c7a6cb13f5")
+sha256sums=('SKIP')
+
+prepare() {
+  cd ups
+  go mod download -modcacherw
+}
+
+build() {
+  cd ups
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd ups
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

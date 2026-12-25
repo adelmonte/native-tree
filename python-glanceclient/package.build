@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-glanceclient
+pkgver=4.14.0
+pkgrel=1
+pkgdesc="OpenStack Image API Client Library"
+arch=(any)
+url="https://docs.openstack.org/developer/python-glanceclient"
+license=(Apache-2.0)
+depends=(
+  python-pbr
+  python-prettytable
+  python-keystoneauth1
+  python-requests
+  python-warlock
+  python-oslo-utils
+  python-oslo-i18n
+  python-wrapt
+  python-pyopenssl
+)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/p/python-glanceclient/python_glanceclient-$pkgver.tar.gz")
+sha256sums=('3b619250228b62b69d743efd3114c280fdf7f850d5599dd749e3426ce24200ad')
+
+build() {
+  cd python_glanceclient-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd python_glanceclient-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

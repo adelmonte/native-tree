@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-pysolr
+pkgver=3.11.0
+pkgrel=1
+pkgdesc="Python Solr client"
+arch=(any)
+url="https://github.com/django-haystack/pysolr"
+license=(BSD-3-Clause)
+depends=(python python-setuptools python-requests)
+makedepends=(python-build python-installer python-setuptools-scm python-wheel)
+optdepends=(
+  'python-kazoo: for solrcloud'
+  'python-simplejson: for JSON support'
+  'solr: for interfacing a local solr instance'
+)
+source=("https://files.pythonhosted.org/packages/source/p/pysolr/pysolr-$pkgver.tar.gz")
+sha256sums=('bbd0e7467835316880f994b55386c9bc3c146733c17d85a3fed317755976c40a')
+
+build() {
+  cd pysolr-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pysolr-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

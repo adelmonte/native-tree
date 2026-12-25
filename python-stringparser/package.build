@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-stringparser
+pkgver=0.7
+pkgrel=1
+pkgdesc="Easy to use pattern matching and information extraction"
+arch=(any)
+url="https://github.com/hgrecco/stringparser"
+license=(BSD-3-Clause)
+depends=(python python-typing_extensions)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/hgrecco/stringparser.git#commit=5fd5cc51069b7de054215d1f740161745a671464")
+sha256sums=('SKIP')
+
+build() {
+  cd stringparser
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd stringparser
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

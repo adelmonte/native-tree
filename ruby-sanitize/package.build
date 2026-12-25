@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-sanitize
+pkgver=6.1.3
+pkgrel=1
+pkgdesc="Ruby HTML and CSS sanitizer"
+arch=(any)
+url="https://github.com/rgrove/sanitize"
+license=(MIT)
+depends=(ruby ruby-crass ruby-nokogiri)
+makedepends=(rubygems ruby-rdoc)
+options=('!emptydirs')
+source=("https://github.com/rgrove/sanitize/archive/v$pkgver/sanitize-$pkgver.tar.gz")
+sha256sums=('144206266f2516c2de7c015253117b479ce6c52c1e830b145c58a39a3bd8b973')
+
+prepare() {
+  cd "sanitize-$pkgver"
+  sed -i 's|~>|>=|g' sanitize.gemspec
+}
+
+build() {
+  cd "sanitize-$pkgver"
+  gem build sanitize.gemspec
+  gem install --local --verbose --ignore-dependencies --no-user-install --install-dir \
+    "tmp_install/$(gem env gemdir)" --bindir tmp_install/usr/bin "sanitize-$pkgver.gem"
+  rm --recursive "tmp_install/$(gem env gemdir)/cache/" \
+    "tmp_install/$(gem env gemdir)/gems/sanitize-$pkgver/vendor/" \
+    "tmp_install/$(gem env gemdir)/doc/sanitize-$pkgver/ri/ext/"
+  find "tmp_install/$(gem env gemdir)/gems/" -type f \( -iname '*.o' -o -iname '*.c' -o -iname \
+    '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
+  find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
+    gem_make.out \) -delete
+}
+
+package() {
+  cd "sanitize-$pkgver"
+  cp --archive tmp_install/* "$pkgdir"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ruby-sanitize/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ruby-sanitize/README.md"
+}

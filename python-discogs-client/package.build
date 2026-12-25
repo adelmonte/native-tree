@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-discogs-client
+pkgver=2.11
+pkgrel=1
+pkgdesc="Python Client for the Discogs API"
+arch=(any)
+url="https://github.com/joalla/discogs_client"
+license=(BSD-2-Clause)
+depends=(python python-dateutil python-requests python-oauthlib)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("git+https://github.com/joalla/discogs_client.git#commit=e94cdad5d2790ddafa464e4fe63f790e9a42bdf5")
+sha256sums=('SKIP')
+
+build() {
+  cd discogs_client
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd discogs_client
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

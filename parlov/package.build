@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=parlov
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="Tool to detect HTTP oracle vulnerabilities through differential probing of RFC-compliant servers"
+arch=(x86_64)
+url="https://github.com/gnufood/parlov"
+license=(Apache-2.0 MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/gnufood/parlov.git#commit=5ef64a8395d693c1bea84fa75f65cfcb26219cda")
+sha256sums=('SKIP')
+
+prepare() {
+  cd parlov
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd parlov
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd parlov
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

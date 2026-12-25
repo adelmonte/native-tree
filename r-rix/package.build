@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=r-rix
+pkgver=0.18.5
+pkgrel=1
+pkgdesc="Reproducible Data Science Environments with 'Nix'"
+arch=(any)
+url="https://cran.r-project.org/package=rix"
+license=(GPL-3.0-or-later)
+depends=(r r-curl r-jsonlite r-sys)
+makedepends=(gcc-fortran)
+optdepends=(r-knitr r-rmarkdown r-testthat)
+source=("https://cran.r-project.org/src/contrib/rix_$pkgver.tar.gz")
+sha256sums=('df7aeecd5a5887885e9473de35d5028b046d1dbca7400e46d167de83a0b780ca')
+
+build() {
+  mkdir -p "$srcdir/build/"
+  R CMD INSTALL "rix_$pkgver.tar.gz" -l "$srcdir/build/"
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership "$srcdir/build/rix" "$pkgdir/usr/lib/R/library"
+  if [[ -f "$srcdir/build/rix/LICENSE" ]]; then
+    install -Dm644 "$srcdir/build/rix/LICENSE" "$pkgdir/usr/share/licenses/r-rix/LICENSE"
+  fi
+}

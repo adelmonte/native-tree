@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=linescroll
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="linescroll, monitor log file activity"
+arch=(any)
+url="https://gitlab.com/edneville/linescroll"
+license=(GPL3)
+depends=(gcc-libs)
+makedepends=(cargo git)
+source=("https://gitlab.com/edneville/linescroll/-/archive/v$pkgver/linescroll-v$pkgver.tar.gz")
+sha512sums=('5eb10ec75ca7eec559da06c24ae48bc9c8b567ee605399aa050513b149fead53491a3f729ed01f7b412d6ae578620fc7c87ef0935246e1d59e4980646265bf36')
+
+prepare() {
+  cd "linescroll-v$pkgver"
+  cargo fetch --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "linescroll-v$pkgver"
+  cargo build --release --frozen --all-targets
+}
+
+check() {
+  cd "linescroll-v$pkgver"
+  cargo test --release --frozen || true
+}
+
+package() {
+  cd "linescroll-v$pkgver"
+  install -Dm755 target/release/linescroll -t "$pkgdir/usr/bin"
+  install -Dm644 linescroll.1 -t "$pkgdir/usr/share/man/man1"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=chirpstack-udp-forwarder
+pkgver=4.3.1
+pkgrel=1
+pkgdesc="UDP packet-forwarder for the ChirpStack Concentratord"
+arch=(x86_64)
+url="https://www.chirpstack.io/"
+license=(MIT)
+depends=(glibc)
+makedepends=(protobuf git rust)
+source=("git+https://github.com/chirpstack/chirpstack-udp-forwarder.git#commit=2a6980afe52f6f10f01beec21f1ccfe55fcbb955")
+sha256sums=('SKIP')
+
+prepare() {
+  cd chirpstack-udp-forwarder
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd chirpstack-udp-forwarder
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd chirpstack-udp-forwarder
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

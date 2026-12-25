@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgname=nexusmods-app-bin
+pkgver=0.21.1
+pkgrel=1
+pkgdesc="A mod installer, creator and manager for all your popular games."
+arch=(x86_64)
+url="https://github.com/Nexus-Mods/NexusMods.App"
+license=(GPL-3.0-or-later)
+depends=(xdg-utils desktop-file-utils fontconfig hicolor-icon-theme)
+optdepends=(
+  'xdg-desktop-portal-dde: Deepin'
+  'xdg-desktop-portal-gnome: GNOME'
+  'xdg-desktop-portal-gtk: Generic Desktop'
+  'xdg-desktop-portal-kde: KDE Plasma'
+  'xdg-desktop-portal-liri-git: Liri'
+  'xdg-desktop-portal-td: theDesk'
+)
+provides=(nexusmods-app)
+conflicts=(nexusmods-app)
+options=('!strip')
+noextract=(NexusMods.App-0.21.1-1.linux-x64.zip)
+source=(
+  "https://github.com/Nexus-Mods/NexusMods.App/releases/download/v$pkgver/NexusMods.App-$pkgver-1.linux-x64.zip"
+  "nexusmods-app-bin-$pkgver.svg::https://github.com/Nexus-Mods/NexusMods.App/raw/v$pkgver/src/NexusMods.App.UI/Assets/nexus-logo.svg"
+  "nexusmods-app-bin-$pkgver.desktop::https://github.com/Nexus-Mods/NexusMods.App/raw/v$pkgver/src/NexusMods.App/com.nexusmods.app.desktop"
+)
+sha256sums=(
+  '0c76c1b2d023177eb6889b9ed8859bf6bacb88f9f8afc554b65528955044e1c7'
+  '5a22eccfb001eacbf2756f2e21fa371dbafd9e84b20bb6a484d781bde33089cb'
+  '32dbc2977aaba2d5013a2534462da9d4c2534c3d2ef4391505bcd6a287ae8925'
+)
+
+prepare() {
+  mkdir -p nexusmods-app
+  bsdtar -xf "$srcdir/NexusMods.App-$pkgver-1.linux-x64.zip" -C nexusmods-app
+  chmod +x nexusmods-app/NexusMods.App
+  sed -i 's^${INSTALL_EXEC}^/opt/nexusmods-app/NexusMods.App^g' "nexusmods-app-bin-$pkgver.desktop"
+  sed -i 's^${INSTALL_TRYEXEC}^/opt/nexusmods-app/NexusMods.App^g' "nexusmods-app-bin-$pkgver.desktop"
+}
+
+package() {
+  install -d "$pkgdir/opt"
+  cp -r "$srcdir/nexusmods-app" "$pkgdir/opt"
+  install -Dm644 "nexusmods-app-bin-$pkgver.desktop" \
+    "$pkgdir/usr/share/applications/com.nexusmods.app.desktop"
+  install -Dm644 "nexusmods-app-bin-$pkgver.svg" \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/com.nexusmods.app.svg"
+}

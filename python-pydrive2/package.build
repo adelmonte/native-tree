@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=python-pydrive2
+pkgver=1.21.3
+pkgrel=1
+pkgdesc="Google Drive API Python wrapper library (maintained fork of PyDrive)"
+arch=(any)
+url="https://github.com/iterative/PyDrive2"
+license=(Apache-2.0)
+depends=(
+  python
+  python-google-api-python-client
+  python-httplib2
+  python-oauth2client
+  python-pyopenssl
+  python-pyyaml
+)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/p/PyDrive2/pydrive2-$pkgver.tar.gz")
+sha256sums=('649b84d60c637bc7146485039535aa8f1254ad156423739f07e5d32507447c13')
+
+build() {
+  cd pydrive2-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pydrive2-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

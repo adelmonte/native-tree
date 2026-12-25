@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-yara
+pkgver=4.5.8
+pkgrel=1
+pkgdesc="Tool aimed at helping malware researchers to identify and classify malware samples"
+arch=(x86_64)
+url="https://github.com/VirusTotal/yara-python"
+license=(Apache-2.0)
+depends=(glibc python yara)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("git+https://github.com/VirusTotal/yara-python.git#commit=c1cdca5a1b1413f68d7af008bf43ab310d6f19a7")
+sha256sums=('SKIP')
+
+build() {
+  cd yara-python
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd yara-python
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

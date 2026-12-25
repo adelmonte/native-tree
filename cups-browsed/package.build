@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: cups-browsed
+
+pkgname=cups-browsed
+pkgver=2.1.1
+pkgrel=1
+pkgdesc="a helper daemon to browse the network for remote CUPS queues and IPP network printers"
+arch=(x86_64)
+url="https://wiki.linuxfoundation.org/openprinting/cups-filters"
+license=('Apache-2.0 WITH LLVM-exception')
+depends=(libcups libcupsfilters libppd avahi glib2 glibc)
+makedepends=(glib2-devel)
+backup=(etc/cups/cups-browsed.conf)
+source=("https://github.com/OpenPrinting/cups-browsed/releases/download/$pkgver/cups-browsed-$pkgver.tar.xz")
+sha256sums=('d185169a74e6a5731b6bd74cba8d269f34e5c71cb71ef1841f2fa91637ba1d58')
+
+build() {
+  cd cups-browsed-$pkgver
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd cups-browsed-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -Dm644 NOTICE COPYING LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

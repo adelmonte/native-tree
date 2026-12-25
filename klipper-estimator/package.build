@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=klipper-estimator
+pkgver=3.7.3
+pkgrel=1
+pkgdesc="A tool for estimating the time a print will take on a 3D printer running Klipper firmware"
+arch=(x86_64)
+url="https://github.com/Annex-Engineering/klipper_estimator"
+license=(custom:MIT)
+makedepends=(cargo)
+options=('!lto')
+source=("klipper-estimator-$pkgver.tar.gz::https://github.com/Annex-Engineering/klipper_estimator/archive/v$pkgver.tar.gz")
+sha512sums=('b1f1c324d9ba2946f30afb6f2c0d47f242da5088bcbba37ddf992106843033ef6e93eb8110512e1634d682b8181642a815c45e7662fab52082ab00956d025fea')
+
+prepare() {
+  cd "klipper_estimator-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "klipper_estimator-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export TOOL_VERSION="$pkgver"
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd "klipper_estimator-$pkgver"
+  install -Dm755 -T target/release/klipper_estimator "$pkgdir/usr/bin/klipper-estimator"
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/klipper-estimator"
+  install -Dm644 compat/CuraPostProcessing/KlipperEstimator.py \
+    "$pkgdir/usr/lib/cura/plugins/PostProcessingPlugin/scripts/KlipperEstimator.py"
+  install -Dm755 contrib/klipper_estimator.sh \
+    "$pkgdir/usr/share/klipper-estimator/contrib/klipper_estimator.sh"
+}

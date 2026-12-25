@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=aliasx
+pkgver=0.2.2
+pkgrel=1
+pkgdesc="Alias extended - task, alias and build handles"
+arch=(x86_64)
+url="https://github.com/hansbinderup/aliasx"
+license=(Apache-2.0)
+depends=(glibc sqlite)
+makedepends=(cargo)
+source=("https://github.com/hansbinderup/aliasx/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('fd98dc4bb45ef426c5bad335f19a0de8ff186beaeb58a0faf02492fdc80de69b')
+
+prepare() {
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  pushd "$srcdir/aliasx-$pkgver" > /dev/null
+  cargo build --offline --locked --release
+  popd > /dev/null
+}
+
+package() {
+  pushd "$srcdir/aliasx-$pkgver" > /dev/null
+  install -Dm755 target/release/aliasx-cli "$pkgdir/usr/bin/aliasx"
+  popd > /dev/null
+}

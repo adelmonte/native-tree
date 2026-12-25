@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=gutenprint
+pkgver=5.3.5
+pkgrel=1
+pkgdesc="Printer drivers for CUPS, for many Canon, Epson, HP and other printers"
+arch=('x86_64')
+url="https://gimp-print.sourceforge.io/"
+license=('GPL-2.0-or-later')
+depends=('cups' 'cups-filters' 'glibc' 'libusb' 'readline' 'zlib')
+makedepends=('gettext' 'perl')
+optdepends=('perl: cups-genppdupdate, which updates the printers you have')
+install=gutenprint.install
+source=("https://downloads.sourceforge.net/gimp-print/gutenprint-$pkgver.tar.xz")
+sha256sums=('f5a9f47de28530b1ae2069cfbc647a9a641baeeabe809bb0ef2b3ec5b9668d70')
+
+build() {
+  cd "gutenprint-$pkgver"
+  # CUPS asks the driver for a printer's description, so none is made here.
+  ./configure \
+    --prefix=/usr \
+    --sbindir=/usr/bin \
+    --disable-rpath \
+    --disable-static \
+    --disable-static-genppd \
+    --disable-samples \
+    --disable-cups-ppds \
+    --disable-libgutenprintui2
+  make
+}
+
+package() {
+  cd "gutenprint-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

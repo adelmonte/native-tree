@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=mupen64plus-qt
+pkgver=1.17
+pkgrel=1
+pkgdesc="A customizable launcher for Mupen64Plus"
+arch=(x86_64)
+url="https://github.com/dh4/mupen64plus-qt"
+license=(BSD)
+depends=(sdl2 quazip-qt6 mupen64plus hicolor-icon-theme)
+makedepends=(cmake)
+source=("mupen64plus-qt-$pkgver.tar.gz::https://github.com/dh4/mupen64plus-qt/archive/$pkgver.tar.gz")
+sha256sums=('2da57d302265f8c0a2e705660e243c2a827a086cba2a6ed92fccdb1ea333f328')
+
+build() {
+  cd "mupen64plus-qt-$pkgver"
+  sed -i s/FILENAME_VARIABLE/OUTPUT_SCRIPT/g CMakeLists.txt
+  cmake .
+  make
+}
+
+package() {
+  cd "mupen64plus-qt-$pkgver"
+  install -Dm755 mupen64plus-qt "$pkgdir/usr/bin/mupen64plus-qt"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/mupen64plus-qt/LICENSE"
+  install -Dm644 resources/mupen64plus-qt.desktop "$pkgdir/usr/share/applications/mupen64plus-qt.desktop"
+  install -Dm644 resources/images/mupen64plus.png \
+    "$pkgdir/usr/share/icons/hicolor/128x128/apps/mupen64plus-qt.png"
+}

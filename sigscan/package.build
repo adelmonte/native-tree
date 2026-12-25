@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=sigscan
+pkgver=0.2.3
+pkgrel=1
+pkgdesc="List POSIX signal information for all processes"
+arch=(x86_64)
+url="https://github.com/brannondorsey/sigscan"
+license=(MIT Apache-2.0)
+makedepends=(cargo)
+source=("sigscan-$pkgver.tar.gz::https://static.crates.io/crates/signal-scan/signal-scan-$pkgver.crate")
+sha256sums=('2e7fda0fc59f27183de39026eee86a7d0ca7b374c18617fd5c401d4515425922')
+
+prepare() {
+  cd "signal-scan-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  cd "signal-scan-$pkgver"
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "signal-scan-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "signal-scan-$pkgver"
+  install -Dm755 target/release/sigscan -t "$pkgdir/usr/bin/"
+  install -Dm644 README.md CHANGELOG.md -t "$pkgdir/usr/share/doc/sigscan"
+  install -Dm644 LICENSE-MIT "$pkgdir/usr/share/licenses/sigscan/LICENSE-MIT"
+  install -Dm644 LICENSE-APACHE "$pkgdir/usr/share/licenses/sigscan/LICENSE-APACHE"
+}

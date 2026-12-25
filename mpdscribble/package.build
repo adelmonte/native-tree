@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: mpdscribble mpdscribble@
+# Needs systemd to be built; whether its project builds without isn't known.
+
+pkgname=mpdscribble
+pkgver=0.27
+pkgrel=1
+pkgdesc='MPD client which submits track info to {Libre,Last}.fm'
+url='https://www.musicpd.org/clients/mpdscribble/'
+arch=(x86_64)
+license=('GPL-2.0-only')
+depends=('curl' 'fmt' 'libmpdclient')
+makedepends=('boost' 'git' 'systemd' 'meson' 'ninja')
+install=mpdscribble.install
+source=(git+https://github.com/MusicPlayerDaemon/mpdscribble.git?signed#tag=v${pkgver})
+sha256sums=('bf887b8dcdcb0fe6f36cb997d5ea3d1662234329a040535562ce52b91d86faeb')
+validpgpkeys=('0392335A78083894A4301C43236E8A58C6DB4512') # Max Kellermann
+
+build() {
+  cd ${pkgname}
+  buildbot-meson build
+  meson compile -C build
+}
+
+package() {
+  cd ${pkgname}
+  DESTDIR="${pkgdir}" ninja -C build install
+
+  install -Dm644 build/systemd/system/${pkgname}.service \
+    "${pkgdir}"/usr/lib/systemd/system/${pkgname}@.service
+  install -Dm644 build/systemd/user/${pkgname}.service \
+    "${pkgdir}"/usr/lib/systemd/user/${pkgname}.service
+
+  install -Dm644 doc/${pkgname}.conf \
+    "${pkgdir}"/usr/share/${pkgname}/${pkgname}.conf.example
+  rm -r "${pkgdir}"/etc
+
+  install -d "${pkgdir}"/var/cache/${pkgname}
+  touch "${pkgdir}"/var/cache/${pkgname}/${pkgname}.cache
+}

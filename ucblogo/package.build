@@ -7,7 +7,8 @@ pkgdesc='Interpreter for the Logo programming language'
 url='https://www.cs.berkeley.edu/~bh/logo.html'
 arch=(x86_64)
 license=(GPL-3.0-or-later)
-makedepends=(git texinfo texlive-bin texlive-basic)
+choices=('+doc: its documentation')
+makedepends=(git texinfo texlive-bin $(pick doc texlive-basic))
 depends=(libice libsm libx11 ncurses wxwidgets-gtk3)
 source=("$pkgname::git+https://github.com/jrincayc/ucblogo-code#tag=version_$pkgver"
         configure.patch
@@ -26,7 +27,7 @@ prepare() {
 build() {
   cd $pkgname
   CXXFLAGS+=" -Wno-template-body" \
-  ./configure --enable-docs --prefix=/usr
+  ./configure $(pick doc --enable-docs --disable-docs) --prefix=/usr
   make
 }
 

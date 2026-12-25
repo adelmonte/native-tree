@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-buildstream-plugins-community
+pkgver=2.6.0
+pkgrel=1
+pkgdesc="BuildStream community plugins"
+arch=(any)
+url="https://gitlab.com/buildstream/buildstream-plugins-community"
+license=(Apache-2.0)
+depends=(
+  python
+  python-arpy
+  python-dulwich
+  python-packaging
+  python-requests
+  python-tomlkit
+)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://gitlab.com/buildstream/buildstream-plugins-community.git#commit=eb4819e7dc9a65a3698b3c5117477b300e87a47e")
+sha256sums=('SKIP')
+
+build() {
+  cd buildstream-plugins-community
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd buildstream-plugins-community
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

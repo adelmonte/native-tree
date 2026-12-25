@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-doc2readme
+pkgver=0.7.3
+pkgrel=1
+pkgdesc="cargo subcommand to create a readme file containing the rustdoc comments from..."
+arch=(x86_64)
+url="https://crates.io/crates/cargo-doc2readme"
+license=(Apache-2.0)
+depends=(libgcc)
+makedepends=(cargo cargo-auditable)
+source=("cargo-doc2readme-$pkgver.tar.gz::https://static.crates.io/crates/cargo-doc2readme/$pkgver/download")
+sha512sums=('7d8f05babec844f4645df9805c3755397cfb12cc5dd83abdf839da92de8c9994213c1082fcf7946838992abf9bd2216a1dcfeea5749b9cfd80c9c5017ce046ed')
+
+prepare() {
+  cd "cargo-doc2readme-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "cargo-doc2readme-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export CFLAGS=' -ffat-lto-objects'
+  cargo auditable build --frozen --release
+  ./target/release/cargo-doc2readme completion bash > bashcompletion
+}
+
+package() {
+  cd "cargo-doc2readme-$pkgver"
+  install -Dm755 target/release/cargo-doc2readme -t "$pkgdir/usr/bin"
+  install -Dm644 bashcompletion "$pkgdir/usr/share/bash-completion/completions/cargo-doc2readme"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/cargo-doc2readme/"
+}

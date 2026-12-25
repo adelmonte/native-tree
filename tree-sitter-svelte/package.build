@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=tree-sitter-svelte
+pkgver=1.0.2
+pkgrel=1
+pkgdesc="Svelte grammar for tree-sitter"
+arch=(x86_64)
+url="https://github.com/tree-sitter-grammars/tree-sitter-svelte"
+license=(MIT)
+depends=(glibc)
+provides=(libtree-sitter-svelte.so)
+source=("tree-sitter-svelte-$pkgver-src.tar.gz::https://github.com/tree-sitter-grammars/tree-sitter-svelte/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('5fbca1c9857ea9af125ab43ea417b33e81b8268ef8003286bbd4fa9519bd4f23')
+
+build() {
+  cd "tree-sitter-svelte-$pkgver/src"
+  cc "$CFLAGS" -I. -fPIC "$LDFLAGS" -shared -Wl,-soname,libtree-sitter-svelte.so.14.0 -o \
+    libtree-sitter-svelte.so.14.0 ./*.c
+}
+
+package() {
+  cd "tree-sitter-svelte-$pkgver"
+  install -Dm755 src/libtree-sitter-svelte.so.14.0 -t "$pkgdir/usr/lib"
+  (
+    cd "$pkgdir/usr/lib"
+    ln -s libtree-sitter-svelte.so.14.0 libtree-sitter-svelte.so.14.0
+    ln -s libtree-sitter-svelte.so.14.0 libtree-sitter-svelte.so.14.0
+  )
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/tree-sitter-svelte"
+}

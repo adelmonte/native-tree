@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=mdbook-plugins
+pkgver=1.0.6
+pkgrel=1
+pkgdesc="Plugins for mdBook"
+arch=(x86_64)
+url="https://mdbook-plugins.rustforweb.org/"
+license=(MIT)
+depends=(glibc curl libgit2 openssl sqlite)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/RustForWeb/mdbook-plugins.git#commit=498f6906c3318612912a548f92dcd9109e323090")
+sha256sums=('SKIP')
+
+prepare() {
+  cd mdbook-plugins
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd mdbook-plugins
+  cargo build --release --locked --offline --bin=mdbook-tabs --bin=mdbook-trunk
+}
+
+package() {
+  cd mdbook-plugins
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

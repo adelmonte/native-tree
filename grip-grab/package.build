@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=grip-grab
+pkgver=0.6.7
+pkgrel=1
+pkgdesc="Fast, more lightweight ripgrep alternative for daily use cases"
+arch=(x86_64)
+url="https://github.com/alexpasmantier/grip-grab"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/alexpasmantier/grip-grab.git#commit=831a5646dd030785b6ea32c1c3ceb0f33b989779")
+sha256sums=('SKIP')
+
+prepare() {
+  cd grip-grab
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd grip-grab
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd grip-grab
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

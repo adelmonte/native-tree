@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=dprint-plugin-malva
+pkgver=0.16.2
+pkgrel=1
+pkgdesc="CSS, SCSS, Sass and Less code formatting plugin for dprint."
+arch=(any)
+url="https://github.com/g-plane/malva"
+license=(MIT)
+depends=(dprint)
+makedepends=(rust rust-wasm)
+source=("dprint-plugin-malva-v$pkgver.tar.gz::https://github.com/g-plane/malva/archive/refs/tags/v$pkgver.tar.gz")
+sha512sums=('0dca8df5b5d9052d7b2b5494979eedb71f0560f5157d661755d8a4c44adb8c294f01dae4d95f36a8308113f4bbfaf5f10f37d6126ae0c9ca282f5e7f4eb75c9c')
+
+prepare() {
+  cd "malva-$pkgver/"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "malva-$pkgver/"
+  export CARGO_TARGET_DIR=target/
+  cargo build --frozen -p dprint_plugin_malva -r --target wasm32-unknown-unknown
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/dprint/"
+  install -d "$pkgdir/usr/share/doc/dprint-plugin-malva/"
+  install -d "$pkgdir/usr/share/licenses/dprint-plugin-malva/"
+  install -Dm755 \
+    "$srcdir/malva-$pkgver/target/wasm32-unknown-unknown/release/dprint_plugin_malva.wasm" -t \
+    "$pkgdir/usr/lib/dprint/"
+  install -Dm644 "$srcdir/malva-$pkgver/README.md" -t "$pkgdir/usr/share/doc/dprint-plugin-malva/"
+  cp -R "$srcdir/malva-$pkgver/docs/"* "$pkgdir/usr/share/doc/dprint-plugin-malva/"
+  find "$pkgdir/usr/share/doc/dprint-plugin-malva/" -type d -exec chmod 755 {} +
+  find "$pkgdir/usr/share/doc/dprint-plugin-malva/" -type f -exec chmod 644 {} +
+  install -Dm644 "$srcdir/malva-$pkgver/LICENSE" -t "$pkgdir/usr/share/licenses/dprint-plugin-malva/"
+}

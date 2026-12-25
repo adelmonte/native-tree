@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-greencell-client
+pkgver=1.0.3
+pkgrel=1
+pkgdesc="Library for communication with Greencell devices used by the Home Assistant integration"
+arch=(any)
+url="https://github.com/csg-sa/greencell-client"
+license=(MIT)
+depends=(python)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/csg-sa/greencell-client.git#commit=080647a39ed166d05f1e0f2a45ed6e3de74d634a")
+sha256sums=('SKIP')
+
+build() {
+  cd greencell-client
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd greencell-client
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

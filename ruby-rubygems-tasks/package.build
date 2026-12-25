@@ -1,0 +1,21 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-rubygems-tasks
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Rake tasks for building and releasing Ruby Gems"
+arch=(any)
+url="https://github.com/postmodern/rubygems-tasks"
+license=(MIT)
+depends=(ruby-irb ruby-rake)
+makedepends=(git ruby-yard ruby)
+options=('!emptydirs')
+source=("https://rubygems.org/downloads/rubygems-tasks-$pkgver.gem")
+sha256sums=('fddfcae7ed8b750c70b0c34307406d9c9d4bb5c725a69a240d8a2d5b1e07e119')
+
+package() {
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin "$srcdir/rubygems-tasks-$pkgver.gem"
+  rm "$pkgdir$gems/cache/"*.gem
+}

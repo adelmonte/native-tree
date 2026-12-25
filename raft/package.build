@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=raft
+pkgver=0.22.1
+pkgrel=1
+pkgdesc="Asynchronous C implementation of the Raft consensus protocol"
+arch=(x86_64)
+url="https://raft.readthedocs.io/"
+license=(LGPL-3.0-only)
+depends=(libuv lz4)
+options=(strip)
+source=("raft-$pkgver.tar.gz::https://github.com/cowsql/raft/archive/v$pkgver.tar.gz")
+sha256sums=('385f91a0b542ebe8b81c8f8500310dcd575fd028ea0cd2ede8807fa920dcf604')
+
+build() {
+  cd raft-$pkgver
+  autoreconf -fi
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd raft-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

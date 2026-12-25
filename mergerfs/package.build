@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=mergerfs
+pkgver=2.42.0
+pkgrel=1
+pkgdesc="Featureful union filesystem. Combines directories from various filesystems into a storage pool"
+arch=(x86_64)
+url="https://github.com/trapexit/mergerfs"
+license=(ISC)
+depends=(lshw)
+optdepends=(
+  'lsb-release: for mergerfs.collect-info'
+  'lshw: for mergerfs.collect-info'
+  'mergerfs-tools-git: manage data in a pool'
+)
+source=("mergerfs-$pkgver.tar.gz::https://github.com/trapexit/mergerfs/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('b805ddcb9dbee66f6bdfc3901ef3e1d978b4fd2973d5b2c9907c9aed937ef705')
+
+prepare() {
+  sed -i "s|^\\(VERSION=\\).*|\\1$pkgver|" "mergerfs-$pkgver/buildtools/update-version"
+}
+
+build() {
+  make -C "mergerfs-$pkgver"
+}
+
+package() {
+  install -Dm644 "mergerfs-$pkgver/LICENSE" -t "$pkgdir/usr/share/licenses/mergerfs"
+  make -C "mergerfs-$pkgver" DESTDIR="$pkgdir" PREFIX=/usr SBINDIR=/usr/bin install
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-gp-libs
+pkgver=0.0.19
+pkgrel=1
+pkgdesc="Incubator for pytest and sphinx helpers for git-pull python projects"
+arch=(any)
+url="https://gp-libs.git-pull.com/"
+license=(MIT)
+depends=(python python-docutils python-myst-parser)
+makedepends=(python-build python-hatchling python-installer python-sphinx)
+source=("https://files.pythonhosted.org/packages/source/g/gp-libs/gp_libs-$pkgver.tar.gz")
+sha256sums=('26fa76740dcfcc37b071903572b3fb3bfc71d2b545e07e7e63977838a3b2393e')
+
+build() {
+  cd gp_libs-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd gp_libs-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

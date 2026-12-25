@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=pwgen-static
+pkgver=2.08
+pkgrel=1
+pkgdesc="Create memorable passwords"
+arch=(x86_64)
+url="https://sourceforge.net/projects/pwgen/"
+license=(GPL)
+makedepends=(musl gcc make)
+provides=(pwgen)
+conflicts=(pwgen)
+source=(
+  "https://downloads.sourceforge.net/sourceforge/pwgen/pwgen-$pkgver.tar.gz"
+  "https://downloads.sourceforge.net/sourceforge/pwgen/pwgen-$pkgver.tar.gz.asc"
+)
+sha256sums=('dab03dd30ad5a58e578c5581241a6e87e184a18eb2c3b2e0fffa8a9cf105c97b' 'SKIP')
+validpgpkeys=('3AB057B7E78D945C8C5591FBD36F769BC11804F0')
+
+build() {
+  cd "pwgen-$pkgver"
+  export CC='musl-gcc -fno-link-libatomic'
+  export CFLAGS="$CFLAGS -Os"
+  export LDFLAGS="$LDFLAGS -static"
+  ./configure --prefix=/usr --mandir=/usr/share/man
+  make
+}
+
+package() {
+  export CC='musl-gcc -fno-link-libatomic'
+  make -C "pwgen-$pkgver" DESTDIR="$pkgdir" install
+  strip "$pkgdir/usr/bin/pwgen"
+}

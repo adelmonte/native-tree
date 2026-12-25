@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=python-withoutbg
+pkgver=1.6.0
+pkgrel=1
+pkgdesc="AI-powered background removal with local and cloud options"
+arch=(any)
+url="https://withoutbg.com/"
+license=(Apache-2.0 LicenseRef-DINOv3)
+depends=(
+  python
+  python-click
+  python-huggingface-hub
+  python-numpy
+  python-onnxruntime
+  python-pillow
+  python-requests
+  python-tqdm
+)
+makedepends=(
+  python-setuptools
+  python-wheel
+  python-build
+  python-installer
+  python-hatchling
+)
+provides=(withoutbg)
+source=("https://files.pythonhosted.org/packages/source/w/withoutbg/withoutbg-$pkgver.tar.gz")
+sha256sums=('e6ad2329afd76256fdea8fc7a0da48115acfb9b54886579304f2e0113cf8660c')
+
+build() {
+  cd "withoutbg-$pkgver/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "withoutbg-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/python-withoutbg/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-withoutbg/LICENSE-APACHE"
+  install -Dm644 LICENSE-DINOv3 "$pkgdir/usr/share/licenses/python-withoutbg/LICENSE-DINOv3"
+}

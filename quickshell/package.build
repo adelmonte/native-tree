@@ -7,6 +7,7 @@ pkgdesc='Flexible toolkit for making desktop shells with QtQuick'
 arch=(x86_64)
 url="https://git.outfoxxed.me/$pkgname/$pkgname"
 license=(LGPL-3.0-only)
+choices=('x11: run on an X server too')
 depends=(cpptrace libcpptrace.so
          glibc # libc.so libm.so
          hicolor-icon-theme
@@ -23,7 +24,7 @@ depends=(cpptrace libcpptrace.so
          qt6-declarative # libQt6Qml.so libQt6Quick.so
          qt6-svg
          qt6-wayland # libQt6WaylandClient.so
-         wayland libwayland-client.so)
+         wayland libwayland-client.so $(pick x11 libxcb))
 makedepends=(cli11
              cmake
              ninja
@@ -45,7 +46,7 @@ build() {
 		-D CMAKE_INSTALL_PREFIX=/usr
 		-D INSTALL_QML_PREFIX=lib/qt6/qml
 	)
-	cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so -D X11=OFF -G Ninja -B build -W no-dev "${cmake_options[@]}"
+	cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so $(pick x11 '' '-D X11=OFF') -G Ninja -B build -W no-dev "${cmake_options[@]}"
 	cmake --build build
 }
 

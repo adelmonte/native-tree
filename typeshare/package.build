@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=typeshare
+pkgver=1.13.4
+pkgrel=1
+pkgdesc="Command line tool for generating files with typeshare"
+arch=(x86_64)
+url="https://github.com/1Password/typeshare"
+license=(APACHE MIT)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("typeshare-$pkgver.tar.gz::https://github.com/1Password/typeshare/archive/v$pkgver.tar.gz")
+b2sums=('b3ef5fd0745b8101bf8fc37b8aba9f62506125f2f5ea52b70ea95509e64d9542b20da9d25d2c63c25f2aa1d7e7aa52faeaf37179f3f3270a6ea08ab0bf2a496c')
+
+prepare() {
+  cd "typeshare-$pkgver"
+  cargo fetch --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "typeshare-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --offline --release --locked
+  target/release/typeshare completions bash > typeshare.bash
+  target/release/typeshare completions elvish > typeshare.elv
+  target/release/typeshare completions fish > typeshare.fish
+  target/release/typeshare completions zsh > typeshare.zsh
+}
+
+check() {
+  cd "typeshare-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo test --offline --release --locked
+}
+
+package() {
+  cd "typeshare-$pkgver"
+  install -Dm755 target/release/typeshare -t "$pkgdir/usr/bin"
+  install -Dm644 README.md CHANGELOG.md -t "$pkgdir/usr/share/doc/typeshare"
+  install -Dm644 LICENSE-APACHE LICENSE-MIT -t "$pkgdir/usr/share/licenses/typeshare"
+  install -Dm644 typeshare.bash "$pkgdir/usr/share/bash-completion/completions/typeshare"
+  install -Dm644 typeshare.elv -t "$pkgdir/usr/share/elvish/lib"
+  install -Dm644 typeshare.fish -t "$pkgdir/usr/share/fish/vendor_completions.d"
+  install -Dm644 typeshare.zsh "$pkgdir/usr/share/zsh/site-functions/_typeshare"
+}

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-remaster
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="plugin for golden master (characterization) testing with automatic expected file regeneration"
+arch=(any)
+url="https://github.com/Pierre-Sassoulas/pytest-remaster"
+license=(GPL-2.0-only)
+depends=(python)
+makedepends=(
+  python-build
+  python-installer
+  python-wheel
+  python-setuptools
+  python-setuptools-scm
+)
+source=("https://files.pythonhosted.org/packages/source/p/pytest-remaster/pytest_remaster-$pkgver.tar.gz")
+sha256sums=('d4d77175aade79d3284b642a29c7bfcc31a4bee1079261df7cfed0a70f95a284')
+
+build() {
+  cd pytest_remaster-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pytest_remaster-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=perl-digest-jhash
+pkgver=0.10
+pkgrel=1
+pkgdesc="Perl extension for 32 bit Jenkins Hashing Algorithm"
+arch=(x86_64)
+url="https://metacpan.org/dist/Digest-JHash"
+license=(Artistic-2.0)
+depends=(perl-exporter 'perl>=5.8.0')
+makedepends=(
+  perl-extutils-makemaker
+  perl-file-temp
+  perl-io
+  perl-pathtools
+  perl-test
+  perl-test-simple
+)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/S/SH/SHLOMIF/Digest-JHash-$pkgver.tar.gz")
+sha256sums=('c746cf0a861a004090263cd54d7728d0c7595a0cf90cbbfd8409b396ee3b0063')
+
+build() {
+  cd "Digest-JHash-$pkgver"
+  unset PERL_MM_OPT PERL5LIB PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  perl Makefile.PL NO_PACKLIST=1 NO_PERLLOCAL=1
+  make
+}
+
+check() {
+  export PERL_MM_USE_DEFAULT=1
+  cd "Digest-JHash-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  cd "Digest-JHash-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+}

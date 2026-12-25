@@ -1,0 +1,85 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: cloud-config cloud-final cloud-init-hotplugd cloud-init-local cloud-init-main cloud-init-network
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=cloud-init
+pkgver=26.2.1
+pkgrel=1
+pkgdesc="Cloud instance initialization"
+arch=(any)
+url="https://cloud-init.io"
+_url="https://github.com/canonical/cloud-init"
+license=('GPL-3.0-only OR Apache-2.0')
+depends=(
+  bash
+  dhcp-client
+  openbsd-netcat
+  python
+  python-configobj
+  python-jinja
+  python-jsonpatch
+  python-jsonschema
+  python-netifaces
+  python-oauthlib
+  python-pyserial
+  python-pyyaml
+  python-referencing  # transitive dependency via python-jsonschema: https://github.com/canonical/cloud-init/issues/6986
+  python-requests
+  python-typing_extensions
+  sudo
+  systemd
+)
+makedepends=(
+  bash-completion
+  meson
+  netplan
+)
+checkdepends=(
+  procps-ng
+  python-httpretty
+  python-passlib
+  python-pyfakefs
+  python-pytest
+  python-pytest-mock
+  python-responses
+)
+optdepends=(
+  'cloud-guest-utils: for growpart'
+  'netplan: for configuring network using netplan'
+  'python-passlib: for Azure and BSD support'
+  'python-urllib3: for LXD and Scaleway data sources'
+)
+backup=(
+  etc/cloud/cloud.cfg
+  etc/cloud/cloud.cfg.d/05_logging.cfg
+)
+source=(
+  $pkgname-$pkgver.tar.gz::$_url/archive/refs/tags/$pkgver.tar.gz
+)
+sha512sums=('8524f416d1a5fe7316c5928d8e13847e3b8784bb2dec34a0a1548df01490d678a5d5c83f6c0367383a1686ed1952ed4b4301d2c11cba9eb7c83032c8b59e392e')
+b2sums=('01bc1236c51376e6d423dcf9a1380f700adcac1d70ad1c52785235a3058e27d7bf3732d5f5a5130beb081f9dd2bf1f7d33213a5513fc274c99c8df5d9bfe939d')
+
+build() {
+  buildbot-meson $pkgname-$pkgver build
+  meson compile -C build
+}
+
+check() {
+  local pytest_options=(
+   -vv
+    # we don't ship /etc/ca-certificates.conf
+    --deselect tests/unittests/config/test_cc_ca_certs.py::TestRemoveDefaultCaCerts::test_commands
+    --deselect tests/unittests/test_ds_identify.py::TestWSL::test_empty_cloudinitdir
+    --deselect tests/unittests/test_ds_identify.py::TestWSL::test_found_via_userdata
+    --deselect tests/unittests/config/test_schema.py::TestNetplanValidateNetworkSchema::test_network_config_schema_validation_false_when_skipped
+    --deselect 'tests/unittests/config/test_schema.py::TestNetworkSchema::test_network_schema[net_v2_complex_example]'
+    --deselect 'tests/unittests/config/test_schema.py::TestNetworkSchema::test_network_schema[net_v2_invalid_config]'
+    --deselect 'tests/unittests/config/test_schema.py::TestNetworkSchema::test_network_schema[net_v2_skipped]'
+  )
+  cd $pkgname-$pkgver
+  pytest "${pytest_options[@]}"
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

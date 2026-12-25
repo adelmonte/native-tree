@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=surfshark-client
+pkgver=3.15.2
+pkgrel=1
+pkgdesc="Official Surfshark VPN client"
+arch=(x86_64)
+url="https://surfshark.com"
+license=(custom:surfshark)
+depends=(gjs nss networkmanager networkmanager-openvpn)
+optdepends=(
+  'libappindicator-gtk3: for tray icon'
+  'org.freedesktop.secrets: password storage backend'
+  'emoji-font: emoji support'
+)
+options=('!emptydirs' '!strip')
+source=("https://ocean.surfshark.com/debian/pool/main/s/surfshark_${pkgver}_amd64.deb")
+sha256sums=('11ac2cd2efed733dd6323836c14ecae16bafb77cf40792e3cee9b9822669eaf2')
+
+prepare() {
+  tar xf data.tar.xz
+}
+
+package() {
+  cp -rp usr/ opt/ etc/ "$pkgdir"
+  install -Dm644 "$pkgdir/opt/Surfshark/resources/dist/resources/surfsharkd.js.LICENSE.txt" \
+    "$pkgdir/usr/share/licenses/surfshark-client/LICENSE"
+  install -d "$pkgdir/usr/bin"
+  ln -sf /opt/Surfshark/surfshark "$pkgdir/usr/bin/surfshark"
+  chmod 750 "$pkgdir/etc/openvpn/client"
+  chmod 4755 "$pkgdir/opt/Surfshark/chrome-sandbox" || true
+  chmod 755 "$pkgdir/opt/Surfshark/resources/dist/resources/surfsharkd.js" || true
+  chmod 744 "$pkgdir/opt/Surfshark/resources/dist/resources/surfsharkd2.js" || true
+  chmod 755 "$pkgdir/opt/Surfshark/resources/dist/resources/update" || true
+  chmod 755 "$pkgdir/opt/Surfshark/resources/dist/resources/diagnostics" || true
+}

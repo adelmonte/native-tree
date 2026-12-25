@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=siketyan-ghr
+pkgver=0.4.5
+pkgrel=1
+pkgdesc="Yet another repository management with auto-attaching profiles"
+arch=(x86_64)
+url="https://github.com/siketyan/ghr"
+license=(MIT)
+depends=(glibc libgit2 openssl zlib zstd)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/siketyan/ghr.git#commit=5022d44a7cbfb1331b7f4c60bc71dbffb339f478")
+sha256sums=('SKIP')
+
+prepare() {
+  cd ghr
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd ghr
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd ghr
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

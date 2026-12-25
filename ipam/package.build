@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=ipam
+pkgver=0.3.0.1
+pkgrel=1
+pkgdesc="Cli based IPAM written in Go with PowerDNS support"
+arch=(x86_64)
+url="https://ipam.adora.codes/"
+license=(GPL-3.0-or-later)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://codeberg.org/lauralani/ipam.git#commit=57a82fa36a9bea34223c5bc7c4f08fcfdba27e9a")
+sha256sums=('SKIP')
+
+prepare() {
+  cd ipam
+  go mod download -modcacherw
+}
+
+build() {
+  cd ipam
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd ipam
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

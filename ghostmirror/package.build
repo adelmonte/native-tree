@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=ghostmirror
+pkgver=0.18.5
+pkgrel=1
+pkgdesc="modern alternative to reflector, true check mirror status, mirror download speed and more."
+arch=(x86_64)
+url="https://github.com/vbextreme/ghostmirror.git"
+license=(GPL3)
+depends=(curl zlib-ng systemd-libs elfutils)
+makedepends=(meson perl ninja git)
+source=("ghostmirror-$pkgver.tar.gz::https://github.com/vbextreme/ghostmirror/archive/v$pkgver.tar.gz")
+sha256sums=('6e4ae9685ca4d82e6202336d0ec27387b676473110d453171b194145c5b234cc')
+
+prepare() {
+  cd "ghostmirror-$pkgver"
+  meson subprojects update
+  meson setup build -Dprefix=/usr --buildtype=plain
+}
+
+build() {
+  cd "ghostmirror-$pkgver/build"
+  ninja
+}
+
+package() {
+  cd "ghostmirror-$pkgver/build"
+  DESTDIR="$pkgdir" ninja install
+}

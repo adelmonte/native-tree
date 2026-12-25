@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=korobu
+pkgver=0.0.1_alpha
+pkgrel=1
+pkgdesc="Data encryptor for plaintext and files"
+arch=(x86_64)
+url="https://github.com/osennij-morok/korobu"
+license=(MIT)
+makedepends=('rust>=1.65.0')
+source=("https://github.com/osennij-morok/korobu/archive/refs/tags/v$pkgver.tar.gz")
+sha512sums=('1e8a7b98b56549edabf0a29c55adb22eaad7da9b1225e1705e002954908f104082ad80ec4070653eea0066e4b3fda0d6e060b1bc4ac225d088e517e90bbae2ed')
+
+prepare() {
+  cd "korobu-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+package() {
+  cd "korobu-$pkgver"
+  cargo build --offline --release
+  cd -
+  install -Dm755 "$srcdir/korobu-$pkgver/target/release/korobu" "$pkgdir/usr/bin/korobu"
+  install -Dm755 "$srcdir/korobu-$pkgver/icons/icon-64.png" \
+    "$pkgdir/usr/share/icons/hicolor/64x64/apps/korobu.png"
+  install -Dm755 "$srcdir/korobu-$pkgver/korobu.desktop" "$pkgdir/usr/share/applications/korobu.desktop"
+  install -Dm644 "$srcdir/korobu-$pkgver/LICENSE-MIT" "$pkgdir/usr/share/licenses/korobu/LICENSE"
+  chmod +x "$pkgdir/usr/bin/korobu"
+}

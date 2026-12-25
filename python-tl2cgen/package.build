@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=python-tl2cgen
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Universal model exchange and serialization format for decision tree forests"
+arch=(x86_64)
+url="https://github.com/dmlc/tl2cgen"
+license=(Apache-2.0)
+depends=(treelite fmt python python-treelite python-numpy python-scipy python-packaging)
+makedepends=(
+  cmake
+  ninja
+  git
+  python-hatchling
+  python-build
+  python-installer
+  python-wheel
+  rapidjson
+)
+optdepends=(python-scikit-learn)
+source=("tl2cgen-$pkgver.tar.gz::https://github.com/dmlc/tl2cgen/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('e7e29be473b9af6c6a606d537b2f7349767a465eaa86d5ee511b5b540b54322a')
+
+prepare() {
+  cd "tl2cgen-$pkgver"
+  cmake -S . -B build -G Ninja
+}
+
+build() {
+  cd "tl2cgen-$pkgver"
+  ninja -C build
+  cd ./python
+  python -m build --wheel --no-isolation --outdir ../dist
+}
+
+package() {
+  cd "tl2cgen-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

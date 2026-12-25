@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=tfk8s
+pkgver=0.1.10
+pkgrel=1
+pkgdesc="A tool for converting Kubernetes YAML manifests to Terraform HCL"
+arch=(x86_64)
+url="https://github.com/jrhouston/tfk8s"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+source=("tfk8s-$pkgver.tar.gz::https://github.com/jrhouston/tfk8s/archive/v$pkgver.tar.gz")
+sha256sums=('be2680e76311ac7dd814a1bb0dceb486e3511d8d68845421338f9fcf5a92d5f9')
+
+prepare() {
+  cd "tfk8s-$pkgver"
+  go mod download
+}
+
+build() {
+  cd "tfk8s-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  go build -o tfk8s -buildmode=pie -trimpath -mod=readonly -modcacherw -ldflags \
+    "-linkmode external -extldflags \"$LDFLAGS\" -X main.toolVersion=$pkgver"
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  cd "tfk8s-$pkgver"
+  go test -mod=readonly -v ./...
+}
+
+package() {
+  cd "tfk8s-$pkgver"
+  install -Dm755 tfk8s "$pkgdir/usr/bin/tfk8s"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/tfk8s/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/tfk8s/LICENSE"
+}

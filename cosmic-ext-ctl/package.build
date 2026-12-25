@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=cosmic-ext-ctl
+pkgver=1.6.0
+pkgrel=1
+pkgdesc="CLI for COSMIC Desktop configuration management"
+arch=(x86_64)
+url="https://github.com/cosmic-utils/cosmic-ctl"
+license=(GPL-3.0-only)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/cosmic-utils/cosmic-ctl.git#commit=6d1e5b0d2e9474e036c85f451253e5384f3dd0cd")
+sha256sums=('SKIP')
+
+prepare() {
+  cd cosmic-ctl
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd cosmic-ctl
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd cosmic-ctl
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

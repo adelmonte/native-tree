@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=gnome-summoner
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="Launcher for Gnome that doesn't search, it summons"
+arch=(x86_64)
+url="https://codeberg.org/mkhl/gnome-summoner"
+license=(0BSD)
+depends=(glibc gcc-libs glib2 gtk4 libadwaita)
+makedepends=(blueprint-compiler cargo meson)
+checkdepends=(appstream desktop-file-utils glib2)
+source=("gnome-summoner-$pkgver.tar.gz::https://codeberg.org/mkhl/gnome-summoner/archive/v$pkgver.tar.gz")
+sha512sums=('fbde5a7ff6978d2692ef00a32d521fa4cb19695634b753632bec0d0f94882edf4fec1b2823ad52330a95028d9fd2001528ebdff80b2d59c1461dec12e0306832')
+
+prepare() {
+  cd gnome-summoner
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  buildbot-meson gnome-summoner build --buildtype release
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  install -Dm644 gnome-summoner/LICENSE "$pkgdir/usr/share/licenses/gnome-summoner/LICENSE"
+}

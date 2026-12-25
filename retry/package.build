@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=retry
+pkgver=1.0.7
+pkgrel=1
+pkgdesc="Repeat a command until the command succeeds."
+arch=(x86_64)
+url="https://github.com/minfrin/retry"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git)
+source=("git+https://github.com/minfrin/retry.git#commit=934748a2a48784143b4e30f1cd328eba691de053")
+sha256sums=('SKIP')
+
+build() {
+  cd $pkgname
+  autoreconf -fi
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd $pkgname
+  make DESTDIR="$pkgdir" install
+  install -Dm644 COPYING LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

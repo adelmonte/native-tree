@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-sqlalchemy-continuum
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="Versioning and auditing extension for SQLAlchemy"
+arch=(any)
+url="https://github.com/kvesteri/sqlalchemy-continuum"
+license=(BSD-3-Clause)
+depends=(python python-sqlalchemy)
+makedepends=(python-setuptools python-build python-installer python-wheel)
+optdepends=(
+  'python-flask: flask plugin'
+  'python-flask-login: flask plugin'
+  'python-flask-sqlalchemy: flask plugin'
+  'python-sqlalchemy-i18n: internationalization'
+)
+source=("https://files.pythonhosted.org/packages/source/s/SQLAlchemy-Continuum/sqlalchemy_continuum-$pkgver.tar.gz")
+sha256sums=('f725be86ea008965232377275ed1790b09e9aad7ae272f58620d2cba2db2b85b')
+
+build() {
+  cd sqlalchemy_continuum-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd sqlalchemy_continuum-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

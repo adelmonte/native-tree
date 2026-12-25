@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=git-branch-stash
+pkgver=0.11.2
+pkgrel=1
+pkgdesc="Git add-on to manage snapshots of branch status"
+arch=(x86_64)
+url="https://github.com/gitext-rs/git-branch-stash"
+license=(Apache-2.0 MIT)
+depends=(git gcc-libs glibc)
+makedepends=(cargo)
+options=('!lto')
+source=("git-branch-stash-$pkgver.tar.gz::https://github.com/gitext-rs/git-branch-stash/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('971f438dfd90189e1c53128fc6f13dc5ec8a9482d32c83fe513e9cc5bd6394c9')
+
+prepare() {
+  cd "git-branch-stash-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "git-branch-stash-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export RUSTFLAGS="$RUSTFLAGS --remap-path-prefix '$srcdir=src'"
+  cargo build --frozen --release
+}
+
+package() {
+  cd "git-branch-stash-$pkgver"
+  install -Dm755 target/release/git-branch-stash -t "$pkgdir/usr/bin"
+}

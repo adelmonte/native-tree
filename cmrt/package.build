@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=cmrt
+pkgver=1.0.6
+pkgrel=1
+pkgdesc="Intel C for Media Runtime"
+arch=(x86_64)
+url="https://01.org/linuxmedia"
+license=(MIT)
+depends=(glibc libdrm libva)
+makedepends=(pkgconf git autoconf automake libtool)
+source=("git+https://github.com/intel/cmrt.git#commit=f6e2dd6dbe2afeed548d86c1f4d738861d4831e1")
+sha256sums=('SKIP')
+
+build() {
+  cd cmrt
+  autoreconf -fi
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd cmrt
+  make DESTDIR="$pkgdir" install
+}

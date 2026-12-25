@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=git-x
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="CLI extensions for Git that simplify common workflows"
+arch=(x86_64)
+url="https://github.com/simeg/git-x"
+license=(MIT)
+depends=(git)
+makedepends=(cargo)
+source=("git-x-$pkgver.tar.gz::https://static.crates.io/crates/git-x/git-x-$pkgver.crate")
+sha256sums=('dac2f14a3f515d7be0793bdede677fcfabbae86429fbc61cc0df39521437589c')
+
+prepare() {
+  cd "git-x-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "git-x-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --release --frozen --all-features
+}
+
+package() {
+  export CARGO_TARGET_DIR=target
+  cd "git-x-$pkgver"
+  install -Dm755 target/release/git-x -t "$pkgdir/usr/bin/"
+  install -Dm644 ./README.md -t "$pkgdir/usr/share/doc/git-x"
+  install -Dm644 ./docs/* -t "$pkgdir/usr/share/doc/git-x"
+}

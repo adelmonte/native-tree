@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=gotemplate
+pkgver=3.12.1
+pkgrel=1
+pkgdesc="CLI for go text/template"
+arch=(x86_64)
+url="https://github.com/coveooss/gotemplate"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/coveooss/gotemplate.git#commit=f2936694a0dd8553951176de70eb0bb670f6e377")
+sha256sums=('SKIP')
+
+prepare() {
+  cd gotemplate
+  go mod download -modcacherw
+}
+
+build() {
+  cd gotemplate
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X main.version=$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd gotemplate
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

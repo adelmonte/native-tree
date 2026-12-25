@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=hys
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="Terminal RSS Reader for Digital Minimalists in Zig."
+arch=(x86_64)
+url="https://github.com/superstarryeyes/hys"
+license=(MIT)
+depends=(curl)
+makedepends=(zig)
+conflicts=(hys-git)
+source=("hys-$pkgver.tar.gz::https://github.com/superstarryeyes/hys/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('38340bf3bd5392b0944b23114719f7d5bf1420a0dcdab05e41c190aaa8a62bf4')
+
+build() {
+  cd "hys-$pkgver"
+  zig build -Doptimize=ReleaseSafe
+}
+
+package() {
+  cd "hys-$pkgver"
+  install -Dm755 zig-out/bin/hys -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/hys/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/hys/README.md"
+}

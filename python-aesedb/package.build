@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=python-aesedb
+pkgver=0.1.8
+pkgrel=1
+pkgdesc="Asynchronous parser for JET."
+arch=(any)
+url="https://github.com/skelsec/aesedb"
+license=(MIT)
+depends=(
+  python
+  'python-unicrypto>=0.0.12'
+  'python-aiowinreg>=0.0.13'
+  python-tqdm
+  python-colorama
+  python-pycryptodomex
+)
+makedepends=(
+  python-build
+  python-installer
+  python-wheel
+  python-setuptools
+  python-pytest
+  python-pytest-asyncio
+)
+source=("https://github.com/skelsec/aesedb/archive/refs/tags/$pkgver.zip")
+sha256sums=('617c4dfbc63f133f643c01584a0230c9bb089f2f1ddc1019951488e6b58a74e4')
+
+build() {
+  cd "aesedb-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "aesedb-$pkgver"
+  pytest
+}
+
+package() {
+  cd "aesedb-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=tmmpr
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="Terminal mind mapper"
+arch=(x86_64)
+url="https://github.com/tanciaku/tmmpr"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("tmmpr-$pkgver.tar.gz::https://github.com/tanciaku/tmmpr/archive/v$pkgver.tar.gz")
+sha256sums=('e15eb43872484147c2c9b54f618c8fb8a96d0d013e120d06e9d80a25ea0d42ec')
+
+prepare() {
+  cd "tmmpr-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "tmmpr-$pkgver"
+  cargo build --release --frozen
+}
+
+check() {
+  cd "tmmpr-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "tmmpr-$pkgver"
+  install -Dm755 target/release/tmmpr "$pkgdir/usr/bin/tmmpr"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/tmmpr"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/tmmpr"
+}

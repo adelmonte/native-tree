@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-telegram-send
+pkgver=0.37
+pkgrel=1
+pkgdesc="Send messages and files over Telegram from the command-line"
+arch=(any)
+url="https://github.com/rahiel/telegram-send"
+license=(GPL3)
+depends=(python-telegram-bot python-colorama python-appdirs)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://pypi.org/packages/source/t/telegram-send/telegram-send-$pkgver.tar.gz")
+sha256sums=('9f69abb331598e4b6ba8a173b15df7dfdec4eec17e3600a43d554c53b0150695')
+
+build() {
+  cd "telegram-send-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "telegram-send-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/python-telegram-send"
+}

@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-nemosis
+pkgver=3.8.1
+pkgrel=1
+pkgdesc="Downloader of historical data published by the Australian Energy Market Operator"
+arch=(any)
+url="https://github.com/UNSW-CEEM/NEMOSIS"
+license=(GPL-3.0-only)
+depends=(
+  python
+  python-beautifulsoup4
+  python-feather-format
+  python-joblib
+  python-openpyxl
+  python-pandas
+  python-pyarrow
+  python-requests
+  python-xlrd
+)
+makedepends=(python-hatchling git python-build python-installer)
+source=("git+https://github.com/UNSW-CEEM/NEMOSIS.git#commit=97af190d5bd38b8848b4c53ee7caafe53794e92d")
+sha256sums=('SKIP')
+
+build() {
+  cd NEMOSIS
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd NEMOSIS
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=gh-webhook
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="GitHub CLI extension to chatter with Webhooks"
+arch=(x86_64)
+url="https://github.com/cli/gh-webhook"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/cli/gh-webhook.git#commit=115d4d6768b55c74ee7d7c61d4775d83fdc323d2")
+sha256sums=('SKIP')
+
+prepare() {
+  cd gh-webhook
+  go mod download -modcacherw
+}
+
+build() {
+  cd gh-webhook
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd gh-webhook
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

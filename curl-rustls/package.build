@@ -7,17 +7,19 @@ pkgdesc='command line tool and library for transferring data with URLs (with rus
 arch=(x86_64)
 url='https://curl.se/'
 license=('curl')
+choices=('ldap: LDAP directories'
+         '+kerberos: Kerberos')
 depends=(
   'ca-certificates'
   'brotli' 'libbrotlidec.so'
   'glibc'
-  'krb5' 'libgssapi_krb5.so'
+  $(pick kerberos 'krb5') $(pick kerberos 'libgssapi_krb5.so')
   'libidn2' 'libidn2.so'
   'libnghttp2' 'libnghttp2.so'
   'libpsl' 'libpsl.so'
   'librustls' 'librustls.so'
   'zlib' 'libz.so'
-  'zstd' 'libzstd.so'
+  'zstd' 'libzstd.so' $(pick ldap libldap)
 )
 makedepends=(
   'git'
@@ -63,14 +65,14 @@ build() {
   local _configure_options=(
     --prefix='/usr'
     --mandir='/usr/share/man'
-    --disable-ldap
+    $(pick ldap --enable-ldap --disable-ldap)
     --disable-ldaps
     --disable-manual
     --enable-ech
     --enable-ipv6
     --enable-threaded-resolver
     --enable-websockets
-    --with-gssapi
+    $(pick kerberos --with-gssapi --without-gssapi)
     --with-ca-bundle='/etc/ssl/certs/ca-certificates.crt'
   )
 

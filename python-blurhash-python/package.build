@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-blurhash-python
+pkgver=1.2.2
+pkgrel=1
+pkgdesc="Compact representation of a placeholder for an image"
+arch=(x86_64)
+url="https://github.com/woltapp/blurhash-python"
+license=(MIT)
+depends=(python python-cffi python-pillow python-six)
+makedepends=(python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/woltapp/blurhash-python.git#commit=370bcc82b86fa7df561e402bfee3be87aa690490")
+sha256sums=('SKIP')
+
+build() {
+  cd blurhash-python
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd blurhash-python
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

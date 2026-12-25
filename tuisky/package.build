@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=tuisky
+pkgver=0.2.2
+pkgrel=1
+pkgdesc="A TUI client for Bluesky"
+arch=(x86_64)
+url="https://github.com/sugyan/tuisky"
+license=(MIT)
+depends=(gcc-libs openssl)
+makedepends=(cargo)
+source=("tuisky-$pkgver.tar.gz::https://github.com/sugyan/tuisky/archive/v$pkgver.tar.gz")
+sha512sums=('9bf1141a87d965a7c4d9a963b323eb89bfba3de14a801f37f45710c72f8be4dee400b3d84effa8de662f6a94462e4b643124a38551d7fdf76879e2426355f035')
+
+prepare() {
+  cd "tuisky-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "tuisky-$pkgver"
+  cargo build --release --frozen
+}
+
+check() {
+  cd "tuisky-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "tuisky-$pkgver"
+  install -Dm755 target/release/tuisky -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/tuisky"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/tuisky"
+}

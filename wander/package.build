@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=wander
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="An efficient terminal application/TUI for your HashiCorp Nomad cluster."
+arch=(x86_64)
+url="https://github.com/robinovitch61/wander"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("wander::git+https://github.com/robinovitch61/wander.git#tag=v$pkgver")
+sha256sums=('9d9b308e07f1d4ea9aa11ba22eaf0d489ff5d85e4f77993ac8457daf0a043f47')
+
+prepare() {
+  cd wander
+  mkdir -p build
+  go mod download
+}
+
+build() {
+  cd wander
+  export CGO_LDFLAGS="$LDFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  go build -buildmode=pie -mod=readonly -modcacherw \
+    '-ldflags=-linkmode=external -compressdwarf=false' -o build .
+}
+
+package() {
+  cd wander
+  install -Dm755 build/wander "$pkgdir/usr/bin/wander"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/wander/LICENSE"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/wander"
+}

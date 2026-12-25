@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=tractor
+pkgver=5.2.0
+pkgrel=1
+pkgdesc="Setup an onion routing proxy"
+arch=(any)
+url="https://framagit.org/tractor/tractor/"
+license=(GPL-3.0-or-later)
+depends=(python python-gobject python-fire python-pysocks python-stem glib2 tor dconf)
+makedepends=(python-build python-setuptools python-installer)
+optdepends=('carburetor: Graphical settings app using GTK')
+source=("tractor-$pkgver.tar.gz::https://framagit.org/tractor/tractor/-/archive/$pkgver/tractor-$pkgver.tar.gz")
+sha256sums=('73eea1b31669bfc7879b5de3ce854fe6be754dd01317467f1501c60ce28c94f0')
+
+build() {
+  cd "tractor-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "tractor-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 src/tractor/tractor.gschema.xml -t "$pkgdir/usr/share/glib-2.0/schemas"
+  install -Dm644 data/tractor.1 -t "$pkgdir/usr/share/man/man1"
+  install -Dm644 data/completion/bash/tractor -t "$pkgdir/usr/share/bash-completion/completions/tractor"
+}

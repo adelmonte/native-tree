@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=python-linearmodels
+pkgver=7.0
+pkgrel=1
+pkgdesc="Linear models in Python."
+arch=(x86_64)
+url="https://bashtage.github.io/linearmodels"
+license=('custom:University of Illinois/NCSA Open Source License')
+depends=(
+  python-formulaic
+  python-numpy
+  python-pandas
+  python-pyhdfe
+  python-scipy
+  python-statsmodels
+)
+makedepends=(cython python-build python-installer python-setuptools python-wheel)
+checkdepends=(python-mypy_extensions python-pytest python-xarray)
+optdepends=(python-xarray)
+source=("python-linearmodels-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/l/linearmodels/linearmodels-$pkgver.tar.gz")
+sha256sums=('15b50271068d8ad7ef58924fea6ca3fced055f8439f9e17d2ce62ba91c64ed24')
+
+build() {
+  cd "linearmodels-$pkgver"
+  python -m build -x --wheel --no-isolation
+}
+
+check() {
+  cd "linearmodels-$pkgver"
+  pytest linearmodels --skip-slow
+}
+
+package() {
+  cd "linearmodels-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/python-linearmodels/LICENSE.md"
+}

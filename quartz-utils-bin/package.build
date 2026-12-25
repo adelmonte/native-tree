@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=quartz-utils-bin
+pkgver=0.0.4
+pkgrel=1
+pkgdesc="Everyday CLI utilities that are easily pipable."
+arch=(x86_64)
+url="https://noraj.github.io/quartz-utils/"
+license=(MIT)
+provides=(quartz-utils)
+conflicts=(quartz-utils quartz-utils-git)
+source=(
+  "https://raw.githubusercontent.com/noraj/quartz-utils/master/LICENSE"
+  "https://github.com/noraj/quartz-utils/releases/download/$pkgver/url2host-x86_64-linux-gnu_static"
+  "https://github.com/noraj/quartz-utils/releases/download/$pkgver/stripansi-x86_64-linux-gnu_static"
+  "https://github.com/noraj/quartz-utils/releases/download/$pkgver/crlf2lf-x86_64-linux-gnu_static"
+  "https://github.com/noraj/quartz-utils/releases/download/$pkgver/lf2crlf-x86_64-linux-gnu_static"
+)
+b2sums=(
+  '0e3f5e604e1afdab730145369a243eca302e20e74d6cc43c19d04592934bd465b15f074c56bc26c611898dea363fa247fa1732f37d076bb38a92d64badf0d1ba'
+  'ec58f8d808d34b9278d80469e24b73bf86d1ef47aabb2a8b1343cbd25889a5328289f94f48896e588419aa36bacc6448ce658027b1f6d21a22ecbd6934eee6b9'
+  '297ef27ecb30277b8442a4a2df98480c06e654f5dd07eb0c42a11e942f1c8620ee892ddf565ad5f7513ff7189bc450913ac17c580546bfb62d3eb3d5869d63da'
+  '0596dbb86964ce18cf67604f01043094a0ec4e778180037db14abd697eb5b34e597b9440f4e993caa3d7ea786af52f27394dda0b417570f154861e68dff1eb32'
+  '300f4af51aa7927a4f835cc69e8683f785da991230082cf4c7a3ae45388762f1043f109f99ef3b8fc9bd635ffe02df03277e4e52fbf2b9108e577b91676ac243'
+)
+
+package() {
+  install -d "$pkgdir/usr/bin"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/quartz-utils-bin/LICENSE"
+  for util in url2host stripansi crlf2lf lf2crlf; do
+    strip "$util-x86_64-linux-gnu_static"
+    install -Dm755 "$util-x86_64-linux-gnu_static" "$pkgdir/usr/bin/$util"
+  done
+}

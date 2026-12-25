@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=robotstxt
+pkgver=0.0.0.125
+pkgrel=1
+pkgdesc="Google's robots.txt parser and matcher as a C++ library (compliant to C++11)."
+arch=(x86_64)
+url="https://github.com/google/robotstxt"
+license=(Apache-2.0)
+depends=(abseil-cpp glibc libgcc libstdc++)
+makedepends=(cmake)
+source=("robotstxt-$pkgver.tar.gz::https://github.com/google/robotstxt/archive/22b355ff855419e6a3ff8ff09c0ad7fdb17116f9.tar.gz")
+b2sums=('a6a4084393fd211d25a5512b3f9a53cb6f75481e0afef2cb96445fb7bad35ed6c3658ed0bc1efaaf928846000281354733c4312e16e8e3ced3af726fa9f7d32c')
+
+build() {
+  mkdir -p "$srcdir/robotstxt-22b355ff855419e6a3ff8ff09c0ad7fdb17116f9/c-build"
+  cd "$srcdir/robotstxt-22b355ff855419e6a3ff8ff09c0ad7fdb17116f9/c-build"
+  cmake .. -DCMAKE_BUILD_TYPE=None -DROBOTS_SKIP_DEPS=ON -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DCMAKE_INSTALL_PREFIX=/usr -Wno-dev
+  make
+}
+
+check() {
+  mkdir -p "$srcdir/robotstxt-22b355ff855419e6a3ff8ff09c0ad7fdb17116f9/c-build"
+  cd "$srcdir/robotstxt-22b355ff855419e6a3ff8ff09c0ad7fdb17116f9/c-build"
+  cmake .. -DROBOTS_BUILD_TESTS=ON -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr -Wno-dev
+  make
+  make test
+}
+
+package() {
+  install -d "$pkgdir/usr/bin"
+  install -d "$pkgdir/usr/lib"
+  install -Dm644 "$srcdir/robotstxt-22b355ff855419e6a3ff8ff09c0ad7fdb17116f9/c-build/librobots.so" \
+    "$pkgdir/usr/lib/librobots.so"
+  install -Dm755 "$srcdir/robotstxt-22b355ff855419e6a3ff8ff09c0ad7fdb17116f9/c-build/robots" \
+    "$pkgdir/usr/bin/robotstxt"
+}

@@ -8,9 +8,11 @@ pkgdesc='Library for accessing ssh client services through C libraries'
 url='https://www.libssh.org/'
 license=('LGPL-2.1-or-later')
 arch=(x86_64)
+choices=('kerberos: Kerberos')
 depends=(glibc
          openssl
-         zlib)
+         zlib
+         $(pick kerberos krb5))
 makedepends=(cmake
              cmocka
              openssh
@@ -27,7 +29,7 @@ build() {
     -B build \
     -S $pkgname-$pkgver \
     -DCMAKE_INSTALL_PREFIX=/usr \
-    -DWITH_GSSAPI=OFF \
+    $(pick kerberos -DWITH_GSSAPI=ON -DWITH_GSSAPI=OFF) \
     -DUNIT_TESTING=ON
   cmake --build build
 }

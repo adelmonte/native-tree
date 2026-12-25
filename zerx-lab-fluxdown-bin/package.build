@@ -1,0 +1,71 @@
+# Maintainer: adelmonte
+
+pkgname=zerx-lab-fluxdown-bin
+pkgver=0.6.14
+pkgrel=1
+pkgdesc="FluxDown - Rust 驱动的多协议下载管理器（HTTP/FTP/BitTorrent）"
+arch=(x86_64)
+url="https://fluxdown.com"
+license=(LicenseRef-proprietary)
+depends=(
+  alsa-lib
+  dbus
+  fontconfig
+  freetype2
+  glibc
+  gtk3
+  hicolor-icon-theme
+  libayatana-appindicator
+  libgcc
+  libstdc++
+  libx11
+  libxkbcommon
+  libxkbcommon-x11
+  vulkan-icd-loader
+  wayland
+  xdotool
+  xdg-utils
+)
+provides=(fluxdown)
+conflicts=(fluxdown)
+options=('!strip')
+source=("FluxDown-$pkgver-linux-x64.tar.gz::https://github.com/zerx-lab/FluxDown/releases/download/v$pkgver/FluxDown-$pkgver-linux-x64.tar.gz")
+sha256sums=('803e139ea1eacbb97f6865d37b070e096d02ecf02d9245a83c630b7cf3eef89b')
+
+package() {
+  cd "FluxDown-$pkgver-linux-x64"
+  for binary in fluxdown-desktop fluxdown-agent fluxdownd fluxdown_nmh; do
+    install -Dm755 "$binary" "$pkgdir/opt/fluxdown/$binary"
+  done
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/fluxdown/fluxdown-desktop "$pkgdir/usr/bin/fluxdown-desktop"
+  ln -s /opt/fluxdown/fluxdown-agent "$pkgdir/usr/bin/fluxdown-agent"
+  printf '%s\n' '#!/bin/sh' 'if [ "$1" = "--silentStart" ]; then' '    shift' \
+    '    exec /opt/fluxdown/fluxdown-agent --autostart "$@"' fi \
+    'exec /opt/fluxdown/fluxdown-desktop "$@"' > "$pkgdir/opt/fluxdown/flux_down"
+  chmod 755 "$pkgdir/opt/fluxdown/flux_down"
+  ln -s /opt/fluxdown/flux_down "$pkgdir/usr/bin/flux_down"
+  install -Dm644 com.fluxdown.app.desktop "$pkgdir/usr/share/applications/com.fluxdown.app.desktop"
+  install -Dm644 com.fluxdown.app.png "$pkgdir/usr/share/icons/hicolor/256x256/apps/com.fluxdown.app.png"
+  for manifest_dir in etc/chromium/native-messaging-hosts etc/opt/chrome/native-messaging-hosts; do
+    install -d "$pkgdir/$manifest_dir"
+    printf '%s\n' \
+      '{
+  "name": "com.fluxdown.nmh",
+  "description": "FluxDown Native Messaging Host",
+  "path": "/opt/fluxdown/fluxdown_nmh",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://meleenglfggcmcajknpeeeiobnpfmahc/"
+  ]
+}' \
+      > "$pkgdir/$manifest_dir/com.fluxdown.nmh.json"
+    chmod 644 "$pkgdir/$manifest_dir/com.fluxdown.nmh.json"
+  done
+  install -d "$pkgdir/usr/lib/mozilla/native-messaging-hosts"
+  printf '%s\n' '{' '  "name": "com.fluxdown.nmh",' \
+    '  "description": "FluxDown Native Messaging Host",' '  "path": "/opt/fluxdown/fluxdown_nmh",' \
+    '  "type": "stdio",' '  "allowed_extensions": [' '    "fluxdown@fluxdown.app"' '  ]' '}' > \
+    "$pkgdir/usr/lib/mozilla/native-messaging-hosts/com.fluxdown.nmh.json"
+  chmod 644 "$pkgdir/usr/lib/mozilla/native-messaging-hosts/com.fluxdown.nmh.json"
+}

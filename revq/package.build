@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=revq
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="A CLI tool to seach and filter GitHub pull requests"
+arch=(x86_64)
+url="https://github.com/k3ii/revq"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo)
+options=('!lto')
+source=("revq-$pkgver.tar.gz::https://github.com/k3ii/revq/archive/v$pkgver.tar.gz")
+sha256sums=('63062e78d634426a2db48b4df2712dd04a6782f7cb78a7bb791d46906352d580')
+
+prepare() {
+  cd "revq-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "revq-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --release --frozen
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "revq-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "revq-$pkgver"
+  install -Dm755 target/release/revq -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/revq"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/revq"
+}

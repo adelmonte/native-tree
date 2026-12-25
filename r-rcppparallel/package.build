@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=r-rcppparallel
+pkgver=6.2.1
+pkgrel=1
+pkgdesc="Parallel Programming Tools for Rcpp"
+arch=(x86_64)
+url="https://cran.r-project.org/package=RcppParallel"
+license=(GPL3)
+depends=('r>=3.0.2' tbb)
+optdepends=(r-knitr r-markdown r-rcpp r-runit)
+source=("https://cran.r-project.org/src/contrib/RcppParallel_$pkgver.tar.gz")
+sha256sums=('6d076439020f64f502552ae924e93f62b6fefd2bb5c193987751dc7a48826ebc')
+
+build() {
+  export TBB_LIB=/usr/lib
+  export TBB_INC=/usr/include
+  R CMD INSTALL "RcppParallel_$pkgver.tar.gz" --library="$srcdir" --no-byte-compile --no-test-load
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership RcppParallel "$pkgdir/usr/lib/R/library"
+  if [[ -f RcppParallel/LICENSE ]]; then
+    install -Dm644 RcppParallel/LICENSE "$pkgdir/usr/share/licenses/r-rcppparallel/LICENSE"
+  fi
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-lib-detect-testenv
+pkgver=3.0.9
+pkgrel=1
+pkgdesc="Detects test environment like pytest, doctest or pyrunner on pycharm"
+arch=(any)
+url="https://github.com/bitranox/lib_detect_testenv"
+license=(MIT)
+depends=('python>=3.10' 'python-rich-click>=1.9.9')
+makedepends=(python-build python-installer 'python-hatchling>=1.33.0')
+checkdepends=(python-pytest)
+source=("https://files.pythonhosted.org/packages/source/l/lib_detect_testenv/lib_detect_testenv-$pkgver.tar.gz")
+sha256sums=('6c23dad28301736fa9a879a616058d64e1e1b739bb615009da2daf6de3426072')
+
+build() {
+  cd "lib_detect_testenv-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "lib_detect_testenv-$pkgver"
+  python -m pytest
+}
+
+package() {
+  cd "lib_detect_testenv-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-lib-detect-testenv/LICENSE"
+}

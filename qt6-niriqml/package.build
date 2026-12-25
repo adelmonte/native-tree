@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=qt6-niriqml
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Typed QML bindings for niri IPC (windows, workspaces, events, actions)"
+arch=(x86_64)
+url="https://github.com/alexindigo/niriqml"
+license=(GPL-3.0-or-later)
+depends=(qt6-base qt6-declarative)
+makedepends=(cmake)
+optdepends=('niri: the compositor niriqml is designed to talk to')
+conflicts=(qt6-niriqml-git)
+source=("qt6-niriqml-$pkgver.tar.gz::https://github.com/alexindigo/niriqml/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('d843571a03ee278d96e24e6dac7ca03194ccd2b532fcdac1cc981e721a17d3f8')
+
+build() {
+  cmake -B build -S "$srcdir/niriqml-$pkgver" -DCMAKE_BUILD_TYPE=Release -DBUILD_TEST_MODE=OFF \
+    -DCMAKE_SKIP_RPATH=ON -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

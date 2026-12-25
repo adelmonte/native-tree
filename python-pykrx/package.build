@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=python-pykrx
+pkgver=1.2.8
+pkgrel=1
+pkgdesc="KRX (Korea Exchange) stock and bond data scraping library"
+arch=(any)
+url="https://github.com/sharebook-kr/pykrx"
+license=(MIT)
+depends=(
+  python
+  python-requests
+  python-pandas
+  python-numpy
+  python-deprecated
+  python-multipledispatch
+  python-matplotlib
+)
+makedepends=(
+  python-build
+  python-installer
+  python-wheel
+  python-setuptools
+  python-setuptools-scm
+)
+source=("python-pykrx-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/p/pykrx/pykrx-$pkgver.tar.gz")
+sha256sums=('b2da03e62047db0ca7eefbcdf5bc2489857fa25a6faf1c2ddbb070b10fab0246')
+
+build() {
+  cd "pykrx-$pkgver"
+  SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver" python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "pykrx-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/python-pykrx/README.md"
+}

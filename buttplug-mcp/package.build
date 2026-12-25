@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=buttplug-mcp
+pkgver=0.0.1
+pkgrel=1
+pkgdesc="Buttplug.io Model Context Protocol (MCP) Server"
+arch=(x86_64)
+url="https://github.com/ConAcademy/buttplug-mcp"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/ConAcademy/buttplug-mcp.git#commit=1510fa66aa9172d4e7b1043d077582a22d4b3849")
+sha256sums=('SKIP')
+
+prepare() {
+  cd buttplug-mcp
+  go mod download -modcacherw
+}
+
+build() {
+  cd buttplug-mcp
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X main.version=$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd buttplug-mcp
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

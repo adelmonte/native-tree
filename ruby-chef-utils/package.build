@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-chef-utils
+pkgver=19.5.25
+pkgrel=1
+pkgdesc="Basic utility functions for Core Chef Infra development"
+arch=(any)
+url="https://github.com/chef/chef"
+license=(Apache-2.0)
+depends=(ruby ruby-concurrent)
+makedepends=(git ruby-rdoc ruby-rake ruby-bundler)
+options=('!emptydirs')
+source=("git+https://github.com/chef/chef.git#commit=20e36d164145424f9decbc08d856c57e125bacb9")
+sha256sums=('SKIP')
+
+build() {
+  cd chef
+  gem build chef-universal-mingw-ucrt.gemspec
+}
+
+package() {
+  cd chef
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin ./*.gem
+  rm "$pkgdir$gems/cache/"*.gem
+  install -Dm644 COPYRIGHT.md LICENSE NOTICE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

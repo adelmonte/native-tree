@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=seq66
+pkgver=0.99.28
+pkgrel=1
+pkgdesc="A live-looping MIDI sequencer with a Qt graphical interface"
+arch=(x86_64)
+url="https://github.com/ahlstromcj/seq66"
+license=(GPL-2.0-only GPL-3.0-or-later)
+depends=(glibc libgcc libstdc++ qt5-base libasound.so libjack.so liblo.so)
+makedepends=(alsa-lib git jack liblo meson ninja qt5-tools)
+optdepends=('bash: JACK and Pulseaudio helper scripts')
+source=("seq66-$pkgver.tar.gz::https://github.com/ahlstromcj/seq66/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('64de2fb642f770e1727c3f1c4e156838866092d11d94d8dd8495f3965b50d09a')
+
+prepare() {
+  meson subprojects download --sourcedir="seq66-$pkgver"
+}
+
+build() {
+  buildbot-meson --reconfigure --buildtype=release -D docdir=/usr/share/doc/seq66 seq66-build "seq66-$pkgver"
+  meson compile -C seq66-build
+}
+
+package() {
+  meson install -C seq66-build --destdir "$pkgdir"
+  cd "seq66-$pkgver"
+  install -Dm644 ChangeLog NEWS README.md RELNOTES ROADMAP.md TODO -t "$pkgdir/usr/share/doc/seq66"
+}

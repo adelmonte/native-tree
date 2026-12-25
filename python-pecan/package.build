@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-pecan
+pkgver=1.8.0
+pkgrel=1
+pkgdesc="A WSGI object-dispatching web framework, designed to be lean and fast with few dependencies."
+arch=(any)
+url="https://github.com/pecan/pecan"
+license=(BSD-3-Clause)
+depends=(python python-webob python-mako python-webtest python-logutils)
+makedepends=(python-setuptools python-sphinx python-build python-installer python-wheel)
+source=("https://files.pythonhosted.org/packages/source/p/pecan/pecan-$pkgver.tar.gz")
+sha256sums=('2f9fbcea86e8dbf1a2d28954225547634a289db7201e7764516a5dce86c116de')
+
+build() {
+  cd pecan-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pecan-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

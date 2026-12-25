@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=lobo-bin
+pkgver=0.1.7
+pkgrel=1
+pkgdesc="A web server written in wolf: nginx-compatible configuration, prefork workers (release archive)"
+arch=(x86_64)
+url="https://github.com/wolffe-lang/lobo"
+license=(GPL-3.0-or-later)
+depends=(gcc-libs 'glibc>=2.34')
+optdepends=(
+  'curl: to fetch a page from the server you just started'
+  'nginx: lobo is differentially tested against it; the configs are interchangeable'
+)
+provides=('lobo=0.1.7')
+conflicts=(lobo)
+options=('!strip')
+source=("lobo-$pkgver-x86_64.tar.gz::https://github.com/wolffe-lang/lobo/releases/download/v$pkgver/lobo-$pkgver-x86_64-unknown-linux-gnu.tar.gz")
+sha256sums=('93ea29238ce2ec5564c578ab23238c435f59ccc4932b58a8c1dd5e9220523a1c')
+
+package() {
+  cd "lobo-$pkgver-x86_64-unknown-linux-gnu"
+  install -Dm755 lobo "$pkgdir/usr/bin/lobo"
+  install -Dm644 conf/lobo.conf "$pkgdir/usr/share/lobo/conf/lobo.conf"
+  install -Dm644 html/index.html "$pkgdir/usr/share/lobo/html/index.html"
+  install -Dm644 BUILD "$pkgdir/usr/share/doc/lobo-bin/BUILD"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/lobo-bin/README.md"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/lobo-bin/CHANGELOG.md"
+  install -Dm644 GETTING-STARTED.md "$pkgdir/usr/share/doc/lobo-bin/GETTING-STARTED.md"
+  install -d "$pkgdir/usr/share/doc/lobo-bin/docs"
+  install -Dm644 docs/*.md -t "$pkgdir/usr/share/doc/lobo-bin/docs/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/lobo-bin/LICENSE"
+}

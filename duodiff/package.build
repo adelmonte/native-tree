@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=duodiff
+pkgver=0.16.1
+pkgrel=1
+pkgdesc="A cross-platform TUI directory comparison tool"
+arch=(x86_64)
+url="https://github.com/akunzai/duodiff"
+license=(MIT)
+depends=(glibc libgcc)
+makedepends=(rust)
+source=("duodiff-$pkgver.tgz::https://github.com/akunzai/duodiff/archive/v$pkgver.tar.gz")
+sha256sums=('502a3e91224792b99c0bd197f8182372f94f7263fc2bd43a2a0958a097161d88')
+
+prepare() {
+  cd "duodiff-$pkgver/"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "duodiff-$pkgver/"
+  export CARGO_TARGET_DIR=target
+  CFLAGS=' -ffat-lto-objects' RUSTFLAGS=" --remap-path-prefix=$PWD=/build/" cargo build --offline \
+    --release --locked
+}
+
+package() {
+  cd "duodiff-$pkgver/"
+  install -Dm755 target/release/duodiff -t "$pkgdir/usr/bin/"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/duodiff/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/duodiff/LICENSE"
+}

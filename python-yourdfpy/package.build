@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-yourdfpy
+pkgver=0.0.60
+pkgrel=1
+pkgdesc="Python parser for URDFs"
+arch=(x86_64)
+url="https://github.com/clemense/yourdfpy/"
+license=(MIT)
+depends=(python python-lxml python-trimesh python-numpy python-six)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/clemense/yourdfpy.git#commit=4daf0991b409bf7eab4eefa3c344ab1e6004c588")
+sha256sums=('SKIP')
+
+build() {
+  cd yourdfpy
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd yourdfpy
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

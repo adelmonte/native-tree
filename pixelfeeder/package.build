@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=pixelfeeder
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Pixelfed import/export 3rd-party tool"
+arch=(any)
+url="https://gitlab.com/bergentroll/pixelfeeder"
+license=(Apache-2.0)
+depends=(
+  'python>=3.10'
+  python-argcomplete
+  python-httpx
+  python-pillow
+  python-yaml
+  python-xdg-base-dirs
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=('tk: for pixelfeeder-gui')
+source=("pixelfeeder::https://gitlab.com/bergentroll/pixelfeeder/-/archive/v$pkgver/pixelfeeder-v$pkgver.tar.gz")
+sha256sums=('893e2d01b3b4ad58f04052484d6567ff9c21204abb22451b0ea78d035e2e9ded')
+
+build() {
+  cd "pixelfeeder-v$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "pixelfeeder-v$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 assets/pixelfeeder.desktop -t "$pkgdir/usr/share/applications/"
+}

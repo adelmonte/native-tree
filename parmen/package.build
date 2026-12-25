@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=parmen
+pkgver=2.98f
+pkgrel=1
+pkgdesc="2D classic and 3D Star Trek Tridimensional Chess freeware program"
+arch=(x86_64)
+url="http://www.parmen.com/"
+license=(LicenseRef-freeware)
+depends=(bash glu freeglut sdl2)
+source=(
+  "parmen-$pkgver.zip::http://www.parmen.com//parmenx.zip"
+  "3dguide.doc::http://www.parmen.com//3dguide.doc"
+)
+sha256sums=(
+  'd98c1d220aa967df2ecc0b0d33fe8cf3f4257952c12fb398164b2800071078bf'
+  '70bdac013f1662640625df11372698981ad7c68b08526a3290c524870370737c'
+)
+
+package() {
+  install -d "$pkgdir/usr"
+  install -d "$pkgdir/usr/bin"
+  install -d "$pkgdir/usr/lib"
+  install -d "$pkgdir/usr/share"
+  install -d "$pkgdir/usr/lib/parmen"
+  install -d "$pkgdir/usr/share/parmen"
+  cd "$srcdir/parmen"
+  cp ./parmen "$pkgdir/usr/lib/parmen"
+  chmod 755 "$pkgdir/usr/lib/parmen/parmen"
+  cp -r ./pieces "$pkgdir/usr/lib/parmen"
+  cp "$srcdir/3dguide.doc" "$pkgdir/usr/share/parmen"
+  touch "$pkgdir/usr/bin/parmen"
+  chmod 755 "$pkgdir/usr/bin/parmen"
+  echo '#!/bin/sh' >> "$pkgdir/usr/bin/parmen"
+  echo 'cd /usr/lib/parmen' >> "$pkgdir/usr/bin/parmen"
+  echo 'exec ./parmen "$@"' >> "$pkgdir/usr/bin/parmen"
+  install -d "$pkgdir/usr/share/licenses"
+  install -d "$pkgdir/usr/share/licenses/parmen"
+  touch "$pkgdir/usr/share/licenses/parmen/LICENSE"
+  echo 'Parmen is distributed as freeware by Doug Keenan.' >> "$pkgdir/usr/share/licenses/parmen/LICENSE"
+  echo 'See https://www.parmen.com for details.' >> "$pkgdir/usr/share/licenses/parmen/LICENSE"
+}

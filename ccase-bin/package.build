@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=ccase-bin
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="A command line utility for converting between string cases"
+arch=(x86_64)
+url="https://github.com/rutrum/ccase"
+license=(MIT)
+depends=(glibc libgcc)
+provides=(ccase)
+conflicts=(ccase)
+source=(
+  "ccase-$pkgver-LICENSE.md::https://github.com/rutrum/ccase/raw/v$pkgver/LICENSE.md"
+  "ccase-${pkgver}-x86_64.deb::https://github.com/rutrum/ccase/releases/download/v${pkgver}/ccase_${pkgver}_amd64.deb"
+)
+sha256sums=(
+  '507433b065f4daa9d69b7d1b8be1c23acde51b99fd0946fe658e1866493c5b94'
+  'a5386d8907163671f318ea8f73574e3df3d8d8b99b4d757b20150cc6d2b23c57'
+)
+
+prepare() {
+  mkdir -p "ccase-$pkgver-x86_64"
+  bsdtar -xf "ccase-$pkgver-x86_64.deb" data.tar.*
+  bsdtar -xzf data.tar.* --strip-components 1 -C "$srcdir/ccase-$pkgver-x86_64"
+  rm -f data.tar.*
+  cd "ccase-$pkgver-x86_64/share/doc/ccase"
+  rm -f copyright*
+}
+
+package() {
+  install -d "$pkgdir/usr"
+  cp -aT --no-preserve=ownership "ccase-$pkgver-x86_64" "$pkgdir/usr"
+  install -Dm644 "ccase-$pkgver-LICENSE.md" "$pkgdir/usr/share/licenses/ccase/LICENSE"
+}

@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=dav
+pkgver=0.9.0
+pkgrel=1
+pkgdesc="An ncurses-based console text editor"
+arch=(x86_64)
+url="https://github.com/atsb/dav-text"
+license=(GPL2)
+depends=(ncurses)
+source=("https://github.com/atsb/dav-text/archive/refs/tags/dav-text-$pkgver.tar.gz")
+sha256sums=('deaf954641a16b5a13ae8c36ea09d8710d6a02ed0a8231026c3c20fb5525c7a9')
+
+prepare() {
+  cd "dav-text-dav-text-$pkgver"
+  sed -i 's/install -D dav.1.gz/install -D -m644 dav.1.gz/' Makefile
+}
+
+build() {
+  cd "dav-text-dav-text-$pkgver"
+  export CFLAGS=-fcommon
+  make
+}
+
+package() {
+  cd "dav-text-dav-text-$pkgver"
+  make prefix="$pkgdir/usr" install
+}

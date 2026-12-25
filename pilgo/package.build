@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=pilgo
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="Configuration-based symlink farm manager CLI and framework"
+arch=(x86_64)
+url="https://github.com/gbrlsnchs/pilgo"
+license=(MIT)
+makedepends=(go)
+conflicts=(pilgo-bin)
+source=("pilgo-$pkgver.tar.gz::https://github.com/gbrlsnchs/pilgo/archive/v$pkgver.tar.gz")
+sha256sums=('4fefbc30e8d2568c04687613a611ac9f9864028add28b82b3912b9e267c20635')
+
+prepare() {
+  cd "pilgo-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "pilgo-$pkgver"
+  go build -trimpath -buildmode=pie -mod=readonly -modcacherw -ldflags \
+    "-X github.com/gbrlsnchs/pilgo/cmd/internal.version=$pkgver -linkmode external -extldflags \"$LDFLAGS\"" \
+    -o plg github.com/gbrlsnchs/pilgo/cmd/plg
+}
+
+package() {
+  cd "pilgo-$pkgver"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/pilgo/"
+  install -Dm755 plg "$pkgdir/usr/bin/plg"
+}

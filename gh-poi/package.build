@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=gh-poi
+pkgver=0.18.6
+pkgrel=1
+pkgdesc="GitHub CLI extension to safely clean up your local branches"
+arch=(x86_64)
+url="https://github.com/seachicken/gh-poi"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/seachicken/gh-poi.git#commit=abf237be0d79d754922f3cf72a905f9854d2b096")
+sha256sums=('SKIP')
+
+prepare() {
+  cd gh-poi
+  go mod download -modcacherw
+}
+
+build() {
+  cd gh-poi
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd gh-poi
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

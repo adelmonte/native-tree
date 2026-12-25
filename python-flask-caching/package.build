@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-flask-caching
+pkgver=2.5.1
+pkgrel=1
+pkgdesc="A caching extension for Flask"
+arch=(any)
+url="https://github.com/pallets-eco/flask-caching"
+license=(BSD-3-Clause)
+depends=(python python-cachelib python-flask python-jinja python-werkzeug)
+makedepends=(python-build python-flit-core python-installer python-wheel)
+optdepends=('python-pylibmc: for memcached backend' 'python-redis: for Redis backend')
+source=("https://files.pythonhosted.org/packages/source/f/Flask-Caching/flask_caching-$pkgver.tar.gz")
+sha256sums=('f75b451fde3faac0e278da72263818134deca8c4ba6bb07b9b3b238991368dae')
+
+build() {
+  cd flask_caching-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd flask_caching-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

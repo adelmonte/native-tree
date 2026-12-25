@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=domain-check
+pkgver=1.2.1
+pkgrel=1
+pkgdesc="Tool to check domain availability"
+arch=(x86_64)
+url="https://github.com/saidutt46/domain-check"
+license=(Apache-2.0 MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/saidutt46/domain-check.git#commit=7d4e41320f9a495c45ce43b49b17af975b8c0c48")
+sha256sums=('SKIP')
+
+prepare() {
+  cd domain-check
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd domain-check
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd domain-check
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

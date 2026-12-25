@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=lates
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="A minimal code template manager. Register and use code templates with ease."
+arch=(x86_64)
+url="https://github.com/yarso-su/lates"
+license=(MIT)
+makedepends=(cargo)
+source=("lates-$pkgver.tar.gz::https://github.com/yarso-su/lates/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('e540090918917d997417d97d77cb3d80accb1e9f40ce1844e05c0ba041353a69')
+
+prepare() {
+  cd "lates-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "lates-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --offline --release --locked
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "lates-$pkgver"
+  cargo test --offline --release --locked
+}
+
+package() {
+  cd "lates-$pkgver"
+  install -Dm755 target/release/lates "$pkgdir/usr/bin/lates"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/lates/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/lates/README.md"
+}

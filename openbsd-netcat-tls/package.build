@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=openbsd-netcat-tls
+pkgver=1.234
+pkgrel=1
+pkgdesc="TCP/IP swiss army knife. The actual OpenBSD variant with TLS support"
+arch=(x86_64)
+url="https://www.libressl.org"
+license=(isc custom:Openssl)
+depends=(ca-certificates)
+makedepends=(libbsd cmake)
+provides=(netcat)
+conflicts=(openbsd-netcat gnu-netcat)
+source=("https://cdn.openbsd.org/pub/OpenBSD/LibreSSL/libressl-4.2.1.tar.gz")
+sha256sums=('6d5c2f58583588ea791f4c8645004071d00dfa554a5bf788a006ca1eb5abd70b')
+
+build() {
+  cd libressl-4.2.1/
+  cmake -B build -S . -DCMAKE_INSTALL_PREFIX=/usr -DOPENSSLDIR=/etc/ssl -DLIBRESSL_APPS=ON \
+    -DBUILD_SHARED_LIBS=OFF
+  cmake --build build --target nc
+}
+
+package() {
+  cd libressl-4.2.1
+  install -Dm755 ./build/apps/nc/nc "$pkgdir/usr/bin/nc"
+  ln -s nc "$pkgdir/usr/bin/netcat"
+  install -Dm644 ./apps/nc/nc.1 "$pkgdir/usr/share/man/man1/nc.1"
+  install -Dm644 ./COPYING "$pkgdir/usr/share/licenses/openbsd-netcat-tls/LICENSE"
+}

@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=idjc
+pkgver=0.9.12
+pkgrel=1
+pkgdesc="Powerful client for individuals interested in streaming live radio shows"
+arch=(x86_64)
+url="https://idjc.sourceforge.net/"
+license=(GPL-2.0-or-later)
+depends=(
+  desktop-file-utils
+  ffmpeg
+  flac
+  glib2
+  jack
+  lame
+  libebur128
+  libmad
+  libsamplerate
+  libshout-idjc
+  libsndfile
+  python
+  python-dbus
+  python-gobject
+  python-mutagen
+  speex
+  twolame
+  vorbis-tools
+)
+optdepends=(
+  'python-mysqlclient: Ampache and Prokyon 3 support'
+  'python-irc: IRC notification support'
+)
+source=("https://downloads.sourceforge.net/idjc/idjc-$pkgver.tar.gz")
+sha256sums=('1c9e63285345efbdab0eae5930be9ecccf300fa133a71c079549dc6c1c0aec26')
+
+build() {
+  cd "idjc-$pkgver"
+  ./configure --prefix=/usr --libexecdir=/usr/lib --disable-static
+  make
+}
+
+package() {
+  cd "idjc-$pkgver"
+  make DESTDIR="$pkgdir" install
+  sed -i 's/Icon=\/usr\/share\/pixmaps\/idjc.png/Icon=idjc/g' "$pkgdir/usr/share/applications/idjc.desktop"
+}

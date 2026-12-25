@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-smithy-aws-event-stream
+pkgver=0.10.0
+pkgrel=1
+pkgdesc="Smithy components for Amazon Event Streams."
+arch=(any)
+url="https://github.com/smithy-lang/smithy-python/tree/develop/packages/smithy-aws-event-stream"
+license=(Apache-2.0)
+depends=(python python-smithy-core)
+makedepends=(python-hatchling python-build python-installer)
+checkdepends=(python-pytest python-pytest-asyncio python-smithy-json)
+source=("smithy-aws-event-stream-$pkgver.tar.gz::https://github.com/smithy-lang/smithy-python/archive/refs/tags/smithy-aws-event-stream/v$pkgver.tar.gz")
+sha256sums=('cc7c4276d711590723cbd35069a30b27aa7e725388c28be361fc9c284cc34792')
+
+build() {
+  cd "smithy-python-smithy-aws-event-stream-v$pkgver/packages/smithy-aws-event-stream"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "smithy-python-smithy-aws-event-stream-v$pkgver/packages/smithy-aws-event-stream"
+  PYTHONPATH="$PWD/src" pytest -vv --disable-warnings --override-ini=addopts= \
+    --import-mode=importlib -o consider_namespace_packages=true tests
+}
+
+package() {
+  cd "smithy-python-smithy-aws-event-stream-v$pkgver/packages/smithy-aws-event-stream"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

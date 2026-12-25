@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=smtpeek
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="SMTP user validation"
+arch=(x86_64)
+url="https://github.com/0xricksanchez/SMTPeek"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/0xricksanchez/SMTPeek.git#commit=fee993ca106e5feff19d00eced8dca5f4c3c71b8")
+sha256sums=('SKIP')
+
+prepare() {
+  cd SMTPeek
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd SMTPeek
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd SMTPeek
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

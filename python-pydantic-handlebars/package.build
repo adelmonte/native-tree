@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-pydantic-handlebars
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="Handlebars template engine for composing LLM prompts, built on Pydantic"
+arch=(any)
+url="https://github.com/pydantic/pydantic-handlebars"
+license=(MIT)
+depends=(python python-pydantic)
+makedepends=(git python-build python-hatchling python-installer)
+source=("https://files.pythonhosted.org/packages/source/p/pydantic-handlebars/pydantic_handlebars-$pkgver.tar.gz")
+sha256sums=('d4124cfbf7d6e3bded9331a08ccccf6f29f3e3a93665b35b5d6061650aeeb49f')
+
+build() {
+  cd pydantic_handlebars-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pydantic_handlebars-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-starlink-grpc-core
+pkgver=1.3.1
+pkgrel=1
+pkgdesc="Core functions for Starlink gRPC communication"
+arch=(any)
+url="https://github.com/sparky8512/starlink-grpc-tools"
+license=(Unlicense)
+depends=(python python-grpcio python-protobuf python-yagrc)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/sparky8512/starlink-grpc-tools.git#commit=55c0945082c87a73bbe9721da3a313ee13be54ed")
+sha256sums=('SKIP')
+
+build() {
+  cd starlink-grpc-tools
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd starlink-grpc-tools
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

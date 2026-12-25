@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-devel-cover
+pkgver=1.52
+pkgrel=1
+pkgdesc="Perl/CPAN Module Devel::Cover: Code coverage metrics for Perl"
+arch=(x86_64)
+url="https://metacpan.org/release/Devel-Cover"
+license=(PerlArtistic GPL)
+depends=(perl perl-html-parser)
+checkdepends=(perl-b-debug-cpan)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/P/PJ/PJCJ/Devel-Cover-$pkgver.tar.gz")
+sha256sums=('9d90b44ab602ca373fa221255708de4d19df86026f4d7110bef608846eed44fb')
+
+build() {
+  cd Devel-Cover-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Devel-Cover-$pkgver
+  make test
+}
+
+package() {
+  cd Devel-Cover-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENCE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

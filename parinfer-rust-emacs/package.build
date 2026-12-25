@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=parinfer-rust-emacs
+pkgver=0.4.7
+pkgrel=1
+pkgdesc="Emacs centric fork of parinfer-rust"
+arch=(x86_64)
+url="https://github.com/justinbarclay/parinfer-rust-emacs"
+license=(ISC)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/justinbarclay/parinfer-rust-emacs.git#commit=172e71a5fa87632af70d351de1b2a439a6fe9498")
+sha256sums=('SKIP')
+
+prepare() {
+  cd parinfer-rust-emacs
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd parinfer-rust-emacs
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd parinfer-rust-emacs
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

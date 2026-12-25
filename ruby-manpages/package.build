@@ -1,0 +1,20 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-manpages
+pkgver=0.6.1
+pkgrel=1
+pkgdesc="Man pages support for ruby gems"
+arch=(any)
+url="https://github.com/bitboxer/manpages"
+license=(MIT)
+depends=(ruby ruby-rdoc)
+options=('!emptydirs')
+source=("https://rubygems.org/downloads/manpages-$pkgver.gem")
+sha256sums=('cdbad16823c8510c15a93d4cdbd46e7b4290aff8b10f3d4b70caa8e62c8de686')
+
+package() {
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin "$srcdir/manpages-$pkgver.gem"
+  rm "$pkgdir$gems/cache/"*.gem
+}

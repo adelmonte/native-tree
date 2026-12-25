@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-reactivex
+pkgver=6.1.0
+pkgrel=1
+pkgdesc="Reactive Extensions for Python"
+arch=(any)
+url="https://reactivex.io"
+license=(MIT)
+depends=(python python-typing_extensions)
+makedepends=(git python-build python-hatchling python-installer)
+source=("https://files.pythonhosted.org/packages/source/r/reactivex/reactivex-$pkgver.tar.gz")
+sha256sums=('09c856a3d727a08331e891d4af360b8a0069f34391957f21e417e62ffe81518c')
+
+build() {
+  cd reactivex-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd reactivex-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

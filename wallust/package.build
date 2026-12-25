@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=wallust
+pkgver=3.5.2
+pkgrel=1
+pkgdesc="Generate colors from an image"
+arch=(x86_64)
+url="https://codeberg.org/explosion-mental/wallust"
+license=(MIT)
+depends=(glibc libgcc)
+makedepends=(cargo)
+optdepends=(imagemagick)
+options=('!lto')
+source=("wallust-$pkgver.tar.gz::https://codeberg.org/explosion-mental/wallust/archive/$pkgver.tar.gz")
+sha256sums=('8609d27162975777797f2f625d884a6475c766ed943393219d585577ac8bfcfe')
+
+prepare() {
+  cd wallust
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd wallust
+  export CARGO_TARGET_DIR=target
+  cargo build --features themes,doc --frozen --release
+}
+
+package() {
+  cd wallust
+  install -Dm755 target/release/wallust -t "$pkgdir/usr/bin"
+  install -Dm644 man/wallust.1 man/wallust-theme.1 man/wallust-cs.1 man/wallust-run.1 -t \
+    "$pkgdir/usr/share/man/man1"
+  install -Dm644 man/wallust.5 -t "$pkgdir/usr/share/man/man5"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/wallust/LICENSE"
+}

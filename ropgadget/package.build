@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=ropgadget
+pkgver=7.7
+pkgrel=1
+pkgdesc="Search gadgets in binaries to facilitate ROP exploitation for several file formats and architectures"
+arch=(any)
+url="https://github.com/JonathanSalwan/ROPgadget"
+license=(BSD-3-Clause)
+depends=(python python-capstone)
+makedepends=(python-setuptools python-build python-installer python-wheel)
+source=("https://files.pythonhosted.org/packages/source/r/ROPGadget/ropgadget-$pkgver.tar.gz")
+sha256sums=('8aa7db0ce48ae6b09707fecc40bdd88ee5f76afd64249885ef3c9feab5bd9cfb')
+
+build() {
+  cd ropgadget-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd ropgadget-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE_BSD.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

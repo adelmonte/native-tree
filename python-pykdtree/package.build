@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-pykdtree
+pkgver=1.4.3
+pkgrel=1
+pkgdesc="Fast kd-tree implementation with OpenMP-enabled queries"
+arch=(x86_64)
+url="https://github.com/storpipfugl/pykdtree"
+license=(LGPL-3.0-only)
+depends=(gcc-libs glibc python-numpy)
+makedepends=(cython python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/p/pykdtree/pykdtree-$pkgver.tar.gz")
+sha256sums=('d9187930ffb8c822c52595b64948b47346694ee2a49e2702420b58f743d786f5')
+
+build() {
+  cd "pykdtree-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "pykdtree-$pkgver"
+  python -m installer --destdir="$pkgdir" "dist/pykdtree-$pkgver-"*.whl
+  rm "$pkgdir/usr/lib/python"*/site-packages/pykdtree/test_stub.py
+  rm "$pkgdir/usr/lib/python"*/site-packages/pykdtree/test_tree.py
+}

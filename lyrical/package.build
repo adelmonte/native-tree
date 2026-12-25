@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=lyrical
+pkgver=0.5.2
+pkgrel=1
+pkgdesc="Simple lyrics program for waybar and others"
+arch=(x86_64)
+url="https://github.com/tblelrd/lyrical"
+license=(GPL-3.0-or-later)
+depends=(dbus libgcc openssl)
+makedepends=(cargo)
+source=("lyrical-$pkgver.tar.gz::https://static.crates.io/crates/lyrical/lyrical-$pkgver.crate")
+sha256sums=('9f98ea40a34cd0930a99809bc583b94da41711e81e617e252dad8a988338f531')
+
+prepare() {
+  cd "lyrical-$pkgver"
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd "lyrical-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export OPENSSL_NO_VENDOR=1
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd "lyrical-$pkgver"
+  install -Dm755 target/release/lyrical -t "$pkgdir/usr/bin/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/lyrical/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/lyrical/"
+}

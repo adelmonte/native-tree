@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=openrisk
+pkgver=0.0.1
+pkgrel=1
+pkgdesc="Tool that generates an AI-based risk score"
+arch=(x86_64)
+url="https://github.com/projectdiscovery/openrisk"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/projectdiscovery/openrisk.git#commit=e1635320ee307d46532bb28be5d1f3ff056bab0b")
+sha256sums=('SKIP')
+
+prepare() {
+  cd openrisk
+  go mod download -modcacherw
+}
+
+build() {
+  cd openrisk
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd openrisk
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

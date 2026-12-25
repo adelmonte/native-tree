@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=sot
+pkgver=7.0.0
+pkgrel=1
+pkgdesc="Command-line System Obervation Tool"
+arch=(any)
+url="https://github.com/anistark/sot"
+license=(MIT)
+depends=(
+  python
+  python-textual
+  python-distro
+  python-psutil
+  python-py-cpuinfo
+  python-rich
+)
+makedepends=(python-setuptools python-wheel python-build python-installer)
+conflicts=(python-sot)
+source=("sot-.tar.gz::https://github.com/anistark/sot/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('ead8b9473a1ab50f0a813caaa977465067c9706acc7779f3c9d0893fdcc9b542')
+
+build() {
+  cd "sot-$pkgver/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "sot-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/sot/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/sot/README.md"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/sot/CHANGELOG.md"
+  install -Dm644 CONTRIBUTING.md "$pkgdir/usr/share/doc/sot/CONTRIBUTING.md"
+}

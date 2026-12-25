@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-scikit-build
+pkgver=0.19.1
+pkgrel=1
+pkgdesc="Improved build system generator for CPython C, C++, Cython and Fortran extensions"
+arch=(any)
+url="https://scikit-build.readthedocs.io/"
+license=(MIT)
+depends=(cmake python-distro python-packaging python-setuptools python-wheel)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-hatchling
+  python-hatch-vcs
+  python-hatch-fancy-pypi-readme
+)
+source=("https://files.pythonhosted.org/packages/source/s/scikit-build/scikit_build-$pkgver.tar.gz")
+sha256sums=('b9a8d07fca2d5d10d93220bc57a685161d72af1fc76285d55c564ddaa862e584')
+
+build() {
+  cd scikit_build-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd scikit_build-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

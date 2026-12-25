@@ -20,8 +20,10 @@ pkgrel=3
 arch=(x86_64)
 license=('GPL-2.0-only')
 url='https://mariadb.org/'
+choices=('systemd: report to systemd and its log')
 makedepends=('git' 'boost' 'bzip2' 'cmake' 'cracklib' 'curl' 'jemalloc' 'judy' 'krb5' 'liburing'
              'libxcrypt' 'libxml2' 'lz4' 'openssl' 'pcre2' 'zlib' 'zstd' 'xz')
+depends=($(pick systemd systemd-libs))
 validpgpkeys=('177F4010FE56CA3336300305F1656F24C74CD1D8') # MariaDB Signing Key
 source=("mariadb::git+https://github.com/MariaDB/server.git?signed#tag=mariadb-${pkgver}"
         'git+https://github.com/codership/wsrep-lib.git'
@@ -125,7 +127,7 @@ build() {
     -DWITH_PCRE2=system
     -DWITH_READLINE=ON
     -DWITH_SSL=system
-    -DWITH_SYSTEMD=no
+    $(pick systemd -DWITH_SYSTEMD=yes -DWITH_SYSTEMD=no)
     -DINSTALL_SYSTEMD_SYSUSERS=ON
     -DINSTALL_SYSTEMD_TMPUSERS=ON
     -DWITH_UNIT_TESTS=OFF

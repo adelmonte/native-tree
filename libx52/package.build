@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=libx52
+pkgver=0.3.3
+pkgrel=1
+pkgdesc="Application to control the MFD and LEDs of a Saitek X52/X52Pro HOTAS"
+arch=(x86_64)
+url="https://github.com/nirenjan/libx52"
+license=(GPL2)
+depends=(libusb hidapi libevdev libinih)
+makedepends=(autoconf automake libtool pkg-config python gettext doxygen cmocka git)
+backup=(etc/x52d/x52d.conf)
+source=("https://github.com/nirenjan/libx52/releases/download/v$pkgver/libx52_$pkgver.orig.tar.xz")
+sha256sums=('fe28079b92d9d14f81ec7407617be2bc604999bfc84d3986c785a18064e1d652')
+
+build() {
+  cd "libx52-$pkgver"
+  ./autogen.sh
+  mkdir -p build
+  cd build
+  ../configure --prefix=/usr --localstatedir=/var --sysconfdir=/etc --disable-silent-rules \
+    --disable-maintainer-mode
+  make
+}
+
+package() {
+  cd "libx52-$pkgver/build"
+  make install DESTDIR="$pkgdir"
+  rmdir "$pkgdir/var/run"
+  rmdir "$pkgdir/var/log"
+}

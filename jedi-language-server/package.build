@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=jedi-language-server
+pkgver=0.47.0
+pkgrel=1
+pkgdesc="Language server for Jedi"
+arch=(any)
+url="https://github.com/pappasam/jedi-language-server"
+license=(MIT)
+depends=(python-docstring-to-markdown python-jedi python-pygls)
+makedepends=(git python-build python-installer python-hatchling)
+source=("https://files.pythonhosted.org/packages/source/j/jedi-language-server/jedi_language_server-$pkgver.tar.gz")
+sha256sums=('43d9b89d07b504470544b80d76739449856a2be6565571cb362ee0681f6f0b86')
+
+build() {
+  cd jedi_language_server-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd jedi_language_server-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

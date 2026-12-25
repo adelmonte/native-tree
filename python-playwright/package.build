@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=python-playwright
+pkgver=1.66.1
+pkgrel=1
+pkgdesc="A Python library to automate Chromium, Firefox and WebKit browsers with a single API"
+arch=(any)
+url="https://github.com/microsoft/playwright-python"
+license=(Apache-2.0)
+depends=(nodejs python python-greenlet sh)
+makedepends=(
+  git
+  npm
+  python-auditwheel
+  python-build
+  python-installer
+  python-setuptools-scm
+  python-wheel
+  python-setuptools
+)
+source=("https://files.pythonhosted.org/packages/source/p/playwright/playwright-$pkgver.tar.gz")
+sha256sums=('c9a5b33627171be1ad3c917b3712d6fa6d0a8bc18b43159c362da115ee79c231')
+
+build() {
+  cd playwright-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd playwright-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

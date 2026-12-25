@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=rs-tftpd
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="TFTP Server Daemon implemented in Rust"
+arch=(x86_64)
+url="https://github.com/altugbakan/rs-tftpd"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/altugbakan/rs-tftpd.git#commit=0a6c49971b4106b2a03b2607ba5687c344a2a01a")
+sha256sums=('SKIP')
+
+prepare() {
+  cd rs-tftpd
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd rs-tftpd
+  cargo build --release --locked --offline --features client
+}
+
+package() {
+  cd rs-tftpd
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

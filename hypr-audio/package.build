@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=hypr-audio
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Audio profile switcher for PipeWire/PulseAudio (CLI + GUI)"
+arch=(x86_64)
+url="https://github.com/ShayanSadeghi/hypr-audio"
+license=(MIT)
+depends=(pipewire libxkbcommon)
+makedepends=(rust cargo)
+source=("hypr-audio-$pkgver.tar.gz::https://github.com/ShayanSadeghi/hypr-audio/archive/v$pkgver.tar.gz")
+sha256sums=('4a74c80caed20383a345e5b90574223bbface444f8260c6c0775fd78c2dd34a8')
+
+prepare() {
+  cd "hypr-audio-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "hypr-audio-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  cd "hypr-audio-$pkgver"
+  install -Dm755 target/release/hypr-audio "$pkgdir/usr/bin/hypr-audio"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/hypr-audio/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/hypr-audio/README.md"
+}

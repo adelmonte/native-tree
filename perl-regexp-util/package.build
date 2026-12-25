@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=perl-regexp-util
+pkgver=0.005
+pkgrel=1
+pkgdesc="A selection of general-utility regexp subroutines"
+arch=(x86_64)
+url="https://metacpan.org/release/Regexp-Util"
+license=(Artistic-1.0)
+depends=('perl-exporter-tiny>=0' 'perl>=5.010')
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/T/TO/TOBYINK/Regexp-Util-$pkgver.tar.gz")
+sha512sums=('83e40a14fa75a4d809af4f39087154332a85cafd144350982b0481f338c598bdccf8c930accf29327246251702239782c58333a54de1a92742999a2b45a19ca1')
+
+build() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "$srcdir/Regexp-Util-$pkgver"
+  perl Makefile.PL
+  make
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Regexp-Util-$pkgver"
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=.
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=.
+  cd "Regexp-Util-$pkgver"
+  make install
+  find "$pkgdir" \( -name .packlist -o -name perllocal.pod \) -delete
+}

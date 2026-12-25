@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=rotz
+pkgver=1.2.1
+pkgrel=1
+pkgdesc="Fully cross platform dotfile manager written in rust."
+arch=(x86_64)
+url="https://volllly.github.io/rotz/"
+license=(MIT)
+makedepends=(cargo)
+options=('!lto')
+source=(
+  "rotz-$pkgver.tar.gz::https://static.crates.io/crates/rotz/rotz-$pkgver.crate"
+  "https://github.com/volllly/rotz/blob/main/LICENSE"
+)
+sha256sums=(
+  '6039d42b3d3edfd10a2645d659b802030bb1f8e19bf14e7db732c15becc2acbf'
+  'c67173e306054f6a0eb14509b2280dd12de15a03e5f290dfc4fd746f045efa67'
+)
+
+prepare() {
+  cd "rotz-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "rotz-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "rotz-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "rotz-$pkgver"
+  install -Dm755 target/release/rotz -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/rotz/LICENSE"
+}

@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=http-parser
+pkgver=2.9.4
+pkgrel=1
+pkgdesc="Parser for HTTP Request/Response written in C"
+arch=(x86_64)
+url="https://github.com/nodejs/http-parser"
+license=(MIT)
+depends=(glibc)
+source=("https://github.com/nodejs/http-parser/archive/v$pkgver/http-parser-$pkgver.tar.gz")
+sha256sums=('467b9e30fd0979ee301065e70f637d525c28193449e1b13fbcb1b1fab3ad224f')
+
+prepare() {
+  cd "http-parser-$pkgver"
+  sed -i 's|-Werror||' Makefile
+}
+
+build() {
+  cd "http-parser-$pkgver"
+  make library
+}
+
+check() {
+  cd "http-parser-$pkgver"
+  make test
+}
+
+package() {
+  cd "http-parser-$pkgver"
+  make PREFIX="$pkgdir/usr" install
+  install -Dm644 LICENSE-MIT -t "$pkgdir/usr/share/licenses/http-parser/"
+}

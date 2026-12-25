@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-paste
+pkgver=3.11.0
+pkgrel=1
+pkgdesc="Tools for using a Web Server Gateway Interface stack"
+arch=(any)
+url="https://pythonpaste.readthedocs.io/"
+license=(MIT)
+depends=(python)
+makedepends=(git python-build python-installer python-wheel python-setuptools)
+optdepends=('python-flup: WSGI utilities')
+source=("https://files.pythonhosted.org/packages/source/p/Paste/paste-$pkgver.tar.gz")
+sha256sums=('c8e95401cbeb80c34bf832a5cd517fbaec7499225b334b2b24ba539a7f54e3ae')
+
+build() {
+  cd paste-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd paste-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

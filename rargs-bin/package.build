@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=rargs-bin
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="A kind of xargs + awk with pattern-matching support"
+arch=(x86_64)
+url="https://github.com/lotabout/rargs"
+license=(MIT)
+depends=(glibc)
+makedepends=(help2man)
+provides=(rargs)
+conflicts=(rargs)
+source=(
+  "LICENSE-$pkgver::https://raw.githubusercontent.com/lotabout/rargs/v$pkgver/LICENSE"
+  "README-$pkgver.md::https://raw.githubusercontent.com/lotabout/rargs/v$pkgver/README.md"
+  "https://github.com/lotabout/rargs/releases/download/v$pkgver/rargs-v$pkgver-x86_64-unknown-linux-gnu.tar.gz"
+)
+sha256sums=(
+  '08ef4caff3b31b5c6476cae1664a3ee2971f9adf59c0b8c7552da3bf950ebd6c'
+  '6e47aa2a6f88b46fd15a3723dd9ec6dd0f22f9a413e1fa18990d19cb04a4a9ed'
+  'c3090de95e5cf82aa53627cfbef62a62c6976052affbec0f689f99c3433b0f1f'
+)
+
+build() {
+  help2man ./rargs --output "MAN-$pkgver.1" --no-info
+  gzip "MAN-$pkgver.1"
+}
+
+package() {
+  install -Dm755 rargs "$pkgdir/usr/bin/rargs"
+  install -Dm644 "LICENSE-$pkgver" "$pkgdir/usr/share/licenses/rargs-bin/LICENSE"
+  install -Dm644 "README-$pkgver.md" "$pkgdir/usr/share/doc/rargs-bin/README.md"
+  install -Dm644 "MAN-$pkgver.1.gz" "$pkgdir/usr/share/man/man1/rargs.1.gz"
+}

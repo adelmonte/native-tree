@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=litmusctl
+pkgver=1.28.0
+pkgrel=1
+pkgdesc="CLI tool to manage litmuschaos's agent plane"
+arch=(x86_64)
+url="https://github.com/litmuschaos/litmusctl"
+license=(Apache-2.0)
+depends=(kubectl)
+makedepends=(go)
+source=("litmusctl-$pkgver.tar.gz::https://github.com/litmuschaos/litmusctl/archive/$pkgver.tar.gz")
+sha256sums=('cb165985c5b0756c7eb1d5a8a2f8d94fb2efb943b05b5e003a7e1621850e87fa')
+
+prepare() {
+  cd "litmusctl-$pkgver"
+  mkdir -p build
+  go mod download -modcacherw
+}
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  cd "litmusctl-$pkgver"
+  go build -o build -ldflags="-linkmode=external -X main.CLIVersion=$pkgver"
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  cd "litmusctl-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "litmusctl-$pkgver"
+  install -Dm755 build/litmusctl -t "$pkgdir/usr/bin/"
+  install -Dm644 Usage_0.23.0.md "$pkgdir/usr/share/doc/litmusctl/USAGE.md"
+  install -Dm644 Usage_interactive.md "$pkgdir/usr/share/doc/litmusctl/USAGE_INTERACTIVE.md"
+}

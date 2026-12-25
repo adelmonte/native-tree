@@ -1,0 +1,81 @@
+# Maintainer: adelmonte
+
+pkgname=perl-code-tidyall
+pkgver=0.85
+pkgrel=1
+pkgdesc="Engine for tidyall, your all-in-one code tidier and validator"
+arch=(any)
+url="https://metacpan.org/release/DROLSKY/Code-TidyAll-0.85"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(
+  perl-base
+  perl-capture-tiny
+  perl-config-ini
+  perl-constant
+  perl-data-dumper
+  perl-digest-sha
+  perl-exporter
+  perl-file-pushd
+  perl-file-which
+  perl-getopt-long
+  perl-ipc-run3
+  perl-ipc-system-simple
+  perl-list-compare
+  perl-list-someutils
+  perl-log-any
+  perl-module-runtime
+  perl-moo
+  'perl-path-tiny>=0.098'
+  perl-pathtools
+  perl-scalar-list-utils
+  perl-scope-guard
+  perl-specio
+  'perl-specio-library-path-tiny>=0.04'
+  perl-test-simple
+  perl-text-diff
+  perl-text-parsewords
+  perl-time-duration-parse
+  perl-timedate
+  perl-try-tiny
+  'perl>=5.8.8'
+)
+makedepends=(perl-extutils-makemaker)
+checkdepends=(
+  perl-autodie
+  perl-encode
+  perl-extutils-makemaker
+  perl-findbin
+  perl-lib-relative
+  perl-pathtools
+  perl-test-class-most
+  perl-test-differences
+  perl-test-fatal
+  perl-test-simple
+  perl-test-warnings
+)
+optdepends=(perl-cpan-meta perl-parallel-forkmanager)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/D/DR/DROLSKY/Code-TidyAll-$pkgver.tar.gz")
+sha256sums=('b902d6cd3ba30426d53c5bb7844f7860ffc57849bea25f24fd7af87a80eb63c1')
+
+build() {
+  cd "Code-TidyAll-$pkgver"
+  unset PERL_MM_OPT PERL5LIB PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  perl Makefile.PL NO_PACKLIST=1 NO_PERLLOCAL=1
+  make
+}
+
+check() {
+  export PERL_MM_USE_DEFAULT=1
+  cd "Code-TidyAll-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  cd "Code-TidyAll-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+}

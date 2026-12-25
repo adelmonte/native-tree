@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-memray
+pkgver=1.11.0
+pkgrel=1
+pkgdesc="Pytest plugin for easy integration of memray memory profiler"
+arch=(any)
+url="https://github.com/bloomberg/pytest-memray"
+license=(Apache-2.0)
+depends=(python memray)
+makedepends=(python-hatchling python-hatch-vcs git python-build python-installer)
+source=("git+https://github.com/bloomberg/pytest-memray.git#commit=26b44371754c6cd8398c008e65448c391559492b")
+sha256sums=('SKIP')
+
+build() {
+  cd pytest-memray
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pytest-memray
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

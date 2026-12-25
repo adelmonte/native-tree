@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=peeq
+pkgver=0.6.1
+pkgrel=1
+pkgdesc="A Postgresql client with programmer utilities."
+arch=(x86_64)
+url="https://github.com/dbhowell/peeq"
+license=(GPL3)
+depends=(granite gtksourceview3 postgresql-libs)
+makedepends=(git meson vala)
+conflicts=(peeq-bin peeq-git)
+source=("https://github.com/dbhowell/peeq/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('27596c000e70f6d1f11e5fd1d7a827752d16658de1816d290cdc0fc9a8979679')
+
+build() {
+  sed -i "s/dependency('libpq'),/meson.get_compiler('vala').find_library('libpq'),/" \
+    "peeq-$pkgver/src/meson.build"
+  buildbot-meson "peeq-$pkgver" build
+  ninja -C build src/com.github.dbhowell.peeq.p/Application.c
+  sed -i 's|<postgresql/libpq-fe.h>|<libpq-fe.h>|' \
+    build/src/com.github.dbhowell.peeq.p/Services/Connection.c \
+    build/src/com.github.dbhowell.peeq.p/Utils/DataFormat.c \
+    build/src/com.github.dbhowell.peeq.p/Services/QueryResult.c
+  sed -i 's|/usr/lib/libz.so|/usr/lib/libz.so /usr/lib/libpq.so|' build/build.ninja
+  ninja -C build
+}
+
+package() {
+  DESTDIR="$pkgdir" ninja -C build install
+}

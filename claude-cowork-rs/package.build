@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=claude-cowork-rs
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Linux daemon for Claude Desktop Cowork (Local Agent Mode)"
+arch=(x86_64)
+url="https://github.com/bKNNNNN/claude-cowork-rs"
+license=(MIT)
+makedepends=(rust cargo)
+source=("claude-cowork-rs-$pkgver.tar.gz::https://github.com/bKNNNNN/claude-cowork-rs/archive/v$pkgver.tar.gz")
+sha256sums=('8d0290055ce344335178b89768352f7db832931e410c8510e1dafb5d5b7bb55d')
+
+prepare() {
+  cd "claude-cowork-rs-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "claude-cowork-rs-$pkgver"
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd "claude-cowork-rs-$pkgver"
+  install -Dm755 target/release/claude-cowork-rs "$pkgdir/usr/bin/claude-cowork-rs"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/claude-cowork-rs/LICENSE"
+}

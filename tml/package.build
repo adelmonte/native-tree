@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=tml
+pkgver=0.7.1
+pkgrel=1
+pkgdesc="Tiny markup language for terminal output"
+arch=(x86_64)
+url="https://github.com/liamg/tml"
+license=(Unlicense)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/liamg/tml.git#commit=d3bb4841d4d62fc347748db0d77cb579a742ee72")
+sha256sums=('SKIP')
+
+prepare() {
+  cd tml
+  go mod download -modcacherw
+}
+
+build() {
+  cd tml
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd tml
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

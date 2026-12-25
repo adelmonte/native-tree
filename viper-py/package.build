@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=viper-py
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="A fast Python interpreter written in Rust — beats CPython 3.12 on 9/10 benchmarks"
+arch=(x86_64)
+url="https://github.com/matthart1983/viper"
+license=(MIT)
+depends=(glibc libgcc)
+makedepends=(rust cargo nasm)
+provides=(viper)
+options=('!lto' '!strip')
+source=("viper-$pkgver.crate::https://crates.io/api/v1/crates/viper-py/$pkgver/download")
+sha256sums=('55911d115fe03c27cc6fa473369df24abb3b555f55def30553f47e3240fd9b11')
+
+prepare() {
+  cd "viper-py-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+  sed -e "s|Viper v[0-9\\.]* — Python interpreter|Viper v$pkgver — Python interpreter|g" -i src/main.rs
+}
+
+build() {
+  cd "viper-py-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "viper-py-$pkgver"
+  install -Dm755 target/release/viper "$pkgdir/usr/bin/viper"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/viper-py/"
+  install -Dm644 SPEC.md -t "$pkgdir/usr/share/doc/viper-py/"
+  install -Dm644 WIKI.md -t "$pkgdir/usr/share/doc/viper-py/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/viper-py/"
+}

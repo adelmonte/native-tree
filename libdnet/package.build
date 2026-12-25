@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=libdnet
+pkgver=1.18.3
+pkgrel=1
+pkgdesc='A simplified, portable interface to several low-level networking routines'
+arch=(x86_64)
+checkdepends=('check')
+license=('BSD')
+url='https://github.com/ofalk/libdnet'
+source=("https://github.com/ofalk/${pkgname}/archive/${pkgname}-${pkgver}.tar.gz")
+sha256sums=('b5c730b607ffd304e14bf73b5472e7bc317d55d7c2a5c89e704ee141b4b645c6')
+
+prepare() {
+  cd "$srcdir"/$pkgname-$pkgname-$pkgver
+
+  autoreconf -I config --force --install
+}
+
+build() {
+  cd "$srcdir"/$pkgname-$pkgname-$pkgver
+
+  ./configure \
+    --prefix=/usr \
+    --sbindir=/usr/bin
+  make
+}
+
+check() {
+  cd "$srcdir"/$pkgname-$pkgname-$pkgver
+
+  # fails in build container
+  #make check
+}
+
+package() {
+  cd "$srcdir"/$pkgname-$pkgname-$pkgver
+
+  make DESTDIR="$pkgdir/" install
+
+  install -D -m0644 LICENSE "$pkgdir"/usr/share/licenses/libdnet/license
+}

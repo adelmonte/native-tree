@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=perl-par
+pkgver=1.021
+pkgrel=1
+pkgdesc="Perl Archive Toolkit"
+arch=(any)
+url="https://metacpan.org/release/PAR"
+license=(GPL)
+depends=(perl-archive-zip perl-par-dist)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/R/RS/RSCHUPP/PAR-$pkgver.tar.gz")
+sha256sums=('732fcfd3c1ba8bb314d7df92d14209e066d19b4c45f8451e58d684f0ddfe6bf3')
+
+build() {
+  cd PAR-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd PAR-$pkgver
+  make test
+}
+
+package() {
+  cd PAR-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

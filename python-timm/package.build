@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=python-timm
+pkgver=1.0.32
+pkgrel=1
+pkgdesc="PyTorch Image Models"
+arch=(any)
+url="https://github.com/huggingface/pytorch-image-models"
+license=(Apache-2.0)
+depends=(
+  python-huggingface-hub
+  python-numpy
+  python-pillow
+  python-pytorch
+  python-safetensors
+  python-scipy
+  python-torchvision
+  python-yaml
+)
+makedepends=(git python-build python-installer python-pdm-backend python-wheel)
+checkdepends=(python-pytest)
+source=("source::git+https://github.com/huggingface/pytorch-image-models.git#commit=b8ad33f27aa0a46ee015c24ba3f104249accaeec")
+sha256sums=('SKIP')
+
+build() {
+  cd source
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd source
+  python -m installer --destdir="$srcdir/check-root" dist/*.whl
+  mkdir -p "$srcdir/test-run"
+  cp -a tests train.py pyproject.toml "$srcdir/test-run/"
+  cd "$srcdir/test-run"
+  OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 \
+    PYTHONPATH="$srcdir/check-root$(python -c 'import site; print(site.getsitepackages()[0])')" \
+    python -m pytest --import-mode=importlib -q tests/test_factory.py \
+    tests/test_checkpoint_loading.py tests/test_layers_drop.py tests/test_layers_pool.py
+}
+
+package() {
+  cd source
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

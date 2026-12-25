@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+# Needs systemd to be built; whether its project builds without isn't known.
+
+pkgname=helium-ledger-cli
+pkgver=2.2.3
+pkgrel=1
+pkgdesc="Helium Application for Ledger"
+arch=(x86_64)
+url="https://github.com/helium/helium-ledger-cli"
+license=(Apache)
+makedepends=(rust cargo systemd cmake clang)
+source=("https://github.com/helium/helium-ledger-cli/archive/refs/tags/v$pkgver.tar.gz")
+sha512sums=('cc86ed26fad34a46bc9ad67f36f77fdb1da91876c597de81801aaad12d5c9845e40bed6afa31ea2f94d01580ecdfc960306fce7c6c645a80dba9165e7e7c1485')
+
+prepare() {
+  cd "helium-ledger-cli-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "helium-ledger-cli-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "helium-ledger-cli-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "helium-ledger-cli-$pkgver"
+  install -Dm755 target/release/helium-ledger-cli -t "$pkgdir/usr/bin/"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=magika
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="Fast and accurate AI powered file content types detection"
+arch=(x86_64)
+url="https://github.com/google/magika"
+license=(Apache-2.0)
+depends=(glibc gcc-libs)
+makedepends=(git cargo)
+provides=(magika-cli)
+conflicts=(magika-cli)
+source=("git+https://github.com/google/magika.git#tag=cli/v$pkgver")
+sha256sums=('5daa21e25cbeb8a796a87794a6e5bf9738d3054b6092a04e76cf301dbddc4a3c')
+
+prepare() {
+  cargo fetch --locked --target "$(rustc --print host-tuple)" --manifest-path magika/rust/cli/Cargo.toml
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features --manifest-path magika/rust/cli/Cargo.toml
+}
+
+package() {
+  install -Dm644 magika/LICENSE -t "$pkgdir/usr/share/licenses/magika"
+  install -Dm755 target/release/magika -t "$pkgdir/usr/bin"
+}

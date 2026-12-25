@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=tarts
+pkgver=0.1.27
+pkgrel=1
+pkgdesc="Screen saves and visual effects for your terminal"
+arch=(x86_64)
+url="https://github.com/oiwn/tarts"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/oiwn/tarts.git#commit=f6f5f50b845785640e0af2c4e128c3b2ba21e4c4")
+sha256sums=('SKIP')
+
+prepare() {
+  cd tarts
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd tarts
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd tarts
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

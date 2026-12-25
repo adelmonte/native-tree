@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=leanshot
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="Screen capture for Linux."
+arch=(any)
+url="https://git.mzhang.io/michael/leanshot"
+license=(MIT)
+depends=(rust libxcb xcb-util-image)
+makedepends=(python3)
+source=("leanshot-v$pkgver.tar.gz::https://git.mzhang.io/michael/leanshot/archive/v$pkgver.tar.gz")
+sha256sums=('9883649c13e61ac93b45daf29227bda959566c004fd4f65aef8139e7d6050986')
+
+prepare() {
+  cd leanshot
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd leanshot
+  cargo build --offline --release --locked --all-features --target-dir=target
+}
+
+package() {
+  cd leanshot
+  install -Dm755 target/release/leanshot -t "$pkgdir/usr/bin"
+}

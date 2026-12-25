@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=bare
+pkgver=0.4
+pkgrel=1
+pkgdesc="A lightweight vertical bar for Wayland compositors."
+arch=(x86_64)
+url="https://github.com/kupospelov/bare"
+license=(MIT)
+makedepends=(rust make scdoc)
+options=('!emptydirs' '!lto' '!strip')
+source=("https://github.com/kupospelov/bare/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('f08f786d052a88877b4dd904f174985b3b3cf3abf04baa2cd95b32881fb81425')
+
+build() {
+  cd "bare-$pkgver"
+  make
+}
+
+package() {
+  cd "bare-$pkgver"
+  install -Dm755 target/release/bare "$pkgdir/usr/bin/bare"
+  install -Dm644 '<(gzip -c doc/bare.1)' "$pkgdir/usr/share/man/man1/bare.1.gz"
+  install -Dm644 '<(gzip -c doc/bare.5)' "$pkgdir/usr/share/man/man5/bare.5.gz"
+}

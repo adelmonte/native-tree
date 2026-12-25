@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=cone-simple
+pkgver=2.6
+pkgrel=1
+pkgdesc="Curses text-based mail client - inspired by Alpine - handles multiple IMAP, POP3 accounts, and local mail folders. Contains a simple newsreader. This version has no dependencies to courier libraries (other than the mandatory courier-unicode)."
+arch=(x86_64)
+url="http://courier-mta.org/cone/"
+license=(GPL-3.0-only)
+depends=(glibc libgcc libstdc++ libxml2 libidn2 libldap courier-unicode ncurses openssl)
+makedepends=(procps-ng)
+provides=(cone)
+source=("https://sourceforge.net/projects/courier/files/cone/$pkgver/cone-$pkgver.tar.bz2")
+sha256sums=('879998ec1af082df063ca9a6a980e498c64bdd65f0bb7030d3aeb2bedd45aae6')
+
+build() {
+  cd "cone-$pkgver"
+  ./configure -C --without-db --with-certdb=/usr/share/cone/rootcerts --prefix=/usr \
+    --exec-prefix=/usr --libexecdir=/usr/lib/cone --sysconfdir=/etc --with-notice=unicode
+  make
+}
+
+package() {
+  cd "cone-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/cone/COPYING"
+  install -Dm644 COPYING.GPL "$pkgdir/usr/share/licenses/cone/COPYING.GPL"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=topicctl
+pkgver=2.0.2
+pkgrel=1
+pkgdesc="Tool for easy, declarative management of Kafka topics"
+arch=(x86_64)
+url=""
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/segmentio/topicctl.git#commit=9c1f75cc8e306e86bb426f638a5fa24260f0836c")
+sha256sums=('SKIP')
+
+prepare() {
+  cd topicctl
+  go mod download -modcacherw
+}
+
+build() {
+  cd topicctl
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X main.BuildVersion=$pkgver -X main.BuildCommitSha=unknown -X main.BuildDate=unknown" -o bin.out/ ./...
+}
+
+package() {
+  cd topicctl
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

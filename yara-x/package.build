@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=yara-x
+pkgver=1.25.0
+pkgrel=1
+pkgdesc="A pure Rust implementation of YARA"
+arch=(x86_64)
+url="https://github.com/VirusTotal/yara-x"
+license=(BSD-3-Clause)
+makedepends=(rust)
+options=('!lto')
+source=("yara-x-$pkgver.tar.gz::https://github.com/VirusTotal/yara-x/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('4ecb118f9b6d2bef8123bb553d4d8f0c46ae2b43c24a5607521f5904cc55a624')
+
+prepare() {
+  cd "yara-x-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "yara-x-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --bin yr --profile release-lto --features=rules-profiling --target \
+    "$(rustc --print host-tuple)"
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "yara-x-$pkgver"
+  cargo test --frozen --target "$(rustc --print host-tuple)"
+}
+
+package() {
+  cd "yara-x-$pkgver"
+  install -Dm755 "target/$(rustc --print host-tuple)/release-lto/yr" -t "$pkgdir/usr/bin/"
+  install -d "$pkgdir/usr/share/zsh/site-functions"
+  "target/$(rustc --print host-tuple)/release-lto/yr" completion zsh > \
+    "$pkgdir/usr/share/zsh/site-functions/_yr"
+  install -d "$pkgdir/usr/share/bash-completion/completions"
+  "target/$(rustc --print host-tuple)/release-lto/yr" completion bash > \
+    "$pkgdir/usr/share/bash-completion/completions/yr"
+  install -d "$pkgdir/usr/share/fish/vendor_completions.d"
+  "target/$(rustc --print host-tuple)/release-lto/yr" completion fish > \
+    "$pkgdir/usr/share/fish/vendor_completions.d/yr.fish"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/yara-x/LICENSE"
+}

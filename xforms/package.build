@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=xforms
+pkgver=1.2.5pre1
+pkgrel=1
+pkgdesc="A graphical user interface toolkit for X Window Systems."
+arch=(x86_64)
+url="https://savannah.nongnu.org/projects/xforms/"
+license=(LGPL)
+depends=(libglvnd-glx libxpm libjpeg libgl)
+makedepends=(git)
+source=("git+https://git.savannah.gnu.org/git/xforms.git#commit=2c1a9f151baf50887a517280645ec23379fb96f8")
+sha256sums=('SKIP')
+
+build() {
+  cd xforms
+  ./autogen.sh
+  ./configure --prefix=/usr
+  make
+  cd doc
+  make info
+}
+
+package() {
+  cd xforms
+  make DESTDIR="$pkgdir/" install
+  rm "$pkgdir/usr/lib/"*.la
+  install -d "$pkgdir/usr/share/info"
+  install -Dm644 doc/xforms.info* -t "$pkgdir/usr/share/info"
+}

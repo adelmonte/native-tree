@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-mkmf-lite
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="A lighter version of mkmf designed for use as a library"
+arch=(any)
+url="https://github.com/djberg96/mkmf-lite"
+license=(Apache-2.0)
+depends=(ruby-memoist ruby-ptools)
+makedepends=(ruby-rdoc ruby)
+options=('!emptydirs')
+source=("https://github.com/djberg96/mkmf-lite/archive/mkmf-lite-$pkgver.tar.gz")
+sha256sums=('3921f596705acd6b0ef50adad20c2fc713d3b021a26a0dc6b0d01b3fbf3f8a80')
+
+build() {
+  cd mkmf-lite-mkmf-lite-$pkgver
+  gem build mkmf-lite.gemspec
+}
+
+package() {
+  cd mkmf-lite-mkmf-lite-$pkgver
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin ./*.gem
+  rm "$pkgdir$gems/cache/"*.gem
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

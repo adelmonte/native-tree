@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=honeyfetch
+pkgver=1.5.0
+pkgrel=1
+pkgdesc="Classy neofetch but in Rust"
+arch=(x86_64)
+url="https://gitlab.com/ahoneybun/honeyfetch"
+license=(AGPL-3.0-or-later)
+depends=(glibc libdrm)
+makedepends=(git rust)
+source=("git+https://gitlab.com/ahoneybun/honeyfetch.git#commit=2b473aadd10b979e303b70cda3929f724adc9acd")
+sha256sums=('SKIP')
+
+prepare() {
+  cd honeyfetch
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd honeyfetch
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd honeyfetch
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

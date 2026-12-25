@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=tox-node-rs
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="A server application to run tox node written in pure Rust"
+arch=(x86_64)
+url="https://github.com/tox-rs/tox-node"
+license=(MIT)
+depends=(libsodium)
+makedepends=(rust cargo pkgconf)
+source=("tox-node-rs-$pkgver.tar.gz::https://github.com/tox-rs/tox-node/archive/v$pkgver.tar.gz")
+sha256sums=('f6646784ceff9cfae854dbba34913aaf5b55bd9e066aaa6ecfe4ca458435aca5')
+
+prepare() {
+  cd "tox-node-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "tox-node-$pkgver"
+  SODIUM_USE_PKG_CONFIG=1 cargo build --offline --release
+}
+
+check() {
+  cd "tox-node-$pkgver"
+  SODIUM_USE_PKG_CONFIG=1 cargo test --offline --release
+}
+
+package() {
+  cd "tox-node-$pkgver"
+  install -Dm755 target/release/tox-node "$pkgdir/usr/bin/tox-node"
+}

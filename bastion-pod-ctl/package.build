@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=bastion-pod-ctl
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="A tool for creating tcp tunnels into a private network via a Pod running on a worker node in that private network"
+arch=(x86_64)
+url="https://github.com/norwoodj/bastion-pod-ctl"
+license=(GPL-3.0-only)
+depends=(glibc)
+makedepends=(git go)
+options=('!lto')
+source=("git+https://github.com/norwoodj/bastion-pod-ctl#tag=v$pkgver")
+sha256sums=('758bf0316298c510f8e87c53f7bc0a795b7f82b8ecc16fe9dc3d149fa189b9ae')
+
+prepare() {
+  cd bastion-pod-ctl
+  mkdir -p build/
+  go mod download -modcacherw
+}
+
+build() {
+  cd bastion-pod-ctl
+  export CGO_LDFLAGS="$LDFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  go build -v -ldflags '     -compressdwarf=false     -linkmode=external   ' -o build ./cmd/...
+}
+
+check() {
+  export CGO_LDFLAGS="$LDFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  cd bastion-pod-ctl
+  go test -v ./...
+}
+
+package() {
+  cd bastion-pod-ctl
+  install -Dm755 build/bastion-pod-ctl "$pkgdir/usr/bin/bastion-pod-ctl"
+}

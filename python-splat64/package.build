@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=python-splat64
+pkgver=0.50.1
+pkgrel=1
+pkgdesc="A binary splitting tool to assist with decompilation and modding projects"
+arch=(any)
+url="https://github.com/ethteck/splat"
+license=(MIT)
+depends=(
+  python
+  python-pyyaml
+  python-pylibyaml
+  python-tqdm
+  python-intervaltree
+  python-colorama
+  python-spimdisasm
+  python-rabbitizer
+  python-pygfxd
+  python-n64img
+  python-crunch64
+)
+makedepends=(git python-build python-installer python-hatchling)
+source=("https://files.pythonhosted.org/packages/source/s/splat64/splat64-$pkgver.tar.gz")
+sha256sums=('c61ace12e1838b91c7cf8241c2fd765f12ed3e4783c5f1273a29419884fe9e4c')
+
+build() {
+  cd splat64-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd splat64-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

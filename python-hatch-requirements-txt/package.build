@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-hatch-requirements-txt
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="Hatchling plugin to read project dependencies from requirements.txt"
+arch=(any)
+url="https://github.com/repo-helper/hatch-requirements-txt"
+license=(MIT)
+depends=(python python-hatchling python-packaging)
+makedepends=(git python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/h/hatch-requirements-txt/hatch_requirements_txt-$pkgver.tar.gz")
+sha256sums=('2c686e5758fd05bb55fa7d0c198fdd481f8d3aaa3c693260f5c0d74ce3547d20')
+
+build() {
+  cd hatch_requirements_txt-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd hatch_requirements_txt-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

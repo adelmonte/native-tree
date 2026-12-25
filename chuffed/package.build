@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=chuffed
+pkgver=0.14.0
+pkgrel=1
+pkgdesc="The Chuffed CP solver"
+arch=(x86_64)
+url="https://github.com/chuffed/chuffed"
+license=(MIT)
+depends=(glibc)
+makedepends=(cmake git)
+source=("git+https://github.com/chuffed/chuffed.git#commit=f698d5623bb0c2bcd497388ba966f0436d62caf4")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S chuffed \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=rucredstash
+pkgver=0.9.2
+pkgrel=1
+pkgdesc="Utility for managing credentials securely in AWS cloud"
+arch=(x86_64)
+url="https://github.com/psibi/rucredstash"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/psibi/rucredstash.git#commit=58e25c3586167c097f552bf3757cf01bd7f7d6d5")
+sha256sums=('SKIP')
+
+prepare() {
+  cd rucredstash
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd rucredstash
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd rucredstash
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

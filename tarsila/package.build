@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=tarsila
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Pixel art and spritesheet editor"
+arch=(x86_64)
+url="https://github.com/yds12/tarsila"
+license=(MIT APACHE)
+depends=(gcc-libs glibc gtk3 alsa-lib)
+makedepends=(cargo pkgconf glib2 at-spi2-core gdk-pixbuf2)
+source=("tarsila-$pkgver.tar.gz::https://github.com/yds12/tarsila/archive/refs/tags/$pkgver.tar.gz")
+sha512sums=('a62ded073ae3c543cac1c027b5a91bd7a3fadebf8692f166cace8665f2e216ef68b32295adb7a954164b4e3595f7328bcf01a200d76e1966e9cf94590464da05')
+
+prepare() {
+  cd "tarsila-$pkgver"
+  cargo fetch --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "tarsila-$pkgver"
+  cargo build --release --frozen
+}
+
+check() {
+  cd "tarsila-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "tarsila-$pkgver"
+  install -Dm755 target/release/tarsila -t "$pkgdir/usr/bin"
+  install -Dm644 CONTRIBUTING.md -t "$pkgdir/usr/share/licenses/tarsila"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/tarsila"
+}

@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=rosa
+pkgver=1.2.64
+pkgrel=1
+pkgdesc="CLI for the Red Hat OpenShift Service on AWS"
+arch=(x86_64)
+url="https://github.com/openshift/rosa"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/openshift/rosa.git#commit=b2f7c895a80c5c9608f4cdbf1186cdbd5f9858a1")
+sha256sums=('SKIP')
+
+build() {
+  cd rosa
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=vendor -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd rosa
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

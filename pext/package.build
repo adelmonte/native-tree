@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=pext
+pkgver=0.35
+pkgrel=1
+pkgdesc="Python-based extendable tool"
+arch=(any)
+url="https://pext.io/"
+license=(GPL3)
+depends=(
+  python-dulwich
+  python-pynput
+  python-pip
+  python-pyqt5
+  qt5-quickcontrols
+  python-opengl
+  python-opengl-accelerate
+  python-requests
+  python-watchdog
+  python-psutil
+  python-paramiko
+)
+makedepends=(python-setuptools)
+optdepends=('pass: password manager support' 'ffmpeg: radiobrowser music support')
+source=("https://github.com/Pext/Pext/archive/v$pkgver.tar.gz")
+sha256sums=('9a1cbf11cc31248e0e263c6a19a7f01198198d9ab6e2243ad7759f9cfd358605')
+
+prepare() {
+  sed 's/USE_INTERNAL_UPDATER = .*/USE_INTERNAL_UPDATER = False/' -i "$srcdir/Pext-$pkgver/pext/constants.py"
+  rm "$srcdir/Pext-$pkgver/requirements.txt"
+  touch "$srcdir/Pext-$pkgver/requirements.txt"
+}
+
+package() {
+  cd "Pext-$pkgver"
+  python setup.py install --optimize=1 --root="$pkgdir/"
+}

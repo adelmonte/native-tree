@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=python-miniirc
+pkgver=1.10.0
+pkgrel=1
+pkgdesc="A straightforward IRC client library for Python"
+arch=(any)
+url="https://github.com/luk3yx/miniirc"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer python-wheel python-setuptools)
+optdepends=('python-certifi: for SSL certificate verification')
+source=("https://files.pythonhosted.org/packages/source/m/miniirc/miniirc-$pkgver.tar.gz")
+sha256sums=('9811ed325924359be622563510842715012f7c7b23430545cfdeb7ff80e2eaf8')
+
+build() {
+  cd "miniirc-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "miniirc-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  if [[ -f LICENSE ]]; then
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-miniirc/LICENSE"
+  fi
+}

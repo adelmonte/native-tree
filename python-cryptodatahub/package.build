@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-cryptodatahub
+pkgver=1.6.1
+pkgrel=1
+pkgdesc="Repository of cryptography-related data"
+arch=(any)
+url="https://gitlab.com/coroner/CryptoDataHub"
+license=(MPL-2.0)
+depends=(python-asn1crypto python-attrs python-dateutil python-urllib3)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://gitlab.com/coroner/CryptoDataHub/-/archive/v$pkgver/cryptodatahub-v$pkgver.tar.gz")
+sha512sums=('0388a81c4aee7feca558c9bc9c771dc5cb41d22e7447e3f6b01a9f10f11f0c6a76d1fe7aa801d8da7d795b9fba5f3856bccdfe75a3b8058ba6a16419390ae357')
+
+build() {
+  cd "cryptodatahub-v$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "cryptodatahub-v$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/python-cryptodatahub"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/python-cryptodatahub"
+}

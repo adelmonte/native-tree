@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=xtl
+pkgver=0.8.2
+pkgrel=1
+pkgdesc="The x template library"
+arch=(any)
+url="https://github.com/xtensor-stack/xtl/"
+license=(BSD-3-Clause)
+makedepends=(cmake git)
+source=("git+https://github.com/xtensor-stack/xtl.git#commit=c52350e283b98e5d69dbc50726925a1f8e16c57c")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S $pkgname \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd $pkgname
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

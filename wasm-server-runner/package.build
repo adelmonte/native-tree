@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=wasm-server-runner
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="cargo run for the browser."
+arch=(x86_64)
+url="https://github.com/jakobhellermann/wasm-server-runner"
+license=(MIT)
+depends=(cargo)
+makedepends=(rust)
+source=("wasm-server-runner-$pkgver.tar.gz::https://static.crates.io/crates/wasm-server-runner/wasm-server-runner-$pkgver.crate")
+b2sums=('d6c26c70f6f0f3123f089fd0b0f4c0fd9d22263fd57ba83d1e1aafe3b8c93a912a0b60c3ca5769d4ea373f87d997dc7afd009d01c2e15e081750f828c57c80ef')
+
+prepare() {
+  cd "wasm-server-runner-$pkgver"
+  cargo fetch --locked
+}
+
+build() {
+  cd "wasm-server-runner-$pkgver"
+  cargo build --release --frozen
+}
+
+package() {
+  cd "wasm-server-runner-$pkgver"
+  install -Dm755 target/release/wasm-server-runner -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/wasm-server-runner"
+}

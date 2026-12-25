@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=xss-lock
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Use external locker as X screen saver"
+arch=(x86_64)
+url="https://github.com/wavexx/xss-lock"
+license=(MIT)
+depends=(bash glib2 glibc libxcb xcb-util)
+makedepends=(cmake git python-docutils)
+optdepends=('bash-completion: for bash completion')
+source=("git+https://github.com/wavexx/xss-lock.git#commit=b666be8e8e80f0bd59b545686454c70412eb5da1")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S $pkgname \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd $pkgname
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-zope-annotation
+pkgver=6.1
+pkgrel=1
+pkgdesc="Object annotation mechanism"
+arch=(any)
+url="https://github.com/zopefoundation/zope.annotation"
+license=(ZPL-2.1)
+depends=(
+  python
+  python-setuptools
+  python-zope-component
+  python-zope-interface
+  python-zope-location
+  python-zope-proxy
+)
+makedepends=(git python-build python-installer python-wheel)
+source=("https://files.pythonhosted.org/packages/source/z/zope.annotation/zope_annotation-$pkgver.tar.gz")
+sha256sums=('f1a317dafde5add7f95f3f030c66a33461454c34d810ed0e6aab0fc78d440616')
+
+build() {
+  cd zope_annotation-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd zope_annotation-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 COPYRIGHT.txt LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

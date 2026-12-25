@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-airbrussh
+pkgver=1.6.1
+pkgrel=1
+pkgdesc="Airbrussh pretties up your SSHKit and Capistrano output"
+arch=(any)
+url="https://github.com/mattbrictson/airbrussh"
+license=(MIT)
+depends=(ruby ruby-sshkit)
+makedepends=(ruby-rdoc rubygems)
+options=('!emptydirs')
+source=("https://github.com/mattbrictson/airbrussh/archive/v$pkgver/airbrussh-$pkgver.tar.gz")
+sha256sums=('39a9531eff2ebed3d26a1389aa48f9c253daa8273c1ce6c88f6e3e12705031e7')
+
+prepare() {
+  cd "airbrussh-$pkgver"
+  sed -i 's|~>|>=|g' airbrussh.gemspec
+  sed -i 's|git ls-files -z|find -print0|' airbrussh.gemspec
+}
+
+build() {
+  cd "airbrussh-$pkgver"
+  gem build airbrussh.gemspec
+  gem install --local --verbose --ignore-dependencies --no-user-install --install-dir \
+    "tmp_install/$(gem env gemdir)" --bindir tmp_install/usr/bin "airbrussh-$pkgver.gem"
+  rm --recursive "tmp_install/$(gem env gemdir)/cache/" \
+    "tmp_install/$(gem env gemdir)/gems/airbrussh-$pkgver/vendor/" \
+    "tmp_install/$(gem env gemdir)/doc/airbrussh-$pkgver/ri/ext/"
+  find "tmp_install/$(gem env gemdir)/gems/" -type f \( -iname '*.o' -o -iname '*.c' -o -iname \
+    '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
+  find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
+    gem_make.out \) -delete
+}
+
+package() {
+  cd "airbrussh-$pkgver"
+  cp --archive tmp_install/* "$pkgdir"
+  install -Dm644 LICENSE* -t "$pkgdir/usr/share/licenses/ruby-airbrussh/LICENSE"
+  install -Dm644 CHANGELOG.md -t "$pkgdir/usr/share/doc/ruby-airbrussh"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/ruby-airbrussh"
+}

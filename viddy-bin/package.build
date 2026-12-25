@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=viddy-bin
+pkgver=1.3.1
+pkgrel=1
+pkgdesc="A modern watch command. Time machine and pager."
+arch=(x86_64)
+url="https://github.com/sachaos/viddy"
+license=(MIT)
+depends=(glibc)
+makedepends=(help2man)
+provides=(viddy)
+conflicts=(viddy)
+source=(
+  "LICENSE-$pkgver::https://raw.githubusercontent.com/sachaos/viddy/v$pkgver/LICENSE"
+  "README-$pkgver.md::https://raw.githubusercontent.com/sachaos/viddy/v$pkgver/README.md"
+  "https://github.com/sachaos/viddy/releases/download/v$pkgver/viddy-v$pkgver-linux-x86_64.tar.gz"
+)
+sha256sums=(
+  'e6eea22d4e9e0aa6a78d0f9126009ec041ea047f94b320c003c34a631821f953'
+  'c12028a4ce7dbff64f8467eda2d4a9650bebfc4618198720de5f821e9d9b8cc3'
+  'c0406da6c19bbfbf0381a1a54cf7098a97372c15e5d64bed38e4b8be53e8455e'
+)
+
+build() {
+  help2man ./viddy --output "MAN-$pkgver.1" --no-info
+  gzip "MAN-$pkgver.1"
+}
+
+package() {
+  install -Dm755 viddy "$pkgdir/usr/bin/viddy"
+  install -Dm644 "LICENSE-$pkgver" "$pkgdir/usr/share/licenses/viddy-bin/LICENSE"
+  install -Dm644 "README-$pkgver.md" "$pkgdir/usr/share/doc/viddy-bin/README.md"
+  install -Dm644 "MAN-$pkgver.1.gz" "$pkgdir/usr/share/man/man1/viddy.1.gz"
+}

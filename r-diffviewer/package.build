@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=r-diffviewer
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="HTML Widget to Show File Differences"
+arch=(any)
+url="https://cran.r-project.org/package=diffviewer"
+license=(MIT)
+depends=('r>=3.6.0' r-htmlwidgets r-jsonlite)
+optdepends=(r-covr r-shiny)
+source=("https://cran.r-project.org/src/contrib/diffviewer_$pkgver.tar.gz")
+b2sums=('d5cf6773999853b5e7ca9cd3fa6f17e41d717cd2da4cc28c36968dae56015be9e3d3e04461b7ccc72242256159c76b34c40b01c1805c846020c45f6b3fe81f9d')
+
+build() {
+  mkdir -p "$srcdir/build/"
+  R CMD INSTALL "diffviewer_$pkgver.tar.gz" -l "$srcdir/build/"
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership "$srcdir/build/diffviewer" "$pkgdir/usr/lib/R/library"
+  if [[ -f diffviewer/LICENSE ]]; then
+    install -Dm644 diffviewer/LICENSE "$pkgdir/usr/share/licenses/r-diffviewer/LICENSE"
+  fi
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=wireforge
+pkgver=0.9.1
+pkgrel=1
+pkgdesc="Braille Wireframe Viewer"
+arch=(x86_64)
+url="https://github.com/lenitain/wireforge"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("wireforge-$pkgver.tar.gz::https://github.com/lenitain/wireforge/archive/wireforge-v$pkgver.tar.gz")
+sha256sums=('ce3e1c95ed080fdbe8f73b1419160a3f5f41305963028fa66336ae85a9086ab1')
+
+prepare() {
+  cd "wireforge-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "wireforge-$pkgver"
+  cargo build --release --frozen
+}
+
+package() {
+  cd "wireforge-$pkgver"
+  install -Dm755 target/release/wireforge "$pkgdir/usr/bin/wireforge"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/wireforge/LICENSE"
+}

@@ -1,0 +1,22 @@
+# Maintainer: adelmonte
+
+pkgname=xremap-x11-bin
+pkgver=0.15.15
+pkgrel=1
+pkgdesc="Dynamic key remapper for X11 and Wayland"
+arch=(x86_64)
+url="https://github.com/k0kubun/xremap"
+license=(MIT)
+provides=(xremap)
+source=("xremap-x11-bin-$pkgver.zip::https://github.com/k0kubun/xremap/releases/download/v$pkgver/xremap-linux-x86_64-x11.zip")
+sha256sums=('e677f8bec36e1335fff1da2225f715388bb40b3f8f537b7200541a338986a79a')
+
+package() {
+  ./xremap --completions zsh > zsh_completions
+  ./xremap --completions fish > fish_completions
+  ./xremap --completions bash > bash_completions
+  install -Dm644 zsh_completions "$pkgdir/usr/share/zsh/site-functions/_xremap"
+  install -Dm644 fish_completions "$pkgdir/usr/share/fish/vendor_completions.d/xremap.fish"
+  install -Dm644 bash_completions "$pkgdir/usr/share/bash-completion/completions/xremap"
+  install -Dm755 xremap "$pkgdir/usr/bin/xremap"
+}

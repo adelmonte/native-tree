@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-pandas-datareader
+pkgver=0.11.1
+pkgrel=1
+pkgdesc="Data readers extracted from the pandas codebase"
+arch=(any)
+url="https://github.com/pydata/pandas-datareader"
+license=(BSD)
+depends=(python-pandas python-lxml python-requests)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools-scm
+  python-setuptools
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/p/pandas-datareader/pandas_datareader-$pkgver.tar.gz")
+sha256sums=('e1eadb6d2ccaa4b7a876a1c81b6ff0307fa7a08b56f7799862a50207c2e65a05')
+
+build() {
+  cd pandas_datareader-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pandas_datareader-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/$pkgname"
+}

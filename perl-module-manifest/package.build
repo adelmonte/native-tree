@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-module-manifest
+pkgver=1.09
+pkgrel=1
+pkgdesc="Parse and examine a Perl distribution MANIFEST file"
+arch=(any)
+url="https://search.cpan.org/dist/Module-Manifest/"
+license=(GPL PerlArtistic)
+depends=(perl perl-params-util perl-file-slurp)
+checkdepends=(perl-test-exception perl-test-warn)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/E/ET/ETHER/Module-Manifest-$pkgver.tar.gz")
+sha256sums=('a395f80ff15ea0e66fd6c453844b6787ed4a875a3cd8df9f7e29280250bd539b')
+
+build() {
+  cd Module-Manifest-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Module-Manifest-$pkgver
+  make test
+}
+
+package() {
+  cd Module-Manifest-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

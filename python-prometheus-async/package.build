@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-prometheus-async
+pkgver=26.1.0
+pkgrel=1
+pkgdesc="Async helpers for prometheus_client"
+arch=(any)
+url="https://github.com/hynek/prometheus-async"
+license=(Apache-2.0)
+depends=(python python-prometheus_client python-typing_extensions python-wrapt)
+makedepends=(python-hatch-vcs python-hatchling git python-build python-installer)
+source=("git+https://github.com/hynek/prometheus-async.git#commit=61613b6166fe1dda7a54cec188f6da482ed4f59f")
+sha256sums=('SKIP')
+
+build() {
+  cd prometheus-async
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd prometheus-async
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=python-term-background
+pkgver=1.0.5
+pkgrel=1
+pkgdesc="Python module to align a simple (not nested) list in columns."
+arch=(any)
+url="https://github.com/rocky/shell-term-background"
+license=(GPLv2)
+makedepends=(python-build python-setuptools python-installer)
+checkdepends=(python-pytest)
+source=("python-term-background-$pkgver.tar.gz::https://github.com/rocky/shell-term-background/releases/download/$pkgver/term_background-$pkgver.tar.gz")
+sha256sums=('50e428dfbf6a33e5076cd7898a42a77fc4c5b60e804b50c59e89ead7a22299bd')
+
+build() {
+  cd "term_background-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "term_background-$pkgver"
+  PYTHONPATH=. pytest test
+}
+
+package() {
+  cd "term_background-$pkgver"
+  python -m installer --destdir="$pkgdir/" dist/*.whl
+}

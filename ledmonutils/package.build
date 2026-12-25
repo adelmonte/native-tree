@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=ledmonutils
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="Enclosure LED Utilities"
+arch=(x86_64)
+url="https://github.com/intel/ledmon"
+license=(LGPL-2.1-or-later)
+choices=('systemd: report to systemd and its log')
+depends=(sg3_utils pciutils glibc $(pick systemd systemd-libs))
+makedepends=(autoconf-archive)
+provides=(ledmon)
+source=("https://github.com/intel/ledmon/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('4f626400e41ab1e4317b886db5b5df1afa517e8e4faa80fd4378fd22b0bcd055')
+
+prepare() {
+  cd "ledmon-$pkgver"
+  ./autogen.sh
+}
+
+build() {
+  cd "ledmon-$pkgver"
+  ./configure --prefix=/usr --sbindir=/usr/bin $(pick systemd --enable-systemd --disable-systemd)
+  make
+}
+
+package() {
+  cd "ledmon-$pkgver"
+  make DESTDIR="$pkgdir/" install
+}

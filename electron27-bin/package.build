@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=electron27-bin
+pkgver=27.3.11
+pkgrel=1
+pkgdesc="Build cross platform desktop apps with web technologies — prebuilt"
+arch=(x86_64)
+url="https://electronjs.org"
+license=(MIT LicenseRef-custom)
+depends=(alsa-lib gtk3 nss)
+optdepends=(
+  'kde-cli-tools: file deletion support (kioclient5)'
+  'pipewire: WebRTC desktop sharing under Wayland'
+  'qt5-base: enable Qt5 with --enable-features=AllowQt'
+  'trash-cli: file deletion support (trash-put)'
+  'xdg-utils: open URLs with desktop`s default'
+)
+provides=('electron27=27.3.11')
+conflicts=(electron27)
+noextract=(electron27-chromedriver-27.3.11-x86_64.zip electron27-27.3.11-x86_64.zip)
+source=(
+  "electron27-chromedriver-$pkgver-x86_64.zip::https://github.com/electron/electron/releases/download/v$pkgver/chromedriver-v$pkgver-linux-x64.zip"
+  "electron27-$pkgver-x86_64.zip::https://github.com/electron/electron/releases/download/v$pkgver/electron-v$pkgver-linux-x64.zip"
+)
+sha256sums=(
+  '690fa0b38e029d09f0ef22b0bc3be6c1f0f938c5617449b6005199e4b379ff74'
+  'e3a6f55e54e7a623bba1a15016541248408eef5a19ab82a59d19c807aab14563'
+)
+
+prepare() {
+  install -d "$srcdir/electron27"
+  bsdtar -xf "$srcdir/electron27-$pkgver-x86_64.zip" -C "$srcdir/electron27"
+  bsdtar -xf "$srcdir/electron27-chromedriver-$pkgver-x86_64.zip" -C "$srcdir/electron27"
+  rm -rf "$srcdir/electron27/"{gen,chromedriver.debug}
+  chmod u+s "$srcdir/electron27/chrome-sandbox"
+}
+
+package() {
+  install -d "$pkgdir/usr/"{bin,lib}
+  cp -r --no-preserve=ownership --preserve=mode "$srcdir/electron27" "$pkgdir/usr/lib"
+  ln -nfs /usr/lib/electron27/electron "$pkgdir/usr/bin/electron27"
+  rm -rf "$pkgdir/usr/bin/electron27/LICENSE"*
+  install -Dm644 "$srcdir/electron27/LICENSE"* -t "$pkgdir/usr/share/licenses/electron27-bin"
+}

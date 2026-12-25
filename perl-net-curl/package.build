@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=perl-net-curl
+pkgver=0.60
+pkgrel=1
+pkgdesc="Perl interface for libcurl"
+arch=(x86_64)
+url="https://metacpan.org/dist/Net-Curl"
+license=(MIT)
+depends=('curl>=7.15.5' perl-carp perl-exporter 'perl>=5.8.1')
+makedepends=(perl-extutils-makemaker)
+optdepends=(perl-extutils-pkgconfig perl-xsloader)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/S/SY/SYP/Net-Curl-$pkgver.tar.gz")
+sha256sums=('f1a84e8ef4fde7759c8913b87c8b6582b795345d7012cae52392a8e1500433f8')
+
+build() {
+  cd "Net-Curl-$pkgver"
+  unset PERL_MM_OPT PERL5LIB PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  perl Makefile.PL NO_PACKLIST=1 NO_PERLLOCAL=1
+  make
+}
+
+check() {
+  export PERL_MM_USE_DEFAULT=1
+  cd "Net-Curl-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  cd "Net-Curl-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/perl-net-curl/"
+}

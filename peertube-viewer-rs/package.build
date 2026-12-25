@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=peertube-viewer-rs
+pkgver=1.8.15
+pkgrel=1
+pkgdesc="Peertube command line viewer inspired by youtube-viewer"
+arch=(any)
+url="https://peertube-viewer.com"
+license=(AGPL-3.0-or-later)
+depends=(gcc-libs)
+makedepends=(rust)
+options=('!lto')
+source=("https://gitlab.com/peertube-viewer/peertube-viewer-rs/-/archive/v$pkgver/peertube-viewer-rs-v$pkgver.tar.gz")
+sha256sums=('9828cf5e778195e4e7fa6b439adf7aaedb5abb254eb7ee3a4555195c5215b75d')
+
+prepare() {
+  cd "peertube-viewer-rs-v$pkgver"
+  cargo fetch --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "peertube-viewer-rs-v$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "peertube-viewer-rs-v$pkgver"
+  install -Dm755 target/release/peertube-viewer-rs "$pkgdir/usr/bin/peertube-viewer-rs"
+  install -Dm644 completions/peertube-viewer-rs.bash \
+    "$pkgdir/usr/share/bash-completion/completions/peertube-viewer-rs"
+  install -Dm644 peertube-viewer-rs.1 "$pkgdir/usr/share/man/man1/peertube-viewer-rs.1"
+  gzip "$pkgdir/usr/share/man/man1/peertube-viewer-rs.1"
+  install -Dm644 COPYING.md "$pkgdir/usr/share/licenses/peertube-viewer-rs/LICENSE"
+}

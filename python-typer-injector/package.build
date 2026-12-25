@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-typer-injector
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Dependency injection for Typer"
+arch=(any)
+url="https://github.com/BenjyWiener/typer-injector"
+license=(MIT)
+depends=(python python-typer)
+makedepends=(python-hatch-vcs python-hatchling git python-build python-installer)
+source=("git+https://github.com/BenjyWiener/typer-injector.git#commit=b3caee948aeaadee36fb4130c8fdcaedcc65dda0")
+sha256sums=('SKIP')
+
+build() {
+  cd typer-injector
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd typer-injector
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

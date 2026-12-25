@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=oshka
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="Tool for extracting nested CI/CD supply chains and executing commands"
+arch=(x86_64)
+url="https://github.com/k1LoW/oshka"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/k1LoW/oshka.git#commit=ff354f3e530117d6f3f9dff10445610b4975fe3a")
+sha256sums=('SKIP')
+
+prepare() {
+  cd oshka
+  go mod download -modcacherw
+}
+
+build() {
+  cd oshka
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X github.com/k1LoW/oshka/version.Version=$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd oshka
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

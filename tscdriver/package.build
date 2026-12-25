@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=tscdriver
+pkgver=1.2.13
+pkgrel=1
+pkgdesc="Drivers for TSC Printers"
+arch=(x86_64)
+url="https://www.tscprinters.com"
+license=(custom:proprietary)
+depends=(gtk2 libusb)
+makedepends=(unzip)
+source=("tscdriver-$pkgver.zip::https://fs.tscprinters.com/system/files/linux64_v$pkgver.zip")
+sha256sums=('8661fa914b0b07b4c3f32ab9900397a4cb3503e1f1e35aa081e21e6f20c6a2dd')
+
+prepare() {
+  tar xf "Linux64_v$pkgver/barcodedriver-$pkgver-x86_64.tar.gz"
+}
+
+package() {
+  cd "barcodedriver-$pkgver"
+  install -d "$pkgdir/usr/bin/"
+  install -Dm755 thermalprinterui -t "$pkgdir/usr/bin/"
+  install -Dm4755 thermalprinterut -t "$pkgdir/usr/bin/"
+  install -d "$pkgdir/usr/lib/cups/backend/"
+  install -Dm755 backend/brusb -t "$pkgdir/usr/lib/cups/backend/"
+  install -Dm755 backend/brsocket -t "$pkgdir/usr/lib/cups/backend/"
+  install -d "$pkgdir/usr/lib/cups/filter/"
+  install -Dm755 rastertobarcodetspl "$pkgdir/usr/lib/cups/filter/rastertobarcodetspl"
+  install -d "$pkgdir/usr/share/cups/model/tsc-ppds/"
+  install -Dm644 ppd/*.ppd -t "$pkgdir/usr/share/cups/model/tsc-ppds/"
+  install -Dm644 thermalprinterui.png "$pkgdir/usr/share/icons/hicolor/128x128/apps/thermalprinterui.png"
+  install -Dm644 barcodeprintersetting.desktop "$pkgdir/usr/share/applications/barcodeprintersetting.desktop"
+  sed -i "$pkgdir/usr/share/applications/barcodeprintersetting.desktop" -e \
+    's/Exec=.*/Exec=thermalprinterui/;s/Icon=.*/Icon=thermalprinterui.png/'
+}

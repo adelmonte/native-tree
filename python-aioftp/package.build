@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-aioftp
+pkgver=0.28.3
+pkgrel=1
+pkgdesc="FTP client and server for asyncio"
+arch=(any)
+url="https://github.com/aio-libs/aioftp"
+license=(Apache-2.0)
+depends=(python)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+optdepends=('python-siosocks: SOCKS proxy support')
+source=("https://files.pythonhosted.org/packages/source/a/aioftp/aioftp-$pkgver.tar.gz")
+sha256sums=('f054f3af285b4958621220f04ce755e58907140181e95efa859369091c92d040')
+
+build() {
+  cd aioftp-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd aioftp-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 license.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

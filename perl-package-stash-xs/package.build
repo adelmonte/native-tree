@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-package-stash-xs
+pkgver=0.32
+pkgrel=1
+pkgdesc="Faster and more correct implementation of the Package::Stash API"
+arch=(x86_64)
+url="https://metacpan.org/release/Package-Stash-XS"
+license=(Artistic-1.0-Perl GPL-1.0-or-later)
+depends=(perl)
+checkdepends=(perl-package-stash perl-test-fatal perl-test-needs)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/E/ET/ETHER/Package-Stash-XS-$pkgver.tar.gz")
+sha256sums=('9f961e798c01370f3834eda5f010c9d60c68a96d15c48598d8a5a25ca32f5f11')
+
+build() {
+  cd Package-Stash-XS-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Package-Stash-XS-$pkgver
+  make test
+}
+
+package() {
+  cd Package-Stash-XS-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

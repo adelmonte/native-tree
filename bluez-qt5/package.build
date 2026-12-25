@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=bluez-qt5
+pkgver=5.116.0
+pkgrel=1
+pkgdesc="Qt wrapper for Bluez 5 DBus API"
+arch=(x86_64)
+url="https://invent.kde.org/frameworks/bluez-qt"
+license=('LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-scancode-kde-accepted-lgpl')
+depends=(qt5-base bluez)
+makedepends=(extra-cmake-modules qt5-declarative)
+optdepends=('qt5-declarative: QML bindings')
+conflicts=('bluez-qt<5.111')
+source=(
+  "https://download.kde.org/Attic/frameworks/5.116/bluez-qt-$pkgver.tar.xz"
+  "https://download.kde.org/Attic/frameworks/5.116/bluez-qt-$pkgver.tar.xz.sig"
+)
+sha256sums=('1bab900d6984f4cbec517354cd6ffb11fd1f50887c5bf711ff4305376e039627' 'SKIP')
+validpgpkeys=('53E6B47B45CEA3E0D5B7457758D0EE648A48B3BB')
+
+build() {
+  cmake -B build -S "bluez-qt-$pkgver" -DUDEV_RULES_INSTALL_DIR=/usr/lib/udev/rules.d -DBUILD_TESTING=OFF
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 "bluez-qt-$pkgver/LICENSES/LicenseRef-KDE-Accepted-LGPL.txt" \
+    "$pkgdir/usr/share/licenses/bluez-qt5/LicenseRef-scancode-kde-accepted-lgpl.txt"
+}

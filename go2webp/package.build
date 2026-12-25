@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=go2webp
+pkgver=1.3.0
+pkgrel=1
+pkgdesc="CLI tool for converting images and folders of images to WebP format"
+arch=(x86_64)
+url="https://codeberg.org/fausty/go2webp"
+license=(GPL3)
+depends=(glibc libwebp)
+makedepends=(go)
+source=("https://codeberg.org/fausty/go2webp/archive/v$pkgver.tar.gz")
+sha256sums=('ed31cf9c88ca8cfa0553ba34d75c02abb413151058b97b787ecc0635cc5b33b2')
+
+prepare() {
+  cd go2webp
+  go mod download -modcacherw
+}
+
+build() {
+  cd go2webp
+  export CGO_ENABLED=1
+  go build -trimpath -ldflags="-X main.AppVersion=$pkgver -s -w" -o go2webp .
+}
+
+package() {
+  install -Dm755 "$srcdir/go2webp/go2webp" "$pkgdir/usr/bin/go2webp"
+  install -Dm644 "$srcdir/go2webp/LICENSE.md" "$pkgdir/usr/share/licenses/go2webp/LICENSE"
+}

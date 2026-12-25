@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-truncnorm
+pkgver=0.0.2
+pkgrel=1
+pkgdesc="Moments for doubly truncated multivariate normal distributions"
+arch=(x86_64)
+url="https://pypi.org/project/truncnorm"
+license=(MIT)
+depends=(python python-numpy python-scipy)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/jluttine/truncnorm.git#commit=c9f482caf38501290890a919f6e157dcea171cda")
+sha256sums=('SKIP')
+
+build() {
+  cd truncnorm
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd truncnorm
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

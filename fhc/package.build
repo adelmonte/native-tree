@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=fhc
+pkgver=0.9.1
+pkgrel=1
+pkgdesc="Fast HTTP Checker"
+arch=(x86_64)
+url="https://github.com/Edu4rdSHL/fhc"
+license=(GPL3)
+depends=(gcc-libs)
+makedepends=(cargo)
+options=('!lto')
+source=("fhc-$pkgver.tar.gz::https://github.com/Edu4rdSHL/fhc/archive/$pkgver.tar.gz")
+sha512sums=('8f780245984f950be52e7e9ea50da2cdcb5351701c206d745ecf9d9b17b31b73b7dcb367d8e7a0460ed63d88820e33c12f10f4f10dcffca7d06694460172f8c9')
+
+prepare() {
+  cd "fhc-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "fhc-$pkgver"
+  cargo build --release --frozen
+}
+
+check() {
+  cd "fhc-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "fhc-$pkgver"
+  install -Dm755 target/release/fhc -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/fhc"
+  install -Dm644 fhc.1 -t "$pkgdir/usr/share/man/man1"
+}

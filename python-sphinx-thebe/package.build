@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-sphinx-thebe
+pkgver=0.3.1
+pkgrel=1
+pkgdesc="Integrate interactive code blocks into your documentation with Thebe and Binder"
+arch=(any)
+url="https://github.com/executablebooks/sphinx-thebe"
+license=(MIT)
+depends=(python python-sphinx)
+makedepends=(python-hatch-vcs python-hatchling python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/s/sphinx_thebe/sphinx_thebe-$pkgver.tar.gz")
+sha256sums=('576047f45560e82f64aa5f15200b1eb094dcfe1c5b8f531a8a65bd208e25a493')
+
+build() {
+  cd sphinx_thebe-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd sphinx_thebe-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

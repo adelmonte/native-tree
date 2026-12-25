@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=ikebuster
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Scanner for IKE"
+arch=(x86_64)
+url="https://github.com/myOmikron/ikebuster"
+license=(MIT)
+depends=(glibc libpcap)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/myOmikron/ikebuster.git#commit=cb62aaf8452a334c1ee848ee484ca25842a74241")
+sha256sums=('SKIP')
+
+prepare() {
+  cd ikebuster
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd ikebuster
+  cargo build --release --locked --offline --features bin
+}
+
+package() {
+  cd ikebuster
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

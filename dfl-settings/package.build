@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=dfl-settings
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="A class that extends QSettings"
+arch=(x86_64)
+url="https://gitlab.com/desktop-frameworks/settings"
+license=(GPL-3.0-only)
+depends=(qt6-base)
+makedepends=(meson ninja)
+source=("https://gitlab.com/desktop-frameworks/settings/-/archive/v$pkgver/settings-v$pkgver.tar.gz")
+sha256sums=('fecb53775dcec5c18306c113ff86390cf149bf1f270a6fc3b4746dc020f2ade8')
+
+build() {
+  cd "settings-v$pkgver"
+  meson setup .build --prefix=/usr --buildtype=release
+  ninja -C .build
+}
+
+package() {
+  cd "settings-v$pkgver"
+  DESTDIR="$pkgdir" ninja -C .build install
+}

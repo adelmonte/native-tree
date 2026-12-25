@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=mcreator-eap
+pkgver=2025.3.33716
+pkgrel=1
+pkgdesc="Make Minecraft Java Edition mods, Bedrock Edition Add-Ons, and data packs using visual graphical programming or integrated IDE (EAP release)"
+arch=(x86_64)
+url="https://mcreator.net"
+license=(GPL-3.0-or-later)
+depends=(glibc 'java-runtime=21')
+noextract=(mcreator-eap-2025.3.33716.tar.gz)
+source=(
+  "mcreator-eap-$pkgver.tar.gz::https://github.com/mcreator/mcreator/releases/download/$pkgver/MCreator.EAP.$pkgver.Linux.64bit.tar.gz"
+  "mcreator.desktop"
+)
+b2sums=(
+  '183a2af3b69a0832de7c834233a67236c60bf21c71f0d144f0f26cc955d44d7653a38248947140084a7cf46f4a842f6764f3ba5f62711066769fc1c8f1a19196'
+  '7d73c9ee2c443472f77e3c98cbae4cb57b56df2c90ec2d65a6ef85b4c215d3bd489ee0944fb1666a8ce3bb220aa91ab6262ea06db768d1ac1df35f9ed96aba54'
+)
+
+prepare() {
+  mkdir -p "mcreator-eap-$pkgver/"
+  bsdtar -xpf "mcreator-eap-$pkgver.tar.gz" --strip-components=1 -C "mcreator-eap-$pkgver/"
+  cd "mcreator-eap-$pkgver/"
+  printf '%s\n' '#!/bin/sh' 'export CLASSPATH="./mcreator-eap/lib/mcreator.jar:./lib/*"' '' \
+    'cd /opt/mcreator-eap/' \
+    "\"\$(find /usr/lib/jvm/ -maxdepth 1 -name '*21*' -type d -print -quit)/bin/java\" --add-opens=java.base/java.lang=ALL-UNNAMED net.mcreator.Launcher \"\$1\"" \
+    > mcreator.sh
+  cp "$srcdir/mcreator.desktop" mcreator.desktop
+  rm -rf jdk/
+}
+
+package() {
+  install -d "$pkgdir/opt/mcreator-eap/"
+  cp -a "mcreator-eap-$pkgver/." "$pkgdir/opt/mcreator-eap/"
+  chmod 755 "$pkgdir/opt/mcreator-eap/mcreator.sh"
+  install -d "$pkgdir/usr/bin/"
+  ln -s /opt/mcreator-eap/mcreator.sh "$pkgdir/usr/bin/mcreator-eap"
+  install -d "$pkgdir/usr/share/applications/"
+  ln -s /opt/mcreator-eap/mcreator.desktop "$pkgdir/usr/share/applications/mcreator-eap.desktop"
+  install -d "$pkgdir/usr/share/icons/"
+  ln -s /opt/mcreator-eap/icon.png "$pkgdir/usr/share/icons/mcreator-eap.png"
+}

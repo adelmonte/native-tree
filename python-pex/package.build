@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-pex
+pkgver=2.109.5
+pkgrel=1
+pkgdesc="Generates executable Python environments"
+arch=(any)
+url="https://docs.pex-tool.org/"
+license=(Apache-2.0)
+depends=(python)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-uv
+  python-uv-build
+  python-setuptools
+)
+provides=(pex)
+source=("python-pex::git+https://github.com/pex-tool/pex#tag=v$pkgver?signed")
+sha256sums=('574f4de7928a2509c579dab7f807e8d921c457526ccfd26af0f0ebcf063ea4b5')
+validpgpkeys=('A1FE765B15233EAD18FA6ABB93E55CB567B5C626')
+
+build() {
+  cd python-pex
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd python-pex
+  python -m installer --destdir="$pkgdir/" dist/*.whl
+}

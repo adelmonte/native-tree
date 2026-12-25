@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=v6emul-bin
+pkgver=1.0.5
+pkgrel=1
+pkgdesc="Command-line emulator for the Vector-06C Soviet PC. Binary release"
+arch=(x86_64)
+url="https://github.com/parallelno/v6emul"
+license=(MIT)
+depends=(glibc gcc-libs)
+provides=('v6emul=1.0.5')
+conflicts=(v6emul)
+options=('!strip')
+source=(
+  "v6emul-2026.10.22-linux-x86_64.tar.gz::https://github.com/parallelno/v6emul/releases/download/v$pkgver/v6emul-2026.10.22-linux-x86_64.tar.gz"
+  "v6emul-$pkgver.tar.gz::https://github.com/parallelno/v6emul/archive/refs/tags/v$pkgver.tar.gz"
+)
+sha256sums=(
+  '2b994e09be6204ab23feff443cc81498184baecf829837b947ad1ee925183287'
+  '158fb9d70babd02bbb08c1202611914640ca5c9ddc87e013434bc48877ae90a4'
+)
+
+package() {
+  install -Dm755 "$srcdir/v6emul" "$pkgdir/usr/bin/v6emul"
+  cd "v6emul-$pkgver"
+  install -Dm644 res/boot/* -t "$pkgdir/usr/share/v6emul/boot/"
+  install -Dm644 res/fdd/* -t "$pkgdir/usr/share/v6emul/fdd/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/v6emul-bin/LICENSE"
+}

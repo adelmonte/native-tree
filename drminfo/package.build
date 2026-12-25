@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=drminfo
+pkgver=8.1
+pkgrel=1
+pkgdesc="Print information and test tools for Linux drm drivers (also fbdev)"
+arch=(x86_64)
+url="https://github.com/kraxel/drminfo"
+license=(GPL-2.0-or-later)
+depends=(
+  libglvnd-glx
+  cairo
+  libcairo.so
+  glibc
+  gtk3
+  libdrm
+  libepoxy
+  libinput
+  libjpeg-turbo
+  libjpeg.so
+  libxcb
+  mesa
+  pixman
+  libpixman-1.so
+  systemd-libs
+  libsystemd.so
+  libudev.so
+)
+makedepends=(meson)
+source=("https://github.com/kraxel/drminfo/archive/drminfo-8-1/drminfo-$pkgver.tar.gz")
+sha256sums=('09122337f0debef933307eac2435cae89ea7c617a129af70d80efe84df8911fd')
+
+build() {
+  buildbot-meson drminfo-drminfo-8-1 build
+  meson compile -C build
+}
+
+package() {
+  cd drminfo-drminfo-8-1
+  meson install -C build --destdir "$pkgdir"
+}

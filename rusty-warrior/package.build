@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=rusty-warrior
+pkgver=v1.1.0
+pkgrel=1
+pkgdesc="A simple notification system for Taskwarrior made in Rust"
+arch=(any)
+url="https://git.sr.ht/~chess7th/rusty-warrior"
+license=(GPL3)
+depends=(task dunst)
+makedepends=(cargo)
+source=("rusty-warrior-$pkgver.tar.gz::https://git.sr.ht/~chess7th/rusty-warrior/archive/$pkgver.tar.gz")
+sha256sums=('3e63e9fe5781dafe5eb4564e4e4d516737e931e1dfd78c2aa40bc5a5573e8390')
+
+prepare() {
+  cd "rusty-warrior-$pkgver"
+  cargo fetch --offline --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  cd "rusty-warrior-$pkgver"
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "rusty-warrior-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "rusty-warrior-$pkgver"
+  install -Dm755 target/release/rusty-warrior -t "$pkgdir/usr/bin/"
+}

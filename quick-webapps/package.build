@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=quick-webapps
+pkgver=1.0.2
+pkgrel=1
+pkgdesc="Web App Manager for the COSMIC desktop"
+arch=(x86_64)
+url="https://github.com/cosmic-utils/web-apps"
+license=(GPL-3.0-only)
+depends=(glibc libxkbcommon openssl)
+makedepends=(just pkgconf git rust)
+source=("git+https://github.com/cosmic-utils/web-apps.git#commit=adff6f29260fb17ad63172eb7480d0337eccf6e2")
+sha256sums=('SKIP')
+
+prepare() {
+  cd web-apps
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd web-apps
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd web-apps
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

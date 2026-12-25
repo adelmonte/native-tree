@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=r-jdx
+pkgver=0.1.4
+pkgrel=1
+pkgdesc="‘Java’ Data Exchange for ‘R’ and ‘rJava’"
+arch=(any)
+url="https://cran.r-project.org/package=jdx"
+license=(GPL2 BSD)
+depends=(jdk11-openjdk r r-rjava)
+optdepends=(r-knitr r-pander r-rmarkdown)
+source=("https://cran.r-project.org/src/contrib/Archive/jdx/jdx_$pkgver.tar.gz")
+b2sums=('f49d89823da03762cc88711bbfe613cdbfc332c7910e9926bbf95a4fd3dd82ea54c99bf696c11e4b020a7adc5a274dfbc2d7672e5aa13d1d6f000c2db3f33720')
+
+build() {
+  mkdir -p "$srcdir/build/"
+  R CMD INSTALL "jdx_$pkgver.tar.gz" -l "$srcdir/build/"
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership "$srcdir/build/jdx" "$pkgdir/usr/lib/R/library"
+  if [[ -f jdx/LICENSE ]]; then
+    install -Dm644 jdx/LICENSE "$pkgdir/usr/share/licenses/r-jdx/LICENSE"
+  fi
+}

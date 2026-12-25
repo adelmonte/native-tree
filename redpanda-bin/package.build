@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=redpanda-bin
+pkgver=26.2.2
+pkgrel=1
+pkgdesc="Redpanda is a streaming platform for mission critical workloads (binary package)"
+arch=(x86_64)
+url="https://github.com/redpanda-data/redpanda"
+license=(custom)
+conflicts=(redpanda-git redpanda)
+noextract=(redpanda-bin-26.2.2-x86_64.zip)
+source=("redpanda-bin-$pkgver-x86_64.zip::https://github.com/redpanda-data/redpanda/releases/download/v$pkgver/rpk-linux-amd64.zip")
+sha256sums=('e4d5fa4b4a3ce8f773226ab8e87de1f71394a702aa955e2b2093012fe13f761e')
+
+prepare() {
+  mkdir -p redpanda-bin
+  bsdtar -xf "redpanda-bin-$pkgver-x86_64.zip" -C redpanda-bin
+  chmod +x redpanda-bin/rpk
+}
+
+package() {
+  install -Dm755 redpanda-bin/rpk "$pkgdir/usr/bin/rpk"
+}

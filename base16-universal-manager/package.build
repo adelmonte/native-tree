@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=base16-universal-manager
+pkgver=1.0
+pkgrel=1
+pkgdesc="Universal manager to set base16 themes for any supported application"
+arch=(x86_64)
+url="https://github.com/pinpox/base16-universal-manager"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/pinpox/base16-universal-manager.git#commit=088c5cb861be203e965a3256f9f1548ca8259046")
+sha256sums=('SKIP')
+
+prepare() {
+  cd base16-universal-manager
+  go mod download -modcacherw
+}
+
+build() {
+  cd base16-universal-manager
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd base16-universal-manager
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

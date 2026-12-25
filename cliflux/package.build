@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=cliflux
+pkgver=1.10.0
+pkgrel=1
+pkgdesc="Terminal client for Miniflux RSS reader"
+arch=(x86_64)
+url="https://codeberg.org/spencerwi/cliflux"
+license=(MIT)
+depends=(glibc openssl)
+makedepends=(pkgconf git rust)
+source=("git+https://codeberg.org/spencerwi/cliflux.git#commit=1a87b0fe54ff1c1901aa28dde8cfb3d3d4eaa6e1")
+sha256sums=('SKIP')
+
+prepare() {
+  cd cliflux
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd cliflux
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd cliflux
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

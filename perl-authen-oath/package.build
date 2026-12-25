@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=perl-authen-oath
+pkgver=3.000001
+pkgrel=1
+pkgdesc="OATH One Time Passwords"
+arch=(any)
+url="https://metacpan.org/pod/Authen::OATH"
+license=(Artistic-2.0)
+depends=(perl perl-digest-hmac perl-module-runtime 'perl-moo>=2.002004' perl-type-tiny)
+makedepends=(perl-test-needs)
+source=("https://cpan.metacpan.org/authors/id/O/OA/OALDERS/Authen-OATH-$pkgver.tar.gz")
+sha256sums=('b6944cd877848ba9e7c3d3920e946c1f99703d926ca1447ec114ce42545826c8')
+
+build() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "$srcdir/Authen-OATH-$pkgver"
+  perl Makefile.PL
+  make
+}
+
+check() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "$srcdir/Authen-OATH-$pkgver"
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "$srcdir/Authen-OATH-$pkgver"
+  make install
+  find "$pkgdir" \( -name .packlist -o -name perllocal.pod \) -delete
+}

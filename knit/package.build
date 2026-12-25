@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=knit
+pkgver=1.1.1
+pkgrel=1
+pkgdesc="A simple and flexible build too using Lua, similar to make/mk"
+arch=(x86_64)
+url="https://github.com/zyedidia/knit"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+source=("https://github.com/zyedidia/knit/archive/v$pkgver/knit-$pkgver.tar.gz")
+sha256sums=('f4a073568ef3b44d4cf80f4acff021368c5a2cc4f047ce7b4c6b5bfa57562e2b')
+
+prepare() {
+  cd "knit-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "knit-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  go build -ldflags "-linkmode external -extldflags '$LDFLAGS'" -o knit ./cmd/knit
+}
+
+package() {
+  cd "knit-$pkgver"
+  install -Dm755 knit -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/knit"
+}

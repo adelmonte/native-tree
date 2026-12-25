@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=python-cheap_repr
+pkgver=0.5.2
+pkgrel=1
+pkgdesc="Better version of repr/reprlib for short, cheap string representations"
+arch=(any)
+url="http://github.com/alexmojaki/cheap_repr"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools-scm python-wheel)
+source=("cheap_repr-$pkgver.tar.gz::http://github.com/alexmojaki/cheap_repr/archive/v$pkgver.tar.gz")
+sha512sums=('e1b1d2cade37fc70ac7d8bb96ad030001328abf6fb3b187763495baee3fc62fa24bae82caa0fd6321b07efa8960f0fcfad42e59a8eccba933d7a6c2bbe36d67f')
+
+build() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  cd "cheap_repr-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  cd "cheap_repr-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/python-cheap_repr"
+}

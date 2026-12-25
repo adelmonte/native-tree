@@ -7,7 +7,8 @@ pkgdesc='Virtual filesystem that allows browsing compressed files'
 arch=(x86_64)
 license=('GPL-2.0-or-later' 'LGPL-2.0-or-later')
 url='http://avf.sourceforge.net/'
-depends=('fuse3' 'lzlib' 'perl' 'xz' 'zstd')
+choices=('+fuse: mount through FUSE')
+depends=($(pick fuse 'fuse3') 'lzlib' 'perl' 'xz' 'zstd')
 makedepends=('git')
 options=('!emptydirs')
 source=("$pkgname::git+https://git.code.sf.net/p/avf/git#tag=v${pkgver//./_}")
@@ -21,7 +22,7 @@ prepare() {
 build() {
   cd $pkgname
 
-  ./configure --prefix=/usr --enable-library --enable-fuse --disable-static
+  ./configure --prefix=/usr --enable-library $(pick fuse --enable-fuse --disable-fuse) --disable-static
   make
 }
 

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=go-c8y-cli
+pkgver=2.60.0
+pkgrel=1
+pkgdesc="Cumulocity IoT command line tool"
+arch=(x86_64)
+url="https://goc8ycli.netlify.app/"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/reubenmiller/go-c8y-cli.git#commit=b2c4c43200d89a02ecfda1f3c1f02e5f3e8c81e2")
+sha256sums=('SKIP')
+
+prepare() {
+  cd go-c8y-cli
+  go mod download -modcacherw
+}
+
+build() {
+  cd go-c8y-cli
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X=github.com/reubenmiller/go-c8y-cli/v2/pkg/cmd.buildVersion=$pkgver -X=github.com/reubenmiller/go-c8y-cli/v2/pkg/cmd.buildBranch=v2" -o bin.out/ ./cmd/c8y
+}
+
+package() {
+  cd go-c8y-cli
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

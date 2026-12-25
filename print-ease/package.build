@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=print-ease
+pkgver=0.2.2
+pkgrel=1
+pkgdesc="Find and use printers and scanners instantly - zero config required"
+arch=(any)
+url="https://github.com/MrHaku81/print-ease"
+license=(GPL-3.0-or-later)
+depends=(python gtk4 libadwaita python-gobject python-pycups cups avahi)
+makedepends=(python-build python-installer python-hatchling python-wheel gettext)
+optdepends=(
+  'python-pillow: PDF assembly for software duplex ADF scanning'
+  'python-zeroconf: printer and scanner discovery without a running Avahi daemon'
+)
+source=("print-ease-$pkgver.tar.gz::https://github.com/MrHaku81/print-ease/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('6d047816c561500847ba1c316e00a57d0041f006bb3d3e1f44f479d4b0238800')
+
+build() {
+  cd "print-ease-$pkgver"
+  make mo
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "print-ease-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 data/at.printease.PrintEase.desktop \
+    "$pkgdir/usr/share/applications/at.printease.PrintEase.desktop"
+  install -Dm644 data/icons/hicolor/scalable/apps/print-ease.svg \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/print-ease.svg"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/print-ease/LICENSE"
+}

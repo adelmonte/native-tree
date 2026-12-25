@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=rsop
+pkgver=0.14.0
+pkgrel=1
+pkgdesc="Stateless OpenPGP (SOP) based on rpgp"
+arch=(x86_64)
+url="https://codeberg.org/heiko/rsop"
+license=('Apache-2.0 OR MIT' CC0-1.0)
+depends=(glibc libgcc)
+makedepends=(rust git)
+source=("git+https://codeberg.org/heiko/rsop.git#commit=9632328562fc1090e8017bd1768adb98a7cc16ca")
+sha256sums=('SKIP')
+
+prepare() {
+  cd $pkgname
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd $pkgname
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd $pkgname
+  cargo test --locked --offline
+}
+
+package() {
+  cd $pkgname
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

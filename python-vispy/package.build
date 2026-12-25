@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=python-vispy
+pkgver=0.17.0
+pkgrel=1
+pkgdesc="Interactive visualization in Python"
+arch=(any)
+url="https://vispy.org"
+license=(BSD-3-Clause)
+depends=(
+  python-numpy
+  python-freetype-py
+  python-hsluv
+  python-kiwisolver
+  python-packaging
+  mesa-utils
+)
+makedepends=(
+  python-build
+  python-installer
+  python-hatch-vcs
+  python-hatch-cython
+  npm
+  fontconfig
+)
+optdepends=(
+  'ipython: ipython-static'
+  'python-pyglet: pyglet'
+  'python-pyqt5: pyqt5'
+  'python-pyqt6: pyqt6'
+  'pyside2: pyside2'
+  'pyside6: pyside6'
+  'python-pysdl2: sdl2'
+  'python-wxpython: wx'
+  'python-meshio: io'
+  'python-pillow: io'
+)
+source=("vispy-$pkgver.tar.gz::https://github.com/vispy/vispy/archive/v$pkgver.tar.gz")
+sha512sums=('44da0b89af26c86d7415f7a441c17faaa9b9cfff8682e62921eb8e04f6e70619aab6c6b3b09d601a79190097c99aa3ecba32f93b4d26f6ec831fc055a6aab2f5')
+
+build() {
+  cd "vispy-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "vispy-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/python-vispy"
+}

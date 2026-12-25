@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=hfst
+pkgver=3.15.4
+pkgrel=1
+pkgdesc="Helsinki Finite-State Technology (library and application suite)"
+arch=(x86_64)
+url="https://github.com/hfst/hfst"
+license=(GPL3)
+depends=('gcc-libs>=2.16')
+makedepends=(
+  'pkgconf>=0.14'
+  gcc
+  make
+  'bison>=2.4'
+  flex
+  'autoconf>=2.62'
+  'automake>=1.11.1'
+  'libtool>=2.2'
+  'gettext>=0.17'
+)
+source=("hfst-$pkgver.tar.gz::https://github.com/hfst/hfst/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('26e1aea3fd5aaaddd892a41db37418b324e7260a202a1ca33507e7662431fd9a')
+
+prepare() {
+  cd "hfst-$pkgver"
+  ./autogen.sh
+}
+
+build() {
+  cd "hfst-$pkgver"
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd "hfst-$pkgver"
+  make DESTDIR="$pkgdir/" install
+}

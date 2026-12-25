@@ -1,0 +1,70 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: scrutiny-collector-metrics scrutiny
+
+# shellcheck disable=SC2034,SC2154
+# Original maintainer: Matthew Gamble
+
+pkgbase="scrutiny"
+pkgname=("scrutiny" "scrutiny-collector")
+# renovate: datasource=github-releases depName=AnalogJ/scrutiny
+pkgver=0.10.0
+pkgrel=1
+pkgdesc="Hard Drive S.M.A.R.T Monitoring, Historical Trends & Real World Failure Thresholds"
+url="https://github.com/AnalogJ/scrutiny"
+license=("MIT")
+arch=(x86_64)
+depends=("glibc")
+makedepends=("go")
+source=(
+  "https://github.com/AnalogJ/scrutiny/archive/refs/tags/v${pkgver}.tar.gz"
+  "scrutiny.sysusers"
+  "scrutiny.tmpfiles"
+  "scrutiny-collector-metrics.env"
+)
+sha512sums=('e994379cafc1541e98a63acd2916cf416f5aa2c26db714b7601e42bf16522ea404ff8e796c45b9fd7cc53555d7879e3fc27f8b55b5118cdfc783e7c92a78d764'
+  'b98bedd6ec3d56d052bd2cb8c410f17da9a8254b64e3a759e45b3ea0d2a95ff65763274b489d93faba77f88420e362189b71bd970acf90061cb8c28a0f063fe1'
+  '55e620185fcb0bf8544ad70fd400b0c597cd657f67eb6a83cb4a1d414524c9996cc4efc9118628a851a86b3f909ed5ce2ae7d8fda04242cf2d00ce4995b375e9'
+  '8c76f64bba51b5e357982508ef54b59178ddbb1ec491f9fc8256e224ed044033aaec92f2b5e6a8d9ff37137ea422a1995ece6ddae4a46df5255938865ac48152')
+
+build() {
+  cd "scrutiny-${pkgver}" || exit
+
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw"
+
+  make binary-clean binary-all WEB_BINARY_NAME=scrutiny
+}
+
+package_scrutiny-collector() {
+  depends+=("smartmontools")
+  backup=(
+    "etc/conf.d/scrutiny-collector-metrics"
+    "etc/scrutiny-collector-metrics/scrutiny-collector-metrics.yaml"
+  )
+
+  cd "scrutiny-${pkgver}" || exit
+
+  install -Dm755 scrutiny-collector-metrics "${pkgdir}/usr/bin/scrutiny-collector-metrics"
+  install -Dm644 "${srcdir}/scrutiny-collector-metrics.env" "${pkgdir}/etc/conf.d/scrutiny-collector-metrics"
+  install -dm755 "${pkgdir}/etc/scrutiny-collector-metrics"
+  install -Dm644 example.collector.yaml "${pkgdir}/etc/scrutiny-collector-metrics/scrutiny-collector-metrics.yaml"
+}
+
+package_scrutiny() {
+  depends+=("scrutiny-web-frontend=${pkgver}")
+  backup=("etc/scrutiny/scrutiny.yaml")
+
+  cd "scrutiny-${pkgver}" || exit
+
+  install -Dm755 scrutiny "${pkgdir}/usr/bin/scrutiny"
+  install -dm750 "${pkgdir}/etc/scrutiny"
+  sed -si 's@location: /opt/scrutiny/.*$@location: /var/lib/scrutiny/scrutiny.db@' example.scrutiny.yaml
+  sed -si 's@path: /opt/scrutiny/web$@path: /usr/share/scrutiny-web-frontend@' example.scrutiny.yaml
+  install -Dm640 example.scrutiny.yaml "${pkgdir}/etc/scrutiny/scrutiny.yaml"
+
+  install -Dm644 "${srcdir}/scrutiny.sysusers" "${pkgdir}/usr/lib/sysusers.d/scrutiny.conf"
+  install -Dm644 "${srcdir}/scrutiny.tmpfiles" "${pkgdir}/usr/lib/tmpfiles.d/scrutiny.conf"
+}

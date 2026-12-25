@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=tldr-page
+pkgver=1.8
+pkgrel=1
+pkgdesc="Generate tldr-pages using Go"
+arch=(any)
+url="https://github.com/CleanMachine1/tldr-page-creator"
+license=(MIT)
+makedepends=(go)
+source=("https://github.com/CleanMachine1/tldr-page-creator/archive/v$pkgver.tar.gz")
+sha256sums=('9a545d539375577c87006e027330d9ea768e9a0f0742cb6f8e3b75eaad2d997e')
+
+prepare() {
+  cd "tldr-page-creator-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "tldr-page-creator-$pkgver"
+  go build -o tldr-page ./tldr-page.go
+}
+
+package() {
+  cd "tldr-page-creator-$pkgver"
+  install -Dm755 tldr-page "$pkgdir/usr/bin/tldr-page"
+}

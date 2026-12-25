@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-django-modeltranslation
+pkgver=0.20.6
+pkgrel=1
+pkgdesc="Translates Django models using a registration approach"
+arch=(any)
+url="https://github.com/deschler/django-modeltranslation"
+license=(BSD-3-Clause)
+depends=(python-django python-typing_extensions)
+makedepends=(
+  git
+  python-build
+  python-hatchling
+  python-hatch-vcs
+  python-installer
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/d/django-modeltranslation/django_modeltranslation-$pkgver.tar.gz")
+sha256sums=('29eb584f017206a0bea5e2a44ae5da514ad6ebf1e43536ff7fed7df67b795b0c')
+
+build() {
+  cd django_modeltranslation-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd django_modeltranslation-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

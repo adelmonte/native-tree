@@ -1,0 +1,56 @@
+# Maintainer: adelmonte
+
+pkgname=blast+
+pkgver=2.17.0
+pkgrel=1
+pkgdesc="BLAST tool suite from NCBI (blastn, blastp, blastx, psiblast, etc)"
+arch=(x86_64)
+url="http://blast.ncbi.nlm.nih.gov/"
+license=(NCBI-PD)
+choices=('+perl: Perl in it'
+         '+zstd: Zstandard compression'
+         '+lzo: LZO compression'
+         '+sqlite: SQLite databases'
+         '+http2: HTTP/2'
+         "+pcre: Perl's regular expressions")
+depends=(
+  bash
+  bzip2
+  gcc-libs
+  glibc
+  $(pick http2 libnghttp2)
+  libuv
+  lmdb
+  $(pick lzo lzo)
+  $(pick pcre pcre2)
+  $(pick perl perl)
+  python
+  $(pick sqlite sqlite)
+  zlib
+  $(pick zstd zstd)
+)
+makedepends=(cpio gcc)
+provides=(blast)
+conflicts=(blast blast+-bin ncbi-blast proj)
+source=("https://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/$pkgver/ncbi-blast-$pkgver+-src.tar.gz")
+sha256sums=('502057a88e9990e34e62758be21ea474cc0ad68d6a63a2e37b2372af1e5ea147')
+
+prepare() {
+  cd "ncbi-blast-$pkgver+-src/c++"
+  ./configure --prefix=/usr --with-dll --with-bin-release --with-mt --with-libuv --with-lmdb \
+    $(pick lzo --with-lzo --without-lzo) $(pick http2 --with-nghttp2 --without-nghttp2) $(pick pcre --with-pcre2 --without-pcre2) $(pick perl --with-perl --without-perl) --with-python $(pick sqlite --with-sqlite3 --without-sqlite3) --with-z \
+    $(pick zstd --with-zstd --without-zstd)
+}
+
+build() {
+  cd "ncbi-blast-$pkgver+-src/c++"
+  make
+}
+
+package() {
+  cd "ncbi-blast-$pkgver+-src/c++"
+  make prefix="$pkgdir/usr" install
+  chmod +x "$pkgdir/usr/lib/"*.so
+  install -d "$pkgdir/usr/share/licenses/blast+"
+  echo NCBI-PD > "$pkgdir/usr/share/licenses/blast+/LICENSE"
+}

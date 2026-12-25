@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=mkdocs-get-deps
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="An extra command for MkDocs that infers required PyPI packages from \`plugins\` in mkdocs.yml"
+arch=(any)
+url="https://www.mkdocs.org"
+license=(MIT)
+depends=(python python-mergedeep python-platformdirs python-yaml)
+makedepends=(
+  git
+  python-build
+  python-hatchling
+  python-installer
+  python-setuptools
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/m/mkdocs-get-deps/mkdocs_get_deps-$pkgver.tar.gz")
+sha256sums=('162b3d129c7fad9b19abfdcb9c1458a651628e4b1dea628ac68790fb3061c60c')
+
+build() {
+  cd mkdocs_get_deps-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd mkdocs_get_deps-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/$pkgname"
+}

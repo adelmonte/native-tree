@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-solax
+pkgver=3.2.4
+pkgrel=1
+pkgdesc="Python wrapper for the Solax Inverter API"
+arch=(any)
+url="https://github.com/squishykid/solax"
+license=(MIT)
+depends=(python python-aiohttp python-async-timeout python-voluptuous)
+makedepends=(python-setuptools-scm python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/s/solax/solax-$pkgver.tar.gz")
+sha256sums=('eb41480e177ad336967303e7abb3fb5b1b9741cd4c8af58d4dcb63dd3b991779')
+
+build() {
+  cd solax-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd solax-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

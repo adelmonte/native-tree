@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=proselint
+pkgver=0.16.0
+pkgrel=1
+pkgdesc="A linter for prose"
+arch=(any)
+url="https://github.com/amperser/proselint"
+license=(BSD-3-Clause)
+depends=(python python-google-re2)
+makedepends=(python-build python-installer python-uv-build python-wheel)
+checkdepends=(python-hypothesis python-pytest python-rstr)
+source=("proselint-$pkgver.tar.gz::https://github.com/amperser/proselint/archive/v$pkgver.tar.gz")
+sha256sums=('5159b762e1c030637c8fde5baf20b930b7c1666c21c342ad27a37a1686466501')
+
+prepare() {
+  cd "proselint-$pkgver"
+  sed -i -E 's/"uv_build[^"]*"/"uv_build"/' pyproject.toml
+}
+
+build() {
+  cd "proselint-$pkgver"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+check() {
+  cd "proselint-$pkgver"
+  python -m installer --destdir=tmp_install dist/*.whl
+  PYTHONPATH="$PWD/tmp_install$(python -c 'import site; print(site.getsitepackages()[0])')" pytest
+}
+
+package() {
+  cd "proselint-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/proselint"
+}

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=psleep
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="A tiny, fast CLI utility written in Rust that works just like sleep but shows a live progress bar"
+arch=(x86_64)
+url="https://github.com/Yesh-02/psleep"
+license=(Apache-2.0)
+depends=(glibc libgcc)
+makedepends=(rust pkgconf openssl libgit2)
+options=('!strip')
+source=("psleep-$pkgver.tgz::https://github.com/Yesh-02/psleep/archive/v$pkgver.tar.gz")
+sha256sums=('c154df5855155698013976d5dd623df668352930bc6874cac44eef06bdc268fc')
+
+prepare() {
+  cd "psleep-$pkgver/"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "psleep-$pkgver/"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "psleep-$pkgver/"
+  install -Dm755 target/release/psleep "$pkgdir/usr/bin/psleep"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/psleep/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/psleep/LICENSE"
+}

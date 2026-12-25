@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=svg2pdf
+pkgver=0.13.0
+pkgrel=1
+pkgdesc="The command line interface for svg2pdf."
+arch=(x86_64)
+url="https://crates.io/crates/svg2pdf-cli"
+license=(Apache-2.0 MIT)
+depends=(libgcc)
+makedepends=(cargo cargo-auditable)
+source=("svg2pdf-cli-$pkgver.tar.gz::https://static.crates.io/crates/svg2pdf-cli/$pkgver/download")
+sha512sums=('028398c8926edc912a94744dc7b577f0c85a5d1911a6f2f86fb13827f9e1f705cdfe4a5453e21394026fb8924a28c8a899964331680b236537630eeda0507791')
+
+prepare() {
+  cd "svg2pdf-cli-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "svg2pdf-cli-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export CFLAGS=' -ffat-lto-objects'
+  cargo auditable build --frozen --release
+}
+
+package() {
+  cd "svg2pdf-cli-$pkgver"
+  install -Dm755 target/release/svg2pdf -t "$pkgdir/usr/bin"
+}

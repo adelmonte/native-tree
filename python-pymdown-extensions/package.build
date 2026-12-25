@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=python-pymdown-extensions
+pkgver=12.1
+pkgrel=1
+pkgdesc="Extensions for Python Markdown"
+arch=(any)
+url="https://github.com/facelessuser/pymdown-extensions"
+license=(MIT)
+depends=(python python-markdown python-yaml)
+makedepends=(python-build python-hatchling python-installer python-wheel)
+optdepends=('python-pygments: for code highlighting')
+provides=(pymdown-extensions)
+source=("https://files.pythonhosted.org/packages/source/p/pymdown-extensions/pymdown_extensions-$pkgver.tar.gz")
+sha256sums=('fdb8f47f5d7fd069d10ef2a7d8908e613d7865ff0419d544a0ffd3984e884f11')
+
+build() {
+  cd pymdown_extensions-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pymdown_extensions-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/$pkgname"
+}

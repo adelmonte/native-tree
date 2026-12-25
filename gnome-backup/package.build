@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=gnome-backup
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Backup and restore GNOME settings and shell extensions"
+arch=(x86_64)
+url="https://codeberg.org/mipi/gnome-backup/"
+license=(GPL-3.0-or-later)
+depends=(dconf)
+makedepends=(bash cargo git make perl)
+options=('!lto')
+source=("https://codeberg.org/mipi/gnome-backup/archive/$pkgver.tar.gz")
+sha256sums=('40fcaad924d1b3ed7df2bf3a689379e113c1c04502b0876a88de1f30c08bfae3')
+
+prepare() {
+  cd gnome-backup
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd gnome-backup
+  export CARGO_TARGET_DIR=target
+  make BUILD_FLAGS=--frozen
+}
+
+package() {
+  export CARGO_TARGET_DIR=target
+  cd gnome-backup
+  make DESTDIR="$pkgdir" install
+}

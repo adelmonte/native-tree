@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=kora-icon-theme
+pkgver=2.0.6
+pkgrel=1
+pkgdesc="SVG icon theme suitable for every desktop environment (dark and light versions, HiDPI support)"
+arch=(any)
+url="https://github.com/bikass/kora"
+license=(GPL-3.0-or-later)
+depends=(gtk-update-icon-cache)
+optdepends=(
+  'hicolor-icon-theme: fallback Freedesktop.org Hicolor icon theme'
+  'breeze-icons: fallback Breeze icon theme for Plasma Desktop'
+  'adwaita-icon-theme: fallback Adwaita icon theme for Gnome Desktop'
+)
+options=('!strip')
+source=("https://github.com/bikass/kora/archive/v$pkgver.tar.gz")
+sha256sums=('159bdb7a09409a12e54a71136ec8889c51b0bf7c145c8b20e3509dc1e90089bd')
+
+package() {
+  cd "kora-$pkgver"
+  rm -f kora/create-new-icon-theme.cache.sh
+  rm -f kora/icon-theme.cache
+  rm -f kora/.icon-theme.cache
+  rm -f kora-pgrey/create-new-icon-theme.cache.sh
+  rm -f kora-pgrey/icon-theme.cache
+  install -d "$pkgdir/usr/share/icons"
+  install -d "$pkgdir/usr/share/licenses/kora-icon-theme"
+  cp -dr --no-preserve=mode kora "$pkgdir/usr/share/icons/kora"
+  cp -dr --no-preserve=mode kora-pgrey "$pkgdir/usr/share/icons/kora-pgrey"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/kora-icon-theme/LICENSE"
+}

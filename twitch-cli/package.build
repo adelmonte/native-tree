@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=twitch-cli
+pkgver=1.1.24
+pkgrel=1
+pkgdesc="The official Twitch CLI to make developing on Twitch easier"
+arch=(x86_64)
+url="https://github.com/twitchdev/twitch-cli"
+license=(Apache-2.0)
+makedepends=(go)
+source=("twitch-cli-$pkgver.tar.gz::https://github.com/twitchdev/twitch-cli/archive/v$pkgver.tar.gz")
+sha256sums=('8f796e1413b5b9f6d159cbdf5296acb22851822c024f6545acd707a71219a239')
+
+prepare() {
+  cd "twitch-cli-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "twitch-cli-$pkgver"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  go build -ldflags "-s -w -X main.buildVersion=$pkgver -linkmode external -extldflags '$LDFLAGS'" .
+}
+
+package() {
+  cd "twitch-cli-$pkgver"
+  install -Dm755 twitch-cli "$pkgdir/usr/bin/twitch"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/twitch-cli"
+  install -Dm644 README.md docs/*.md -t "$pkgdir/usr/share/doc/twitch-cli"
+}

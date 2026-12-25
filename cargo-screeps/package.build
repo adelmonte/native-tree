@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-screeps
+pkgver=0.5.2
+pkgrel=1
+pkgdesc="Build tool for deploying Rust WASM code to Screeps game servers"
+arch=(x86_64)
+url="https://github.com/rustyscreeps/cargo-screeps/"
+license=(MIT)
+makedepends=(git cargo)
+source=("cargo-screeps-$pkgver.tar.gz::https://github.com/rustyscreeps/cargo-screeps/archive/refs/tags/cargo-screeps-$pkgver.tar.gz")
+sha256sums=('98a62c00f843af6f04ff6868a9e4c34d19747edd387b0f0951a3c94ad8b6986e')
+
+prepare() {
+  cd "cargo-screeps-cargo-screeps-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "cargo-screeps-cargo-screeps-$pkgver"
+  CARGO_TARGET_DIR=target cargo build --offline --release
+}
+
+package() {
+  install -Dm755 "$srcdir/cargo-screeps-cargo-screeps-$pkgver/target/release/cargo-screeps" -t \
+    "$pkgdir/usr/bin"
+}

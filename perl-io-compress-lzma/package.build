@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgname=perl-io-compress-lzma
+pkgver=2.214
+pkgrel=1
+pkgdesc="Write lzma files/buffers"
+arch=(any)
+url="https://metacpan.org/release/IO-Compress-Lzma"
+license=(PerlArtistic GPL)
+depends=('perl-compress-raw-lzma>=2.214' perl-io-compress)
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/P/PM/PMQS/IO-Compress-Lzma-$pkgver.tar.gz")
+sha512sums=('92de7947573cd711bd84d91215009fc4f032002fe84dea2ef50fb4e1e0bac62a4088cb749fdb881d6c5536f8f28e1040501022d8c07a5b22bda33d61ca5a6a74')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/IO-Compress-Lzma-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "IO-Compress-Lzma-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "IO-Compress-Lzma-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

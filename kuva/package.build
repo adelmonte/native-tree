@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=kuva
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="Scientific plotting library in Rust with various backends."
+arch=(x86_64)
+url="https://github.com/Psy-Fer/kuva"
+license=(MIT)
+makedepends=(rust)
+source=("kuva-$pkgver.tar.gz::https://github.com/Psy-Fer/kuva/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('4b29ecb8c098b8d3c98098aafc3ad45e3800362bd383a07a980b59333455ddc8')
+
+prepare() {
+  cd "kuva-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "kuva-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --features cli
+}
+
+package() {
+  cd "kuva-$pkgver"
+  install -Dm755 target/release/kuva "$pkgdir/usr/bin/kuva"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/kuva/LICENSE"
+}

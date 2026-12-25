@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=hyprsaver
+pkgver=0.4.8
+pkgrel=1
+pkgdesc="A Wayland-native screensaver for Hyprland — fractal shaders on wlr-layer-shell overlays"
+arch=(x86_64)
+url="https://github.com/maravexa/hyprsaver"
+license=(MIT)
+depends=(wayland mesa libwebp libxkbcommon)
+makedepends=(rust cargo)
+optdepends=(
+  'hypridle: idle daemon for automatic activation'
+  'hyprlock: lock screen to pair with hyprsaver'
+)
+source=("hyprsaver-$pkgver.tar.gz::https://github.com/maravexa/hyprsaver/archive/v$pkgver.tar.gz")
+sha256sums=('9dc0d0add213ea74507652c91668d4ff882a0fc8d827c3eacdd65ac5b3ea7e87')
+
+prepare() {
+  cd "hyprsaver-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "hyprsaver-$pkgver"
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd "hyprsaver-$pkgver"
+  install -Dm755 target/release/hyprsaver "$pkgdir/usr/bin/hyprsaver"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/hyprsaver/LICENSE"
+  install -d "$pkgdir/usr/share/hyprsaver/examples"
+  install -Dm644 examples/hypridle.conf "$pkgdir/usr/share/hyprsaver/examples/hypridle.conf"
+  install -Dm644 examples/hyprland.conf "$pkgdir/usr/share/hyprsaver/examples/hyprland.conf"
+  install -Dm644 examples/hyprsaver.toml "$pkgdir/usr/share/hyprsaver/examples/config.toml"
+}

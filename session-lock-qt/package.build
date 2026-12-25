@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=session-lock-qt
+pkgver=2.1.0
+pkgrel=1
+pkgdesc="session-lock-qt"
+arch=(x86_64)
+url="https://github.com/waycrate/qt-session-lock"
+license=(GPL)
+depends=(qt6-wayland)
+makedepends=(git ninja cmake wayland-protocols)
+conflicts=(session-lock-qt-git)
+source=("session-lock-qt-v$pkgver.tar.gz::https://github.com/waycrate/qt-session-lock/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('e5dd5680e0d6c7d23d7d72e804fb1790a05373ca2cbd505b618d0aed622d7050')
+
+build() {
+  cd "qt-session-lock-$pkgver"
+  cmake -GNinja -DQT_PLUGIN_INSTALL_DIR=/usr/lib/qt6/plugins/ -DCMAKE_INSTALL_PREFIX=/usr .
+  ninja
+}
+
+package() {
+  cd "qt-session-lock-$pkgver"
+  DESTDIR="$pkgdir" ninja install
+}

@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=rtf2latex2e
+pkgver=2.2.3
+pkgrel=1
+pkgdesc="Tool to convert rich text format (RTF) documents to LaTeX 2e format."
+arch=(x86_64)
+url="http://sourceforge.net/projects/rtf2latex2e/"
+license=(GPL)
+depends=(glibc)
+optdepends=(
+  'texlive-core: To make use of LaTeX output files'
+  'unoconv: to convert EMF, WMF and PICT images to PDF'
+)
+source=("http://downloads.sourceforge.net/rtf2latex2e/files/rtf2latex2e-2-2-3.tar.gz")
+sha256sums=('7ef86edea11d5513cd86789257a91265fc82d978541d38ab2c08d3e9d6fcd3c3')
+
+prepare() {
+  cd rtf2latex2e-2-2-3
+  sed -i 's/prefix?=\/usr\/local/prefix?=\/usr/g' Makefile
+  sed -i s+ChangeLog+Changelog+g Makefile
+}
+
+build() {
+  cd rtf2latex2e-2-2-3
+  CFLAGS=' -fcommon' make
+}
+
+check() {
+  cd rtf2latex2e-2-2-3
+  CFLAGS=' -fcommon' make test
+}
+
+package() {
+  cd rtf2latex2e-2-2-3
+  make DESTDIR="$pkgdir" install
+}

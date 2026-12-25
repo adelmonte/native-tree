@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-pygls
+pkgver=2.1.1
+pkgrel=1
+pkgdesc="Pythonic generic implementation of the Language Server Protocol"
+arch=(any)
+url="https://github.com/openlawlibrary/pygls"
+license=(Apache-2.0)
+depends=(python-attrs python-cattrs python-lsprotocol)
+makedepends=(git python-build python-installer python-poetry-core)
+source=("https://files.pythonhosted.org/packages/source/p/pygls/pygls-$pkgver.tar.gz")
+sha256sums=('1da03ba9053201bb337dcdd8d121df70feb2a91e1a0dcc74de5da79755b1a201')
+
+build() {
+  cd pygls-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pygls-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

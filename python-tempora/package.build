@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-tempora
+pkgver=5.8.1
+pkgrel=1
+pkgdesc="Objects and routines pertaining to date and time (tempora)."
+arch=(any)
+url="https://github.com/jaraco/tempora"
+license=(MIT)
+depends=(python python-dateutil python-jaraco.functools)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/t/tempora/tempora-$pkgver.tar.gz")
+sha256sums=('abb5d9ec790cc5e4f9431778029ba3e3d9ba9bd50cb306dad824824b2b362dcd')
+
+build() {
+  cd tempora-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd tempora-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

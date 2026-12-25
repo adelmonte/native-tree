@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-ensurepath
+pkgver=0.2.6
+pkgrel=1
+pkgdesc="Ensure python, pip and with pip installed binarys (scripts for win) are in your PATH variable"
+arch=(any)
+url="https://github.com/knoxell/ensurepath"
+license=(Unlicense)
+depends=(python python-userpath)
+makedepends=(python-setuptools python-wheel python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/e/ensurepath/ensurepath-$pkgver.tar.gz")
+sha256sums=('6c4405842a864b8721ff975546c493ce8fb42d49abf5aff88bcc273f2f9810e7')
+
+build() {
+  cd "ensurepath-$pkgver/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "ensurepath-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/python-ensurepath/README.md"
+  install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/python-ensurepath/LICENSE"
+}

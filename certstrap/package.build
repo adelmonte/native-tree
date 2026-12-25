@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=certstrap
+pkgver=1.4.1
+pkgrel=1
+pkgdesc="Tools to bootstrap CAs, certificate requests, and signed certificates"
+arch=(x86_64)
+url="https://github.com/square/certstrap"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/square/certstrap.git#commit=b875b84c446539b2bd6fdf66db459afe0f7f649b")
+sha256sums=('SKIP')
+
+prepare() {
+  cd certstrap
+  go mod download -modcacherw
+}
+
+build() {
+  cd certstrap
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X main.release=$pkgver" -o bin.out/ .
+}
+
+package() {
+  cd certstrap
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

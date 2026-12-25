@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=halley-lift
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="Search and action launcher for the Halley Wayland compositor"
+arch=(x86_64)
+url="https://github.com/saltnpepper97/halley-lift"
+license=(GPL-3.0-only)
+depends=(wayland libxkbcommon fontconfig)
+makedepends=(cargo rust pkgconf)
+optdepends=('halley: the Halley compositor this launcher controls via IPC')
+source=("halley-lift-$pkgver.tar.gz::https://github.com/saltnpepper97/halley-lift/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('604c2333f8cf7e3d1a5add6c8a6702330d39a4d0a9fcfd29e1fbf693185b1a0c')
+
+prepare() {
+  cd "halley-lift-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "halley-lift-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --offline --release --locked -p halley-lift
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "halley-lift-$pkgver"
+  cargo test --offline --release --locked
+}
+
+package() {
+  cd "halley-lift-$pkgver"
+  install -Dm755 target/release/halley-lift "$pkgdir/usr/bin/halley-lift"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/halley-lift/README.md"
+  install -Dm644 examples/lift.rune "$pkgdir/usr/share/doc/halley-lift/lift.rune"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/halley-lift/LICENSE"
+}

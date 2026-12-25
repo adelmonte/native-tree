@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=sentrum
+pkgver=0.1.9
+pkgrel=1
+pkgdesc="Daemon that monitors watch-only bitcoin wallets"
+arch=(any)
+url="https://github.com/sommerfelddev/sentrum"
+license=(MIT)
+depends=(gcc-libs glibc openssl)
+makedepends=(cargo)
+backup=(etc/sentrum/sentrum.toml)
+options=('!lto')
+source=("sentrum-$pkgver.tar.gz::https://github.com/sommerfelddev/sentrum/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('f47399dceff58d891a9b914649afae37b7709464b10fb15766125eac478ec68d')
+
+prepare() {
+  cd "sentrum-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  cd "sentrum-$pkgver"
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "sentrum-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "sentrum-$pkgver"
+  install -Dm755 target/release/sentrum -t "$pkgdir/usr/bin/"
+  install -Dm644 contrib/systemd/sentrum.service "$pkgdir/usr/lib/systemd/system/sentrum.service"
+  install -Dm644 contrib/systemd/sentrum.sysusers "$pkgdir/usr/lib/sysusers.d/sentrum.conf"
+  install -Dm644 contrib/systemd/sentrum.tmpfiles "$pkgdir/usr/lib/tmpfiles.d/sentrum.conf"
+  install -Dm644 sentrum.sample.toml "$pkgdir/etc/sentrum/sentrum.toml"
+  install -Dm644 man/sentrum.1 "$pkgdir/usr/share/man/man1/sentrum.1"
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/sentrum/LICENSE.txt"
+}

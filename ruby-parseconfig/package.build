@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-parseconfig
+pkgver=1.1.2
+pkgrel=1
+pkgdesc="Ruby Config File Parser for Standard Unix/Linux Type Config Files"
+arch=(any)
+url="https://github.com/datafolklabs/ruby-parseconfig"
+license=(MIT)
+depends=(ruby)
+makedepends=(rubygems ruby-rdoc)
+checkdepends=(ruby-rspec)
+options=('!emptydirs')
+source=("https://github.com/datafolklabs/ruby-parseconfig/archive/f76be450d8205b628786018c0f3a460cc1a3ecfe.tar.gz")
+sha256sums=('35e4a53e67c8ce68b9245faedc7eb2c88b0783e2db51e901aa37b36d2bd7ac8d')
+
+build() {
+  cd ruby-parseconfig-f76be450d8205b628786018c0f3a460cc1a3ecfe
+  gem build parseconfig.gemspec
+}
+
+check() {
+  cd ruby-parseconfig-f76be450d8205b628786018c0f3a460cc1a3ecfe
+  make test
+}
+
+package() {
+  cd ruby-parseconfig-f76be450d8205b628786018c0f3a460cc1a3ecfe
+  gem install --local --ignore-dependencies --no-user-install -i "$pkgdir/$(gem env gemdir)" -n \
+    "$pkgdir/usr/bin" "parseconfig-$pkgver.gem"
+  rm -rf "$pkgdir/$(gem env gemdir)/cache"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ruby-parseconfig/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ruby-parseconfig/README.md"
+}

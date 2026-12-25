@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-aioquic
+pkgver=1.9.2
+pkgrel=1
+pkgdesc="QUIC and HTTP/3 implementation in Python"
+arch=(x86_64)
+url="https://github.com/aiortc/aioquic"
+license=(BSD-3-Clause)
+depends=(
+  glibc
+  openssl
+  python
+  python-certifi
+  python-cryptography
+  python-pylsqpack
+  python-pyopenssl
+  python-service-identity
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/a/aioquic/aioquic-$pkgver.tar.gz")
+sha256sums=('badbe512bc69f45e52414159a050140eab0f7ba3f91aab228e55dfa42f409504')
+
+build() {
+  cd aioquic-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd aioquic-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

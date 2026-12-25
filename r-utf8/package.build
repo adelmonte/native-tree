@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=r-utf8
+pkgver=1.2.6
+pkgrel=1
+pkgdesc="Unicode Text Processing"
+arch=(x86_64)
+url="https://cran.r-project.org/package=utf8"
+license=(Apache)
+depends=('r>=2.10')
+optdepends=(r-cli r-covr r-knitr r-rlang r-rmarkdown 'r-testthat>=3.0.0' r-withr)
+source=("https://cloud.r-project.org/src/contrib/utf8_$pkgver.tar.gz")
+b2sums=('a25246c7881602d5543400fe0db17200a82e93dd19a30d6ff18e52790490915bfc30f5f490de0c6af139aaf8fbd5624e1fcbe4beab47c4fb99f6ca1db37a34bc')
+
+build() {
+  R CMD INSTALL "utf8_$pkgver.tar.gz" -l "$srcdir"
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership utf8 "$pkgdir/usr/lib/R/library"
+  if [[ -f utf8/LICENSE ]]; then
+    install -Dm644 utf8/LICENSE "$pkgdir/usr/share/licenses/r-utf8/LICENSE"
+  fi
+}

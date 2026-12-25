@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=python-deal
+pkgver=4.24.6
+pkgrel=2
+pkgdesc="Design by contract for Python. Write bug-free code. Add a few decorators, get static analysis and tests for free"
+arch=(any)
+url="https://github.com/life4/deal"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-flit-core python-installer python-wheel)
+optdepends=(
+  'python-astroid: for tyupe inference in linter'
+  'python-hypothesis: for test generation'
+  'python-pygments: for syntax highlighting in exceptions'
+  'python-typeguard: for runtime type checking in tests'
+)
+source=("python-deal-$pkgver.tar.gz::https://github.com/life4/deal/archive/$pkgver.tar.gz")
+sha256sums=('1845a53d3cac40ad2ca07d27f4476114e7add92a65f65735352b270dd7237863')
+
+prepare() {
+  cd "deal-$pkgver"
+  sed -i 's|requires *= *\["flit_core[^"]*"\]|requires = ["flit_core"]|' pyproject.toml
+}
+
+build() {
+  cd "deal-$pkgver"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd "deal-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-deal"
+}

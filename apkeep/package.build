@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=apkeep
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="CLI tool from EFF for downloading APK files from various sources"
+arch=(x86_64)
+url="https://github.com/EFForg/apkeep"
+license=(MIT)
+depends=(openssl gcc-libs)
+makedepends=(cargo)
+options=('!lto')
+source=("apkeep-$pkgver.tar.gz::https://github.com/EFForg/apkeep/archive/$pkgver.tar.gz")
+sha256sums=('20407a9420cb2a47a8801d744a8ebeefff5d0cc62c5a956445724fb5cde5897c')
+
+prepare() {
+  cd "apkeep-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "apkeep-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --release --frozen
+}
+
+package() {
+  cd "apkeep-$pkgver"
+  install -Dm755 target/release/apkeep -t "$pkgdir/usr/bin"
+  install -Dm644 README.md USAGE-fdroid.md USAGE-google-play.md -t "$pkgdir/usr/share/doc/apkeep"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/apkeep"
+}

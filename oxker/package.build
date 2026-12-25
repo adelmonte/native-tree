@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=oxker
+pkgver=0.14.0
+pkgrel=1
+pkgdesc="A simple TUI to view & control Docker containers"
+arch=(x86_64)
+url="https://github.com/mrjackwills/oxker"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("oxker-$pkgver.tar.gz::https://github.com/mrjackwills/oxker/archive/v$pkgver.tar.gz")
+sha256sums=('d4da96238dd8769cfebb56537ceb51de70638637fc2efbe480cf3abe84480ace')
+
+prepare() {
+  cd "oxker-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "oxker-$pkgver"
+  cargo build --release --frozen
+}
+
+check() {
+  cd "oxker-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "oxker-$pkgver"
+  install -Dm755 target/release/oxker -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/oxker"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/oxker"
+}

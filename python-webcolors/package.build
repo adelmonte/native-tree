@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-webcolors
+pkgver=25.10.0
+pkgrel=1
+pkgdesc="A library for working with the color formats defined by HTML and CSS"
+arch=(any)
+url="https://github.com/ubernostrum/webcolors"
+license=(BSD-3-Clause)
+depends=(python)
+makedepends=(git python-build python-installer python-pdm-backend)
+source=("https://files.pythonhosted.org/packages/source/w/webcolors/webcolors-$pkgver.tar.gz")
+sha256sums=('62abae86504f66d0f6364c2a8520de4a0c47b80c03fc3a5f1815fedbef7c19bf')
+
+build() {
+  cd webcolors-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd webcolors-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=git-stack
+pkgver=0.10.20
+pkgrel=1
+pkgdesc="Stacked branch management for Git"
+arch=(x86_64)
+url="https://github.com/gitext-rs/git-stack"
+license=(Apache-2.0 MIT)
+depends=(git gcc-libs glibc)
+makedepends=(cargo)
+options=('!lto')
+source=("git-stack-$pkgver.tar.gz::https://github.com/gitext-rs/git-stack/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('2a1558b2016c5e310811ff83ae9088730e403c46f651b4c648ab6e41ec9d12d1')
+
+prepare() {
+  cd "git-stack-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "git-stack-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export RUSTFLAGS="$RUSTFLAGS --remap-path-prefix '$srcdir=src'"
+  cargo build --frozen --release
+}
+
+package() {
+  cd "git-stack-$pkgver"
+  install -Dm755 target/release/git-stack -t "$pkgdir/usr/bin"
+}

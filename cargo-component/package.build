@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-component
+pkgver=0.21.1
+pkgrel=1
+pkgdesc="Cargo subcommand for creating WebAssembly components based on the component model proposal"
+arch=(x86_64)
+url="https://github.com/bytecodealliance/cargo-component"
+license=(Apache-2.0)
+depends=(glibc openssl)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/bytecodealliance/cargo-component.git#commit=e0cc637009d008fe7713300459463ce92dfccd0c")
+sha256sums=('SKIP')
+
+prepare() {
+  cd cargo-component
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd cargo-component
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd cargo-component
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

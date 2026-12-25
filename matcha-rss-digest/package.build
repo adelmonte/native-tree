@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=matcha-rss-digest
+pkgver=0.9.0
+pkgrel=1
+pkgdesc="Daily digest generator from a list of RSS feeds"
+arch=(x86_64)
+url="https://github.com/piqoni/matcha"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/piqoni/matcha.git#commit=e69cfa50fd191ad0210319a0b17c631ec102fab8")
+sha256sums=('SKIP')
+
+prepare() {
+  cd matcha
+  go mod download -modcacherw
+}
+
+build() {
+  cd matcha
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd matcha
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

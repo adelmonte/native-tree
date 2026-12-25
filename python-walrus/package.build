@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-walrus
+pkgver=0.9.8
+pkgrel=1
+pkgdesc="Lightweight Python utilities for working with Redis"
+arch=(any)
+url="https://github.com/coleifer/walrus"
+license=(MIT)
+depends=(python python-redis)
+makedepends=(
+  python-setuptools
+  python-wheel
+  python-build
+  python-installer
+  python-uv-build
+  python-hatchling
+)
+source=("https://files.pythonhosted.org/packages/source/w/walrus/walrus-$pkgver.tar.gz")
+sha256sums=('fd2827ac265e857b485792c9da83ed6e22a00fe3e5fb9c2655ad59e2daf7966e')
+
+build() {
+  cd "walrus-$pkgver/"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd "walrus-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-walrus/LICENSE"
+}

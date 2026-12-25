@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=meowsql
+pkgver=0.4.18
+pkgrel=1
+pkgdesc="An attempt to port a very useful GUI database client HeidiSQL to C++/Qt (currently alpha)"
+arch=(x86_64)
+url="https://github.com/ragnar-lodbrok/meow-sql"
+license=(GPL2)
+depends=(qt5-base mariadb-libs postgresql-libs hicolor-icon-theme)
+makedepends=(git)
+optdepends=(mariadb postgresql)
+conflicts=(meowsql-git)
+source=("meowsql-$pkgver-1::git+https://github.com/ragnar-lodbrok/meow-sql.git#commit=7048429b96e57daa8b1f6df41207294554f6b11b")
+sha256sums=('SKIP')
+
+build() {
+  cd "meowsql-$pkgver-1"
+  qmake-qt5 meowsql.pro
+  make
+}
+
+package() {
+  cd "meowsql-$pkgver-1"
+  install -Dm755 meowsql "$pkgdir/usr/bin/meowsql"
+  install -Dm644 meowsql.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/meowsql.svg"
+  install -Dm644 meowsql.png "$pkgdir/usr/share/icons/hicolor/256x256/apps/meowsql.png"
+  install -Dm644 meowsql.desktop "$pkgdir/usr/share/applications/meowsql.desktop"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/meowsql/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/meowsql/LICENSE"
+}

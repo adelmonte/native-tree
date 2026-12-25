@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=asdbctl
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="a command line utility to change the brightness of one or more Apple Studio Display(s)"
+arch=(x86_64)
+url="https://github.com/juliuszint/asdbctl"
+license=(MIT)
+makedepends=(git rust)
+options=('!lto')
+source=("git+https://github.com/juliuszint/asdbctl#tag=v$pkgver")
+b2sums=('e96cd4c4614f6daec93a871a81f0dd4bf92783bf813c27981e56e011b1a0b1876c818926c52b847fc6723f714196749624ef6b6fab62978cbce516948728bfc8')
+
+prepare() {
+  cd asdbctl
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd asdbctl
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd asdbctl
+  install -Dm755 target/release/asdbctl "$pkgdir/usr/bin/asdbctl"
+  install -Dm644 rules.d/20-asd-backlight.rules "$pkgdir/usr/lib/udev/rules.d/20-asd-backlight.rules"
+  install -Dm644 README.rst "$pkgdir/usr/share/doc/asdbctl/README.rst"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/asdbctl/LICENSE"
+}

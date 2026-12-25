@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=audiobookconverter-bin
+pkgver=6.5.2
+pkgrel=1
+pkgdesc="Improved AudioBookConverter based on freeipodsoftware release (mp3 to m4b converter)"
+arch=(x86_64)
+url="https://github.com/yermak/AudioBookConverter"
+license=(GPL2)
+provides=(audiobookconverter)
+options=('!emptydirs' '!strip')
+source=(
+  "https://github.com/yermak/AudioBookConverter/releases/download/version_$pkgver/AudioBookConverter-static-binaries-$pkgver.tar.gz"
+  "audiobookconverter-AudioBookConverter.desktop"
+)
+sha512sums=(
+  'e5262281e268b017be8bf3ab96cd3f1de7ac3bf58164d6b9b47059cd2967b6e332f923a2398b4c2d18061a7e1794d977d7d6d311b7670d426da3c551a4ebbcab'
+  '0ec5a975e0bda41beef42a7b75332a7a6d1e10fede2aeb2a9c89396136d3bd468cd260957fd4022c7a6efe27485a38dbb7e9b0fc6a97c1574f510496dc6acb13'
+)
+
+package() {
+  install -d "$pkgdir/opt/"
+  cp -r "$srcdir/AudioBookConverter" "$pkgdir/opt/audiobookconverter"
+  install -d "$pkgdir/usr/bin"
+  ln -sf /opt/audiobookconverter/bin/AudioBookConverter "$pkgdir/usr/bin/audiobookconverter"
+  cp -dpr --no-preserve=ownership "$pkgdir/opt/audiobookconverter/lib" "$pkgdir/usr/lib"
+  install -Dm644 "$srcdir/audiobookconverter-AudioBookConverter.desktop" \
+    "$pkgdir/usr/share/applications/audiobookconverter.desktop"
+}

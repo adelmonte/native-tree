@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=perl-devel-checkbin
+pkgver=0.04
+pkgrel=1
+pkgdesc="check that a command is available"
+arch=(any)
+url="https://metacpan.org/dist/Devel-CheckBin"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(perl-exporter 'perl-extutils-makemaker>=6.52' perl-parent 'perl>=5.8.1')
+makedepends=('perl-extutils-makemaker>=6.64')
+checkdepends=(perl-file-temp perl-test-simple)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/T/TO/TOKUHIROM/Devel-CheckBin-$pkgver.tar.gz")
+sha256sums=('157f3db59c29ed1d49133a469cee772c885ad4ee64e8692a91b3ebfdbe2fe3e4')
+
+build() {
+  cd "Devel-CheckBin-$pkgver"
+  unset PERL_MM_OPT PERL5LIB PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  perl Makefile.PL NO_PACKLIST=1 NO_PERLLOCAL=1
+  make
+}
+
+check() {
+  export PERL_MM_USE_DEFAULT=1
+  cd "Devel-CheckBin-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  cd "Devel-CheckBin-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+}

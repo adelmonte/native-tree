@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-snakeviz
+pkgver=2.2.2
+pkgrel=1
+pkgdesc="A viewer for Python profiling data"
+arch=(any)
+url="http://jiffyclub.github.io/snakeviz"
+license=(BSD-3-Clause)
+depends=(ipython python python-tornado)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+options=('!emptydirs')
+source=("snakeviz-$pkgver.tar.gz::https://github.com/jiffyclub/snakeviz/archive/v$pkgver.tar.gz")
+sha256sums=('79282847357697b1eacbcb59cece07f0c5993a5ed6f618dd5a73167ec96c09e8')
+
+prepare() {
+  cd "snakeviz-$pkgver"
+  printf '%s\n' '	[tool.setuptools]' '	packages= ["snakeviz"]' >> pyproject.toml
+}
+
+build() {
+  cd "snakeviz-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "snakeviz-$pkgver/"
+  python -m installer --destdir="$pkgdir/" dist/*.whl
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/python-snakeviz/LICENSE.txt"
+}

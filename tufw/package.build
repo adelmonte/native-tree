@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=tufw
+pkgver=0.2.8
+pkgrel=1
+pkgdesc="Terminal UI for ufw"
+arch=(x86_64)
+url="https://github.com/peltho/tufw"
+license=(MIT)
+depends=(ufw)
+makedepends=(go)
+source=("tufw-$pkgver.tar.gz::https://github.com/peltho/tufw/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('ad4693be3ddd0e27d4329401ad1e10f66188c7388688b05fa62c71324efdd009')
+
+prepare() {
+  cd "tufw-$pkgver"
+  mkdir -p build
+  go mod download -modcacherw
+}
+
+build() {
+  cd "tufw-$pkgver"
+  go build -trimpath -buildmode=pie -mod=readonly -modcacherw -ldflags \
+    "-linkmode external -extldflags \"$LDFLAGS\"" -o build/tufw cmd/tufw/main.go
+}
+
+package() {
+  cd "tufw-$pkgver"
+  install -Dm755 build/tufw "$pkgdir/usr/bin/tufw"
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/tufw/LICENSE.txt"
+}

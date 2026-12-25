@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=typespeed
+pkgver=0.6.5
+pkgrel=1
+pkgdesc="Test your typing speed, and get your fingers' CPS."
+arch=(x86_64)
+url="http://typespeed.sourceforge.net"
+license=(GPL)
+depends=(ncurses)
+backup=(var/games/typespeed.score)
+source=("https://downloads.sourceforge.net/sourceforge/typespeed/typespeed-$pkgver.tar.gz")
+sha256sums=('5c860385ceed8a60f13217cc0192c4c2b4705c3e80f9866f7d72ff306eb72961')
+
+build() {
+  cd "typespeed-$pkgver"
+  CFLAGS=' -fcommon' ./configure --prefix=/usr --localstatedir=/var --sysconfdir=/etc
+  make
+}
+
+package() {
+  cd "typespeed-$pkgver"
+  make DESTDIR="$pkgdir" install
+  chmod g+s "$pkgdir/usr/bin/typespeed"
+  chmod 660 "$pkgdir/var/games/typespeed.score"
+}

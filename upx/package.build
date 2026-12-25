@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=upx
+pkgver=5.2.0
+pkgrel=1
+pkgdesc="Extendable, high-performance executable packer for several executable formats"
+arch=(x86_64)
+url="https://github.com/upx/upx"
+license=(custom GPL-2.0-or-later)
+depends=(gcc-libs glibc)
+makedepends=(cmake git perl)
+source=("git+https://github.com/upx/upx.git#commit=034b6d0d81c53998c07ad6f34bfead6f5c5445ce")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S $pkgname \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd $pkgname
+  install -Dm644 COPYING LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=uniffi-bindgen
+pkgver=0.33.0
+pkgrel=1
+pkgdesc="Multi-language bindings generator for Rust"
+arch=(x86_64)
+url="https://mozilla.github.io/uniffi-rs"
+license=(MPL-2.0)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/mozilla/uniffi-rs.git#commit=39baae76c21fc47603f890d702072254592f7dd8")
+sha256sums=('SKIP')
+
+prepare() {
+  cd uniffi-rs
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd uniffi-rs
+  cargo build --release --locked --offline -p uniffi --features cli
+}
+
+package() {
+  cd uniffi-rs
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=rblake2sum
+pkgver=0.3.1
+pkgrel=1
+pkgdesc="Recursive blake2 digest (hash) of a file-system path"
+arch=(x86_64)
+url="https://github.com/crev-dev/rblake2sum"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/crev-dev/rblake2sum.git#commit=cdbaba9f198bd28bfad2fbc17011ce5c8c7ad957")
+sha256sums=('SKIP')
+
+prepare() {
+  cd rblake2sum
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd rblake2sum
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd rblake2sum
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

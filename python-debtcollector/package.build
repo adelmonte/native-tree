@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-debtcollector
+pkgver=3.2.0
+pkgrel=1
+pkgdesc="A collection of Python deprecation patterns and strategies that help you collect your technical debt in a non-destructive manner."
+arch=(any)
+url="https://docs.openstack.org/developer/debtcollector"
+license=(Apache-2.0)
+depends=(python-wrapt)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-pbr
+  python-setuptools
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/d/debtcollector/debtcollector-$pkgver.tar.gz")
+sha256sums=('8e90c35119009c35e94f0c5b101f61d1eb91c614655ce4dd5b9c6f50bb8f090f')
+
+build() {
+  cd debtcollector-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd debtcollector-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

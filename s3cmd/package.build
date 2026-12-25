@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=s3cmd
+pkgver=2.4.0
+pkgrel=1
+pkgdesc="A command line client for Amazon S3"
+arch=(any)
+url="https://s3tools.org/s3cmd"
+license=(GPL-2.0-only)
+depends=(python-dateutil python-magic)
+makedepends=(git python-build python-installer python-wheel python-setuptools)
+optdepends=('gnupg: encrypted file storage')
+source=("https://files.pythonhosted.org/packages/source/s/s3cmd/s3cmd-$pkgver.tar.gz")
+sha256sums=('6b567521be1c151323f2059c8feec85ded96b6f184ff80535837fea33798b40b')
+
+build() {
+  cd s3cmd-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd s3cmd-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 s3cmd.1 "$pkgdir"/usr/share/man/man1/s3cmd.1
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=hunspell-si
+pkgver=2012.09.01
+pkgrel=1
+pkgdesc="Sinhala dictionary for Hunspell"
+arch=(any)
+url="https://github.com/LibreOffice/dictionaries"
+license=(GPL3)
+optdepends=('hunspell: the spell checking libraries and apps')
+provides=(hunspell-dictionary)
+source=(
+  "hunspell-si-$pkgver.aff::https://raw.githubusercontent.com/LibreOffice/dictionaries/a4473e06b56bfe35187e302754f6baaa8d75e54f/si_LK/si_LK.aff"
+  "hunspell-si-$pkgver.dic::https://raw.githubusercontent.com/LibreOffice/dictionaries/a4473e06b56bfe35187e302754f6baaa8d75e54f/si_LK/si_LK.dic"
+)
+b2sums=(
+  'aabca563c98074dc7d1c75331d1faec55e92543c169d821cba600c53497bccb938c6ad5c545d8632925398c6a1eb865377a6b2bcf5ac45de4119e2ff9100c1e1'
+  'deceaa13d683543bc40d1c66dbf52b7f47e0da9377a591ab580b201a1597f2cffe851de34c402bbf23bfff0097b9bf42cf8b3c6804141dc52186c2448fdefff9'
+)
+
+package() {
+  install -d "$pkgdir/usr/share/hunspell"
+  for suf in aff dic; do
+    install -Dm644 "hunspell-si-$pkgver.$suf" "$pkgdir/usr/share/hunspell/si_LK.$suf"
+  done
+  install -d "$pkgdir/usr/share/myspell/dicts"
+  for file in "$pkgdir/usr/share/hunspell/"*; do
+    ln -s "/usr/share/hunspell/$(basename "$file")" "$pkgdir/usr/share/myspell/dicts/"
+  done
+}

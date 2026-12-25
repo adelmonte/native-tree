@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=rana
+pkgver=0.5.5
+pkgrel=1
+pkgdesc="Nostr public key mining tool"
+arch=(x86_64)
+url="https://github.com/grunch/rana"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/grunch/rana.git#commit=9eadfca703de286fd43c047e622d07d7d9151878")
+sha256sums=('SKIP')
+
+prepare() {
+  cd rana
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd rana
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd rana
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

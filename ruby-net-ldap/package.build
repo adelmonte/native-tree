@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-net-ldap
+pkgver=0.20.0
+pkgrel=1
+pkgdesc="Pure Ruby LDAP library"
+arch=(any)
+url="https://github.com/ruby-ldap/ruby-net-ldap"
+license=(MIT)
+depends=(ruby ruby-base64 ruby-ostruct)
+makedepends=(rubygems ruby-rdoc)
+options=('!emptydirs')
+source=("https://github.com/ruby-ldap/ruby-net-ldap/archive/v$pkgver.tar.gz")
+sha256sums=('dd3d447815881fcfad481eeab341d91c351bb21d2de835193664d9bbb1db9638')
+
+build() {
+  cd "ruby-net-ldap-$pkgver"
+  gem build net-ldap.gemspec
+  gem install --local --verbose --ignore-dependencies --no-user-install --install-dir \
+    "tmp_install/$(gem env gemdir)" --bindir tmp_install/usr/bin "net-ldap-$pkgver.gem"
+  rm --recursive "tmp_install/$(gem env gemdir)/cache/" \
+    "tmp_install/$(gem env gemdir)/gems/net-ldap-$pkgver/vendor/" \
+    "tmp_install/$(gem env gemdir)/doc/net-ldap-$pkgver/ri/ext/"
+  find "tmp_install/$(gem env gemdir)/gems/" -type f \( -iname '*.o' -o -iname '*.c' -o -iname \
+    '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
+  find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
+    gem_make.out \) -delete
+}
+
+package() {
+  cd "ruby-net-ldap-$pkgver"
+  cp --archive tmp_install/* "$pkgdir"
+  install -Dm644 License.rdoc "$pkgdir/usr/share/licenses/ruby-net-ldap/LICENSE"
+  install -Dm644 README.rdoc "$pkgdir/usr/share/doc/ruby-net-ldap/README.rdoc"
+}

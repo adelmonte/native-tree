@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=postdad
+pkgver=0.3.1
+pkgrel=1
+pkgdesc="fast API client for your terminal"
+arch=(x86_64)
+url="https://github.com/mega123-art/PostDad"
+license=(MIT)
+depends=(openssl oniguruma)
+makedepends=(cargo)
+source=("https://github.com/mega123-art/PostDad/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('60c77de366be6116cc67b425ebe4fe031c51fa35788faecb99343f4123506a5200166657cc3712c5a3325576c5539a7758ae4f28e23799a0e6be189b6a2e14da')
+
+prepare() {
+  cd "PostDad-$pkgver"
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd "PostDad-$pkgver"
+  export CARGO_TARGET_DIR=target
+  RUSTONIG_DYNAMIC_LIBONIG=1 cargo build --frozen --release --all-features --verbose
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "PostDad-$pkgver"
+  cargo test --frozen --all-features || true
+}
+
+package() {
+  cd "PostDad-$pkgver"
+  install -d "$pkgdir/usr/bin/"
+  install -Dm755 target/release/PostDad "$pkgdir/usr/bin/postdad"
+  for i in *.md; do
+    install -Dm644 "$i" "$pkgdir/usr/share/doc/postdad"
+  done
+}

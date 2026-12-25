@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-pysmt
+pkgver=0.9.6
+pkgrel=1
+pkgdesc="Solver-agnostic library for SMT Formulae manipulation and solving"
+arch=(any)
+url="https://github.com/pysmt/pysmt"
+license=(Apache-2.0)
+depends=(python python-z3-solver)
+makedepends=(python-build python-installer python-wheel python-setuptools)
+source=("https://files.pythonhosted.org/packages/source/p/pysmt/PySMT-$pkgver.tar.gz")
+sha256sums=('e101927b65d66f7929ce9bfc4ad2d1e6914449575807fa37e9c810934c8a5d09')
+
+build() {
+  cd PySMT-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd PySMT-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE NOTICE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=ssh-list
+pkgver=1.5.0
+pkgrel=1
+pkgdesc="A SSH connection manager with a TUI interface"
+arch=(x86_64)
+url="https://github.com/akinoiro/ssh-list"
+license=(GPL-3.0-or-later)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("ssh-list-$pkgver.tar.gz::https://github.com/akinoiro/ssh-list/archive/v$pkgver.tar.gz")
+sha256sums=('edc37f3fba6780e762027a82fa8508e2a9d01351e3402db81de263d47a22d8ae')
+
+prepare() {
+  cd "ssh-list-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "ssh-list-$pkgver"
+  cargo build --release --frozen
+}
+
+check() {
+  cd "ssh-list-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "ssh-list-$pkgver"
+  install -Dm755 target/release/ssh-list "$pkgdir/usr/bin/ssh-list"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/ssh-list"
+}

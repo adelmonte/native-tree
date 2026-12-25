@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=sprofile
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="A tool for accessing your spotify statistics without ever leaving the terminal"
+arch=(x86_64)
+url="https://github.com/goodboyneon/sprofile"
+license=(MIT)
+depends=('nodejs>=18' rust cargo)
+makedepends=(git)
+source=("sprofile-$pkgver.tar.gz::https://github.com/goodboyneon/sprofile/archive/v$pkgver.tar.gz")
+sha256sums=('453464c1b1a7d25bf4e75ea7222e5cf2aab766469adb0afab8d8f5d999ea50c6')
+
+prepare() {
+  cd "sprofile-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "sprofile-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  cd "sprofile-$pkgver"
+  install -Dm755 target/release/sprofile "$pkgdir/usr/bin/sprofile"
+}

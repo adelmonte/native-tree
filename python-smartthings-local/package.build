@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-smartthings-local
+pkgver=0.1.27
+pkgrel=1
+pkgdesc="Local control of Samsung SmartThings appliances over cert-authenticated CoAP-DTLS. No cloud! Python library + Home Assistant MQTT bridge demo"
+arch=(any)
+url="https://github.com/QuiteYellow/SmartThings-Local"
+license=(MIT)
+depends=(python python-cbor2 python-pyopenssl)
+makedepends=(python-hatch-vcs python-hatchling git python-build python-installer)
+source=("git+https://github.com/QuiteYellow/SmartThings-Local.git#commit=cd873c592acb168ae6f01b4651bbb9f53f807bc7")
+sha256sums=('SKIP')
+
+build() {
+  cd SmartThings-Local
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd SmartThings-Local
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

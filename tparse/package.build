@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=tparse
+pkgver=0.20.1
+pkgrel=1
+pkgdesc="CLI tool for summarizing go test output. Pipe friendly. CI/CD friendly"
+arch=(x86_64)
+url="https://github.com/mfridman/tparse"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/mfridman/tparse.git#commit=18292d8dccc28b703c82a1c6b858c661a4905aa0")
+sha256sums=('SKIP')
+
+prepare() {
+  cd tparse
+  go mod download -modcacherw
+}
+
+build() {
+  cd tparse
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X main.version=$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd tparse
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

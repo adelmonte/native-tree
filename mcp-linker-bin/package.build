@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=mcp-linker-bin
+pkgver=2.10.0
+pkgrel=1
+pkgdesc="Desktop manager for adding and syncing MCP servers across AI clients"
+arch=(x86_64)
+url="https://github.com/milisp/mcp-linker"
+license=(AGPL-3.0-or-later)
+depends=(webkit2gtk-4.1 gtk3)
+optdepends=('xdg-utils: open external URLs from the desktop environment')
+provides=(mcp-linker)
+conflicts=(mcp-linker)
+options=('!strip')
+source=(
+  "MCPLinker_${pkgver}_amd64.deb::https://github.com/milisp/mcp-linker/releases/download/v${pkgver}/MCPLinker_${pkgver}_amd64.deb"
+  "mcp-linker-bin.png::https://raw.githubusercontent.com/milisp/mcp-linker/v$pkgver/src-tauri/icons/128x128.png"
+  "mcp-linker-bin.desktop"
+)
+sha256sums=(
+  '8283dc9ac56e7a6142ee2c02732d34235b6ac2c5d088b7e1bb85e60ca8559264'
+  '17b717623d714585d43fe064157261bc48f93f48aea176eabdee2cf8905b8ab5'
+  '2e4f5fdb709e1bed4bb0c797639c7fe2b41cd638abfa491923fedba6e35949e9'
+)
+
+package() {
+  rm -rf "$srcdir/deb-extract"
+  mkdir -p "$srcdir/deb-extract"
+  bsdtar -xf "$srcdir/MCPLinker_${pkgver}_amd64.deb" -C "$srcdir/deb-extract"
+  bsdtar -xf "$srcdir/deb-extract/data.tar.gz" -C "$srcdir/deb-extract"
+  install -Dm755 "$srcdir/deb-extract/usr/bin/mcp-linker" "$pkgdir/usr/bin/mcp-linker-bin"
+  install -Dm644 "$srcdir/mcp-linker-bin.desktop" "$pkgdir/usr/share/applications/mcp-linker-bin.desktop"
+  install -Dm644 "$srcdir/mcp-linker-bin.png" "$pkgdir/usr/share/pixmaps/mcp-linker-bin.png"
+  printf '%s\n' 'This package repackages the upstream MCP Linker .deb binary for native.' \
+    'It installs the native dynamic binary instead of the upstream AppImage to avoid Wayland/EGL startup failures.' \
+    'Upstream project: https://github.com/milisp/mcp-linker' > \
+    "$pkgdir/usr/share/licenses/mcp-linker-bin/README.Arch"
+}

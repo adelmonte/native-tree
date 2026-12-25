@@ -1,0 +1,55 @@
+# Maintainer: adelmonte
+
+pkgname=perl-file-moreutil
+pkgver=0.628
+pkgrel=1
+pkgdesc="File-related utilities"
+arch=(any)
+url="https://metacpan.org/release/File-MoreUtil"
+license=(PerlArtistic GPL)
+depends=('perl>=5.10.1')
+checkdepends=('perl-file-slurper>=0' 'perl-file-chdir>=0')
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/P/PE/PERLANCAR/File-MoreUtil-$pkgver.tar.gz")
+sha512sums=('ec74c06f506196222b464c3636a422077d73ad72d5c70c95c0860ff9bedfec90baea72ae58282560e7caa6a989bf972053b5a60d625ef2d35cdc21cedb166789')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/File-MoreUtil-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "File-MoreUtil-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "File-MoreUtil-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

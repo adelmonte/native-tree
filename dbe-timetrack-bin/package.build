@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=dbe-timetrack-bin
+pkgver=5.19.1
+pkgrel=1
+pkgdesc="Simple, offline-first desktop application to track your time on different projects and tasks."
+arch=(x86_64)
+url="https://github.com/dont-be-evil-company/timetrack"
+license=(MIT)
+depends=(nss at-spi2-core libxss gtk3 alsa-lib libxtst)
+provides=(timetrack)
+conflicts=(timetrack)
+source=("https://github.com/dont-be-evil-company/timetrack/releases/download/v$pkgver/timetrack_amd64.deb")
+sha256sums=('d8828e0e23e9f901c095472d0f98f885bd06e43444ca7d767189a4604204e2aa')
+
+package() {
+  if [[ -f data.tar.xz ]]; then
+    bsdtar -xf data.tar.xz -C "$pkgdir"
+  else
+    bsdtar -xf data.tar.gz -C "$pkgdir"
+  fi
+  install -d "$pkgdir/usr/bin"
+  ln -sf /opt/timetrack/timetrack "$pkgdir/usr/bin/timetrack"
+  if [[ -f "$pkgdir/opt/timetrack/chrome-sandbox" ]]; then
+    chmod 4755 "$pkgdir/opt/timetrack/chrome-sandbox"
+  fi
+}

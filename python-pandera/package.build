@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-pandera
+pkgver=0.33.1
+pkgrel=1
+pkgdesc="Light-weight, flexible, and expressive statistical data testing library"
+arch=(any)
+url="https://pandera.readthedocs.io"
+license=(MIT)
+depends=(
+  python
+  python-packaging
+  python-pydantic
+  python-typeguard
+  python-typing_extensions
+  python-typing_inspect
+)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/unionai-oss/pandera.git#commit=62f55e2dccf0a199cfe4d6ce3eda0c1d29e2e4e6")
+sha256sums=('SKIP')
+
+build() {
+  cd pandera
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pandera
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

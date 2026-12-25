@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=fscan
+pkgver=2.2.4
+pkgrel=1
+pkgdesc="An intranet comprehensive scanning tool"
+arch=(x86_64)
+url="https://github.com/shadow1ng/fscan"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+source=("fscan-$pkgver.tar.gz::https://github.com/shadow1ng/fscan/archive/v$pkgver.tar.gz")
+sha256sums=('5d99c0a86eedf193b9c3844eb198f35ce1588f2b39eea622e86c7cc9d0b0a0bb')
+
+prepare() {
+  cd "fscan-$pkgver"
+  mkdir -p build/
+  go mod download -modcacherw
+}
+
+build() {
+  cd "fscan-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o build .
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "fscan-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "fscan-$pkgver"
+  install -Dm755 build/fscan -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/fscan/"
+  install -Dm644 *.md -t "$pkgdir/usr/share/doc/fscan/"
+}

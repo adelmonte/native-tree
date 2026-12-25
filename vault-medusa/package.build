@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=vault-medusa
+pkgver=0.7.3
+pkgrel=1
+pkgdesc="Cli tool for importing and exporting Hashicorp Vault secrets"
+arch=(x86_64)
+url="https://github.com/jonasvinther/medusa"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/jonasvinther/medusa.git#commit=4c2237db8123d83db964313c78e63c63f2807acd")
+sha256sums=('SKIP')
+
+prepare() {
+  cd medusa
+  go mod download -modcacherw
+}
+
+build() {
+  cd medusa
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd medusa
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

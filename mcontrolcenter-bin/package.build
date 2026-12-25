@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=mcontrolcenter-bin
+pkgver=0.5.1
+pkgrel=1
+pkgdesc="An application that allows you to change the settings of MSI laptops"
+arch=(x86_64)
+url="https://github.com/dmitry-s93/MControlCenter"
+license=(GPL3)
+depends=(qt6-base hicolor-icon-theme)
+provides=(mcontrolcenter)
+conflicts=(mcontrolcenter)
+source=("https://github.com/dmitry-s93/MControlCenter/releases/download/$pkgver/MControlCenter-$pkgver-bin.tar.gz")
+b2sums=('035418730da0b5aaf4c104906608ca24d075b3397bae3ceb2a5c8c62d08acc8da00573a17c457e91003283f53d15e1571bff9f827614bf29e85c7616f21709d7')
+
+prepare() {
+  echo ec_sys > mcontrolcenter-bin-kmod.conf
+  echo 'options ec_sys write_support=1' > mcontrolcenter-bin-opts.conf
+}
+
+package() {
+  install -Dm644 mcontrolcenter-bin-kmod.conf "$pkgdir/usr/lib/modules-load.d/mcontrolcenter.conf"
+  install -Dm644 mcontrolcenter-bin-opts.conf "$pkgdir/usr/lib/modprobe.d/mcontrolcenter.conf"
+  cd "MControlCenter-$pkgver-bin/app/"
+  install -Dm755 mcontrolcenter "$pkgdir/usr/bin/mcontrolcenter"
+  install -Dm644 mcontrolcenter.desktop "$pkgdir/usr/share/applications/mcontrolcenter.desktop"
+  install -Dm644 mcontrolcenter.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/mcontrolcenter.svg"
+  install -Dm755 mcontrolcenter-helper "$pkgdir/usr/libexec/mcontrolcenter-helper"
+  install -Dm644 mcontrolcenter-helper.conf "$pkgdir/usr/share/dbus-1/system.d/mcontrolcenter-helper.conf"
+  install -Dm644 mcontrolcenter.helper.service \
+    "$pkgdir/usr/share/dbus-1/system-services/mcontrolcenter.helper.service"
+}

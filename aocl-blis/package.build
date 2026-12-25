@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=aocl-blis
+pkgver=6.0.0
+pkgrel=1
+pkgdesc="BLAS-like Library Instantiation Software Framework, AOCL branding"
+arch=(x86_64)
+url="https://github.com/amd/blis"
+license=(custom)
+depends=(gcc-libs)
+makedepends=(python cmake ninja gcc-fortran)
+provides=(blas cblas)
+conflicts=(blas cblas)
+source=("aocl-blis-$pkgver.tar.gz::https://github.com/amd/blis/archive/$pkgver.tar.gz")
+sha256sums=('d557b648dcd0623e18e8266e9ae1b06b7af542aad5d5238a36d841295a144b3a')
+
+prepare() {
+  cd "blis-$pkgver"
+  sed -i 's/"-D_FORTIFY_SOURCE=.\+" //' -s CMakeLists.txt
+  cmake . -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DENABLE_BLAS=ON -DENABLE_CBLAS=ON \
+    -DENABLE_ADDON=aocl_gemm -DENABLE_THREADING=openmp -DBLIS_CONFIG_FAMILY=amdzen
+}
+
+build() {
+  cd "blis-$pkgver"
+  cmake --build . --config Release
+}
+
+package() {
+  cd "blis-$pkgver"
+  DESTDIR="$pkgdir" ninja install
+  ln -s /usr/lib/libblis-mt.so "$pkgdir/usr/lib/libblas.so"
+  ln -s /usr/lib/libblis-mt.so "$pkgdir/usr/lib/libblas.so.3"
+  ln -s /usr/lib/libblis-mt.so "$pkgdir/usr/lib/libcblas.so"
+  ln -s /usr/lib/libblis-mt.so "$pkgdir/usr/lib/libcblas.so.3"
+  ln -s /usr/lib/pkgconfig/blis.pc "$pkgdir/usr/lib/pkgconfig/blas.pc"
+  ln -s /usr/lib/pkgconfig/blis.pc "$pkgdir/usr/lib/pkgconfig/cblas.pc"
+}

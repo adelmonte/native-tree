@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=fw
+pkgver=2.21.0
+pkgrel=1
+pkgdesc="Workspace productivity booster"
+arch=(x86_64)
+url="https://github.com/brocode/fw"
+license=(custom:WTFPL)
+depends=(fzf)
+makedepends=(cargo)
+options=('!lto')
+source=("fw-$pkgver.tar.gz::https://github.com/brocode/fw/archive/v$pkgver.tar.gz")
+sha256sums=('9a8b3b1f483118597e07de9561c0fac3412b896aa950243726ef553a705561ac')
+
+prepare() {
+  cd "fw-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "fw-$pkgver"
+  cargo build --offline --release --locked --all-features
+  cd man
+  cargo run --offline > fw.1
+}
+
+check() {
+  cd "fw-$pkgver"
+  cargo test --offline --release --locked
+}
+
+package() {
+  cd "fw-$pkgver"
+  install -Dm755 target/release/fw -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/fw"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/fw"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/fw"
+  install -Dm644 man/fw.1 "$pkgdir/usr/share/man/man1/fw.1"
+}

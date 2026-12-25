@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=ghdump
+pkgver=0.2.2
+pkgrel=1
+pkgdesc="Export GitHub issues, pull requests, and discussions through customizable templates"
+arch=(x86_64)
+url="https://github.com/drupol/ghdump"
+license=(EUPL-1.2)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/drupol/ghdump.git#commit=2f57623d8122811a5681378c8569a4111e26fcac")
+sha256sums=('SKIP')
+
+prepare() {
+  cd ghdump
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd ghdump
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd ghdump
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

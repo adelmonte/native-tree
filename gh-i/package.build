@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=gh-i
+pkgver=0.0.10
+pkgrel=1
+pkgdesc="Search github issues interactively"
+arch=(x86_64)
+url="https://github.com/gennaro-tedesco/gh-i"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/gennaro-tedesco/gh-i.git#commit=d6ed920f5563ad2045df1a9d0003a6832513747a")
+sha256sums=('SKIP')
+
+prepare() {
+  cd gh-i
+  go mod download -modcacherw
+}
+
+build() {
+  cd gh-i
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd gh-i
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

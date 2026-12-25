@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=rotonda
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="Composable, programmable BGP Engine"
+arch=(x86_64)
+url="https://github.com/NLnetLabs/rotonda"
+license=(MPL-2.0)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/NLnetLabs/rotonda.git#commit=727f05e92b32601c60a7d68688566df8a0c36428")
+sha256sums=('SKIP')
+
+prepare() {
+  cd rotonda
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd rotonda
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd rotonda
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

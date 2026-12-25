@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-nethsm-sdk-py
+pkgver=3.1.0
+pkgrel=1
+pkgdesc="Client-side Python SDK for NetHSM"
+arch=(any)
+url="https://github.com/Nitrokey/nethsm-sdk-py"
+license=(Apache-2.0)
+depends=(
+  python
+  python-certifi
+  python-cryptography
+  python-dateutil
+  python-typing_extensions
+  python-urllib3
+)
+makedepends=(python-build python-poetry-core python-installer python-wheel git)
+provides=(python-nethsm)
+source=("git+https://github.com/Nitrokey/nethsm-sdk-py.git#commit=5d58e6fbb5d9632055cb0a3af00209b4fb08ed7e")
+sha256sums=('SKIP')
+
+build() {
+  cd nethsm-sdk-py
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd nethsm-sdk-py
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

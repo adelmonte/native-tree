@@ -8,9 +8,10 @@ pkgdesc="Wayland compositor and control tools for UKUI"
 arch=(x86_64)
 license=('MIT')
 url="https://gitee.com/openkylin/kylin-wayland-compositor"
+choices=('+unwind: backtraces through libunwind')
 depends=('libglvnd-glx' 'cairo' 'glib2' 'glibc' 'json-c' 'libdisplay-info' 'libdrm' 'libei'
          'libepoxy' 'libglvnd' 'libinput' 'libjpeg-turbo' 'libpng' 'librsvg'
-         'libunwind' 'libxcb' 'libxkbcommon' 'mesa' 'openssl' 'pango' 'pixman'
+         $(pick unwind 'libunwind') 'libxcb' 'libxkbcommon' 'mesa' 'openssl' 'pango' 'pixman'
          libudev 'wayland' 'wlroots0.20')
 makedepends=('git' 'hwdata' 'meson' 'scdoc' 'vulkan-headers' 'wayland-protocols')
 source=("git+https://gitee.com/openkylin/kylin-wayland-compositor.git#tag=debian/$pkgver-1")
@@ -47,7 +48,7 @@ build() {
   buildbot-meson kylin-wayland-compositor build \
     -Dexamples=false \
     -Dukui_theme=true \
-    -Dlibunwind=enabled \
+    $(pick unwind -Dlibunwind=enabled -Dlibunwind=disabled) \
     -Dnls=enabled
   meson compile -C build
 }

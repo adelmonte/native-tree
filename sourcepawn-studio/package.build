@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=sourcepawn-studio
+pkgver=8.1.8
+pkgrel=1
+pkgdesc="LSP implementation for the SourcePawn programming language written in Rust"
+arch=(x86_64)
+url="https://sarrus1.github.io/sourcepawn-studio/"
+license=(MIT)
+depends=(glibc openssl zstd)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/Sarrus1/sourcepawn-studio.git#commit=69ca16152b27d5734c2e5a876911021900b29f19")
+sha256sums=('SKIP')
+
+prepare() {
+  cd sourcepawn-studio
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd sourcepawn-studio
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd sourcepawn-studio
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=gitfetch
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="A command-line GitHub contribution visualization tool written in Rust inspired by Neofetch"
+arch=(x86_64)
+url="https://github.com/FabricSoul/gitfetch"
+license=(GPL3)
+makedepends=(rust cargo gcc base-devel)
+options=('!lto')
+source=("gitfetch-$pkgver.tar.gz::https://github.com/FabricSoul/gitfetch/archive/$pkgver.tar.gz")
+sha256sums=('7931778c658de43fa4d85864f4fb7ee22a32000cbbf95fc2a73d6f60721622d5')
+
+prepare() {
+  cd "gitfetch-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "gitfetch-$pkgver"
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd "gitfetch-$pkgver"
+  install -Dm755 target/release/gitfetch "$pkgdir/usr/bin/gitfetch"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/gitfetch/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/gitfetch/README.md"
+}

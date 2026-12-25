@@ -7,10 +7,11 @@ pkgdesc="File metadata, text, and thumbnail extraction library for UKUI"
 arch=(x86_64)
 license=('GPL-3.0-or-later' 'LGPL-2.1-or-later' 'LGPL-2.1-only OR LGPL-3.0-only')
 url="https://gitee.com/openkylin/ukui-file-metadata"
+choices=('+qt: a Qt window')
 depends=('ffmpeg' 'glibc' 'leptonica' 'libgcc' 'libstdc++' 'minizip' 'poppler-qt6'
-         'qt6-base' 'qt6-imageformats' 'qt6-svg' 'shared-mime-info' 'taglib'
+         $(pick qt 'qt6-base') 'qt6-imageformats' $(pick qt 'qt6-svg') 'shared-mime-info' 'taglib'
          'tesseract' 'tesseract-data-chi_sim' 'uchardet' 'zlib')
-makedepends=('cmake' 'git' 'ninja' 'qt6-tools')
+makedepends=('cmake' 'git' 'ninja' $(pick qt 'qt6-tools'))
 provides=('libukui-file-metadata.so')
 source=("git+https://gitee.com/openkylin/ukui-file-metadata.git#tag=debian/$pkgver-1"
         'ukui-file-metadata.xml')
@@ -51,7 +52,7 @@ build() {
     -DCMAKE_BUILD_TYPE=None \
     -DCMAKE_INSTALL_PREFIX=/usr \
     -DCMAKE_INSTALL_LIBDIR=lib \
-    -DBUILD_WITH_QT6=ON \
+    $(pick qt -DBUILD_WITH_QT6=ON -DBUILD_WITH_QT6=OFF) \
     -DBUILD_TESTING=ON
   cmake --build build
 }

@@ -1,0 +1,21 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-pry
+pkgver=0.16.1
+pkgrel=1
+pkgdesc="A runtime developer console and IRB alternative with powerful introspection capabilities"
+arch=(any)
+url="https://pry.github.io/"
+license=(MIT)
+depends=(ruby ruby-coderay ruby-method_source ruby-reline)
+makedepends=(git)
+options=('!emptydirs')
+source=("https://rubygems.org/downloads/pry-$pkgver.gem")
+sha256sums=('d92d82c86e7f2dc34beec6d2892d5cf5ea517eea22eed3ceabb38ee62a98accc')
+
+package() {
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin "$srcdir/pry-$pkgver.gem"
+  rm "$pkgdir$gems/cache/"*.gem
+}

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=dbeaver-ce-jre-bin
+pkgver=26.3.1
+pkgrel=1
+pkgdesc="Free universal SQL Client for developers and database administrators (community edition, with bundled JRE)"
+arch=(x86_64)
+url="https://dbeaver.io/"
+license=(Apache-2.0)
+depends=(gtk3 gtk-update-icon-cache libsecret)
+provides=(dbeaver)
+conflicts=(dbeaver dbeaver-ce-bin)
+options=('!strip')
+source=(
+  "https://github.com/dbeaver/dbeaver/releases/download/$pkgver/dbeaver-ce-$pkgver-linux-x86_64.tar.gz"
+  "dbeaver-ce.desktop"
+)
+sha256sums=(
+  '3de6a4d26b847809701ba2c78bffb2691716b4ae73e8b59d9ad401462e465899'
+  'b0109ef77ba87bb12e673ee447b4ca0c762182ae558099d5943990280e72601e'
+)
+
+package() {
+  install -d "$pkgdir/opt"
+  cp -r dbeaver "$pkgdir/opt/dbeaver"
+  install -d "$pkgdir/usr/bin"
+  install -d "$pkgdir/usr/share/applications"
+  install -d "$pkgdir/usr/share/pixmaps"
+  ln -s /opt/dbeaver/dbeaver "$pkgdir/usr/bin/dbeaver"
+  install -Dm755 "$srcdir/dbeaver-ce.desktop" -t "$pkgdir/usr/share/applications"
+  install -Dm755 "$srcdir/dbeaver/dbeaver.png" -t "$pkgdir/usr/share/pixmaps"
+}

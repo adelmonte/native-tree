@@ -7,10 +7,12 @@ pkgdesc="Simple GObject-based library to parse and save a host of playlist forma
 url="https://gitlab.gnome.org/GNOME/totem-pl-parser"
 license=(LGPL-2.0-or-later)
 arch=(x86_64)
+choices=('+doc: its documentation'
+         '+archive: read archives')
 depends=(
   glib2
   glibc
-  libarchive
+  $(pick archive libarchive)
   libgcc
   libgcrypt
   libxml2
@@ -20,7 +22,7 @@ makedepends=(
   git
   glib2-devel
   gobject-introspection
-  gtk-doc
+  $(pick doc gtk-doc)
   meson
 )
 checkdepends=(
@@ -43,8 +45,8 @@ prepare() {
 
 build() {
   local meson_options=(
-    -D enable-gtk-doc=true
-    -D enable-libarchive=yes
+    -D $(pick doc enable-gtk-doc=true enable-gtk-doc=false)
+    -D $(pick archive enable-libarchive=yes enable-libarchive=no)
     -D enable-libgcrypt=yes
     -D enable-uchardet=yes
   )

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=envy-tui
+pkgver=0.1.4
+pkgrel=1
+pkgdesc="A Terminal User Interface (TUI) manager for EnvyControl"
+arch=(x86_64)
+url="https://github.com/tassiovirginio/envy-tui"
+license=(MIT)
+depends=(envycontrol)
+makedepends=(cargo)
+source=("envy-tui-$pkgver.tar.gz::https://github.com/tassiovirginio/envy-tui/archive/v$pkgver.tar.gz")
+sha256sums=('e72cf0213f3e5a88d3ee07a917bc0137c912aef529b10d92af40dda6a0c261b5')
+
+prepare() {
+  cd "envy-tui-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  cd "envy-tui-$pkgver"
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd "envy-tui-$pkgver"
+  install -Dm755 target/release/envy-tui -t "$pkgdir/usr/bin/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/docs/envy-tui/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/envy-tui/"
+}

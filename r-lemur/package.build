@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=r-lemur
+pkgver=1.12.0
+pkgrel=1
+pkgdesc="Latent Embedding Multivariate Regression"
+arch=(x86_64)
+url="https://bioconductor.org/packages/lemur"
+license=(MIT)
+depends=(
+  r-biocgenerics
+  r-biocneighbors
+  r-delayedmatrixstats
+  r-glmgampoi
+  r-hdf5array
+  r-irlba
+  r-limma
+  r-matrixgenerics
+  r-matrixstats
+  r-rcpp
+  r-rlang
+  r-s4vectors
+  r-singlecellexperiment
+  r-summarizedexperiment
+  r-vctrs
+  blas
+)
+makedepends=(r-rcpparmadillo)
+optdepends=(r-biocstyle r-dplyr r-edger r-knitr r-quarto r-testthat r-tidyverse r-uwot)
+source=("https://bioconductor.org/packages/release/bioc/src/contrib/lemur_$pkgver.tar.gz")
+b2sums=('ec4bfc21291794eda37f253b3747eb5ee7556c1613d0c37b91f7cdc7fe2da5ea2ee14de023b97c62c77870988eef85211d58e23bd7803e7bc3845c8bb7260aa9')
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build lemur
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/lemur "$pkgdir/usr/lib/R/library"
+  install -d "$pkgdir/usr/share/licenses/r-lemur"
+  ln -s /usr/lib/R/library/lemur/LICENSE "$pkgdir/usr/share/licenses/r-lemur"
+}

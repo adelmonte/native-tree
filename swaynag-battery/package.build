@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=swaynag-battery
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Shows a message when your battery is discharging"
+arch=(x86_64)
+url="https://github.com/m00qek/swaynag-battery"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/m00qek/swaynag-battery.git#commit=97ff9abf761b0c2aea4e2c2fc835fdd07b35dd3b")
+sha256sums=('SKIP')
+
+prepare() {
+  cd swaynag-battery
+  go mod download -modcacherw
+}
+
+build() {
+  cd swaynag-battery
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd swaynag-battery
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

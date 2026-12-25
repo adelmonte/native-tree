@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=iwdtui
+pkgver=1.0
+pkgrel=1
+pkgdesc="TUI tool for the IWD backend"
+arch=(x86_64)
+url="https://github.com/MatiasGabrielAraoz/IwdTUI"
+license=(MIT)
+depends=(iwd coreutils)
+makedepends=(cargo git)
+source=("iwdtui-$pkgver.tar.gz::https://github.com/MatiasGabrielAraoz/IwdTUI/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('46a16ba99fcb3ce461d7d2221824a41a7fc455cc6261d16e067a6bed62a3365d')
+
+prepare() {
+  cd "IwdTUI-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "IwdTUI-$pkgver"
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd "IwdTUI-$pkgver"
+  install -Dm755 target/release/iwdtui "$pkgdir/usr/bin/iwdtui"
+}

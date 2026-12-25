@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=gocyclo
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="Calculate cyclomatic complexities of functions in Go source code"
+arch=(x86_64)
+url="https://github.com/fzipp/gocyclo"
+license=(BSD-3-Clause)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/fzipp/gocyclo.git#commit=62aa1f84d9ea7d68ecc499a74e98f188f63b650e")
+sha256sums=('SKIP')
+
+build() {
+  cd gocyclo
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=vendor -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd gocyclo
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

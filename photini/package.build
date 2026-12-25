@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=photini
+pkgver=2026.8.0
+pkgrel=1
+pkgdesc="Easy to use digital photograph metadata (Exif, IPTC, XMP) editing application"
+arch=(any)
+url="https://github.com/jim-easterbrook/Photini"
+license=(GPL-3.0-or-later)
+depends=(
+  python
+  pyside6
+  python-cachetools
+  python-platformdirs
+  python-chardet
+  python-exiv2
+  python-filetype
+  python-requests
+  python-requests-oauthlib
+  python-requests-toolbelt
+  python-pyenchant
+  python-gpxpy
+  python-keyring
+  python-pillow
+  python-toml
+)
+makedepends=(python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/jim-easterbrook/Photini.git#commit=11db01151004e407d7355ee44a660b69e65df41f")
+sha256sums=('SKIP')
+
+build() {
+  cd Photini
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd Photini
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

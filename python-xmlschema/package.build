@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=python-xmlschema
+pkgver=4.3.2
+pkgrel=1
+epoch=1
+pkgdesc="An XML Schema validator and decoder"
+arch=(any)
+url="https://github.com/sissaschool/xmlschema"
+license=(MIT)
+depends=(python python-elementpath)
+makedepends=(git python-build python-installer python-wheel python-setuptools)
+optdepends=('python-jinja: for XSD based code generators')
+source=("https://files.pythonhosted.org/packages/source/x/xmlschema/xmlschema-$pkgver.tar.gz")
+sha256sums=('f3b33a21a2b2cdc404ddc3fb599d8bc1dee90b155d547370672e6e684746b8d6')
+
+build() {
+  cd xmlschema-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd xmlschema-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

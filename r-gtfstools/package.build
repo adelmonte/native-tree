@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=r-gtfstools
+pkgver=1.4.0
+pkgrel=1
+pkgdesc="Read, manipulate, analyse and write transit feeds in the General Transit Feed Specification (GTFS) data format"
+arch=(x86_64)
+url="https://cran.r-project.org/package=gtfstools"
+license=(MIT)
+depends=(
+  r-cpp11
+  'r>=2.10'
+  r-checkmate
+  r-cli
+  r-curl
+  r-data.table
+  'r-gtfsio>=1.0.0'
+  r-parallelly
+  r-processx
+  r-sf
+  r-sfheaders
+  r-units
+  r-zip
+)
+optdepends=(r-covr r-ggplot2 r-jsonlite r-knitr r-rmarkdown)
+source=("https://cran.r-project.org/src/contrib/gtfstools_$pkgver.tar.gz")
+b2sums=('232fb973bb8cdf2bdf914c12d4f3e231992816a798cf753e83c65b765a75a853be16f4b0700e393cf251173b0a01bbfa3a731d8ecf83f5b0202cef790efaf810')
+
+build() {
+  mkdir -p "$srcdir/build/"
+  R CMD INSTALL "gtfstools_$pkgver.tar.gz" -l "$srcdir/build/"
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership "$srcdir/build/gtfstools" "$pkgdir/usr/lib/R/library"
+  if [[ -f gtfstools/LICENSE ]]; then
+    install -Dm644 gtfstools/LICENSE "$pkgdir/usr/share/licenses/r-gtfstools/LICENSE"
+  fi
+}

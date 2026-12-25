@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=ttypo
+pkgver=0.1.24
+pkgrel=1
+pkgdesc="Terminal-based typing test"
+arch=(x86_64)
+url="https://github.com/drewja/ttypo"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("ttypo-$pkgver.tar.gz::https://github.com/drewja/ttypo/archive/v$pkgver.tar.gz")
+sha256sums=('22f3af94ab728477270c0fe6ad1bf2083a3d300096cb4ce52e572f94727c62bf')
+
+prepare() {
+  cd "ttypo-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "ttypo-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "ttypo-$pkgver"
+  cargo test --frozen --release
+}
+
+package() {
+  cd "ttypo-$pkgver"
+  install -Dm755 target/release/ttypo -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/ttypo/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/ttypo/"
+}

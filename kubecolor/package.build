@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=kubecolor
+pkgver=0.9.0
+pkgrel=1
+pkgdesc="Colorize your kubectl output"
+arch=(x86_64)
+url="https://github.com/kubecolor/kubecolor"
+license=(MIT)
+depends=(kubectl)
+makedepends=(go)
+source=("https://github.com/kubecolor/kubecolor/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('2b2b9d845f5eadd025c16718c6f0e62557cc345fef1c036292c62f9473964301')
+
+prepare() {
+  cd "kubecolor-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "kubecolor-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export CGO_ENABLED=1
+  export GOFLAGS='-buildmode=pie -mod=readonly -modcacherw -trimpath'
+  go build -ldflags '-compressdwarf=false -linkmode external' .
+}
+
+check() {
+  cd "kubecolor-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export CGO_ENABLED=1
+  export GOFLAGS='-buildmode=pie -mod=readonly -modcacherw -trimpath'
+  go test -ldflags '-compressdwarf=false -linkmode external' -v ./...
+}
+
+package() {
+  cd "kubecolor-$pkgver"
+  install -Dm755 kubecolor "$pkgdir/usr/bin/kubecolor"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/kubecolor"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/kubecolor"
+}

@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=viizeymix
+pkgver=0.8.3
+pkgrel=1
+pkgdesc="VoiceMeeter-style PipeWire mixer, router, gate, and IntelliPan processor"
+arch=(x86_64)
+url="https://github.com/PetLucy/ViiZeyMix"
+license=(GPL-3.0-or-later)
+depends=(python pyside6 pipewire libpipewire wireplumber pipewire-pulse libpulse)
+makedepends=(meson ninja pkgconf)
+source=("viizeymix-$pkgver.tar.gz::https://github.com/PetLucy/ViiZeyMix/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('9efc0c3cd82f0b5bd2d399e9f27870a8839e9e09ce96c11f776b04e729174a0d')
+
+build() {
+  buildbot-meson "ViiZeyMix-$pkgver" build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+  python -m unittest discover -s "ViiZeyMix-$pkgver/tests" -p 'test_*.py' -v
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

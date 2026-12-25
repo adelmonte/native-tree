@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=rsrpc
+pkgver=0.29.0
+pkgrel=1
+pkgdesc="Rust implementation of the Discord RPC server"
+arch=(x86_64)
+url="https://github.com/SpikeHD/rsRPC"
+license=(MIT)
+depends=(glibc openssl)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/SpikeHD/rsRPC.git#commit=8ea7a40edbfd974e35a6ab523fa03aa1411fa504")
+sha256sums=('SKIP')
+
+prepare() {
+  cd rsRPC
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd rsRPC
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd rsRPC
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

@@ -11,6 +11,8 @@ pkgdesc="Simple daemon to allow session software to update firmware"
 arch=(x86_64)
 url='https://github.com/fwupd/fwupd'
 license=(LGPL-2.1-or-later)
+choices=('systemd: report to systemd and its log'
+         'doc: its documentation')
 depends=(
   bash
   curl
@@ -31,6 +33,7 @@ depends=(
   udisks2
   xz
   zlib
+  $(pick systemd systemd-libs)
 )
 makedepends=(
   bash-completion
@@ -52,6 +55,7 @@ makedepends=(
   umockdev
   vala
   valgrind
+  $(pick doc gtk-doc)
 )
 optdepends=(
   "bluez: Update bluetooth devices"
@@ -71,7 +75,7 @@ validpgpkeys=(163EB50119225DB3DF8F49EA17ACBA8DFA970E17) # Richard Hughes
 
 build() {
   local meson_options=(
-    -D docs=disabled
+    -D $(pick doc docs=enabled docs=disabled)
     -D efi_binary=false
     -D supported_build=enabled
     -D p2p_policy=none
@@ -79,7 +83,7 @@ build() {
 
   [[ "$CARCH" != x86_64 && "$CARCH" != i686 ]] && meson_options+=(-D hsi=disabled)
 
-  buildbot-meson -D systemd=disabled -D logind=disabled -D passim=disabled ${pkgname} build "${meson_options[@]}"
+  buildbot-meson -D $(pick systemd systemd=enabled systemd=disabled) -D logind=disabled -D passim=disabled ${pkgname} build "${meson_options[@]}"
   meson compile -C build
 }
 

@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=python-pythontexfigures
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Embed matplotlib figures into LaTeX documents using PythonTeX"
+arch=(any)
+url="https://github.com/mje-nz/pythontexfigures"
+license=(custom:BSD-3-clause)
+depends=(python-matplotlib python-pygments)
+makedepends=(git python-setuptools)
+source=("git+https://github.com/mje-nz/pythontexfigures.git#commit=55bf83a495cf7b4f0d408fa834f430e3fcd5d95f")
+sha512sums=('SKIP')
+
+build() {
+  cd pythontexfigures
+  python setup.py build
+}
+
+package() {
+  cd pythontexfigures
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python setup.py install --prefix=/usr \
+    --root="$pkgdir" --optimize=1 --skip-build
+  install -Dm644 Readme.md -t "$pkgdir/usr/share/doc/python-pythontexfigures"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-pythontexfigures"
+}

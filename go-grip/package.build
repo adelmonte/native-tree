@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=go-grip
+pkgver=0.10.0
+pkgrel=1
+pkgdesc="Preview Markdown files locally before committing them"
+arch=(x86_64)
+url="https://github.com/chrishrb/go-grip"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/chrishrb/go-grip.git#commit=591f1ae607f4c915c5dbe717b28d3c9ac0c876d4")
+sha256sums=('SKIP')
+
+prepare() {
+  cd go-grip
+  go mod download -modcacherw
+}
+
+build() {
+  cd go-grip
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd go-grip
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

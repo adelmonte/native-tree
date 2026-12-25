@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=popugai-agent
+pkgver=1.0.4
+pkgrel=1
+pkgdesc="A cross-platform SSH agent and key manager with GUI"
+arch=(x86_64)
+url="https://github.com/Monliker2/popugai-agent"
+license=(MIT)
+depends=(libglvnd-glx glibc)
+makedepends=(
+  go
+  git
+  libx11
+  libxcursor
+  libxrandr
+  libxinerama
+  libxi
+  libxext
+  libxxf86vm
+  libglvnd
+)
+source=("popugai-agent-$pkgver.tar.gz::https://github.com/Monliker2/popugai-agent/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('6810313ed66ffc9958cd6eff28507a7f1921d0d7589c029e02c866cab620cf2d')
+
+prepare() {
+  cd "popugai-agent-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "popugai-agent-$pkgver"
+  export CGO_ENABLED=1
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  go build -o popugai-agent ./cmd/popugai-agent
+}
+
+package() {
+  cd "popugai-agent-$pkgver"
+  install -Dm755 popugai-agent "$pkgdir/usr/bin/popugai-agent"
+}

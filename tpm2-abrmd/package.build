@@ -1,0 +1,51 @@
+# Maintainer: adelmonte
+
+pkgname=tpm2-abrmd
+pkgver=3.0.0
+pkgrel=2
+pkgdesc="Trusted Platform Module 2.0 Access Broker and Resource Management Daemon"
+arch=(x86_64)
+url="https://github.com/tpm2-software/tpm2-abrmd"
+license=(BSD-2-Clause)
+depends=(
+  glib2
+  glibc
+  libtss2-mu.so
+  libtss2-rc.so
+  libtss2-sys.so
+  libtss2-tctildr.so
+  tpm2-tss
+)
+makedepends=(glib2-devel)
+options=('!lto')
+source=(
+  "https://github.com/tpm2-software/tpm2-abrmd/releases/download/$pkgver/tpm2-abrmd-$pkgver.tar.gz"
+  "https://github.com/tpm2-software/tpm2-abrmd/releases/download/$pkgver/tpm2-abrmd-$pkgver.tar.gz.asc"
+  'tpm2-abrmd.toml'
+)
+sha512sums=(
+  '65a39cd0518dfbcbd5835ac6c6628444d412e36471702f2cd1f1077d788330a477778e6403899ea2fa0497b643e5db9ca3e746845492eff78c4c78d8dd8f9e7d'
+  'SKIP'
+  '18a7e4a4e5f030b88fe41e9155f4ff9f03949ae37c91e4a4be02cc1fea7002b3b82b46903f0fece083e9e7329824e00627137bc68712fd0b2738e1c9df8d85c5'
+)
+validpgpkeys=(
+  '42007E876F248E04A3F2FE25AE4548D043DEC7C3'
+  '5B482B8E3E19DA7C978E1D016DE2E9078E1F50C1'
+)
+
+build() {
+  cd tpm2-abrmd-$pkgver
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd tpm2-abrmd-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+
+  install -Dm644 "$srcdir/tpm2-abrmd.toml" -t "$pkgdir/usr/lib/supervisor/"
+}

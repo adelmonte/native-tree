@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=asteroidz-bar
+pkgver=0.9.0
+pkgrel=1
+pkgdesc="The asteroidz shell: status bar and HDR10 wallpaper, out of the compositor"
+arch=(x86_64)
+url="https://github.com/asteroidzman/asteroidz-bar"
+license=(MIT)
+depends=(
+  quickshell
+  qt6-base
+  qt6-declarative
+  qt6-5compat
+  cairo
+  wayland
+  gdk-pixbuf2
+  libjxl
+  libavif
+  glib2
+  libheif
+  libpng
+)
+makedepends=('go>=1.26' meson ninja wayland-protocols git)
+optdepends=(
+  'asteroidz: the compositor this draws the bar for'
+  'cava: the media visualiser'
+  'pipewire: the volume module'
+  'pipewire-audio: audible notifications (pw-play)'
+  'grim: contrib/tray-test.sh'
+)
+provides=(notification-daemon)
+source=("git+https://github.com/asteroidzman/asteroidz-bar.git#commit=2906f15c4b83b6d3b9303262d7224664898434a7")
+sha256sums=('SKIP')
+
+build() {
+  buildbot-meson asteroidz-bar build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  install -Dm644 "$srcdir/asteroidz-bar/LICENSE" "$pkgdir/usr/share/licenses/asteroidz-bar/LICENSE"
+  install -Dm644 "$srcdir/asteroidz-bar/subprojects/asteroidzbg/LICENSE" \
+    "$pkgdir/usr/share/licenses/asteroidz-bar/LICENSE.asteroidzbg"
+}

@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=tio
+pkgver=3.9
+pkgrel=1
+pkgdesc="The simple TTY terminal I/O application"
+arch=(x86_64)
+url="https://tio.github.io/"
+license=(GPL-2.0-or-later)
+depends=(glibc lua glib2)
+makedepends=(meson)
+optdepends=('bash-completion: bash completion support')
+source=("https://github.com/tio/tio/releases/download/v$pkgver/tio-$pkgver.tar.xz")
+sha256sums=('06fe0c22e3e75274643c017928fbc85e86589bc1acd515d92f98eecd4bbab11b')
+
+build() {
+  cd "tio-$pkgver"
+  meson setup --prefix=/usr --buildtype=plain . build
+  meson compile -C build
+}
+
+package() {
+  cd "tio-$pkgver"
+  meson install -C build --destdir "$pkgdir"
+}

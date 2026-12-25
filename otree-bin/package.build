@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=otree-bin
+pkgver=0.7.1
+pkgrel=1
+pkgdesc="Object Tree TUI Viewer"
+arch=(x86_64)
+url="https://github.com/fioncat/otree"
+license=(MIT)
+depends=(glibc)
+makedepends=(help2man)
+provides=(otree)
+conflicts=(otree)
+source=(
+  "LICENSE-$pkgver::https://raw.githubusercontent.com/fioncat/otree/v$pkgver/LICENSE"
+  "README-$pkgver.md::https://raw.githubusercontent.com/fioncat/otree/v$pkgver/README.md"
+  "ACTIONS-$pkgver.md::https://raw.githubusercontent.com/fioncat/otree/v$pkgver/docs/actions.md"
+  "CHANGELOG-$pkgver.md::https://raw.githubusercontent.com/fioncat/otree/v$pkgver/docs/changelog.md"
+  "otree-x86_64-$pkgver.tar.gz::https://github.com/fioncat/otree/releases/download/v$pkgver/otree-x86_64-unknown-linux-musl.tar.gz"
+)
+sha256sums=(
+  'c7dc85e2deab624457e3f411dd0e6eb9531611c4a11e3028c38e02999f27d94d'
+  'e5eb45bb8901986913143f97134d7e37d22fe687c795c8fc2052198b379bb382'
+  'df26111575d4f132457aefc83b47610896e3d49e1174eb18e21eb7cdd51b6081'
+  '398576fd045122a0bb945d2549a7c44fb6785bc455b432568211b0b8ce01b1bb'
+  'a46dd82f81df6dc7bf321e52b804d42ae6027824acfb83a142c17be4a73ac7fc'
+)
+
+build() {
+  help2man ./otree --output "MAN-$pkgver.1" --no-info
+  gzip "MAN-$pkgver.1"
+}
+
+package() {
+  install -Dm755 otree "$pkgdir/usr/bin/otree"
+  install -Dm644 "LICENSE-$pkgver" "$pkgdir/usr/share/licenses/otree-bin/LICENSE"
+  install -Dm644 "README-$pkgver.md" "$pkgdir/usr/share/doc/otree-bin/README.md"
+  install -Dm644 "ACTIONS-$pkgver.md" "$pkgdir/usr/share/doc/otree-bin/ACTIONS.md"
+  install -Dm644 "CHANGELOG-$pkgver.md" "$pkgdir/usr/share/doc/otree-bin/CHANGELOG.md"
+  install -Dm644 "MAN-$pkgver.1.gz" "$pkgdir/usr/share/man/man1/otree.1.gz"
+}

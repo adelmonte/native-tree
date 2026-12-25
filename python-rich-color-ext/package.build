@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-rich-color-ext
+pkgver=3.0.0
+pkgrel=1
+pkgdesc="A add-on parser so 'rich.color.Color' can parse 3-digit-hex and CSS named colors"
+arch=(any)
+url="https://github.com/maxludden/rich-color-ext"
+license=(MIT)
+depends=(python python-rich python-loguru)
+makedepends=(
+  python-setuptools
+  python-wheel
+  python-build
+  python-installer
+  python-uv-build
+  python-hatchling
+)
+provides=(rich-color rich-color-ext)
+source=("https://files.pythonhosted.org/packages/source/r/rich_color_ext/rich_color_ext-$pkgver.tar.gz")
+sha256sums=('1bcdf8ac4aa3e9a13dd58b19597d527ec11a36c705b5d212f8ad8c2e8fdf529c')
+
+build() {
+  cd "rich_color_ext-$pkgver/"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd "rich_color_ext-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/python-rich-color-ext/README.md"
+}

@@ -7,6 +7,7 @@ pkgdesc="Spreadsheet application for GNOME"
 arch=(x86_64)
 url="http://www.gnumeric.org/"
 license=('GPL')
+choices=('+introspection: use from other languages, through GObject introspection')
 depends=(
   at-spi2-core
   cairo
@@ -25,7 +26,7 @@ depends=(
 makedepends=(
   docbook-xml
   glib2-devel
-  gobject-introspection
+  $(pick introspection gobject-introspection)
   gtk-doc
   intltool
   python-gobject
@@ -50,7 +51,7 @@ prepare() {
 build() {
   cd $pkgname-$pkgver
   ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var \
-    --disable-schemas-compile --enable-introspection --disable-silent-rules
+    --disable-schemas-compile $(pick introspection --enable-introspection --disable-introspection) --disable-silent-rules
 
   sed -i -e 's/ -shared / -Wl,-O1,--as-needed\0/g' libtool
   make

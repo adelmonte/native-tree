@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-srcinfo
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="Simple .SRCINFO parsing library"
+arch=(any)
+url="https://github.com/kyrias/python-srcinfo"
+license=(ISC)
+depends=(python python-parse)
+makedepends=(git python-build python-installer python-poetry-core python-wheel)
+source=("https://files.pythonhosted.org/packages/source/s/srcinfo/srcinfo-$pkgver.tar.gz")
+sha256sums=('c8296c710015a6b25c1dc750a494841a8094a2cf4fdb33a375fbe9720ec976e6')
+
+build() {
+  cd srcinfo-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd srcinfo-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

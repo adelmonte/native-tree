@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=mdbook-emojicodes
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="MDBook preprocessor for converting emojicodes (e.g. \`: cat :\`) into emojis"
+arch=(x86_64)
+url="https://github.com/blyxyas/mdbook-emojicodes"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/blyxyas/mdbook-emojicodes.git#commit=3ec825e1295dfbbba5b964faa004b18b3a2187e3")
+sha256sums=('SKIP')
+
+prepare() {
+  cd mdbook-emojicodes
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd mdbook-emojicodes
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd mdbook-emojicodes
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

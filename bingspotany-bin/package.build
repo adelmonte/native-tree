@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=bingspotany-bin
+pkgver=1.1.11
+pkgrel=1
+pkgdesc="A modern, cross-platform daily wallpaper manager fetching from Bing and Spotlight"
+arch=(x86_64)
+url="https://github.com/darkinsun/BingSpotAny"
+license=(GPL3)
+provides=(bingspotany)
+conflicts=(bingspotany)
+options=('!strip')
+source=("bingspotany-bin-$pkgver.tar.gz::https://github.com/darkinsun/BingSpotAny/releases/download/v$pkgver/BingSpotAny-Linux-x64.tar.gz")
+sha256sums=('d60068b77530ac063a91f2d92c22c0e52ae3cb55907e19dcc2694459346fd5d3')
+
+package() {
+  install -d "$pkgdir/opt/BingSpotAny"
+  install -d "$pkgdir/usr/bin"
+  install -d "$pkgdir/usr/share/applications"
+  cd "$srcdir/BingSpotAny-Linux-x64"
+  cp -a * "$pkgdir/opt/BingSpotAny/"
+  chmod +x "$pkgdir/opt/BingSpotAny/BingSpotAny"
+  ln -s /opt/BingSpotAny/BingSpotAny "$pkgdir/usr/bin/bingspotany"
+  printf '%s\n' '[Desktop Entry]' Name=BingSpotAny \
+    'Comment=Daily wallpaper manager (Runs in system tray)' Exec=/usr/bin/bingspotany \
+    Icon=/opt/BingSpotAny/Assets/icon.png Terminal=false Type=Application \
+    'Categories=Utility;DesktopSettings;' > "$srcdir/bingspotany.desktop"
+  install -Dm644 "$srcdir/bingspotany.desktop" "$pkgdir/usr/share/applications/bingspotany.desktop"
+}

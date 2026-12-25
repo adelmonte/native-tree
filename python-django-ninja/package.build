@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-django-ninja
+pkgver=1.8.0
+pkgrel=1
+pkgdesc="Fast, Async-ready, Openapi, type hints based framework for building APIs"
+arch=(any)
+url="https://github.com/vitalik/django-ninja"
+license=(MIT)
+depends=(
+  python
+  python-asgiref
+  python-django
+  python-pydantic
+  python-pydantic-core
+  python-typing_extensions
+)
+makedepends=(python-build python-flit-core python-installer)
+source=("https://files.pythonhosted.org/packages/source/d/django-ninja/django_ninja-$pkgver.tar.gz")
+sha256sums=('0f043a1aebd2c45e2a124a83e5bd0961491b18cdf81ea57c6abd80607b2c6ef8')
+
+build() {
+  cd django_ninja-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd django_ninja-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

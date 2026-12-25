@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=usacloud-bin
+pkgver=1.22.13
+pkgrel=1
+pkgdesc="CLI client for the Sakura Cloud"
+arch=(x86_64)
+url="https://github.com/sacloud/usacloud"
+license=(Apache-2.0)
+provides=(usacloud)
+conflicts=(usacloud)
+source=(
+  "usacloud-${pkgver}_SHA256SUMS::https://github.com/sacloud/usacloud/releases/download/v${pkgver}/usacloud_SHA256SUMS"
+  "usacloud-${pkgver}_SHA256SUMS.sig::https://github.com/sacloud/usacloud/releases/download/v${pkgver}/usacloud_SHA256SUMS.sig"
+  "usacloud-${pkgver}_linux-amd64.zip::https://github.com/sacloud/usacloud/releases/download/v${pkgver}/usacloud_linux-amd64.zip"
+)
+sha256sums=(
+  'e6e28d54be3b2ac524d3dae26fcc7f7472235c4c8bd622a6953548024ec0c831'
+  'SKIP'
+  'f1287fb88d31710680d13a5c1aa92c0529c7b6c677808d14032bf7901e12fbe8'
+)
+validpgpkeys=('E37EC0B895A9AC27DC4919AB96CEB4B93D86849D')
+
+prepare() {
+  chmod +x ./usacloud
+  mkdir -p completions
+}
+
+build() {
+  for _sh in bash fish zsh powershell; do
+    ./usacloud completion "$_sh" > "completions/usacloud.$_sh"
+  done
+}
+
+package() {
+  install -Dm755 usacloud "$pkgdir/usr/bin/usacloud"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/usacloud-bin/CHANGELOG.md"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/usacloud/README.md"
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/usacloud/LICENSE"
+  cd completions
+  install -Dm644 usacloud.bash "$pkgdir/usr/share/bash-completion/completions/usacloud"
+  install -Dm644 usacloud.fish "$pkgdir/usr/share/fish/vendor_completions.d/usacloud.fish"
+  install -Dm644 usacloud.powershell "$pkgdir/usr/share/powershell/Modules/usacloud/usacloud.ps1"
+  install -Dm644 usacloud.zsh "$pkgdir/usr/share/zsh/site-functions/_usacloud"
+}

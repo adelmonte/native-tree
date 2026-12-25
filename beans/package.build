@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=beans
+pkgver=0.0.8
+pkgrel=1
+pkgdesc="CLI accounting"
+arch=(x86_64)
+url="https://git.betalupi.com/Mark/beans"
+license=(Apache-2.0)
+depends=(gcc-libs)
+makedepends=(cargo git)
+source=("beans::git+https://git.betalupi.com/Mark/beans.git#commit=df3e6bd9f6f90d9cd4ad998dcc289787fefcb653")
+sha256sums=('SKIP')
+
+prepare() {
+  cd beans
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd beans
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --locked --bin beans
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd beans
+  cargo test --frozen --release --locked
+}
+
+package() {
+  cd beans
+  install -Dm755 target/release/beans "$pkgdir/usr/bin/beans"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/beans/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/beans/README.md"
+}

@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=sniptext
+pkgver=0.6.1
+pkgrel=1
+pkgdesc="Select a screen region, get its text in the clipboard"
+arch=(any)
+url="https://github.com/dkorbelainen/sniptext"
+license=(MIT)
+depends=(
+  python
+  python-numpy
+  python-pillow
+  python-pyyaml
+  python-loguru
+  python-pytesseract
+  python-onnxruntime
+  tesseract
+  tesseract-data-eng
+  libnotify
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=(
+  'tesseract-data-rus: second reading of Russian text'
+  'tesseract-data-ell: Greek language support'
+  'tesseract-data-equ: Mathematical equations and symbols'
+  'tesseract-data-jpn: Japanese language support'
+  'tesseract-data-chi_sim: Chinese Simplified support'
+  'slurp: region selection on wlroots compositors'
+  'grim: screenshots on wlroots compositors'
+  'gnome-screenshot: screenshots on GNOME'
+  'spectacle: screenshots on KDE'
+  'wl-clipboard: Wayland clipboard'
+)
+source=("sniptext-$pkgver.tar.gz::https://github.com/dkorbelainen/sniptext/archive/v$pkgver.tar.gz")
+sha256sums=('cb41085cdc7ebf6b91b5eca34b0862e832f5666c3f9dd2fd0b40672e8995ca24')
+
+build() {
+  cd "sniptext-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "sniptext-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/sniptext/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/sniptext/README.md"
+  install -Dm644 sniptext.desktop "$pkgdir/usr/share/applications/sniptext.desktop"
+  install -Dm644 man/sniptext.1 "$pkgdir/usr/share/man/man1/sniptext.1"
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=wickedengine
+pkgver=0.71.787
+pkgrel=1
+pkgdesc="3D engine with modern graphics"
+arch=(any)
+url="https://wickedengine.net/"
+license=(MIT)
+depends=(sdl2)
+makedepends=(cmake gcc)
+source=("https://github.com/turanszkij/WickedEngine/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('8ee2f405c11383ecdd396eeb9c728a7432d621ed15cbee7349374beb000531b4')
+
+prepare() {
+  sed -i /-Wmaybe-uninitialized/d "$srcdir/WickedEngine-$pkgver/WickedEngine/CMakeLists.txt"
+  sed -i /-Werror/d "$srcdir/WickedEngine-$pkgver/WickedEngine/CMakeLists.txt"
+}
+
+build() {
+  cmake -S "$srcdir/WickedEngine-$pkgver" -B "$srcdir/build" -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build "$srcdir/build"
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install "$srcdir/build"
+  install -Dm644 "$srcdir/WickedEngine-$pkgver/LICENSE.txt" \
+    "$pkgdir/usr/share/licenses/wickedengine/LICENSE.md"
+}

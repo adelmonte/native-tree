@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-xprocess
+pkgver=1.0.2
+pkgrel=1
+pkgdesc="Pytest plugin to manage external processes across test runs."
+arch=(any)
+url="https://github.com/pytest-dev/pytest-xprocess"
+license=(MIT)
+depends=(python python-psutil python-pytest)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools-scm
+  python-wheel
+  python-setuptools
+)
+source=("https://files.pythonhosted.org/packages/source/p/pytest-xprocess/pytest-xprocess-$pkgver.tar.gz")
+sha256sums=('15e270637586eabc56755ee5fcc81c48bdb46ba7ef7c0d5b1b64302d080cc60f')
+
+build() {
+  cd pytest-xprocess-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pytest-xprocess-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=ardugotools
+pkgver=0.6.2
+pkgrel=1
+pkgdesc="CLI toolset for Arduboy"
+arch=(x86_64)
+url="https://github.com/randomouscrap98/ardugotools"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/randomouscrap98/ardugotools.git#commit=47b3dc650c0ff3b679aa4b1a6f429b1e94aaa833")
+sha256sums=('SKIP')
+
+prepare() {
+  cd ardugotools
+  go mod download -modcacherw
+}
+
+build() {
+  cd ardugotools
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd ardugotools
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-compete
+pkgver=0.10.7
+pkgrel=1
+pkgdesc="Cargo subcommand for competitive programming"
+arch=(x86_64)
+url="https://github.com/qryxip/cargo-compete"
+license=(Apache-2.0 MIT)
+depends=(gcc-libs openssl zlib)
+makedepends=(cargo)
+options=('!lto')
+source=("cargo-compete-$pkgver.tar.gz::https://github.com/qryxip/cargo-compete/archive/v$pkgver.tar.gz")
+sha512sums=('2f0bb7e01c12b3f6d2ef0b69f1cfb52fb90b854876684bfcf69bc307addd3203adfd0cdfc1601b185bdeb10b61886543c4e3384dfdbcd8cb24b0bd14c4bc4332')
+
+prepare() {
+  cd "cargo-compete-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "cargo-compete-$pkgver"
+  cargo build --release --frozen
+}
+
+package() {
+  cd "cargo-compete-$pkgver"
+  install -Dm755 target/release/cargo-compete "$pkgdir/usr/bin/cargo-compete"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/cargo-compete"
+  install -Dm644 LICENSE-MIT -t "$pkgdir/usr/share/licenses/cargo-compete"
+}

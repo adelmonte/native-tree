@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-requests-http-signature
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="Requests authentication module for HTTP Signature"
+arch=(any)
+url="https://github.com/kislyuk/requests-http-signature"
+license=(Apache-2.0)
+depends=(
+  python
+  python-http-message-signatures
+  python-http-sfv
+  python-requests
+  python-urllib3
+)
+makedepends=(python-hatch-vcs python-hatchling git python-build python-installer)
+source=("git+https://github.com/pyauth/requests-http-signature.git#commit=ed070f6081a1d4ac0b2495024dd7d817425d3105")
+sha256sums=('SKIP')
+
+build() {
+  cd requests-http-signature
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd requests-http-signature
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

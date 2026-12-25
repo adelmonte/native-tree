@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-hypothesmith
+pkgver=0.3.3
+pkgrel=1
+pkgdesc="Hypothesis strategies for generating Python programs, something like CSmith"
+arch=(any)
+url="https://github.com/Zac-HD/hypothesmith"
+license=(MPL)
+depends=(python-hypothesis python-lark-parser python-libcst)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/h/hypothesmith/hypothesmith-$pkgver.tar.gz")
+sha256sums=('96c14802d6c8e85d8975264176878db54b28d2ed921fdbfedc2e6b8ce3c81716')
+
+build() {
+  cd hypothesmith-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd hypothesmith-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

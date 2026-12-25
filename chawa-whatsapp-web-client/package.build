@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=chawa-whatsapp-web-client
+pkgver=1.0
+pkgrel=1
+pkgdesc="WhatsApp Web client based on GTK4 and WebKitGTK"
+arch=(x86_64)
+url="https://github.com/ramdanolii14/Chawa-Whatsapp-Web-Client"
+license=(GPL-3.0-or-later)
+depends=(
+  gtk4
+  webkitgtk-6.0
+  libnotify
+  libva
+  mesa
+  gstreamer
+  gst-plugins-bad
+  gst-plugin-va
+)
+makedepends=(meson ninja pkg-config)
+source=("chawa-whatsapp-web-client-$pkgver.tar.gz::https://github.com/ramdanolii14/Chawa-Whatsapp-Web-Client/archive/v$pkgver.tar.gz")
+sha256sums=('00054fa45d910cef6d2caaca2f6523db7e7d5f77d72246ad8a2de8b3e845c5c9')
+
+build() {
+  cd "Chawa-Whatsapp-Web-Client-$pkgver"
+  meson setup build --prefix=/usr --buildtype=release --optimization=3 -Dstrip=true
+  ninja -C build
+}
+
+package() {
+  cd "Chawa-Whatsapp-Web-Client-$pkgver"
+  DESTDIR="$pkgdir" ninja -C build install
+}

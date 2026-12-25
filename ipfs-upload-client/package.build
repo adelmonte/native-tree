@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=ipfs-upload-client
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="Minimal CLI tool to upload files and directories to IPFS via Infura's IPFS or another API endpoint"
+arch=(x86_64)
+url="https://github.com/INFURA/ipfs-upload-client"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/infura/ipfs-upload-client.git#commit=44da6a726196488ea95d0173186d7ffad6aebb1c")
+sha256sums=('SKIP')
+
+prepare() {
+  cd ipfs-upload-client
+  go mod download -modcacherw
+}
+
+build() {
+  cd ipfs-upload-client
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd ipfs-upload-client
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

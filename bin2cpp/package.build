@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=bin2cpp
+pkgver=3.1.1
+pkgrel=1
+pkgdesc="bin2cpp: The easiest way to embed small files into a c++ executable. bin2cpp converts text or binary files to C++ files (*.h, *.cpp) for easy access within the code."
+arch=(x86_64)
+url="https://github.com/end2endzone/bin2cpp"
+license=(MIT)
+depends=(libgcc_s.so libstdc++.so)
+makedepends=(cmake doxygen gtest git ninja pkgconf rapidassist)
+options=('!lto' '!strip')
+source=("bin2cpp::git+https://github.com/end2endzone/bin2cpp.git#tag=$pkgver")
+sha256sums=('c6de4b825fb74ec07f6ce104d2c9634e7053f58481c5a9e4c2f0ec50b767da41')
+
+build() {
+  cd bin2cpp/
+  sed -e 's|"."|"share/bin2cpp"|g' -e 's|"docs"|"share/doc/bin2cpp"|g' -i CMakeLists.txt
+  cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DBIN2CPP_BUILD_TEST=OFF \
+    -DBIN2CPP_BUILD_SAMPLES=OFF -DBUILD_SHARED_LIBS=ON -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -Wno-author -B build -G Ninja
+  ninja -C build
+}
+
+package() {
+  DESTDIR="$pkgdir" ninja -C "$srcdir/bin2cpp/build" install
+  install -Dm644 "$srcdir/bin2cpp/LICENSE" -t "$pkgdir/usr/share/licenses/bin2cpp/"
+}

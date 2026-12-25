@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-oslash
+pkgver=3.0.0
+pkgrel=1
+pkgdesc="OSlash (Ø) is a library for playing with functional programming in Python 3.8+."
+arch=(any)
+url="https://github.com/dbrattli/OSlash"
+license=(MIT)
+depends=('python>=3.12')
+makedepends=(python-build python-installer python-wheel python-hatchling)
+options=('!emptydirs' '!strip')
+source=("https://github.com/dbrattli/OSlash/archive/refs/tags/oslash-v$pkgver.tar.gz")
+sha256sums=('b53e71fe27845e49d50a68b0f6cfec305df1ff0004003d4ea58a397bc65cabe9')
+
+build() {
+  cd "OSlash-oslash-v$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  pytest
+}
+
+package() {
+  cd "OSlash-oslash-v$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-oslash"
+}

@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=python-inquirer
+pkgver=3.4.1
+pkgrel=1
+pkgdesc="Collection of common interactive command line user interfaces, based on Inquirer.js"
+arch=(any)
+url="https://github.com/magmax/python-inquirer"
+license=(MIT)
+depends=(python-blessed python-editor python-readchar)
+makedepends=(python-build python-installer python-poetry-core python-wheel)
+source=("python-inquirer-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/i/inquirer/inquirer-$pkgver.tar.gz")
+sha256sums=('60d169fddffe297e2f8ad54ab33698249ccfc3fc377dafb1e5cf01a0efb9cbe5')
+
+build() {
+  cd "inquirer-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "inquirer-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -d "$pkgdir/usr/share/licenses/python-inquirer/"
+  ln -s \
+    "$(python -c 'import site; print(site.getsitepackages()[0])')/inquirer-$pkgver.dist-info/LICENSE" \
+    "$pkgdir/usr/share/licenses/python-inquirer/"
+}

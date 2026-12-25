@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=qxw
+pkgver=20200708
+pkgrel=1
+pkgdesc="A program to help you create and publish crosswords."
+arch=(x86_64)
+url="https://www.quinapalus.com/qxw.html"
+license=(GPL)
+depends=(gtk2)
+source=(
+  "https://www.quinapalus.com/qxw-$pkgver.tar.gz"
+  "https://www.quinapalus.com/qxw-guide-$pkgver.pdf"
+)
+sha256sums=(
+  'ed6c6effb815789ec3f7214738c905570e58030e5b8e5b493fec8c70148d23ea'
+  '6fe0472a180837b54352055392fbbb3bd68e7c0d6298ab876f127479708afdf6'
+)
+
+prepare() {
+  cd "qxw-$pkgver"
+  sed -i 's!usr/games!usr/bin!' Makefile
+  sed -i 's!usr/games!usr/bin!' qxw.desktop
+}
+
+build() {
+  cd "qxw-$pkgver"
+  make
+}
+
+package() {
+  cd "qxw-$pkgver"
+  make DESTDIR="$pkgdir/" install
+  install -Dm644 "../qxw-guide-$pkgver.pdf" "$pkgdir/usr/share/doc/qxw/qxw-guide-$pkgver.pdf"
+}

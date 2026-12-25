@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-zope-location
+pkgver=6.1
+pkgrel=1
+pkgdesc="Special objects that have a structural location"
+arch=(any)
+url="https://github.com/zopefoundation/zope.location"
+license=(ZPL-2.1)
+depends=(python python-zope-interface python-zope-proxy python-zope-schema)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/z/zope.location/zope_location-$pkgver.tar.gz")
+sha256sums=('7359b21a67c1bd783e200d5037d2805c0e129e933ba14ecf022f9da761b9ed8b')
+
+build() {
+  cd zope_location-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd zope_location-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 COPYRIGHT.txt LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

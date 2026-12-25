@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=simplehttpserver
+pkgver=0.0.6
+pkgrel=1
+pkgdesc="Go alternative of python SimpleHTTPServer"
+arch=(x86_64)
+url="https://github.com/projectdiscovery/simplehttpserver"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("simplehttpserver::git+https://github.com/projectdiscovery/simplehttpserver.git#tag=v$pkgver")
+b2sums=('5f3637cd8bf046331dc37ea1cdd5bed364dfedd1dc099b03b33140618388d15e5908b10d1e1697383a851ad06da35f7f25e34bd2bde9e58f13b1c423a07d53a3')
+
+prepare() {
+  cd simplehttpserver
+  go mod download -x
+  find "$srcdir/go-mod-cache" -type d -exec chmod 755 {} +
+  find "$srcdir/go-mod-cache" -type f -exec chmod 644 {} +
+  mkdir -p build
+}
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "$srcdir/simplehttpserver"
+  go build -v -o build/simplehttpserver ./cmd/simplehttpserver
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd simplehttpserver
+  go test ./...
+}
+
+package() {
+  cd simplehttpserver
+  install -Dm755 build/simplehttpserver "$pkgdir/usr/bin/simplehttpserver"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/simplehttpserver/README.md"
+  install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/simplehttpserver/LICENSE.md"
+}

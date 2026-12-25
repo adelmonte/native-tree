@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=faketty
+pkgver=1.0.22
+pkgrel=1
+pkgdesc="Wrapper to exec a command in a pty, even if redirecting the output"
+arch=(x86_64)
+url="https://crates.io/crates/faketty"
+license=(Apache-2.0 MIT)
+depends=(libgcc)
+makedepends=(cargo cargo-auditable)
+source=("faketty-$pkgver.tar.gz::https://static.crates.io/crates/faketty/$pkgver/download")
+sha512sums=('c10b5b43af0c722aaa35d7c616107aee2b0c56599a16f73d7034579034396f672a0f8510fa41b73da9a442119250cc352ceca43d04f6082351502b4cdd0ec7a5')
+
+prepare() {
+  cd "faketty-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "faketty-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export CFLAGS=' -ffat-lto-objects'
+  cargo auditable build --frozen --release
+}
+
+package() {
+  cd "faketty-$pkgver"
+  install -Dm755 target/release/faketty -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE-APACHE -t "$pkgdir/usr/share/licenses/faketty/"
+  install -Dm644 LICENSE-MIT -t "$pkgdir/usr/share/licenses/faketty/"
+}

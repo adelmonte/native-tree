@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=pter
+pkgver=3.23.2
+pkgrel=1
+pkgdesc="Console UI to manage your todo.txt file(s)"
+arch=(any)
+url="https://codeberg.org/pter/pter/"
+license=(MIT)
+depends=(python 'python-pytodotxt>=3.1.0' python-cursedspace)
+makedepends=(
+  python-setuptools
+  python-build
+  python-installer
+  python-docutils
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/p/pter/pter-$pkgver.tar.gz")
+sha256sums=('eac824fbfd12c84107744cb22e850a3b4064bc99df68cf74d282426fcb61d3c4')
+
+build() {
+  cd "pter-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "pter-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -d "$pkgdir/usr/share/licenses/pter"
+  install -Dm755 LICENSE "$pkgdir/usr/share/licenses/pter/LICENSE"
+  rm -f "$pkgdir/usr/bin/qpter"
+  rm -f "$pkgdir/usr/share/applications/qpter.desktop"
+}

@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=ha-localizer
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="Provide timezone and geolocation information to Linux systems via Home Assistant"
+arch=(x86_64)
+url="https://github.com/ellsclytn/ha-localizer"
+license=(MIT)
+optdepends=(
+  'geoclue: for ha-geoip location services'
+  'networkd-dispatcher: for automatic timezone sync on network changes'
+)
+backup=(etc/ha-localizer.toml)
+source=(
+  "https://github.com/ellsclytn/ha-localizer/archive/refs/tags/$pkgver.tar.gz"
+  "ha-localizer-ha-geoip-$pkgver-x86_64.tar.gz::https://github.com/ellsclytn/ha-localizer/releases/download/$pkgver/ha-geoip-x86_64-unknown-linux-gnu.tar.gz"
+  "ha-localizer-ha-timezone-sync-$pkgver-x86_64.tar.gz::https://github.com/ellsclytn/ha-localizer/releases/download/$pkgver/ha-timezone-sync-x86_64-unknown-linux-gnu.tar.gz"
+)
+sha256sums=(
+  '4ff5d0c58c44779554eb74b4191427667048679940efc10eecd6a83c1a27c864'
+  '6cab3a92c6889362d5373bd4a53c13646c1a5fc6576a2d9744fe4a645b76803d'
+  '30f10e46a03350b45a37797fa5c5c3d6bbd5ae1367644938693d5c1b56020eb0'
+)
+
+package() {
+  cd "ha-localizer-$pkgver"
+  install -Dm644 dist/config/ha-localizer.toml "$pkgdir/etc/ha-localizer.toml"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ha-localizer/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ha-localizer/README.md"
+  cd "$srcdir"
+  install -Dm755 ha-geoip "$pkgdir/usr/bin/ha-geoip"
+  install -Dm755 ha-timezone-sync "$pkgdir/usr/bin/ha-timezone-sync"
+}

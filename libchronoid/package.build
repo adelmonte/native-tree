@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=libchronoid
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="C11 toolkit for time-ordered IDs: KSUID (segmentio wire-compat) + UUIDv7 (RFC 9562)"
+arch=(x86_64)
+url="https://github.com/semantic-reasoning/libchronoid"
+license=(LGPL-3.0-or-later MIT)
+depends=(glibc)
+makedepends=(meson ninja gcc)
+conflicts=(libchronoid-git)
+source=("https://github.com/semantic-reasoning/libchronoid/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('455f689526fc8a663ee2ddcd50c8e4e6a11de8faf25538d8da12df58eac30752')
+
+build() {
+  cd "libchronoid-$pkgver"
+  buildbot-meson . build
+  meson compile -C build
+}
+
+check() {
+  cd "libchronoid-$pkgver"
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  cd "libchronoid-$pkgver"
+  meson install -C build --destdir "$pkgdir"
+  install -d "$pkgdir/usr/share/licenses/libchronoid"
+  for f in LICENSE LICENSE.MIT NOTICE; do
+    ln -s "../../doc/libchronoid/$f" "$pkgdir/usr/share/licenses/libchronoid/$f"
+  done
+}

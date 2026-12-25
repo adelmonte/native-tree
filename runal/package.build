@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=runal
+pkgver=0.7.0
+pkgrel=1
+pkgdesc="text-based creative coding environment for the terminal"
+arch=(x86_64)
+url="https://github.com/emprcl/runal"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+source=("runal-$pkgver.tar.gz::https://github.com/emprcl/runal/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('d31c2ad9d4138fa86071e565c17b7446a57ede100e1ef0079b8174316ec534bd')
+
+prepare() {
+  cd "runal-$pkgver"
+  mkdir -p build/
+  cd "$srcdir"/"runal-$pkgver/cli"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "runal-$pkgver/cli"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build .
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "runal-$pkgver"
+  go test ./... -vet=atomic,bool,buildtags,directive,errorsas,ifaceassert,nilfunc,stringintconv,tests
+}
+
+package() {
+  cd "runal-$pkgver"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/runal/LICENSE"
+  cd cli
+  install -Dm755 runal-cli "$pkgdir/usr/bin/runal"
+}

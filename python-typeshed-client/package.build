@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=python-typeshed-client
+pkgver=2.15.0
+pkgrel=1
+pkgdesc="Library for accessing and resolving type stubs from typeshed"
+arch=(any)
+url="https://github.com/JelleZijlstra/typeshed_client"
+license=(MIT)
+depends=('python>=3.9' 'python-typing_extensions>=4.5.0')
+makedepends=(python-build python-installer 'python-setuptools>=42' python-wheel)
+source=("python-typeshed-client-$pkgver.tar.gz::https://github.com/JelleZijlstra/typeshed_client/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('da4b00c94b8ba8af8ec33ac7bf16779e4cbf528f49cb4705662b1a93a2096a95')
+
+build() {
+  cd "typeshed_client-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "typeshed_client-$pkgver"
+  PYTHONHASHSEED=0 python -m installer --compile-bytecode 1 --destdir="$pkgdir" dist/*.whl
+}

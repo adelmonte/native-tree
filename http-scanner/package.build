@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=http-scanner
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="HTTP security vulnerability scanner that detects a wide range of web application vulnerabilities"
+arch=(x86_64)
+url="https://github.com/aymaneallaoui/kafka-http-scanner"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/aymaneallaoui/kafka-http-scanner.git#commit=f590284dcabcb5110aa1a307ab880ae292d25e28")
+sha256sums=('SKIP')
+
+prepare() {
+  cd kafka-http-scanner
+  go mod download -modcacherw
+}
+
+build() {
+  cd kafka-http-scanner
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X=github.com/aymaneallaoui/kafka-http-scanner/pkg/utils.Version=$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd kafka-http-scanner
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

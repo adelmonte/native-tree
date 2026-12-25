@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=xautocfg
+pkgver=1.2
+pkgrel=1
+pkgdesc="automatic keyboard repeat rate configuration"
+arch=(x86_64)
+url="https://github.com/SFTtech/xautocfg"
+license=(GPL3)
+depends=(libx11 libxi xorgproto)
+source=("https://github.com/SFTtech/xautocfg/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('52c70ee05542e60fa2480959a016e6c7dc52a13954cde8ba0153323558bf83836d15dc0da8f4b97259590fc790c756a1dcf39e81cde18be9ff6464437c4b499d')
+
+build() {
+  cd "xautocfg-$pkgver"
+  make
+}
+
+package() {
+  cd "xautocfg-$pkgver"
+  install -d "$pkgdir/usr/"{bin/,share/man/man1/,/lib/systemd/user/}
+  cp xautocfg "$pkgdir/usr/bin/"
+  cp xautocfg.1 "$pkgdir/usr/share/man/man1/"
+  cp etc/xautocfg.service "$pkgdir/usr/lib/systemd/user/"
+}

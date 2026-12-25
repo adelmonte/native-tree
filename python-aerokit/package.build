@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-aerokit
+pkgver=1.5.0
+pkgrel=1
+pkgdesc="Python tools for basic fluid mechanics computations"
+arch=(any)
+url="https://github.com/jgressier/aerokit"
+license=(MIT)
+depends=(python-matplotlib python-scipy)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("aerokit-$pkgver.tar.gz::https://github.com/jgressier/aerokit/archive/v$pkgver.tar.gz")
+sha512sums=('16f85bc1ff6286847ca2bdd069165d7a1278987217dd8717bb048e8d74e46cdcdf04df3657fb557864f4073cb0820e2d740520db42ae706e2ec6873b97d4a059')
+
+build() {
+  cd "aerokit-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "aerokit-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-aerokit"
+}

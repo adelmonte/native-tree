@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=libwbxml
+pkgver=0.11.10
+pkgrel=1
+pkgdesc="WBXML Library (aka libwbxml) contains a library and its associated tools to Parse, Encode and Handle WBXML documents"
+arch=(x86_64)
+url="https://github.com/libwbxml/libwbxml"
+license=(LGPL-2.1-or-later)
+depends=(glibc expat)
+makedepends=(cmake pkgconf git)
+source=("git+https://github.com/libwbxml/libwbxml.git#commit=e58b1f19f11dbadff53e5b486b8c4b16639a656a")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S libwbxml \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

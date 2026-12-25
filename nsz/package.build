@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=nsz
+pkgver=5.0.0
+pkgrel=1
+pkgdesc="Nintendo Switch homebrew compatible NSP/XCI compressor/decompressor"
+arch=(any)
+url="https://github.com/nicoboss/nsz"
+license=(MIT)
+depends=(python python-enlighten python-pycryptodome python-zstandard)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+optdepends=('python-kivy: GUI support')
+source=("https://files.pythonhosted.org/packages/source/n/nsz/nsz-$pkgver.tar.gz")
+sha256sums=('dcada02e80f06721a64c4d7dbd7d74ae569cdb6502be634f4ea16ffb06fa89eb')
+
+build() {
+  cd nsz-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd nsz-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/$pkgname"
+}

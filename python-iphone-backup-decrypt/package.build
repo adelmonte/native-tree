@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-iphone-backup-decrypt
+pkgver=0.12.0
+pkgrel=1
+pkgdesc="Decrypt and extract files from an iOS13+ encrypted local backup"
+arch=(any)
+url="https://github.com/jsharkey13/iphone_backup_decrypt"
+license=('MIT AND BSD-3-Clause')
+depends=(python python-fastpbkdf2 python-pycryptodome)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/i/iphone-backup-decrypt/iphone_backup_decrypt-$pkgver.tar.gz")
+sha256sums=('e0213efdf5fa848d9e15ebf64aef518ceef747cfcae7a2d77acb292eb99205f7')
+
+build() {
+  cd iphone_backup_decrypt-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd iphone_backup_decrypt-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

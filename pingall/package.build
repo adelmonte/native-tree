@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=pingall
+pkgver=2.1.7
+pkgrel=1
+pkgdesc="Ping everything you can reach"
+arch=(x86_64)
+url="https://github.com/Fierthraix/pingall"
+license=(GPL-3.0-or-later)
+depends=(gcc-libs glibc iputils)
+makedepends=(cargo)
+optdepends=('avahi: hostname resolution with avahi-resolve')
+conflicts=(pingall-bin pingall-git)
+source=("pingall-$pkgver.crate::https://static.crates.io/crates/pingall/pingall-$pkgver.crate")
+sha256sums=('b058cce581ea9a91f49a45f86725da899ddeebbd6b4f33f510b2121155ed1e06')
+
+prepare() {
+  cd "pingall-$pkgver"
+  cargo fetch --locked
+}
+
+build() {
+  cd "pingall-$pkgver"
+  cargo build --offline --release --locked --all-features
+}
+
+package() {
+  cd "pingall-$pkgver"
+  install -Dm755 target/release/pingall "$pkgdir/usr/bin/pingall"
+}

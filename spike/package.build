@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=spike
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="Spike, a RISC-V ISA Simulator"
+arch=(x86_64)
+url="https://github.com/riscv/riscv-isa-sim"
+license=(BSD-3-Clause)
+depends=(dtc glibc libgcc libstdc++)
+makedepends=(git)
+conflicts=(fesvr)
+source=("git+https://github.com/riscv/riscv-isa-sim.git#commit=530af85d83781a3dae31a4ace84a573ec255fefa")
+sha256sums=('SKIP')
+
+build() {
+  cd riscv-isa-sim
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd riscv-isa-sim
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

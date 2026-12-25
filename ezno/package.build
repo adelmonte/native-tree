@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=ezno
+pkgver=0.0.23
+pkgrel=1
+pkgdesc="JavaScript compiler and TypeScript checker with a focus on static analysis and runtime performance"
+arch=(x86_64)
+url="https://github.com/kaleidawave/ezno"
+license=(MIT)
+depends=(glibc openssl)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/kaleidawave/ezno.git#commit=f270633ae11c65e8444c89981c7f2c1fc379f3c5")
+sha256sums=('SKIP')
+
+prepare() {
+  cd ezno
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd ezno
+  cargo build --release --locked --offline --bin ezno
+}
+
+package() {
+  cd ezno
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

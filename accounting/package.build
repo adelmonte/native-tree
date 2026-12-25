@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=accounting
+pkgver=0.10.2
+pkgrel=1
+pkgdesc="plaintext double-entry accounting command line tool"
+arch=(x86_64)
+url="https://github.com/rudolfschmidt/acc"
+license=(GPL-3.0-or-later)
+depends=(gcc-libs openssl)
+makedepends=(cargo)
+conflicts=(acc)
+source=("acc-$pkgver.tar.gz::https://static.crates.io/crates/acc/acc-$pkgver.crate")
+sha256sums=('42e5a9182b3bb5c655e4288567fa4e0e6034a83eae69765b53bc18b2c2c52a55')
+
+prepare() {
+  cd "acc-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "acc-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --offline --release --locked
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "acc-$pkgver"
+  cargo test --offline --release --locked
+}
+
+package() {
+  cd "acc-$pkgver"
+  install -Dm755 target/release/acc "$pkgdir/usr/bin/acc"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/accounting/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/accounting/README.md"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/accounting/CHANGELOG.md"
+}

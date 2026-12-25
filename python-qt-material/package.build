@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=python-qt-material
+pkgver=2.17
+pkgrel=1
+pkgdesc="Material inspired stylesheet for PySide & PyQt"
+arch=(any)
+url="https://qt-material.readthedocs.io/"
+license=(BSD-2-Clause)
+depends=(python python-jinja)
+makedepends=(git python-build python-installer python-wheel python-setuptools)
+optdepends=(
+  'pyside6: Use PySide for Qt bindings'
+  'python-pyqt6: Use PyQt for Qt bindings'
+)
+source=("https://files.pythonhosted.org/packages/source/q/qt-material/qt_material-$pkgver.tar.gz")
+sha256sums=('b500a0c1f5ef8f46a8cf037d1aa5bdf9ea4eb618180b6332539dfbdd0647ad0d')
+
+build() {
+  cd qt_material-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd qt_material-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

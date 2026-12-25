@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-pysmf
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="Python module for reading & writing Standard MIDI Files"
+arch=(x86_64)
+url="https://github.com/mididings/pysmf"
+license=(BSD-2-Clause)
+depends=(python libsmf)
+makedepends=(git python-build python-installer python-wheel python-setuptools cython)
+source=("git+https://github.com/mididings/pysmf.git#commit=e64dfa46fd604fb1f103a6b9c378d5802d5aca3b")
+sha256sums=('SKIP')
+
+build() {
+  cd pysmf
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pysmf
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=imageinfo
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="Cross platform super fast single header c++ library to get image size and format without loading/decoding"
+arch=(any)
+url="https://github.com/xiaozhuai/imageinfo"
+license=(MIT)
+makedepends=(cmake)
+source=("imageinfo-$pkgver.tar.gz::https://github.com/xiaozhuai/imageinfo/archive/refs/tags/v$pkgver.tar.gz")
+sha512sums=('ab19e5d9e2add87f435a9cf73601cb90d5dac1ebdaca60f631a6bdb41dd5568d3aa057106273bbd1c5eda2fc5643548e275def7165498bcb69652eb0ee3db978')
+
+build() {
+  cd "imageinfo-$pkgver"
+  cmake -B cmake-build -S . -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+    -DIMAGEINFO_BUILD_TOOLS=ON -DIMAGEINFO_BUILD_TESTS=OFF -DIMAGEINFO_BUILD_INSTALL=ON
+  cmake --build cmake-build --parallel
+}
+
+package() {
+  cd "imageinfo-$pkgver"
+  DESTDIR="$pkgdir" cmake --install cmake-build
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/imageinfo/LICENSE"
+}

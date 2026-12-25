@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=termitype
+pkgver=0.0.8
+pkgrel=1
+pkgdesc="TUI typing game, inspired by a certain typing test you might know."
+arch=(x86_64)
+url="https://github.com/emanuel2718/termitype"
+license=(GPL3)
+depends=(gcc-libs sqlite)
+makedepends=(rust cargo git pkgconf)
+source=("termitype-$pkgver.tar.gz::https://github.com/emanuel2718/termitype/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('f22a7dd7141d75f4668140d9397f3d01611db8d6eb39d54b1d4a3ec14d50adf5')
+
+prepare() {
+  cd "termitype-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "termitype-$pkgver"
+  export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd "termitype-$pkgver"
+  install -Dm755 target/release/termitype "$pkgdir/usr/bin/termitype"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/termitype/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/termitype/README.md"
+}

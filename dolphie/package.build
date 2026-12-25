@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=dolphie
+pkgver=6.18.1
+pkgrel=1
+pkgdesc="Your single pane of glass for real-time analytics into MySQL/MariaDB & ProxySQL"
+arch=(any)
+url="https://github.com/charles-001/dolphie"
+license=(GPL-3.0)
+depends=(
+  python
+  python-sqlparse
+  python-pygments
+  python-pymysql
+  python-psutil
+  python-rich
+  python-textual
+  python-textual-plotext
+  python-plotext
+  python-zstandard
+  python-orjson
+  python-requests
+  python-loguru
+  python-packaging
+  python-myloginpath
+)
+makedepends=(
+  python-setuptools
+  python-wheel
+  python-build
+  python-installer
+  python-hatchling
+)
+source=("dolphie-$pkgver.tar.gz::https://github.com/charles-001/dolphie/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('e0d4ff8ad40e73c233967a8b386742d7cc007e3bff587750229364f65c8645fa')
+
+build() {
+  cd "dolphie-$pkgver/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "dolphie-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/dolphie/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/dolphie/LICENSE"
+}

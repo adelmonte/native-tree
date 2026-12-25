@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=lfortran
+pkgver=0.71.0
+pkgrel=1
+pkgdesc="Modern interactive LLVM-based Fortran compiler"
+arch=(x86_64)
+url="https://lfortran.org"
+license=(BSD-3-Clause)
+choices=('+zstd: Zstandard compression')
+depends=(clang kokkos zlib ncurses xeus-zmq)
+makedepends=(llvm cmake cppzmq $(pick zstd zstd) libunwind pandoc-cli re2c)
+source=("lfortran-$pkgver.tar.gz::https://github.com/lfortran/lfortran/releases/download/v$pkgver/lfortran-$pkgver.tar.gz")
+sha512sums=('9f8e39a8ee8deecff0522ad39933de600dc4ec3a9dad0cb655d6bc543c397da46259ed52b84393c767168589259ad088518e62c31ead964319bdfaedbe903994')
+
+build() {
+  cmake -S "lfortran-$pkgver" -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+    -DBUILD_SHARED_LIBS=TRUE -DCMAKE_CXX_STANDARD=17 -DWITH_LLVM=yes -DWITH_RUNTIME_LIBRARY=yes \
+    -DWITH_XEUS=yes -DWITH_KOKKOS=yes -DWITH_ZLIB=yes $(pick zstd -DWITH_ZSTD=yes -DWITH_ZSTD=no) -DUSE_DYNAMIC_ZSTD=yes \
+    -Wno-dev
+  cmake --build build --target all
+}
+
+check() {
+  ctest --verbose --output-on-failure --test-dir build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --build build --target install
+  install -Dm644 "lfortran-$pkgver/LICENSE" -t "$pkgdir/usr/share/licenses/lfortran"
+}

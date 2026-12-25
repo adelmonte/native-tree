@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=waffle
+pkgver=1.8.2
+pkgrel=1
+pkgdesc="a library for choosing window system and OpenGL API at runtime"
+arch=(x86_64)
+url="https://waffle.freedesktop.org"
+license=(BSD-2-Clause)
+choices=('+man: its manual pages')
+depends=(libglvnd-glx libx11 libxcb)
+makedepends=(meson xcb-proto mesa $(pick man libxslt) $(pick man docbook-xsl) wayland-protocols)
+optdepends=(
+  'libgl: for OpenGL or GLX support'
+  'libgles: for GLES support'
+  'libegl: for gbm, surfaceless, x11_egl or wayland support'
+  'mesa: for gbm support'
+  'libdrm: for gbm support'
+  'wayland: for wayland support'
+)
+source=(
+  "https://waffle.freedesktop.org/files/release/waffle-$pkgver/waffle-$pkgver.tar.xz"
+  "https://waffle.freedesktop.org/files/release/waffle-$pkgver/waffle-$pkgver.tar.xz.asc"
+)
+sha256sums=('1254afcddc7e2971fd1f8a543c7d0882d254a09d154fab00fe9fb5f4037b9f1c' 'SKIP')
+validpgpkeys=('8703B6700E7EE06D7A39B8D6EDAE37B02CEB490D')
+
+build() {
+  buildbot-meson "waffle-$pkgver" build --buildtype release -D $(pick man build-manpages=true build-manpages=false) -D \
+    build-htmldocs=true -D build-examples=false
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  install -d "$pkgdir/usr/share/licenses/waffle"
+  install -Dm644 "$pkgdir/usr/share/doc/waffle1/LICENSE.txt" "$pkgdir/usr/share/licenses/waffle/LICENSE.txt"
+}

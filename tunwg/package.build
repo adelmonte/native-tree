@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=tunwg
+pkgver=25.11.15+bbd247b
+pkgrel=1
+pkgdesc="Secure private tunnel to your local servers"
+arch=(x86_64)
+url="https://github.com/ntnj/tunwg"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/ntnj/tunwg.git#commit=bbd247bd282ae81d06b7421b65eba3bf9ff04848")
+sha256sums=('SKIP')
+
+prepare() {
+  cd tunwg
+  go mod download -modcacherw
+}
+
+build() {
+  cd tunwg
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd tunwg
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=atomdrift-scan
+pkgver=3.3.0
+pkgrel=1
+pkgdesc="ML-powered malware classification using cleave static analysis"
+arch=(x86_64)
+url="https://github.com/atomdrift-project/scan"
+license=(Apache-2.0)
+depends=(glibc gcc-libs bzip2 rizin innoextract)
+makedepends=(cargo git)
+optdepends=('upx: binary analysis')
+provides=(atomscan ascan)
+options=('!lto')
+source=("atomdrift-scan-$pkgver.tar.gz::https://github.com/atomdrift-project/scan/archive/v$pkgver.tar.gz")
+sha256sums=('78bd65b8552ab276df7d6b879e0cdc787fa323b5da4429d1c2978c95e32ef606')
+
+prepare() {
+  cd "scan-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "scan-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --bin atomscan
+}
+
+package() {
+  cd "scan-$pkgver"
+  install -Dm755 target/release/atomscan "$pkgdir/usr/bin/atomscan"
+  ln -s atomscan "$pkgdir/usr/bin/ascan"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/atomdrift-scan/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/atomdrift-scan/README.md"
+}

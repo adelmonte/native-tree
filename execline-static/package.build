@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=execline-static
+pkgver=2.10.0.0
+pkgrel=1
+pkgdesc="A (non-interactive) scripting language, like sh"
+arch=(x86_64)
+url="http://skarnet.org/software/execline"
+license=(ISC)
+makedepends=('skalibs-static>=2.16.0.0' musl gcc make)
+optdepends=(execline-man-pages)
+provides=(execline)
+conflicts=(execline)
+options=('!lto' staticlibs)
+source=("http://skarnet.org/software/execline/execline-$pkgver.tar.gz")
+sha256sums=('561be2ce578604644e2263a889bbdf4736e7980401ee88556a7f9017c166dbab')
+
+build() {
+  cd "execline-$pkgver"
+  export CC='musl-gcc -fno-link-libatomic'
+  ./configure --prefix=/usr --enable-static-libc --enable-pedantic-posix --enable-multicall \
+    --with-include=/usr/include/skalibs-static --with-lib=/usr/lib/skalibs-static \
+    --with-sysdeps=/usr/lib/skalibs-static/sysdeps --includedir=/usr/include/execline-static \
+    --libdir=/usr/lib/execline-static
+  make
+}
+
+package() {
+  export CC='musl-gcc -fno-link-libatomic'
+  cd "execline-$pkgver"
+  make DESTDIR="$pkgdir" install
+  strip "$pkgdir/usr/bin/execline"
+  rm -f doc/*.txt
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/execline-static/LICENSE"
+}

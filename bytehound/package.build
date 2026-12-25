@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=bytehound
+pkgver=0.11.0
+pkgrel=1
+pkgdesc="A memory profiler for Linux"
+arch=(x86_64)
+url="https://github.com/koute/bytehound"
+license=(Apache MIT)
+depends=(gcc-libs)
+makedepends=(git rustup yarn node-gyp rust)
+options=('!lto')
+source=("bytehound::git+https://github.com/koute/bytehound#commit=acce3bce127705ea8c840767ed351229a3c2738c")
+b2sums=('SKIP')
+
+prepare() {
+  cd bytehound
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd bytehound
+  cargo build --frozen --release --all-features --package bytehound-preload --package bytehound-cli
+}
+
+package() {
+  cd bytehound
+  install -Dm755 target/release/bytehound -t "$pkgdir/usr/bin"
+  install -Dm755 target/release/libbytehound.so -t "$pkgdir/usr/lib"
+  install -Dm644 LICENSE* -t "$pkgdir/usr/share/licenses/bytehound"
+  install -Dm644 README.md ./*.png -t "$pkgdir/usr/share/doc/bytehound"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=velvet
+pkgver=1.2.10
+pkgrel=1
+pkgdesc="Sequence assembler for very short reads"
+arch=(x86_64)
+url="https://github.com/dzerbino/velvet"
+license=(GPL3)
+depends=(zlib)
+options=('!makeflags')
+source=("https://github.com/dzerbino/velvet/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('4615e52dc2e8a05f1009daf2c0978c218860be364afa044f73677cd298f10c7b')
+
+build() {
+  cd "velvet-$pkgver"
+  make
+}
+
+package() {
+  cd "velvet-$pkgver"
+  install -d "$pkgdir/usr/share/doc/velvet"
+  install -d "$pkgdir/usr/bin"
+  install -d "$pkgdir/usr/share/man/man1"
+  install -Dm644 Manual.pdf README.txt CREDITS.txt -t "$pkgdir/usr/share/doc/velvet"
+  install -Dm755 velvetg velveth -t "$pkgdir/usr/bin"
+  install -d "$pkgdir/usr/share/velvet"
+  cp -r contrib "$pkgdir/usr/share/velvet"
+}

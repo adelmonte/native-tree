@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=clck
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="Wayland session locker with live kiosk outputs"
+arch=(x86_64)
+url="https://git.corbet.ch/corbet-libre/clck"
+license=('LGPL-3.0-only WITH LGPL-3.0-linking-exception')
+depends=(pam wayland libxkbcommon)
+makedepends=(cargo git clang)
+conflicts=(nixlock nixlock-bin clck-bin)
+source=("clck::git+https://git.corbet.ch/corbet-libre/clck.git#commit=90f1a38df47d0f6cc2a63457b5b8153ca17caa05")
+sha256sums=('SKIP')
+
+prepare() {
+  cd clck
+  cargo fetch --locked
+}
+
+build() {
+  cd clck
+  cargo build --release --frozen --bin clck
+}
+
+package() {
+  cd clck
+  install -Dm755 target/release/clck "$pkgdir/usr/bin/clck"
+  install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/clck/LICENSE"
+}

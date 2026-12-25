@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=arm-linux-gnueabihf-musl
+pkgver=1.2.5
+pkgrel=1
+pkgdesc="Lightweight implementation of C standard library"
+arch=(x86_64)
+url="http://musl.libc.org"
+license=(MIT)
+makedepends=(arm-linux-gnueabihf-binutils arm-linux-gnueabihf-gcc)
+options=('!buildflags' '!strip' staticlibs)
+source=(
+  "http://musl.libc.org/releases/musl-$pkgver.tar.gz"
+  "http://musl.libc.org/releases/musl-$pkgver.tar.gz.asc"
+)
+sha256sums=('a9a118bbe84d8764da0ea0d28b3ab3fae8477fc7e4085d90102b8596fc7c75e4' 'SKIP')
+validpgpkeys=('836489290BB6B70F99FFDA0556BCDB593020450F')
+
+build() {
+  cd "musl-$pkgver"
+  export CC=arm-linux-gnueabihf-gcc
+  ./configure --prefix=/usr/lib/arm-linux-gnueabihf --sysroot=/usr/lib/arm-linux-gnueabihf \
+    --bindir=/usr/bin --target=arm-linux-gnueabihf --enable-wrapper=all
+  make
+}
+
+package() {
+  export CC=arm-linux-gnueabihf-gcc
+  cd "musl-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -d "$pkgdir/usr/lib/arm-linux-gnueabihf"
+  mv "$pkgdir/lib/ld-musl"*.so* "$pkgdir/usr/lib/arm-linux-gnueabihf/lib"
+  rmdir "$pkgdir/lib"
+  pushd "$pkgdir/usr/bin" > /dev/null
+  for _bin in *; do
+    mv "$_bin" "arm-linux-gnueabihf-$_bin"
+  done
+  popd > /dev/null
+  install -Dm644 README "$pkgdir/usr/share/doc/arm-linux-gnueabihf-musl/README"
+  install -Dm644 COPYRIGHT "$pkgdir/usr/share/licenses/arm-linux-gnueabihf-musl/COPYRIGHT"
+}

@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-flask-wtf
+pkgver=1.3.0
+pkgrel=1
+pkgdesc="Simple integration of Flask and WTForms"
+arch=(any)
+url="https://github.com/pallets-eco/flask-wtf"
+license=(BSD-3-Clause)
+depends=(
+  python
+  python-babel
+  python-flask
+  python-flask-babel
+  python-itsdangerous
+  python-markupsafe
+  python-werkzeug
+  python-wtforms
+)
+makedepends=(python-build python-hatchling python-installer python-wheel)
+source=("https://files.pythonhosted.org/packages/source/f/Flask-WTF/flask_wtf-$pkgver.tar.gz")
+sha256sums=('61d5dabc50c3df885c297dcbd80810443a5d632106c8a69cab8ce740f0cdd7cc')
+
+build() {
+  cd flask_wtf-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd flask_wtf-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.rst -t "$pkgdir/usr/share/licenses/$pkgname"
+}

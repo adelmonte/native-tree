@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=env-tui
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="A Textual TUI for managing environment variables"
+arch=(any)
+url="https://github.com/Swyamsharma/env-tui"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer python-wheel)
+optdepends=(
+  'wl-clipboard: for clipboard support (Wayland)'
+)
+source=("env-tui-$pkgver.tar.gz::https://github.com/Swyamsharma/env-tui/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('c9826c51110fc05da530d4db7816566cfe2139bea200b7f792ce85622b62bf54')
+
+build() {
+  cd "env-tui-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "env-tui-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/env-tui/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/env-tui/README.md"
+}

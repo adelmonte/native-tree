@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=r-rsvgtipsdevice
+pkgver=1.0.7
+pkgrel=1
+pkgdesc="An R SVG Graphics Device with Dynamic Tips and Hyperlinks"
+arch=(x86_64)
+url="https://cran.r-project.org/package=RSVGTipsDevice"
+license=(GPL)
+depends=(r)
+source=("https://github.com/cran/RSVGTipsDevice/archive/refs/tags/1.0-7.tar.gz")
+sha256sums=('7a32f363b53289da992b4660031c008231b3990e1789cdc85ab47f3c786d1c54')
+
+prepare() {
+  cd RSVGTipsDevice-1.0-7
+  sed -i src/devSVG.c -e 's|Calloc|R_Calloc|g' -e 's|Realloc|R_Realloc|g' -e 's|Free|R_Free|g' -e \
+    's| debug = FALSE| debug[0] = FALSE|g'
+  cd "$srcdir"
+  tar -czf RSVGTipsDevice-1.0-7.tar.gz RSVGTipsDevice-1.0-7
+}
+
+build() {
+  R CMD INSTALL RSVGTipsDevice-1.0-7.tar.gz -l "$srcdir"
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership RSVGTipsDevice "$pkgdir/usr/lib/R/library"
+}

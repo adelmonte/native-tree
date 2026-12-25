@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=git-mit
+pkgver=6.6.3
+pkgrel=1
+pkgdesc="Minimalist set of hooks to aid pairing and link commits to issues"
+arch=(x86_64)
+url="https://github.com/PurpleBooth/git-mit"
+license=(CC0-1.0)
+depends=(glibc libgit2 openssl zlib)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/PurpleBooth/git-mit.git#commit=d2749faa0cce9860089705b8642ea7056dfbceb1")
+sha256sums=('SKIP')
+
+prepare() {
+  cd git-mit
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd git-mit
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd git-mit
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

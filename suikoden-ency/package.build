@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=suikoden-ency
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="An encyclopedia for video game Suikoden: Tenmei No Chikai."
+arch=(any)
+url="https://github.com/he-yaowen/suikoden-ency"
+license=(GPL-3.0)
+depends=(electron)
+source=("https://github.com/he-yaowen/suikoden-ency/releases/download/v$pkgver/suikoden-ency-$pkgver-asar.tar.xz")
+sha256sums=('c2cb9f032836c1227c5cf87b16d6f61526448566cde7e9ee0b4fd0f6c07b4d62')
+
+build() {
+  mkdir -p "$srcdir/opt"
+  mkdir -p "$srcdir/usr/bin"
+  mkdir -p "$srcdir/usr/share/applications"
+  tar -xvf "suikoden-ency-$pkgver-asar.tar.xz" -C "$srcdir/opt"
+  printf '%s\n' '#!/bin/bash' "exec electron /opt/suikoden-ency-$pkgver/app.asar" > \
+    "$srcdir/usr/bin/suikoden-ency"
+  chmod +x "$srcdir/usr/bin/suikoden-ency"
+  printf '%s\n' '[Desktop Entry]' 'Name=Suikoden: Encyclopedia' Version="$pkgver" \
+    'Comment=An encyclopedia for video game Suikoden: Tenmei No Chikai.' Type=Application \
+    Exec=suikoden-ency Icon="/opt/suikoden-ency-$pkgver/icon.png" Terminal=false \
+    StartupNotify=false 'Categories=Application;Game;' > \
+    "$srcdir/usr/share/applications/suikoden-ency.desktop"
+}
+
+package() {
+  cp -r "$srcdir/opt" "$pkgdir"
+  cp -r "$srcdir/usr" "$pkgdir"
+}

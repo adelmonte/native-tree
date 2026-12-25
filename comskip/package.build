@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=comskip
+pkgver=0.83
+pkgrel=1
+pkgdesc="MPEG commercial break detector"
+arch=(x86_64)
+url="http://github.com/erikkaashoek/Comskip"
+license=(GPL-3.0-or-later)
+depends=(ffmpeg4.4 argtable)
+makedepends=(git)
+optdepends=('comchap: Detect commercials with Comskip and add chapter marks (comchap) or cut them (comcut)')
+source=("https://github.com/erikkaashoek/Comskip/archive/V$pkgver.tar.gz")
+sha256sums=('bd90d7922916e0b04ea9f3426ea7747d347f218f3f915fb4d251961d0730876e')
+
+build() {
+  cd "Comskip-$pkgver"
+  ./autogen.sh
+  PKG_CONFIG_PATH=/usr/lib/ffmpeg4.4/pkgconfig/ ./configure --prefix=/usr CFLAGS="$CFLAGS -std=gnu17"
+  make
+}
+
+package() {
+  install -d "$pkgdir/usr/bin"
+  install -Dm755 "$srcdir/Comskip-$pkgver/comskip" "$pkgdir/usr/bin/comskip"
+  install -Dm755 "$srcdir/Comskip-$pkgver/comskip-gui" "$pkgdir/usr/bin/comskip-gui"
+}

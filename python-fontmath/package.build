@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-fontmath
+pkgver=0.11.0
+pkgrel=1
+pkgdesc="A collection of objects that implement fast font, glyph, etc. math"
+arch=(any)
+url="https://github.com/robotools/fontMath"
+license=(MIT)
+depends=(python-fonttools)
+makedepends=(
+  python-build
+  python-installer
+  python-wheel
+  python-setuptools-scm
+  python-setuptools
+)
+source=("https://files.pythonhosted.org/packages/source/f/fontMath/fontmath-$pkgver.tar.gz")
+sha256sums=('5d8bfc0e6e898fbf103f1b6c896dd090edf42de40138ee41feb5faddfdbf34d5')
+
+build() {
+  cd fontmath-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd fontmath-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 License.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

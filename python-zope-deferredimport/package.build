@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-zope-deferredimport
+pkgver=6.1.1
+pkgrel=1
+pkgdesc="Allows you to perform imports names that will only be resolved when used in the code"
+arch=(any)
+url="https://github.com/zopefoundation/zope.deferredimport"
+license=(ZPL-2.1)
+depends=(python python-zope-proxy)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/z/zope.deferredimport/zope_deferredimport-$pkgver.tar.gz")
+sha256sums=('959052d3f5e05c4c7854b88716971985e0b1b44a5c0163e12d9a0b90e4e3b6cc')
+
+build() {
+  cd zope_deferredimport-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd zope_deferredimport-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 COPYRIGHT.txt LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=python-irc
+pkgver=20.5.0
+pkgrel=1
+pkgdesc="IRC (Internet Relay Chat) protocol client library for Python"
+arch=(any)
+url="https://pypi.python.org/pypi/irc"
+license=(MIT)
+depends=(
+  python-jaraco.collections
+  python-jaraco.functools
+  python-jaraco.logging
+  python-jaraco.stream
+  python-jaraco.text
+  python-more-itertools
+  python-pytz
+  python-tempora
+)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools-scm
+  python-wheel
+  python-setuptools
+)
+source=("https://files.pythonhosted.org/packages/source/i/irc/irc-$pkgver.tar.gz")
+sha256sums=('8ddbfd19f71204ceceba7b7c72724b15b3fa87bab5e81e45a75bef736a1a3c76')
+
+build() {
+  cd irc-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd irc-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

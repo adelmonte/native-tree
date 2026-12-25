@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=hyprsunset-tui
+pkgver=1.1.1
+pkgrel=1
+pkgdesc="Terminal user interface for managing hyprsunset on Hyprland"
+arch=(x86_64)
+url="https://github.com/mplaczek99/hyprsunset-tui"
+license=(GPL-3.0-only)
+depends=(glibc hyprland hyprsunset libnotify uwsm)
+makedepends=(git go)
+provides=(hstui)
+conflicts=(hstui)
+source=("git+https://github.com/mplaczek99/hyprsunset-tui.git#commit=735c344a57dd0a96878173b5ce3e629f22c7034d")
+sha256sums=('SKIP')
+
+prepare() {
+  cd hyprsunset-tui
+  go mod download -modcacherw
+}
+
+build() {
+  cd hyprsunset-tui
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  go build -buildmode=pie -trimpath -mod=readonly -modcacherw -ldflags \
+    -linkmode="external -extldflags \"$LDFLAGS\" -s -w" -o hyprsunset-tui .
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  cd hyprsunset-tui
+  go test ./...
+}
+
+package() {
+  cd hyprsunset-tui
+  install -Dm755 hyprsunset-tui "$pkgdir/usr/bin/hyprsunset-tui"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/hyprsunset-tui/LICENSE"
+}

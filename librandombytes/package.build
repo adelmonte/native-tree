@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=librandombytes
+pkgver=20240318
+pkgrel=1
+pkgdesc="A microlibrary for generating randomness"
+arch=(x86_64)
+url="https://randombytes.cr.yp.to"
+license=(Unlicense)
+depends=(openssl)
+makedepends=(python)
+source=("https://randombytes.cr.yp.to/librandombytes-$pkgver.tar.gz")
+sha256sums=('fae6fb839096e54ce8abb6dc8ae46ed67b02034474e83cbda088eddd2e584641')
+
+build() {
+  cd "librandombytes-$pkgver"
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd "librandombytes-$pkgver"
+  install -Dm755 build/0/package/bin/randombytes-info -t "$pkgdir/usr/bin"
+  install -Dm644 build/0/package/lib/librandombytes-kernel.so.1 -t "$pkgdir/usr/lib"
+  install -Dm644 build/0/package/lib/librandombytes-openssl.so.1 -t "$pkgdir/usr/lib"
+  ln -s librandombytes-kernel.so.1 "$pkgdir/usr/lib/librandombytes-kernel.so"
+  ln -s librandombytes-openssl.so.1 "$pkgdir/usr/lib/librandombytes-openssl.so"
+  ln -s librandombytes-kernel.so.1 "$pkgdir/usr/lib/librandombytes.so.1"
+  ln -s librandombytes.so.1 "$pkgdir/usr/lib/librandombytes.so"
+  install -Dm644 build/0/package/include/randombytes.h -t "$pkgdir/usr/include"
+  install -Dm755 build/0/package/man/man3/randombytes.3 -t "$pkgdir/usr/share/man/man3"
+  install -Dm755 build/0/package/man/man1/randombytes-info.1 -t "$pkgdir/usr/share/man/man1"
+}

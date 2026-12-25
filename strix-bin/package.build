@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=strix-bin
+pkgver=1.8.1
+pkgrel=1
+pkgdesc="Open-source AI pentesting tool - autonomous AI hackers that find and fix your app vulnerabilities (prebuilt binary)"
+arch=(x86_64)
+url="https://github.com/usestrix/strix"
+license=(Apache-2.0)
+depends=(docker)
+optdepends=('ca-certificates: HTTPS targets and LLM API TLS')
+provides=(strix)
+conflicts=(strix)
+options=('!strip')
+source=(
+  "LICENSE::https://raw.githubusercontent.com/usestrix/strix/v$pkgver/LICENSE"
+  "strix-bin-$pkgver-x86_64.tar.gz::https://github.com/usestrix/strix/releases/download/v$pkgver/strix-$pkgver-linux-x86_64.tar.gz"
+)
+sha256sums=(
+  '7db9697134251e314bd8d39257fe170c98b3e2ad9b2ed67e97acaf9613e7b9e3'
+  '22ba281c08ed12191555896fdaa83477b6530623039b3cbbc8f8e954b7c6b2bc'
+)
+
+prepare() {
+  mv "$srcdir/strix-$pkgver-linux-x86_64" "$srcdir/strix"
+}
+
+package() {
+  install -Dm755 "$srcdir/strix" "$pkgdir/usr/bin/strix"
+  install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/strix-bin/LICENSE"
+}

@@ -7,12 +7,13 @@ pkgdesc='An easy-to-use, robust and highly configurable VPN (Virtual Private Net
 arch=(x86_64)
 url='https://openvpn.net/index.php/open-source.html'
 license=('GPL-2.0-only')
+choices=('systemd: report to systemd and its log')
 depends=('libcap-ng' 'libcap-ng.so'
          'libnl' 'libnl-genl-3.so' 'libnl-3.so'
          'lz4'
          'lzo' 'liblzo2.so'
          'openssl' 'libcrypto.so' 'libssl.so'
-         'pkcs11-helper' 'libpkcs11-helper.so')
+         'pkcs11-helper' 'libpkcs11-helper.so' $(pick systemd systemd-libs))
 optdepends=('easy-rsa: easy CA and certificate handling'
             'pam: authenticate via PAM')
 makedepends=('git' 'python-docutils')
@@ -46,7 +47,7 @@ build() {
     --enable-dco \
     --enable-pkcs11 \
     --enable-plugins \
-    --disable-systemd \
+    $(pick systemd --enable-systemd --disable-systemd) \
     --enable-x509-alt-username
   make
 }

@@ -1,0 +1,61 @@
+# Maintainer: adelmonte
+
+pkgname=graph2dot
+pkgver=9.1
+pkgrel=1
+pkgdesc="parse a filtergraph description and issue a corresponding textual representation in the dot language"
+arch=(x86_64)
+url="https://ffmpeg.org"
+license=(GPL-3.0-only)
+choices=('+lcms: colour profiles'
+         '+ladspa: LADSPA effects'
+         '+lv2: LV2 effects')
+depends=(
+  libdrm
+  libvdpau
+  libva
+  libmysofa
+  libass
+  vmaf
+  zimg
+  $(pick lv2 lilv)
+  rubberband
+  tesseract
+  $(pick lcms lcms2)
+  libx11
+  harfbuzz
+  fribidi
+  zlib
+  freetype2
+  glibc
+  fontconfig
+  libgcc
+)
+makedepends=(
+  nasm
+  chromaprint
+  frei0r-plugins
+  $(pick ladspa ladspa)
+  opencl-headers
+  vulkan-headers
+  avisynthplus
+  amf-headers
+)
+optdepends=('graphviz: dot utility needed to convert gv to png')
+source=("https://ffmpeg.org/releases/ffmpeg-$pkgver.tar.gz")
+sha256sums=('a7a5c7219a9232e2017f7584922b50e96c1d6d7b55737184f94e394a229d13c7')
+
+build() {
+  cd "ffmpeg-$pkgver"
+  ./configure --prefix=/usr --disable-debug --disable-stripping --enable-gpl --enable-lto \
+    --enable-version3 --disable-all --enable-avfilter --enable-avutil --enable-filters \
+    --enable-swscale --enable-swresample --enable-chromaprint --enable-frei0r $(pick ladspa --enable-ladspa --disable-ladspa) \
+    $(pick lcms --enable-lcms2 --disable-lcms2) --enable-libfontconfig --enable-libfreetype --enable-libfribidi \
+    --enable-libharfbuzz --enable-libass --disable-libopencv --enable-librubberband \
+    --enable-libtesseract --enable-libvmaf --enable-libzimg $(pick lv2 --enable-lv2 --disable-lv2) --enable-libmysofa
+  make tools/graph2dot
+}
+
+package() {
+  install -Dm755 "ffmpeg-$pkgver/tools/graph2dot" -t "$pkgdir/usr/bin"
+}

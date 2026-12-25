@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=chocolate-quake
+pkgver=2.1.0
+pkgrel=1
+pkgdesc="Conservative source port of Quake I"
+arch=(x86_64)
+url="https://github.com/Henrique194/chocolate-quake"
+license=(GPL-3.0-only)
+depends=(sdl2)
+makedepends=(cmake gcc git)
+conflicts=(chocolate-quake-git)
+source=("chocolate-quake-$pkgver.tar.gz::https://github.com/Henrique194/chocolate-quake/archive/refs/tags/chocolate-quake-$pkgver.tar.gz")
+sha256sums=('a760630778031a0d60ecfd0ba2afb75872f32bffb236a7215c8f513e0449fd76')
+
+build() {
+  cd "chocolate-quake-chocolate-quake-$pkgver/"
+  mkdir -p build
+  cmake -S ./ -B build/
+  cmake --build build/
+}
+
+package() {
+  cd "chocolate-quake-chocolate-quake-$pkgver/"
+  install -Dm755 build/src/chocolate-quake "$pkgdir/usr/bin/chocolate-quake"
+  install -d "$pkgdir/usr/share/doc/chocolate-quake/"
+  install -d "$pkgdir/usr/share/licenses/chocolate-quake/"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/chocolate-quake/changelog.md"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/chocolate-quake/readme.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/chocolate-quake/LICENSE"
+  install -Dm644 ./dist/linux/io.github.henrique194.chocolate-quake.desktop \
+    "$pkgdir/usr/share/applications/chocolate-quake.desktop"
+  install -Dm644 ./dist/linux/io.github.henrique194.chocolate-quake.svg \
+    "$pkgdir/usr/share/pixmaps/chocolate-quake.svg"
+}

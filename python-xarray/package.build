@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgname=python-xarray
+pkgver=2026.09.0
+pkgrel=1
+pkgdesc="N-D labeled arrays and datasets in Python"
+arch=(any)
+url="https://xarray.pydata.org/"
+license=(Apache-2.0)
+depends=(python python-numpy python-packaging python-pandas)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+optdepends=(
+  'python-netcdf4: netCDF4 support'
+  'python-h5netcdf: alternative for netCDF4 support'
+  'python-scipy: interpolation features & fallback for netCDF3 support'
+  'python-cftime: datetimes support for non-standard calendars or distant dates'
+  'python-fsspec: remote filesystem support'
+  'python-pooch: download and cache tutorial datasets'
+  'python-bottleneck: faster NaN-skipping and rolling window aggregations'
+  'python-opt_einsum: faster tensor contractions'
+  'python-dask: parallel computation'
+  'python-distributed: parallel computation'
+  'python-matplotlib: plotting support'
+  'python-seaborn: better color palettes for plots'
+  'python-pint: units of measure support'
+  'python-cupy: GPU array support'
+  'python-hypothesis: strategies for testing code using xarray objects'
+)
+source=("https://files.pythonhosted.org/packages/source/x/xarray/xarray-2026.9.0.tar.gz")
+sha256sums=('6abc69694c22fa1f0fb2f357ff4e41d88beb4477ed71091f944b7dbf67ed54fe')
+
+build() {
+  cd xarray-2026.9.0
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd xarray-2026.9.0
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

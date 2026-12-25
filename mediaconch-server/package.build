@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=mediaconch-server
+pkgver=25.04
+pkgrel=1
+pkgdesc="Implementation checker and policy checker for video and audio files (Server)"
+arch=(x86_64)
+url="http://mediaarea.net"
+license=(custom:MPL2 GPL3)
+depends=(
+  jansson
+  libxml2
+  libxslt
+  sqlite
+  libevent
+  'libzen>=0.4.35'
+  'libmediainfo>=0.7.97'
+)
+backup=(etc/mediaconch/MediaConch.rc)
+source=("https://mediaarea.net/download/binary/mediaconch-server/${pkgver}/MediaConch_Server_${pkgver}_GNU_FromSource.tar.bz2")
+sha256sums=('38171ce493f3042a6cde48dd210ecb8799d2f372ccc78204e0f697e486722b0a')
+
+prepare() {
+  cd MediaConch_Server_GNU_FromSource/MediaConch/Project/GNU/Server
+  chmod u+x autogen.sh
+  ./autogen.sh
+  ./configure --prefix=/usr
+}
+
+build() {
+  cd MediaConch_Server_GNU_FromSource/MediaConch/Project/GNU/Server
+  make
+}
+
+package() {
+  cd MediaConch_Server_GNU_FromSource/MediaConch/Project/GNU/Server
+  make DESTDIR="$pkgdir" install-strip
+  install -Dm644 MediaConch.rc "$pkgdir/etc/mediaconch/MediaConch.rc"
+  cd "$srcdir/MediaConch_Server_GNU_FromSource/MediaConch"
+  install -Dm644 License.html "$pkgdir/usr/share/licenses/mediaconch-server/License.html"
+  install -Dm644 Documentation/Daemon.md "$pkgdir/usr/share/docs/mediaconch-server/Daemon.md"
+  install -Dm644 Documentation/Config.md "$pkgdir/usr/share/docs/mediaconch-server/Config.md"
+  install -Dm644 Documentation/REST.md "$pkgdir/usr/share/docs/mediaconch-server/REST.md"
+}

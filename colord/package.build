@@ -13,6 +13,8 @@ pkgdesc="System daemon for managing color devices"
 url="https://www.freedesktop.org/software/colord/"
 arch=(x86_64)
 license=(GPL-2.0-or-later)
+choices=('systemd: report to systemd and its log'
+         '+vala: use from Vala')
 depends=(
   dbus
   dconf
@@ -26,6 +28,7 @@ depends=(
   shared-mime-info
   sqlite
   libudev
+  $(pick systemd systemd-libs)
 )
 makedepends=(
   bash-completion
@@ -37,7 +40,7 @@ makedepends=(
   sane
   libudev
   udev
-  vala
+  $(pick vala vala)
 )
 options=(!emptydirs)
 source=(
@@ -61,10 +64,10 @@ build() {
     -D libcolordcompat=true
     -D print_profiles=true
     -D sane=true
-    -D vapi=true
+    -D $(pick vala vapi=true vapi=false)
   )
 
-  buildbot-meson -D argyllcms_sensor=false -D systemd=false colord build "${meson_options[@]}"
+  buildbot-meson -D argyllcms_sensor=false -D $(pick systemd systemd=true systemd=false) colord build "${meson_options[@]}"
   meson compile -C build
 }
 

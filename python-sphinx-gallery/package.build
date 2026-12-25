@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-sphinx-gallery
+pkgver=0.21.0
+pkgrel=1
+pkgdesc="Sphinx extension for automatic generation of an example gallery"
+arch=(any)
+url="https://github.com/sphinx-gallery/sphinx-gallery"
+license=(BSD-3-Clause)
+depends=(python python-pillow python-sphinx)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/sphinx-gallery/sphinx-gallery.git#commit=eb1adbd18712e463e5d58ae0aac370492bff2366")
+sha256sums=('SKIP')
+
+build() {
+  cd sphinx-gallery
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd sphinx-gallery
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

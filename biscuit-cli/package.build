@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=biscuit-cli
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="CLI to generate and inspect biscuit tokens"
+arch=(x86_64)
+url="https://www.biscuitsec.org/"
+license=(BSD-3-Clause)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/eclipse-biscuit/biscuit-cli.git#commit=bf5b158078d7458222a7f7b1951c48c1c21a036e")
+sha256sums=('SKIP')
+
+prepare() {
+  cd biscuit-cli
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd biscuit-cli
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd biscuit-cli
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

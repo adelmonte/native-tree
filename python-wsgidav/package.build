@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=python-wsgidav
+pkgver=4.4.1
+pkgrel=1
+pkgdesc="Generic WebDAV server based on WSGI"
+arch=(any)
+url="https://github.com/mar10/wsgidav"
+license=(MIT)
+depends=(
+  python
+  python-defusedxml
+  python-json5
+  python-jinja
+  python-passlib
+  python-pyyaml
+)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+optdepends=(
+  'python-paste: WSGI server'
+  'gunicorn: WSGI server'
+  'python-cheroot: WSGI server'
+  'python-gevent: WSGI server'
+  'uvicorn: WSGI server'
+  'mercurial: Mercurial WebDAV provider'
+  'python-pymongo: MongoDB WebDAV provider'
+  'python-mysqlclient: MySQL WebDAV provider'
+  'python-pam: pam-login authentication'
+  'python-lxml: performance improvements for PROPPATCH requests'
+)
+source=("https://files.pythonhosted.org/packages/source/w/wsgidav/wsgidav-$pkgver.tar.gz")
+sha256sums=('2b5724f852bf0f91ead911b9bfbd04f7d4b68e25ca2ca2d31fa25d99fa57dc70')
+
+build() {
+  cd wsgidav-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd wsgidav-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

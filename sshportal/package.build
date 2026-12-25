@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=sshportal
+pkgver=1.19.5
+pkgrel=1
+pkgdesc="Simple, fun and transparent SSH (and telnet) bastion server"
+arch=(x86_64)
+url="https://manfred.life/sshportal"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/moul/sshportal.git#commit=f9c8f60365e9861905a52b24c296e11dbddd1444")
+sha256sums=('SKIP')
+
+prepare() {
+  cd sshportal
+  go mod download -modcacherw
+}
+
+build() {
+  cd sshportal
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X main.GitTag=$pkgver -X main.GitSha=$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd sshportal
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=ocaml-dot-merlin-reader
+pkgver=5.9.1_505
+pkgrel=1
+pkgdesc="Reads config files for merlin"
+arch=(x86_64)
+url="https://ocaml.github.io/merlin"
+license=(MIT)
+depends=(glibc ocaml ocaml-csexp ocaml-merlin-lib)
+makedepends=(dune)
+options=('!strip')
+source=("ocaml-dot-merlin-reader-$pkgver.tar.gz::https://github.com/ocaml/merlin/archive/refs/tags/v5.9.1-505.tar.gz")
+b2sums=('146bf1502dcf2b5be132a1d1ef31f22a21b2f179b04e0cfec8adeeec0d38b4b6270a239cbe08394d942edfcc3aa4d3f15e0d89aeb6287ea7211de09259269013')
+
+build() {
+  cd merlin-5.9.1-505
+  dune build -p dot-merlin-reader
+}
+
+package() {
+  cd merlin-5.9.1-505
+  DESTDIR="$pkgdir" dune install -p dot-merlin-reader --prefix /usr --libdir /usr/lib/ocaml \
+    --docdir /usr/share/doc/ocaml-dot-merlin-reader
+  install -d "$pkgdir/usr/share/licenses/ocaml-dot-merlin-reader/"
+  mv "$pkgdir/usr/share/doc/ocaml-dot-merlin-reader/dot-merlin-reader/LICENSE" \
+    "$pkgdir/usr/share/licenses/ocaml-dot-merlin-reader/"
+}

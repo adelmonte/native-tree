@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=r-spam
+pkgver=2.11.4
+pkgrel=1
+pkgdesc="SPArse Matrix"
+arch=(x86_64)
+url="https://cran.r-project.org/package=spam"
+license=('LGPL-2.0-only OR BSD-3-Clause')
+depends=(blas lapack r-dotcall64 r-rcpp)
+makedepends=(gcc-fortran)
+optdepends=(r-fields r-knitr r-r.rsp r-rmarkdown r-spam64 r-testthat r-truncdist)
+source=("https://cran.r-project.org/src/contrib/spam_2.11-4.tar.gz")
+b2sums=('3bdc7fdb018ce01fd42ee41212f2805364e170e7380f4e18465ee6b535badbc0cc47ae88291dcd145b8bb93697469df12d04df2ffd1e0908cb279f01f72dc28c')
+
+prepare() {
+  sed -i "/require('fields')/i skip_if_not_installed('fields')" spam/tests/testthat/test-rmvnorm.R
+}
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build spam
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/spam "$pkgdir/usr/lib/R/library"
+  install -d "$pkgdir/usr/share/licenses/r-spam"
+  ln -s /usr/lib/R/library/spam/LICENSE "$pkgdir/usr/share/licenses/r-spam"
+}

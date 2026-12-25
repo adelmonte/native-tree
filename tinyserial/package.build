@@ -1,0 +1,22 @@
+# Maintainer: adelmonte
+
+pkgname=tinyserial
+pkgver=20090305
+pkgrel=1
+pkgdesc="Small minicom replacement for accessing serial ports on Linux inspired by FreeBSD 'tip'"
+arch=(x86_64)
+url="http://brokestream.com/tinyserial.html"
+license=(BSD)
+depends=(glibc)
+source=("http://brokestream.com/com.c")
+sha256sums=('fc4fe874879e303246427922dc40b5fc774b41bdf2a86bd8c6bb7dd8321201eb')
+
+build() {
+  gcc "$CFLAGS" "$LDFLAGS" -o com com.c
+}
+
+package() {
+  install -Dm755 com "$pkgdir/usr/bin/com"
+  sed -n 16,36p com.c > license.txt
+  install -Dm644 license.txt "$pkgdir/usr/share/licenses/tinyserial/license.txt"
+}

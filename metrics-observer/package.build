@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=metrics-observer
+pkgver=0.5.1
+pkgrel=1
+pkgdesc="A text-based UI for observing metrics exported by the \`metrics-exporter-tcp\` Rust crate"
+arch=(x86_64)
+url="https://github.com/metrics-rs/metrics/metrics-observer"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("metrics-observer-$pkgver.tar.gz::https://static.crates.io/crates/metrics-observer/metrics-observer-$pkgver.crate")
+b2sums=('0ddeb7003684e1853627f03b5be6b0eb5714ad71dcd0a0b28282e92d1e5adca9fc8344174aee9733de5f26f6d6a746dfef79829a4071f060b5cf5b868d795a7b')
+
+prepare() {
+  cd "metrics-observer-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "metrics-observer-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd "metrics-observer-$pkgver"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/metrics-observer"
+  install -Dm755 target/release/metrics-observer -t "$pkgdir/usr/bin"
+}

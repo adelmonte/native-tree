@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=cryptoscan
+pkgver=1.5.0
+pkgrel=1
+pkgdesc="Cryptographic Discovery Scanner"
+arch=(x86_64)
+url="https://github.com/csnp/cryptoscan"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/csnp/cryptoscan.git#commit=71c7f0e2944e4f7cc2f27b1f6d58216054bee8d8")
+sha256sums=('SKIP')
+
+prepare() {
+  cd cryptoscan
+  go mod download -modcacherw
+}
+
+build() {
+  cd cryptoscan
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X=main.version=$pkgver -X=main.date=1970-01-01T00:00:00Z" -o bin.out/ ./cmd/cryptoscan/
+}
+
+package() {
+  cd cryptoscan
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

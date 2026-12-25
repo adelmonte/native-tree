@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=alacrittyforge
+pkgver=1.1.1
+pkgrel=1
+pkgdesc="Alacritty's settings without editing the file by hand: plain-word settings, a review before every save, your notes kept. Any Linux distribution, any desktop or none, works on a text console (Forge Suite)"
+arch=(any)
+url="https://github.com/jetomev/forge-suite/tree/main/alacrittyforge"
+license=(GPL3)
+depends=(
+  python
+  python-textual
+  python-rich
+  python-tomlkit
+  'python-forgekit>=0.10.0'
+  fontconfig
+)
+optdepends=('alacritty: the terminal these settings are for (alacrittyForge reads its version)')
+source=(
+  "alacrittyforge-$pkgver.tar.gz::https://github.com/jetomev/forge-suite/releases/download/alacrittyforge-v$pkgver/alacrittyforge-$pkgver.tar.gz"
+  "alacrittyforge-$pkgver.tar.gz.asc::https://github.com/jetomev/forge-suite/releases/download/alacrittyforge-v$pkgver/alacrittyforge-$pkgver.tar.gz.asc"
+)
+sha256sums=('f88e53643ed8e269224730cc8b2f44d1e1ba7e3184a12d5494b8d2d2d99cfc22' 'SKIP')
+validpgpkeys=('32E1D2AB9380BFD6BFE3BC1EAC2A3407CC070F9E')
+
+package() {
+  cd "alacrittyforge-$pkgver"
+  find alacrittyforge -type d -name __pycache__ -exec rm -rf {} + || true
+  install -d "$pkgdir/usr/lib/alacrittyforge"
+  cp -r alacrittyforge "$pkgdir/usr/lib/alacrittyforge/"
+  cp main.py "$pkgdir/usr/lib/alacrittyforge/"
+  install -d "$pkgdir/usr/bin"
+  printf '%s\n' '#!/bin/sh' 'exec python /usr/lib/alacrittyforge/main.py "$@"' > \
+    "$pkgdir/usr/bin/alacrittyforge"
+  chmod 755 "$pkgdir/usr/bin/alacrittyforge"
+  install -Dm644 alacrittyforge.desktop "$pkgdir/usr/share/applications/alacrittyforge.desktop"
+  install -Dm644 alacrittyforge.1 "$pkgdir/usr/share/man/man1/alacrittyforge.1"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/alacrittyforge/LICENSE"
+}

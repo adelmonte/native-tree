@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=hypr-keybind-manager
+pkgver=1.4.3
+pkgrel=1
+pkgdesc="Secure keybinding manager for Hyprland with conflict detection"
+arch=(x86_64)
+url="https://github.com/tidynest/hypr-keybind-manager"
+license=(Apache-2.0)
+depends=(gtk4 gcc-libs glibc)
+makedepends=(cargo git)
+options=('!lto')
+source=("git+https://github.com/tidynest/hypr-keybind-manager.git#commit=4dd918047d781a6d5d7ad3d9d60277f72f116be4")
+sha256sums=('SKIP')
+
+prepare() {
+  cd hypr-keybind-manager
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd hypr-keybind-manager
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd hypr-keybind-manager
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd hypr-keybind-manager
+  install -Dm755 target/release/hypr-keybind-manager "$pkgdir/usr/bin/hypr-keybind-manager"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/hypr-keybind-manager/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/hypr-keybind-manager/README.md"
+}

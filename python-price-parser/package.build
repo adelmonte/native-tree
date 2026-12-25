@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-price-parser
+pkgver=0.5.1
+pkgrel=1
+pkgdesc="Extract price and currency from a raw string"
+arch=(any)
+url="https://github.com/scrapinghub/price-parser"
+license=(BSD-3-Clause)
+depends=(python python-attrs)
+makedepends=(git python-build python-hatchling python-installer)
+source=("https://files.pythonhosted.org/packages/source/p/price-parser/price_parser-$pkgver.tar.gz")
+sha256sums=('6861919270cba24a21c70f30e1444338eb2b03ca2bf2d2ddaaa3287176cfab4c')
+
+build() {
+  cd price_parser-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd price_parser-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

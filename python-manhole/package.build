@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-manhole
+pkgver=1.8.1
+pkgrel=1
+pkgdesc="Debugging manhole for python applications"
+arch=(any)
+url="https://github.com/ionelmc/python-manhole"
+license=(BSD-2-Clause)
+depends=(python)
+makedepends=(python-setuptools python-build python-installer python-wheel)
+source=("https://files.pythonhosted.org/packages/source/m/manhole/manhole-$pkgver.tar.gz")
+sha256sums=('3668fdaf83b33c943db4e750e0c554e31c20f63338496895dd4d6410680d9c4b')
+
+build() {
+  cd manhole-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd manhole-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

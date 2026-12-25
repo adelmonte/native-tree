@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=xq-bin
+pkgver=1.5.1
+pkgrel=1
+pkgdesc="Command-line XML and HTML beautifier and content extractor"
+arch=(x86_64)
+url="https://github.com/sibprogrammer/xq"
+license=(MIT)
+depends=(glibc)
+makedepends=(help2man)
+provides=(xq)
+conflicts=(xq yq)
+source=(
+  "LICENSE-$pkgver::https://raw.githubusercontent.com/sibprogrammer/xq/v$pkgver/LICENSE"
+  "README-$pkgver.md::https://raw.githubusercontent.com/sibprogrammer/xq/v$pkgver/README.md"
+  "https://github.com/sibprogrammer/xq/releases/download/v${pkgver}/xq_${pkgver}_linux_amd64.tar.gz"
+)
+sha256sums=(
+  '9bd0ac2fc09d545f5456a74f17bb7a17aea954ad74c1627a14187149747eb37d'
+  'a85afadf87e356f7aca6a90909b113cd2c4e1a164cb113bbb670660b1481a2b8'
+  '40ec8915ca3809bc6cdd75eeacdeb8e31276f82bdaca1bfa0b4a5260d8416414'
+)
+
+build() {
+  help2man ./xq --output "MAN-$pkgver.1" --no-info
+}
+
+package() {
+  install -Dm755 xq "$pkgdir/usr/bin/xq"
+  install -Dm644 "LICENSE-$pkgver" "$pkgdir/usr/share/licenses/xq-bin/LICENSE"
+  install -Dm644 "README-$pkgver.md" "$pkgdir/usr/share/doc/xq-bin/README.md"
+  install -Dm644 "MAN-$pkgver.1" "$pkgdir/usr/share/man/man1/xq.1"
+  gzip "$pkgdir/usr/share/man/man1/xq.1"
+}

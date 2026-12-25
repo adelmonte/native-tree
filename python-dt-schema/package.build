@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-dt-schema
+pkgver=2026.09
+pkgrel=1
+pkgdesc="Tooling for devicetree validation using YAML and jsonschema"
+arch=(any)
+url="https://github.com/devicetree-org/dt-schema"
+license=(BSD)
+depends=(dtc python python-ruamel-yaml python-rfc3987 python-jsonschema)
+makedepends=(python-build python-installer python-setuptools-scm python-wheel)
+options=('!emptydirs')
+source=("https://github.com/devicetree-org/dt-schema/archive/refs/tags/v$pkgver.tar.gz")
+sha512sums=('2be2f5cc9d27635d53669a667348c2b33e6599a680e85f190bc1891af1ddd765bc1f0c25fb85cf91cc11cfa8c2873d2e89aab9a67eaa465b3223befbceb382b7')
+
+prepare() {
+  cd "dt-schema-$pkgver"
+  sed -i "/write_to.*/a fallback_version = '$pkgver'" pyproject.toml
+}
+
+build() {
+  cd "dt-schema-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "dt-schema-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/python-dt-schema/LICENSE.txt"
+}

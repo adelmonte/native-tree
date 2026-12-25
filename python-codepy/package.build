@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-codepy
+pkgver=2025.1
+pkgrel=1
+pkgdesc="Generate and execute native code at run time"
+arch=(x86_64)
+url="https://documen.tician.de/codepy"
+license=(MIT)
+depends=(python-cgen boost)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://pypi.org/packages/source/c/codepy/codepy-$pkgver.tar.gz")
+sha512sums=('af093007697a12d4cbdf1e38d977c8e1740ac81c5aafe10a1912d70fe55cf0d2067838503172dac267cb2a09697a189b3435546e40fb57dad73d3ed9738399b8')
+
+build() {
+  cd "codepy-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "codepy-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-codepy"
+  rm -r "$pkgdir$(python -c 'import site; print(site.getsitepackages()[0])')/doc"
+}

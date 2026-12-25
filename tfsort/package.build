@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=tfsort
+pkgver=0.8.1
+pkgrel=1
+pkgdesc="Utility to sort Terraform variables, outputs, locals and terraform blocks"
+arch=(x86_64)
+url="https://github.com/AlexNabokikh/tfsort"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/AlexNabokikh/tfsort.git#commit=e51aea16de56807f1406671e61b250b893262aca")
+sha256sums=('SKIP')
+
+prepare() {
+  cd tfsort
+  go mod download -modcacherw
+}
+
+build() {
+  cd tfsort
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X main.version=v$pkgver -X main.commit=$pkgver -X main.date=1970-01-01" -o bin.out/ ./...
+}
+
+package() {
+  cd tfsort
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-hiredis
+pkgver=3.4.2
+pkgrel=1
+pkgdesc="Non-blocking redis client for python"
+arch=(x86_64)
+url="https://pypi.org/project/hiredis/"
+license=(MIT)
+depends=(glibc hiredis python)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/h/hiredis/hiredis-$pkgver.tar.gz")
+sha256sums=('9a566dc70e9dd84be3550babc56a8e109bb65cafcac635aea027fa425196a7d7')
+
+build() {
+  cd hiredis-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd hiredis-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

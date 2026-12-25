@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=perl-alien-cmake3
+pkgver=0.10
+pkgrel=1
+pkgdesc="Find or download or build cmake 3 or better"
+arch=(any)
+url="https://metacpan.org/release/Alien-cmake3"
+license=(PerlArtistic)
+depends=(cmake perl-alien-build)
+makedepends=(
+  perl-html-parser
+  perl-sort-versions
+  perl-uri
+  perl-io-socket-ssl
+  perl-mozilla-ca
+)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/P/PL/PLICEASE/Alien-cmake3-$pkgver.tar.gz")
+sha256sums=('c87a09d8687b5c5057b825c56329513d8b1b7741b1ec4fca346465ee0219485f')
+
+build() {
+  cd Alien-cmake3-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Alien-cmake3-$pkgver
+  make test
+}
+
+package() {
+  cd Alien-cmake3-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

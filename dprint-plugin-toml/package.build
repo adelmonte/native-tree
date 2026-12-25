@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=dprint-plugin-toml
+pkgver=0.11.3
+pkgrel=1
+pkgdesc="TOML code formatting plugin for dprint."
+arch=(any)
+url="https://github.com/dprint/dprint-plugin-toml"
+license=(MIT)
+depends=(dprint)
+makedepends=(rust rust-wasm)
+source=("dprint-plugin-toml-v$pkgver.tar.gz::https://github.com/dprint/dprint-plugin-toml/archive/refs/tags/$pkgver.tar.gz")
+sha512sums=('c0cac32f0d304df8c62349ef207d0726d8487482a8312f88b1a6eca13c39c887e0f7776a977929de71126280bf11e314f61d8154c11ec34bdbc01faa66154ae3')
+
+prepare() {
+  cd "dprint-plugin-toml-$pkgver/"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "dprint-plugin-toml-$pkgver/"
+  export CARGO_TARGET_DIR=target/
+  cargo build --frozen -F wasm -r --target wasm32-unknown-unknown
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/dprint/"
+  install -d "$pkgdir/usr/share/doc/dprint-plugin-toml/"
+  install -d "$pkgdir/usr/share/licenses/dprint-plugin-toml/"
+  install -Dm755 \
+    "$srcdir/dprint-plugin-toml-$pkgver/target/wasm32-unknown-unknown/release/dprint_plugin_toml.wasm" \
+    -t "$pkgdir/usr/lib/dprint/"
+  install -Dm644 "$srcdir/dprint-plugin-toml-$pkgver/README.md" -t "$pkgdir/usr/share/doc/dprint-plugin-toml/"
+  install -Dm644 "$srcdir/dprint-plugin-toml-$pkgver/LICENSE" -t \
+    "$pkgdir/usr/share/licenses/dprint-plugin-toml/"
+}

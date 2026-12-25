@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=cariddi
+pkgver=1.4.6
+pkgrel=1
+pkgdesc="Take a list of domains, crawl urls and scan for endpoints, secrets, api keys, file extensions, tokens and more"
+arch=(any)
+url="https://github.com/edoardottt/cariddi"
+license=(GPL-3.0)
+makedepends=(go)
+source=("cariddi-$pkgver.tar.gz::https://github.com/edoardottt/cariddi/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('9a33ebf9324c3f7f28c72161c80c994eaa3ca495c487eefed39a2e6861d65674')
+
+prepare() {
+  cd "cariddi-$pkgver"
+  mkdir -p build/
+  go mod download -modcacherw
+}
+
+build() {
+  cd "cariddi-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o build ./cmd/...
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "cariddi-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "cariddi-$pkgver"
+  install -Dm755 build/cariddi "$pkgdir/usr/bin/cariddi"
+}

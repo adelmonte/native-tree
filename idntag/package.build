@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=idntag
+pkgver=2.02
+pkgrel=1
+pkgdesc="Automatically identify, tag and rename audio files"
+arch=(x86_64)
+url="https://github.com/d99kris/idntag"
+license=(MIT)
+depends=(glibc libgcc libstdc++ ncurses taglib curl)
+makedepends=(cmake pkg-config nlohmann-json chromaprint help2man)
+source=("idntag-$pkgver.tgz::https://github.com/d99kris/idntag/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('39b1939301025561dc5a2750b5127f5d438d4fbf5ad24e19b905df160e9ca992')
+
+build() {
+  cd "idntag-$pkgver"
+  mkdir -p build
+  cd build
+  cmake "-DCMAKE_INSTALL_PREFIX:PATH=$pkgdir/usr/" ..
+  make -s
+}
+
+package() {
+  cd "idntag-$pkgver"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/idntag/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/idntag/LICENSE"
+  cd build
+  make install
+}

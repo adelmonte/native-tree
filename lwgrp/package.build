@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=lwgrp
+pkgver=1.0.6
+pkgrel=1
+pkgdesc="Data structures and operations to group MPI processes as an ordered set"
+arch=(x86_64)
+url="https://github.com/LLNL/lwgrp"
+license=(BSD-3-Clause)
+depends=(glibc openmpi)
+makedepends=(git autoconf automake libtool)
+source=("git+https://github.com/LLNL/lwgrp.git#commit=7d8520d79d2a817fe3a8051b323183a8dd37ed2a")
+sha256sums=('SKIP')
+
+build() {
+  cd lwgrp
+  autoreconf -fi
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd lwgrp
+  make DESTDIR="$pkgdir" install
+}

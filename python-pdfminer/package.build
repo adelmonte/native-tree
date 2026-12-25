@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-pdfminer
+pkgver=20260107
+pkgrel=1
+pkgdesc="Python PDF Parser"
+arch=(any)
+url="https://github.com/pdfminer/pdfminer.six"
+license=(MIT)
+depends=(python-charset-normalizer python-cryptography)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+  cython
+)
+source=("https://files.pythonhosted.org/packages/source/p/pdfminer.six/pdfminer_six-$pkgver.tar.gz")
+sha256sums=('96bfd431e3577a55a0efd25676968ca4ce8fd5b53f14565f85716ff363889602')
+
+build() {
+  cd pdfminer_six-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pdfminer_six-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

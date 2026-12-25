@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-spin
+pkgver=0.19
+pkgrel=1
+pkgdesc="A developer tool for scientific Python libraries"
+arch=(any)
+url="https://github.com/scientific-python/spin"
+license=(BSD-3-Clause)
+depends=(python python-click python-importlib-metadata)
+makedepends=(git python-setuptools python-build python-installer python-wheel)
+optdepends=(
+  'python-pygments: For syntax highlighting'
+  'python-pytest: For running the unit-tests'
+)
+source=("spin::git+https://github.com/scientific-python/spin#tag=v$pkgver")
+b2sums=('579845031c4a5096b26d59c1a503faaea3a3493923b55325b1e9c1e5c7e3d4a0b61f31f6232a082083459eaf0c078c14e907b3c85a93b997527b189c687aab59')
+
+prepare() {
+  cd spin
+  sed -i 's|sys.executable|"python"|' spin/tests/test_build_cmds.py
+}
+
+build() {
+  cd spin
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd spin
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-spin/"
+}

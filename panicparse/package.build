@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=panicparse
+pkgver=2.2.0
+pkgrel=1
+pkgdesc="Crash your app in style (Golang)"
+arch=(x86_64)
+url="https://github.com/maruel/panicparse"
+license=(Apache)
+makedepends=(go)
+provides=(pp)
+conflicts=(pp)
+source=("panicparse-$pkgver.tar.gz::https://github.com/maruel/panicparse/archive/v$pkgver.tar.gz")
+sha256sums=('de6057831198a1100c5fa86802bc4c19a48b64af5ebd23d8eb67708bc8048715')
+
+prepare() {
+  cd "panicparse-$pkgver"
+  go mod download
+}
+
+build() {
+  cd "panicparse-$pkgver"
+  go build -o bin/ -v github.com/maruel/panicparse/v2/cmd/pp
+}
+
+check() {
+  cd "panicparse-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "panicparse-$pkgver"
+  install -Dm755 bin/pp -t "$pkgdir/usr/bin"
+}

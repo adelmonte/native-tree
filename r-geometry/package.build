@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=r-geometry
+pkgver=0.5.2
+pkgrel=1
+pkgdesc="Mesh Generation and Surface Tessellation"
+arch=(x86_64)
+url="https://cran.r-project.org/package=geometry"
+license=(GPL-3.0-or-later)
+depends=(qhull r-linprog r-lpsolve r-magic r-rcpp)
+makedepends=(r-rcppprogress)
+optdepends=(r-interp r-r.matlab r-rgl r-spelling r-testthat)
+source=("https://cran.r-project.org/src/contrib/geometry_$pkgver.tar.gz")
+b2sums=('de2192a9f97ac81eddbcd9c352e7672e6372b622819decfa9c0cfee1cdeae3d20602b07c333ab2e61bda3931ef88c3e5d19889c70ae7589c90b9d3992be4ca51')
+
+prepare() {
+  cd geometry/src
+  rm *_r.c *_r.h qhull_ra.h
+  echo -e 'PKG_LIBS = -lqhull_r\nPKG_CPPFLAGS = -I/usr/include/libqhull_r' >> Makevars
+  cd ../tests/testthat
+  sed -i '/"convhulln throws an error with duplicated points"/a\ \ skip("Using system qhull")' \
+    test-convhulln.R
+}
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build geometry
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/geometry "$pkgdir/usr/lib/R/library"
+}

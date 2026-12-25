@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=topfew-rs
+pkgver=0.2.3
+pkgrel=1
+pkgdesc="Rust implementation of Tim Bray's topfew tool"
+arch=(x86_64)
+url="https://github.com/djc/topfew-rs"
+license=(GPL-3.0-only)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/djc/topfew-rs.git#commit=d63656753df5054e002256355a2d8c0d00909678")
+sha256sums=('SKIP')
+
+prepare() {
+  cd topfew-rs
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd topfew-rs
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd topfew-rs
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

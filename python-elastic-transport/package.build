@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-elastic-transport
+pkgver=9.4.2
+pkgrel=1
+pkgdesc="Transport classes and utilities shared among Python Elastic client libraries"
+arch=(any)
+url="https://github.com/elastic/elastic-transport-python"
+license=(Apache-2.0)
+depends=(
+  python
+  python-aiohttp
+  python-certifi
+  python-httpx
+  python-orjson
+  python-requests
+  python-sniffio
+  python-urllib3
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/e/elastic-transport/elastic_transport-$pkgver.tar.gz")
+sha256sums=('366f4614f4544c5fb5d780c82f57af8f30492b44a68ed20750390aa81e20c2ea')
+
+build() {
+  cd elastic_transport-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd elastic_transport-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE NOTICE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

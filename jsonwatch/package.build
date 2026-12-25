@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=jsonwatch
+pkgver=0.11.0
+pkgrel=1
+pkgdesc="Like watch -d but for JSON"
+arch=(x86_64)
+url="https://github.com/dbohdan/jsonwatch"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/dbohdan/jsonwatch.git#commit=bfac1a03d35c738fb342598317c26071bc59cb2c")
+sha256sums=('SKIP')
+
+prepare() {
+  cd jsonwatch
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd jsonwatch
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd jsonwatch
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

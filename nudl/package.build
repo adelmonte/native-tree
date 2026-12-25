@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=nudl
+pkgver=1.4.0
+pkgrel=1
+pkgdesc="Unofficial downloader for Hyundai, Kia and Genesis (HMG) infotainment navigation firmware"
+arch=(x86_64)
+url="https://github.com/chenxiaolong/nudl"
+license=(GPL-3.0-only)
+depends=(gcc-libs)
+makedepends=(cargo git)
+options=('!lto')
+source=("nudl-$pkgver.tar.gz::https://github.com/chenxiaolong/nudl/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('d30239b0d20d6efed86c19db7228a85197b6f0098f6721731b9e7a58837ae8dd')
+
+prepare() {
+  cd "nudl-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "nudl-$pkgver"
+  cargo build --frozen --release --package nudl
+}
+
+package() {
+  cd "nudl-$pkgver"
+  install -Dm755 target/release/nudl -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/nudl/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/nudl/README.md"
+}

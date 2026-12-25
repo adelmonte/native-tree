@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=python-test2ref
+pkgver=1.2.3
+pkgrel=1
+pkgdesc="Testing Against Learned Reference Data"
+arch=(any)
+url="https://test2ref.readthedocs.io/"
+license=(MIT)
+depends=(python python-binaryornot)
+makedepends=(python-build python-installer git python-pdm-backend)
+source=("https://files.pythonhosted.org/packages/source/t/test2ref/test2ref-$pkgver.tar.gz")
+sha256sums=('a5b629134ce3c0a2262438867a2bb898b4df39c112cc2719299399b4832e354d')
+
+build() {
+  cd test2ref-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd test2ref-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

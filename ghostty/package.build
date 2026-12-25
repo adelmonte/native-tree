@@ -8,6 +8,7 @@ pkgdesc='Fast, native, feature-rich terminal emulator pushing modern features'
 arch=(x86_64)
 url="https://github.com/ghostty-org/$pkgbase"
 license=(MIT)
+choices=('x11: run on an X server too')
 depends=(bzip2
          fontconfig libfontconfig.so
          freetype2 libfreetype.so
@@ -21,7 +22,8 @@ depends=(bzip2
          oniguruma # libonig.so
          pixman
          wayland libwayland-client.so
-         zlib)
+         zlib
+         $(pick x11 libx11))
 makedepends=(blueprint-compiler
              zig)
 optdepends=()
@@ -54,7 +56,7 @@ build() {
 		--prefix "/usr" \
 		--system "$srcdir/zig-global-cache/p" \
 		-Doptimize=ReleaseFast \
-		-Dgtk-x11=false \
+		$(pick x11 -Dgtk-x11=true -Dgtk-x11=false) \
 		-Dcpu=baseline \
 		-Dpie=true \
 		-Demit-docs=false \

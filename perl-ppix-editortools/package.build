@@ -1,0 +1,60 @@
+# Maintainer: adelmonte
+
+pkgname=perl-ppix-editortools
+pkgver=0.21
+pkgrel=1
+pkgdesc="Utility methods and base class for manipulating Perl via PPI"
+arch=(any)
+url="https://metacpan.org/release/PPIx-EditorTools"
+license=(PerlArtistic GPL)
+depends=(
+  'perl-class-xsaccessor>=1.02'
+  'perl-ppi>=1.203'
+  'perl-try-tiny>=0'
+  'perl>=5.008'
+)
+checkdepends=('perl-test-differences>=0' 'perl-test-exception>=0' 'perl-test-most>=0')
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/Y/YA/YANICK/PPIx-EditorTools-$pkgver.tar.gz")
+sha512sums=('16fd1b4144742debd6dce3f49215d3b24b896688f5f2150492c9e1ae0cb37a14a18f444b39d8cdf42c1895fff8b3123ed181582264df061a3acbb47ae90e5085')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/PPIx-EditorTools-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "PPIx-EditorTools-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "PPIx-EditorTools-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

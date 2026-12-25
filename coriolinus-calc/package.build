@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=coriolinus-calc
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="Rust command line calculator"
+arch=(x86_64)
+url="https://github.com/coriolinus/calc"
+license=(GPL-3.0-or-later)
+depends=(glibc libgcc)
+makedepends=(rust)
+source=("coriolinus-calc-$pkgver.tar.gz::https://github.com/coriolinus/calc/archive/v$pkgver.tar.gz")
+sha256sums=('61cd9944c7dae9a05c5d5581299d1fbd18b9919100a59705a6ca7ac61d206953')
+
+prepare() {
+  cd "calc-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "calc-$pkgver"
+  cargo build --offline --release --locked --all-features --target-dir=target
+}
+
+package() {
+  cd "calc-$pkgver"
+  install -Dm755 target/release/calc -t "$pkgdir/usr/bin"
+  install -Dm644 README.md CHANGELOG.md -t "$pkgdir/usr/share/doc/coriolinus-calc"
+}

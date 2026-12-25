@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=libzc
+pkgver=0.4.3
+pkgrel=1
+pkgdesc="Tool and library for cracking zip files"
+arch=(x86_64)
+url="https://github.com/mferland/libzc"
+license=(GPL-3.0-or-later)
+depends=(gcc-libs glibc zlib)
+source=("libzc-$pkgver.tar.gz::https://github.com/mferland/libzc/archive/v$pkgver.tar.gz")
+sha256sums=('2c426bf5578b5ea5014ee0f75e52698ec648d426f8983b090342b566dcebf15b')
+
+prepare() {
+  cd "libzc-$pkgver"
+  ./autogen.sh
+}
+
+build() {
+  cd "libzc-$pkgver"
+  ./configure --prefix=/usr --sysconfdir=/etc --libexecdir=/usr/lib --enable-year2038
+  make
+}
+
+package() {
+  cd "libzc-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

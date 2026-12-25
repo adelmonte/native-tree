@@ -1,0 +1,56 @@
+# Maintainer: adelmonte
+
+pkgname=perl-class-c3-adopt-next
+pkgver=0.14
+pkgrel=1
+pkgdesc="make NEXT suck less"
+arch=(any)
+url="http://search.cpan.org/dist/Class-C3-Adopt-NEXT"
+license=(PerlArtistic GPL)
+depends=(perl-mro-compat)
+makedepends=(perl-module-build-tiny)
+checkdepends=(perl-test-exception)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/E/ET/ETHER/Class-C3-Adopt-NEXT-$pkgver.tar.gz")
+sha256sums=('85676225aadb76e8666a6abe2e0659d40eb4581ad6385b170eea4e1d6bf34bf7')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Class-C3-Adopt-NEXT-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Class-C3-Adopt-NEXT-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "Class-C3-Adopt-NEXT-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

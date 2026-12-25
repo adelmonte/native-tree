@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-gustaf
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="Process and visualize numerical-analysis-geometries"
+arch=(any)
+url="https://tataratat.github.io/gustaf"
+license=(MIT)
+depends=(python-numpy python-packaging)
+makedepends=(python-build python-installer python-setuptools python-wheel git)
+optdepends=(
+  'python-vedo: for renderer and visualization'
+  'python-scipy: for create k-d tree'
+  'python-meshio: for load and export numerous mesh formats'
+  'python-napf: for fast k-d tree build'
+  'python-funi: for find unique float array rows'
+)
+source=("git+https://github.com/tataratat/gustaf.git#commit=790638da5d78659c71f6aef067e67dc96541a3d0")
+sha512sums=('f29cfe9bc656476c87f18375e366fa7e4f496134491fe560debe6177524454de642a5d933802acffdef05dec401a4b7179ed8d1c4a6de73154d10299f55d06c4')
+
+build() {
+  cd gustaf
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd gustaf
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/python-gustaf"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/python-gustaf"
+}

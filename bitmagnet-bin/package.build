@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgname=bitmagnet-bin
+_pkgname="${pkgname%-bin}"
+pkgver=0.10.0
+pkgrel=1
+pkgdesc='A self-hosted BitTorrent indexer, DHT crawler, content classifier and torrent search engine with web UI, GraphQL API and Servarr stack integration.'
+arch=(x86_64)
+url='https://bitmagnet.io'
+license=('MIT')
+depends=(glibc)
+makedepends=(go)
+optdepends=(
+  'grafana: dashboards'
+  'loki: logs'
+  'postgresql: database'
+  'prometheus: metrics'
+  'pyroscope: profiling'
+  'redis: cache'
+)
+backup=(etc/bitmagnet/config.yml)
+provides=("${_pkgname}")
+conflicts=("${_pkgname}")
+options=(!debug)
+source=(
+  "https://github.com/bitmagnet-io/bitmagnet/releases/download/v${pkgver}/${_pkgname}_${pkgver}_linux_x86_64.tar.gz"
+  config.yml
+  'bitmagnet.toml'
+  bitmagnet.sysusers
+  bitmagnet.tmpfiles
+)
+sha256sums=('6908f74f60019585ce498dca1914538ffe2c75270c21be6244e16d62f55e9072'
+            '01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b'
+            '6e8ad70d549a5e7e83a18a4e51c3c84ef1b110d043440a11b7b458bb3c459223'
+            '9eab02f76a22e3ff627bd6f7fe609480ced67c076f079e985a34d41d13fe8f08'
+            '0972b20f948b5e685c659dfefa7a4e200f75fa12dfe9d4779ef3ad5c8ffdca86')
+
+package() {
+  cd ${srcdir}
+
+  install -Dm755 "${_pkgname}" "${pkgdir}/usr/bin/${_pkgname}"
+  install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  install -Dm644 licenses/LICENSE_anacrolix "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE_anacrolix"
+
+  install -Dm644 config.yml "${pkgdir}/etc/bitmagnet/config.yml"
+  install -Dm644 bitmagnet.toml "${pkgdir}/usr/lib/supervisor/bitmagnet.toml"
+  install -Dm644 bitmagnet.sysusers "${pkgdir}/usr/lib/sysusers.d/bitmagnet.conf"
+  install -Dm644 bitmagnet.tmpfiles "${pkgdir}/usr/lib/tmpfiles.d/bitmagnet.conf"
+}

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-ipywidgets
+pkgver=8.1.9
+pkgrel=1
+pkgdesc="IPython HTML widgets for Jupyter"
+arch=(any)
+url="https://github.com/ipython/ipywidgets"
+license=(BSD-3-Clause)
+depends=(
+  ipython
+  python
+  python-comm
+  python-ipykernel
+  python-matplotlib-inline
+  python-traitlets
+)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+optdepends=('jupyterlab-widgets: widgets for Jupyter lab')
+source=("https://files.pythonhosted.org/packages/source/i/ipywidgets/ipywidgets-$pkgver.tar.gz")
+sha256sums=('bcccba38a6ec3253f7a39c943cea5b9ad01999ce071396171adbc51c6a6a8613')
+
+build() {
+  cd ipywidgets-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd ipywidgets-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

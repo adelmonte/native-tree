@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=python-manilaclient
+pkgver=6.4.0
+pkgrel=1
+pkgdesc="Client library for OpenStack Shared File System Storage"
+arch=(any)
+url="https://docs.openstack.org/python-manilaclient/"
+license=(Apache-2.0)
+depends=(
+  python-debtcollector
+  python-keystoneauth1
+  python-openstackclient
+  python-osc-lib
+  python-oslo-config
+  python-oslo-i18n
+  python-oslo-log
+  python-oslo-serialization
+  python-oslo-utils
+  python-pbr
+  python-prettytable
+  python-requests
+)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/p/python-manilaclient/python_manilaclient-$pkgver.tar.gz")
+sha256sums=('20d13c802f68dab33c04b204a4b8864908b4b6eb6794cc6ee5b92385e6156943')
+
+build() {
+  cd python_manilaclient-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd python_manilaclient-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

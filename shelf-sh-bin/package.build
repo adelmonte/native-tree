@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=shelf-sh-bin
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="Fast, configurable shell plugin manager written in Go."
+arch=(x86_64)
+url="https://github.com/rubiin/shelf"
+license=(GPL-3.0-only)
+source=("shelf-sh-bin_${pkgver}_x86_64.tar.gz::https://github.com/rubiin/shelf/releases/download/v${pkgver}/shelf_Linux_x86_64.tar.gz")
+sha256sums=('8f9e971af1c98387bb56fcb2b1913e8f76a3f0815f0fac33db5c214e56cf4d5b')
+
+package() {
+  install -Dm755 ./shelf "$pkgdir/usr/bin/shelf"
+  install -Dm644 ./LICENSE "$pkgdir/usr/share/licenses/shelf/LICENSE"
+  install -Dm644 /dev/null "$pkgdir/usr/lib/shelf/.disable-self-update"
+  ./shelf completion bash > shelf.bash
+  ./shelf completion zsh > _shelf
+  ./shelf completion fish > shelf.fish
+  install -Dm644 shelf.bash "$pkgdir/usr/share/bash-completion/completions/shelf"
+  install -Dm644 _shelf "$pkgdir/usr/share/zsh/site-functions/_shelf"
+  install -Dm644 shelf.fish "$pkgdir/usr/share/fish/vendor_completions.d/shelf.fish"
+}

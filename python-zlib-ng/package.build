@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-zlib-ng
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="A drop-in replacement for Python's zlib and gzip modules using zlib-ng"
+arch=(x86_64)
+url="https://github.com/pycompression/python-zlib-ng"
+license=(PSF-2.0)
+depends=(glibc python zlib-ng)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/z/zlib-ng/zlib_ng-$pkgver.tar.gz")
+sha256sums=('c753cea73f9e803c246e9bf01a59eb652897ed8a19334ada0f968394c7f61650')
+
+build() {
+  cd zlib_ng-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd zlib_ng-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=sm3sum
+pkgver=0.1
+pkgrel=1
+pkgdesc="SM3 hash checksum."
+arch=(x86_64)
+url="https://github.com/saeziae/sm3sum"
+license=(MIT)
+makedepends=(rust)
+source=("https://github.com/saeziae/sm3sum/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('c52536c72ac2a0363a8d4cb9789288b5eaedb80fc3fc0110418695c0d7a3fcb6')
+
+prepare() {
+  cd "sm3sum-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "sm3sum-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  install -Dm755 "$srcdir/sm3sum-$pkgver/target/release/sm3sum" "$pkgdir/usr/bin/sm3sum"
+}

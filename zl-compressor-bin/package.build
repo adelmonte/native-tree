@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=zl-compressor-bin
+pkgver=0.6.1
+pkgrel=1
+pkgdesc="Versatile dynamic range compressor audio plugin by ZL-Audio, featuring lookahead, sidechain"
+arch=(x86_64)
+url="https://github.com/ZL-Audio/ZLCompressor"
+license=(AGPL-3.0-only)
+depends=(alsa-lib freetype2 fontconfig gcc-libs glibc)
+provides=(zl-compressor)
+conflicts=(zl-compressor)
+options=('!strip')
+source=(
+  "LICENSE.md::https://raw.githubusercontent.com/ZL-Audio/ZLCompressor/main/LICENSE.md"
+  "ZL.Compressor-$pkgver-Linux.zip::https://github.com/ZL-Audio/ZLCompressor/releases/download/$pkgver/ZL.Compressor-$pkgver-Linux-x86-64.zip"
+)
+sha256sums=(
+  'a96fd9920a72e79720d41bcf32ccd58634194aa01ee82f246a72392015d626e9'
+  '00d7201fc9643f7b7c49d9791d1e5fc73528835a5dba40a3866fd4a274767ae6'
+)
+
+package() {
+  install -d "$pkgdir/usr/lib/vst3"
+  install -d "$pkgdir/usr/lib/lv2"
+  cp -a "$srcdir/VST3/ZL Compressor.vst3" "$pkgdir/usr/lib/vst3/ZLCompressor.vst3"
+  cp -a "$srcdir/LV2/ZL Compressor.lv2" "$pkgdir/usr/lib/lv2/ZLCompressor.lv2"
+  install -Dm755 "$srcdir/Standalone/ZL Compressor" "$pkgdir/usr/bin/zlcompressor"
+  install -Dm644 "$srcdir/LICENSE.md" "$pkgdir/usr/share/licenses/zl-compressor-bin/LICENSE"
+}

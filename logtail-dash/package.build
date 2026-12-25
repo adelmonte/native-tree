@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=logtail-dash
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Displays and updates a dashboard based on one or more logfiles"
+arch=(x86_64)
+url="https://github.com/happybeing/logtail-dash"
+license=(MIT)
+makedepends=(rust cargo)
+source=("logtail-dash_$pkgver.tar.gz::https://github.com/happybeing/logtail-dash/archive/3f47694ef24a12f4c5432b8e131a8373fb47fae5.tar.gz")
+sha512sums=('bf8e4ac545a3680c61df6524d00278926f0c80dc0953a1b1bcfb0a3c2d18b204649d043d571682fe8d498054d1b07e4cf8b267d6c3d6a41fc626c40090c67d0d')
+
+prepare() {
+  mv logtail-dash-3f47694ef24a12f4c5432b8e131a8373fb47fae5 "logtail-dash-$pkgver"
+  cd "$srcdir"/"logtail-dash-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "logtail-dash-$pkgver"
+  RUSTUP_TOOLCHAIN=stable cargo build --offline --release --locked --all-features \
+    --target-dir=target --bin logtail
+}
+
+check() {
+  cd "logtail-dash-$pkgver"
+  RUSTUP_TOOLCHAIN=stable cargo test --offline --locked --target-dir=target
+}
+
+package() {
+  cd "logtail-dash-$pkgver"
+  install -Dm755 target/release/logtail -t "$pkgdir/usr/bin/"
+}

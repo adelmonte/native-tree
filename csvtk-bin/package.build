@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=csvtk-bin
+pkgver=0.37.0
+pkgrel=1
+pkgdesc="A cross-platform, efficient and practical CSV/TSV toolkit in Golang"
+arch=(x86_64)
+url="https://bioinf.shenwei.me/csvtk/"
+license=(MIT)
+provides=(csvtk)
+conflicts=(csvtk)
+source=(
+  "csvtk-$pkgver::https://github.com/shenwei356/csvtk/archive/v$pkgver.tar.gz"
+  "csvtk-$pkgver-binary.tar.gz::https://github.com/shenwei356/csvtk/releases/download/v$pkgver/csvtk_linux_amd64.tar.gz"
+)
+sha256sums=(
+  '90068a24f055076d65f54b18fa796b5322ffe728687d972038bb2ffa2ca07be8'
+  'f6d09493b7ad1ba8c5ee79e6904de9499f7411ca97fcfcd8cf6b816e9c967411'
+)
+
+package() {
+  cd "csvtk-$pkgver"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/csvtk/LICENSE"
+  install -d "$pkgdir/usr/share/doc/csvtk"
+  cp -rf doc/docs/* "$pkgdir/usr/share/doc/csvtk"
+  install -d "$pkgdir/usr/share/csvtk"
+  chmod 644 testdata/empty.csv.xlsx
+  cp -rf testdata "$pkgdir/usr/share/csvtk"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/csvtk/index.md"
+  cd "$pkgdir/usr/share/doc/csvtk/testdata"
+  rm -rf figures
+  ln -s ../../../csvtk/testdata/figures ./figures
+  cd "$srcdir/"
+  install -Dm755 csvtk "$pkgdir/usr/bin/csvtk"
+}

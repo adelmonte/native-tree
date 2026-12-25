@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-sshkit
+pkgver=1.24.0
+pkgrel=1
+pkgdesc="Toolkit for deploying code and assets to servers"
+arch=(any)
+url="https://github.com/capistrano/sshkit"
+license=(MIT)
+depends=(ruby ruby-net-scp ruby-net-ssh)
+makedepends=(ruby-rdoc rubygems)
+options=('!emptydirs')
+source=("https://github.com/capistrano/sshkit/archive/v$pkgver/sshkit-$pkgver.tar.gz")
+sha256sums=('0048301c22adf5518e042e0d668a5c6a067ee3a4023fd9a332f849648aa55aa0')
+
+prepare() {
+  cd "sshkit-$pkgver"
+  sed -i 's|~>|>=|g' sshkit.gemspec
+  sed -i 's|git ls-files -- bin/\*|find bin|' sshkit.gemspec
+  sed -i 's|git ls-files -- test/\*|find test|' sshkit.gemspec
+  sed -i 's|git ls-files|find|' sshkit.gemspec
+  sed -i /danger/d sshkit.gemspec
+}
+
+build() {
+  cd "sshkit-$pkgver"
+  gem build sshkit.gemspec
+  gem install --local --verbose --ignore-dependencies --no-user-install --install-dir \
+    "tmp_install/$(gem env gemdir)" --bindir tmp_install/usr/bin "sshkit-$pkgver.gem"
+  rm --recursive "tmp_install/$(gem env gemdir)/cache/" \
+    "tmp_install/$(gem env gemdir)/gems/sshkit-$pkgver/vendor/" \
+    "tmp_install/$(gem env gemdir)/doc/sshkit-$pkgver/ri/ext/"
+  find "tmp_install/$(gem env gemdir)/gems/" -type f \( -iname '*.o' -o -iname '*.c' -o -iname \
+    '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
+  find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
+    gem_make.out \) -delete
+}
+
+package() {
+  cd "sshkit-$pkgver"
+  cp --archive tmp_install/* "$pkgdir"
+  install -Dm644 LICENSE* -t "$pkgdir/usr/share/licenses/ruby-sshkit/LICENSE"
+  install -Dm644 EXAMPLES.md -t "$pkgdir/usr/share/doc/ruby-sshkit"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/ruby-sshkit"
+}

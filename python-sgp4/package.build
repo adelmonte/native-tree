@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-sgp4
+pkgver=2.25
+pkgrel=1
+pkgdesc="Track earth satellite TLE orbits using up-to-date 2010 version of SGP4"
+arch=(x86_64)
+url="https://pypi.org/project/sgp4/"
+license=(MIT)
+depends=(gcc-libs glibc python python-numpy)
+makedepends=(python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/s/sgp4/sgp4-$pkgver.tar.gz")
+sha256sums=('e19edc6dcc25d69fb8fde0a267b8f0c44d7e915c7bcbeacf5d3a8b595baf0674')
+
+build() {
+  cd "sgp4-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "sgp4-$pkgver"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-sgp4"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=npingler
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="Nix profile manager for use with npins"
+arch=(x86_64)
+url="https://github.com/9999years/npingler"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/9999years/npingler.git#commit=ca263e74d6ae69d300b958593801bb76ab6cd154")
+sha256sums=('SKIP')
+
+prepare() {
+  cd npingler
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd npingler
+  cargo build --release --locked --offline --features clap_mangen
+}
+
+package() {
+  cd npingler
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

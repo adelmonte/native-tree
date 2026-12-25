@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-bikkuri
+pkgver=0.4.2
+pkgrel=1
+pkgdesc="Calculate the surprisal of words in texts."
+arch=(x86_64)
+url="https://github.com/jnphilipp/bikkuri"
+license=(GPL-3.0-or-later)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-setuptools-rust)
+source=("bikkuri-$pkgver.tar.gz::https://github.com/jnphilipp/bikkuri/archive/refs/tags/$pkgver.tar.gz")
+sha512sums=('2291b12087df98dfb5fa3b4297dc4f6f83f725560af122484a461e801fab1c5360edd0c87f81b8714ba006fd254772585673c2bee233c837b412b2d139b8c010')
+
+build() {
+  cd "bikkuri-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "bikkuri-$pkgver"
+  make test
+}
+
+package() {
+  cd "bikkuri-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-bikkuri/LICENSE"
+}

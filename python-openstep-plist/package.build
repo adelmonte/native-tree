@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-openstep-plist
+pkgver=0.5.2
+pkgrel=1
+pkgdesc="OpenStep plist parser and writer written in Cython"
+arch=(x86_64)
+url="https://github.com/fonttools/openstep_plist"
+license=(MIT)
+depends=(python)
+makedepends=(cython python-build python-installer python-wheel python-setuptools-scm)
+source=("https://files.pythonhosted.org/packages/source/o/openstep_plist/openstep_plist-$pkgver.tar.gz")
+sha256sums=('2a0d70ff7a03cce64a727062b64bb2f5c9af9fd4a636aaa4339b6aaa2cf65195')
+
+prepare() {
+  cd "openstep_plist-$pkgver"
+  sed -i -e '200s/(int, long)/int/' src/openstep_plist/writer.pyx
+}
+
+build() {
+  cd "openstep_plist-$pkgver"
+  python -m build -wn
+}
+
+package() {
+  cd "openstep_plist-$pkgver"
+  python -m installer -d "$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-openstep-plist/"
+}

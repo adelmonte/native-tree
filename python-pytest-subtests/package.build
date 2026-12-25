@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-subtests
+pkgver=0.15.0
+pkgrel=1
+pkgdesc="unittest subTest() support and subtests fixture"
+arch=(any)
+url="https://github.com/pytest-dev/pytest-subtests"
+license=(MIT)
+depends=(python-attrs python-pytest)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/p/pytest-subtests/pytest_subtests-$pkgver.tar.gz")
+sha256sums=('cb495bde05551b784b8f0b8adfaa27edb4131469a27c339b80fd8d6ba33f887c')
+
+build() {
+  cd pytest_subtests-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pytest_subtests-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=go-dork
+pkgver=1.0.3
+pkgrel=1
+pkgdesc="Dork scanner"
+arch=(x86_64)
+url="https://github.com/dwisiswant0/go-dork"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/dwisiswant0/go-dork.git#commit=bbcacaf171353d730ed8254fa50377ba5a170216")
+sha256sums=('SKIP')
+
+prepare() {
+  cd go-dork
+  go mod download -modcacherw
+}
+
+build() {
+  cd go-dork
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd go-dork
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

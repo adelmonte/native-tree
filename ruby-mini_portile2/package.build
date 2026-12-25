@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-mini_portile2
+pkgver=2.8.9
+pkgrel=1
+pkgdesc="Simple autoconf builder for developers"
+arch=(any)
+url="https://github.com/flavorjones/mini_portile"
+license=(MIT)
+depends=(ruby)
+makedepends=(ruby-rdoc)
+options=('!emptydirs')
+source=("https://github.com/flavorjones/mini_portile/archive/v$pkgver/ruby-mini_portile2-$pkgver.tar.gz")
+b2sums=('25381da54c21825ceb2cb8eb3fae5a9e2059516134623c8274e90a3d5b113e47cb80152ac77afd4185a5dcb86e9da57e993ae7afc3ba440bd227eff7e020fe72')
+
+build() {
+  cd mini_portile-$pkgver
+  gem build mini_portile2.gemspec
+}
+
+package() {
+  cd mini_portile-$pkgver
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin ./*.gem
+  rm "$pkgdir$gems/cache/"*.gem
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

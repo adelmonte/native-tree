@@ -7,13 +7,15 @@ pkgrel=1
 arch=(x86_64)
 license=(LGPL-3.0-or-later)
 url="https://github.com/wmww/gtk-layer-shell"
+choices=('+doc: its documentation'
+         '+introspection: use from other languages, through GObject introspection')
 depends=(
     "gtk3"
     "wayland"
 )
 makedepends=(
-    "gtk-doc"
-    "gobject-introspection"
+    $(pick doc "gtk-doc")
+    $(pick introspection "gobject-introspection")
     "meson"
     "ninja"
     "valabind"
@@ -27,8 +29,8 @@ build() {
           --wrap-mode=nofallback \
           --buildtype=plain \
           -Dtests=true \
-          -Ddocs=true \
-          -Dintrospection=true \
+          $(pick doc -Ddocs=true -Ddocs=false) \
+          $(pick introspection -Dintrospection=true -Dintrospection=false) \
           "$pkgname-$pkgver" \
           build
     ninja -C build

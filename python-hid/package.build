@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-hid
+pkgver=1.0.9
+pkgrel=1
+pkgdesc="Python HID API bindings in Ctypes"
+arch=(any)
+url="https://github.com/apmorton/pyhidapi"
+license=(MIT)
+depends=(python hidapi)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+conflicts=(python-hidapi)
+source=("https://files.pythonhosted.org/packages/source/h/hid/hid-$pkgver.tar.gz")
+sha256sums=('f4471f11f0e176d1b0cb1b243e55498cc90347a3aede735655304395694ac182')
+
+build() {
+  cd hid-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd hid-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

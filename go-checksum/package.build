@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=go-checksum
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Simple tool to calc Golang module checksum of go.mod and module dir"
+arch=(x86_64)
+url="https://github.com/vikyd/go-checksum"
+license=(MIT)
+makedepends=(go)
+source=("go-checksum-$pkgver.tar.gz::https://github.com/vikyd/go-checksum/archive/v$pkgver.tar.gz")
+sha256sums=('8f86aadaa07de76e760382d2080403c413539bbb6e5b4cc663a39243b8bfb276')
+
+prepare() {
+  go mod download -modcacherw
+}
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "go-checksum-$pkgver"
+  go build -o build/go-checksum
+}
+
+package() {
+  cd "go-checksum-$pkgver"
+  install -Dm755 build/go-checksum -t "$pkgdir/usr/bin"
+}

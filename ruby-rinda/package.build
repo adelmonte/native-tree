@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-rinda
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="The Linda distributed computing paradigm in Ruby"
+arch=(any)
+url="https://github.com/ruby/rinda"
+license=(Ruby BSD-2-Clause)
+depends=(ruby ruby-drb)
+makedepends=(ruby-rdoc)
+options=('!emptydirs')
+source=("https://github.com/ruby/rinda/archive/v$pkgver/ruby-rinda-$pkgver.tar.gz")
+b2sums=('df95f9edebad3bbc52331f2ef5fac0791c7f8f857329d9f9d016c4a3fc2a49c0557c53c4f8e9e07de2ee272e3920e4c2d9b71d0be21e6d8126325f57a59e887a')
+
+build() {
+  cd rinda-$pkgver
+  gem build rinda.gemspec
+}
+
+package() {
+  cd rinda-$pkgver
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin ./*.gem
+  rm "$pkgdir$gems/cache/"*.gem
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

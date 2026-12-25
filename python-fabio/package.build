@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-fabio
+pkgver=2026.06
+pkgrel=1
+pkgdesc="I/O library for images produced by 2D X-ray detectors."
+arch=(any)
+url="http://www.silx.org"
+license=(MIT LGPL Apache)
+depends=(python-numpy python-pillow python-lxml python-h5py)
+makedepends=(
+  cython
+  python-tomli
+  meson-python
+  python-build
+  python-installer
+  python-wheel
+)
+optdepends=('python-pyqt5: for the fabio_viewer program')
+source=("https://github.com/silx-kit/fabio/archive/v$pkgver.tar.gz")
+sha256sums=('884d599f2e5cb830e75b69bb17068dc246044485cff3ac62afdcd3089bed1695')
+
+build() {
+  cd "fabio-$pkgver"
+  sed -i "/^requires =/,/^\\]/{/^[[:space:]]*'ninja',[[:space:]]*\$/d}" pyproject.toml
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "fabio-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm755 copyright "$pkgdir/usr/share/licenses/python-fabio/LICENSE"
+}

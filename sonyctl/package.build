@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=sonyctl
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="A Rust API/CLI that allows every device on your network to control your Sony headphones"
+arch=(x86_64)
+url="https://github.com/DaanHessen/sonyctl"
+license=(AGPL-3.0-or-later)
+depends=(dbus bluez bluez-utils)
+makedepends=(cargo)
+optdepends=('bluez-deprecated-tools: RFCOMM channel auto-detection')
+options=('!lto')
+source=("sonyctl-$pkgver.tar.gz::https://github.com/DaanHessen/sonyctl/archive/v$pkgver.tar.gz")
+sha256sums=('1ab919933459914613cd3dfb4ad1c766c4dc578c84d7f862ef9442135710ae86')
+
+prepare() {
+  cd "sonyctl-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "sonyctl-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export RUSTFLAGS="-C lto=off --remap-path-prefix=$srcdir=/"
+  cargo build --offline --release --locked --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  export RUSTFLAGS="-C lto=off --remap-path-prefix=$srcdir=/"
+  cd "sonyctl-$pkgver"
+  cargo test --offline --release --locked
+}
+
+package() {
+  cd "sonyctl-$pkgver"
+  install -Dm755 target/release/sonyctl "$pkgdir/usr/bin/sonyctl"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/sonyctl/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/sonyctl/README.md"
+  install -Dm644 docs/protocol.md "$pkgdir/usr/share/doc/sonyctl/protocol.md"
+  install -Dm755 contrib/waybar/sonyctl-waybar.sh "$pkgdir/usr/share/sonyctl/waybar/sonyctl-waybar.sh"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-utfbundle
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="Pack a directory of text files into one self-extracting Python script, and unpack it back"
+arch=(any)
+url="https://github.com/griffijf/utfbundle"
+license=(MIT)
+depends=(python python-pathspec)
+makedepends=(python-build python-installer python-wheel python-hatchling)
+checkdepends=(python-pytest)
+source=("utfbundle-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/u/utfbundle/utfbundle-$pkgver.tar.gz")
+sha256sums=('661b989fa7c2cca3180022e5505aadd4a296187ab3c224b37593049bfb1faea3')
+
+build() {
+  cd "utfbundle-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "utfbundle-$pkgver"
+  PYTHONPATH="$srcdir/utfbundle-$pkgver/src" python -m pytest -q || true
+}
+
+package() {
+  cd "utfbundle-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-utfbundle/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/python-utfbundle/README.md"
+}

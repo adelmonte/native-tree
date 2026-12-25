@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=python-ytfetcher
+pkgver=2.4
+pkgrel=1
+pkgdesc="Effortlessly fetch thousands of YouTube video transcripts and metadata in bulk"
+arch=(any)
+url="https://pypi.org/project/ytfetcher/"
+license=(MIT)
+depends=(
+  yt-dlp
+  python
+  python-youtube-transcript-api
+  python-fake-useragent
+  python-tqdm
+  python-pydantic
+  python-requests
+  python-dotenv
+  python-httpx
+)
+makedepends=(python-setuptools python-wheel python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/y/ytfetcher/ytfetcher-$pkgver.tar.gz")
+sha256sums=('1956b6f3f5aa2d418ae405214314b06436da956a3946f3be02cf74ff68fb1eef')
+
+build() {
+  cd "ytfetcher-$pkgver/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "ytfetcher-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-ytfetcher/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/python-ytfetcher/README.md"
+}

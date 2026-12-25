@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=yesbotics-serial-monitor
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="A fast and lightweight serial monitor with some helping functions to work with the Yesbotics Simple Serial Protocol."
+arch=(x86_64)
+url="https://github.com/yesbotics/yesbotics-serial-monitor"
+license=(MIT)
+makedepends=('go>=1.21.5' git)
+source=("yesbotics-serial-monitor-$pkgver.tar.gz::https://github.com/yesbotics/yesbotics-serial-monitor/archive/v$pkgver.tar.gz")
+sha256sums=('f800511403748412b62d14885f1276ad9b8e8fc31515003982416ef07868c4c8')
+
+prepare() {
+  cd "yesbotics-serial-monitor-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "yesbotics-serial-monitor-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  go build -o ysm -ldflags "-extldflags \"$LDFLAGS\" -s -w -X main.version=$pkgver" main.go
+}
+
+package() {
+  install -Dm755 "yesbotics-serial-monitor-$pkgver/ysm" "$pkgdir/usr/bin/ysm"
+  install -Dm644 "yesbotics-serial-monitor-$pkgver/LICENSE" \
+    "$pkgdir/usr/share/licenses/yesbotics-serial-monitor/LICENSE"
+}

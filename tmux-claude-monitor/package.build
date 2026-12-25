@@ -1,0 +1,57 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=tmux-claude-monitor
+pkgver=0.5.7
+pkgrel=1
+pkgdesc="tmux status bar daemon displaying Claude Pro quota usage in real time"
+arch=(x86_64)
+url="https://github.com/tedwardd/tmux-claude-monitor"
+license=(MIT)
+makedepends=(go)
+provides=(claude-monitor)
+conflicts=(tmux-claude-monitor-bin)
+source=("tmux-claude-monitor-$pkgver.tar.gz::https://github.com/tedwardd/tmux-claude-monitor/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('c4f899ab7ce20543129ef22b12162d5588d69138aa6019245b3c762598c3222f')
+
+prepare() {
+  cd "tmux-claude-monitor-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "tmux-claude-monitor-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  go build -ldflags=-linkmode=external -o claude-monitor .
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  cd "tmux-claude-monitor-$pkgver"
+  export GOFLAGS=-mod=readonly
+  go test ./...
+}
+
+package() {
+  cd "tmux-claude-monitor-$pkgver"
+  install -Dm755 claude-monitor "$pkgdir/usr/bin/claude-monitor"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/tmux-claude-monitor/LICENSE"
+  install -Dm644 /dev/null "$pkgdir/usr/lib/systemd/user/claude-monitor.service"
+  printf '%s\n' '[Unit]' 'Description=Claude usage monitor' After=network.target \
+    StartLimitIntervalSec=300 StartLimitBurst=5 '' '[Service]' \
+    'ExecStart=/usr/bin/claude-monitor daemon' Restart=on-failure RestartSec=30 '' '[Install]' \
+    WantedBy=default.target > "$pkgdir/usr/lib/systemd/user/claude-monitor.service"
+  install -Dm644 /dev/null "$pkgdir/usr/share/claude-monitor/config.json.default"
+  printf '%s\n' '{' '  "poll_interval_seconds": 300,' \
+    '  "cache_path": "~/.cache/claude-monitor/status.json",' \
+    '  "credentials_path": "~/.claude/.credentials.json"' '}' > \
+    "$pkgdir/usr/share/claude-monitor/config.json.default"
+}

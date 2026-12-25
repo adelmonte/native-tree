@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=intellij-idea-ue-eap
+pkgver=2026.3.263.7307.353
+pkgrel=1
+pkgdesc="Early access version of the upcoming version of Intellij Idea IDE (ultimate version)"
+arch=(any)
+url="http://www.jetbrains.com/idea/nextversion"
+license=(custom)
+depends=(java-environment giflib libxtst libdbusmenu-glib)
+options=('!strip')
+source=(
+  "https://download.jetbrains.com/idea/idea-2026.3.0.1.tar.gz"
+  "intellij-idea-ue-eap.desktop"
+)
+sha256sums=(
+  'def869cc0109273f5a144ac669c739029e9bd5178d137213b8d15298c0055858'
+  '4920085048c2063bd228d6aa4483a70ebd4ca5c9b31f6765195fbd3351537e5f'
+)
+
+package() {
+  install -d "$pkgdir/opt/intellij-idea-ue-eap"
+  cp -r --no-preserve=ownership "$srcdir/idea-IU-263.7307.353/"* "$pkgdir/opt/intellij-idea-ue-eap"
+  install -d "$pkgdir/usr/share/licenses/intellij-idea-ue-eap"
+  find "$srcdir/idea-IU-263.7307.353/license/" -type f -exec install -Dm644 '{}' \
+    "$pkgdir/usr/share/licenses/intellij-idea-ue-eap/" \;
+  install -Dm644 "$srcdir/intellij-idea-ue-eap.desktop" \
+    "$pkgdir/usr/share/applications/intellij-idea-ue-eap.desktop"
+  sed -i "s/_pkgver/$pkgver/" "$pkgdir/usr/share/applications/intellij-idea-ue-eap.desktop"
+  install -d "$pkgdir/usr/bin/"
+  ln -s /opt/intellij-idea-ue-eap/bin/idea.sh "$pkgdir/usr/bin/idea-ue-eap"
+}

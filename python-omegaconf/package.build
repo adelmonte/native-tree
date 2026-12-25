@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-omegaconf
+pkgver=2.4.0
+pkgrel=1
+pkgdesc="Flexible Python configuration system"
+arch=(any)
+url="https://github.com/omry/omegaconf"
+license=(BSD-3-Clause)
+depends=(python-antlr4 python-yaml)
+makedepends=(antlr4 python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/o/omegaconf/omegaconf-$pkgver.tar.gz")
+sha256sums=('7e219a70bea371da250285b9c01c7db027bc421722799c2cc4ff14bc4a2a753b')
+
+build() {
+  cd omegaconf-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd omegaconf-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

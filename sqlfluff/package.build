@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=sqlfluff
+pkgver=4.6.0
+pkgrel=1
+pkgdesc="A dialect-flexible and configurable SQL linter"
+arch=(x86_64)
+url="https://github.com/sqlfluff/sqlfluff"
+license=(MIT)
+depends=(
+  glibc
+  libgcc
+  python
+  python-chardet
+  python-click
+  python-colorama
+  python-diff-cover
+  python-jinja
+  python-pathspec
+  python-platformdirs
+  python-pluggy
+  python-pytest
+  python-regex
+  python-tblib
+  python-tqdm
+  python-yaml
+)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+  python-maturin
+)
+source=("https://files.pythonhosted.org/packages/source/s/sqlfluff/sqlfluff-$pkgver.tar.gz")
+sha256sums=('a5531db24eed69908a1137e292bebad746c9cd63815c93ce7d90bfd293caa569')
+
+build() {
+  cd sqlfluff-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd sqlfluff-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/$pkgname"
+}

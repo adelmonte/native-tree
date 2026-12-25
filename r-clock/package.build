@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=r-clock
+pkgver=0.7.4
+pkgrel=1
+pkgdesc="Date-Time Types and Tools"
+arch=(x86_64)
+url="https://cran.r-project.org/package=clock"
+license=(MIT)
+depends=(r-cli r-lifecycle r-rlang r-tzdb r-vctrs)
+makedepends=(r-cpp11)
+optdepends=(r-covr r-knitr r-magrittr r-pillar r-rmarkdown r-slider r-testthat r-withr)
+source=("https://cran.r-project.org/src/contrib/clock_$pkgver.tar.gz")
+b2sums=('b1aff3b88c5b818583f10a019a14aaba43f459cf8a0afe7e7c7376c486496a37cd365224e985c82bded8cdd771bcaccd4bfd64b65adf19c0f9e34a3c7bf34d89')
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build clock
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/clock "$pkgdir/usr/lib/R/library"
+  install -d "$pkgdir/usr/share/licenses/r-clock"
+  ln -s /usr/lib/R/library/clock/LICENSE "$pkgdir/usr/share/licenses/r-clock"
+}

@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=range-v3
+pkgver=0.12.0
+pkgrel=1
+pkgdesc="Experimental range library for C++11/14/17"
+arch=(any)
+url="https://github.com/ericniebler/range-v3"
+license=(custom)
+makedepends=(cmake ninja)
+source=("range-v3-$pkgver.tar.gz::https://github.com/ericniebler/range-v3/archive/$pkgver.tar.gz")
+sha512sums=('b8b632b8e0f2a3234ef61813212c237f648cd741e816ca57bd86f82f6459f7d755e2b70361d2aa43847874fb546a31a792ab1c3ba90292818ae7313438dc62d0')
+
+build() {
+  cmake -B build -S range-v3-$pkgver \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd range-v3-$pkgver
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=python-configupdater
+pkgver=4.2
+pkgrel=1
+pkgdesc="Parser like ConfigParser but for updating configuration files"
+arch=(any)
+url="https://github.com/pyscaffold/configupdater"
+license=(MIT)
+depends=(python)
+makedepends=(git python-hatchling python-hatch-vcs python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/c/ConfigUpdater/configupdater-$pkgver.tar.gz")
+sha256sums=('b1ae72b09870365a00fc89068d233404ead65b9cf90b75ea2198408fe24b4a76')
+
+build() {
+  cd configupdater-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd configupdater-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

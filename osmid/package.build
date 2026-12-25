@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=osmid
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="A lightweight, portable, easy to use tool to convert MIDI to OSC and OSC to MIDI"
+arch=(x86_64)
+url="https://github.com/llloret/osmid"
+license=(GPL2 MIT)
+depends=(gcc-libs glibc alsa-lib libasound.so)
+makedepends=(cmake libx11)
+source=("https://github.com/llloret/osmid/archive/v$pkgver/osmid-v$pkgver.tar.gz")
+b2sums=('3544d7a4de0ba1a82ad8d42ff9997cc518ded825ffa73491e665552769047005f97ff52138e3b5653beb37d57ab336c3bfc9aa68527c5646b60c132e8af61117')
+
+build() {
+  cmake -B build -D CMAKE_BUILD_TYPE=None -D CMAKE_INSTALL_PREFIX=/usr -S "osmid-$pkgver" -W no-dev
+  cmake --build build --verbose
+}
+
+check() {
+  ctest --test-dir build --output-on-failure
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 "osmid-$pkgver/LICENSE.md" -t "$pkgdir/usr/share/licenses/osmid/"
+  install -Dm644 "osmid-$pkgver/README.md" -t "$pkgdir/usr/share/doc/osmid/"
+}

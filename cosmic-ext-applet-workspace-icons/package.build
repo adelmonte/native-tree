@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=cosmic-ext-applet-workspace-icons
+pkgver=1.4.0
+pkgrel=1
+pkgdesc="Workspace Icons is a COSMIC panel applet that adds application icons to numbered workspaces."
+arch=(x86_64)
+url="https://github.com/crocodile/cosmic-ext-applet-workspace-icons"
+license=(GPL-3.0-only)
+depends=(glibc)
+makedepends=(just git rust)
+source=("git+https://github.com/crocodile/cosmic-ext-applet-workspace-icons.git#commit=3cf946a85c4fd3eb3b5cf6cfb4ba43f14206ab77")
+sha256sums=('SKIP')
+
+prepare() {
+  cd cosmic-ext-applet-workspace-icons
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd cosmic-ext-applet-workspace-icons
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd cosmic-ext-applet-workspace-icons
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=tfel
+pkgver=5.2.0
+pkgrel=1
+pkgdesc="TFEL/MFront introduces DSLs based on C++ to handle material knowledge"
+arch=(x86_64)
+url="https://github.com/thelfer/TFEL"
+license=(GPL-3.0-or-later)
+choices=('python: Python in it')
+depends=(gcc-libs gnuplot $(pick python python-gobject))
+makedepends=(cmake gcc-fortran)
+provides=(mfront)
+source=("https://github.com/thelfer/TFEL/archive/TFEL-$pkgver.tar.gz")
+sha512sums=('2edd496e2e0b4665d00673d986f830686cd6cca41bac7d78e0781a6bd539929a2810ae73e6c4ad12a7b8a3b61062942ca20d6a2eb2993b0025d3d12aedb37169')
+
+build() {
+  cmake -S "tfel-TFEL-$pkgver" -B build -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr \
+    $(pick python -Denable-python=ON -Denable-python=OFF) $(pick python -Denable-python-bindings=ON -Denable-python-bindings=OFF) -Denable-fortran=ON -Denable-aster=ON \
+    -Denable-abaqus=ON -Denable-ansys=ON -Denable-europlexus=ON -Denable-zmat=ON \
+    -Denable-cyrano=ON -Denable-calculix=ON -Denable-comsol=ON -Denable-diana-fea=ON \
+    -Denable-lsdyna=ON -Denable-cxx-17=ON -Denable-reference-doc=OFF -Wno-dev
+  cmake --build build --target all
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --build build --target install
+  install -Dm644 "tfel-TFEL-$pkgver/LICENCE-GNU-GPL" -t "$pkgdir/usr/share/licenses/tfel"
+}

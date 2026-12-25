@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=corepaint
+pkgver=5.0.0
+pkgrel=1
+pkgdesc="A paint app from the C Suite"
+arch=(x86_64)
+url="https://gitlab.com/cubocore/coreapps/corepaint"
+license=(GPL-3.0-or-later)
+depends=(qt6-base hicolor-icon-theme libcprime)
+makedepends=(cmake ninja)
+source=("https://gitlab.com/cubocore/coreapps/corepaint/-/archive/v$pkgver/corepaint-v$pkgver.tar.gz")
+sha256sums=('d813f423788b5370853050b29e6731631b6179457e5643f8c1ff4c72d0eb00e5')
+
+prepare() {
+  mkdir -p build
+}
+
+build() {
+  cd build
+  cmake "../corepaint-v$pkgver" -GNinja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib
+  ninja
+}
+
+package() {
+  cd build
+  DESTDIR="$pkgdir" ninja install
+}

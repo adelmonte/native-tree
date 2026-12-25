@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgname=slat
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Terminal multiplexer with tiling panes, tabs and workspaces that keep running after you close the window"
+arch=(x86_64)
+url="https://github.com/noturbob/slat"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+options=('!lto' '!strip')
+source=("slat-$pkgver.tgz::https://github.com/noturbob/slat/archive/v$pkgver.tar.gz")
+sha256sums=('38b18b657b062e5993d1222125bc4ecc0c8efcd8c0eb4edc0bf716d2b66956a2')
+
+prepare() {
+  cd "slat-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "slat-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  go build -ldflags -linkmode="external -X github.com/noturbob/slat/internal/app.Version=v$pkgver" \
+    -o slat ./cmd/slat
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  cd "slat-$pkgver"
+  go test ./internal/vt/ ./internal/layout/ ./internal/config/ ./cmd/slat/
+}
+
+package() {
+  cd "slat-$pkgver"
+  install -Dm755 slat -t "$pkgdir/usr/bin/"
+  install -Dm644 slat.1 -t "$pkgdir/usr/share/man/man1/"
+  install -Dm644 config.example.toml -t "$pkgdir/usr/share/doc/slat/config/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/slat/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/slat/"
+}

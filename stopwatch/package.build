@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=stopwatch
+pkgver=3.5
+pkgrel=1
+pkgdesc="Timing app written in Tcl/Tk"
+arch=(any)
+url="https://wiki.tcl-lang.org/page/stopwatch"
+license=(LicenseRef-stopwatch)
+depends=(tk)
+source=("stopwatch-$pkgver.tar.gz::http://deb.debian.org/debian/pool/main/s/stopwatch/stopwatch_$pkgver.orig.tar.gz")
+sha512sums=('f22cbd8e16d7d24c4b32191c5eb413e65d49207aaf6917eb3748e7aa55091b2f7ff8b03ab7954e1ee96a775c72443e6dfd5834311e5933a303f4e16b4c299ef2')
+
+prepare() {
+  mv "$srcdir/stopwatch-3.4" "$srcdir/stopwatch-$pkgver"
+  cd "$srcdir/stopwatch-$pkgver"
+  sed -i 's|/depot/path/wish|/usr/bin/wish|g' stopwatch
+}
+
+package() {
+  cd "stopwatch-$pkgver"
+  install -Dm755 stopwatch "$pkgdir/usr/bin/stopwatch"
+  install -Dm644 HISTORY "$pkgdir/usr/share/doc/stopwatch/HISTORY"
+  install -Dm644 README "$pkgdir/usr/share/doc/stopwatch/README"
+}

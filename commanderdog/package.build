@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=commanderdog
+pkgver=0.8.1
+pkgrel=1
+pkgdesc="Multi-Tab Web & Desktop File Commander - By Woofson"
+arch=(x86_64)
+url="https://github.com/Woofson/commanderdog"
+license=(MIT)
+depends=(glibc sqlite libssh2 openssl ca-certificates gtk3 webkit2gtk-4.1)
+makedepends=(cargo rust pkgconf)
+options=('!lto')
+source=("commanderdog-$pkgver.tar.gz::https://github.com/Woofson/commanderdog/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('fcdd28a1cc142af8319085f717cd41fe7f3948314e54505e4be7a1fd7afc06e2')
+
+prepare() {
+  cd "commanderdog-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "commanderdog-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export LIBSSH2_SYS_USE_PKG_CONFIG=1
+  export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
+  export RUSTFLAGS='-C link-arg=-Wl,--no-as-needed'
+  cargo build --offline --release --features gui
+}
+
+package() {
+  cd "commanderdog-$pkgver"
+  install -Dm755 target/release/commanderdog "$pkgdir/usr/bin/commanderdog"
+  install -Dm644 commanderdog.desktop "$pkgdir/usr/share/applications/commanderdog.desktop"
+  install -Dm644 config.toml "$pkgdir/etc/commanderdog/config.toml"
+  install -Dm644 assets/commanderdog.png "$pkgdir/usr/share/pixmaps/commanderdog.png"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/commanderdog/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/commanderdog/README.md"
+}

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=git-cc
+pkgver=0.2.8_rc0
+pkgrel=1
+pkgdesc="a git extension to help write conventional commits"
+arch=(x86_64)
+url="https://github.com/Skalt/git-cc"
+license=(PolyForm-Noncommercial-1.0.0 LicenseRef-PolyForm-Free-Trial-1.0.0)
+depends=(glibc)
+makedepends=(go)
+source=("git-cc-0.2.8-rc0.tar.gz::https://github.com/Skalt/git-cc/archive/refs/tags/v0.2.8-rc0.tar.gz")
+sha256sums=('6db74983bdc26719620c3f5b2f1ce28a0c354582a4b3858f49a811445a544e8e')
+
+prepare() {
+  cd git-cc-0.2.8-rc0
+  go mod download -modcacherw
+}
+
+build() {
+  cd git-cc-0.2.8-rc0
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -modcacherw'
+  go build
+}
+
+package() {
+  cd git-cc-0.2.8-rc0
+  install -Dm755 git-cc -t "$pkgdir/usr/bin/"
+  install -Dm644 licenses/* -t "$pkgdir/usr/share/licenses/git-cc/"
+}

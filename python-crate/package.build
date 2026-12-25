@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-crate
+pkgver=2.5.0
+pkgrel=1
+pkgdesc="A Python client library for CrateDB"
+arch=(any)
+url="https://github.com/crate/crate-python"
+license=(Apache-2.0)
+depends=(python python-orjson python-urllib3 python-verlib2)
+makedepends=(
+  python-build
+  python-installer
+  python-wheel
+  python-hatch
+  python-anyio
+  python-httpx2
+  python-hatchling
+)
+optdepends=(python-sqlalchemy)
+source=("https://files.pythonhosted.org/packages/source/c/crate/crate-$pkgver.tar.gz")
+sha256sums=('46ea575bc1b2d1c99a0b7483c84a470de6ca1fa4c8f2b9ab06c66d952528331b')
+
+build() {
+  cd crate-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd crate-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE NOTICE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

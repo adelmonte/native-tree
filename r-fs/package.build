@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=r-fs
+pkgver=2.1.0
+pkgrel=1
+pkgdesc="Cross-Platform File System Operations Based on 'libuv'"
+arch=(x86_64)
+url="https://cran.r-project.org/package=fs"
+license=(MIT)
+depends=(libuv r)
+optdepends=(
+  r-covr
+  r-crayon
+  r-knitr
+  r-pillar
+  r-rmarkdown
+  r-spelling
+  r-testthat
+  r-tibble
+  r-vctrs
+  r-withr
+)
+source=("https://cran.r-project.org/src/contrib/fs_$pkgver.tar.gz")
+b2sums=('64a62005c89938ee8c194cae50162ff73e4ae1515a78423786738ac334ddac99b9efac558368d24f9c677f4e8d9edd427e47b2429a416ac6161f3e593d24f416')
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build fs
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/fs "$pkgdir/usr/lib/R/library"
+  install -d "$pkgdir/usr/share/licenses/r-fs"
+  ln -s /usr/lib/R/library/fs/LICENSE "$pkgdir/usr/share/licenses/r-fs"
+}

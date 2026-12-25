@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=onionscan-bin
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Tool to scan onion services"
+arch=(x86_64)
+url="https://github.com/nao1215/onionscan"
+license=(MIT)
+provides=(onionscan)
+conflicts=(onionscan)
+options=('!strip')
+source=(
+  "onionscan-$pkgver-checksums.txt::https://github.com/nao1215/onionscan/releases/download/v$pkgver/checksums.txt"
+  "onionscan-${pkgver}-x86_64.tgz::https://github.com/nao1215/onionscan/releases/download/v${pkgver}/onionscan_${pkgver}_linux_amd64.tar.gz"
+)
+sha256sums=(
+  'fb68e3c9eac03e32dc3b9101ab3a484201acfa515fca13faac153247fdbddc30'
+  'e5560c3521a1f465346e4d7c0df4e80555b7a685e6e162cfec87dc34b1ba9f26'
+)
+
+build() {
+  mkdir -p ./completions
+  ./onionscan completion zsh > ./completions/onionscan.zsh
+  ./onionscan completion bash > ./completions/onionscan.bash
+  ./onionscan completion fish > ./completions/onionscan.fish
+}
+
+package() {
+  install -Dm755 onionscan "$pkgdir/usr/bin/onionscan"
+  install -Dm644 ./completions/onionscan.zsh "$pkgdir/usr/share/zsh/site-functions/_onionscan"
+  install -Dm644 ./completions/onionscan.bash "$pkgdir/usr/share/bash-completion/completions/onionscan"
+  install -Dm644 ./completions/onionscan.fish "$pkgdir/usr/share/fish/vendor_completions.d/onionscan.fish"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/onionscan-bin/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/onionscan-bin/LICENSE"
+}

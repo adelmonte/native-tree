@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=jisho
+pkgver=0.1.4
+pkgrel=1
+pkgdesc="A very simple cli tool to lookup Japanese words using jisho.org"
+arch=(x86_64)
+url="https://github.com/JojiiOfficial/jisho-cli"
+license=(GPL-3.0-only)
+depends=(libgcc)
+makedepends=(cargo)
+options=('!lto')
+source=("jisho-$pkgver.tar.gz::https://github.com/JojiiOfficial/jisho-cli/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('dae869dd53ce2eb107a70379dc488579f350508ea6514850bcbb04db31c9020a')
+
+prepare() {
+  cd "jisho-cli-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "jisho-cli-$pkgver"
+  cargo build --frozen --release
+}
+
+package() {
+  cd "jisho-cli-$pkgver"
+  install -Dm755 target/release/jisho-cli "$pkgdir/usr/bin/jisho"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/jisho/LICENSE"
+}

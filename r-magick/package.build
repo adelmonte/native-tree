@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=r-magick
+pkgver=2.9.1
+pkgrel=1
+pkgdesc="Advanced Graphics and Image-Processing in R"
+arch=(x86_64)
+url="https://cran.r-project.org/package=magick"
+license=(MIT)
+depends=(imagemagick r-curl r-magrittr r-rcpp)
+optdepends=(
+  r-av
+  r-gapminder
+  r-ggplot2
+  r-gifski
+  r-irdisplay
+  r-jsonlite
+  r-knitr
+  r-pdftools
+  r-rmarkdown
+  r-rsvg
+  r-spelling
+  r-tesseract
+  r-webp
+)
+source=("https://cran.r-project.org/src/contrib/magick_$pkgver.tar.gz")
+b2sums=('5e2ec003dcec6e44c918853e5162d9ffbb5eafb194dc2075ab4e1b1c1e90a34a10565d51fd992e86efd04a9112584f9fd09c8b7ee8328b26b59221fd0efc4645')
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build magick
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/magick "$pkgdir/usr/lib/R/library"
+  install -d "$pkgdir/usr/share/licenses/r-magick"
+  ln -s /usr/lib/R/library/magick/LICENSE "$pkgdir/usr/share/licenses/r-magick"
+}

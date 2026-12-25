@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=ifrextractor-rs
+pkgver=1.6.1
+pkgrel=1
+pkgdesc="Rust utility to extract UEFI IFR data found in a binary file into human-readable text."
+arch=(x86_64)
+url="https://github.com/LongSoft/IFRExtractor-RS"
+license=(BSD-2-Clause)
+makedepends=(cargo)
+source=("https://github.com/LongSoft/IFRExtractor-RS/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('5c03533c057194bd93ad9b3adb0076ba0ca584156102e12040e875999283403c')
+
+prepare() {
+  cd "IFRExtractor-RS-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "IFRExtractor-RS-$pkgver"
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  install -Dm755 "$srcdir/IFRExtractor-RS-$pkgver/target/release/ifrextractor" "$pkgdir/usr/bin/ifrextractor"
+  install -Dm644 "$srcdir/IFRExtractor-RS-$pkgver/README.md" "$pkgdir/usr/share/doc/ifrextractor-rs/README.md"
+  install -Dm644 "$srcdir/IFRExtractor-RS-$pkgver/LICENSE" \
+    "$pkgdir/usr/share/licenses/ifrextractor-rs/LICENSE"
+}

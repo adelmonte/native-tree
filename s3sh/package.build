@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=s3sh
+pkgver=0.2.2
+pkgrel=1
+pkgdesc="interactive S3 shell with Unix-like commands and archive navigation"
+arch=(x86_64)
+url="https://github.com/dacort/s3sh"
+license=(MIT)
+depends=(glibc libgcc libbz2.so)
+makedepends=(rust)
+options=('!lto')
+source=("https://github.com/dacort/s3sh/archive/v$pkgver/s3sh-$pkgver.tar.gz")
+sha512sums=('025f9fb24048ac49ff4ac1216f8970c961d35c7488eee0d892caff6e18703b428fa1f1a2715e7bdf2d6e698c5faf59b6d314147e7155896c617972783eae5534')
+
+prepare() {
+  cd "s3sh-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "s3sh-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --target x86_64-unknown-linux-gnu --release --features parquet
+}
+
+package() {
+  install -Dm755 "s3sh-$pkgver/target/x86_64-unknown-linux-gnu/release/s3sh" "$pkgdir/usr/bin/s3sh"
+  install -Dm644 "s3sh-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/s3sh/LICENSE"
+}

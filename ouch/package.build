@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=ouch
+pkgver=0.8.3
+pkgrel=1
+pkgdesc="A command line utility for easily compressing and decompressing files and directories"
+arch=(x86_64)
+url="https://github.com/ouch-org/ouch"
+license=(MIT)
+depends=(bzip3 glibc libgcc libstdc++ zstd)
+makedepends=(cargo clang rust git)
+checkdepends=(git)
+source=("git+https://github.com/ouch-org/ouch.git#commit=433c05d21ffd3a59a213930e256ce4b4ad863d79")
+sha256sums=('SKIP')
+
+prepare() {
+  cd $pkgname
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd $pkgname
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd $pkgname
+  cargo test --locked --offline
+}
+
+package() {
+  cd $pkgname
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

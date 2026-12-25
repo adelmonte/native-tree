@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=cantus
+pkgver=0.6.8
+pkgrel=1
+pkgdesc="Beautiful interactive music widget for Wayland"
+arch=(x86_64)
+url="https://github.com/CodedNil/cantus"
+license=(MIT)
+depends=(glibc)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/CodedNil/cantus.git#commit=41b5c6b7768dc293de580c4dd47a0c0976388b4e")
+sha256sums=('SKIP')
+
+prepare() {
+  cd cantus
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd cantus
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd cantus
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

@@ -7,7 +7,8 @@ pkgdesc='Graph visualization software'
 url='https://www.graphviz.org/'
 license=('EPL')
 arch=(x86_64)
-depends=('libltdl' 'gd' 'librsvg' 'ghostscript' 'pango' 'gts' 'gsfonts')
+choices=('python: Python in it')
+depends=('libltdl' 'gd' 'librsvg' 'ghostscript' 'pango' 'gts' 'gsfonts' $(pick python python-gobject))
 makedepends=('swig' 'mono' 'guile' 'lua' 'perl' 'python' 'tk' 'qt6-base')
 optdepends=('mono: sharp bindings'
             'guile: guile bindings'
@@ -32,7 +33,7 @@ build() {
 	export LIBPOSTFIX=/
 	export CXXFLAGS+=' -fPIC -fpermissive'
 
-	./configure --enable-r=no --prefix=/usr --enable-python3=yes --disable-python --enable-lefty
+	./configure --enable-r=no --prefix=/usr --enable-python3=yes $(pick python --enable-python --disable-python) --enable-lefty
         sed -i -e 's/ -shared / -Wl,-O1,--as-needed\0/g' libtool # Fix overlinking
 	make
 }

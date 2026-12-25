@@ -9,14 +9,20 @@ pkgrel=1
 arch=(x86_64)
 url="https://kodi.tv"
 license=('GPL-2.0-or-later')
+choices=('+vaapi: video decoding on the GPU through VA-API'
+         '+vdpau: video decoding on the GPU through VDPAU'
+         '+bluray: Blu-ray discs'
+         '+mysql: MariaDB and MySQL databases'
+         '+samba: Windows shares'
+         '+nfs: NFS shares')
 makedepends=(
   'bluez-libs' 'cmake' 'curl' 'dav1d' 'doxygen' 'git' 'glew'
   'gperf' 'hicolor-icon-theme' 'java-runtime<21' 'fmt' 'libass'
-  'libbluray' 'libcdio' 'libcec' 'libgl' 'mariadb-libs' 'libmicrohttpd'
-  'libmodplug' 'libmpeg2' 'libnfs' 'libpulse' 'libva'
-  'libvdpau' 'libxrandr' 'libxslt' 'lirc' 'lzo' 'mesa' 'nasm'
+  $(pick bluray 'libbluray') 'libcdio' 'libcec' 'libgl' $(pick mysql 'mariadb-libs') 'libmicrohttpd'
+  'libmodplug' 'libmpeg2' $(pick nfs 'libnfs') 'libpulse' $(pick vaapi 'libva')
+  $(pick vdpau 'libvdpau') 'libxrandr' 'libxslt' 'lirc' 'lzo' 'mesa' 'nasm'
   'pipewire' 'python-pycryptodomex' 'python-pillow' 'python-pybluez'
-  'python-simplejson' 'smbclient' 'sndio' 'spdlog' 'taglib'
+  'python-simplejson' $(pick samba 'smbclient') 'sndio' 'spdlog' 'taglib'
   'tinyxml' 'swig' 'upower' 'giflib' 'rapidjson' 'ghostscript' 'meson' 'gtest'
   'graphviz' 'pcre2' 'tinyxml2' 'libdisplay-info'
   # cmake/scripts/linux/Install.cmake calls distutils
@@ -30,10 +36,10 @@ makedepends=(
 depends=(
   'libglvnd-glx'
   'bluez-libs' 'curl' 'dav1d' 'desktop-file-utils' 'hicolor-icon-theme' 'fmt'
-  'lcms2' 'libass' 'libbluray' 'libcdio' 'libcec' 'libmicrohttpd' 'libnfs'
-  'libpulse' 'libva' 'libvdpau' 'libxslt' 'lirc' 'lzo'
-  'mariadb-libs' 'mesa' 'libpipewire' 'python-pillow' 'python-pycryptodomex'
-  'python-simplejson' 'smbclient' 'sndio' 'spdlog' 'sqlite'
+  'lcms2' 'libass' $(pick bluray 'libbluray') 'libcdio' 'libcec' 'libmicrohttpd' $(pick nfs 'libnfs')
+  'libpulse' $(pick vaapi 'libva') $(pick vdpau 'libvdpau') 'libxslt' 'lirc' 'lzo'
+  $(pick mysql 'mariadb-libs') 'mesa' 'libpipewire' 'python-pillow' 'python-pycryptodomex'
+  'python-simplejson' $(pick samba 'smbclient') 'sndio' 'spdlog' 'sqlite'
   'tinyxml' 'taglib' 'libxrandr' 'libxkbcommon' 'waylandpp' 'libinput'
   'pcre2' 'tinyxml2' 'libdisplay-info'
 )
@@ -124,21 +130,21 @@ build() {
     -DENABLE_AIRTUNES=OFF
     -DENABLE_PLIST=OFF
     -DENABLE_AVAHI=ON
-    -DENABLE_BLURAY=ON
+    $(pick bluray -DENABLE_BLURAY=ON -DENABLE_BLURAY=OFF)
     -DENABLE_CEC=ON
     -DENABLE_DBUS=ON
     -DENABLE_DVDCSS=ON
     -DENABLE_EGL=ON
     -DENABLE_EVENTCLIENTS=ON
     -DENABLE_MICROHTTPD=ON
-    -DENABLE_MYSQLCLIENT=ON
-    -DENABLE_NFS=ON
+    $(pick mysql -DENABLE_MYSQLCLIENT=ON -DENABLE_MYSQLCLIENT=OFF)
+    $(pick nfs -DENABLE_NFS=ON -DENABLE_NFS=OFF)
     -DENABLE_OPTICAL=ON
-    -DENABLE_SMBCLIENT=ON
+    $(pick samba -DENABLE_SMBCLIENT=ON -DENABLE_SMBCLIENT=OFF)
     -DENABLE_UDEV=ON
     -DENABLE_UPNP=ON
-    -DENABLE_VAAPI=ON
-    -DENABLE_VDPAU=ON
+    $(pick vaapi -DENABLE_VAAPI=ON -DENABLE_VAAPI=OFF)
+    $(pick vdpau -DENABLE_VDPAU=ON -DENABLE_VDPAU=OFF)
     -DENABLE_XSLT=ON
     -DENABLE_LIRCCLIENT=ON
     -DENABLE_INTERNAL_RapidJSON=OFF

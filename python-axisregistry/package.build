@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-axisregistry
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="easy access to the GF Axis Registry"
+arch=(any)
+url="https://github.com/googlefonts/axisregistry"
+license=(Apache-2.0)
+depends=(python python-gfmetadata)
+makedepends=(python-build python-installer python-wheel python-setuptools-scm)
+checkdepends=(python-fonttools python-pytest)
+source=("https://files.pythonhosted.org/packages/source/a/axisregistry/axisregistry-$pkgver.tar.gz")
+sha256sums=('1701cfce87ba78385b11c1d0241c48068e41c39c645ba4b17c1ea9dc7057ca37')
+
+build() {
+  cd "axisregistry-$pkgver"
+  python -m build -wn
+}
+
+check() {
+  cd "axisregistry-$pkgver"
+  export PYTHONPATH=Lib
+  export PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python
+  pytest
+}
+
+package() {
+  export PYTHONPATH=Lib
+  export PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python
+  cd "axisregistry-$pkgver"
+  python -m installer -d "$pkgdir" dist/*.whl
+}

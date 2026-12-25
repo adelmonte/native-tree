@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=shore
+pkgver=0.1.4
+pkgrel=1
+pkgdesc="CLI-based frontend for inference providers with vim inspired keybindings"
+arch=(x86_64)
+url="https://github.com/MoonKraken/shore"
+license=(MIT)
+depends=(glibc openssl oniguruma sqlite)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/MoonKraken/shore.git#commit=9af54e5cd60226bdcc16a1ab3413abccc3639ec2")
+sha256sums=('SKIP')
+
+prepare() {
+  cd shore
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd shore
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd shore
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

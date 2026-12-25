@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=wj
+pkgver=0.12.30
+pkgrel=1
+pkgdesc="Cross-project daily task & time tracker via an append-only TSV event log"
+arch=(x86_64)
+url="https://github.com/Katestheimeno/wj"
+license=(Apache-2.0)
+depends=(bash gawk git sed util-linux coreutils)
+makedepends=(go)
+source=("wj-$pkgver.tar.gz::https://github.com/Katestheimeno/wj/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('4b547c10f9fec21f86ee2ba0296c4a05c574857858092ff9af0185baa3dd93b7')
+
+prepare() {
+  cd "wj-$pkgver/tui"
+  export GOFLAGS='-mod=readonly -modcacherw'
+  go mod download
+}
+
+build() {
+  cd "wj-$pkgver/tui"
+  export CGO_ENABLED=0
+  export GOFLAGS='-mod=readonly -modcacherw'
+  go build -trimpath -ldflags="-s -w -X main.version=$pkgver" -o "$srcdir/wj-tui" .
+}
+
+package() {
+  cd "wj-$pkgver"
+  install -Dm755 wj "$pkgdir/usr/bin/wj"
+  install -Dm755 "$srcdir/wj-tui" "$pkgdir/usr/bin/wj-tui"
+  install -Dm644 wj.1 "$pkgdir/usr/share/man/man1/wj.1"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/wj/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/wj/README.md"
+  install -Dm644 wj.cfg.example "$pkgdir/usr/share/doc/wj/wj.cfg.example"
+  install -Dm644 '<(./wj completion bash)' "$pkgdir/usr/share/bash-completion/completions/wj"
+}

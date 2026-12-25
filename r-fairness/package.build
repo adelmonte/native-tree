@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=r-fairness
+pkgver=1.2.3
+pkgrel=1
+pkgdesc="Algorithmic Fairness Metrics"
+arch=(any)
+url="https://cran.r-project.org/package=fairness"
+license=(MIT)
+depends=(r-caret r-ggplot2 r-proc)
+optdepends=(r-devtools r-knitr r-rmarkdown r-testthat)
+source=("https://cran.r-project.org/src/contrib/fairness_$pkgver.tar.gz")
+b2sums=('1bd0c340b16d8a4af4f4af43b33289dc4d01e3da836c790194138b95d904c059caddbe004198012f7056a817aba0dfd1bd7c91ff0af6ffee0bfcd507559a19ea')
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build fairness
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/fairness "$pkgdir/usr/lib/R/library"
+  install -d "$pkgdir/usr/share/licenses/r-fairness"
+  ln -s /usr/lib/R/library/fairness/LICENSE "$pkgdir/usr/share/licenses/r-fairness"
+}

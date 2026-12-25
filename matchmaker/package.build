@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=matchmaker
+pkgver=0.1.6
+pkgrel=1
+pkgdesc="A fast, configurable and intuitive fuzzy searcher."
+arch=(x86_64)
+url="https://github.com/Squirreljetpack/matchmaker"
+license=(AGPL-3.0)
+makedepends=(cargo)
+provides=(mm)
+conflicts=(matchmaker-git matchmaker-bin)
+options=('!lto')
+source=("matchmaker-$pkgver.tar.gz::https://github.com/Squirreljetpack/matchmaker/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('93fd4358aad802e00f436dcdbf9062bdea3cc2de8139ed3ff031116cc787217d')
+
+prepare() {
+  cd "matchmaker-$pkgver"
+  cargo fetch --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "matchmaker-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "matchmaker-$pkgver"
+  install -Dm755 target/release/mm "$pkgdir/usr/bin/mm"
+  install -Dm644 matchmaker-cli/assets/completions/mm.bash -t "$pkgdir/usr/share/bash-completion/completions"
+  install -Dm644 matchmaker-cli/assets/completions/_mm -t "$pkgdir/usr/share/zsh/site-functions"
+  install -Dm644 matchmaker-cli/assets/completions/mm.fish -t "$pkgdir/usr/share/fish/vendor_completions.d"
+  install -Dm644 matchmaker-lib/LICENSE -t "$pkgdir/usr/share/licenses/matchmaker/"
+  install -Dm644 matchmaker-cli/README.md -t "$pkgdir/usr/share/doc/matchmaker/"
+}

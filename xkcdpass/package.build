@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=xkcdpass
+pkgver=1.30.0
+pkgrel=1
+pkgdesc="Generate secure passphares inspired by XKCD"
+arch=(any)
+url="https://github.com/redacted/XKCD-password-generator"
+license=(BSD-3-Clause)
+depends=(python)
+makedepends=(python-build python-installer python-wheel python-setuptools)
+optdepends=('cracklib: alternative wordlist' 'words: alternative wordlist')
+source=("https://files.pythonhosted.org/packages/source/x/xkcdpass/xkcdpass-$pkgver.tar.gz")
+sha256sums=('8a3a6b60255da40d0e5c812458280278c82d2c1cb90e48afbd6777dbbf8795c3')
+
+build() {
+  cd xkcdpass-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd xkcdpass-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 xkcdpass.1 "$pkgdir"/usr/share/man/man1/xkcdpass.1
+  install -Dm644 LICENSE-ptbr-aosp-10k.md LICENSE-umich-spanishwords-00readme.txt LICENSE.BSD -t "$pkgdir/usr/share/licenses/$pkgname"
+}

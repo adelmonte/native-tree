@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=clang-uml
+pkgver=0.7.0
+pkgrel=1
+pkgdesc="Customizable automatic UML diagram generator for C++ based on Clang."
+arch=(x86_64)
+url="https://github.com/bkryza/clang-uml"
+license=(Apache-2.0)
+depends=('clang<24.0' gcc-libs glibc 'llvm-libs<24.0' yaml-cpp)
+makedepends=(cmake 'llvm<24.0' ninja)
+source=("clang-uml-$pkgver.tar.gz::https://github.com/bkryza/clang-uml/archive/refs/tags/$pkgver.tar.gz")
+sha512sums=('537f758f8eba3b7b13befead8594f4cdff099ff07888edead41f2c84cea26df50a49676601bf8f6d103e7566ed4f139c2680475dbe70634660786cfaf10f8d70')
+
+build() {
+  rm -rf build
+  cmake -Wno-dev -GNinja "-Sclang-uml-$pkgver" -Bbuild --install-prefix /usr -DBUILD_TESTS=OFF \
+    -DGIT_VERSION="$pkgver"
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm755 "$srcdir/clang-uml-$pkgver/packaging/autocomplete/clang-uml" -t \
+    "$pkgdir/usr/share/bash-completions/completions/"
+  install -Dm755 "$srcdir/clang-uml-$pkgver/packaging/autocomplete/_clang-uml" -t \
+    "$pkgdir/usr/share/zsh/site-functions/"
+}

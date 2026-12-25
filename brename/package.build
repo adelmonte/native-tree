@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=brename
+pkgver=2.15.0
+pkgrel=1
+pkgdesc="A practical cross-platform command-line tool for safely batch renaming files/directories via regular expression"
+arch=(x86_64)
+url="https://github.com/shenwei356/brename"
+license=(MIT)
+makedepends=(go)
+source=("brename-$pkgver.tgz::https://github.com/shenwei356/brename/archive/v$pkgver.tar.gz")
+sha256sums=('ad957eea95c7b1f8283a08c46f7128e0f944d29e139bf63557da17f1906b47df')
+
+prepare() {
+  cd "brename-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "brename-$pkgver"
+  GOPATH="$srcdir" CGO_ENABLED=0 go build -tags netgo -ldflags '-w -s'
+}
+
+package() {
+  cd "brename-$pkgver"
+  install -Dm755 brename "$pkgdir/usr/bin/brename"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/brename/LICENSE"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/brename/CHANGELOG.md"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/brename/README.md"
+}

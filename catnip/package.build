@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=catnip
+pkgver=1.8.7
+pkgrel=1
+pkgdesc="terminal audio visualizer for linux/unix/macOS/windows written in go."
+arch=(x86_64)
+url="https://github.com/noriah/catnip"
+license=(MIT)
+depends=(ffmpeg)
+makedepends=('go>=1.21')
+optdepends=('portaudio: PortAudio support')
+source=("catnip-$pkgver.tar.gz::https://github.com/noriah/catnip/archive/v$pkgver.tar.gz")
+sha256sums=('59413846f463ae8adc564b49260b1d646a2d0377928e0445790e7816e2af5369')
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export CGO_ENABLED=1
+  cd "$srcdir/catnip-$pkgver"
+  make VERSION="$pkgver" DESTDIR="$pkgdir" PREFIX=/usr build
+}
+
+package() {
+  cd "catnip-$pkgver"
+  make VERSION="$pkgver" DESTDIR="$pkgdir" PREFIX=/usr install
+}

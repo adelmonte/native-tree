@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-rustworkx
+pkgver=0.18.1
+pkgrel=1
+pkgdesc="A high performance Python graph library implemented in Rust"
+arch=(x86_64)
+url="https://github.com/Qiskit/rustworkx"
+license=(Apache-2.0)
+depends=(python-numpy)
+makedepends=(python-build python-installer python-maturin)
+optdepends=(
+  'graphviz: graphviz based drawer function'
+  'python-matplotlib: matplotlib based drawer function'
+  'python-pillow: also required for graphviz based drawer function'
+)
+conflicts=(python-retworkx)
+source=("rustworkx-$pkgver.tar.gz::https://github.com/Qiskit/rustworkx/archive/refs/tags/$pkgver.tar.gz")
+b2sums=('e93eb0a940a446165c60d521aeb7503c2f42b65723e027b05f01700c1da22c21620f2480ac1ef63ec2dc13d66ffe3f2720685474a685d0e4e262aeed483f708d')
+
+build() {
+  cd "rustworkx-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "rustworkx-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

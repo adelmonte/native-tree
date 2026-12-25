@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=gh-do
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="Do and undo and notify with GitHub CLI"
+arch=(x86_64)
+url="https://github.com/k1LoW/gh-do"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/k1LoW/gh-do.git#commit=a9885880a3803b7b3e3ee7c221535abd5fa8eed7")
+sha256sums=('SKIP')
+
+prepare() {
+  cd gh-do
+  go mod download -modcacherw
+}
+
+build() {
+  cd gh-do
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X main.version=$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd gh-do
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=go-mod-upgrade
+pkgver=0.13.0
+pkgrel=1
+pkgdesc="Update outdated Go dependencies interactively"
+arch=(x86_64)
+url="https://github.com/oligot/go-mod-upgrade"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+source=("go-mod-upgrade-$pkgver.tar.gz::https://github.com/oligot/go-mod-upgrade/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('03669ebd55ac1fb9ef9ed77e707f716b158608ffa71a6d84653b18175bc2e2b2c89a86357e9b91579410f83da6c4f11b8d6b2df96311be89a5a1fcd36c7dac74')
+
+prepare() {
+  cd "go-mod-upgrade-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "go-mod-upgrade-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -mod=readonly -modcacherw'
+  go build -ldflags '-compressdwarf=false -linkmode external' -o go-mod-upgrade .
+}
+
+package() {
+  cd "go-mod-upgrade-$pkgver"
+  install -Dm755 go-mod-upgrade -t "$pkgdir/usr/bin"
+  install -Dm644 License -t "$pkgdir/usr/share/licenses/go-mod-upgrade"
+}

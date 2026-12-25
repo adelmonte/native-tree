@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=terminalimageviewer
+pkgver=1.2.1
+pkgrel=1
+pkgdesc="Display images in a (modern) terminal using RGB ANSI codes and unicode graphic blocks"
+arch=(x86_64)
+url="https://github.com/stefanhaustein/TerminalImageViewer"
+license=('Apache-2.0 OR GPL-3.0-or-later')
+depends=(glibc imagemagick libgcc libstdc++)
+provides=('tiv=1.2.1')
+conflicts=(tiv)
+source=("https://github.com/stefanhaustein/TerminalImageViewer/archive/refs/tags/v$pkgver/TerminalImageViewer-$pkgver.tar.gz")
+sha256sums=('08d0c30e3ffa47b69d1bce07bea56f04b7deb4a8a79307ce435a4f0852fbcd5f')
+
+build() {
+  cd "TerminalImageViewer-$pkgver/src"
+  make
+}
+
+package() {
+  cd "TerminalImageViewer-$pkgver"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/terminalimageviewer/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/terminalimageviewer/LICENSE"
+  cd src
+  make install DESTDIR="$pkgdir" prefix=/usr
+}

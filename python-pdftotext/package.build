@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-pdftotext
+pkgver=4.0.0
+pkgrel=1
+pkgdesc="Simple PDF text extraction"
+arch=(x86_64)
+url="https://sr.ht/~jalan/pdftotext/"
+license=(MIT)
+depends=(poppler python glibc libgcc libstdc++)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/p/pdftotext/pdftotext-$pkgver.tar.gz")
+sha256sums=('6c949f01bb0fea4560cc23e4b8b017188647d22f99a604a7ed3d09f72f43e634')
+
+build() {
+  cd pdftotext-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pdftotext-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

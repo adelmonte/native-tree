@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=lazylora
+pkgver=0.6.1
+pkgrel=1
+pkgdesc="Unofficial terminal user interface for Algorand Blockchain exploration"
+arch=(x86_64)
+url="https://github.com/aorumbayev/lazylora"
+license=(MIT)
+makedepends=(rust cargo)
+source=("lazylora-$pkgver.tar.gz::https://github.com/aorumbayev/lazylora/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('1d01be4448a656f5d405265efa6b46d5095deb0da21aadffb35e5a99fe6196aa')
+
+prepare() {
+  cd "lazylora-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "lazylora-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "lazylora-$pkgver"
+  cargo test --frozen --release
+}
+
+package() {
+  cd "lazylora-$pkgver"
+  install -Dm755 target/release/lazylora -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/lazylora/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/lazylora/README.md"
+}

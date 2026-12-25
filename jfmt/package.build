@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=jfmt
+pkgver=1.2.1
+pkgrel=1
+pkgdesc="Fast JSON auto-formatter"
+arch=(x86_64)
+url="https://github.com/scruffystuffs/jfmt.rs"
+license=(MIT)
+makedepends=(cargo)
+source=("jfmt-$pkgver.tar.gz::https://github.com/scruffystuffs/jfmt.rs/archive/v$pkgver.tar.gz")
+sha256sums=('3f16ced1cc35f13e4e8832f12e765c50df0948260a522bd15df1da2fcc3b85a8')
+
+prepare() {
+  cd "jfmt.rs-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "jfmt.rs-$pkgver"
+  CARGO_TARGET_DIR=target cargo build --offline --release --locked
+}
+
+package() {
+  install -Dm755 "$srcdir/jfmt.rs-$pkgver/target/release/jfmt" "$pkgdir/usr/bin/jfmt"
+  install -Dm644 "$srcdir/jfmt.rs-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/jfmt/LICENSE"
+}

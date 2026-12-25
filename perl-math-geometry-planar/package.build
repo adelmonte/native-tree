@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgname=perl-math-geometry-planar
+pkgver=1.18
+pkgrel=1
+pkgdesc="A collection of planar geometry functions"
+arch=(any)
+url="https://metacpan.org/release/Math-Geometry-Planar"
+license=(PerlArtistic GPL)
+depends=('perl-math-geometry-planar-gpc>=1.04' 'perl-math-geometry-planar-offset>=1.03')
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/D/DV/DVDPOL/Math-Geometry-Planar-$pkgver-withoutworldwriteables.tar.gz")
+sha512sums=('cfe0540fb79a8974a64e9faf71bca0a1ce128830ef69de9f72ea8aa57b2a695da345bcef3c4b413152e06ed9970ef6c5fba39a764e65432372c679157dce58b0')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Math-Geometry-Planar-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Math-Geometry-Planar-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "Math-Geometry-Planar-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

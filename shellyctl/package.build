@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=shellyctl
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="shellyctl is an unofficial command line client for the Shelly Gen2/3 API."
+arch=(x86_64)
+url="https://github.com/jcodybaker/shellyctl"
+license=(MIT)
+makedepends=(go)
+source=("https://github.com/jcodybaker/shellyctl/archive/refs/tags/v$pkgver.zip")
+b2sums=('394f831886dd0cf11c8b66feaa0f8a4511a322bdd44eb3cb06794d18b7f215694be00795e96225fe340d945421ec584d6af2afb9fdf1ad1b131d1bd01fc22a55')
+
+prepare() {
+  cd "shellyctl-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "shellyctl-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -v -trimpath -buildmode=pie -mod=readonly -modcacherw -ldflags \
+    "-linkmode external -extldflags \"$LDFLAGS\"" -o shellyctl .
+}
+
+package() {
+  install -Dm755 --target-directory "$pkgdir/usr/bin" -t "shellyctl-$pkgver/shellyctl"
+  install -Dm755 --target-directory "$pkgdir/usr/share/licenses/shellyctl" -t "shellyctl-$pkgver/LICENSE.md"
+}

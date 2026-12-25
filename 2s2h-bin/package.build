@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=2s2h-bin
+pkgver=4.0.0
+pkgrel=1
+pkgdesc="An unofficial port of The Legend of Zelda Majora's Mask Binary package"
+arch=(x86_64)
+url="https://gitlab.com/linuxbombay/2s2h"
+license=(GPL)
+depends=(tinyxml2 sdl2 sdl2_net libpng libzip zenity spdlog)
+makedepends=(unzip)
+source=(
+  "https://gitlab.com/linuxbombay/2s2h/2s2h/-/archive/1.7/2s2h-1.7.tar.bz2"
+  "2s2h-$pkgver-linux-x64.tar.xz::https://gitlab.com/linuxbombay/2s2h/binaries/$pkgver/-/raw/main/2s2h-linux-x64.tar.xz"
+)
+sha256sums=(
+  '115f4df401b0dac585d06b4b59d4d293f0883a69a1b06707c44ab981caff63a8'
+  'd989cdff1542d3c0d4524bd4327411a09796adefc0a8d3bf88b7d8339d4eb25a'
+)
+
+package() {
+  install -d "$pkgdir/usr/bin"
+  install -d "$pkgdir/usr/lib/2s2h"
+  install -d "$pkgdir/usr/share/games/2s2h"
+  install -d "$pkgdir/usr/share/applications"
+  install -d "$pkgdir/usr/share/pixmaps"
+  find "$srcdir" -type f \( -name 2s2h -o -name '*.o2r' \) -exec cp -r {} "$pkgdir/usr/share/games/2s2h" \;
+  find "$srcdir" -type f \( -name .so -o -name '*.so.*' \) -exec cp -r {} "$pkgdir/usr/lib/2s2h" \;
+  cp -r "$srcdir/assets" "$pkgdir/usr/share/games/2s2h"
+  install -Dm755 "$srcdir/2s2h-1.7/2s2h.sh" "$pkgdir/usr/bin/2s2h"
+  install -Dm644 "$srcdir/2s2h-1.7/2s2h.png" "$pkgdir/usr/share/pixmaps"
+  install -Dm755 "$srcdir/2s2h-1.7/2s2h.desktop" "$pkgdir/usr/share/applications"
+}

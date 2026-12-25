@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=lksctp-tools
+pkgver=1.0.21
+pkgrel=1
+pkgdesc="An implementation of the SCTP protocol"
+arch=(x86_64)
+url="https://github.com/sctp/lksctp-tools"
+license=(GPL-2.0-or-later LGPL-2.1-only)
+depends=(glibc bash)
+makedepends=(git)
+source=("git+https://github.com/sctp/lksctp-tools.git#tag=v$pkgver")
+sha256sums=('54aa6fa636190c03f69821c08ff2e72b358e9df790ef1dbe3ee1c45e3cc29a3e')
+
+build() {
+  cd $pkgname
+  autoreconf -fi
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd $pkgname
+  make DESTDIR="$pkgdir" install
+  install -Dm644 COPYING COPYING.lib -t "$pkgdir/usr/share/licenses/$pkgname"
+}

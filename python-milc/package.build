@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-milc
+pkgver=2.1.0
+pkgrel=1
+pkgdesc="Opinionated batteries-included Python CLI framework"
+arch=(any)
+url="https://milc.clueboard.co"
+license=(MIT)
+depends=(
+  python
+  python-argcomplete
+  python-colorama
+  python-halo
+  python-platformdirs
+  python-spinners
+  python-typing_extensions
+)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/m/milc/milc-$pkgver.tar.gz")
+sha256sums=('a496efffa49f38c84e069646248d4141e2c60bf91a8d1c7fd0945c02863e5302')
+
+build() {
+  cd milc-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd milc-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

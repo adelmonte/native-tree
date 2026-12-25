@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=govarnam-bin
+pkgver=1.9.1
+pkgrel=1
+pkgdesc="Transliteration and reverse transliteration for Indian languages - Go port of libvarnam"
+arch=(x86_64)
+url="https://www.varnamproject.com"
+license=(AGPL3)
+depends=(go)
+makedepends=(unzip)
+optdepends=(
+  'govarnam-ibus: Ibus engine support'
+  'govarnam-schemes: Language schemes support'
+)
+provides=(govarnam)
+source=("https://github.com/varnamproject/govarnam/releases/download/v$pkgver/govarnam-$pkgver-x86_64.zip")
+sha256sums=('ce7cd06e03d2435313624ad31c2130f7b8b6779c626281ef11318e4045289aaa')
+
+prepare() {
+  cd "govarnam-$pkgver-x86_64"
+  sed -i 's/prefix=\/usr\/local/prefix=\/usr/' govarnam.pc
+}
+
+package() {
+  cd "govarnam-$pkgver-x86_64"
+  install -Dm755 varnamcli "$pkgdir/usr/bin/varnamcli"
+  install -Dm644 libgovarnam.so "$pkgdir/usr/lib/libgovarnam.so.$pkgver"
+  ln -s "/usr/lib/libgovarnam.so.$pkgver" "$pkgdir/usr/lib/libgovarnam.so"
+  ln -s "/usr/lib/libgovarnam.so.$pkgver" "$pkgdir/usr/lib/libgovarnam.so.1"
+  install -Dm644 govarnam.pc "$pkgdir/usr/lib/pkgconfig/govarnam.pc"
+  install -d "$pkgdir/usr/include/libgovarnam"
+  cp -a --no-preserve=ownership *.h "$pkgdir/usr/include/libgovarnam/"
+}

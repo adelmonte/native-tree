@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=gnome-shell-extension-better-tray-icons
+pkgver=3.5.4
+pkgrel=1
+pkgdesc="Brings tray icons back to the GNOME top panel, with an overflow popup behind a toggle button, per-app renaming and icon overrides, configurable click actions and settings sync. Wayland only."
+arch=(any)
+url="https://github.com/nexaknight/BetterTrayIcons"
+license=(GPL-3.0-or-later)
+depends=(gnome-shell)
+makedepends=(gettext)
+conflicts=(gnome-shell-extension-better-tray-icons-git)
+source=("gnome-shell-extension-better-tray-icons-$pkgver.tar.gz::https://github.com/nexaknight/BetterTrayIcons/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('35c23a99e962f3828b4650726fc26c3e3e5614133bf4e4a7a45e0799657d83d1')
+
+build() {
+  make -C "BetterTrayIcons-$pkgver" pack
+}
+
+package() {
+  install -d "$pkgdir/usr/share/gnome-shell/extensions/BetterTrayIcons@nexaknight.com"
+  bsdtar -xf "BetterTrayIcons-$pkgver/BetterTrayIcons@nexaknight.com.shell-extension.zip" -C \
+    "$pkgdir/usr/share/gnome-shell/extensions/BetterTrayIcons@nexaknight.com" --no-same-owner
+  install -Dm644 \
+    "$pkgdir/usr/share/gnome-shell/extensions/BetterTrayIcons@nexaknight.com/schemas/org.gnome.shell.extensions.bettertrayicons.gschema.xml" \
+    -t "$pkgdir/usr/share/glib-2.0/schemas/"
+  rm -r "$pkgdir/usr/share/gnome-shell/extensions/BetterTrayIcons@nexaknight.com/schemas"
+}

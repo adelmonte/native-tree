@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=ttyper
+pkgver=1.6.0
+pkgrel=1
+pkgdesc="Terminal-based typing test"
+arch=(x86_64)
+url="https://github.com/max-niederman/ttyper"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo rust git)
+source=("git+https://github.com/max-niederman/ttyper.git#commit=00ca3aea6003d428becbce968d5ec4df3fe6e786")
+sha256sums=('SKIP')
+
+prepare() {
+  cd $pkgname
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd $pkgname
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd $pkgname
+  cargo test --locked --offline
+}
+
+package() {
+  cd $pkgname
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/$pkgname"
+}

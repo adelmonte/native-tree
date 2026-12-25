@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=vkoverhead
+pkgver=1.3
+pkgrel=1
+pkgdesc="Tool for evaluating CPU-based overhead of Vulkan drivers"
+arch=(x86_64)
+url="https://github.com/zmike/vkoverhead"
+license=(MIT)
+depends=(vulkan-driver)
+makedepends=(meson ninja python python-mako)
+source=("vkoverhead-$pkgver.tar.gz::https://github.com/zmike/vkoverhead/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('f7f13a91a09f29b7b63a4963c7bd4c01520cc0db9daf66912ae8e2f16dcdb377')
+
+build() {
+  buildbot-meson "vkoverhead-$pkgver" build
+  ninja -C build
+}
+
+package() {
+  install -Dm755 build/vkoverhead "$pkgdir/usr/bin/vkoverhead"
+  install -Dm755 build/foz_parse "$pkgdir/usr/bin/foz_parse"
+}

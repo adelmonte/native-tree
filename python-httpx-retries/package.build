@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-httpx-retries
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="A retry layer for HTTPX"
+arch=(any)
+url="https://github.com/will-ockmore/httpx-retries"
+license=(MIT)
+depends=(python python-httpx)
+makedepends=(
+  python-build
+  python-installer
+  python-wheel
+  python-hatchling
+  python-hatch-fancy-pypi-readme
+)
+source=("https://files.pythonhosted.org/packages/source/h/httpx-retries/httpx_retries-$pkgver.tar.gz")
+sha256sums=('3e0b404969a564829d368417964fd21e6b400a10d17c92d29b8bc247ce8186e3')
+
+build() {
+  cd httpx_retries-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd httpx_retries-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

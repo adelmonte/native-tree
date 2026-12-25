@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=teehee
+pkgver=0.2.8
+pkgrel=1
+pkgdesc="Modal terminal hex editor"
+arch=(x86_64)
+url="https://github.com/Gskartwii/teehee"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/Gskartwii/teehee.git#commit=aa58f1380f1668d51efffe1537bd40e0693a9f36")
+sha256sums=('SKIP')
+
+prepare() {
+  cd teehee
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd teehee
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd teehee
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

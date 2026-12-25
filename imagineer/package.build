@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=imagineer
+pkgver=0.24.0
+pkgrel=1
+pkgdesc="Accessible image processing and conversion from the terminal"
+arch=(x86_64)
+url="https://github.com/foresterre/sic"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo nasm)
+options=('!lto')
+source=("imagineer-$pkgver.tar.gz::https://github.com/foresterre/sic/archive/v$pkgver.tar.gz")
+sha512sums=('26f9ee651a6c514a4fc47473a831e6c73e3266e95e060ce9498b72817d9ad5dcb4bdfb9267a5de0ac52f526a421a7161c9eaa7e62526dfc65b93ffee9c964492')
+
+prepare() {
+  cd "imagineer-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "imagineer-$pkgver"
+  cargo build --release --frozen --all-features
+  cargo run --offline --example gen_completions
+}
+
+package() {
+  cd "imagineer-$pkgver"
+  install -Dm755 target/release/ig -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/imagineer"
+  install -Dm644 LICENSE-MIT -t "$pkgdir/usr/share/licenses/imagineer"
+  install -Dm644 ig.bash "$pkgdir/usr/share/bash-completion/completions/imagineer"
+  install -Dm644 ig.fish "$pkgdir/usr/share/fish/completions/imagineer.fish"
+  install -Dm644 _ig "$pkgdir/usr/share/zsh/site-functions/_imagineer"
+}

@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=libredefender
+pkgver=0.7.0
+pkgrel=1
+pkgdesc="Light-weight antivirus scanner for Linux"
+arch=(x86_64)
+url="https://github.com/kpcyrd/libredefender"
+license=(GPL2)
+depends=(hicolor-icon-theme)
+makedepends=(cargo clang rust git)
+source=("git+https://github.com/kpcyrd/libredefender.git#commit=4b55a766615962239f56d316249a0f09555909e5")
+sha256sums=('SKIP')
+
+prepare() {
+  cd $pkgname
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd $pkgname
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd $pkgname
+  cargo test --locked --offline
+}
+
+package() {
+  cd $pkgname
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 contrib/libredefender.desktop "$pkgdir"/usr/share/applications/libredefender.desktop
+  install -Dm644 LICENSE-GPL2 LICENSE-GPL3 -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=ohmysvg
+pkgver=1.5
+pkgrel=1
+pkgdesc="SVG optimizer"
+arch=(any)
+url="https://github.com/sonnyp/OhMySVG/"
+license=(GPL-3.0-or-later)
+depends=(gjs hicolor-icon-theme libadwaita)
+makedepends=(blueprint-compiler git meson)
+source=(
+  "ohmysvg-$pkgver.tar.gz::https://github.com/sonnyp/OhMySVG//archive/refs/tags/v$pkgver.tar.gz"
+  "git+https://github.com/sonnyp/troll#commit=8b0275948eedec9ed0378f9bdda1aa4aac3062ba"
+)
+b2sums=(
+  'e2bb03c8e86149efd17db43500d36503e7ad0d61979707f6ae9e94704e23289c7c22e6b1e9cffcf150101b5c39a896f3c1d0bcdc07efa5c5f84184cc4aead191'
+  '19bd1ff8c832c4bda4a055e28fdbf3ca64d431179f8c06f1611634918c9a9000de0aa40fd9f79b6d142b07ee13c31818b84a01f412a48a4f11b028b0f73d01b0'
+)
+
+prepare() {
+  rm -rf "OhMySVG-$pkgver/troll"
+  ln -sfn "$srcdir/troll" "OhMySVG-$pkgver/troll"
+}
+
+build() {
+  buildbot-meson _build "OhMySVG-$pkgver"
+  meson compile -C _build
+}
+
+package() {
+  meson install -C _build --destdir="$pkgdir"
+}

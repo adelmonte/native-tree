@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=mindmaster
+pkgver=10.8.0
+pkgrel=1
+pkgdesc="多功能，高颜值，易使用的专业思维导图软件"
+arch=(x86_64)
+url="https://www.edrawsoft.cn/mindmaster/"
+license=(Commercial)
+makedepends=(libarchive)
+options=('!strip')
+noextract=(mindmaster-10.8.0-x86_64.deb)
+source=("mindmaster-$pkgver-x86_64.deb::https://cc-download.edrawsoft.cn/mindmaster_cn_full5420.deb")
+sha256sums=('3f1d325124826ab7e54a04b45354b0d4685245e653e6829936f187d55fccf659')
+
+prepare() {
+  bsdtar -xf "$srcdir/mindmaster-$pkgver-x86_64.deb" --numeric-owner -C "$srcdir"
+}
+
+package() {
+  export LC_CTYPE=zh_CN.UTF-8
+  bsdtar -xf "$srcdir/data.tar.xz" --numeric-owner -C "$pkgdir"
+  install -d "$pkgdir/usr/bin/"
+  ln -sf /opt/MindMaster-10/mindmaster.sh "$pkgdir/usr/bin/mindmaster"
+}

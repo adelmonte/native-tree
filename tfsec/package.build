@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=tfsec
+pkgver=1.28.14
+pkgrel=1
+pkgdesc="Static analysis powered security scanner for your terraform code"
+arch=(x86_64)
+url="https://github.com/aquasecurity/tfsec"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+source=("v$pkgver-1.zip::https://github.com/aquasecurity/tfsec/archive/refs/tags/v$pkgver.zip")
+sha256sums=('1a0c6a34efad594198bb99cad0def6198cc872883b1feaa0d69dfd50ba6d7cfb')
+
+prepare() {
+  cd "tfsec-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  cd "tfsec-$pkgver"
+  go build -buildmode=pie -trimpath -modcacherw -mod=readonly \
+    -ldflags="-X=github.com/aquasecurity/tfsec/version.Version=v$pkgver" -o tfsec ./cmd/tfsec
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  cd "tfsec-$pkgver"
+  go test -v ./...
+}
+
+package() {
+  install -Dm755 "$srcdir/tfsec-$pkgver/tfsec" "$pkgdir/usr/bin/tfsec"
+  install -Dm644 "$srcdir/tfsec-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/tfsec/LICENSE"
+}

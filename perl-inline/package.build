@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=perl-inline
+pkgver=0.87
+pkgrel=1
+pkgdesc="Write Perl subroutines in other languages"
+arch=(any)
+url="https://search.cpan.org/dist/Inline"
+license=(GPL PerlArtistic)
+depends=('perl>=5.10.0' 'perl-parse-recdescent>=1.8')
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/I/IN/INGY/Inline-$pkgver.tar.gz")
+sha256sums=('105e4271ace1c1b5a264d771ff111d8b928b256002888222862c7be9686f39c5')
+
+build() {
+  cd Inline-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Inline-$pkgver
+  make test
+}
+
+package() {
+  cd Inline-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

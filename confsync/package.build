@@ -1,0 +1,58 @@
+# Maintainer: adelmonte
+
+pkgname=confsync
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Backs up and restores Linux configuration files in a git repository, with a tray agent"
+arch=(x86_64)
+url="https://github.com/alikaya/confsync"
+license=(MIT)
+depends=(
+  libglvnd-glx
+  glibc
+  libgcc
+  openssl
+  zlib-ng-compat
+  hicolor-icon-theme
+  libglvnd
+  wayland
+  libxkbcommon
+  libxkbcommon-x11
+  libx11
+  libxcb
+  libxcursor
+  libxi
+)
+makedepends=(cargo git)
+options=('!lto')
+source=("git+https://github.com/alikaya/confsync.git#commit=0f5ba637b1afab44a15b0478474a00a1b8c54e4d")
+sha256sums=('SKIP')
+
+prepare() {
+  cd confsync
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd confsync
+  export CARGO_TARGET_DIR=target
+  export RUSTFLAGS="$RUSTFLAGS --remap-path-prefix=$srcdir=/usr/src/confsync"
+  cargo build --frozen --release --workspace
+}
+
+check() {
+  cd confsync
+  export CARGO_TARGET_DIR=target
+  export RUSTFLAGS="$RUSTFLAGS --remap-path-prefix=$srcdir=/usr/src/confsync"
+  cargo test --frozen --release --workspace
+}
+
+package() {
+  cd confsync
+  install -Dm755 target/release/confsync "$pkgdir/usr/bin/confsync"
+  install -Dm755 target/release/confsync-agent "$pkgdir/usr/bin/confsync-agent"
+  install -Dm644 packaging/confsync.desktop "$pkgdir/usr/share/applications/confsync.desktop"
+  install -Dm644 packaging/confsync.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/confsync.svg"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/confsync/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/confsync/README.md"
+}

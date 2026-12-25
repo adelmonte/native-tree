@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=stellwerksim-rich-presence
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Lightweight Discord rich presence plugin for StellwerkSim"
+arch=(x86_64)
+url="https://github.com/NyCodeGHG/stellwerksim-rich-presence"
+license=(GPL3)
+makedepends=(cargo)
+conflicts=(stellwerksim-rich-presence-bin)
+source=("stellwerksim-rich-presence-$pkgver.tar.gz::https://github.com/NyCodeGHG/stellwerksim-rich-presence/archive/$pkgver.tar.gz")
+sha256sums=('c6b5b1ec376452a01795c6b541b5d0e106e890a8619b1a4e82e58e70cff124d9')
+
+prepare() {
+  cd "stellwerksim-rich-presence-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "stellwerksim-rich-presence-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "stellwerksim-rich-presence-$pkgver"
+  install -Dm755 target/release/stellwerksim-rich-presence -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/stellwerksim-rich-presence"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/stellwerksim-rich-presence"
+}

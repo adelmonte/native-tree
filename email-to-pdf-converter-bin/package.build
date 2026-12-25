@@ -1,0 +1,22 @@
+# Maintainer: adelmonte
+
+pkgname=email-to-pdf-converter-bin
+pkgver=3.0.0
+pkgrel=1
+pkgdesc="Converts email files (eml, msg) to pdf"
+arch=(any)
+url="https://github.com/nickrussler/email-to-pdf-converter"
+license=(Apache-2.0)
+depends=(java-runtime wkhtmltopdf)
+provides=(email-to-pdf-converter)
+conflicts=(email-to-pdf-converter)
+source=("email-to-pdf-converter-$pkgver.jar::https://github.com/nickrussler/email-to-pdf-converter/releases/download/$pkgver/emailconverter-$pkgver-all.jar")
+sha256sums=('a0d8cdfcd169af6340936b9280bd2b178e79f9d496bebdb53b1e49a4d88f378c')
+
+package() {
+  install -Dm644 "email-to-pdf-converter-$pkgver.jar" \
+    "$pkgdir/usr/share/java/email-to-pdf-converter/email-to-pdf-converter.jar"
+  install -Dm755 \
+    "<(echo -e #/bin/sh\\nexec /usr/bin/java -jar '/usr/share/java/email-to-pdf-converter/email-to-pdf-converter.jar' \"\$@\")" \
+    "$pkgdir/usr/bin/email-to-pdf-converter"
+}

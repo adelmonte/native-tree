@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=pdf-oxide
+pkgver=0.3.78
+pkgrel=1
+pkgdesc="Fastest PDF library for text extraction, image extraction, and markdown conversion"
+arch=(x86_64)
+url="https://github.com/yfedoseev/pdf_oxide"
+license=(MIT Apache-2.0)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/yfedoseev/pdf_oxide.git#commit=ad49c4cb3638dc950a29350ef882161372fde473")
+sha256sums=('SKIP')
+
+prepare() {
+  cd pdf_oxide
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd pdf_oxide
+  cargo build --release --locked --offline --package=pdf_oxide_cli --package=pdf_oxide_mcp
+}
+
+package() {
+  cd pdf_oxide
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

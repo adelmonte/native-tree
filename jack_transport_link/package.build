@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=jack_transport_link
+pkgver=0.0.13
+pkgrel=1
+pkgdesc="A bridge between Ableton Link to and from JACK transport"
+arch=(x86_64)
+url="https://github.com/x37v/jack_transport_link"
+license=(GPL-2.0-only)
+depends=(glibc jack libgcc libstdc++ libgcc_s.so libjack.so libstdc++.so)
+makedepends=(cmake)
+source=("https://github.com/x37v/jack_transport_link/releases/download/v$pkgver/jack_transport_link-v$pkgver-src.tar.gz")
+sha256sums=('359da6dda7cc6df0edce63c5af6c1f767fede6114d8cf258c17f976064d7ec76')
+
+build() {
+  cmake -B build-jack_transport_link -S "jack_transport_link-v$pkgver" -W no-dev -D \
+    CMAKE_BUILD_TYPE=None -D CMAKE_INSTALL_PREFIX=/usr -D INSTALL_SERVICE_FILE=OFF
+  cmake --build build-jack_transport_link
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build-jack_transport_link
+  cd "jack_transport_link-v$pkgver"
+  install -Dm644 README.md config/*.service.* -t "$pkgdir/usr/share/doc/jack_transport_link"
+}

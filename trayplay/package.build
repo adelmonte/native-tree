@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=trayplay
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="Instant Replay (DVR) app for KDE using gpu-screen-recorder in the background"
+arch=(x86_64)
+url="https://github.com/kabuspl/trayplay"
+license=(GPL-3.0-only)
+depends=(
+  gcc-libs
+  glibc
+  gpu-screen-recorder
+  xdg-desktop-portal-impl
+  kirigami
+  ki18n
+  kcoreaddons
+)
+makedepends=(cargo qt6-tools)
+source=("trayplay-$pkgver.tar.gz::https://github.com/kabuspl/trayplay/archive/v$pkgver.tar.gz")
+sha256sums=('71378140147e106099b2f3e8b6a78602292e3e16cf0ba99013c92fd87244948a')
+
+prepare() {
+  cd "trayplay-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  export CXXFLAGS=' -fno-lto'
+  cd "$srcdir/trayplay-$pkgver"
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd "trayplay-$pkgver"
+  install -Dm755 target/release/trayplay -t "$pkgdir/usr/bin/"
+  install -Dm644 dist/kwin_script.js -t "$pkgdir/usr/share/trayplay"
+  install -Dm644 dist/ovh.kabus.TrayPlay.desktop -t "$pkgdir/usr/share/applications"
+  install -Dm644 dist/ovh.kabus.TrayPlay.svg -t "$pkgdir/usr/share/icons/hicolor/scalable/apps"
+  install -Dm644 dist/ovh.kabus.TrayPlay.metainfo.xml -t "$pkgdir/usr/share/metainfo"
+  find locale -type f -exec install -Dm644 '{}' "$pkgdir/usr/share/{}" \;
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/trayplay/LICENSE"
+}

@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=lsd
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="Modern ls with a lot of pretty colors and awesome icons"
+arch=(x86_64)
+url="https://github.com/lsd-rs/lsd"
+license=(Apache-2.0)
+depends=(libgcc libgit2 zlib)
+makedepends=(cargo pandoc rust git)
+checkdepends=(git)
+optdepends=(nerd-fonts awesome-terminal-fonts)
+source=("git+https://github.com/lsd-rs/lsd.git#commit=d5a4e1cb80626d5ec94b237f6b77f7280d0f2fc9")
+sha256sums=('SKIP')
+
+prepare() {
+  cd $pkgname
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd $pkgname
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd $pkgname
+  cargo test --locked --offline
+}
+
+package() {
+  cd $pkgname
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

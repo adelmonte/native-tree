@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=daqp
+pkgver=0.9.1
+pkgrel=1
+pkgdesc="Dual active-set algorithm for convex quadratic programming"
+arch=(x86_64)
+url="https://github.com/darnstrom/daqp"
+license=(MIT)
+depends=(glibc eigen)
+makedepends=(cmake git)
+source=("git+https://github.com/darnstrom/daqp.git#commit=fa2bb38d57562f1b8835a7ee0789c67cad70321b")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S daqp \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -DEIGEN=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-inequality
+pkgver=1.1.2
+pkgrel=1
+pkgdesc="Spatial inequality analysis"
+arch=(x86_64)
+url="https://github.com/pysal/inequality"
+license=(BSD-3-Clause)
+depends=(python python-libpysal python-matplotlib python-numpy python-scipy)
+makedepends=(python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/pysal/inequality.git#commit=4c4a5efa6783c8f481d4e1426c0d6e976abd2de4")
+sha256sums=('SKIP')
+
+build() {
+  cd inequality
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd inequality
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

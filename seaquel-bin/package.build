@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=seaquel-bin
+pkgver=2026.9.2
+pkgrel=1
+pkgdesc="A modern, open-source database client for desktop and web"
+arch=(x86_64)
+url="https://github.com/webstonehq/seaquel"
+license=(MIT)
+depends=(
+  glibc
+  libgcc
+  libstdc++
+  dbus
+  glib2
+  gtk3
+  zlib
+  cairo
+  libsoup3
+  gdk-pixbuf2
+  webkit2gtk-4.1
+  hicolor-icon-theme
+)
+provides=(seaquel)
+conflicts=(seaquel)
+options=('!strip')
+source=(
+  "README-$pkgver.md::https://raw.githubusercontent.com/webstonehq/seaquel/v$pkgver/README.md"
+  "LICENSE-$pkgver::https://raw.githubusercontent.com/webstonehq/seaquel/v$pkgver/LICENSE"
+  "seaquel-x86_64-${pkgver}.deb::https://github.com/webstonehq/seaquel/releases/download/v${pkgver}/seaquel_${pkgver}_amd64.deb"
+)
+sha256sums=(
+  '500086e6ec297b21a999f6c8bf22bfa714cd3a8d6449b7a300aff7193bb643f0'
+  'ee532cbc55110ff7bea4384756e145b0f0a185447e0ed7e523029a4744b5e98f'
+  'e2aa560274cdeca25fd443f2cd5e6bf3d1c814413ce93a95a2ea1e2dc5fd133e'
+)
+
+package() {
+  cd "$pkgdir"
+  tar -xf "$srcdir/data.tar.gz"
+  sed -i -e 's/Categories=/Categories=Development;/g' -e \
+    's/Comment=.*/Comment=Database client for desktop and web/g' \
+    "$pkgdir/usr/share/applications/Seaquel.desktop"
+  install -Dm644 "$srcdir/README-$pkgver.md" "$pkgdir/usr/share/doc/seaquel-bin/README.md"
+  install -Dm644 "$srcdir/LICENSE-$pkgver" "$pkgdir/usr/share/licenses/seaquel-bin/LICENSE"
+}

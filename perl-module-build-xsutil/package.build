@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=perl-module-build-xsutil
+pkgver=0.19
+pkgrel=1
+pkgdesc="A Module::Build class for building XS modules"
+arch=(any)
+url="https://search.cpan.org/dist/Module-Build-XSUtil"
+license=(PerlArtistic GPL)
+depends=(perl-devel-checkcompiler perl)
+makedepends=(perl-module-build)
+checkdepends=(perl-capture-tiny perl-cwd-guard perl-file-copy-recursive-reduced)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/H/HI/HIDEAKIO/Module-Build-XSUtil-$pkgver.tar.gz")
+sha256sums=('9063b3c346edeb422807ffe49ffb23038c4f900d4a77b845ce4b53d97bf29400')
+
+build() {
+  cd Module-Build-XSUtil-$pkgver
+  perl Build.PL installdirs=vendor
+  ./Build
+}
+
+check() {
+  cd Module-Build-XSUtil-$pkgver
+  ./Build test
+}
+
+package() {
+  cd Module-Build-XSUtil-$pkgver
+  ./Build install destdir="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

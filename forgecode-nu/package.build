@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=forgecode-nu
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Nushell plugin for Forge colon-command workflows"
+arch=(any)
+url="https://github.com/OneNoted/forgecode.nu"
+license=(Apache-2.0)
+depends=(nushell)
+optdepends=('forge: required Forge CLI backend')
+conflicts=(forgecode-nu-git)
+source=("https://github.com/OneNoted/forgecode.nu/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('d60f527516882a148d305e12a451b8448187712cbee58aa65ad901ae34834993')
+
+package() {
+  cd "forgecode.nu-$pkgver"
+  install -d "$pkgdir/usr/share/nushell/vendor/autoload" \
+    "$pkgdir/usr/share/forgecode.nu/lib/actions" "$pkgdir/usr/share/doc/forgecode-nu" \
+    "$pkgdir/usr/share/licenses/forgecode-nu"
+  install -Dm644 forgecode.nu "$pkgdir/usr/share/forgecode.nu/forgecode.nu"
+  for file in lib/*.nu; do
+    install -Dm644 "$file" "$pkgdir/usr/share/forgecode.nu/$file"
+  done
+  for file in lib/actions/*.nu; do
+    install -Dm644 "$file" "$pkgdir/usr/share/forgecode.nu/$file"
+  done
+  printf '%s\n' 'use /usr/share/forgecode.nu/forgecode.nu *' > \
+    "$pkgdir/usr/share/nushell/vendor/autoload/forgecode.nu"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/forgecode-nu/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/forgecode-nu/LICENSE"
+  for doc in docs/*.md; do
+    install -Dm644 "$doc" "$pkgdir/usr/share/doc/forgecode-nu/$(basename "$doc")"
+  done
+}

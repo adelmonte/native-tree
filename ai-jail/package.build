@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=ai-jail
+pkgver=3.10.2
+pkgrel=1
+pkgdesc="Sandbox wrapper for AI coding agents"
+arch=(x86_64)
+url="https://github.com/akitaonrails/ai-jail"
+license=(GPL-3.0-only)
+depends=(bubblewrap glibc gcc-libs)
+makedepends=(cargo)
+optdepends=(
+  'mise: language version management inside the sandbox'
+  'docker: Docker socket passthrough for sandboxed agents'
+)
+conflicts=(ai-jail-bin)
+options=('!lto')
+source=("ai-jail-$pkgver.tar.gz::https://github.com/akitaonrails/ai-jail/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('c5081effafad0a0d165d9c822e026b1141091108a28b1d823776a8c069ac658e')
+
+prepare() {
+  cd "ai-jail-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "ai-jail-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "ai-jail-$pkgver"
+  install -Dm755 target/release/ai-jail -t "$pkgdir/usr/bin/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/ai-jail/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ai-jail/LICENSE"
+}

@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=python-textual-textarea
+pkgver=0.19.0
+pkgrel=1
+pkgdesc="A text area (multi-line input) with syntax highlighting for Textual"
+arch=(any)
+url="https://pypi.org/project/textual-textarea/"
+license=(MIT)
+depends=(python python-rich python-textual python-pyperclip python-tree-sitter)
+makedepends=(python-build python-installer python-hatchling python-wheel)
+options=('!strip')
+source=("https://files.pythonhosted.org/packages/source/t/textual-textarea/textual_textarea-$pkgver.tar.gz")
+b2sums=('ee168a62564676a06d831196ae394c6afc551ce91d6df4c976180d8cbd6ce26780837283c634f4f7e895a31439f55fcd42dd900d9133d070466eda239b5f4d24')
+
+build() {
+  cd "textual_textarea-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "textual_textarea-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/python-textual-textarea/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-textual-textarea/LICENSE"
+}

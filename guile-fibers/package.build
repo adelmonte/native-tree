@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=guile-fibers
+pkgver=1.4.3
+pkgrel=1
+pkgdesc="Concurrent ML-like concurrency for Guile"
+arch=(x86_64)
+url="https://codeberg.org/guile/fibers"
+license=(LGPL-3.0-or-later)
+depends=(glibc guile libevent)
+makedepends=(pkgconf texinfo git autoconf automake libtool)
+source=("git+https://codeberg.org/guile/fibers.git#commit=d13a7bc8d4ca9e26d184b93470279a228e6a48be")
+sha256sums=('SKIP')
+
+build() {
+  cd fibers
+  autoreconf -fi
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd fibers
+  make DESTDIR="$pkgdir" install
+}

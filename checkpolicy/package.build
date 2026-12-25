@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=checkpolicy
+pkgver=3.11
+pkgrel=1
+pkgdesc="SELinux policy compiler"
+arch=(x86_64)
+url="https://github.com/SELinuxProject/selinux"
+license=(GPL2)
+makedepends=('libsepol>=3.8')
+provides=('selinux-usr-checkpolicy=3.11-1')
+conflicts=(selinux-usr-checkpolicy)
+source=(
+  "https://github.com/SELinuxProject/selinux/releases/download/$pkgver/checkpolicy-$pkgver.tar.gz"
+  "https://github.com/SELinuxProject/selinux/releases/download/$pkgver/checkpolicy-$pkgver.tar.gz.asc"
+)
+sha256sums=('9b81bfceef7fa9d02f9872e56a786f343dc58ef4b5713dce0d5c416e5b84cefa' 'SKIP')
+validpgpkeys=(
+  '63191CE94183098689CAB8DB7EF137EC935B0EAF'
+  '68D21823342A13683AEB3E4EFB4C685B5DC1C13E'
+)
+
+build() {
+  cd "checkpolicy-$pkgver"
+  make
+}
+
+package() {
+  cd "checkpolicy-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -Dm755 test/dismod "$pkgdir/usr/bin/sedismod"
+  install -Dm755 test/dispol "$pkgdir/usr/bin/sedispol"
+}

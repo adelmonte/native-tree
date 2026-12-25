@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=text2pdf
+pkgver=1.1
+pkgrel=1
+pkgdesc="Convert text files to PDF"
+arch=(x86_64)
+url="https://github.com/philips/text2pdf"
+license=(custom)
+depends=(glibc)
+conflicts=(pdflib-lite)
+source=("text2pdf-$pkgver.tar.gz::https://github.com/philips/text2pdf/archive/3f6d725379337d0b9bde2e5e350fdfc249216be7.tar.gz")
+sha256sums=('83159d607ede9164dc47d64e04589a43c3b7b71d4c0ef61e114f22b132897727')
+
+prepare() {
+  cd text2pdf-3f6d725379337d0b9bde2e5e350fdfc249216be7
+  head -n 24 text2pdf.c > LICENSE
+}
+
+build() {
+  cd text2pdf-3f6d725379337d0b9bde2e5e350fdfc249216be7
+  gcc "$CPPFLAGS" "$CFLAGS" -o text2pdf text2pdf.c "$LDFLAGS"
+}
+
+package() {
+  cd text2pdf-3f6d725379337d0b9bde2e5e350fdfc249216be7
+  install -Dm755 text2pdf "$pkgdir/usr/bin/text2pdf"
+  install -Dm644 text2pdf.1 "$pkgdir/usr/share/man/man1/text2pdf.1"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/text2pdf/LICENSE"
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=jwtk
+pkgver=0.2.4
+pkgrel=1
+pkgdesc="CLI/TUI tool for decodeing, validating and generating JWT tokens"
+arch=(x86_64)
+url="https://github.com/Hanashiko/jwtk"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+source=("jwtk-$pkgver.tar.gz::https://github.com/Hanashiko/jwtk/archive/v$pkgver.tar.gz")
+sha256sums=('46a4e7e50629468a74fa0fd53111d69453c9e501e1c5a1fda11468c26d693fba')
+
+prepare() {
+  cd "jwtk-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "jwtk-$pkgver"
+  go build -trimpath -buildmode=pie \
+    '-ldflags=-linkmode=external -extldflags=-Wl,-z,relro,-z,now -s -w' -o jwtk main.go
+}
+
+package() {
+  cd "jwtk-$pkgver"
+  install -Dm755 jwtk "$pkgdir/usr/bin/jwtk"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/jwtk/LICENSE"
+}

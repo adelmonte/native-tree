@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=gotestfmt
+pkgver=2.5.0
+pkgrel=1
+pkgdesc="Go test output for humans"
+arch=(x86_64)
+url="https://github.com/gotesttools/gotestfmt"
+license=(Unlicense)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/gotesttools/gotestfmt.git#commit=4c97682ab858d6bbd26fc020e255cb339c9c8119")
+sha256sums=('SKIP')
+
+build() {
+  cd gotestfmt
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=vendor -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd gotestfmt
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

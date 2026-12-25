@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=exo-devel
+pkgver=4.21.1
+pkgrel=1
+pkgdesc="Deprecated extensions to Xfce (Development version)"
+arch=(x86_64)
+url="https://docs.xfce.org/xfce/exo/start"
+license=(GPL2 LGPL)
+choices=('+doc: its documentation')
+depends=(libxfce4ui libxfce4util hicolor-icon-theme)
+makedepends=($(pick doc gtk-doc))
+provides=('exo=4.21.1')
+conflicts=(exo)
+source=("https://archive.xfce.org/src/xfce/exo/4.21/exo-$pkgver.tar.bz2")
+sha256sums=('a96ae5dd41d27a039e8f83668803d21d6f303f842f7f03d789196b69f236c1e5')
+
+build() {
+  cd "exo-$pkgver"
+  ./configure --prefix=/usr --sysconfdir=/etc $(pick doc --enable-gtk-doc --disable-gtk-doc) --disable-debug
+  make
+}
+
+package() {
+  cd "exo-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

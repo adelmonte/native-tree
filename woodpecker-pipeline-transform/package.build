@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=woodpecker-pipeline-transform
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Utility to convert different pipelines to Woodpecker CI pipelines"
+arch=(x86_64)
+url="https://codeberg.org/lafriks/woodpecker-pipeline-transform"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://codeberg.org/lafriks/woodpecker-pipeline-transform.git#commit=fd3a4797fe92af95ee10673f370300904f7b6427")
+sha256sums=('SKIP')
+
+prepare() {
+  cd woodpecker-pipeline-transform
+  go mod download -modcacherw
+}
+
+build() {
+  cd woodpecker-pipeline-transform
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd woodpecker-pipeline-transform
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

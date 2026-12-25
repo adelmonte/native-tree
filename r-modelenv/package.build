@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=r-modelenv
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Provide Tools to Register Models for Use in 'tidymodels'"
+arch=(any)
+url="https://cran.r-project.org/package=modelenv"
+license=(MIT)
+depends=(r-cli r-glue r-rlang r-tibble r-vctrs)
+optdepends=(r-covr r-testthat)
+source=("https://cran.r-project.org/src/contrib/modelenv_$pkgver.tar.gz")
+b2sums=('10beb998bc4cb50169d4290946c035558ddc96ec60fbafd996b6db2215c3c176cc651f72e3edef9eeea80b848720596d6d32419ba7800846b5221230ec251d32')
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build modelenv
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/modelenv "$pkgdir/usr/lib/R/library"
+  install -d "$pkgdir/usr/share/licenses/r-modelenv"
+  ln -s /usr/lib/R/library/modelenv/LICENSE "$pkgdir/usr/share/licenses/r-modelenv"
+}

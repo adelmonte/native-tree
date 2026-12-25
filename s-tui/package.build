@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=s-tui
+pkgver=1.5.0
+pkgrel=1
+pkgdesc="Terminal UI stress test and monitoring tool"
+arch=(any)
+url="https://github.com/amanusk/s-tui"
+license=(GPL-2.0-only)
+depends=(python python-psutil python-urwid stress)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=('python-numpy: for built-in stress tool')
+source=("https://files.pythonhosted.org/packages/source/s/s-tui/s_tui-$pkgver.tar.gz")
+sha256sums=('93d7a1da2399d6af88228fc945986c14e21edc442fde9582cd8693224c20aa84')
+
+build() {
+  cd s_tui-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd s_tui-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

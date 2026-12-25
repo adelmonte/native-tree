@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=gip
+pkgver=0.7.1
+pkgrel=1
+pkgdesc="Command-line tool to get global IP address"
+arch=(x86_64)
+url="https://github.com/dalance/gip"
+license=(MIT Apache-2.0)
+depends=(glibc openssl)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/dalance/gip.git#commit=dca4b407b7bb74992e32778417c4843d18117f59")
+sha256sums=('SKIP')
+
+prepare() {
+  cd gip
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd gip
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd gip
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

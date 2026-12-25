@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=mmtui
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="TUI disk mount manager for TUI file managers"
+arch=(x86_64)
+url="https://github.com/SL-RU/mmtui"
+license=(MIT)
+depends=(gcc-libs glibc udisks2)
+makedepends=(rust clang)
+options=('!lto')
+source=("https://github.com/SL-RU/mmtui/archive/refs/tags/mmt-v$pkgver.tar.gz")
+b2sums=('ffb0ad40f6464cb848168b1d03b8b886ac32a3d261a202621b597af95a9cdc1af70ed6114f3352499131d886b416d4cfd8342dece81faae1daf52a41fd5a0be4')
+
+prepare() {
+  cd "mmtui-mmt-v$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "mmtui-mmt-v$pkgver"
+  export RUSTFLAGS=--remap-path-prefix="$srcdir=/"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "mmtui-mmt-v$pkgver"
+  install -Dm755 target/release/mmtui -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/mmtui/"
+}

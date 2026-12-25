@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=python-x-wr-timezone
+pkgver=3.0.0
+pkgrel=1
+pkgdesc='Handling of non-standard X-WR-TIMEZONE icalendar property in Python'
+arch=(any)
+url='https://github.com/niccokunzmann/x-wr-timezone'
+license=(LGPL-3.0-or-later)
+depends=(
+  python
+  python-click
+  python-icalendar
+)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-pytz
+  python-setuptools
+  python-wheel
+)
+checkdepends=(python-pytest)
+source=("git+https://github.com/niccokunzmann/x-wr-timezone.git#tag=v$pkgver")
+b2sums=(19c27bb2da5318498f48c1e6f887bd2f52c96f1c15ace3be0c16888f68f39b88c7049561909d61598853069412fe7d9f6b61244e6ee3d362e3a46b8ebf309474)
+
+build() {
+  cd x-wr-timezone
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd x-wr-timezone
+  pytest --ignore=test/test_command_line.py --ignore=test/test_readme.py --ignore=test/test_issue_4_add_vtimezone.py
+}
+
+package() {
+  cd x-wr-timezone
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

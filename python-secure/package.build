@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-secure
+pkgver=2.0.2
+pkgrel=1
+pkgdesc="A small, focused library for adding modern security headers to Python web applications"
+arch=(any)
+url="https://github.com/TypeError/secure.py"
+license=(MIT)
+depends=(python)
+makedepends=(git openssh python-build python-installer python-wheel python-setuptools)
+checkdepends=(python-pytest)
+source=("python-secure::git+https://github.com/TypeError/secure.py#commit=bc2c33a")
+sha256sums=('75cf85c71868390142d742ef9cdf50927e06db0c817baa86224ee53071941b65')
+
+build() {
+  cd python-secure
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd python-secure
+  pytest -x -o addopts=
+}
+
+package() {
+  cd python-secure
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -d "$pkgdir/usr/share/licenses/python-secure/"
+  ln -s \
+    "$(python -c 'import site; print(site.getsitepackages()[0])')/secure-$pkgver.dist-info/licenses/LICENSE" \
+    "$pkgdir/usr/share/licenses/python-secure/LICENSE"
+}

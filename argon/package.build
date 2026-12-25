@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=argon
+pkgver=2.0.29
+pkgrel=1
+pkgdesc="Full featured tool for Roblox development"
+arch=(x86_64)
+url="https://github.com/argon-rbx/argon"
+license=(Apache-2.0)
+depends=(glibc zstd libudev)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/argon-rbx/argon.git#commit=3dbed6de89abc66b5b86adb4b9cb0979657f2fb4")
+sha256sums=('SKIP')
+
+prepare() {
+  cd argon
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd argon
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd argon
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

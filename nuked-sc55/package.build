@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=nuked-sc55
+pkgver=final
+pkgrel=1
+pkgdesc="Roland SC-55 series emulation"
+arch=(x86_64)
+url="https://github.com/nukeykt/Nuked-SC55"
+license=(GPL-2.0-or-later)
+depends=(rtmidi sdl2)
+makedepends=(cmake git)
+source=("git+https://github.com/nukeykt/Nuked-SC55.git#tag=$pkgver")
+sha256sums=('b225c764af03f808f6dc21d05d868152af1427711065a531e0cf0d8b2b0a4a71')
+
+build() {
+  cd Nuked-SC55
+  mkdir -p build
+  cd build
+  cmake -DCMAKE_BUILD_TYPE=release -DCMAKE_INSTALL_PREFIX=/usr/ -DCMAKE_SKIP_RPATH=1 -DUSE_SYSTEM_RTMIDI=1 ..
+  cmake build .
+}
+
+package() {
+  cd Nuked-SC55/build
+  DESTDIR="$pkgdir" make install
+  install -Dm644 ../LICENSE -t "$pkgdir/usr/share/licenses/nuked-sc55"
+}

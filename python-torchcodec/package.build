@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=python-torchcodec
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="PyTorch media decoding and encoding"
+arch=(x86_64)
+url="https://github.com/meta-pytorch/torchcodec"
+license=(BSD-3-Clause)
+depends=(
+  glibc
+  libavif
+  libgcc
+  libheif
+  libjpeg-turbo
+  libpng
+  libstdc++
+  libwebp
+  python
+  python-pytorch
+)
+makedepends=(
+  cmake
+  ffmpeg
+  fmt
+  pkg-config
+  python-build
+  python-installer
+  python-scikit-build-core
+  git
+)
+optdepends=('ffmpeg: for video and audio decoding and encoding')
+source=("git+https://github.com/meta-pytorch/torchcodec.git#commit=6902b223f2f08b8af41a7f65b9f7a8b15d634234")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S torchcodec \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd torchcodec
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

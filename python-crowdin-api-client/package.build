@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-crowdin-api-client
+pkgver=1.30.0
+pkgrel=1
+pkgdesc="Lightweight interface to the Crowdin API"
+arch=(any)
+url="https://support.crowdin.com/api/v2/"
+license=(MIT)
+depends=(python-deprecated python-requests)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("git+https://github.com/crowdin/crowdin-api-client-python.git#tag=$pkgver")
+sha256sums=('1c013e7d9529dd18d3d21b41616d03d87ccceb1dc9e88ea53127d6f9791dea39')
+
+build() {
+  cd crowdin-api-client-python
+  python -m build --no-isolation --wheel
+}
+
+package() {
+  cd crowdin-api-client-python
+  python -m installer --destdir="$pkgdir" "dist/crowdin_api_client-$pkgver-"*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-crowdin-api-client/"
+}

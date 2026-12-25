@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-blockbuster
+pkgver=1.5.28
+pkgrel=1
+pkgdesc="Utility to detect blocking calls in the async event loop"
+arch=(any)
+url="https://github.com/cbornet/blockbuster"
+license=(Apache-2.0)
+depends=(python python-forbiddenfruit)
+makedepends=(git python-build python-hatchling python-installer python-wheel)
+source=("https://files.pythonhosted.org/packages/source/b/blockbuster/blockbuster-$pkgver.tar.gz")
+sha256sums=('5af2ed9de6c874339a76cc831d1d11db79800a974573580e52ad827a70803482')
+
+build() {
+  cd blockbuster-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd blockbuster-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

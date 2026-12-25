@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=copycat
+pkgver=004
+pkgrel=1
+pkgdesc="Utility to copy project tree contents to clipboard"
+arch=(x86_64)
+url="https://github.com/DeeKahy/CopyCat"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/DeeKahy/CopyCat.git#commit=33fbe27df94a769dfb20ff959be3ee669fd037d5")
+sha256sums=('SKIP')
+
+prepare() {
+  cd CopyCat
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd CopyCat
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd CopyCat
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=libkscreen5
+pkgver=5.27.12
+pkgrel=1
+pkgdesc="KDE screen management software"
+arch=(x86_64)
+url="https://kde.org/plasma-desktop/"
+license=(LGPL)
+depends=(qt5-x11extras kwayland5 kconfig5 'libkscreen>=6.0')
+makedepends=(extra-cmake-modules qt5-tools plasma-wayland-protocols)
+conflicts=('libkscreen<6.0')
+source=(
+  "https://download.kde.org/stable/plasma/$pkgver/libkscreen-$pkgver.tar.xz"
+  "https://download.kde.org/stable/plasma/$pkgver/libkscreen-$pkgver.tar.xz.sig"
+)
+sha256sums=('ae64e87b8f69b065f18623981c2defcb9c33a5294b3343f29d293f247051fa44' 'SKIP')
+validpgpkeys=(
+  'E0A3EB202F8E57528E13E72FD7574483BB57B18D'
+  '0AAC775BB6437A8D9AF7A3ACFE0784117FBCE11D'
+  'D07BD8662C56CB291B316EB2F5675605C74E02CF'
+  '1FA881591C26B276D7A5518EEAAF29B42A678C20'
+)
+
+build() {
+  cmake -B build -S "libkscreen-$pkgver" -DCMAKE_INSTALL_LIBEXECDIR=lib -DBUILD_TESTING=OFF
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  rm -r "$pkgdir/usr/bin/"
+  rm -r "$pkgdir/usr/lib/kf5/"
+  rm -r "$pkgdir/usr/share/dbus-1/"
+  rm -r "$pkgdir/usr/share/zsh/"
+}

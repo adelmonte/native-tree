@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-graphemeu
+pkgver=0.11.0
+pkgrel=1
+pkgdesc="Unicode grapheme helpers (updated fork of python-grapheme)"
+arch=(any)
+url="https://github.com/timendum/grapheme"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-hatchling python-installer)
+checkdepends=(python-pytest python-pytest-cov)
+provides=(python-grapheme)
+conflicts=(python-grapheme)
+source=("grapheme-$pkgver.tar.gz::https://github.com/timendum/grapheme/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('cd00c9d3abb8a691ddcc07d024ab420e572600f853c85e98bf42645b2c77ee56')
+
+build() {
+  cd "grapheme-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "grapheme-$pkgver"
+  python -m pytest
+}
+
+package() {
+  cd "grapheme-$pkgver"
+  python -m installer --destdir="$pkgdir/" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-graphemeu"
+}

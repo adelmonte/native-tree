@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=xsubfind3r
+pkgver=1.1.2
+pkgrel=1
+pkgdesc="CLI utility to find subdomains from curated passive online sources"
+arch=(x86_64)
+url="https://github.com/hueristiq/xsubfind3r"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/hueristiq/xsubfind3r.git#commit=eace325a1d654a37064e5f1e2845d4d81335d537")
+sha256sums=('SKIP')
+
+prepare() {
+  cd xsubfind3r
+  go mod download -modcacherw
+}
+
+build() {
+  cd xsubfind3r
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd xsubfind3r
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

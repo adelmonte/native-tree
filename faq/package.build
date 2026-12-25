@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=faq
+pkgver=0.0.7
+pkgrel=1
+pkgdesc="Format Agnostic jQ -- process various formats with libjq"
+arch=(any)
+url="https://github.com/jzelinskie/faq"
+license=(Apache)
+depends=(jq)
+makedepends=(go)
+source=("faq-$pkgver.tar.gz::https://github.com/jzelinskie/faq/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('92ea8718cb9734acf1feccfc9eaa8d54809cb7bd49561ee684fb5f60460dbb83')
+
+build() {
+  cd "faq-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  make FAQ_VERSION="$pkgver" DESTDIR="$pkgdir" prefix=/usr build
+}
+
+package() {
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "faq-$pkgver"
+  export GOBIN="$pkgdir/usr/bin"
+  make FAQ_VERSION="$pkgver" DESTDIR="$pkgdir" prefix=/usr install
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/faq"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/faq"
+}

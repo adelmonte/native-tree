@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=iris-autocomplete
+pkgver=0.8.3
+pkgrel=1
+pkgdesc="Shell auto-completion tool that works like code editors IntelliSense."
+arch=(x86_64)
+url="https://github.com/versenilvis/iris"
+license=(0BSD)
+depends=(glibc)
+makedepends=(go)
+optdepends=(zsh bash fish)
+source=("iris-autocomplete-$pkgver.tar.gz::https://github.com/versenilvis/iris/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('5d8fbb7cdda5fb96feeebefee96c1fb811379f4427f89377ceb200e0f2d43ae0')
+
+prepare() {
+  cd "IRIS-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "IRIS-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  go build -v -trimpath -buildmode=pie -mod=readonly -modcacherw -ldflags \
+    "-linkmode external -extldflags \"$LDFLAGS\" 		-X github.com/elves/elvish/pkg/buildinfo.Reproducible=true 		-X github.com/elves/elvish/pkg/buildinfo.Version=$pkgver" \
+    -o "$srcdir/iris" ./cmd/iris
+  cd "$srcdir"
+  mkdir -p completions
+  ./iris completion zsh > completions/iris.zsh
+  ./iris completion bash > completions/iris.bash
+  ./iris completion fish > completions/iris.fish
+}
+
+package() {
+  install -Dm755 iris -t "$pkgdir/usr/bin"
+  install -Dm644 "IRIS-$pkgver/README.md" -t "$pkgdir/usr/share/doc/iris-autocomplete"
+  install -Dm644 completions/iris.bash "$pkgdir/usr/share/bash-completion/completions/iris"
+  install -Dm644 completions/iris.zsh "$pkgdir/usr/share/zsh/site-functions/_iris"
+  install -Dm644 completions/iris.fish "$pkgdir/usr/share/fish/vendor_completions.d/iris.fish"
+}

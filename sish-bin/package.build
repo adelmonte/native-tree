@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=sish-bin
+pkgver=4.2.1
+pkgrel=1
+pkgdesc="HTTP(S)/WS(S)/TCP Tunnels to localhost using only SSH"
+arch=(x86_64)
+url="https://github.com/antoniomika/sish"
+license=(MIT)
+depends=(glibc openssh)
+provides=(sish)
+conflicts=(sish)
+options=('!strip')
+source=("sish-x86_64-$pkgver.tgz::https://github.com/antoniomika/sish/releases/download/v$pkgver/sish-$pkgver.linux-amd64.tar.gz")
+sha256sums=('0c0546c0ee8a9d7757988931d3de7b75fdea15ca4c3391b34d89de737abf4508')
+
+package() {
+  cd "sish-$pkgver.linux-amd64/"
+  install -Dm755 sish "$pkgdir/usr/bin/sish"
+  for dir in deploy; do
+    install -d "$pkgdir/usr/share/sish/$dir/"
+    cp -a "$dir/." "$pkgdir/usr/share/sish/$dir/"
+  done
+  install -Dm644 README.md "$pkgdir/usr/share/doc/sish-bin/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/sish-bin/LICENSE"
+}

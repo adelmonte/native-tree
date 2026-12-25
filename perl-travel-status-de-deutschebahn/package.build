@@ -1,0 +1,53 @@
+# Maintainer: adelmonte
+
+pkgname=perl-travel-status-de-deutschebahn
+pkgver=6.15
+pkgrel=1
+pkgdesc="Interface to the online arrival/departure"
+arch=(any)
+url="https://metacpan.org/release/Travel-Status-DE-DeutscheBahn"
+license=(PerlArtistic GPL)
+depends=(
+  'perl-class-accessor>=0.16'
+  perl-datetime
+  perl-datetime-format-strptime
+  perl-json
+  perl-lwp-protocol-https
+  perl-list-moreutils
+  perl-libwww
+  'perl>=5.14.0'
+)
+makedepends=('perl-module-build>=0.4' perl-test-compile perl-test-pod)
+checkdepends=(perl-file-slurp)
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/D/DE/DERF/Travel-Status-DE-DeutscheBahn-$pkgver.tar.gz")
+sha512sums=('c7352b6053b710a45d0f9f02dfbae6dc1d6e99da179b51adcc37edac4cd895f3f96a9c09501099ba6aededfb7447e0a220c3de334c6c4ce28b7732a3a7904bfe')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Travel-Status-DE-DeutscheBahn-$pkgver"
+    perl Build.PL
+    perl Build
+  )
+}
+
+check() {
+  cd "Travel-Status-DE-DeutscheBahn-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    perl Build test
+  )
+}
+
+package() {
+  cd "Travel-Status-DE-DeutscheBahn-$pkgver"
+  perl Build install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

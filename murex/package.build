@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=murex
+pkgver=7.4.2002
+pkgrel=1
+pkgdesc="A smarter shell and scripting environment with advanced features designed for usability, safety and productivity (eg smarter DevOps tooling)"
+arch=(x86_64)
+url="https://github.com/lmorg/murex"
+license=(GPL2)
+makedepends=(go)
+optdepends=('aspell: inline spell checking' 'git: package management')
+source=("https://github.com/lmorg/murex/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('b3b1b79d89e2ab74bd15f3632a1878a4c958e2a0db272852834095e57f8644e4')
+
+prepare() {
+  cd "murex-$pkgver"
+  mkdir -p build/
+  go mod download -modcacherw
+}
+
+build() {
+  cd "murex-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw -tags=opt_select,no_cgo'
+  go build -v -o build .
+}
+
+package() {
+  cd "murex-$pkgver"
+  install -Dm755 build/murex "$pkgdir/usr/bin/murex"
+}

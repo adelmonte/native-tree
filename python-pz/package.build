@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-pz
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="Utility to substitute awk, sed and/or grep with Python"
+arch=(any)
+url="https://github.com/CZ-NIC/pz"
+license=(GPL)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("pz-$pkgver.tar.gz::https://github.com/CZ-NIC/pz/archive/$pkgver.tar.gz")
+sha512sums=('469f883729a64e9f7b199b637c57e685a2270ab51c19ab8d1b07eac43dd338a477988fc34396985df03011b1be2f9f7894079e0cb73d981b7f959a998000b013')
+
+build() {
+  cd "pz-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "pz-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/python-pz"
+}

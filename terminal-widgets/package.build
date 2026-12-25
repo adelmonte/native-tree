@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=terminal-widgets
+pkgver=1.25
+pkgrel=1
+pkgdesc="A fully functional program for Terminal to show information about system, display, shell, package and many more"
+arch=(any)
+url="https://github.com/ankushbhagats/terminal-widgets"
+license=(MIT)
+depends=(
+  bash
+  python
+  python-requests
+  python-py-cpuinfo
+  python-psutil
+  python-rich
+  python-rich-argparse
+)
+makedepends=(python-setuptools python-wheel python-build python-installer)
+provides=(twidgets)
+conflicts=(python-terminal-widgets)
+source=("https://files.pythonhosted.org/packages/source/t/terminal_widgets/terminal_widgets-$pkgver.tar.gz")
+sha256sums=('9cb91c1541c3f79bad09d199e192ec240869e1368043004991749b6658fa5314')
+
+build() {
+  cd "terminal_widgets-$pkgver/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "terminal_widgets-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/terminal-widgets/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/terminal-widgets/LICENSE"
+}

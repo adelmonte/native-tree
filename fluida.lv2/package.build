@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=fluida.lv2
+pkgver=0.9.6
+pkgrel=1
+pkgdesc="An LV2 plugin which wraps the fluidsynth SF2 soundfont player"
+arch=(x86_64)
+url="https://github.com/brummer10/Fluida.lv2"
+license=(GPL-2.0-only MIT)
+depends=(cairo gcc-libs glibc libx11 libfluidsynth.so)
+makedepends=(fluidsynth lv2 xxd)
+optdepends=('lv2-host: for loading the LV2 format plugin')
+source=("https://github.com/brummer10/Fluida.lv2/releases/download/v$pkgver/Fluida.lv2-v$pkgver-src.tar.xz")
+sha256sums=('c04dd66ac0aa90aafac8aa3f69818b294d1b2f6338c4bf390ef84593ad987602')
+
+build() {
+  cd "Fluida.lv2-v$pkgver"
+  make
+}
+
+package() {
+  cd "Fluida.lv2-v$pkgver"
+  make DESTDIR="$pkgdir" PREFIX=/usr install
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/fluida.lv2"
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/fluida.lv2"
+  install -Dm644 Fluida/libscala-file/LICENSE "$pkgdir/usr/share/licenses/fluida.lv2/LICENSE-libscala-file"
+}

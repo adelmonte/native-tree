@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-zope-i18nmessageid
+pkgver=8.4
+pkgrel=1
+pkgdesc="Message Identifiers for internationalization"
+arch=(x86_64)
+url="https://github.com/zopefoundation/zope.i18nmessageid"
+license=(ZPL-2.1)
+depends=(glibc python python-zope-interface)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/z/zope.i18nmessageid/zope_i18nmessageid-$pkgver.tar.gz")
+sha256sums=('f6b36c3753b71bbe9228ebe44a2657726e88d2d5ee4396350dfd8c9fe6cfdec1')
+
+build() {
+  cd zope_i18nmessageid-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd zope_i18nmessageid-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 COPYRIGHT.txt LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

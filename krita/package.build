@@ -8,6 +8,7 @@ pkgdesc='Edit and paint images'
 arch=(x86_64)
 url='https://krita.org'
 license=(GPL3)
+choices=('+qt: a Qt window')
 depends=(exiv2
          ffmpeg
          fftw
@@ -44,9 +45,9 @@ depends=(exiv2
          openexr
          openjpeg2
          qt6-5compat
-         qt6-base
+         $(pick qt qt6-base)
          qt6-declarative
-         qt6-svg
+         $(pick qt qt6-svg)
          quazip-qt6
          wayland
          zlib)
@@ -61,7 +62,7 @@ makedepends=(boost
              libmypaint
              poppler-qt6
              python-pyqt6
-             qt6-tools
+             $(pick qt qt6-tools)
              sip
              xsimd
              zug)
@@ -88,7 +89,7 @@ build() {
   cmake -B build -S $pkgname-$_pkgver \
     -DBUILD_KRITA_QT_DESIGNER_PLUGINS=ON \
     -DBUILD_TESTING=OFF \
-    -DBUILD_WITH_QT6=ON \
+    $(pick qt -DBUILD_WITH_QT6=ON -DBUILD_WITH_QT6=OFF) \
     -DALLOW_UNSTABLE=QT6
   cmake --build build
 }

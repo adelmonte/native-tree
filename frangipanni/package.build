@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=frangipanni
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="Convert lines of text into a tree structure"
+arch=(x86_64)
+url="https://github.com/birchb1024/frangipanni"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/birchb1024/frangipanni.git#commit=f7c9a3ee5a769a70a6e0cbfa78d968f0b3e45dcd")
+sha256sums=('SKIP')
+
+prepare() {
+  cd frangipanni
+  go mod download -modcacherw
+}
+
+build() {
+  cd frangipanni
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd frangipanni
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

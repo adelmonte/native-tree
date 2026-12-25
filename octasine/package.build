@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=octasine
+pkgver=0.9.1
+pkgrel=1
+pkgdesc="A four-operator stereo FM synthesizer CLAP/VST2 plugins"
+arch=(x86_64)
+url="https://www.octasine.com/"
+license=(AGPL-3.0-only)
+depends=(libglvnd-glx gcc-libs glibc libx11 libxcb libxcursor xcb-util-wm libGL.so)
+makedepends=(libglvnd python rust)
+optdepends=(
+  'clap-host: for loading the CLAP plugin'
+  'vst-host: for loading the VST2 plugin'
+)
+options=('!lto')
+source=("octasine-$pkgver.tar.gz::https://github.com/greatest-ape/OctaSine/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('b67fe619d799b4200956304edd3bc7f01952319fcb1a11c0109662eb23e24f75')
+
+prepare() {
+  cd "OctaSine-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "OctaSine-$pkgver"
+  cargo xtask --offline bundle -p octasine --release --features clap,vst2
+}
+
+check() {
+  cd "OctaSine-$pkgver"
+  cargo test --offline -p octasine
+}
+
+package() {
+  cd "OctaSine-$pkgver"
+  install -Dm755 target/bundled/octasine.so "$pkgdir/usr/lib/vst/OctaSine.so"
+  install -Dm755 target/bundled/octasine.clap "$pkgdir/usr/lib/clap/OctaSine.clap"
+  install -Dm644 *.md -t "$pkgdir/usr/share/doc/octasine"
+  install -Dm644 images/* -t "$pkgdir/usr/share/doc/octasine/images"
+}

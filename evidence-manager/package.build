@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=evidence-manager
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="Cross-platform GUI application for managing and organizing evidence"
+arch=(x86_64)
+url="https://github.com/Aspenini/Evidence-Manager"
+license=(MIT)
+depends=(glibc gcc-libs gtk3 libx11 libxkbcommon libxkbcommon-x11 wayland)
+makedepends=(cargo git)
+source=("evidence-manager::git+https://github.com/Aspenini/Evidence-Manager.git#commit=4201d4e3d00f845675fa77347b017ab1e7dbef4c")
+b2sums=('SKIP')
+
+prepare() {
+  cd evidence-manager
+  cargo fetch --locked
+}
+
+build() {
+  cd evidence-manager
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  cd evidence-manager
+  export CARGO_TARGET_DIR=target
+  cargo test --frozen
+}
+
+package() {
+  cd evidence-manager
+  install -Dm755 target/release/evidence-manager "$pkgdir/usr/bin/evidence-manager"
+  install -Dm644 packaging/evidence-manager.desktop "$pkgdir/usr/share/applications/evidence-manager.desktop"
+  install -Dm644 icons/icon.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/evidence-manager.png"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/evidence-manager/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/evidence-manager/README.md"
+}

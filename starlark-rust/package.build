@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=starlark-rust
+pkgver=0.13.0
+pkgrel=1
+pkgdesc="Rust implementation of the Starlark language"
+arch=(x86_64)
+url="https://github.com/facebookexperimental/starlark-rust"
+license=(Apache)
+depends=(gcc-libs)
+makedepends=(git rustup rust)
+provides=(starlark)
+options=('!lto')
+source=("https://github.com/facebookexperimental/starlark-rust/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('c27d974dd242f133184a5fc53a145374f193464e163fa6fbd4cade566e3cfab6')
+
+prepare() {
+  cd "starlark-rust-$pkgver"
+  cargo fetch --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "starlark-rust-$pkgver"
+  cargo build --frozen --release --workspace
+}
+
+check() {
+  cd "starlark-rust-$pkgver"
+  cargo test --frozen --workspace
+}
+
+package() {
+  cd "starlark-rust-$pkgver"
+  install -Dm755 target/release/starlark -t "$pkgdir/usr/bin"
+  install -Dm644 ./*.md -t "$pkgdir/usr/share/doc/starlark-rust"
+  cp -r docs "$pkgdir/usr/share/doc/starlark-rust"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/starlark-rust"
+}

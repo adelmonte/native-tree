@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-srt_equalizer
+pkgver=0.1.13
+pkgrel=1
+pkgdesc="A tool to transform subtitle lengths, splitting into multiple fragments if necessary"
+arch=(any)
+url="https://github.com/peterk/srt_equalizer"
+license=(MIT)
+depends=(python python-srt)
+makedepends=(git python-build python-installer python-poetry-core)
+source=("https://files.pythonhosted.org/packages/source/s/srt_equalizer/srt_equalizer-$pkgver.tar.gz")
+sha256sums=('7c7d800762128d2bb77e384bfe60405338e2d1d48ba01e426eeeb2bcdff68dbf')
+
+build() {
+  cd srt_equalizer-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd srt_equalizer-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

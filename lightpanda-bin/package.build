@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=lightpanda-bin
+pkgver=1.0.10
+pkgrel=1
+pkgdesc="The headless browser designed for AI and data scripting"
+arch=(x86_64)
+url="https://github.com/lightpanda-io/browser"
+license=(AGPL-3.0-only)
+depends=(glibc)
+provides=(lightpanda)
+conflicts=(lightpanda)
+source=("lightpanda-bin-$pkgver-x86_64::https://github.com/lightpanda-io/browser/releases/download/$pkgver/lightpanda-x86_64-linux")
+sha256sums=('72b2d02b9deddbd168e9aef5ee57636fd016585413d26f6d5846d48944343e82')
+
+package() {
+  install -Dm755 "$srcdir/lightpanda-bin-$pkgver-x86_64" "$pkgdir/usr/bin/lightpanda"
+  install -d "$pkgdir/usr/share/bash-completion/completions" \
+    "$pkgdir/usr/share/zsh/site-functions" "$pkgdir/usr/share/fish/vendor_completions.d"
+  "$pkgdir/usr/bin/lightpanda" completion bash > "$pkgdir/usr/share/bash-completion/completions/lightpanda"
+  "$pkgdir/usr/bin/lightpanda" completion zsh > "$pkgdir/usr/share/zsh/site-functions/_lightpanda"
+  "$pkgdir/usr/bin/lightpanda" completion fish > "$pkgdir/usr/share/fish/vendor_completions.d/lightpanda.fish"
+}

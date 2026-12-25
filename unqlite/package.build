@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=unqlite
+pkgver=1.2.1
+pkgrel=1
+pkgdesc="Self-contained, serverless, zero-conf, transactional NoSQL DB library"
+arch=(x86_64)
+url="https://unqlite.symisc.net/"
+license=(BSD-2-Clause)
+depends=(glibc)
+makedepends=(cmake git)
+source=("git+https://github.com/symisc/unqlite.git#commit=f2de8328f1871ba795cb9c17412f300ff4b707a0")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S unqlite \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

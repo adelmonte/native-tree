@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=python-zyte-parsers
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="Parse data from web pages"
+arch=(any)
+url="https://github.com/zytedata/zyte-parsers"
+license=(MIT)
+depends=(
+  python
+  python-attrs
+  python-gtin-validator
+  python-html-text
+  python-lxml
+  python-parsel
+  python-price-parser
+  python-six
+  python-stdnum
+  python-w3lib
+)
+makedepends=(git python-build python-hatchling python-installer)
+source=("https://files.pythonhosted.org/packages/source/z/zyte-parsers/zyte_parsers-$pkgver.tar.gz")
+sha256sums=('a147a1e71d0e118b8b91ff35c9bb9fecaa772b1d0e1f052802014fccb7657445')
+
+build() {
+  cd zyte_parsers-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd zyte_parsers-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

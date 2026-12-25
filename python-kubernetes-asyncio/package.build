@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-kubernetes-asyncio
+pkgver=37.3.0
+pkgrel=1
+pkgdesc="Asynchronous Python client for Kubernetes"
+arch=(any)
+url="https://github.com/tomplus/kubernetes_asyncio"
+license=(Apache-2.0)
+depends=(
+  'python-aiohttp>=3.9'
+  python-certifi
+  python-dateutil
+  python-six
+  python-urllib3
+  python-yaml
+)
+makedepends=(python-build python-hatchling python-installer python-wheel)
+source=("python-kubernetes-asyncio-$pkgver.tar.gz::https://github.com/tomplus/kubernetes_asyncio/archive/d526393b84a9e3a675a8f5037f935ca8e574b5ca.tar.gz")
+sha256sums=('282006ad045373e20b91443120d177c65202df2ebd17d71daeaddc6845551d1b')
+
+build() {
+  cd kubernetes_asyncio-d526393b84a9e3a675a8f5037f935ca8e574b5ca
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd kubernetes_asyncio-d526393b84a9e3a675a8f5037f935ca8e574b5ca
+  python -m installer --compile-bytecode=1 --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-kubernetes-asyncio/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/python-kubernetes-asyncio/README.md"
+}

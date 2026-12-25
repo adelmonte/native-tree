@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-dissect.cstruct
+pkgver=4.7
+pkgrel=1
+pkgdesc="Dissect module implementing a parser for C-like structures"
+arch=(any)
+url="https://github.com/fox-it/dissect.cstruct"
+license=(Apache-2.0)
+depends=(python)
+makedepends=(
+  python-setuptools
+  python-setuptools-scm
+  python-build
+  python-installer
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/d/dissect.cstruct/dissect_cstruct-$pkgver.tar.gz")
+sha256sums=('4bf821a381312b9b2fdefea307f7e33548158d39d7d154f1b3007472c51a1fc4')
+
+build() {
+  cd dissect_cstruct-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd dissect_cstruct-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 COPYRIGHT LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

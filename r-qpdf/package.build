@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=r-qpdf
+pkgver=1.4.1
+pkgrel=1
+pkgdesc="Split, Combine and Compress PDF Files"
+arch=(x86_64)
+url="https://cran.r-project.org/package=qpdf"
+license=(Apache-2.0)
+depends=(qpdf r-askpass r-curl r-rcpp)
+optdepends=(r-testthat)
+source=("https://cran.r-project.org/src/contrib/qpdf_$pkgver.tar.gz")
+b2sums=('fbb3cae3d322b7f823a43c9828ccf89b9884e0c054ba1415712f85fc33a38bc8f7d1c20e8291e43b2f0caf4c4bac86bea7e8a3e3ca99f71830cf79108d5c8e9e')
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build qpdf --configure-vars=EXTERNAL_QPDF=yes
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/qpdf "$pkgdir/usr/lib/R/library"
+}

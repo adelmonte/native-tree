@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=xdg-terminal-exec-mkhl
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="xdg-terminal-exec rewritten in rust"
+arch=(x86_64)
+url="https://codeberg.org/mkhl/xdg-terminal-exec/"
+license=(GPL-3.0-only)
+depends=(glibc gcc-libs)
+makedepends=(cargo)
+provides=(xdg-terminal-exec)
+conflicts=(xdg-terminal-exec xdg-terminal-exec-git)
+source=("xdg-terminal-exec-mkhl-$pkgver.tar.gz::https://codeberg.org/mkhl/xdg-terminal-exec/archive/v$pkgver.tar.gz")
+sha512sums=('928dd19a248eb1a7ce09effbccc472558854bc41e0c9a8040bf818c3c7129d4e360d8e4dc630bee294edf404b029cd1178a23847983aedb7751d9e36d6caf985')
+
+prepare() {
+  cd xdg-terminal-exec
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd xdg-terminal-exec
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd xdg-terminal-exec
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd xdg-terminal-exec
+  install -Dm755 target/release/xdg-terminal-exec "$pkgdir/usr/bin/xdg-terminal-exec"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/xdg-terminal-exec-mkhl/LICENSE"
+}

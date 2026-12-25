@@ -1,0 +1,68 @@
+# Maintainer: adelmonte
+
+pkgname=git-cola
+pkgver=4.20.1
+pkgrel=1
+pkgdesc="The highly caffeinated Git GUI"
+arch=(any)
+url="https://git-cola.gitlab.io"
+license=(GPL-2.0-or-later)
+depends=(
+  git
+  hicolor-icon-theme
+  python-numpy
+  python-polib
+  python-pyqt6
+  python-qtpy
+  qt6-svg
+)
+makedepends=(
+  python-build
+  python-installer
+  python-rst.linker
+  python-setuptools-scm
+  python-sphinx
+  python-sphinx-furo
+  python-wheel
+  rsync
+)
+optdepends=(
+  'aspell: Aspell based spell checking support'
+  'hunspell: Hunspell based checking support'
+  'python-msgpack: Enables server/client functionality'
+  'python-notify2: Enables desktop notifications'
+  'python-pygments: Syntax highlighting'
+  'python-pyinotify: Enable file system change monitoring'
+  'python-websockets: Enables server/client functionality'
+  'python-send2trash: Enables "Send to Trash" functionality'
+  'tk: Fallback built-in ssh-askpass handler'
+)
+source=("git+https://github.com/git-cola/git-cola.git#tag=v$pkgver?signed")
+sha256sums=('1ec9e0145696c4027510642f40c1e2055321cdf83344c72c05509348f85e223b')
+validpgpkeys=('FA41BF59C1B48E8C5F3DA61C8CE26BF4A9F606B0')
+
+prepare() {
+  cd git-cola
+  git clean -dfx
+  make clean
+  rm -r cola/polib.py extras/polib
+  rm -r qtpy extras/qtpy
+}
+
+build() {
+  cd git-cola
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  python -m build --wheel --no-isolation
+  make doc
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  cd git-cola
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  make prefix=/usr DESTDIR="$pkgdir" install-desktop-files install-icons install-htmldocs install-metainfo
+  make -C docs -o man prefix=/usr DESTDIR="$pkgdir" install-man
+  make -C docs -o html prefix=/usr DESTDIR="$pkgdir" install-html
+  install -Dm644 contrib/_git-cola -t "$pkgdir/usr/share/zsh/site-functions/"
+  install -Dm644 contrib/git-cola-completion.bash "$pkgdir/usr/share/bash-completion/completions/git-cola"
+}

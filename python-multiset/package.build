@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-multiset
+pkgver=3.2.0
+pkgrel=1
+pkgdesc="A multiset implementation for python"
+arch=(any)
+url="https://github.com/wheerd/multiset"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools-scm python-wheel)
+source=("multiset-$pkgver.tar.gz::https://github.com/wheerd/multiset/archive/refs/tags/$pkgver.tar.gz")
+b2sums=('1d0acbebb157734bc20ad14edfd6be7cc16fc387c45fed49acaef60fa480fff320b8d8d889cb164ee2e1a87a21d2bff85db14691ec41e534005f837d12e679f5')
+
+build() {
+  cd "multiset-$pkgver"
+  SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver" python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "multiset-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-multiset/LICENSE"
+}

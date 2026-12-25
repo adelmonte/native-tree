@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=bttf
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="command line tool for datetime arithmetic, parsing, formatting and more"
+arch=(x86_64)
+url="https://github.com/BurntSushi/bttf"
+license=(MIT Unlicense)
+makedepends=(cargo)
+source=("bttf-$pkgver.tar.gz::https://static.crates.io/crates/bttf/bttf-$pkgver.crate")
+sha256sums=('2a6aae55b60a3f8990f866b4ecc4fbb6528cbb9125d0293dad63eae7788b6cc3')
+
+prepare() {
+  cd "bttf-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  cd "bttf-$pkgver"
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "bttf-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "bttf-$pkgver"
+  install -Dm755 target/release/bttf -t "$pkgdir/usr/bin/"
+  install -Dm644 *.md -t "$pkgdir/usr/share/doc/bttf"
+  install -Dm644 LICENSE-MIT "$pkgdir/usr/share/licenses/bttf/LICENSE-MIT"
+  install -Dm644 UNLICENSE "$pkgdir/usr/share/licenses/bttf/UNLICENSE"
+}

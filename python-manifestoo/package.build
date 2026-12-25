@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-manifestoo
+pkgver=1.2
+pkgrel=1
+pkgdesc="Tool to reason about Odoo addons manifests"
+arch=(any)
+url="https://github.com/acsone/manifestoo"
+license=(MIT)
+depends=(python python-manifestoo-core python-textual python-typer)
+makedepends=(python-hatch-vcs python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/m/manifestoo/manifestoo-$pkgver.tar.gz")
+sha256sums=('dc0f0ded46f780a235905218f21b3e492cf3c2b24a5bf4490f2f362bba5f47bc')
+
+build() {
+  cd manifestoo-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd manifestoo-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-zope-testing
+pkgver=6.2
+pkgrel=1
+pkgdesc="Zope testing helpers"
+arch=(any)
+url="https://github.com/zopefoundation/zope.testing"
+license=(ZPL-2.1)
+depends=(python python-zope-testrunner)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/z/zope.testing/zope_testing-$pkgver.tar.gz")
+sha256sums=('0de47f3c1a96cbec15ae7a1607d5a142ec39e501728055434358c2f4cf0f21a9')
+
+build() {
+  cd zope_testing-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd zope_testing-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 COPYRIGHT.txt LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

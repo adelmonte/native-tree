@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyx
+pkgver=0.18
+pkgrel=1
+pkgdesc="Python library for the creation of PostScript and PDF files"
+arch=(any)
+url="https://pyx-project.org/"
+license=(GPL-2.0-or-later)
+depends=(python texlive-latex)
+makedepends=(git python-build python-installer python-wheel python-setuptools)
+source=("https://files.pythonhosted.org/packages/source/p/PyX/pyx-$pkgver.tar.gz")
+sha256sums=('966da6b5186e06fd3849c210dae92c88e120279c0bbecfe03bda3f763e92d7cc')
+
+build() {
+  cd pyx-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pyx-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

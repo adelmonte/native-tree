@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=python-binary
+pkgver=1.0.2
+pkgrel=1
+pkgdesc="Easily convert between binary and SI units"
+arch=(any)
+url="https://github.com/ofek/binary"
+license=(MIT Apache-2.0)
+depends=(python)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-hatchling
+  python-hatch-vcs
+  python-wheel
+)
+checkdepends=(python-pytest)
+source=("git+https://github.com/ofek/binary.git#commit=v$pkgver")
+sha256sums=('dbd20271b5cda43f807fc9676bd55c75f193163632242b38dedd46a0037418ea')
+
+build() {
+  cd binary
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd binary
+  pytest -x
+}
+
+package() {
+  cd binary
+  python -m installer --destdir="$pkgdir/" dist/*.whl
+  install -Dm644 README.rst -t "$pkgdir/usr/share/doc/python-binary/"
+  install -Dm644 LICENSE-MIT -t "$pkgdir/usr/share/licenses/python-binary/"
+}

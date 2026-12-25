@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=lzfse
+pkgver=1.0
+pkgrel=1
+pkgdesc="LZFSE compression library and command line tool"
+arch=(x86_64)
+url="https://github.com/lzfse/lzfse"
+license=(BSD-3-Clause)
+depends=(glibc)
+conflicts=(lzfse-git)
+options=('!lto')
+source=("https://github.com/lzfse/lzfse/archive/lzfse-$pkgver.tar.gz")
+sha256sums=('cf85f373f09e9177c0b21dbfbb427efaedc02d035d2aade65eb58a3cbf9ad267')
+
+build() {
+  cd "lzfse-lzfse-$pkgver"
+  sed -i 's/^CFLAGS[[:space:]]*:=/CFLAGS +=/' Makefile
+  make
+}
+
+package() {
+  install -Dm755 "$srcdir/lzfse-lzfse-$pkgver/build/bin/lzfse" "$pkgdir/usr/bin/lzfse"
+  install -Dm644 "$srcdir/lzfse-lzfse-$pkgver/src/lzfse.h" "$pkgdir/usr/include/lzfse.h"
+  install -Dm644 "$srcdir/lzfse-lzfse-$pkgver/build/bin/liblzfse.a" "$pkgdir/usr/lib/liblzfse.a"
+  install -Dm644 "$srcdir/lzfse-lzfse-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/lzfse/LICENSE"
+}

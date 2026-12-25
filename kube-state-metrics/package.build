@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=kube-state-metrics
+pkgver=2.20.0
+pkgrel=1
+pkgdesc="Add-on agent to generate and expose k8s cluster-level metrics"
+arch=(x86_64)
+url="https://github.com/kubernetes/kube-state-metrics"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/kubernetes/kube-state-metrics.git#commit=4ffeda2ef866b0fef372849825a803296483b336")
+sha256sums=('SKIP')
+
+prepare() {
+  cd kube-state-metrics
+  go mod download -modcacherw
+}
+
+build() {
+  cd kube-state-metrics
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd kube-state-metrics
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

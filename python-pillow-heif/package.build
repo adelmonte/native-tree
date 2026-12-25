@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-pillow-heif
+pkgver=1.9.0
+pkgrel=1
+pkgdesc="Python bindings to libheif for working with HEIF images and plugin for Pillow"
+arch=(x86_64)
+url="https://github.com/bigcat88/pillow_heif"
+license=(BSD-3-Clause)
+depends=(glibc libheif python python-pillow)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-sphinx-issues
+  python-sphinx_rtd_theme
+  python-wheel
+)
+provides=('python-pillow_heif=1.9.0')
+conflicts=(python-pillow_heif)
+source=("https://files.pythonhosted.org/packages/source/p/pillow-heif/pillow_heif-$pkgver.tar.gz")
+sha256sums=('8a13d15106c9dbbd66a65966edee2ee0de3950c18dc3ea42912442cda803ea4c')
+
+build() {
+  cd pillow_heif-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pillow_heif-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt LICENSES_bundled.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

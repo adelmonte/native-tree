@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=tirith
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="Terminal security - catches homograph attacks, pipe-to-shell, ANSI injection"
+arch=(x86_64)
+url="https://github.com/sheeki03/tirith"
+license=(AGPL-3.0-only)
+depends=(gcc-libs)
+makedepends=(cargo base-devel)
+options=('!lto')
+source=("tirith-$pkgver.tar.gz::https://github.com/sheeki03/tirith/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('bcde1306c0229dff305f9469ce1a47bc05f588342e77e901a6cfaa04e29a0ccb')
+
+prepare() {
+  cd "tirith-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "tirith-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export RUSTFLAGS='-C linker=gcc'
+  cargo build --offline --release -p tirith
+}
+
+package() {
+  cd "tirith-$pkgver"
+  install -Dm755 target/release/tirith "$pkgdir/usr/bin/tirith"
+  install -Dm755 target/release/tirith-package-approval-authority \
+    "$pkgdir/usr/libexec/tirith-package-approval-authority"
+  install -Dm644 crates/tirith/assets/shell/tirith.sh "$pkgdir/usr/share/tirith/shell/tirith.sh"
+  install -Dm644 crates/tirith/assets/shell/lib/zsh-hook.zsh "$pkgdir/usr/share/tirith/shell/lib/zsh-hook.zsh"
+  install -Dm644 crates/tirith/assets/shell/lib/bash-hook.bash \
+    "$pkgdir/usr/share/tirith/shell/lib/bash-hook.bash"
+  install -Dm644 crates/tirith/assets/shell/lib/fish-hook.fish \
+    "$pkgdir/usr/share/tirith/shell/lib/fish-hook.fish"
+  install -Dm644 crates/tirith/assets/shell/lib/powershell-hook.ps1 \
+    "$pkgdir/usr/share/tirith/shell/lib/powershell-hook.ps1"
+  install -Dm644 crates/tirith/assets/shell/lib/nushell-hook.nu \
+    "$pkgdir/usr/share/tirith/shell/lib/nushell-hook.nu"
+  install -Dm644 '<(target/release/tirith completions bash)' \
+    "$pkgdir/usr/share/bash-completion/completions/tirith"
+  install -Dm644 '<(target/release/tirith completions zsh)' "$pkgdir/usr/share/zsh/site-functions/_tirith"
+  install -Dm644 '<(target/release/tirith completions fish)' \
+    "$pkgdir/usr/share/fish/vendor_completions.d/tirith.fish"
+  install -Dm644 '<(target/release/tirith manpage)' "$pkgdir/usr/share/man/man1/tirith.1"
+  install -Dm644 LICENSE-AGPL "$pkgdir/usr/share/licenses/tirith/LICENSE-AGPL"
+}

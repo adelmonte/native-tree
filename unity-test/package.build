@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=unity-test
+pkgver=2.7.0
+pkgrel=1
+pkgdesc="Simple unit testing for C with fixtures extension"
+arch=(x86_64)
+url="https://github.com/throwtheswitch/unity"
+license=(MIT)
+makedepends=('cmake>=3.12')
+source=("unity-test-$pkgver.tar.gz::https://github.com/throwtheswitch/unity/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('e84eb301ca7967831e68b1728f911e87fa2d345d8ddb64f897bc2f2ee24a321c')
+
+build() {
+  export CFLAGS=' -ffat-lto-objects'
+  cmake -B build -S "Unity-$pkgver" -DCMAKE_BUILD_TYPE=None -DUNITY_EXTENSION_FIXTURE=ON \
+    -DCMAKE_INSTALL_PREFIX=/usr -Wno-dev
+  cmake --build ./build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 "Unity-$pkgver/LICENSE.txt" "$pkgdir/usr/share/licenses/unity-test/LICENSE"
+}

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-run-parallel
+pkgver=0.10.0
+pkgrel=1
+pkgdesc="A simple pytest plugin to run tests concurrently"
+arch=(any)
+url="https://github.com/Quansight-Labs/pytest-run-parallel"
+license=(MIT)
+depends=(python python-pytest)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+optdepends=('python-psutil: for identifying the number of available cores')
+source=("https://files.pythonhosted.org/packages/source/p/pytest-run-parallel/pytest_run_parallel-$pkgver.tar.gz")
+sha256sums=('25e5f9fb90fa15e4ee56537a2f4a3fca12ef0e9b524fa4a4d3ebb728b3161408')
+
+build() {
+  cd pytest_run_parallel-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pytest_run_parallel-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=python-sdbus
+pkgver=0.14.2
+pkgrel=1
+pkgdesc="Modern Python library for D-Bus"
+arch=(x86_64)
+url="https://github.com/python-sdbus/python-sdbus"
+license=(LGPL-2.1-or-later)
+depends=(glibc systemd-libs python)
+makedepends=(git python-poetry python-setuptools)
+optdepends=('python-jinja: for code generator' 'python-sphinx: for autodoc')
+source=("python-sdbus-$pkgver.tar.gz::https://github.com/python-sdbus/python-sdbus/archive/$pkgver.tar.gz")
+sha256sums=('cf2bbc8b61941bab9ddd48ecf20bef5a47394005813ff8ae83afd2b8fb36763b')
+
+build() {
+  cd "python-sdbus-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "python-sdbus-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/python-sdbus/COPYING"
+}

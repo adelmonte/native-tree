@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=go-graft
+pkgver=0.2.19
+pkgrel=1
+pkgdesc="Command-line tool for one-click proxy in your research and development without installing v2ray or anything else"
+arch=(x86_64)
+url="https://github.com/daeuniverse/gg"
+license=(AGPL-3.0-only)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/daeuniverse/gg.git#commit=1385b99b201709c5a939553c295e1757459f5249")
+sha256sums=('SKIP')
+
+prepare() {
+  cd gg
+  go mod download -modcacherw
+}
+
+build() {
+  cd gg
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X github.com/mzz2017/gg/cmd.Version=$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd gg
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

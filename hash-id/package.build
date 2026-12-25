@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=hash-id
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Hash Identifying tool"
+arch=(x86_64)
+url="https://github.com/tashima42/hash-id"
+license=(GPL3)
+makedepends=(cargo git)
+source=("hash-id::git+https://github.com/tashima42/hash-id.git#commit=5b6ec6541a618b5be798bba686fefefddd3c43dc")
+sha512sums=('SKIP')
+
+prepare() {
+  cd hash-id/
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd hash-id/
+  export CARGO_TARGET_DIR=target
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd hash-id/
+  install -Dm755 target/release/hash-id "$pkgdir/usr/bin/hash-id"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/hash-id/README.md"
+}

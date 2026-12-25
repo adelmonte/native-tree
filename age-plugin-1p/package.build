@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=age-plugin-1p
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Use SSH keys from 1Password with age"
+arch=(x86_64)
+url="https://github.com/Enzime/age-plugin-1p"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/Enzime/age-plugin-1p.git#commit=af73d98a4c27d18957286fbb5fee7af527358960")
+sha256sums=('SKIP')
+
+prepare() {
+  cd age-plugin-1p
+  go mod download -modcacherw
+}
+
+build() {
+  cd age-plugin-1p
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd age-plugin-1p
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

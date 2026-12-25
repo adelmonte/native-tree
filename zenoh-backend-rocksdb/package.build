@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=zenoh-backend-rocksdb
+pkgver=1.10.2
+pkgrel=1
+pkgdesc="Backend and Storages for zenoh using RocksDB"
+arch=(x86_64)
+url="https://github.com/eclipse-zenoh/zenoh-backend-rocksdb"
+license=(EPL-2.0 Apache-2.0)
+depends=(glibc bzip2 zstd)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/eclipse-zenoh/zenoh-backend-rocksdb.git#commit=96c7ab783ba9f88f95424dec481fdb225007a26f")
+sha256sums=('SKIP')
+
+prepare() {
+  cd zenoh-backend-rocksdb
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd zenoh-backend-rocksdb
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd zenoh-backend-rocksdb
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

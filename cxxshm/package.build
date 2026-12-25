@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=cxxshm
+pkgver=2.0.6
+pkgrel=1
+pkgdesc="A C++ library to handle POSIX shared memory"
+arch=(x86_64)
+url="https://gitlab.com/nikolask-cpp-libs/cxxshm"
+license=(MIT)
+choices=('doc: its documentation')
+makedepends=(cmake git $(pick doc gtk-doc))
+source=("git+https://gitlab.com/nikolask-cpp-libs/cxxshm.git#commit=39ccbedf5b1bee361f6d7aebc16b3f28efdecab1")
+sha256sums=('SKIP')
+
+prepare() {
+  cd cxxshm
+  mkdir -p build
+  cmake -DCMAKE_BUILD_TYPE=Release -DCLANG_FORMAT=OFF -DCOMPILER_WARNINGS=OFF -DCLANG_TIDY=OFF \
+    $(pick doc -DBUILD_DOC=ON -DBUILD_DOC=OFF) -B build .
+}
+
+build() {
+  cd cxxshm
+  cmake --build build
+}
+
+package() {
+  cd cxxshm
+  cmake --install build --config Release --prefix "$pkgdir/usr"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/cxxshm/LICENSE"
+}

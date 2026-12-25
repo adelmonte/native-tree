@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=gerbil-scheme
+pkgver=0.18.2
+pkgrel=1
+pkgdesc="Opinionated dialect of Scheme designed for systems programming, on the Gambit runtime."
+arch=(x86_64)
+url="https://github.com/mighty-gerbils/gerbil"
+license=(LGPLv2.1 'Apache 2.0')
+depends=(openssl zlib sqlite)
+makedepends=(git)
+conflicts=(gerbil-scheme-git)
+source=("git+https://github.com/mighty-gerbils/gerbil#commit=07c8481588a8b07dbf05832687817cd398902ac0")
+sha512sums=('SKIP')
+
+build() {
+  cd gerbil
+  ./configure --prefix=/opt/gerbil
+  make
+}
+
+package() {
+  cd gerbil
+  make DESTDIR="$pkgdir" install
+  install -d "$pkgdir/etc/profile.d/"
+  printf '%s\n' 'export PATH=/opt/gerbil/bin:$PATH' > "$pkgdir/etc/profile.d/gerbil-scheme.sh"
+}

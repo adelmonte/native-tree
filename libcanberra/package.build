@@ -8,8 +8,11 @@ pkgdesc="A small and lightweight implementation of the XDG Sound Theme Specifica
 url="https://0pointer.net/lennart/projects/libcanberra/"
 arch=(x86_64)
 license=(LGPL-2.1-or-later)
-depends=(libvorbis libltdl alsa-lib libpulse tdb sound-theme-freedesktop)
-makedepends=(gtk-doc gtk3 git)
+choices=('+pulse: sound through PulseAudio'
+         '+alsa: sound through ALSA'
+         '+doc: its documentation')
+depends=(libvorbis libltdl $(pick alsa alsa-lib) $(pick pulse libpulse) tdb sound-theme-freedesktop)
+makedepends=($(pick doc gtk-doc) gtk3 git)
 optdepends=('gtk3: canberra-gtk-play')
 provides=(libcanberra-pulse libcanberra{,-gtk3}.so)
 replaces=("libcanberra-pulse<0.30+2+gc0620e4-4")
@@ -37,8 +40,8 @@ build() {
   cd libcanberra-$pkgver
   ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var \
       --disable-static --with-builtin=dso --enable-null --disable-oss \
-      --enable-alsa --enable-pulse \
-      --with-systemdsystemunitdir=/usr/lib/systemd/system --enable-gtk-doc
+      $(pick alsa --enable-alsa --disable-alsa) $(pick pulse --enable-pulse --disable-pulse) \
+      --with-systemdsystemunitdir=/usr/lib/systemd/system $(pick doc --enable-gtk-doc --disable-gtk-doc)
   sed -i -e 's/ -shared / -Wl,-O1,--as-needed\0/g' libtool
   make
 }

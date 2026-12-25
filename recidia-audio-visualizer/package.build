@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=recidia-audio-visualizer
+pkgver=0.4
+pkgrel=1
+pkgdesc="A highly customizable real time audio visualizer"
+arch=(x86_64)
+url="https://github.com/GhostNaN/recidia-audio-visualizer"
+license=(GPL3)
+depends=(gsl glm fftw ncurses libconfig shaderc qt5-base vulkan-driver)
+makedepends=(meson ninja vulkan-headers)
+optdepends=(
+  'pulseaudio: Audio data collection - PICK ONE/BOTH'
+  'portaudio: Audio data collection (Input Only) - PICK ONE/BOTH'
+)
+source=("recidia-audio-visualizer-$pkgver.tar.gz::https://github.com/GhostNaN/recidia-audio-visualizer/archive/$pkgver.tar.gz")
+sha256sums=('7d08552f229e53cca8912f43dae846f47fb2d28b65dd71808a7b247549ff8937')
+
+build() {
+  cd "recidia-audio-visualizer-$pkgver"
+  meson build --prefix=/usr
+  ninja -C build
+}
+
+package() {
+  cd "recidia-audio-visualizer-$pkgver"
+  install -d "$pkgdir/etc/recidia/"
+  cp settings.cfg "$pkgdir/etc/recidia/"
+  cp -r shaders/ "$pkgdir/etc/recidia/"
+  DESTDIR="$pkgdir" ninja -C build install
+}

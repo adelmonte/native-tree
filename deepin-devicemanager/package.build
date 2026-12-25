@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: deepin-devicecontrol
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=deepin-devicemanager
+pkgver=6.0.79
+pkgrel=1
+pkgdesc='Deepin hardware information and device management tool'
+arch=(x86_64)
+url='https://github.com/linuxdeepin/deepin-devicemanager'
+license=('GPL-3.0-or-later')
+depends=('bluez-deprecated-tools' 'bluez-utils' 'cups' 'deepin-qt6integration'
+         'deepin-service-manager' 'dmidecode' 'dtk6core' 'dtk6gui' 'dtk6widget'
+         'glib2' 'glibc' 'hicolor-icon-theme' 'hwinfo' 'kmod' 'libgcc'
+         'libstdc++' 'lshw' 'net-tools' 'pciutils' 'polkit-qt6' 'qt6-base'
+         'qt6-svg' 'smartmontools' 'systemd' 'systemd-libs' 'upower' 'usbutils'
+         'util-linux' 'xorg-xrandr')
+makedepends=('git' 'cmake' 'ninja' 'qt6-tools')
+optdepends=('deepin-printer: open printer settings from printer pages'
+            'deepin-shortcut-viewer: display keyboard shortcuts'
+            'mesa-utils: detect GPUs missed by hwinfo and lshw'
+            'nvidia-utils: show NVIDIA GPU details')
+groups=('deepin-extra')
+source=("git+https://github.com/linuxdeepin/deepin-devicemanager.git#tag=$pkgver")
+sha512sums=('76be3edf81d0d35128a3664ed900b885d3c46f66aa277f95ec88afbfd50ad64f80cbac20dc768792fe7aeb6751081057b612771ce2c1effb16ba8f48b2e1b9b8')
+
+build() {
+  cmake -GNinja -B build -S deepin-devicemanager \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DVERSION=$pkgver \
+    -DDISABLE_DRIVER=ON
+  ninja -C build
+}
+
+package() {
+  DESTDIR="$pkgdir" ninja -C build install
+}

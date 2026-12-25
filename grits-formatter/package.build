@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=grits-formatter
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Simple line-text formatter that makes it simple to parse/filter/format live logs"
+arch=(x86_64)
+url="https://github.com/solidiquis/grits"
+license=(MIT)
+makedepends=(rust)
+source=("grits-$pkgver.tar.gz::https://github.com/solidiquis/grits/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('09940b9815a468fe9f9251a96e68c6b42614bbcc82c844e391e04e5435ba188318ed66698c1a50b3e9bbae417a02457ee92b49f697f4a7a93d766b222e9d0e8c')
+
+prepare() {
+  cd "grits-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "grits-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  cd "grits-$pkgver"
+  install -Dm755 target/release/grits "$pkgdir/usr/bin/grits"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/grits-formatter/LICENSE"
+}

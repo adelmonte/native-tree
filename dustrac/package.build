@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=dustrac
+pkgver=2.2.0
+pkgrel=1
+pkgdesc="Dust Racing 2D is a traditional top-down car racing game including a level editor"
+arch=(x86_64)
+url="http://juzzlin.github.io/DustRacing2D/"
+license=(GPL3)
+depends=(openal libvorbis qt6-tools glu)
+makedepends=(cmake)
+source=("https://github.com/juzzlin/DustRacing2D/archive/$pkgver.tar.gz")
+sha256sums=('9a393675106d90b7c4fcf8e3280a1b80c0c35e90f03ce75742276b40d5495182')
+
+build() {
+  cd "DustRacing2D-$pkgver"
+  mkdir -p build
+  cd build
+  cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so .. -DReleaseBuild=ON -DCMAKE_INSTALL_PREFIX=/usr
+  make
+}
+
+package() {
+  cd "DustRacing2D-$pkgver/build"
+  make DESTDIR="$pkgdir" install
+}

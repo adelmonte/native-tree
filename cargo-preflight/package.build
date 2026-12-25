@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-preflight
+pkgver=0.5.1
+pkgrel=1
+pkgdesc="Custom Cargo subcommand to run local 'CI' on certain Git actions"
+arch=(x86_64)
+url="https://github.com/supinie/cargo-preflight"
+license=(MIT)
+depends=(glibc libgit2 zlib openssl)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/supinie/cargo-preflight.git#commit=f82cbcc72322ea1b85fb90830259a4ce41d4aa46")
+sha256sums=('SKIP')
+
+prepare() {
+  cd cargo-preflight
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd cargo-preflight
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd cargo-preflight
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=r-lahman
+pkgver=14.0.0
+pkgrel=1
+pkgdesc="Sean ‘Lahman’ Baseball Database"
+arch=(any)
+url="https://cran.r-project.org/package=Lahman"
+license=(GPL2 GPL3)
+depends=(r-dplyr 'r>=3.5.0')
+optdepends=(
+  r-car
+  r-data.table
+  r-ggplot2
+  r-googlevis
+  r-knitr
+  r-lattice
+  r-reshape2
+  r-rmarkdown
+  r-tidyr
+  r-vcd
+)
+source=("https://cran.r-project.org/src/contrib/Lahman_14.0-0.tar.gz")
+b2sums=('1a37cef2c4670a04816ba9cdc80b90456713bab560331be711b4a21f07f2183d530cdb8fd4dfb8f09f9cc46e3d071a6937c489b84d02d005d4aaabd1e8bf8f31')
+
+build() {
+  mkdir -p "$srcdir/build/"
+  R CMD INSTALL Lahman_14.0-0.tar.gz -l "$srcdir/build/"
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership "$srcdir/build/Lahman" "$pkgdir/usr/lib/R/library"
+  if [[ -f Lahman/LICENSE ]]; then
+    install -Dm644 Lahman/LICENSE "$pkgdir/usr/share/licenses/r-lahman/LICENSE"
+  fi
+}

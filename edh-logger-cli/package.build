@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=edh-logger-cli
+pkgver=0.5.2
+pkgrel=1
+pkgdesc="CLI to log MTG Commander games & view stats (edh --help for usage)"
+arch=(x86_64)
+url="https://github.com/GhelloZ/edh-logger-cli"
+license=(GPL-3.0-only)
+makedepends=(go make sqlite gcc)
+source=("https://github.com/GhelloZ/edh-logger-cli/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('4ad8e8c695ab47c7891c86f4174488d85edd3bba989d4ad743f1db3a0391cb0a')
+
+build() {
+  cd "edh-logger-cli-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-trimpath -buildmode=pie -mod=readonly -ldflags=-linkmode=external'
+  make clean
+  make
+}
+
+package() {
+  cd "edh-logger-cli-$pkgver"
+  install -Dm755 build/edh "$pkgdir/usr/bin/edh"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/edh-logger-cli/LICENSE"
+}

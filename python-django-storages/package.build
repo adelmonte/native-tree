@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-django-storages
+pkgver=1.14.6
+pkgrel=1
+pkgdesc="Support for many storage backends (S3, Libcloud, etc) in Django."
+arch=(any)
+url="https://github.com/jschneier/django-storages"
+license=(BSD)
+depends=(python-django)
+makedepends=(python-setuptools)
+optdepends=(
+  python-azure-storage-blob
+  python-boto3
+  python-dropbox
+  python-google-cloud-storage
+  python-apache-libcloud
+  python-paramiko
+)
+source=("https://github.com/jschneier/django-storages/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('e745687b4f39373592d2823a6e22278af458ded1587f1df5976ebd99f7607f99')
+
+build() {
+  cd "django-storages-$pkgver"
+  python setup.py build
+}
+
+package() {
+  cd "django-storages-$pkgver"
+  python setup.py install --root="$pkgdir/" --optimize=1
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-django-storages/LICENSE"
+  install -Dm644 CHANGELOG.rst -t "$pkgdir/usr/share/doc/python-django-storages/CHANGES"
+}

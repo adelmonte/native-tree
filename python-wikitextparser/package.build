@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-wikitextparser
+pkgver=3.0.1
+pkgrel=1
+pkgdesc="A simple parsing tool for MediaWiki's wikitext markup"
+arch=(any)
+url="https://github.com/5j9/wikitextparser"
+license=(GPL-3.0-or-later)
+depends=(python-regex python-wcwidth)
+makedepends=(python-build python-installer python-flit-core python-wheel)
+source=("wikitextparser-$pkgver.tar.gz::https://github.com/5j9/wikitextparser/archive/v$pkgver.tar.gz")
+sha512sums=('96216c99a38fb9982737fb4d056d0e7c6fefe5ddc8ceca64a45ee1b4e5b5ad229cbbeeeb30068c8b1651435cd4791a322c515c5227acdb00df8b9db288ea3130')
+
+build() {
+  cd "wikitextparser-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "wikitextparser-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/python-wikitextparser"
+}

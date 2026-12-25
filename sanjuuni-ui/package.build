@@ -1,0 +1,56 @@
+# Maintainer: adelmonte
+
+pkgname=sanjuuni-ui
+pkgver=0.5
+pkgrel=1
+pkgdesc="GUI tool for sanjuuni, which converts images and videos into a format that can be displayed in ComputerCraft."
+arch=(x86_64)
+url="https://github.com/MCJack123/sanjuuni-ui"
+license=(GPL)
+depends=(qt6-base ffmpeg poco zlib)
+makedepends=(opencl-clhpp imagemagick)
+optdepends=('ocl-icd: OpenCL GPU support')
+source=(
+  "sanjuuni-ui.tar.gz::https://github.com/MCJack123/sanjuuni-ui/archive/$pkgver.tar.gz"
+  "sanjuuni.tar.gz::https://github.com/MCJack123/sanjuuni/archive/$pkgver.tar.gz"
+  "sanjuuni-ui.desktop"
+)
+sha256sums=(
+  '2c2deabb0a97a234c948e6b63c8b9e13dd4661adf99a91d040dad517d7884495'
+  '1d9e8f69dd4eb1b4287e2a899eaecf0bde1a0367bd2f0f9643fff8aaa8ed0f93'
+  'e8d4f13fec8978d3f97fb8ab96a798dd35b0bb420456939611999c423cd2204f'
+)
+
+prepare() {
+  cp -R "sanjuuni-$pkgver/"* "sanjuuni-ui-$pkgver/sanjuuni/"
+}
+
+build() {
+  cd "sanjuuni-ui-$pkgver"
+  mkdir -p build
+  cd build
+  cmake ..
+  cmake --build .
+}
+
+package() {
+  cd "sanjuuni-ui-$pkgver"
+  install -Dm755 build/sanjuuni-ui "$pkgdir/usr/lib/sanjuuni-ui/sanjuuni-ui"
+  install -d "$pkgdir/usr/bin"
+  ln -s ../lib/sanjuuni-ui/sanjuuni-ui "$pkgdir/usr/bin/sanjuuni-ui"
+  install -Dm644 sanjuuni/32vid-player.lua "$pkgdir/usr/lib/sanjuuni-ui/32vid-player.lua"
+  install -Dm644 sanjuuni/32vid-player-mini.lua "$pkgdir/usr/lib/sanjuuni-ui/32vid-player-mini.lua"
+  install -Dm644 sanjuuni/bimg-player.lua "$pkgdir/usr/lib/sanjuuni-ui/bimg-player.lua"
+  install -Dm644 sanjuuni/raw-player.lua "$pkgdir/usr/lib/sanjuuni-ui/raw-player.lua"
+  install -Dm644 sanjuuni/websocket-player.lua "$pkgdir/usr/lib/sanjuuni-ui/websocket-player.lua"
+  install -Dm644 ../sanjuuni-ui.desktop "$pkgdir/usr/share/applications/sanjuuni-ui.desktop"
+  install -Dm644 icon.png "$pkgdir/usr/share/icons/hicolor/1024x1024/apps/sanjuuni-ui.png"
+  install -d "$pkgdir/usr/share/icons/hicolor/256x256/apps"
+  install -d "$pkgdir/usr/share/icons/hicolor/64x64/apps"
+  install -d "$pkgdir/usr/share/icons/hicolor/32x32/apps"
+  install -d "$pkgdir/usr/share/icons/hicolor/16x16/apps"
+  convert icon.png -size 256x256 "$pkgdir/usr/share/icons/hicolor/256x256/apps/sanjuuni-ui.png"
+  convert icon.png -size 64x64 "$pkgdir/usr/share/icons/hicolor/64x64/apps/sanjuuni-ui.png"
+  convert icon.png -size 32x32 "$pkgdir/usr/share/icons/hicolor/32x32/apps/sanjuuni-ui.png"
+  convert icon.png -size 16x16 "$pkgdir/usr/share/icons/hicolor/16x16/apps/sanjuuni-ui.png"
+}

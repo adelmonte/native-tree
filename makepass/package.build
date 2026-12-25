@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=makepass
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Yet another password generator written in Go."
+arch=(x86_64)
+url="https://github.com/core6quad/makepass"
+license=(MIT)
+makedepends=(go)
+source=("makepass-$pkgver.tar.gz::https://github.com/core6quad/makepass/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('2c975c38522c156235a101a92caf93a2c5a4129d1e0191d90711882f7effb4d9')
+
+prepare() {
+  cd "makepass-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "makepass-$pkgver"
+  go build -o makepass main.go
+}
+
+package() {
+  cd "makepass-$pkgver"
+  install -Dm755 makepass "$pkgdir/usr/bin/makepass"
+}

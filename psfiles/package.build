@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=psfiles
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="A CLI tool to monitor file system activity of a Linux process"
+arch=(x86_64)
+url="https://github.com/mukovnin/psfiles"
+license=(MIT)
+makedepends=(cmake)
+options=(zipman)
+source=("https://github.com/mukovnin/psfiles/archive/v$pkgver/psfiles-$pkgver.tar.gz")
+sha256sums=('8dd87c16383e4cd6c5f1cff70e5254be836cfda57471668ee5dcdb39fdce358d')
+
+build() {
+  cmake -B build -S "psfiles-$pkgver" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=None -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd "psfiles-$pkgver"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/psfiles/LICENSE"
+  install -Dm644 psfiles.1 -t "$pkgdir/usr/share/man/man1"
+}

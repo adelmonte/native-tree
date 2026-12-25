@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=sandlock
+pkgver=0.7.0
+pkgrel=1
+pkgdesc="A process-based sandbox for Linux, no container, no VM, no root."
+arch=(x86_64)
+url="https://github.com/multikernel/sandlock"
+license=(Apache)
+depends=(glibc libgcc)
+makedepends=(cargo)
+options=('!lto')
+source=("sandlock-$pkgver.tar.gz::https://github.com/multikernel/sandlock/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('663d79ab13400d48ab5d66bff867032cfa6affc8b8a27e2679018e5310beb97126be33cd6a2ac092fc684fb5cb73c404b5c788d90a129d86f285c45a06527678')
+
+prepare() {
+  cd "sandlock-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "sandlock-$pkgver"
+  cargo build --offline --release --locked
+}
+
+check() {
+  cd "sandlock-$pkgver"
+  cargo test --offline --release --locked
+}
+
+package() {
+  cd "sandlock-$pkgver"
+  install -Dm755 target/release/sandlock "$pkgdir/usr/bin/sandlock"
+  install -Dm755 target/release/libsandlock_ffi.so "$pkgdir/usr/lib/libsandlock_ffi.so"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/sandlock/LICENSE"
+}

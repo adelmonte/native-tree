@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-ziafont
+pkgver=0.11
+pkgrel=1
+pkgdesc="Convert TTF/OTF font glyphs to SVG paths"
+arch=(any)
+url="https://ziafont.readthedocs.io/"
+license=(MIT)
+depends=(python)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/z/ziafont/ziafont-$pkgver.tar.gz")
+sha256sums=('b2a9991948b232640215236efdf603f372403b0e000598971a84cae35880d50c')
+
+build() {
+  cd ziafont-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd ziafont-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

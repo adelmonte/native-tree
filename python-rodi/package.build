@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=python-rodi
+pkgver=2.1.0
+pkgrel=1
+pkgdesc="Implementation of dependency injection for Python 3"
+arch=(any)
+url="https://pypi.org/project/rodi"
+license=(MIT)
+depends=(python python-typing_extensions)
+makedepends=(
+  flake8
+  mypy
+  python-black
+  python-flake8-black
+  python-isort
+  python-build
+  python-hatchling
+  python-installer
+  python-wheel
+  python-setuptools
+)
+options=('!strip')
+source=("rodi-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/r/rodi/rodi-$pkgver.tar.gz")
+sha256sums=('7e1548361dcff5eb5e5228c752ed9a3ac1535cbdc1ba0561deeb63b686f069c5')
+
+build() {
+  cd "rodi-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "rodi-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-rodi/"
+}

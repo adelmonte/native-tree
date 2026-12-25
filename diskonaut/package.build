@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=diskonaut
+pkgver=0.11.0
+pkgrel=1
+pkgdesc="TUI disk space navigator written in rust"
+arch=(x86_64)
+url="https://github.com/imsnif/diskonaut"
+license=(MIT)
+makedepends=(cargo rust)
+source=("https://github.com/imsnif/diskonaut/archive/$pkgver/diskonaut-$pkgver.tar.gz")
+b2sums=('20d4fbd713c82dd19901574361d80161e717eaefcf4568a9b1b52723f235b94999dc1579ad37461013661de7be569e7608a0c63de576bf9fa59d6d897f725aa6')
+
+prepare() {
+  cd diskonaut-$pkgver
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd diskonaut-$pkgver
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd diskonaut-$pkgver
+  cargo test --locked --offline
+}
+
+package() {
+  cd diskonaut-$pkgver
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

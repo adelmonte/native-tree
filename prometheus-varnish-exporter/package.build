@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: prometheus-varnish-exporter
+
+pkgname=prometheus-varnish-exporter
+pkgver=1.6.1
+pkgrel=1
+pkgdesc="Varnish exporter for Prometheus"
+arch=(x86_64)
+url="https://github.com/jonnenauha/prometheus_varnish_exporter"
+license=(MIT)
+depends=(glibc)
+makedepends=(go git)
+optdepends=('varnish: For execution towards a local varnish')
+backup=(etc/conf.d/prometheus-varnish-exporter)
+options=('!lto')
+source=("git+https://github.com/jonnenauha/prometheus_varnish_exporter#commit=88a7ace6e2128d902f8d54f4ca053d48881f0c7c")
+sha512sums=('9e6bc1a906d7462ec5107aaad29f82dea83c2cda35764fb05ea6c26321586ff3661b05198438cdb19f74a3be67d27cd1e1c3439ff8e5fad77a9efd8b1302e486')
+
+prepare() {
+  cd prometheus_varnish_exporter
+  go mod download -modcacherw
+}
+
+build() {
+  cd prometheus_varnish_exporter
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ .
+}
+
+package() {
+  cd prometheus_varnish_exporter
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

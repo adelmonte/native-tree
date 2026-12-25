@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=python-pydantic-extra-types
+pkgver=2.11.2
+pkgrel=1
+pkgdesc="Extra pydantic types"
+arch=(any)
+url="https://github.com/pydantic/pydantic-extra-types"
+license=(MIT)
+depends=(python python-pydantic python-pydantic-core)
+makedepends=(python-build python-hatchling python-installer)
+optdepends=(
+  'python-cron-converter: for cron support'
+  'python-pendulum: for datetime support'
+  'python-phonenumbers: for phone number support'
+  'python-pycountry: for country code support'
+  'python-pymongo: for MongoDB support'
+  'python-pytz: for timezone support'
+  'python-semver: for semantic versioning support'
+  'python-tzdata: for timezone support'
+  'python-ulid: for ULID support'
+)
+source=("https://files.pythonhosted.org/packages/source/p/pydantic-extra-types/pydantic_extra_types-$pkgver.tar.gz")
+sha256sums=('3a2b83b61fe920925688e7838b59caa90a45637d1dbba2b1364b8d1f7ff72a0a')
+
+build() {
+  cd pydantic_extra_types-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pydantic_extra_types-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

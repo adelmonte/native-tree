@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-ntlm
+pkgver=1.09
+pkgrel=1
+pkgdesc="Perl/CPAN module NTLM"
+arch=(any)
+url="https://metacpan.org/release/NTLM"
+license=(GPL)
+depends=(perl)
+makedepends=(perl-digest-hmac)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/N/NB/NBEBOUT/NTLM-$pkgver.tar.gz")
+sha256sums=('c823e30cda76bc15636e584302c960e2b5eeef9517c2448f7454498893151f85')
+
+build() {
+  cd NTLM-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd NTLM-$pkgver
+  make test
+}
+
+package() {
+  cd NTLM-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 COPYING-Artistic COPYING-GPL -t "$pkgdir/usr/share/licenses/$pkgname"
+}

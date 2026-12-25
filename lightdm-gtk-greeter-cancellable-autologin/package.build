@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=lightdm-gtk-greeter-cancellable-autologin
+pkgver=2.0.9
+pkgrel=1
+epoch=1
+pkgdesc="GTK+ greeter for LightDM with cancellable autologin patch"
+arch=(x86_64)
+url="https://github.com/pezcurrel/lightdm-gtk-greeter-with-cancellable-autologin"
+license=(GPL-3.0-or-later)
+depends=(gtk3 lightdm)
+makedepends=(exo git gobject-introspection intltool xfce4-dev-tools)
+provides=(lightdm-gtk-greeter)
+conflicts=(lightdm-gtk-greeter lightdm-gtk-greeter-git)
+backup=(etc/lightdm/lightdm-gtk-greeter.conf)
+source=("git+https://github.com/pezcurrel/lightdm-gtk-greeter-with-cancellable-autologin.git#commit=d80b8ebe844c8a94e70cc38ba5a100f590c19c62")
+sha256sums=('SKIP')
+
+prepare() {
+  cd lightdm-gtk-greeter-with-cancellable-autologin
+  NOCONFIGURE=1 ./autogen.sh
+}
+
+build() {
+  cd lightdm-gtk-greeter-with-cancellable-autologin
+  ./configure --prefix=/usr --libexecdir=/usr/lib/lightdm --sbindir=/usr/bin --sysconfdir=/etc \
+    --with-libxklavier --enable-kill-on-sigterm --disable-at-spi-command \
+    --disable-indicator-services-command --disable-libido --disable-libindicator --disable-static
+  make
+}
+
+package() {
+  make DESTDIR="$pkgdir" -C lightdm-gtk-greeter-with-cancellable-autologin install
+}

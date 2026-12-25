@@ -1,0 +1,57 @@
+# Maintainer: adelmonte
+
+pkgname=xnconvert
+pkgver=1.118.0
+pkgrel=1
+pkgdesc="Batch image converter and resizer"
+arch=(x86_64)
+url="https://www.xnview.com/en/xnconvert/"
+license=(LicenseRef-XnSoft-EULA)
+depends=(
+  libglvnd-glx
+  coreutils
+  dbus
+  fontconfig
+  freetype2
+  glib2
+  glibc
+  hicolor-icon-theme
+  krb5
+  libdrm
+  libgcc
+  libglvnd
+  libstdc++
+  libx11
+  libxcb
+  libxkbcommon
+  libxkbcommon-x11
+  wayland
+  xcb-util
+  xcb-util-cursor
+  xcb-util-image
+  xcb-util-keysyms
+  xcb-util-renderutil
+  xcb-util-wm
+  zlib
+  zstd
+)
+optdepends=('gtk3: GTK desktop integration')
+options=('!strip')
+source=(
+  "https://download.xnview.com/versions/XnConvert/XnConvert-$pkgver-linux-x64.tgz"
+  "xnconvert.desktop"
+)
+sha256sums=(
+  'b1678a13bb1dc232be5b118b79fe11dda887e0431294269e3a0fde2ed3ea377f'
+  '9fcbb276b849630afb8b4c1b5d6fb8a5abfced17e25ee8ae5372c0f0f7f367c9'
+)
+
+package() {
+  install -d "$pkgdir/opt/xnconvert" "$pkgdir/usr/bin"
+  cp -a --no-preserve=ownership "$srcdir/XnConvert/." "$pkgdir/opt/xnconvert/"
+  rm "$pkgdir/opt/xnconvert/XnConvert.desktop"
+  ln -s /opt/xnconvert/xnconvert.sh "$pkgdir/usr/bin/xnconvert"
+  install -Dm644 "$srcdir/xnconvert.desktop" "$pkgdir/usr/share/applications/xnconvert.desktop"
+  install -Dm644 "$srcdir/XnConvert/license.txt" "$pkgdir/usr/share/licenses/xnconvert/LICENSE"
+  install -Dm644 "$srcdir/XnConvert/xnconvert.png" "$pkgdir/usr/share/icons/hicolor/64x64/apps/xnconvert.png"
+}

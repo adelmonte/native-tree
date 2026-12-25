@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=draw-on-screen
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Draw on screen"
+arch=(x86_64)
+url="https://github.com/enheit/drawonscreen_rust"
+license=(MIT)
+makedepends=(rust cargo git)
+source=("git+https://github.com/enheit/drawonscreen_rust.git#commit=bc8d30efe93d654463b391a7bbd3f847ff1e3e7b")
+sha256sums=('SKIP')
+
+prepare() {
+  cd drawonscreen_rust
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd drawonscreen_rust
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd drawonscreen_rust
+  install -Dm755 target/release/drawonscreen_rust "$pkgdir/usr/bin/drawonscreen_rust"
+}

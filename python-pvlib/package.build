@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-pvlib
+pkgver=0.15.2
+pkgrel=1
+pkgdesc="Simulate the performance of photovoltaic energy systems"
+arch=(x86_64)
+url="https://pvlib-python.readthedocs.io"
+license=(BSD-3-Clause)
+depends=(
+  python
+  python-h5py
+  python-numpy
+  python-pandas
+  python-pytz
+  python-requests
+  python-scipy
+)
+makedepends=(python-setuptools python-setuptools-scm python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/p/pvlib/pvlib-$pkgver.tar.gz")
+sha256sums=('cedec65f6536a21ea64351e651896e849ac95cb5423b5c196262958b40cfac15')
+
+build() {
+  cd pvlib-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pvlib-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

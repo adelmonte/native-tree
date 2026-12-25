@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-pygraphviz
+pkgver=2.0.4
+pkgrel=1
+pkgdesc="Python interface to Graphviz"
+arch=(x86_64)
+url="https://pygraphviz.github.io"
+license=(BSD-3-Clause)
+depends=(graphviz python glibc)
+makedepends=(git python-build python-installer python-setuptools python-wheel swig)
+source=("https://files.pythonhosted.org/packages/source/p/pygraphviz/pygraphviz-$pkgver.tar.gz")
+sha256sums=('510164db9abc5b7ffd79007ed94638958c0190c8206853b07dda05fa1050b829')
+
+build() {
+  cd pygraphviz-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pygraphviz-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE LICENSE.graphviz -t "$pkgdir/usr/share/licenses/$pkgname"
+}

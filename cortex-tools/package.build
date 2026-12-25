@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=cortex-tools
+pkgver=0.22.0
+pkgrel=1
+pkgdesc="Tools used for interacting with Cortex, a Prometheus-compatible server"
+arch=(x86_64)
+url="https://github.com/grafana-cold-storage/cortex-tools"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/cortexproject/cortex-tools.git#commit=ba657064e04be63ef26701774f78bec3c3ae1c79")
+sha256sums=('SKIP')
+
+build() {
+  cd cortex-tools
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=vendor -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./cmd/benchtool ./cmd/cortextool ./cmd/e2ealerting ./cmd/logtool
+}
+
+package() {
+  cd cortex-tools
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

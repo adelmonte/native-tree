@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=python-jaraco.logging
+pkgver=3.4.0
+pkgrel=1
+pkgdesc="Quickly solicit log level info from command-line parameters"
+arch=(any)
+url="https://github.com/jaraco/jaraco.logging"
+license=(MIT)
+depends=(python python-tempora)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-toml
+  python-wheel
+)
+conflicts=(python-jaraco)
+source=("https://files.pythonhosted.org/packages/source/j/jaraco.logging/jaraco_logging-$pkgver.tar.gz")
+sha256sums=('e7d6dc8368477ce69eb1d6ed851d805896a1ca942ce3fd1773580311b0b775fb')
+
+build() {
+  cd jaraco_logging-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd jaraco_logging-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

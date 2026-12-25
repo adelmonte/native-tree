@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=python-proxy.py
+pkgver=2.4.10
+pkgrel=1
+pkgdesc="Lightweight HTTP, HTTPS, HTTP2 and WebSockets proxy server"
+arch=(any)
+url="https://github.com/abhinavsingh/proxy.py"
+license=(BSD-3-Clause)
+depends=(python)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+optdepends=(
+  'python-httpx: Cloudflare DNS resolver plugin support'
+  'python-paramiko: proxy over SSH tunnel support'
+)
+source=("https://files.pythonhosted.org/packages/source/p/proxy.py/proxy_py-$pkgver.tar.gz")
+sha256sums=('41b9e9d3aae6f80e2304d3726e8e9c583a510d8de224eada53d115f48a63a9ce')
+
+build() {
+  cd proxy_py-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd proxy_py-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

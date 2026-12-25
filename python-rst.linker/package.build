@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-rst.linker
+pkgver=2.6.0
+pkgrel=1
+pkgdesc="Tools for adding metadata and hyperlinks to reStructuredText"
+arch=(any)
+url="https://github.com/jaraco/rst.linker"
+license=(MIT)
+depends=(python-jaraco.vcs python-jaraco.context python-six)
+makedepends=(python-build python-installer python-setuptools-scm python-wheel)
+source=("rst.linker-$pkgver.tar.gz::https://github.com/jaraco/rst.linker/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('0f45f2542e0888ebc6b611291ad7ee80448d3cf70b24cf587dabe5ca189cc8b5')
+
+prepare() {
+  cd "rst.linker-$pkgver"
+  sed -i /pytest-cov/d pyproject.toml
+}
+
+build() {
+  cd "rst.linker-$pkgver"
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  cd "rst.linker-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-rst.linker/"
+}

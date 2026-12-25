@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=uuu
+pkgver=1.5.243
+pkgrel=1
+pkgdesc="Universal Update Utility for deploying images to Freescale/NXP i.MX chips"
+arch=(x86_64)
+url="https://github.com/nxp-imx/mfgtools"
+license=(BSD-3-Clause)
+depends=(bzip2 libusb openssl tinyxml2 zlib zstd)
+makedepends=(cmake)
+provides=(mfgtools)
+conflicts=(mfgtools mfgtools-git mfgtools-git-noproxy)
+source=("uuu-$pkgver.tar.gz::https://github.com/nxp-imx/mfgtools/releases/download/uuu_$pkgver/uuu_source-uuu_$pkgver.tar.gz")
+sha256sums=('dee3be0f337c631bf93232f5ea42440f07782ce005c9219a14731d66bbe83658')
+
+prepare() {
+  rm -rf "uuu-uuu_$pkgver/"{bzip2,libusb,msvc,zlib}
+}
+
+build() {
+  export CXXFLAGS=" -ffile-prefix-map=$srcdir=/usr/src/uuu"
+  cmake -B build -S "uuu-uuu_$pkgver" -W no-dev -D CMAKE_BUILD_TYPE=None -D CMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 "uuu-uuu_$pkgver/LICENSE" "$pkgdir/usr/share/licenses/uuu/LICENSE"
+}

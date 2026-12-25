@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=prometheus-flow-exporter
+pkgver=1.1.1
+pkgrel=1
+pkgdesc="Export network flows from kafka to Prometheus"
+arch=(x86_64)
+url="https://github.com/neptune-networks/flow-exporter"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/neptune-networks/flow-exporter.git#commit=7020c7aca4affe3cf9d5ad038911ae82ff1fd150")
+sha256sums=('SKIP')
+
+prepare() {
+  cd flow-exporter
+  go mod download -modcacherw
+}
+
+build() {
+  cd flow-exporter
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd flow-exporter
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

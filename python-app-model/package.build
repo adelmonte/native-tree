@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-app-model
+pkgver=0.5.1
+pkgrel=1
+pkgdesc="Module to implement generic application schema"
+arch=(any)
+url="https://github.com/pyapp-kit/app-model"
+license=(BSD-3-Clause)
+depends=(
+  python
+  python-psygnal
+  python-pydantic
+  python-pydantic-compat
+  python-in-n-out
+  python-typing_extensions
+)
+makedepends=(python-hatch-vcs python-hatchling git python-build python-installer)
+source=("git+https://github.com/pyapp-kit/app-model.git#commit=ec8e43d0efce579ee6fa64f302c5ded3913403e8")
+sha256sums=('SKIP')
+
+build() {
+  cd app-model
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd app-model
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=python-kifield
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="Utility for manipulating part fields in KiCad schematic files or libraries"
+arch=(any)
+url="https://github.com/devbisme/KiField"
+license=(MIT)
+depends=(python python-openpyxl python-sexpdata)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+checkdepends=(python-hypothesis python-pytest)
+source=("https://files.pythonhosted.org/packages/source/k/kifield/kifield-$pkgver.tar.gz")
+sha256sums=('8042b37bc29d597d8f0760355c07022466bd849bb6b0a1cb56108bac769c2d59')
+
+prepare() {
+  cd "kifield-$pkgver"
+  sed -i '/from future import standard_library/d; /standard_library.install_aliases()/d' \
+    kifield/__main__.py kifield/kifield.py
+  sed -i '/"future >= /d; s/"sexpdata == 1.0.0"/"sexpdata"/' setup.py
+}
+
+build() {
+  cd "kifield-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "kifield-$pkgver"
+  python -m installer --destdir=test_dir dist/*.whl
+  PYTHONPATH="$PWD/test_dir/$(python -c 'import site; print(site.getsitepackages()[0])')" python \
+    -m pytest tests/unit
+}
+
+package() {
+  cd "kifield-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-kifield/"
+}

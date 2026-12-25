@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-parfive
+pkgver=2.3.1
+pkgrel=1
+pkgdesc="HTTP and FTP parallel file downloader"
+arch=(any)
+url="https://parfive.readthedocs.io/"
+license=(MIT)
+depends=(python python-aiohttp python-tqdm)
+makedepends=(python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/Cadair/parfive.git#commit=98e19bee779dfe71982cf7cfc3e4651eb7e2febe")
+sha256sums=('SKIP')
+
+build() {
+  cd parfive
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd parfive
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

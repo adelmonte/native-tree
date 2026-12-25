@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-aiodns
+pkgver=4.0.4
+pkgrel=1
+pkgdesc="Simple DNS resolver for asyncio"
+arch=(any)
+url="https://github.com/saghul/aiodns"
+license=(MIT)
+depends=(python-pycares)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/a/aiodns/aiodns-$pkgver.tar.gz")
+sha256sums=('cb10e0c0d2591636716ad2fe402e977c16d71bdaf76bb8cb49e8a6633596f736')
+
+build() {
+  cd aiodns-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd aiodns-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

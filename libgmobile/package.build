@@ -7,6 +7,8 @@ pkgdesc='Functions useful in mobile related, glib based projects'
 arch=(x86_64)
 url='https://gitlab.gnome.org/World/Phosh/gmobile'
 license=('LGPL-2.1-or-later AND GPL-3.0-or-later')
+choices=('+doc: its documentation'
+         '+man: its manual pages')
 depends=(
   libgcc
   glib2
@@ -14,11 +16,11 @@ depends=(
   json-glib
 )
 makedepends=(
-  gi-docgen
+  $(pick doc gi-docgen)
   git
   gobject-introspection
   meson
-  python-docutils
+  $(pick man python-docutils)
   vala
 )
 source=("git+https://gitlab.gnome.org/World/Phosh/gmobile.git?signed#tag=v$pkgver")
@@ -27,8 +29,8 @@ validpgpkeys=(0DB3932762F78E592F6522AFBB5A2C77584122D3) # Guido Günther
 
 build() {
   buildbot-meson gmobile build \
-    -D gtk_doc=true \
-    -D man=true
+    -D $(pick doc gtk_doc=true gtk_doc=false) \
+    -D $(pick man man=true man=false)
   meson compile -C build
 }
 

@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=raspotify-bin
+pkgver=0.48.0
+pkgrel=1
+pkgdesc="A Spotify Connect client that mostly Just Works (librespot)"
+arch=(x86_64)
+url="https://dtcooper.github.io/raspotify"
+license=(MIT)
+depends=(alsa-lib gcc-libs libpulse bash glibc)
+optdepends=(avahi)
+provides=(raspotify)
+conflicts=(raspotify)
+backup=(etc/raspotify/conf)
+source=("https://github.com/dtcooper/raspotify/releases/download/$pkgver/raspotify_$pkgver.librespot.v0.8.0-d36f9f1_amd64.deb")
+sha256sums=('693d07c3fc6c71b5ce978cc189276c10d02635d1020b4570dc71c2c60be3d683')
+
+package() {
+  bsdtar --no-same-owner -xpJf data.tar.xz -C "$pkgdir"
+  mv "$pkgdir/lib" "$pkgdir/usr"
+  install -Dm644 "$pkgdir/usr/share/doc/raspotify/"*copyright -t "$pkgdir/usr/share/licenses/raspotify-bin"
+  chmod 600 "$pkgdir/etc/raspotify"
+}

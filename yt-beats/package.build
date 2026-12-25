@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=yt-beats
+pkgver=0.0.16
+pkgrel=1
+pkgdesc="The minimal, cross-platform terminal music player for YouTube and local audio"
+arch=(any)
+url="https://github.com/krishnakanthb13/yt-beats"
+license=(GPL-3.0)
+depends=(bash python yt-dlp python-requests python-textual python-mpv-jsonipc)
+makedepends=(sed)
+source=("yt-beats-$pkgver.tgz::https://github.com/krishnakanthb13/yt-beats/archive//v$pkgver.tar.gz")
+sha256sums=('e04853bf4edc2992ef87fc28a6cd8ef1f1f46b8a88e9e498d016c2280db82f3f')
+
+package() {
+  cd "yt-beats-$pkgver/"
+  sed -i '2s/$/\ncd "$(dirname "$(realpath -- "$0")")"\n/' YT-Beats.sh
+  install -d "$pkgdir/opt/yt-beats"
+  cp -rf ./* "$pkgdir/opt/yt-beats/"
+  install -d "$pkgdir/usr/bin"
+  chmod +x "$pkgdir/opt/yt-beats/YT-Beats.sh"
+  ln -sf /opt/yt-beats/YT-Beats.sh "$pkgdir/usr/bin/yt-beats"
+  install -d "$pkgdir/usr/share/doc/yt-beats"
+  ln -sf /opt/yt-beats/README.md "$pkgdir/usr/share/doc/yt-beats/README.md"
+  install -d "$pkgdir/usr/share/licenses/yt-beats"
+  ln -sf /opt/yt-beats/LICENSE "$pkgdir/usr/share/licenses/yt-beats/LICENSE"
+}

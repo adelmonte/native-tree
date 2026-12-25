@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=rusticprofile
+pkgver=0.2.74
+pkgrel=1
+pkgdesc="A local, per-machine scheduler and orchestrator for rustic backups"
+arch=(x86_64)
+url="https://github.com/l1a/rusticprofile"
+license=(GPL-3.0-or-later)
+depends=(gcc-libs rustic)
+makedepends=(cargo)
+source=("rusticprofile-$pkgver.tar.gz::https://github.com/l1a/rusticprofile/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('38d3ff30c6e2aa644f148189bae5550a7b0ef30b315c1f4ce9a45f26552380a2')
+
+prepare() {
+  cd "rusticprofile-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "rusticprofile-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+  ./target/release/rusticprofile --completions bash > "$srcdir/rusticprofile.bash"
+  ./target/release/rusticprofile --completions zsh > "$srcdir/_rusticprofile"
+  ./target/release/rusticprofile --completions fish > "$srcdir/rusticprofile.fish"
+  ./target/release/rusticprofile --completions nushell > "$srcdir/50rusticprofile-completions.nu"
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "rusticprofile-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "rusticprofile-$pkgver"
+  install -Dm755 target/release/rusticprofile "$pkgdir/usr/bin/rusticprofile"
+  install -Dm644 docs/rusticprofile.1 "$pkgdir/usr/share/man/man1/rusticprofile.1"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/rusticprofile/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/rusticprofile/LICENSE"
+  install -Dm644 "$srcdir/rusticprofile.bash" "$pkgdir/usr/share/bash-completion/completions/rusticprofile"
+  install -Dm644 "$srcdir/_rusticprofile" "$pkgdir/usr/share/zsh/site-functions/_rusticprofile"
+  install -Dm644 "$srcdir/rusticprofile.fish" "$pkgdir/usr/share/fish/vendor_completions.d/rusticprofile.fish"
+  install -Dm644 "$srcdir/50rusticprofile-completions.nu" \
+    "$pkgdir/usr/share/nushell/vendor/autoload/50rusticprofile-completions.nu"
+}

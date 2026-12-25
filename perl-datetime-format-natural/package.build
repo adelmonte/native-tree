@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgname=perl-datetime-format-natural
+pkgver=1.27
+pkgrel=1
+pkgdesc="Parse informal natural language date/time strings"
+arch=(any)
+url="https://metacpan.org/dist/DateTime-Format-Natural"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(
+  perl-boolean
+  perl-clone
+  perl-datetime
+  perl-datetime-hires
+  perl-datetime-timezone
+  perl-params-validate
+  perl-scalar-list-utils
+)
+makedepends=(perl-module-build)
+checkdepends=(perl-module-util perl-test-mocktime-hires)
+optdepends=(perl-date-calc perl-datetime-calendar-julian)
+options=('!emptydirs')
+source=("perl-datetime-format-natural-$pkgver.tar.gz::https://cpan.metacpan.org/authors/id/S/SC/SCHUBIGER/DateTime-Format-Natural-$pkgver.tar.gz")
+sha256sums=('077ea2321a83b2481edb0efeeecfb7e8aefe6140988a171dd09caba06e757d5c')
+
+build() {
+  cd "DateTime-Format-Natural-$pkgver"
+  unset PERL_MB_OPT PERL5LIB PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  export MODULEBUILDRC=/dev/null
+  perl Build.PL --create_packlist=0
+  ./Build
+}
+
+check() {
+  export PERL_MM_USE_DEFAULT=1
+  export MODULEBUILDRC=/dev/null
+  cd "DateTime-Format-Natural-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  ./Build test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export MODULEBUILDRC=/dev/null
+  cd "DateTime-Format-Natural-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  ./Build install --installdirs=vendor --destdir="$pkgdir"
+}

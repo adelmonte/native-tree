@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-extutils-cchecker
+pkgver=0.12
+pkgrel=1
+pkgdesc="configure-time utilities for using C headers, libraries, or OS features"
+arch=(any)
+url="https://metacpan.org/release/ExtUtils-CChecker"
+license=(PerlArtistic GPL)
+depends=(perl perl-extutils-cbuilder)
+makedepends=(perl-test-exception perl-test-fatal perl-module-build)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/P/PE/PEVANS/ExtUtils-CChecker-$pkgver.tar.gz")
+sha256sums=('8b87d145337dec1ee754d30871d0b105c180ad4c92c7dc0c7fadd76cec8c57d3')
+
+build() {
+  cd ExtUtils-CChecker-$pkgver
+  perl Build.PL installdirs=vendor
+  ./Build
+}
+
+check() {
+  cd ExtUtils-CChecker-$pkgver
+  ./Build test
+}
+
+package() {
+  cd ExtUtils-CChecker-$pkgver
+  ./Build install destdir="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

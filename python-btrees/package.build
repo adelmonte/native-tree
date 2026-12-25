@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-btrees
+pkgver=6.5
+pkgrel=1
+pkgdesc="Scalable persistent object containers"
+arch=(x86_64)
+url="https://github.com/zopefoundation/btrees"
+license=(ZPL-2.1)
+depends=(python-persistent python-zope-interface)
+makedepends=(git python-setuptools python-build python-wheel python-installer)
+source=("https://files.pythonhosted.org/packages/source/b/BTrees/btrees-$pkgver.tar.gz")
+sha256sums=('1876cad0ebcac3f68dadcdca8018ea6cb76b334f9991a73aa85cbb0cb8fd8cf0')
+
+build() {
+  cd btrees-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd btrees-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 COPYRIGHT.txt LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

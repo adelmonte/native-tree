@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=perl-module-install
+pkgver=1.21
+pkgrel=1
+pkgdesc="Module::Install - Standalone, extensible Perl module installer"
+arch=(any)
+url="https://search.cpan.org/dist/Module-Install"
+license=(PerlArtistic GPL)
+depends=(
+  perl-file-remove
+  perl-json
+  perl-module-build
+  perl-module-scandeps
+  perl-par-dist
+  perl-yaml-tiny
+)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/E/ET/ETHER/Module-Install-$pkgver.tar.gz")
+sha256sums=('fbf91007f30565f3920e106055fd0d4287981d5e7dad8b35323ce4b733f15a7b')
+
+build() {
+  cd Module-Install-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Module-Install-$pkgver
+  make test
+}
+
+package() {
+  cd Module-Install-$pkgver
+  make install DESTDIR="$pkgdir"
+}

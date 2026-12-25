@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=zelda64recomp-bin
+pkgver=1.2.2
+pkgrel=1
+pkgdesc="Static recompilation of Majora's Mask for PC"
+arch=(x86_64)
+url="https://github.com/Mr-Wiseguy/Zelda64Recomp"
+license=(GPL3)
+depends=(freetype2 gtk3 libx11 libxrandr sdl2 vulkan-driver)
+makedepends=(unzip)
+source=(
+  "Zelda64Recompiled-v$pkgver.zip::https://github.com/Mr-Wiseguy/Zelda64Recomp/releases/download/v$pkgver/Zelda64Recompiled-v$pkgver-Linux-X64.zip"
+  "zelda64recomp.desktop"
+)
+sha256sums=(
+  'de8b19cdb4e3ad0c10fd6d8127f7a6cc2a9eba106d89c753439178b718887c42'
+  '78e993db9ddfca475599da78ccbef6140de6267de0f1da8917507e7cab3d872e'
+)
+
+prepare() {
+  unzip "Zelda64Recompiled-v$pkgver.zip"
+  tar xf Zelda64Recompiled.tar.gz
+}
+
+package() {
+  install -d "$pkgdir/usr/bin"
+  install -Dm755 "$srcdir/Zelda64Recompiled" "$pkgdir/opt/zelda64recomp-bin/zelda64recomp"
+  install -Dm644 "$srcdir/zelda64recomp.desktop" -t "$pkgdir/usr/share/applications/"
+  cp -r --preserve=mode "$srcdir/assets" "$pkgdir/opt/zelda64recomp-bin"
+  install -Dm644 "$srcdir/assets/mm-clipped.svg" "$pkgdir/usr/share/pixmaps/zelda64recomp.svg"
+  echo '#!/usr/bin/env bash
+    cd /opt/zelda64recomp-bin
+    ./zelda64recomp' > zelda64recomp-bin.sh
+  install -Dm755 zelda64recomp-bin.sh "$pkgdir/usr/bin/zelda64recomp"
+}

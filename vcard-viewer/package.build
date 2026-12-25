@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=vcard-viewer
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="Command-line vCard tool that parses and displays vCards"
+arch=(x86_64)
+url="https://github.com/affolter-engineering/vcard-viewer"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/affolter-engineering/vcard-viewer.git#commit=9b030e8556f0f90a8762c1be25d8041800716255")
+sha256sums=('SKIP')
+
+prepare() {
+  cd vcard-viewer
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd vcard-viewer
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd vcard-viewer
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

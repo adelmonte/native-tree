@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-httptools
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="Fast HTTP parser"
+arch=(x86_64)
+url="https://github.com/MagicStack/httptools"
+license=(MIT)
+depends=(python llhttp)
+makedepends=(cython git python-setuptools python-wheel python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/h/httptools/httptools-$pkgver.tar.gz")
+sha256sums=('6b2a32f18d97e16e90827d7a819ffa8dbd8cc245fc4e1fa9d1095b54ef4bd999')
+
+build() {
+  cd httptools-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd httptools-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

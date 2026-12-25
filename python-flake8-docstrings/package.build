@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-flake8-docstrings
+pkgver=1.7.0
+pkgrel=1
+pkgdesc="Plugin to flake8 to include checks provided by pydocstyle"
+arch=(any)
+url="https://github.com/pycqa/flake8-docstrings"
+license=(MIT)
+depends=(python flake8 python-pydocstyle)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/f/flake8-docstrings/flake8_docstrings-$pkgver.tar.gz")
+sha256sums=('4c8cc748dc16e6869728699e5d0d685da9a10b0ea718e090b1ba088e67a941af')
+
+build() {
+  cd flake8_docstrings-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd flake8_docstrings-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

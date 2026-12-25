@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=fafinder
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="A fast, verb-driven file finder — powered by the NEMESIS ENGINE"
+arch=(x86_64)
+url="https://github.com/VanHoney-ltd/fafinder"
+license=(MIT)
+makedepends=(rust cargo)
+source=("fafinder-$pkgver.tar.gz::https://github.com/VanHoney-ltd/fafinder/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('381026140d4f2e97eb33448190f588e0e2b91eb3556facee8e073df51df7248b')
+
+prepare() {
+  cd "fafinder-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "fafinder-$pkgver"
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd "fafinder-$pkgver"
+  install -Dm755 target/release/fafinder "$pkgdir/usr/bin/fafinder"
+  for verb in scan look hunt dig seek peek; do
+    ln -sf fafinder "$pkgdir/usr/bin/$verb"
+  done
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/fafinder/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/fafinder/README.md"
+}

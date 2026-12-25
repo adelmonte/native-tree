@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=python-bugsnag
+pkgver=4.9.2
+pkgrel=1
+pkgdesc="Automatic error monitoring for Django, Flask, Tornado, and more"
+arch=(any)
+url="https://github.com/bugsnag/bugsnag-python"
+license=(MIT)
+depends=(python-webob)
+makedepends=(python-setuptools python-build python-installer python-wheel)
+checkdepends=(
+  python-bottle
+  python-blinker
+  python-django
+  python-httpx
+  python-pytest
+  python-starlette
+  python-typing_extensions
+  python-webtest
+)
+optdepends=('python-flask: Flask integration' 'python-blinker: Flask integration')
+source=("python-bugsnag-$pkgver.tar.gz::https://github.com/bugsnag/bugsnag-python/archive/v$pkgver.tar.gz")
+sha256sums=('a1bb7c1abaa0981ae390a6889c3038ce58652e10d80dd7dbc24bf7417c18ba93')
+
+build() {
+  cd "bugsnag-python-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "bugsnag-python-$pkgver"
+  pytest -x --ignore=tests/integrations -o addopts=
+}
+
+package() {
+  cd "bugsnag-python-$pkgver"
+  python -m installer --destdir="$pkgdir/" dist/*.whl
+  install -d "$pkgdir/usr/share/licenses/python-bugsnag/"
+  ln -s \
+    "$(python -c 'import site; print(site.getsitepackages()[0])')/bugsnag-$pkgver.dist-info/licenses/LICENSE.txt" \
+    "$pkgdir/usr/share/licenses/python-bugsnag/LICENSE"
+}

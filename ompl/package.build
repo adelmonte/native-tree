@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=ompl
+pkgver=2.0.3
+pkgrel=1
+pkgdesc="The Open Motion Planning Library (OMPL) consists of many state-of-the-art sampling-based motion planning algorithms"
+arch=(x86_64)
+url="http://ompl.kavrakilab.org/"
+license=(BSD)
+depends=(boost-libs eigen)
+makedepends=(boost cmake ninja pkgconf)
+optdepends=(
+  'ode: Plan using the Open Dynamics Engine'
+  'spot: Used for constructing finite automata from LTL formulae'
+  'morse-simulator-git: MORSE simulation engine OMPL plugin'
+  'triangle: Used to create triangular decompositions of polygonal 2D environments'
+  'flann: Additional nearest-neighbor query backend'
+  'r: Running Planner Arena locally'
+)
+conflicts=(ompl-git)
+source=("https://github.com/ompl/ompl/archive/$pkgver.tar.gz")
+sha512sums=('93f1e07fbbb6cb9279060492ef1e03079db40ae2cedf76fe5860c129793337fb1b2b17c872eb579eedacb898daa506838f59bc318b1a673269a076f3dfa32595')
+
+build() {
+  cd "ompl-$pkgver"
+  mkdir -p build
+  cd build
+  cmake -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_EXE_LINKER_FLAGS=-llz4 -DOMPL_REGISTRATION=Off -DOMPL_BUILD_VAMP=OFF \
+    -DOMPL_BUILD_PYTHON_BINDINGS=OFF ..
+  cmake --build .
+}
+
+check() {
+  cd "ompl-$pkgver/build"
+  ctest
+}
+
+package() {
+  cd "ompl-$pkgver"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ompl/LICENSE"
+  cd build
+  DESTDIR="$pkgdir" ninja install
+}

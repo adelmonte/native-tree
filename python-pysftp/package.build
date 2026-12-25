@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-pysftp
+pkgver=0.2.9
+pkgrel=1
+pkgdesc="A simple interface to SFTP for Python"
+arch=(any)
+url="https://bitbucket.org/dundeemt/pysftp"
+license=(BSD)
+depends=(python 'python-paramiko>=1.17')
+makedepends=(python-setuptools python-build python-installer python-wheel curl)
+source=(
+  "https://files.pythonhosted.org/packages/source/p/pysftp/pysftp-$pkgver.tar.gz"
+  "https://bitbucket.org/dundeemt/pysftp/raw/1c0791759688a733a558b1a25d9ae04f52cf6a64/LICENSE.txt"
+)
+sha256sums=(
+  'fbf55a802e74d663673400acd92d5373c1c7ee94d765b428d9f977567ac4854a'
+  'e648e3c7f439b52222a785a590223a0f7bad1a8a5fb89157d80d13123c7dcd25'
+)
+
+build() {
+  cd "pysftp-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "pysftp-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 ../LICENSE.txt "$pkgdir/usr/share/licenses/python-pysftp/LICENSE.txt"
+}

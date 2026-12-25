@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=python-torchmetrics
+pkgver=1.9.0
+pkgrel=1
+pkgdesc="Machine learning metrics for distributed, scalable PyTorch applications"
+arch=(any)
+url="https://github.com/Lightning-AI/torchmetrics"
+license=(Apache-2.0)
+depends=(
+  python
+  'python-lightning-utilities>=0.15.3'
+  python-numpy
+  python-packaging
+  python-pytorch
+)
+makedepends=(python-build python-installer python-wheel python-setuptools)
+optdepends=(
+  'python-einops: Multimodal subdomain dependency'
+  'python-timm: Multimodal subdomain dependency'
+  'python-nltk: Text subdomain dependency'
+  'python-regex: Text subdomain dependency'
+  'python-sentencepiece: Text subdomain dependency'
+  'python-transformers: Text and multimodel subdomains dependency'
+  'python-tqdm: Text subdomain dependency'
+  'python-onnxruntime: Audio subdomain dependency'
+  'python-requests: Audio subdomain dependency'
+  'python-torchaudio: Audio subdomain dependency'
+  'python-scipy: Image subdomain dependency'
+  'python-torch-fidelity: Image subdomain dependency'
+  'python-torchvision: Image and detection subdomains dependency'
+  'python-pycocotools: Detection subdomain dependency'
+  'python-matplotlib: Visual subdomain dependency'
+)
+source=("python-torchmetrics-$pkgver.tar.gz::https://github.com/Lightning-AI/torchmetrics/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('30d4f63efab5a3aec26e1a22510e36e6076d07ef0d1feca7b373319263140f59')
+
+build() {
+  cd "torchmetrics-$pkgver"
+  python -m build --no-isolation --wheel
+}
+
+package() {
+  cd "torchmetrics-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-torchmetrics/LICENSE"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-partd
+pkgver=1.4.2
+pkgrel=1
+pkgdesc="Concurrent appendable key-value storage"
+arch=(any)
+url="https://github.com/dask/partd"
+license=(BSD-3-Clause)
+depends=(python python-locket python-toolz)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-versioneer
+  python-wheel
+)
+optdepends=(python-blosc python-numpy python-pandas python-pyzmq)
+source=("https://files.pythonhosted.org/packages/source/p/partd/partd-$pkgver.tar.gz")
+sha256sums=('d022c33afbdc8405c226621b015e8067888173d85f7f5ecebb3cafed9a20f02c')
+
+build() {
+  cd partd-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd partd-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=emissary
+pkgver=0.3.1
+pkgrel=1
+pkgdesc="Rust implementation of the I2P protocol stack"
+arch=(x86_64)
+url="https://altonen.github.io/emissary/"
+license=(MIT)
+depends=(glibc openssl fontconfig)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/eepnet/emissary.git#commit=0499cf9f4b9cbf0ad6367bc4c01340bc5d70f888")
+sha256sums=('SKIP')
+
+prepare() {
+  cd emissary
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd emissary
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd emissary
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

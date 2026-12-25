@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=araloader
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Build self-decrypting Windows executables from C byte arrays"
+arch=(x86_64)
+url="https://github.com/kvunoff/AraLoader"
+license=(MIT)
+makedepends=(rust)
+source=("araloader-$pkgver.tar.gz::https://github.com/kvunoff/AraLoader/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('2d326cf02b249720e3b2d2e00dbd455fbf8bf8121c14c84a1ac207e3252f43e8')
+
+prepare() {
+  cd "araloader-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "araloader-$pkgver"
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd "araloader-$pkgver"
+  install -Dm755 target/release/araloader -t "$pkgdir/usr/bin"
+}

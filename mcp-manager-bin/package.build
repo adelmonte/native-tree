@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=mcp-manager-bin
+pkgver=0.3.15
+pkgrel=1
+pkgdesc="MCP Manager desktop application with Claude Code integration"
+arch=(x86_64)
+url="https://github.com/Brightwing-Systems-LLC/mcp-manager"
+license=(Apache-2.0)
+depends=(webkit2gtk-4.1 gtk3)
+optdepends=('xdg-utils: open external URLs from the desktop environment')
+provides=(mcp-manager)
+conflicts=(mcp-manager)
+options=('!strip')
+source=(
+  "Brightwing.MCP.Manager_${pkgver}_amd64.deb::https://github.com/Brightwing-Systems-LLC/mcp-manager/releases/download/v${pkgver}/Brightwing.MCP.Manager_${pkgver}_amd64.deb"
+  "LICENSE::https://raw.githubusercontent.com/Brightwing-Systems-LLC/mcp-manager/v$pkgver/LICENSE"
+)
+sha256sums=(
+  '2452b7f957da68eeffbf82f6d64a2bafde7cfc2869dfd07d9624a1696203048a'
+  '67dbbe39a64087c5a3d3db93b056389b113e5368818f425097811a9dacc467c8'
+)
+
+package() {
+  rm -rf "$srcdir/deb-extract"
+  mkdir -p "$srcdir/deb-extract"
+  bsdtar -xf "$srcdir/Brightwing.MCP.Manager_${pkgver}_amd64.deb" -C "$srcdir/deb-extract"
+  bsdtar -xf "$srcdir/deb-extract/data.tar.gz" -C "$srcdir/deb-extract"
+  install -Dm755 "$srcdir/deb-extract/usr/bin/brightwing-mcp-manager" "$pkgdir/usr/bin/mcp-manager-bin"
+  for binary in bw brightwing-proxy brightwing-authd; do
+    install -Dm755 "$srcdir/deb-extract/usr/bin/$binary" "$pkgdir/usr/bin/$binary"
+  done
+  install -Dm644 "$srcdir/deb-extract/usr/share/applications/Brightwing MCP Manager.desktop" \
+    "$pkgdir/usr/share/applications/mcp-manager-bin.desktop"
+  sed -i -e 's|^Exec=.*|Exec=/usr/bin/mcp-manager-bin|' -e 's|^Icon=.*|Icon=mcp-manager-bin|' \
+    "$pkgdir/usr/share/applications/mcp-manager-bin.desktop"
+  for size in 32x32 192x192 512x512; do
+    install -Dm644 \
+      "$srcdir/deb-extract/usr/share/icons/hicolor/$size/apps/brightwing-mcp-manager.png" \
+      "$pkgdir/usr/share/icons/hicolor/$size/apps/mcp-manager-bin.png"
+  done
+  install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/mcp-manager-bin/LICENSE"
+  printf '%s\n' 'This package repackages the upstream MCP Manager .deb binary for native.' \
+    'It installs the native dynamic binary instead of the upstream AppImage to avoid Wayland/EGL startup failures.' \
+    'Upstream project: https://github.com/Brightwing-Systems-LLC/mcp-manager' > \
+    "$pkgdir/usr/share/licenses/mcp-manager-bin/README.Arch"
+}

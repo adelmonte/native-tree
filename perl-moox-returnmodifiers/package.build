@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=perl-moox-returnmodifiers
+pkgver=1.000002
+pkgrel=1
+pkgdesc="Returns Moo Modifiers as a Hash"
+arch=(any)
+url="https://metacpan.org/release/MooX-ReturnModifiers"
+license=(Artistic-1.0)
+depends=('perl-moo>=1.001001' 'perl>=5.006')
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/L/LN/LNATION/MooX-ReturnModifiers-$pkgver.tar.gz")
+sha512sums=('5d95f976f24632f73dabbfda67868db52d9ff7587e5af6a4f19f0e08954197e31e86896409ca6e814df6411dee90811f0c781e126023e5c2f11e85e8ce1c1434')
+
+build() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "$srcdir/MooX-ReturnModifiers-$pkgver"
+  perl Makefile.PL
+  make
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "MooX-ReturnModifiers-$pkgver"
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=.
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=.
+  cd "MooX-ReturnModifiers-$pkgver"
+  make install
+  find "$pkgdir" \( -name .packlist -o -name perllocal.pod \) -delete
+}

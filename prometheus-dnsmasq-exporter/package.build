@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=prometheus-dnsmasq-exporter
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Dnsmasq exporter for Prometheus"
+arch=(x86_64)
+url=""
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/google/dnsmasq_exporter.git#commit=b76e607a31b2c6d699e1e82062834c7420dbbc00")
+sha256sums=('SKIP')
+
+prepare() {
+  cd dnsmasq_exporter
+  go mod download -modcacherw
+}
+
+build() {
+  cd dnsmasq_exporter
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd dnsmasq_exporter
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

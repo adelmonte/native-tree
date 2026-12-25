@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=weevely
+pkgver=4.0.2
+pkgrel=1
+pkgdesc="a stealth PHP web shell that provides a telnet-like console"
+arch=(any)
+url="https://github.com/epinna/weevely3"
+license=(GPL3)
+depends=(
+  python
+  python-dateutil
+  python-mako
+  python-prettytable
+  python-pyopenssl
+  python-yaml
+  python-pysocks
+)
+source=("https://github.com/epinna/weevely3/archive/v$pkgver.tar.gz")
+sha256sums=('2bdad7efd59d3854b50b7c41f8a8a864b7ec36de8c6f343d32f258680dd1aef8')
+
+build() {
+  cd "weevely3-$pkgver"
+  python -m compileall .
+  python -O -m compileall .
+}
+
+package() {
+  cd "weevely3-$pkgver"
+  install -d "$pkgdir/usr/bin"
+  install -d "$pkgdir/opt/weevely"
+  install -Dm644 weevely.1 -t "$pkgdir/usr/share/man/man1/"
+  cp -a --no-preserve=ownership bd/ core/ modules/ utils/ weevely.py "$pkgdir/opt/weevely"
+  printf '%s\n' '#!/bin/sh' 'cd /opt/weevely' 'python weevely.py "$@"' > "$pkgdir/usr/bin/weevely"
+  chmod 755 "$pkgdir/usr/bin/weevely"
+}

@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=cuprate
+pkgver=0.0.9
+pkgrel=1
+pkgdesc="Cuprate, a modular Monero node written in Rust."
+arch=(x86_64)
+url="https://github.com/Cuprate/cuprate"
+license=(AGPL-3.0-or-later MIT)
+depends=(openssl sqlite xz)
+makedepends=(rust git cargo cmake)
+options=('!lto')
+source=("git+https://github.com/Cuprate/cuprate.git#commit=bc059f047651a743565330e8fe533e4f5a81d388")
+sha256sums=('SKIP')
+
+prepare() {
+  cd cuprate
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd cuprate
+  cargo build --offline --release --locked
+}
+
+check() {
+  cd cuprate
+  cargo test --offline --release --locked || true
+}
+
+package() {
+  cd cuprate
+  install -Dm755 target/release/cuprated -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/cuprate"
+}

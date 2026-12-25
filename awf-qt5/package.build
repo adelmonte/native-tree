@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=awf-qt5
+pkgver=4.2.0
+pkgrel=1
+pkgdesc="Theme preview application for Qt 5"
+arch=(x86_64)
+url="https://github.com/luigifab/awf-extended"
+license=(GPL3)
+depends=(qt5-base desktop-file-utils hicolor-icon-theme)
+optdepends=('qt5-style-globalqss: for theme support')
+source=("https://github.com/luigifab/awf-extended/archive/v$pkgver/awf-extended-$pkgver.tar.gz")
+sha256sums=('17d8374e33e0c520177a87a06551a041d9b7fa926fe054a42e3e9abef694f80f')
+
+prepare() {
+  mv "awf-extended-$pkgver" "awf-qt5-$pkgver"
+}
+
+build() {
+  cd "awf-qt5-$pkgver"
+  autoreconf -fi
+  ./configure --prefix=/usr --enable-only-qt5
+  make -s
+}
+
+package() {
+  cd "awf-qt5-$pkgver"
+  make install DESTDIR="$pkgdir"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/awf-qt5/README.md"
+}

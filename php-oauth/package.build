@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=php-oauth
+pkgver=2.0.7
+pkgrel=1
+pkgdesc="PHP extension to provide OAuth consumer and provider bindings."
+arch=(x86_64)
+url="https://www.php.net/manual/en/intro.oauth.php"
+license=(BSD)
+depends=(php)
+backup=(etc/php/conf.d/oauth.ini)
+source=("https://pecl.php.net/get/oauth-$pkgver.tgz")
+sha256sums=('d46f59072f1ade65cf4c4353b7ecf5546d1c56cad602152cb4ba72abb1aa5eec')
+
+build() {
+  cd "oauth-$pkgver"
+  phpize
+  ./configure
+  make
+}
+
+package() {
+  cd "oauth-$pkgver"
+  make INSTALL_ROOT="$pkgdir" install
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/php-oauth/LICENSE"
+  install -d "$pkgdir/etc/php/conf.d/"
+  echo extension=oauth.so > "$pkgdir/etc/php/conf.d/oauth.ini"
+  chmod 0644 "$pkgdir/etc/php/conf.d/oauth.ini"
+}

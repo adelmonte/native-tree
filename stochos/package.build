@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=stochos
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="Keyboard-driven mouse control overlay for Wayland and X11"
+arch=(x86_64)
+url="https://github.com/museslabs/stochos"
+license=(GPL-3.0-or-later)
+depends=(gcc-libs libx11 libxtst wayland)
+makedepends=(cargo pkgconf)
+source=("stochos-$pkgver.tar.gz::https://github.com/museslabs/stochos/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('42c2b48c775e8c41063eb8289023d782573071e7cacadb3c40449ddd06c8c56b')
+
+prepare() {
+  cd "stochos-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "stochos-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "stochos-$pkgver"
+  install -Dm755 target/release/stochos "$pkgdir/usr/bin/stochos"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/stochos/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/stochos/README.md"
+}

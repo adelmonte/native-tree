@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=python-ini2toml
+pkgver=0.16
+pkgrel=1
+pkgdesc="Automatically conversion of .ini/.cfg files to TOML equivalents"
+arch=(any)
+url="https://github.com/abravalheri/ini2toml"
+license=(MPL)
+depends=(python-packaging python-setuptools python-configupdater python-tomlkit)
+makedepends=(git python-setuptools-scm python-build python-installer python-wheel)
+source=("git+https://github.com/abravalheri/ini2toml.git#commit=65727a5225169521ea2b705549d1d23cdc2e2ad7")
+sha256sums=('SKIP')
+
+build() {
+  cd ini2toml
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd ini2toml
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt NOTICE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

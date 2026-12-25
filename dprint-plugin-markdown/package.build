@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=dprint-plugin-markdown
+pkgver=0.31.1
+pkgrel=1
+pkgdesc="Markdown code formatting plugin for dprint."
+arch=(any)
+url="https://github.com/dprint/dprint-plugin-markdown"
+license=(MIT)
+depends=(dprint)
+makedepends=(rust rust-wasm)
+source=("dprint-plugin-markdown-v$pkgver.tar.gz::https://github.com/dprint/dprint-plugin-markdown/archive/refs/tags/$pkgver.tar.gz")
+sha512sums=('5a9336351b5dc2337e04f24fc0748a47182d69ec9fb3fc386221bee6ad30e71707ed9aacf244854b2d57d3f97f335815ec27ed62fea4119d38a65d6758d65226')
+
+prepare() {
+  cd "dprint-plugin-markdown-$pkgver/"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "dprint-plugin-markdown-$pkgver/"
+  export CARGO_TARGET_DIR=target/
+  cargo build --frozen -F wasm -r --target wasm32-unknown-unknown
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/dprint/"
+  install -d "$pkgdir/usr/share/doc/dprint-plugin-markdown/"
+  install -d "$pkgdir/usr/share/licenses/dprint-plugin-markdown/"
+  install -Dm755 \
+    "$srcdir/dprint-plugin-markdown-$pkgver/target/wasm32-unknown-unknown/release/dprint_plugin_markdown.wasm" \
+    -t "$pkgdir/usr/lib/dprint/"
+  install -Dm644 "$srcdir/dprint-plugin-markdown-$pkgver/README.md" -t \
+    "$pkgdir/usr/share/doc/dprint-plugin-markdown/"
+  install -Dm644 "$srcdir/dprint-plugin-markdown-$pkgver/LICENSE" -t \
+    "$pkgdir/usr/share/licenses/dprint-plugin-markdown/"
+}

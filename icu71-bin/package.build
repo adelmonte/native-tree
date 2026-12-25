@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=icu71-bin
+pkgver=71.1
+pkgrel=1
+pkgdesc="International Components for Unicode library"
+arch=(x86_64)
+url="https://github.com/unicode-org/icu"
+license=(custom:icu)
+depends=(gcc-libs sh)
+provides=(icu71)
+conflicts=(icu71)
+source=("https://github.com/unicode-org/icu/releases/download/release-71-1/icu4c-71_1-Fedora32-x64.tgz")
+b2sums=('06521e0193d1cdae93fc8aa1097be8cb4f61dac33bae0839490ba6a4ff8d455a3c12f6210b967d8f1bf8930090cc05d4eeafda6427179e3367fff532b8dd17a0')
+
+prepare() {
+  rm -rf icu/usr/local/lib/{icu,pkgconfig}
+  for _i in data i18n io test tu uc; do
+    rm "icu/usr/local/lib/libicu$_i.so"
+  done
+}
+
+package() {
+  cd icu/usr/local/lib
+  install -Dm644 * -t "$pkgdir/usr/lib/"
+  install -Dm644 "../share/icu/$pkgver/LICENSE" -t "$pkgdir/usr/share/licenses/icu71-bin"
+}

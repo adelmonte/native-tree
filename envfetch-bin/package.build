@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=envfetch-bin
+pkgver=2.1.2
+pkgrel=1
+pkgdesc="Lightweight CLI tool for working with environment variables"
+arch=(x86_64)
+url="https://github.com/ankddev/envfetch"
+license=(MIT)
+depends=(glibc)
+makedepends=(help2man)
+provides=(envfetch)
+conflicts=(envfetch)
+source=(
+  "LICENSE-$pkgver::https://raw.githubusercontent.com/ankddev/envfetch/v$pkgver/LICENSE"
+  "README-$pkgver.md::https://raw.githubusercontent.com/ankddev/envfetch/v$pkgver/README.md"
+  "envfetch-x86_64-$pkgver::https://github.com/ankddev/envfetch/releases/download/v$pkgver/envfetch-linux-amd64"
+)
+sha256sums=(
+  'b55367732c708aae2332981d9f093b62183876aeb28b424e4b4138db94737366'
+  'fb240d7d1f59464070ece1d3f571a30c0479279ddee36d5d14fdd5a3041774e0'
+  '2d3c3d78868f1d758466e318521c2dde5c4aa2a1c7dfe8b403af68a9c0f99d56'
+)
+
+prepare() {
+  chmod +x "./envfetch-x86_64-$pkgver"
+}
+
+build() {
+  help2man "./envfetch-x86_64-$pkgver" --output "MAN-$pkgver.1" --no-info
+}
+
+package() {
+  install -Dm755 "envfetch-x86_64-$pkgver" "$pkgdir/usr/bin/envfetch"
+  install -Dm644 "LICENSE-$pkgver" "$pkgdir/usr/share/licenses/envfetch-bin/LICENSE"
+  install -Dm644 "README-$pkgver.md" "$pkgdir/usr/share/doc/envfetch-bin/README.md"
+  install -Dm644 "MAN-$pkgver.1" "$pkgdir/usr/share/man/man1/envfetch.1"
+}

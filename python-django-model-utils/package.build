@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-django-model-utils
+pkgver=5.0.0
+pkgrel=1
+pkgdesc="Django model mixins and utilities (TimeStampedModel, FieldTracker, Choices, StatusField)"
+arch=(any)
+url="https://github.com/jazzband/django-model-utils"
+license=(BSD-3-Clause)
+depends=(python python-django)
+makedepends=(
+  python-build
+  python-installer
+  python-wheel
+  python-setuptools
+  python-setuptools-scm
+)
+source=("django-model-utils-$pkgver.tar.gz::https://github.com/jazzband/django-model-utils/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('2d9225e10904aef52436685b878da40cc93622c41139e76ac954b5d17e2a1d2c')
+
+build() {
+  cd "django-model-utils-$pkgver"
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  cd "django-model-utils-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/python-django-model-utils/LICENSE"
+}

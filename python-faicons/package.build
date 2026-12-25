@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-faicons
+pkgver=0.2.2
+pkgrel=1
+pkgdesc="An interface to Font-Awesome for use in Shiny"
+arch=(any)
+url="https://github.com/rstudio/py-faicons"
+license=(MIT)
+depends=(python python-htmltools)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+checkdepends=(python-pytest)
+source=("https://files.pythonhosted.org/packages/source/f/faicons/faicons-$pkgver.tar.gz")
+sha256sums=('6b7d7b19180179b6b83783f91bf6c9311c0f00ae0f97d41be1d24d9942361659')
+
+build() {
+  cd "faicons-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "faicons-$pkgver"
+  PYTHONPATH=. pytest
+}
+
+package() {
+  cd "faicons-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-faicons/LICENSE"
+}

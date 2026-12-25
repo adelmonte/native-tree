@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=openscad-lsp
+pkgver=2.0.1
+pkgrel=1
+pkgdesc="A LSP server for OpenSCAD"
+arch=(x86_64)
+url="https://github.com/Leathong/openscad-LSP"
+license=(Apache-2.0)
+makedepends=(cargo)
+options=('!lto')
+source=("openscad-lsp-$pkgver.tar.gz::https://static.crates.io/crates/openscad-lsp/openscad-lsp-$pkgver.crate")
+sha256sums=('4b515451d2d54837b5556d83cdfdb494901ef9ca18a3ec9821b7eb01d282825f')
+
+prepare() {
+  cd "openscad-lsp-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "openscad-lsp-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "openscad-lsp-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "openscad-lsp-$pkgver"
+  install -Dm755 target/release/openscad-lsp -t "$pkgdir/usr/bin"
+}

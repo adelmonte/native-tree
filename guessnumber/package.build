@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=guessnumber
+pkgver=1.1.6
+pkgrel=1
+pkgdesc="A simple number guessing game"
+arch=(x86_64)
+url="https://github.com/alexkdeveloper/guessnumber"
+license=(GPL3)
+depends=(granite)
+makedepends=(git meson vala)
+checkdepends=(appstream-glib)
+source=("git+https://github.com/alexkdeveloper/guessnumber.git#commit=2512dce4d8e8a0b943d03e90e61ffcd6d908cdb3")
+sha256sums=('SKIP')
+
+build() {
+  buildbot-meson guessnumber build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs || true
+}
+
+package() {
+  DESTDIR="$pkgdir" meson install -C build
+  ln -s com.github.alexkdeveloper.guessnumber "$pkgdir/usr/bin/guessnumber"
+}

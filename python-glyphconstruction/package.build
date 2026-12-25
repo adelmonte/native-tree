@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=python-glyphconstruction
+pkgver=0.8.4
+pkgrel=1
+pkgdesc="a simple, powerful, human-readable language for describing how glyph shapes are built"
+arch=(any)
+url="https://github.com/typemytype/GlyphConstruction"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer python-wheel python-setuptools)
+source=("https://github.com/typemytype/GlyphConstruction/archive/$pkgver/GlyphConstruction-$pkgver.tar.gz")
+sha256sums=('d280a6296cc3bc1ee8c9251f03b73c7fa88fb948e89bf6b30f26ca24a9837d7c')
+
+prepare() {
+  cd "GlyphConstruction-$pkgver"
+  sed -i -e 's!lib/glyph!Lib/glyph!' setup.py
+}
+
+build() {
+  cd "GlyphConstruction-$pkgver"
+  python -m build -wn
+}
+
+package() {
+  cd "GlyphConstruction-$pkgver"
+  python -m installer -d "$pkgdir" dist/*.whl
+}

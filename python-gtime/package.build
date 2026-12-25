@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-gtime
+pkgver=0.8.4
+pkgrel=1
+pkgdesc="Global time zone lookup, comparison, and management with fuzzy search"
+arch=(any)
+url="https://github.com/savitojs/gtime"
+license=(MIT)
+depends=(python python-pytz python-tzlocal python-fuzzywuzzy python-tabulate)
+makedepends=(python-build python-installer python-wheel)
+source=("gtime-$pkgver.tar.gz::https://codeload.github.com/savitojs/gtime/tar.gz/refs/tags/v$pkgver")
+sha256sums=('1ac56f7195c9a0de6a40a086427c1330325b6dec65265c73cbef1bbfb6b65da6')
+
+build() {
+  cd "gtime-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "gtime-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/gtime/README.md"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/gtime/CHANGELOG.md"
+  install -Dm644 SECURITY.md "$pkgdir/usr/share/doc/gtime/SECURITY.md"
+  install -Dm644 assets/demo.gif "$pkgdir/usr/share/doc/gtime/demo.gif"
+  install -Dm644 assets/widget-screenshot.png "$pkgdir/usr/share/doc/gtime/widget-screenshot.png"
+  install -Dm644 gtime/widget-azclock-sidebar.dconf "$pkgdir/usr/share/gtime/widget-azclock-sidebar.dconf"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/gtime/LICENSE"
+}

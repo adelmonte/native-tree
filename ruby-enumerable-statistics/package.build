@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-enumerable-statistics
+pkgver=2.0.8
+pkgrel=1
+pkgdesc="Enumerable::Statistics provides some methods to calculate statistical summary in arrays and enumerables."
+arch=(x86_64)
+url="https://github.com/mrkn/enumerable-statistics"
+license=(MIT)
+depends=(ruby)
+makedepends=(git)
+source=("git+https://github.com/mrkn/enumerable-statistics#tag=v$pkgver")
+sha256sums=('f6d90f1e9ae836dc48ebf67e90c626c299d6d5a3c6cb514eef3e3192813a4167')
+
+build() {
+  cd enumerable-statistics
+  gem build enumerable-statistics.gemspec
+  gem install --local --verbose --ignore-dependencies --build-root tmp_install \
+    "enumerable-statistics-$pkgver.gem"
+  rm --recursive "tmp_install/$(gem env gemdir)/cache/" \
+    "tmp_install/$(gem env gemdir)/gems/enumerable-statistics-$pkgver/vendor/" \
+    "tmp_install/$(gem env gemdir)/doc/enumerable-statistics-$pkgver/ri/ext/"
+  find "tmp_install/$(gem env gemdir)/gems/" -type f \( -iname '*.o' -o -iname '*.c' -o -iname \
+    '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
+  find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
+    gem_make.out \) -delete
+}
+
+package() {
+  cd enumerable-statistics
+  cp --archive tmp_install/* "$pkgdir"
+  install -Dm644 LICENSE --target-directory -t "$pkgdir/usr/share/licenses/ruby-enumerable-statistics"
+  install -Dm644 *.md --target-directory -t "$pkgdir/usr/share/doc/ruby-enumerable-statistics"
+}

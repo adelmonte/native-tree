@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-juliapkg
+pkgver=0.1.22
+pkgrel=1
+pkgdesc="Julia version manager and package manager"
+arch=(x86_64)
+url="https://github.com/JuliaPy/pyjuliapkg"
+license=(MIT)
+depends=(python-semver python-filelock python-tomlkit python-tomli julia)
+makedepends=(python-build python-installer python-hatchling)
+optdepends=('python-click: cli support')
+source=("pyjuliapkg-$pkgver.tar.gz::https://github.com/JuliaPy/pyjuliapkg/archive/v$pkgver.tar.gz")
+sha512sums=('5741a6d32f05cc873fd8f3ca08971e4feeecce2102651a7c67b2ef5caf40d911a0fee5c60ecfd7daeb975f608f5c1012c1cb51c22d2dcae17786011568b24c1a')
+
+build() {
+  cd "pyjuliapkg-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "pyjuliapkg-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-juliapkg"
+}

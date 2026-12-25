@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=crlfuzz
+pkgver=1.4.1
+pkgrel=1
+pkgdesc="Tool to scan for CRLF vulnerability"
+arch=(x86_64)
+url="https://github.com/dwisiswant0/crlfuzz"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/dwisiswant0/crlfuzz.git#commit=0a8bcc8a93870509861868b0c19d2f37c441bde7")
+sha256sums=('SKIP')
+
+prepare() {
+  cd crlfuzz
+  go mod download -modcacherw
+}
+
+build() {
+  cd crlfuzz
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd crlfuzz
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

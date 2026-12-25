@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=perl-cpan-meta-check
+pkgver=0.018
+pkgrel=1
+pkgdesc="Verify requirements in a CPAN::Meta object"
+arch=(any)
+url="https://search.cpan.org/dist/CPAN-Meta-Check"
+license=(PerlArtistic GPL)
+depends=(perl)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/L/LE/LEONT/CPAN-Meta-Check-$pkgver.tar.gz")
+sha256sums=('f619d2df5ea0fd91c8cf83eb54acccb5e43d9e6ec1a3f727b3d0ac15d0cf378a')
+
+build() {
+  cd CPAN-Meta-Check-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd CPAN-Meta-Check-$pkgver
+  make test
+}
+
+package() {
+  cd CPAN-Meta-Check-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

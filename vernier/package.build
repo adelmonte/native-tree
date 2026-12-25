@@ -1,0 +1,51 @@
+# Maintainer: adelmonte
+
+pkgname=vernier
+pkgver=0.5.4
+pkgrel=1
+pkgdesc="Cross-platform pixel-measurement overlay in Rust"
+arch=(x86_64)
+url="https://github.com/jondkinney/vernier"
+license=(MIT Apache-2.0)
+depends=(grim fontconfig freetype2 libglvnd libxkbcommon pipewire wayland)
+makedepends=(cargo pkgconf)
+optdepends=(
+  'slurp: region selection for the external screenshot shortcut'
+  'wl-clipboard: copy screenshots / measurements to the clipboard'
+  'libnotify: post-capture notifications'
+  'xdg-desktop-portal-hyprland: global hotkey via the GlobalShortcuts portal'
+)
+options=('!lto')
+source=("vernier-$pkgver.tar.gz::https://github.com/jondkinney/vernier/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('92e13473106e249e2544318ce743b7f6b82d7277cc21cdf654a46e1c8f14c85f')
+
+prepare() {
+  cd "vernier-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "vernier-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export RUSTFLAGS="$RUSTFLAGS --remap-path-prefix=$srcdir=/build"
+  cargo build --frozen --release --bin vernier
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  export RUSTFLAGS="$RUSTFLAGS --remap-path-prefix=$srcdir=/build"
+  cd "vernier-$pkgver"
+  cargo test --frozen --release --workspace
+}
+
+package() {
+  cd "vernier-$pkgver"
+  install -Dm755 target/release/vernier "$pkgdir/usr/bin/vernier"
+  install -Dm644 packaging/vernier.desktop "$pkgdir/usr/share/applications/vernier.desktop"
+  install -d "$pkgdir/usr/share/icons/hicolor"
+  cp -r assets/icons/hicolor/. "$pkgdir/usr/share/icons/hicolor/"
+  rm -rf "$pkgdir/usr/share/icons/hicolor/"*/status
+  install -Dm644 LICENSE-MIT "$pkgdir/usr/share/licenses/vernier/LICENSE-MIT"
+  install -Dm644 LICENSE-APACHE "$pkgdir/usr/share/licenses/vernier/LICENSE-APACHE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/vernier/README.md"
+}

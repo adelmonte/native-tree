@@ -7,6 +7,7 @@ pkgdesc="A system monitor for MATE"
 arch=(x86_64)
 url='https://github.com/mate-desktop/mate-system-monitor'
 license=(GPL-2.0-or-later)
+choices=('systemd: report to systemd and its log')
 depends=(
   cairo
   dconf
@@ -24,6 +25,7 @@ depends=(
   libxml2
   pango
   polkit
+  $(pick systemd systemd-libs)
 )
 makedepends=(
   git
@@ -47,7 +49,7 @@ prepare() {
 
 build() {
   cd $pkgname
-  ./configure --disable-systemd \
+  ./configure $(pick systemd --enable-systemd --disable-systemd) \
     --prefix=/usr \
     --libexecdir="/usr/lib/$pkgname" \
     --sysconfdir=/etc \

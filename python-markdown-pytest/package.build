@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-markdown-pytest
+pkgver=0.6.6
+pkgrel=1
+pkgdesc="Pytest plugin for running tests directly from Markdown files"
+arch=(any)
+url="https://github.com/mosquito/markdown-pytest"
+license=(Apache-2.0)
+depends=(python python-pytest)
+makedepends=(git python-build python-hatchling python-installer python-wheel)
+optdepends=('python-pytest-asyncio: async Markdown tests')
+source=("https://files.pythonhosted.org/packages/source/m/markdown-pytest/markdown_pytest-$pkgver.tar.gz")
+sha256sums=('903c3d4b2439396d06019768ad0eb7a4a230d4381272e22fa241e86fb223493b')
+
+build() {
+  cd markdown_pytest-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd markdown_pytest-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=ascii-forge
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Turn your images into ASCII art from your terminal"
+arch=(any)
+url="https://github.com/kanakOS01/ascii-forge"
+license=(MIT)
+depends=(
+  bash
+  python
+  python-textual
+  python-rich
+  python-click
+  python-colorama
+  python-pillow
+  python-importlib-metadata
+)
+makedepends=(python-setuptools python-wheel python-build python-installer)
+conflicts=(python-ascii-forge)
+source=("https://files.pythonhosted.org/packages/source/a/ascii-forge/ascii-forge-$pkgver.tar.gz")
+sha256sums=('e838ee90b7035edda1cd1d8d1f64d802497cae28272861f95fb129571747f800')
+
+build() {
+  cd "ascii-forge-$pkgver/"
+  python setup.py build
+}
+
+package() {
+  cd "ascii-forge-$pkgver/"
+  python setup.py install --root="$pkgdir/" --optimize=1 --skip-build
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ascii-forge/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ascii-forge/LICENSE"
+}

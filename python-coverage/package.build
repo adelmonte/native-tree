@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-coverage
+pkgver=7.18.0
+pkgrel=1
+pkgdesc="A tool for measuring code coverage of Python programs"
+arch=(x86_64)
+url="https://coverage.readthedocs.io/en/latest/"
+license=(Apache-2.0)
+depends=(glibc python)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+  python-pytest
+  python-pytest-xdist
+  python-flaky
+  python-hypothesis
+)
+source=("https://files.pythonhosted.org/packages/source/c/coverage/coverage-$pkgver.tar.gz")
+sha256sums=('dd7258fab7dbc3bedcc94d6e9d4431408e390f080687b3463dbee3147715867f')
+
+build() {
+  cd coverage-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd coverage-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt NOTICE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

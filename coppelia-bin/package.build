@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=coppelia-bin
+pkgver=0.0.11.alpha
+pkgrel=1
+pkgdesc="A refined, cross-platform Jellyfin-focused music player"
+arch=(x86_64)
+url="https://github.com/j6k4m8/coppelia"
+license=(Apache)
+depends=(gtk3 mpv)
+provides=(coppelia)
+conflicts=(coppelia coppelia-git)
+source=(
+  "coppelia-$pkgver.tar.gz::https://github.com/j6k4m8/coppelia/releases/download/v0.0.11-alpha/Coppelia-linux.tar.gz"
+  "coppelia.desktop"
+)
+sha256sums=(
+  '0622c749a0d7f185296de9df9057d3eb37b06a88e5752201c49545c23b82386d'
+  '58e109588e2c265d3ebce139430f65eb3e13c997aabfeee0087518e68a9da50b'
+)
+
+package() {
+  install -d "$pkgdir/opt/coppelia"
+  cp -r "$srcdir/lib" "$pkgdir/opt/coppelia/"
+  cp -r "$srcdir/data" "$pkgdir/opt/coppelia/"
+  install -Dm755 "$srcdir/coppelia" "$pkgdir/opt/coppelia/coppelia"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/coppelia/coppelia "$pkgdir/usr/bin/coppelia"
+  install -Dm644 "$srcdir/coppelia.desktop" "$pkgdir/usr/share/applications/coppelia.desktop"
+  install -Dm644 "$srcdir/data/flutter_assets/assets/logo.png" "$pkgdir/usr/share/pixmaps/coppelia.png"
+  install -Dm644 "$srcdir/data/flutter_assets/assets/logo.svg" \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/coppelia.svg"
+}

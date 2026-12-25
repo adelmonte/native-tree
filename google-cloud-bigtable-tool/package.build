@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=google-cloud-bigtable-tool
+pkgver=0.12.0
+pkgrel=1
+pkgdesc="Google Cloud Bigtable Tool"
+arch=(x86_64)
+url="https://github.com/googleapis/cloud-bigtable-cbt-cli"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/googleapis/cloud-bigtable-cbt-cli.git#commit=0d77640e139ead17acee17ac44a6975ef48b110e")
+sha256sums=('SKIP')
+
+prepare() {
+  cd cloud-bigtable-cbt-cli
+  go mod download -modcacherw
+}
+
+build() {
+  cd cloud-bigtable-cbt-cli
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd cloud-bigtable-cbt-cli
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

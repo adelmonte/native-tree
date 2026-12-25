@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-uefi-firmware
+pkgver=1.16
+pkgrel=1
+pkgdesc="Parse BIOS/Intel ME/UEFI firmware related structures"
+arch=(x86_64)
+url="https://github.com/theopolis/uefi-firmware-parser"
+license=(MIT)
+depends=(glibc python)
+makedepends=(
+  cython
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/u/uefi-firmware/uefi_firmware-$pkgver.tar.gz")
+sha256sums=('1626b9930b1006f9ec10b75ef889ffc17c632e0b43a4aba07a1090d9023133ea')
+
+build() {
+  cd uefi_firmware-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd uefi_firmware-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

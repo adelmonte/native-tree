@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=python-case-converter
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="A case conversion library for Python"
+arch=(any)
+url="https://github.com/chrisdoherty4/python-case-converter"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+checkdepends=(python-pytest)
+source=("python-case-converter-$pkgver.tar.gz::https://github.com/chrisdoherty4/python-case-converter/archive/v$pkgver.tar.gz")
+sha256sums=('a2bdc878fa911817e8b4a493b33f200c458e35cd71d1e37a29a43a2e8ef7c446')
+
+build() {
+  cd "python-case-converter-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "python-case-converter-$pkgver"
+  pytest
+}
+
+package() {
+  cd "python-case-converter-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-case-converter"
+  rm \
+    "$pkgdir/$(python -c 'import site; print(site.getsitepackages()[0])')/caseconverter/camel_test.py" \
+    "$pkgdir/$(python -c 'import site; print(site.getsitepackages()[0])')/caseconverter/caseconverter_test.py" \
+    "$pkgdir/$(python -c 'import site; print(site.getsitepackages()[0])')/caseconverter/cobol_test.py" \
+    "$pkgdir/$(python -c 'import site; print(site.getsitepackages()[0])')/caseconverter/flat_test.py" \
+    "$pkgdir/$(python -c 'import site; print(site.getsitepackages()[0])')/caseconverter/kebab_test.py" \
+    "$pkgdir/$(python -c 'import site; print(site.getsitepackages()[0])')/caseconverter/macro_test.py" \
+    "$pkgdir/$(python -c 'import site; print(site.getsitepackages()[0])')/caseconverter/pascal_test.py" \
+    "$pkgdir/$(python -c 'import site; print(site.getsitepackages()[0])')/caseconverter/snake_test.py"
+}

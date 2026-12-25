@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=sql-migrate
+pkgver=1.8.1
+pkgrel=1
+pkgdesc="SQL Schema migration tool for Go. Based on gorp and goose"
+arch=(x86_64)
+url="https://github.com/rubenv/sql-migrate"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/rubenv/sql-migrate.git#commit=b9b1fe7f7b7aa02724c4d07305af17500532a0bf")
+sha256sums=('SKIP')
+
+prepare() {
+  cd sql-migrate
+  go mod download -modcacherw
+}
+
+build() {
+  cd sql-migrate
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd sql-migrate
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-aws-sam-translator
+pkgver=1.113.0
+pkgrel=1
+pkgdesc="AWS Serverless Application Model (AWS SAM) prescribes rules for expressing Serverless applications on AWS"
+arch=(any)
+url="https://github.com/aws/serverless-application-model"
+license=(Apache-2.0)
+depends=(
+  python
+  python-boto3
+  python-botocore
+  python-jsonschema
+  python-pydantic
+  python-typing_extensions
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=('python-yaml: YAML parsing with samtranslator.yaml_helper')
+source=("https://files.pythonhosted.org/packages/source/a/aws-sam-translator/aws_sam_translator-$pkgver.tar.gz")
+sha256sums=('3a24b3c5bab9c24b6389cdf18a7a745d338363c57803364e028718fb078259e5')
+
+build() {
+  cd aws_sam_translator-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd aws_sam_translator-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE NOTICE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=perl-cpan-changes
+pkgver=0.500005
+pkgrel=1
+pkgdesc="Read and write Changes files"
+arch=(any)
+url="https://search.mcpan.org/dist/CPAN-Changes"
+license=(GPL PerlArtistic)
+depends=(perl perl-sub-quote perl-module-runtime perl-moo perl-type-tiny)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/H/HA/HAARG/CPAN-Changes-$pkgver.tar.gz")
+sha256sums=('1b022a0a6451827d060ee9cbfe9b2d8edbac2a3d7155cbee33ea93274b830fb5')
+
+build() {
+  cd CPAN-Changes-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd CPAN-Changes-$pkgver
+  make test
+}
+
+package() {
+  cd CPAN-Changes-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

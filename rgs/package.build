@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=rgs
+pkgver=1.14.4
+pkgrel=1
+pkgdesc="Batch git repository analysis tool"
+arch=(x86_64)
+url="https://github.com/7aske/rgs"
+license=(GPL2)
+depends=(libgit2)
+makedepends=(cargo)
+source=("rgs-$pkgver.tar.gz::https://github.com/7aske/rgs/archive/$pkgver.tar.gz")
+sha256sums=('2b228e2a4cca1dd66124eed0caf08e6b05199fd1476968df2318c17af27f4d75')
+
+prepare() {
+  cd "rgs-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "rgs-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --release --locked --all-features --frozen
+}
+
+package() {
+  cd "rgs-$pkgver"
+  install -Dm755 -T target/release/rgs "$pkgdir/usr/bin/rgs"
+  install -Dm755 -T target/release/rgs "$pkgdir/usr/bin/cgs"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/rgs"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/rgs"
+}

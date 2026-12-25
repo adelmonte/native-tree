@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=sonicrust
+pkgver=0.1.6
+pkgrel=1
+pkgdesc="A Terminal based music player for Subsonic-compatible servers, written in Rust."
+arch=(x86_64)
+url="https://github.com/roceb/sonicrust"
+license=(GPL-3.0-only)
+depends=(chafa glibc alsa-lib openssl)
+makedepends=(rust cmake clang perl pkgconf nasm)
+conflicts=(sonicrust-bin sonicrust-git)
+source=("sonicrust-$pkgver.tar.gz::https://github.com/roceb/sonicrust/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('1d1e5c39dda46ce9d75314e0bd334813d6db4000288c3aa2c6580876c6ab72f2')
+
+prepare() {
+  cd "sonicrust-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "sonicrust-$pkgver"
+  cargo build --offline --release --locked
+}
+
+package() {
+  install -d "$pkgdir/usr/share/applications"
+  cd "$srcdir/sonicrust-$pkgver"
+  install -Dm755 target/release/sonicrust "$pkgdir/usr/bin/sonicrust"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/sonicrust/LICENSE"
+  printf '%s\n' '[Desktop Entry]' Name=Sonicrust \
+    'Comment=A Terminal based music player for Subsonic-compatible servers, written in Rust.' \
+    'Exec=/usr/bin/"sonicrust" %u' Terminal=true Type=Application Icon=sonicrust \
+    'Categories=AudioVideo;Audio;Player;ConsoleOnly;' 'Keywords=music;player;' > \
+    "$pkgdir/usr/share/applications/sonicrust.desktop"
+}

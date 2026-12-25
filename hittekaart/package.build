@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=hittekaart
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="Renders heatmaps by reading GPX files and generating OSM overlay tiles"
+arch=(x86_64)
+url="https://codeberg.org/dunj3/hittekaart"
+license=(GPL-3.0-or-later)
+depends=(glibc sqlite)
+makedepends=(python git rust)
+source=("git+https://codeberg.org/dunj3/hittekaart.git#commit=81da38ab62e9e6384e087768e6e24fa5d1acb2e6")
+sha256sums=('SKIP')
+
+prepare() {
+  cd hittekaart
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd hittekaart
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd hittekaart
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

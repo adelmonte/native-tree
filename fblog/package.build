@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=fblog
+pkgver=4.17.0
+pkgrel=1
+pkgdesc="command-line JSON Log viewer"
+arch=(x86_64)
+url="https://github.com/brocode/fblog"
+license=(custom:WTFPL)
+makedepends=(cargo)
+options=('!lto')
+source=("fblog-$pkgver.tar.gz::https://github.com/brocode/fblog/archive/v$pkgver.tar.gz")
+sha256sums=('6582020850aa9205fbdc4e169401c20e8ecc9b5decdc25dfcceeb955c83e3bcf')
+
+prepare() {
+  cd "fblog-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "fblog-$pkgver"
+  cargo build --offline --release --locked --all-features
+  mkdir -p completions
+  target/release/fblog --generate-completions bash > completions/fblog
+  target/release/fblog --generate-completions zsh > completions/_fblog
+  target/release/fblog --generate-completions fish > completions/fblog.fish
+}
+
+check() {
+  cd "fblog-$pkgver"
+  cargo test --offline --release --locked
+}
+
+package() {
+  cd "fblog-$pkgver"
+  install -Dm755 target/release/fblog -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/fblog"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/fblog"
+  install -Dm644 completions/fblog "$pkgdir/usr/share/bash-completion/completions/fblog"
+  install -Dm644 completions/_fblog "$pkgdir/usr/share/zsh/site-functions/_fblog"
+  install -Dm644 completions/fblog.fish "$pkgdir/usr/share/fish/completions/fblog.fish"
+}

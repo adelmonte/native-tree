@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=waypaper-engine
+pkgver=4.0.1
+pkgrel=1
+pkgdesc="A wallpaper setter GUI with playlist functionality for Wayland and X11"
+arch=(x86_64)
+url="https://github.com/0bCdian/Waypaper-Engine"
+license=(GPL-3.0-or-later)
+depends=(hicolor-icon-theme)
+makedepends=(go pnpm nodejs git)
+optdepends=(
+  'awww: animated wallpapers on Wayland'
+  'hyprpaper: static image wallpapers on Hyprland'
+  'mpvpaper: video wallpapers on wlroots compositors'
+  'wal-qt: HTML / WebEngine wallpaper backend'
+)
+conflicts=(waypaper-engine-git)
+source=("https://github.com/0bCdian/Waypaper-Engine/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('ad449f2a39c0037f0f75a9355260167081444aa38d3477e87067f6d6de1d1764')
+
+prepare() {
+  cd "Waypaper-Engine-$pkgver"
+  make deps
+}
+
+build() {
+  cd "Waypaper-Engine-$pkgver"
+  make electron DAEMON_VERSION="v$pkgver"
+}
+
+package() {
+  cd "Waypaper-Engine-$pkgver"
+  make install-system DESTDIR="$pkgdir" INSTALL_PREFIX_SYSTEM=/usr \
+    ICON_DIR="$pkgdir/usr/share/icons/hicolor/512x512/apps"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/waypaper-engine/LICENSE"
+}

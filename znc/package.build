@@ -7,16 +7,20 @@ pkgdesc='An IRC bouncer with modules & scripts support'
 url='https://wiki.znc.in/'
 license=('Apache-2.0')
 arch=(x86_64)
+choices=('systemd: report to systemd and its log'
+         '+perl: Perl in it'
+         '+tcl: Tcl in it')
 depends=(
     'libsasl'
     'icu'
     'boost-libs'
     'argon2'
+    $(pick systemd systemd-libs)
 )
 makedepends=(
-    'tcl'
+    $(pick tcl 'tcl')
     'python'
-    'perl'
+    $(pick perl 'perl')
     'cmake'
     'boost'
 )
@@ -57,9 +61,9 @@ build() {
     -DCMAKE_INSTALL_PREFIX=/usr \
     -DCMAKE_INSTALL_LIBDIR=lib \
     -DWANT_PYTHON=YES \
-    -DWANT_PERL=YES \
-    -DWANT_TCL=YES \
-    -DWANT_SYSTEMD=NO \
+    $(pick perl -DWANT_PERL=YES -DWANT_PERL=NO) \
+    $(pick tcl -DWANT_TCL=YES -DWANT_TCL=NO) \
+    $(pick systemd -DWANT_SYSTEMD=YES -DWANT_SYSTEMD=NO) \
     -DWANT_ARGON=YES \
     -DSYSTEMD_DIR=/usr/lib/systemd/system
   make

@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=sdr-for-linux
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="Modern GTK4 SDR application for HPSDR / ANAN transceivers (piHPSDR engine, WDSP)"
+arch=(x86_64)
+url="https://github.com/OK1BR/sdr-for-linux"
+license=(GPL-3.0-or-later)
+depends=(gtk4 libadwaita fftw openssl zlib libpipewire libwebsockets)
+makedepends=(meson opus)
+source=("sdr-for-linux-$pkgver.tar.gz::https://github.com/OK1BR/sdr-for-linux/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('bed4fb3252770d28f5f6e965c0bdeafeb1ba615aa2d8616eb8a5caa07ce56501')
+
+build() {
+  buildbot-meson "sdr-for-linux-$pkgver" build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  install -Dm644 "sdr-for-linux-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/sdr-for-linux/LICENSE"
+}

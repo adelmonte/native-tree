@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=fast-systemctl
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="simplify common systemctl commands"
+arch=(x86_64)
+url="https://github.com/CaSilicate-dev/fast_systemctl"
+license=(CC0)
+makedepends=(cargo)
+source=("fast-systemctl-$pkgver.tar.gz::https://github.com/CaSilicate-dev/fast_systemctl/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('b5ac18036f0c4cd57f4c20d1ba70c7b835315e08b6af5d4af2577dbe1fd85da4')
+
+prepare() {
+  cd "fast_systemctl-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "fast_systemctl-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "fast_systemctl-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "fast_systemctl-$pkgver"
+  install -Dm755 target/release/sc -t "$pkgdir/usr/bin/"
+}

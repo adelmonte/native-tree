@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=portfinder
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="Identify and manage processes using network ports, with project awareness"
+arch=(x86_64)
+url="https://github.com/doganarif/portfinder"
+license=(MIT)
+makedepends=(go)
+source=("portfinder-$pkgver.tar.gz::https://codeload.github.com/doganarif/portfinder/tar.gz/refs/tags/v$pkgver")
+sha256sums=('def1e41bee05ac806211c8891c92b02409164626809446b951e58264dd4aa063')
+
+prepare() {
+  cd "portfinder-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "portfinder-$pkgver"
+  export CGO_ENABLED=0
+  export GOFLAGS='-trimpath -mod=readonly -modcacherw'
+  go build -o portfinder ./cmd/portfinder
+}
+
+package() {
+  cd "portfinder-$pkgver"
+  install -Dm755 portfinder "$pkgdir/usr/bin/portfinder"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/portfinder/README.md"
+  install -Dm644 pf.gif "$pkgdir/usr/share/doc/portfinder/pf.gif"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/portfinder/LICENSE"
+}

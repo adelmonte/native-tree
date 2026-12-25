@@ -10,7 +10,8 @@ url='https://www.keepalived.org/'
 license=('GPL-2.0-or-later')
 backup=('etc/keepalived/keepalived.conf'
         'etc/sysconfig/keepalived')
-depends=('glibc' 'kmod' 'libmnl' 'libnftnl' 'libnl' 'openssl' 'file' 'iptables')
+choices=('systemd: report to systemd and its log')
+depends=('glibc' 'kmod' 'libmnl' 'libnftnl' 'libnl' 'openssl' 'file' 'iptables' $(pick systemd systemd-libs))
 optdepends=('ipset: ipset support')
 makedepends=('git' 'ipset')
 options=('!emptydirs')
@@ -26,7 +27,7 @@ prepare() {
 build() {
   cd "${pkgname}"
 
-  ./configure --disable-systemd --with-systemdsystemunitdir=no \
+  ./configure $(pick systemd --enable-systemd --disable-systemd) --with-systemdsystemunitdir=no \
     --prefix=/usr \
     --sysconfdir=/etc \
     --sbindir=/usr/bin \

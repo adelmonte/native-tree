@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=firp
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="A Modern Fortran Interpreter with REPL, debugger, and JIT compilation"
+arch=(x86_64)
+url="https://github.com/FortranGoingOnForty/firp"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(rust cargo)
+source=("firp-$pkgver.tar.gz::https://github.com/FortranGoingOnForty/firp/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('2b024de7634cd7436a364eed2a820606f65d80edff6cec23ab9def724112d3b2')
+
+prepare() {
+  cd "firp-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "firp-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "firp-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "firp-$pkgver"
+  install -Dm755 target/release/firp "$pkgdir/usr/bin/firp"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/firp/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/firp/README.md"
+  if [[ -d examples ]]; then
+    install -d "$pkgdir/usr/share/firp/examples"
+    install -Dm644 examples/*.f90 -t "$pkgdir/usr/share/firp/examples/"
+  fi
+}

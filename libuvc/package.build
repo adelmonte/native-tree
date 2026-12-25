@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=libuvc
+pkgver=0.0.10
+pkgrel=1
+pkgdesc="a cross-platform library for USB video devices"
+arch=(x86_64)
+url="https://libuvc.github.io/libuvc/"
+license=(BSD-3-Clause)
+depends=(glibc libusb libusb-1.0.so libjpeg-turbo libjpeg.so)
+makedepends=(cmake)
+options=(staticlibs)
+source=("libuvc-$pkgver.tar.gz::https://github.com/libuvc/libuvc/archive/v$pkgver.tar.gz")
+sha256sums=('a6ca56ce8688be5d593951476faf2e11a4e07d260ebd59596e7fd561ed8d7345')
+
+build() {
+  cmake -S "libuvc-$pkgver" -B build -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DCMAKE_SHARED_LINKER_FLAGS="$LDFLAGS" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 -T "$srcdir/libuvc-$pkgver/LICENSE.txt" "$pkgdir/usr/share/licenses/libuvc/LICENSE"
+}

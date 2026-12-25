@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=hyprmural
+pkgver=1.1.1
+pkgrel=1
+pkgdesc="Per-workspace wallpaper tool for Hyprland (multi-output, layer-shell, GLES2)"
+arch=(x86_64)
+url="https://github.com/fnrhombus/hyprmural"
+license=(BSD-3-Clause)
+depends=(wayland mesa libxkbcommon libwebp hyprland)
+makedepends=(cmake ninja wayland-protocols pkgconf)
+optdepends=(
+  'python: bundled examples/accent/ hook scripts'
+  'python-pillow: required by examples/accent/{accent,pill-accents}.py'
+  'matugen: full-theme M3 palette pipeline used alongside per-workspace accents'
+  'imagemagick: convenience for generating test wallpapers'
+)
+source=("hyprmural-$pkgver.tar.gz::https://github.com/fnrhombus/hyprmural/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('3a4de1a816ebe9fa0f4b985151259d1b8db5a2d21da69fb60e5e655d314b44e2')
+
+build() {
+  cd "hyprmural-$pkgver"
+  cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+package() {
+  cd "hyprmural-$pkgver"
+  DESTDIR="$pkgdir" cmake --install build
+}

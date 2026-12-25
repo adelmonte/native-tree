@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=gdscheck
+pkgver=0.2.3
+pkgrel=1
+pkgdesc="A fast, open source Design Rule Check (DRC) engine for GDSII layouts"
+arch=(x86_64)
+url="https://github.com/aesc-silicon/gdscheck"
+license=(AGPL-3.0-or-later)
+depends=(glibc libgcc)
+makedepends=(git cargo)
+source=("gdscheck::git+https://github.com/aesc-silicon/gdscheck#tag=v$pkgver")
+b2sums=('f61bfdee6c0a34a2f39175bcb00a7d6073ae0a250616a75679ba39a58f27a7d4e8258bfbd5c340c643bfc076f45c3e64afb4481a3ffc8bf10df900ae1a7ac498')
+
+prepare() {
+  cd gdscheck
+  cargo fetch --target host-tuple
+}
+
+build() {
+  cd gdscheck
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd gdscheck
+  install -Dm755 target/release/gdscheck -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/gdscheck/"
+}

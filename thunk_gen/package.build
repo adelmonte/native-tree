@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=thunk_gen
+pkgver=1.11
+pkgrel=1
+pkgdesc="Thunk generator for C and assembler code."
+arch=(any)
+url="https://github.com/stsp/thunk_gen"
+license=(GPL-3.0-or-later)
+depends=(python-ply)
+makedepends=(git meson ninja)
+source=("thunk_gen-$pkgver.tar.gz::https://github.com/stsp/thunk_gen/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('579f8bc5a6d090495a30ac6ac090bf62ce5633c1fbfefb1f087367d02970456a')
+
+build() {
+  buildbot-meson "thunk_gen-$pkgver" build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir="$pkgdir"
+  install -Dm644 "thunk_gen-$pkgver/README.md" -t "$pkgdir/usr/share/doc/thunk_gen"
+}

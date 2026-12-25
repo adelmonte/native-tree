@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-murmurhash
+pkgver=1.0.15
+pkgrel=1
+pkgdesc="Cython bindings for MurmurHash2"
+arch=(x86_64)
+url="https://github.com/explosion/murmurhash"
+license=(MIT)
+depends=(python)
+makedepends=(cython python-build python-installer python-setuptools python-wheel)
+source=("python-murmurhash-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/m/murmurhash/murmurhash-$pkgver.tar.gz")
+sha256sums=('58e2b27b7847f9e2a6edf10b47a8c8dd70a4705f45dccb7bf76aeadacf56ba01')
+
+prepare() {
+  cd "murmurhash-$pkgver"
+  sed -i '/PACKAGES =/c\PACKAGES = ["murmurhash"]' setup.py
+}
+
+build() {
+  cd "murmurhash-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "murmurhash-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -d "$pkgdir/usr/share/licenses/python-murmurhash/"
+  ln -s \
+    "$(python -c 'import site; print(site.getsitepackages()[0])')/murmurhash-$pkgver.dist-info/LICENSE" \
+    "$pkgdir/usr/share/licenses/python-murmurhash/"
+}

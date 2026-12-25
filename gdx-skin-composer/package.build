@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=gdx-skin-composer
+pkgver=57
+pkgrel=1
+pkgdesc="Create skins for LibGDX's Scene2D.UI"
+arch=(any)
+url="https://github.com/raeleus/skin-composer"
+license=(MIT)
+depends=('java-runtime>=11')
+source=(
+  "gdx-skin-composer-$pkgver.tar.gz::https://github.com/raeleus/skin-composer/releases/download/$pkgver/skin-composer-linux.tar.gz"
+  "gdx-skin-composer-$pkgver-LICENSE::https://raw.githubusercontent.com/raeleus/skin-composer/$pkgver/LICENSE"
+)
+sha256sums=(
+  'a58b17b1e69970511b8467c7d809d9de9155247318f63ac726b23f1d67ac3259'
+  '6045b9948f5cdd11712c42bb86fe4d413a579e52db8eba6cea39df818bb876fc'
+)
+
+prepare() {
+  printf '%s\n' '#!/bin/sh' \
+    "exec /usr/bin/java -jar '/usr/share/java/gdx-skin-composer/gdx-skin-composer.jar' \"\$@\"" > \
+    gdx-skin-composer
+  printf '%s\n' '[Desktop Entry]' Type=Application 'Name=Skin Composer' \
+    Comment="Create skins for LibGDX's Scene2D.UI" Exec=/usr/bin/gdx-skin-composer \
+    Icon=gdx-skin-composer 'Categories=Development;' > gdx-skin-composer.desktop
+}
+
+package() {
+  install -Dm755 gdx-skin-composer "$pkgdir/usr/bin/gdx-skin-composer"
+  install -Dm644 gdx-skin-composer-57-LICENSE "$pkgdir/usr/share/licenses/gdx-skin-composer/LICENSE"
+  install -Dm644 gdx-skin-composer.desktop "$pkgdir/usr/share/applications/gdx-skin-composer.desktop"
+  install -Dm644 lib/app/SkinComposer.jar "$pkgdir/usr/share/java/gdx-skin-composer/gdx-skin-composer.jar"
+  install -Dm644 lib/SkinComposer.png "$pkgdir/usr/share/pixmaps/gdx-skin-composer.png"
+}

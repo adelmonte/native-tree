@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=shikai-theme
+pkgver=v1.6.0
+pkgrel=1
+pkgdesc="Modern lightdm webkit2 theme"
+arch=(any)
+url="https://github.com/TheWisker/Shikai"
+license=(GPL-3.0-or-later)
+makedepends=(git)
+provides=(lightdm-webkit2-theme)
+source=("shikai-theme-$pkgver::git+https://github.com/TheWisker/Shikai#tag=$pkgver")
+sha512sums=('eac2d86cc77e27901a2cb1e0a79128ae9dbaeb4b36c053d159dc5ad5fdb8ea63bfbc2ac9d4d908bce34a72ceccb0d83b5338ae75ca6aba80c7ce083596f0fa90')
+
+prepare() {
+  sed -i 's/window.__is_debug = true/window.__is_debug = false/' \
+    "$srcdir/shikai-theme-$pkgver/dist/index.html"
+  sed -i 's/window.__is_debug = true/window.__is_debug = false/' \
+    "$srcdir/shikai-theme-$pkgver/dist/monitor.html"
+}
+
+package() {
+  install -d "$pkgdir/usr/share/web-greeter/themes/shikai/"
+  cp -r "$srcdir/shikai-theme-$pkgver/dist/"* "$pkgdir/usr/share/web-greeter/themes/shikai/"
+}

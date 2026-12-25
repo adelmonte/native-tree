@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=sweet-gtk-theme
+pkgver=6.0
+pkgrel=1
+pkgdesc="Light and dark colorful Gtk3.20+ theme"
+arch=(any)
+url="https://github.com/EliverLara/Sweet"
+license=(GPL3)
+makedepends=(git)
+conflicts=(sweet-theme)
+source=("git+https://github.com/EliverLara/Sweet.git#commit=858e3e4a8df55ee17af38ee16214cd7cd370ac3e")
+sha256sums=('bc442861036851e613795d3fd94a52f49dfc8cee57f1220801e863f41425058e')
+
+prepare() {
+  find Sweet -type f -name '*scss' -exec rm {} \;
+  rm -fr Sweet/xfwm4/{assets,render_assets.fish}
+}
+
+package() {
+  cd Sweet
+  install -Dm644 {LICENSE,README.md,index.theme} -t "$pkgdir/usr/share/themes/Sweet"
+  install -Dm644 assets/* -t "$pkgdir/usr/share/themes/Sweet/assets"
+  cp -r cinnamon "$pkgdir/usr/share/themes/Sweet/"
+  install -Dm644 gnome-shell/gnome-shell.css -t "$pkgdir/usr/share/themes/Sweet/gnome-shell/"
+  install -Dm644 gnome-shell/assets/* -t "$pkgdir/usr/share/themes/Sweet/gnome-shell/assets"
+  install -Dm644 gtk-2.0/{gtkrc,main.rc} -t "$pkgdir/usr/share/themes/Sweet/gtk-2.0"
+  install -Dm644 gtk-2.0/apps/* -t "$pkgdir/usr/share/themes/Sweet/gtk-2.0/apps"
+  install -Dm644 gtk-2.0/assets/* -t "$pkgdir/usr/share/themes/Sweet/gtk-2.0/assets"
+  install -Dm644 gtk-3.0/{gtk-dark.css,gtk.css,thumbnail.png} -t "$pkgdir/usr/share/themes/Sweet/gtk-3.0"
+  install -Dm644 gtk-4.0/{gtk-dark.css,gtk.css,thumbnail.png} -t "$pkgdir/usr/share/themes/Sweet/gtk-4.0"
+  install -Dm644 metacity-1/* -t "$pkgdir/usr/share/themes/Sweet/metacity-1"
+}

@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=mozjpeg
+pkgver=4.1.5
+pkgrel=1
+pkgdesc="Improved JPEG encoder"
+arch=(x86_64)
+url="https://github.com/mozilla/mozjpeg"
+license=(BSD-3-Clause-Modification IJG Zlib)
+depends=(libpng)
+makedepends=(nasm cmake)
+provides=(libjpeg libjpeg.so turbojpeg libjpeg-turbo)
+conflicts=(libjpeg mozjpeg-git turbojpeg libjpeg-turbo)
+source=("https://github.com/mozilla/mozjpeg/archive/v$pkgver.tar.gz")
+sha256sums=('9fcbb7171f6ac383f5b391175d6fb3acde5e64c4c4727274eade84ed0998fcc1')
+
+build() {
+  cd "mozjpeg-$pkgver"
+  cmake -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=/usr/lib -DENABLE_STATIC=FALSE \
+    -DPNG_SUPPORTED=TRUE -DWITH_JPEG8=TRUE .
+  make
+}
+
+check() {
+  cd "mozjpeg-$pkgver"
+  make test || true
+}
+
+package() {
+  cd "mozjpeg-$pkgver"
+  make DESTDIR="$pkgdir" docdir=/usr/share/doc/mozjpeg exampledir=/usr/share/doc/mozjpeg install
+  install -Dm755 LICENSE.md "$pkgdir/usr/share/licenses/mozjpeg/LICENSE"
+  install -Dm644 jpegint.h "$pkgdir/usr/include"
+}

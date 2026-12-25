@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=mmake
+pkgver=1.4.0
+pkgrel=1
+pkgdesc="Small program  which wraps make to provide additional functionality"
+arch=(x86_64)
+url="https://github.com/tj/mmake"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/tj/mmake.git#commit=98ab244012fdff5e8b3b58f8d6f6c20d3d0b1794")
+sha256sums=('SKIP')
+
+prepare() {
+  cd mmake
+  go mod download -modcacherw
+}
+
+build() {
+  cd mmake
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd mmake
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

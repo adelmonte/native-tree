@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=python-docplex
+pkgver=2.32.264
+pkgrel=1
+pkgdesc="The IBM Decision Optimization CPLEX Modeling for Python"
+arch=(any)
+url="https://pypi.org/project/docplex/"
+license=(Apache-2.0)
+depends=(python-six)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("docplex-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/d/docplex/docplex-$pkgver.tar.gz")
+b2sums=('aba217e53d9efa2ca5568666884395580c04770a1f32eec9e8175e283fa714e749dbd1b9cf8c66ec322e0ef2754937cdd3a68ee43623ffc00e87c7202bca6263')
+
+prepare() {
+  sed -i -e 's/setuptools~=78.1.1/setuptools/' "docplex-$pkgver/pyproject.toml"
+}
+
+build() {
+  cd "docplex-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "docplex-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

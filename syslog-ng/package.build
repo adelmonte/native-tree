@@ -22,12 +22,14 @@ license=(
   GPL-2.0-or-later
   LGPL-2.1-or-later
 )
+choices=('systemd: report to systemd and its log'
+         '+man: its manual pages')
 makedepends=(
   abseil-cpp
   autoconf-archive
   bash
   curl
-  docbook-xsl
+  $(pick man docbook-xsl)
   gawk
   git
   glib2
@@ -44,7 +46,7 @@ makedepends=(
   librabbitmq-c
   librdkafka
   libstdc++
-  libxslt
+  $(pick man libxslt)
   mongo-c-driver
   net-snmp
   openssl
@@ -80,6 +82,7 @@ checkdepends=(
   python-pytest-mock
   qpdf
 )
+depends=($(pick systemd systemd-libs))
 source=(
   "git+$url.git#tag=$pkgbase-$pkgver"
   "git+https://github.com/balabit/ivykis.git"
@@ -129,9 +132,9 @@ build() {
     --disable-riemann
     --enable-all-modules
     --enable-ipv6
-    --enable-manpages
+    $(pick man --enable-manpages --disable-manpages)
     --enable-spoof-source
-    --disable-systemd
+    $(pick systemd --enable-systemd --disable-systemd)
     --libexecdir=/usr/lib
     --localstatedir="/var/lib/$pkgbase"
     --prefix=/usr

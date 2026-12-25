@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=kcd-bin
+pkgver=2.2.0
+pkgrel=1
+pkgdesc="Lightweight, headless implementation of the KDE Connect protocol (v8) written in Go"
+arch=(x86_64)
+url="https://github.com/bethropolis/kcd"
+license=(MIT)
+depends=(glibc)
+optdepends=(
+  'libnotify: for desktop notifications'
+  'wl-clipboard: for Wayland clipboard sync'
+  'sshfs: for SFTP mounting support'
+  'ydotool: for Wayland mousepad support'
+  'wtype: for Wayland keyboard emulation'
+  'python-nautilus: for Nautilus file manager integration'
+)
+provides=(kcd)
+conflicts=(kcd)
+source=("kcd-bin_${pkgver}_x86_64.tar.gz::https://github.com/bethropolis/kcd/releases/download/v${pkgver}/kcd_${pkgver}_linux_x86_64.tar.gz")
+sha256sums=('65abc235072111697482bb55b56b5df117e9c1ab0deb0191a2814143b638cc47')
+
+package() {
+  install -Dm755 ./kcd "$pkgdir/usr/bin/kcd"
+  install -Dm644 ./packaging/kcd.example.toml "$pkgdir/usr/share/doc/kcd/kcd.example.toml"
+  install -Dm644 ./README.md "$pkgdir/usr/share/doc/kcd/README.md"
+  install -Dm644 ./packaging/kcd.bash-completion "$pkgdir/usr/share/bash-completion/completions/kcd"
+  install -Dm644 ./packaging/kcd.zsh-completion "$pkgdir/usr/share/zsh/site-functions/_kcd"
+  install -Dm644 ./packaging/kcd.fish-completion "$pkgdir/usr/share/fish/vendor_completions.d/kcd.fish"
+  install -Dm644 ./packaging/nautilus-kcd.py "$pkgdir/usr/share/nautilus-python/extensions/nautilus-kcd.py"
+  install -Dm644 ./packaging/firewalld-kcd.xml "$pkgdir/usr/lib/firewalld/services/kcd.xml"
+  install -Dm644 ./packaging/ufw-kcd "$pkgdir/etc/ufw/applications.d/kcd"
+  install -Dm644 ./LICENSE "$pkgdir/usr/share/licenses/kcd-bin/LICENSE"
+}

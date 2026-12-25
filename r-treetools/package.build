@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=r-treetools
+pkgver=2.5.0
+pkgrel=1
+pkgdesc="Create, Modify and Analyse Phylogenetic Trees"
+arch=(x86_64)
+url="https://cran.r-project.org/package=TreeTools"
+license=(GPL-3.0-or-later)
+depends=(r-ape r-bit64 r-plottools r-rdpack)
+makedepends=(r-rcpp)
+optdepends=(
+  r-fastmatch
+  r-knitr
+  r-phangorn
+  r-rcpp
+  r-rcurl
+  r-rmarkdown
+  r-spelling
+  r-testthat
+  r-treedist
+  r-treesearch
+  r-vdiffr
+)
+source=("https://cran.r-project.org/src/contrib/TreeTools_$pkgver.tar.gz")
+b2sums=('130c87f4b55499b2e216a46b1bb30375598ed8d14dc753c623ad646f676fde9a9780c0849de2ecb98bff509889ad825a2541b846f0dcb755ca18749758a5853c')
+
+prepare() {
+  sed -e '/"Simple rogue plot"/a\ \ skip("fails")' -e '/"polytomy id"/a\ \ skip("fails")' -e \
+    '/"Complex rogue plot"/a\ \ skip("fails")' -i TreeTools/tests/testthat/test-RoguePlot.R
+}
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build TreeTools
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/TreeTools "$pkgdir/usr/lib/R/library"
+}

@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=dripfetch
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="A customizable terminal system information display with animated rain"
+arch=(any)
+url="https://github.com/a-shygun/dripfetch"
+license=(MIT)
+depends=(bash python python-psutil python-ruamel-yaml)
+makedepends=(python-setuptools python-wheel python-build python-installer)
+source=("dripfetch-$pkgver.tar.gz::https://github.com/a-shygun/dripfetch/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('bf51a871818074cdd376646371a5ab34496575ef78bd3c07399ce577a1e85779')
+
+build() {
+  cd "dripfetch-$pkgver/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "dripfetch-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/dripfetch/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/dripfetch/LICENSE"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=watchlog
+pkgver=1.270.0
+pkgrel=1
+pkgdesc="Easier monitoring of live logs"
+arch=(x86_64)
+url="https://gitlab.com/kevincox/watchlog"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://gitlab.com/kevincox/watchlog.git#commit=e43467232e60db0331cd471c2b2f2ae822606ad8")
+sha256sums=('SKIP')
+
+prepare() {
+  cd watchlog
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd watchlog
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd watchlog
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=evscript
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Tiny sandboxed Dyon scripting environment for evdev input devices"
+arch=(x86_64)
+url="https://codeberg.org/valpackett/evscript"
+license=(Unlicense)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://codeberg.org/valpackett/evscript.git#commit=e3c7d6dd890c0330e8891d9fcd0d28e119e0629c")
+sha256sums=('SKIP')
+
+prepare() {
+  cd evscript
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd evscript
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd evscript
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

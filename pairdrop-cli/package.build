@@ -1,0 +1,22 @@
+# Maintainer: adelmonte
+
+pkgname=pairdrop-cli
+pkgver=1.11.2
+pkgrel=1
+pkgdesc="File sharing on your local network that works on all platforms."
+arch=(x86_64)
+url="https://pairdrop.net"
+license=(GPLv3)
+source=("https://github.com/schlagmichdoch/PairDrop/releases/download/v$pkgver/pairdrop-cli.zip")
+sha512sums=('c4ac5d5a62d813e047eb70c1116e63be121e9960b9a23dff98a6e5f3b300d05bc1aceb71391452f0141cf57fd7ef87af8510f1d37767c1e32fcdf7633e65058b')
+
+package() {
+  mkdir -p "$srcdir/pairdrop-cli"
+  bsdtar -xvf pairdrop-cli.zip -C "$srcdir/pairdrop-cli"
+  install -d "$pkgdir/usr/share/"
+  cp "$srcdir/pairdrop-cli/.pairdrop-cli-config.example" "$srcdir/pairdrop-cli/.pairdrop-cli-config"
+  chmod +x "$srcdir/pairdrop-cli/pairdrop"
+  cp -r "$srcdir/pairdrop-cli" "$pkgdir/usr/share/"
+  install -d "$pkgdir/usr/local/bin"
+  ln -sf /usr/share/pairdrop-cli/pairdrop "$pkgdir/usr/local/bin/pairdrop"
+}

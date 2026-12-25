@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=hypragent
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="AI chat agent for Hyprland - GTK4, multi-agent conversations, persistent RAG memory, Waybar integration"
+arch=(x86_64)
+url="https://github.com/hbuddenberg/hypragent"
+license=(MIT)
+depends=(gtk4 gtk4-layer-shell hyprland waybar)
+makedepends=(cargo rust)
+source=("hypragent-$pkgver.tar.gz::https://github.com/hbuddenberg/hypragent/archive/v$pkgver.tar.gz")
+sha256sums=('fa054027583a8bae418a0722d9d115bac5fa021c44a06c8be97f39cf51ebf985')
+
+prepare() {
+  cd "hypragent-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "hypragent-$pkgver"
+  cargo build --release --frozen
+}
+
+check() {
+  cd "hypragent-$pkgver"
+  cargo test --release --frozen
+}
+
+package() {
+  cd "hypragent-$pkgver"
+  install -Dm755 target/release/hypragent "$pkgdir/usr/bin/hypragent"
+  install -d "$pkgdir/usr/share/doc/hypragent"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/hypragent/"
+  install -Dm644 docs/*.md -t "$pkgdir/usr/share/doc/hypragent/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/hypragent/LICENSE"
+}

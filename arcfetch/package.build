@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=arcfetch
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="Blazing-fast Unix sysinfo"
+arch=(x86_64)
+url="https://github.com/tonycth7/arcfetch"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(rust)
+source=("https://github.com/tonycth7/arcfetch/archive/v$pkgver.tar.gz")
+sha256sums=('3b851c8571bda86c4c2bce68313b2d1f603ad85758bd497f7076389cfacf61b3')
+
+prepare() {
+  cd "arcfetch-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "arcfetch-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --offline --release --locked
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "arcfetch-$pkgver"
+  cargo test --offline --release --locked
+}
+
+package() {
+  cd "arcfetch-$pkgver"
+  install -Dm755 target/release/arcfetch "$pkgdir/usr/bin/arcfetch"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/arcfetch/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/arcfetch/README.md"
+  install -d "$pkgdir/usr/share/arcfetch/presets"
+  cp -R presets/examples "$pkgdir/usr/share/arcfetch/presets/"
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=deskreen-ce-bin
+pkgver=3.2.16
+pkgrel=1
+pkgdesc="Turn any device into a secondary screen for your computer - Community Edition (binary release)"
+arch=(x86_64)
+url="https://github.com/pavlobu/deskreen"
+license=(AGPL-3.0-only)
+depends=(avahi gtk3 libseccomp nss sqlite systemd-libs)
+provides=(deskreen-ce deskreen)
+conflicts=(deskreen-ce deskreen deskreen-bin)
+source=("deskreen-ce-${pkgver}-amd64.deb::https://github.com/pavlobu/deskreen/releases/download/v${pkgver}/deskreen-ce_${pkgver}_amd64.deb")
+b2sums=('49145cab47c1f09c7f2b8d6f604945a3267e7310587a137d28cfe9f4e7818e71ca34b5a6daca937d60434997c2f63c77e5e351a1f71d15103c04c4a1298f2f29')
+
+package() {
+  bsdtar -xf data.tar.* -C "$srcdir/"
+  install -d "$pkgdir/opt/deskreen-ce/"
+  cp -r "$srcdir/opt/Deskreen CE/"* "$pkgdir/opt/deskreen-ce/"
+  install -d "$pkgdir/usr/bin/"
+  ln -s /opt/deskreen-ce/deskreen-ce "$pkgdir/usr/bin/deskreen-ce"
+  install -Dm644 "$srcdir/usr/share/icons/hicolor/256x256/apps/deskreen-ce.png" \
+    "$pkgdir/usr/share/icons/hicolor/256x256/apps/deskreen-ce.png"
+  install -d "$pkgdir/usr/share/applications/"
+  sed -e 's|/opt/Deskreen CE/deskreen-ce|/usr/bin/deskreen-ce|g' \
+    "$srcdir/usr/share/applications/deskreen-ce.desktop" > \
+    "$pkgdir/usr/share/applications/deskreen-ce.desktop"
+  chmod 644 "$pkgdir/usr/share/applications/deskreen-ce.desktop"
+}

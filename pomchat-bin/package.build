@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=pomchat-bin
+pkgver=0.7.3
+pkgrel=1
+pkgdesc="通过本地音频 + ASS字幕实现即时通讯聊天渲染并导出视频的桌面工具"
+arch=(x86_64)
+url="https://github.com/AlanWanco/PomChat"
+license=(MIT)
+makedepends=(imagemagick)
+provides=(pomchat)
+conflicts=(pomchat)
+source=(
+  "https://github.com/AlanWanco/PomChat/releases/download/v$pkgver/PomChat-$pkgver-linux-x64.tar.gz"
+  "https://github.com/AlanWanco/PomChat/raw/refs/tags/v$pkgver/LICENSE"
+  "pomchat.desktop"
+)
+sha256sums=(
+  '4d44a05d1eb7b5797eee79558e579c1294ca2f0806b13a926b0fcf78e533516c'
+  '6f83a3354bd403442a0391078b470b471c611157c5246061367ba9a93dd34836'
+  '5438ee8940122f4b9774d96982f03d46fa9c9951acddc0e48d3249f33f260c25'
+)
+
+prepare() {
+  magick ./PomChat-*/resources/app/dist/pomchat-icon.png -resize 512x512 pomchat.png
+}
+
+package() {
+  install -Dm644 LICENSE ./PomChat-*/LICENSE* -t "$pkgdir/usr/share/licenses/pomchat-bin"
+  install -Dm644 pomchat.png -t "$pkgdir/usr/share/icons/hicolor/512x512/apps"
+  install -Dm644 pomchat.desktop -t "$pkgdir/usr/share/applications"
+  install -d "$pkgdir/opt" "$pkgdir/usr/bin"
+  cp -a ./PomChat-*/ "$pkgdir/opt/pomchat"
+  ln -s /opt/pomchat/pomchat "$pkgdir/usr/bin/"
+}

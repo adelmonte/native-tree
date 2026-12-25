@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=layerx-bin
+pkgver=1.7.0
+pkgrel=1
+pkgdesc="Terminal-based Docker image layer inspector"
+arch=(x86_64)
+url="https://github.com/deveshctl/layerx"
+license=(MIT)
+provides=(layerx)
+conflicts=(layerx)
+options=('!strip')
+source=("layerx-x86_64-$pkgver.tgz::https://github.com/deveshctl/layerx/releases/download/v$pkgver/layerx_linux_amd64.tar.gz")
+sha256sums=('8ef4329c699d0339688b931dd5a50236dcffd92e023731f4c0d4fd8c2f7958ea')
+
+build() {
+  mkdir -p completions
+  ./layerx completion zsh > completions/layerx.zsh
+  ./layerx completion bash > completions/layerx.bash
+  ./layerx completion fish > completions/layerx.fish
+}
+
+package() {
+  install -Dm755 layerx "$pkgdir/usr/bin/layerx"
+  install -Dm644 completions/layerx.bash "$pkgdir/usr/share/bash-completion/completions/layerx"
+  install -Dm644 completions/layerx.zsh "$pkgdir/usr/share/zsh/site-functions/_layerx"
+  install -Dm644 completions/layerx.fish "$pkgdir/usr/share/fish/vendor_completions.d/layerx.fish"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/layerx-bin/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/layerx-bin/LICENSE"
+}

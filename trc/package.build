@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=trc
+pkgver=0.3.2
+pkgrel=1
+pkgdesc="Yandex Tracker CLI"
+arch=(x86_64)
+url="https://github.com/GoldenDeals/trc"
+license=(MIT)
+options=('!strip')
+source=(
+  "configexample-$pkgver.yaml::https://github.com/GoldenDeals/trc/raw/v$pkgver/config/configexample.yaml"
+  "trc-${pkgver}-x86_64.tar.gz::https://github.com/GoldenDeals/trc/releases/download/v${pkgver}/trc_${pkgver}_linux_amd64.tar.gz"
+)
+sha256sums=(
+  '90a22d39e9644782cc03a35ea36720dc9602cd49bc8b85255d52f7fa6c7ed99c'
+  '9ec39c4dfef30e5c69db136d2514d3ddc523939488679d4aa66eb685ae21c190'
+)
+
+build() {
+  mkdir -p completions
+  for shell in bash zsh fish; do
+    TRACKER_TOKEN=x X_ORG_ID=x X_CLOUD_ORG_ID=x ./trc completion "$shell" > "completions/$shell"
+  done
+}
+
+package() {
+  install -Dm755 trc "$pkgdir/usr/bin/trc"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/trc/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/trc/README.md"
+  install -Dm644 "configexample-$pkgver.yaml" "$pkgdir/usr/share/doc/trc/configexample.yaml"
+  install -Dm644 completions/bash "$pkgdir/usr/share/bash-completion/completions/trc"
+  install -Dm644 completions/zsh "$pkgdir/usr/share/zsh/site-functions/_trc"
+  install -Dm644 completions/fish "$pkgdir/usr/share/fish/vendor_completions.d/trc.fish"
+}

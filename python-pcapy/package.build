@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-pcapy
+pkgver=1.0.9
+pkgrel=1
+pkgdesc="Extension module that interfaces with the libpcap packet capture library"
+arch=(x86_64)
+url="https://github.com/stamparm/pcapy-ng"
+license=(Apache-1.1)
+depends=(python libpcap)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/p/pcapy-ng/pcapy-ng-$pkgver.tar.gz")
+sha256sums=('a56656cf069a112a7248e99ac4e85d49de354241483635bc200fa2fc99566da5')
+
+build() {
+  cd pcapy-ng-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pcapy-ng-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

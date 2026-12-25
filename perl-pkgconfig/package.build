@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-pkgconfig
+pkgver=0.26026
+pkgrel=1
+pkgdesc="Pure-Perl Core-Only replacement for pkg-config"
+arch=(any)
+url="https://metacpan.org/release/PkgConfig"
+license=(PerlArtistic)
+depends=(perl)
+checkdepends=(perl-capture-tiny perl-test-minimumversion)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/P/PL/PLICEASE/PkgConfig-$pkgver.tar.gz")
+sha256sums=('5352ed156a4b5de8c523771ee399f6f8ce5e8bfcf8674f1e1dbd4a8c83643b85')
+
+build() {
+  cd PkgConfig-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd PkgConfig-$pkgver
+  make test
+}
+
+package() {
+  cd PkgConfig-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

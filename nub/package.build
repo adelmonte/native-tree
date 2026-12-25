@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=nub
+pkgver=0.11.8
+pkgrel=1
+pkgdesc="The fast all-in-one Node.js toolkit"
+arch=(x86_64)
+url="https://nubjs.com"
+license=(MIT)
+depends=(glibc libgcc)
+makedepends=(cargo cmake)
+source=("nub-$pkgver.tar.gz::https://github.com/nubjs/nub/archive/v$pkgver.tar.gz")
+sha256sums=('23d980c402d52c65369c4ef2b5db0c482ae546421d6c7f0f8e46ae8aa8fd06c0')
+
+prepare() {
+  cd "nub-$pkgver"
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd "nub-$pkgver"
+  export CFLAGS=' -ffat-lto-objects'
+  export CXXFLAGS=' -ffat-lto-objects'
+  cargo build --release --frozen
+}
+
+package() {
+  cd "nub-$pkgver"
+  install -Dm755 target/release/nub -t "$pkgdir/usr/bin"
+  ln -s nub "$pkgdir/usr/bin/nubx"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/nub/LICENSE"
+}

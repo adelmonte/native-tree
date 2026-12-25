@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-crazy-complete
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="Generate shell auto completion files"
+arch=(any)
+url="https://github.com/crazy-complete/crazy-complete"
+license=(GPL-3.0-only)
+depends=(python python-yaml)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/c/crazy-complete/crazy_complete-$pkgver.tar.gz")
+sha256sums=('a5d7a7ab23c5eca6d96e97eede61eec75e0637766c93d861759f41ffd5e21b99')
+
+build() {
+  cd crazy_complete-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd crazy_complete-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

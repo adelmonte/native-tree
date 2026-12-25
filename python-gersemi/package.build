@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-gersemi
+pkgver=0.30.0
+pkgrel=1
+pkgdesc="A formatter to make your CMake code the real treasure"
+arch=(x86_64)
+url="https://github.com/blankspruce/gersemi"
+license=(MPL-2.0)
+depends=(glibc libgcc python python-yaml sqlite)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-rust
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/g/gersemi/gersemi-$pkgver.tar.gz")
+sha256sums=('394524b29533061bb5e85ca568027a15565262c7b8512d6af7330d2d77f036c2')
+
+build() {
+  cd gersemi-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd gersemi-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

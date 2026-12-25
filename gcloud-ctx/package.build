@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=gcloud-ctx
+pkgver=0.8.1
+pkgrel=1
+pkgdesc="Manage Google Cloud Platform gcloud configurations easily and quickly"
+arch=(x86_64)
+url="https://github.com/adamrodger/gcloud-ctx"
+license=(MIT)
+makedepends=(cargo)
+source=("gcloud-ctx-$pkgver::https://github.com/adamrodger/gcloud-ctx/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('cde98e93eccf5f747e189ab5d7a1b2034f47e8610ee72fc34418a3529f6c050b')
+
+prepare() {
+  cd "gcloud-ctx-$pkgver"
+  cargo fetch --target host-tuple
+}
+
+build() {
+  cd "gcloud-ctx-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "gcloud-ctx-$pkgver"
+  cargo test --frozen --all-features --workspace
+}
+
+package() {
+  cd "gcloud-ctx-$pkgver"
+  install -Dm755 target/release/gctx -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/gcloud-ctx/LICENSE"
+}

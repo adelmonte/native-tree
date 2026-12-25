@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-sprockets-rails
+pkgver=3.5.2
+pkgrel=1
+pkgdesc="Sprockets Rails integration"
+arch=(any)
+url="https://github.com/rails/sprockets-rails"
+license=(MIT)
+depends=(ruby ruby-actionpack ruby-activesupport ruby-sprockets)
+options=('!emptydirs')
+source=("https://github.com/rails/sprockets-rails/archive/v$pkgver/ruby-sprockets-rails-v$pkgver.tar.gz")
+sha512sums=('868dcdd7580a4c0fd8ab5632cc235e8f558f57e158508107a8ff1cca4264a7caa611a4e75126997b7bad421f91362c00463ee112c29a7458d53a5c1f81d6565d')
+
+prepare() {
+  cd "sprockets-rails-$pkgver"
+  sed --in-place --regexp-extended 's|~>|>=|g' sprockets-rails.gemspec
+}
+
+build() {
+  cd "sprockets-rails-$pkgver"
+  gem build sprockets-rails.gemspec
+}
+
+package() {
+  cd "sprockets-rails-$pkgver"
+  gem install --local --ignore-dependencies --no-user-install --install-dir \
+    "$pkgdir/$(gem env gemdir)" --bindir "$pkgdir/usr/bin" "sprockets-rails-$pkgver.gem"
+  rm "$pkgdir/$(gem env gemdir)/cache/sprockets-rails-$pkgver.gem"
+  install -Dm644 CONTRIBUTING.md README.md --target-directory -t "$pkgdir/usr/share/doc/ruby-sprockets-rails"
+  install -Dm644 MIT-LICENSE "$pkgdir/usr/share/licenses/ruby-sprockets-rails/LICENSE"
+}

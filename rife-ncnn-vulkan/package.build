@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=rife-ncnn-vulkan
+pkgver=20221029
+pkgrel=1
+pkgdesc="RIFE, Real-Time Intermediate Flow Estimation for Video Frame Interpolation implemented with ncnn library."
+arch=(x86_64)
+url="https://github.com/nihui/rife-ncnn-vulkan"
+license=(MIT)
+depends=(vulkan-icd-loader libwebp ncnn)
+makedepends=(git cmake glslang vulkan-headers)
+conflicts=(rife-ncnn-vulkan-git rife-ncnn-vulkan-bin)
+source=("https://github.com/nihui/rife-ncnn-vulkan/archive/refs/tags/$pkgver.tar.gz")
+b2sums=('8c279d63b101c5ff8aa0a4205276326031d4bf5418e5fcf3752bb626a108f4fea640403a30da96a7fd62dcd186552f5a228e3c731a968764d00a308eff3cf0c8')
+
+prepare() {
+  sed -i \
+    's|path_t model = PATHSTR("rife-HD")|path_t model = PATHSTR("/usr/share/rife-ncnn-vulkan/rife-HD")|' \
+    "rife-ncnn-vulkan-$pkgver/src/main.cpp"
+  sed -i \
+    's|return get_executable_directory() + path;|return "/usr/share/rife-ncnn-vulkan/" + path;|' \
+    "rife-ncnn-vulkan-$pkgver/src/filesystem_utils.h"
+}
+
+build() {
+  cmake -B build -S "rife-ncnn-vulkan-$pkgver/src" -DCMAKE_INSTALL_PREFIX=/usr \
+    -DGLSLANG_TARGET_DIR=/usr/lib/cmake -DUSE_SYSTEM_NCNN=on -DUSE_SYSTEM_WEBP=on
+  cmake --build build
+}
+
+package() {
+  install -Dm755 build/rife-ncnn-vulkan -t "$pkgdir/usr/bin"
+  install -Dm644 "rife-ncnn-vulkan-$pkgver/LICENSE" -t "$pkgdir/usr/share/licenses/rife-ncnn-vulkan"
+  cd "$srcdir/rife-ncnn-vulkan-$pkgver/models/"
+  for f in rife*/*; do
+    install -Dm644 "$f" "$pkgdir/usr/share/rife-ncnn-vulkan/$f"
+  done
+}

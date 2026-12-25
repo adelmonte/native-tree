@@ -1,0 +1,84 @@
+# Maintainer: adelmonte
+
+pkgname=python-a2a-sdk
+pkgver=1.4.1
+pkgrel=1
+pkgdesc="A2A Python SDK."
+arch=(any)
+url="https://github.com/a2aproject/a2a-python"
+license=(Apache-2.0)
+depends=(
+  python
+  python-httpx
+  python-pydantic
+  python-protobuf
+  python-google-api-core
+  python-json-rpc
+  python-googleapis-common-protos
+  python-packaging
+)
+makedepends=(
+  python-hatchling
+  python-uv-dynamic-versioning
+  python-build
+  python-installer
+)
+optdepends=(
+  'python-sse-starlette: http-server'
+  'python-starlette: http-server'
+  'python-sse-starlette: fastapi'
+  'python-starlette: fastapi'
+  'python-fastapi: fastapi'
+  'python-cryptography: encryption'
+  'python-grpcio: grpc'
+  'python-grpcio-tools: grpc'
+  'python-grpcio-reflection: grpc'
+  'python-opentelemetry-api: telemetry'
+  'python-opentelemetry-sdk: telemetry'
+  'python-sqlalchemy: postgresql'
+  'python-greenlet: postgresql'
+  'python-asyncpg: postgresql'
+  'python-sqlalchemy: mysql'
+  'python-greenlet: mysql'
+  'python-aiomysql: mysql'
+  'python-pyjwt: signing'
+  'python-sqlalchemy: sqlite'
+  'python-greenlet: sqlite'
+  'python-aiosqlite: sqlite'
+  'python-alembic: db-cli'
+  'python-sqlalchemy: sql'
+  'python-greenlet: sql'
+  'python-asyncpg: sql'
+  'python-aiomysql: sql'
+  'python-aiosqlite: sql'
+  'python-sse-starlette: all'
+  'python-starlette: all'
+  'python-fastapi: all'
+  'python-sqlalchemy: all'
+  'python-greenlet: all'
+  'python-asyncpg: all'
+  'python-aiomysql: all'
+  'python-aiosqlite: all'
+  'python-cryptography: all'
+  'python-grpcio: all'
+  'python-grpcio-tools: all'
+  'python-grpcio-reflection: all'
+  'python-opentelemetry-api: all'
+  'python-opentelemetry-sdk: all'
+  'python-pyjwt: all'
+  'python-alembic: all'
+)
+source=("a2a-sdk-$pkgver.tar.gz::https://github.com/a2aproject/a2a-python/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('b77f88013a6dc67937ddef978745c94f73afb182c9ac70b3e20c1a3722102a59')
+
+build() {
+  cd "a2a-python-$pkgver"
+  export UV_DYNAMIC_VERSIONING_BYPASS="$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  export UV_DYNAMIC_VERSIONING_BYPASS="$pkgver"
+  cd "a2a-python-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

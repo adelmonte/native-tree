@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=pi-coding-agent-bin
+pkgver=1.11.0
+pkgrel=1
+pkgdesc="Coding agent CLI with read, bash, edit, write tools and session management (prebuilt binary)"
+arch=(x86_64)
+url="https://github.com/earendil-works/pi"
+license=(MIT)
+depends=(glibc gcc-libs libxcb)
+optdepends=(
+  'git: repository-aware workflows and session integration'
+  'ripgrep: faster in-repository search'
+)
+provides=('pi-coding-agent=1.11.0' pi)
+conflicts=(pi-coding-agent pi-coding-agent-git)
+options=('!lto' '!strip')
+source=(
+  "pi-coding-agent-bin-$pkgver-LICENSE::https://raw.githubusercontent.com/earendil-works/pi/968e93846beaa5c881d32ed95dd8b7be072e323f/LICENSE"
+  "pi-coding-agent-bin-$pkgver-x86_64.tar.gz::https://github.com/earendil-works/pi/releases/download/v$pkgver/pi-linux-x64.tar.gz"
+)
+sha256sums=(
+  '4780a6e9d4b2213784027092b8f305d49059728495fab1ddb93f3c6fb8b283c7'
+  '347e2f9f2a33eca08b60587e227ea9262772bf1f344708a9b7fc31f7d2bcb6ba'
+)
+
+package() {
+  install -d "$pkgdir/opt"
+  cp -a --no-preserve=ownership "$srcdir/pi" "$pkgdir/opt/pi-coding-agent"
+  install -d "$pkgdir/usr/bin"
+  ln -s ../../opt/pi-coding-agent/pi "$pkgdir/usr/bin/pi"
+  install -Dm644 "$srcdir/pi-coding-agent-bin-$pkgver-LICENSE" \
+    "$pkgdir/usr/share/licenses/pi-coding-agent-bin/LICENSE"
+}

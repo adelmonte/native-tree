@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=melody
+pkgver=0.20.0
+pkgrel=1
+pkgdesc="A language designed to compile to and maintain a 1-1 relationship with regular expressions, while being more readable and maintainable."
+arch=(x86_64)
+url="https://github.com/yoav-lavi/melody"
+license=(MIT APACHE)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("https://github.com/yoav-lavi/melody/archive/v$pkgver/v$pkgver.tar.gz")
+sha256sums=('b0dd1b0ecc1af97f09f98a9a741e0dddbf92380c9980140140ff1b4262b9a44a')
+
+prepare() {
+  cd "melody-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu --manifest-path crates/melody_cli/Cargo.toml
+}
+
+build() {
+  cd "melody-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features --package melody_cli
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "melody-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "melody-$pkgver"
+  install -Dm755 target/release/melody -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE-MIT -t "$pkgdir/usr/share/licenses/melody"
+}

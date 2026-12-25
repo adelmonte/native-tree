@@ -1,0 +1,199 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: certbot-renew
+
+pkgbase=certbot-isolated
+pkgname=(
+  python-acme-isolated
+  certbot-isolated
+  certbot-dns-ovh-isolated
+)
+pkgver=5.12.1
+pkgrel=1
+pkgdesc='An ACME client - version with isolated dns-lexicon to avoid conflict with python-lexicon'
+arch=(any)
+license=(Apache-2.0)
+url='https://certbot.eff.org'
+depends=(
+  ca-certificates
+  python
+  python-configargparse
+  python-configobj
+  python-cryptography
+  python-distro
+  python-josepy
+  python-parsedatetime
+  python-pyopenssl
+  python-pyrfc3339
+  python-requests
+  dns-lexicon-isolated
+)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-wheel
+  python-setuptools
+  python-sphinx
+  python-sphinx_rtd_theme
+)
+checkdepends=(
+  python-pytest
+  # dependencies for certbot[nginx,apache]
+  # all code from certbot-{nginx,apache} moved into certbot as of v5.5.0
+  python-augeas
+  python-pyparsing
+)
+# git repository is used because certbot is a huge monorepo and it's easier to
+# share the entire repository across all certbot related packages than a few
+# hundred tarballs.
+_repo='github.com-certbot-certbot'
+source=(
+  "$_repo::git+https://github.com/certbot/certbot#tag=v$pkgver"
+  tmpfiles.conf
+)
+sha512sums=('9c2ae17c7cea5644cfb00f83888d10de3dbe44dfb5d7573720831dce67be48eabb3ec5edb32b43fda7269a812e9d95d7163be47007d29a19a4b81f46bcbe8b86'
+            'fbb7bb4591876aeb2e118c3f3fc8ff507b6a3127de0f921c689e1d74c70320b4f2b8bf05b488ec4f714259701f1ac54e64a9f6181475da6bd6d1e3da3a602217'
+            )
+b2sums=('6d8785a3d6659346f5adefc7cfb0293cbfafb2b375112aac51fd977b29e29a0690fb3b40be58d7bd2d72205842aa6a1a545f75319b1fa88658842c7e6ebd6143'
+        '7d2c26a9953d3b5a899053bdd7bd77051c67abe6480af2bfaaee06f20a399b0b4ccccc0af35cfe9e6d2b1fc833dbff928ba46771a9127720073dda29aef9a2e0'
+        )
+
+prepare() {
+  cd "$_repo/certbot"
+
+  # use the isolated dns-lexicon module name
+  find . -type f -name '*.py' -exec sed -i \
+      -e 's/\bfrom lexicon\b/from dns_lexicon/g' \
+      -e 's/\bimport lexicon\b/import dns_lexicon/g' \
+      {} +
+}
+
+build() {
+  local _pkg
+  for _pkg in acme certbot certbot-dns-ovh; do
+    (
+      cd "$_repo/$_pkg"
+      python -m build --wheel --no-isolation
+    )
+  done
+
+  # man pages
+  make -C "$_repo/acme/docs" man
+  make -C "$_repo/certbot/docs" man
+}
+
+check() {
+  # The three packages depend on each other but none of them is installed
+  # while building the split package, so stage all wheels in a temporary
+  # prefix and put it on PYTHONPATH.
+  local _tmp="$srcdir/tmp_install"
+  local _pkg
+  rm -rf "$_tmp"
+  for _pkg in acme certbot certbot-dns-ovh; do
+    python -m installer --destdir="$_tmp" "$_repo/$_pkg"/dist/*.whl
+  done
+  local site_packages=$(python -c "import site; print(site.getsitepackages()[0])")
+  export PYTHONPATH="$_tmp$site_packages"
+  # upstream pytest.ini turns all warnings into errors:
+  # - pytest-asyncio (when installed) emits a deprecation warning at startup
+  # - python-cryptography >= 51 deprecates DSA, still referenced by acme/certbot
+  export PYTEST_ADDOPTS="-p no:asyncio -W 'ignore:DSA is deprecated'"
+
+  (
+    cd "$_repo/acme"
+    python -m pytest -v
+  )
+
+  (
+    cd "$_repo/certbot"
+    # https://github.com/certbot/certbot/issues/9606
+    python \
+      -m pytest \
+      -W ignore::DeprecationWarning \
+      --import-mode=importlib \
+      src/certbot
+  )
+
+  (
+    cd "$_repo/certbot-dns-ovh"
+    # https://github.com/certbot/certbot/issues/9606
+    python -m pytest -v -W ignore::DeprecationWarning
+  )
+}
+
+package_python-acme-isolated() {
+  export PYTEST_ADDOPTS="-p no:asyncio -W 'ignore:DSA is deprecated'"
+  pkgdesc='ACME protocol implementation in Python'
+  url='https://github.com/certbot/certbot'
+  depends=(
+    python
+    python-cryptography
+    python-josepy
+    python-pyopenssl
+    python-pyrfc3339
+    python-requests
+  )
+  provides=(python-acme)
+  conflicts=(python-acme)
+
+  cd "$_repo/acme"
+
+  python -m installer --destdir="$pkgdir" dist/*.whl
+
+  # man pages
+  install -vDm644 -t "$pkgdir/usr/share/man/man1" docs/_build/man/*.1
+}
+
+package_certbot-isolated() {
+  export PYTEST_ADDOPTS="-p no:asyncio -W 'ignore:DSA is deprecated'"
+  pkgdesc='An ACME client - version with isolated dns-lexicon to avoid conflict with python-lexicon'
+  url='https://certbot.eff.org'
+  depends=(
+    ca-certificates
+    python
+    "python-acme-isolated=$pkgver-$pkgrel"
+    python-configargparse
+    python-configobj
+    python-cryptography
+    python-distro
+    python-parsedatetime
+    python-pyrfc3339
+    dns-lexicon-isolated
+  )
+  optdepends=(
+    'certbot-apache: Apache plugin for Let’s Encrypt client'
+    'certbot-nginx: Nginx plugin for Let’s Encrypt client'
+  )
+  replaces=(letsencrypt)
+  provides=(certbot)
+  conflicts=(certbot)
+
+  install -vDm644 tmpfiles.conf "$pkgdir/usr/lib/tmpfiles.d/certbot.conf"
+
+  cd "$_repo/certbot"
+
+  python -m installer --destdir="$pkgdir" dist/*.whl
+
+  # sometimes Python packaging tools don't set the correct permissions...
+  chmod 755 "$pkgdir"/usr/bin/*
+
+  # man pages
+  install -vDm644 -t "$pkgdir/usr/share/man/man1" docs/_build/man/*.1
+  install -vDm644 -t "$pkgdir/usr/share/man/man7" docs/_build/man/*.7
+}
+
+package_certbot-dns-ovh-isolated() {
+  export PYTEST_ADDOPTS="-p no:asyncio -W 'ignore:DSA is deprecated'"
+  pkgdesc='OVH DNS Authenticator plugin for Certbot - version with isolated dns-lexicon to avoid conflict with python-lexicon'
+  url='https://pypi.python.org/pypi/certbot-dns-ovh'
+  depends=(
+    "certbot-isolated=$pkgver-$pkgrel"
+    "python-acme-isolated=$pkgver-$pkgrel"
+  )
+  provides=(certbot-dns-ovh)
+  conflicts=(certbot-dns-ovh)
+
+  cd "$_repo/certbot-dns-ovh"
+
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

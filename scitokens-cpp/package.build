@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=scitokens-cpp
+pkgver=1.4.1
+pkgrel=1
+pkgdesc="C++ implementation of the SciTokens library with a C library interface"
+arch=(x86_64)
+url="https://github.com/scitokens/scitokens-cpp/"
+license=(Apache-2.0)
+depends=(glibc util-linux-libs openssl curl sqlite)
+makedepends=(cmake pkgconf git)
+source=("git+https://github.com/scitokens/scitokens-cpp.git#commit=fffcab6b9a80105a671ac039772ba81efe73e7e3")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S scitokens-cpp \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

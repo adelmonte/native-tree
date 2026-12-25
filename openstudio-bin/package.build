@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=openstudio-bin
+pkgver=3.11.0
+pkgrel=1
+pkgdesc="Supports whole building energy modeling using EnergyPlus and Radiance"
+arch=(x86_64)
+url="https://openstudio.net"
+license=(BSD-3-Clause)
+depends=(gcc-libs glibc libxcrypt-compat)
+optdepends=('ruby: for Ruby bindings' 'python: for Python bindings')
+provides=(openstudio)
+conflicts=(openstudio)
+options=('!strip')
+source=(
+  "https://github.com/NREL/OpenStudio/releases/download/v$pkgver/OpenStudio-$pkgver+241b8abb4d-Ubuntu-24.04-x86_64.deb"
+  "openstudio.desktop"
+)
+sha256sums=(
+  '0206b02bf610556e54857cb32d1c5104be5588366cb2a4e08dc717bc7295b1d1'
+  '9e943ed5aed167468878369e731a87d2111e6cf694466a836240d7e04d79e1a6'
+)
+
+prepare() {
+  bsdtar -xf data.tar.gz
+}
+
+package() {
+  install -d "$pkgdir/opt/openstudio"
+  cp -a "usr/local/openstudio-$pkgver/." "$pkgdir/opt/openstudio/"
+  install -Dm644 openstudio.desktop "$pkgdir/usr/share/applications/openstudio.desktop"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/openstudio/bin/openstudio "$pkgdir/usr/bin/openstudio"
+  install -Dm644 "$pkgdir/opt/openstudio/copyright.txt" "$pkgdir/usr/share/licenses/openstudio-bin/LICENSE"
+}

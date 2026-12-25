@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=puredns
+pkgver=2.1.1
+pkgrel=1
+pkgdesc="A fast domain resolver and subdomain bruteforcing tool that can accurately filter out wildcard subdomains and DNS poisoned entries"
+arch=(x86_64)
+url="https://github.com/d3mondev/puredns"
+license=(GPL-3.0-or-later)
+depends=(massdns)
+makedepends=(go)
+source=("puredns-$pkgver.tar.gz::https://github.com/d3mondev/puredns/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('cff6466a422ab7db00a8277b32159cc6c416980f0921a5a7c72c43255d233c0f')
+
+prepare() {
+  cd "puredns-$pkgver"
+  mkdir -p build/
+  go mod download -modcacherw
+}
+
+build() {
+  cd "puredns-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o build .
+}
+
+package() {
+  cd "puredns-$pkgver"
+  install -Dm755 build/puredns "$pkgdir/usr/bin/puredns"
+}

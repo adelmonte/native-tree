@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=cvbasic
+pkgver=0.9.3
+pkgrel=1
+pkgdesc="BASIC language cross-compiler for ColecoVision/SG1000/MSX and other 8 bit computers"
+arch=(x86_64)
+url="https://nanochess.org/cvbasic.html"
+license=(BSD-2-Clause)
+depends=(glibc)
+makedepends=(git)
+optdepends=('gasm80: Assembler needed to build Z80/6502 binaries')
+source=("cvbasic-$pkgver::git+https://github.com/nanochess/CVBasic.git#commit=20b0e4b7a31bea9755a8c7a32a26e29d9265259e")
+b2sums=('a2b90c24e0c2de81ddbea0c9d8964133810fee5a457b4ee170574011ab65aec63ed3257129446af5d0351cacdeca531c30aeae1659136e93ad75762fc854d3ed')
+
+build() {
+  cd "cvbasic-$pkgver"
+  gcc "$CFLAGS" "$LDFLAGS" '-DASM_LIBRARY_PATH="/usr/share/cvbasic"' -o cvbasic cvbasic.c node.c \
+    driver.c cpuz80.c cpu6502.c cpu9900.c
+}
+
+package() {
+  cd "cvbasic-$pkgver"
+  install -Dm644 cvbasic_{,6502_,9900_}{pro,epi}logue.asm -t "$pkgdir/usr/share/cvbasic"
+  install -Dm755 cvbasic -t "$pkgdir/usr/bin"
+  install -Dm644 README.md manual.txt 'README - TI99.md' linkticart.py -t "$pkgdir/usr/share/doc/cvbasic"
+  install -Dm644 examples/* -t "$pkgdir/usr/share/doc/cvbasic/examples"
+}

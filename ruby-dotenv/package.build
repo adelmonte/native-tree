@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-dotenv
+pkgver=3.2.0
+pkgrel=1
+pkgdesc="Loads environment variables from .env"
+arch=(any)
+url="https://github.com/bkeepers/dotenv"
+license=(MIT)
+depends=(ruby)
+makedepends=(git rubygems)
+options=('!emptydirs')
+source=("git+https://github.com/bkeepers/dotenv.git#tag=v$pkgver")
+sha256sums=('6fa13b720fbaca97a6f8f93b8ffba65d1f43ffa8396f5535d36bafa25f86ec39')
+
+prepare() {
+  cd dotenv
+  sed --in-place --regexp-extended 's|~>|>=|g' dotenv.gemspec
+  echo "require 'pathname'" >> spec/spec_helper.rb
+}
+
+build() {
+  cd dotenv
+  gem build dotenv.gemspec
+  gem install --local --verbose --ignore-dependencies --no-user-install --install-dir \
+    "tmp_install/$(gem env gemdir)" --bindir tmp_install/usr/bin "dotenv-$pkgver.gem"
+  rm --recursive "tmp_install/$(gem env gemdir)/cache/" \
+    "tmp_install/$(gem env gemdir)/gems/dotenv-$pkgver/vendor/" \
+    "tmp_install/$(gem env gemdir)/doc/dotenv-$pkgver/ri/ext/"
+  find "tmp_install/$(gem env gemdir)/gems/" -type f \( -iname '*.o' -o -iname '*.c' -o -iname \
+    '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
+  find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
+    gem_make.out \) -delete
+}
+
+package() {
+  cd dotenv
+  cp -a tmp_install/* "$pkgdir"
+  mv "$pkgdir/usr/bin/dotenv" "$pkgdir/usr/bin/ruby-dotenv"
+  install -Dm644 ./*.md -t "$pkgdir/usr/share/doc/ruby-dotenv"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/ruby-dotenv"
+}

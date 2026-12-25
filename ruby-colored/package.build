@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-colored
+pkgver=1.2
+pkgrel=1
+pkgdesc="Ruby library for colorizing text output in your terminal"
+arch=(any)
+url="http://github.com/defunkt/colored"
+license=(MIT)
+depends=(ruby)
+options=('!emptydirs')
+noextract=(colored-1.2.gem)
+source=("https://rubygems.org/downloads/colored-$pkgver.gem")
+b2sums=('cb384fe13692d453f86e403a8684604d07543e3ea3270ad15b6d6d8be2c0d3610911a23b82f23c40e0472f40174a290948804eeb8cf5c496f36ab49d56ee4413')
+
+package() {
+  gem install --local --ignore-dependencies --no-user-install --no-document --install-dir \
+    "$pkgdir/$(gem env gemdir)" --bindir "$pkgdir/usr/bin" "colored-$pkgver.gem"
+  cd "$pkgdir/$(gem env gemdir)"
+  rm -rf cache
+  cd "gems/colored-$pkgver"
+  rm -rf Rakefile
+  install -d "$pkgdir/usr/share/doc/ruby-colored"
+  mv -t "$pkgdir/usr/share/doc/ruby-colored" README
+  install -d "$pkgdir/usr/share/licenses/ruby-colored"
+  mv -t "$pkgdir/usr/share/licenses/ruby-colored" LICENSE
+}

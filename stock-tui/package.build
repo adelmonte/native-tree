@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=stock-tui
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Terminal-based stock and cryptocurrency price tracker"
+arch=(x86_64)
+url="https://github.com/ni5arga/stock-tui"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/ni5arga/stock-tui.git#commit=8248aefa92c44b637e6e0e1250b0167ea1f79034")
+sha256sums=('SKIP')
+
+prepare() {
+  cd stock-tui
+  go mod download -modcacherw
+}
+
+build() {
+  cd stock-tui
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./cmd/stock-tui
+}
+
+package() {
+  cd stock-tui
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

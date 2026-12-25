@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=trunk
+pkgver=0.22.2
+pkgrel=1
+pkgdesc="Build, bundle & ship your Rust WASM application to the web"
+arch=(x86_64)
+url="https://github.com/thedodd/trunk"
+license=(Apache-2.0 MIT)
+depends=(libgcc openssl bzip2)
+makedepends=(cargo rust git)
+source=("git+https://github.com/thedodd/trunk.git#commit=081abf11bc114facfba32cd341a5b6f873666171")
+sha256sums=('SKIP')
+
+prepare() {
+  cd $pkgname
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd $pkgname
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd $pkgname
+  cargo test --locked --offline
+}
+
+package() {
+  cd $pkgname
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 LICENSE-APACHE LICENSE-MIT -t "$pkgdir/usr/share/licenses/$pkgname"
+}

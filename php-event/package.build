@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=php-event
+pkgver=4.0.2
+pkgrel=1
+pkgdesc="Provides interface to libevent library for PHP"
+arch=(x86_64)
+url="https://bitbucket.org/osmanov/pecl-event"
+license=(PHP-3.01)
+depends=('php>=8.1' libevent openssl)
+source=("php-event-$pkgver.tgz::https://pecl.php.net/get/event-$pkgver.tgz")
+sha256sums=('7677258f5dc324752b310cd7c3c5f64baf36b49a89708247bfe0a3d3218b0069')
+
+prepare() {
+  cd "event-$pkgver"
+  phpize --clean
+  phpize
+  ./configure --prefix=/usr --with-event-core --with-event-extra --with-event-openssl \
+    --with-event-pthreads --enable-sockets --enable-event-sockets
+  printf 'extension=%s.so\n' event > event.ini
+}
+
+build() {
+  cd "event-$pkgver"
+  make LDFLAGS="$LDFLAGS"
+}
+
+package() {
+  cd "event-$pkgver"
+  make INSTALL_ROOT="$pkgdir" install
+  install -Dm644 event.ini "$pkgdir/etc/php/conf.d/event.ini"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/php-event/LICENSE"
+}

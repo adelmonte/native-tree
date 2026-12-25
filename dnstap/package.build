@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=dnstap
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Structured DNS server events decoding utility"
+arch=(x86_64)
+url="https://dnstap.info"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/dnstap/golang-dnstap.git#commit=ebb538e7d351a58861a8f348491828214a1d8db2")
+sha256sums=('SKIP')
+
+prepare() {
+  cd golang-dnstap
+  go mod download -modcacherw
+}
+
+build() {
+  cd golang-dnstap
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd golang-dnstap
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=lamp
+pkgver=0.3.1
+pkgrel=1
+pkgdesc="A Linux backlight utility written in Rust"
+arch=(x86_64)
+url="https://codeberg.org/crapStone/lamp"
+license=(GPL3)
+makedepends=(rust cargo)
+source=("lamp-$pkgver.tar.gz::https://codeberg.org/crapStone/lamp/archive/v$pkgver.tar.gz")
+sha256sums=('ad03fb78aaf4bdc1127839870be7d8dc5c21bc8aabe8274165d6d0f9c8af1337')
+
+prepare() {
+  cd lamp
+  cargo fetch --locked
+}
+
+build() {
+  cd lamp
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd lamp
+  install -Dm755 target/release/lamp "$pkgdir/usr/bin/lamp"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/lamp/LICENSE"
+  install -Dm644 target/completions/lamp.bash "$pkgdir/usr/share/bash-completion/completions/lamp"
+  install -Dm644 target/completions/lamp.fish "$pkgdir/usr/share/fish/vendor_completions.d/lamp.fish"
+  install -Dm644 target/completions/_lamp "$pkgdir/usr/share/zsh/site-functions/_lamp"
+}

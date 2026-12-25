@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=opa-envoy-plugin
+pkgver=1.23.0.envoy.1
+pkgrel=1
+pkgdesc="Plugin to enforce OPA policies with Envoy"
+arch=(x86_64)
+url="https://www.openpolicyagent.org/docs/latest/envoy-introduction/"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/open-policy-agent/opa-envoy-plugin.git#commit=8bda54761dbbdca06488ebefc49be98f95e5e4e7")
+sha256sums=('SKIP')
+
+prepare() {
+  cd opa-envoy-plugin
+  go mod download -modcacherw
+}
+
+build() {
+  cd opa-envoy-plugin
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X github.com/open-policy-agent/opa/v1/version.Version=1.23.0-envoy-1" -o bin.out/ ././cmd/opa-envoy-plugin
+}
+
+package() {
+  cd opa-envoy-plugin
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

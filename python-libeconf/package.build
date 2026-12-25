@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-libeconf
+pkgver=0.8.8
+pkgrel=1
+pkgdesc="Python bindings for libeconf"
+arch=(any)
+url="https://github.com/openSUSE/libeconf"
+license=(MIT)
+depends=(python libeconf)
+makedepends=(python-build python-installer python-wheel python-setuptools)
+source=("libeconf-$pkgver.tar.gz::https://github.com/openSUSE/libeconf/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('4fe65e40bd33d3d0f384bdbd410bdee18ed79ecd42eaa783e89b5275ab9f161da55657541c2cd8a8acc58536d5c8c1cbaee0ecedaeda3f8c0a2f79ceb824b0ff')
+
+build() {
+  cd "libeconf-$pkgver/bindings/python3"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  pushd "libeconf-$pkgver/bindings/python3" > /dev/null
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 docs/python-libeconf.3 "$pkgdir/usr/share/man/man3/python-libeconf.3"
+  popd > /dev/null
+  cd "libeconf-$pkgver"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-libeconf/LICENSE"
+  install -d "$pkgdir/usr/share/doc/python-libeconf"
+  install -Dm644 README.md TODO.md NEWS -t "$pkgdir/usr/share/doc/python-libeconf"
+}

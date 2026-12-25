@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=narrowlink
+pkgver=0.2.8
+pkgrel=1
+pkgdesc="Self-hosted solution to enable secure connectivity between devices across restricted networks like NAT or firewalls"
+arch=(x86_64)
+url="https://github.com/narrowlink/narrowlink"
+license=(AGPL-3.0-only MPL-2.0)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/narrowlink/narrowlink.git#commit=b1760484f07d67e8f3f5e5e27a565b8d423e8bee")
+sha256sums=('SKIP')
+
+prepare() {
+  cd narrowlink
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd narrowlink
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd narrowlink
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

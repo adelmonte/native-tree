@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=exomizer
+pkgver=3.1.2
+pkgrel=1
+pkgdesc="Compresses files in a way that tries to be as efficient as possible but still allows them to be decompressed in environments where CPU speed and RAM are limited"
+arch=(x86_64)
+url="https://bitbucket.org/magli143/exomizer/wiki/Home"
+license=(CUSTOM)
+depends=(glibc)
+source=("https://bitbucket.org/magli143/exomizer/wiki/downloads/exomizer-$pkgver.zip")
+sha512sums=('c63b884c365d3b3682515c0a296b8d33897223eb653a90e30634cea599305c37e002d5a6d166a068aa46e6d50f255563b9f62e571830353ded79c7b65b8e160e')
+
+prepare() {
+  sed -i 's|mtune=i686|mtune=generic|' src/Makefile
+}
+
+build() {
+  cd src
+  make clean
+  make
+}
+
+package() {
+  for txt in exo20info.txt exobasic10b2.txt exo31info.txt; do
+    install -Dm644 "$txt" "$pkgdir/usr/share/exomizer/$txt"
+  done
+  cd src
+  for bin in exobasic exomizer; do
+    install -Dm755 "$bin" "$pkgdir/usr/bin/$bin"
+  done
+}

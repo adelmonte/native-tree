@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=zipsign
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="A tool to sign and verify .zip and .tar.gz files with an ed25519 signing key"
+arch=(x86_64)
+url="https://crates.io/crates/zipsign"
+license=('MIT OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception')
+depends=(libgcc glibc)
+makedepends=(cargo)
+source=("zipsign-$pkgver.tar.gz::https://static.crates.io/crates/zipsign/zipsign-$pkgver.crate")
+sha256sums=('15c7960d89c3bcee3b0926b4fcca4d53cc80859e45809626b25e46fec008d55e')
+
+prepare() {
+  cd "zipsign-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "zipsign-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --release --frozen --all-features
+}
+
+package() {
+  cd "zipsign-$pkgver"
+  install -Dm755 target/release/zipsign "$pkgdir/usr/bin/zipsign"
+  install -Dm644 LICENSE-MIT -t "$pkgdir/usr/share/licenses/zipsign/"
+  install -Dm644 LICENSE-APACHE -t "$pkgdir/usr/share/licenses/zipsign/"
+}

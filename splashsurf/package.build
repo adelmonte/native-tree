@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=splashsurf
+pkgver=0.14.0
+pkgrel=1
+pkgdesc="Surface reconstruction for particle data from SPH simulations"
+arch=(x86_64)
+url="https://github.com/InteractiveComputerGraphics/splashsurf"
+license=(MIT)
+makedepends=(cargo)
+source=("splashsurf-$pkgver.tar.gz::https://github.com/InteractiveComputerGraphics/splashsurf/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('aa4a9f523ec963599365867df25fc450ecf3787eb3bd31c1307cc0e9b2c3a818')
+
+prepare() {
+  cd "splashsurf-$pkgver"
+  cargo fetch --locked
+}
+
+build() {
+  cd "splashsurf-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  cd "splashsurf-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "splashsurf-$pkgver"
+  install -Dm755 target/release/splashsurf -t "$pkgdir/usr/bin/"
+  if [[ -f LICENSE ]]; then
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/splashsurf/LICENSE"
+  fi
+}

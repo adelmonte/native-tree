@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=flex-ncat
+pkgver=0.6.20250801.0
+pkgrel=1
+pkgdesc="FlexRadio remote control (CAT) via hamlib/rigctl protocol"
+arch=(x86_64)
+url="https://github.com/kc2g-flex-tools/nCAT"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/kc2g-flex-tools/nCAT.git#commit=333857d07338c1697231860f82bf00f0fa1261d2")
+sha256sums=('SKIP')
+
+prepare() {
+  cd nCAT
+  go mod download -modcacherw
+}
+
+build() {
+  cd nCAT
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd nCAT
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

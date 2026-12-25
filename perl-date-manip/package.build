@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=perl-date-manip
+pkgver=7.01
+pkgrel=1
+pkgdesc="Date::Manip - date manipulation routines"
+arch=(any)
+url="https://metacpan.org/dist/Date-Manip"
+license=(Artistic-1.0-Perl GPL-1.0-or-later)
+depends=(perl)
+makedepends=(
+  git
+  perl-file-find-rule
+  perl-test-inter
+  perl-test-pod
+  perl-test-pod-coverage
+)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/S/SB/SBECK/Date-Manip-$pkgver.tar.gz")
+sha256sums=('f08a6e49b7ae3541510d5911fe1f4611e548202fb07bbea246fc142ce5736bc4')
+
+build() {
+  cd Date-Manip-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Date-Manip-$pkgver
+  make test
+}
+
+package() {
+  cd Date-Manip-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

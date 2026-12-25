@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=diit
+pkgver=1.5
+pkgrel=1
+pkgdesc="Digital Invisible Ink Toolkit"
+arch=(any)
+url="https://diit.sourceforge.net"
+license=(custom)
+depends=('java-runtime>=8')
+noextract=(diit-1.5.jar)
+source=(
+  "diit-$pkgver.jar::https://cytranet.dl.sourceforge.net/project/diit/diit/$pkgver/diit-$pkgver.jar"
+  "diit.desktop"
+)
+sha256sums=(
+  'a5b878b46f840dd1d95b7e4f09ac422ece2d07d74d89eda648dce5a58f41b563'
+  '6a66d13bbf5de0dcbf2b94f06be493c331ca2eb831c42bacdd5456f9872abec9'
+)
+
+package() {
+  install -d "$pkgdir/usr/bin"
+  install -d "$pkgdir/usr/share/"{applications,diit}
+  cd "$srcdir"
+  install -Dm644 "diit-$pkgver.jar" "$pkgdir/usr/share/diit/diit.jar"
+  install -Dm644 diit.desktop -t "$pkgdir/usr/share/applications/"
+  echo -e '#!/bin/sh\nexec $JAVA_HOME/bin/java -jar -xmx512m /usr/share/diit/diit.jar $@' > \
+    "$pkgdir/usr/bin/diit"
+  chmod 755 "$pkgdir/usr/bin/diit"
+}

@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=tsduck-bin
+pkgver=3.46
+pkgrel=1
+pkgdesc="MPEG Transport Stream Toolkit"
+arch=(x86_64)
+url="https://tsduck.io/"
+license=(BSD-2-Clause)
+depends=(
+  bash
+  curl
+  gcc-libs
+  glibc
+  java-runtime
+  libedit
+  librist
+  libusb
+  openssl
+  pcsclite
+  python
+  srt
+)
+provides=('tsduck=3.46')
+conflicts=(tsduck)
+options=('!strip')
+source=(
+  "https://github.com/tsduck/tsduck/releases/download/v$pkgver-5001/tsduck-$pkgver-5001.fc44.x86_64.rpm"
+  "https://github.com/tsduck/tsduck/releases/download/v$pkgver-5001/tsduck-devel-$pkgver-5001.fc44.x86_64.rpm"
+)
+sha256sums=(
+  'cc7e1fc26f4727b3f4a499f3e66e1ada27622b735ec30be9c7646218fd303da7'
+  'c5ecac1356915bd5c5bcc8995c5d6ad04770b973cea3d5ac8a376681f5da7b9e'
+)
+
+prepare() {
+  mv "$srcdir/usr/lib64" "$srcdir/usr/lib"
+  cp -r "$srcdir/lib/udev" "$srcdir/usr/lib"
+}
+
+package() {
+  install -d "$pkgdir/usr"
+  install -d "$pkgdir/etc"
+  cp -r --no-preserve=ownership "$srcdir/"{etc,usr} "$pkgdir"
+  install -Dm644 "$srcdir/usr/share/doc/tsduck/LICENSE.txt" "$pkgdir/usr/share/licenses/tsduck-bin/LICENSE"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=persway
+pkgver=0.6.2
+pkgrel=1
+pkgdesc="Small Sway IPC Daemon"
+arch=(x86_64)
+url="https://github.com/johnae/persway"
+license=(MIT)
+depends=(glibc gcc-libs)
+makedepends=(cargo)
+source=("persway-$pkgver.tar.gz::https://github.com/johnae/persway/archive/$pkgver.tar.gz")
+sha512sums=('c876bf49612e968dd2cc1f3a6dedda15bc5beffc771888dfbaae5759aa14bbf1b765c28eacb8710a81866d96c3334f10cdee4bb68c03318b2fa431fed643624a')
+
+prepare() {
+  cd "persway-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  cd "persway-$pkgver"
+  cargo build --release --frozen
+}
+
+package() {
+  cd "persway-$pkgver"
+  install -Dm755 target/release/persway "$pkgdir/usr/bin/persway"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/persway"
+}

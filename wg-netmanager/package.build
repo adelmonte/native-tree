@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=wg-netmanager
+pkgver=0.5.1
+pkgrel=1
+pkgdesc="Wireguard network manager"
+arch=(x86_64)
+url="https://github.com/gin66/wg_netmanager"
+license=(MIT Apache-2.0 BSD-3-Clause MPL-2.0)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/gin66/wg_netmanager.git#commit=adb92114135b93f2a7b15f2e8511352d40a7fa64")
+sha256sums=('SKIP')
+
+prepare() {
+  cd wg_netmanager
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd wg_netmanager
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd wg_netmanager
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

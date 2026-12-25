@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-yagrc
+pkgver=1.1.4
+pkgrel=1
+pkgdesc="Yet another gRPC reflection client"
+arch=(any)
+url="https://github.com/sparky8512/yagrc"
+license=(Apache-2.0)
+depends=(python python-grpcio python-grpcio-reflection python-protobuf)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/sparky8512/yagrc.git#commit=5194f622d29a432067d8688e3a50a428227a9191")
+sha256sums=('SKIP')
+
+build() {
+  cd yagrc
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd yagrc
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-shodan
+pkgver=1.31.0
+pkgrel=1
+pkgdesc="The official Python library and CLI for Shodan"
+arch=(any)
+url="https://shodan.readthedocs.io/"
+license=(MIT)
+depends=(
+  python
+  python-click
+  python-colorama
+  python-xlsxwriter
+  python-requests
+  python-tldextract
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=('python-ujson: faster JSON decoding')
+source=("https://files.pythonhosted.org/packages/source/s/shodan/shodan-$pkgver.tar.gz")
+sha256sums=('c73275386ea02390e196c35c660706a28dd4d537c5a21eb387ab6236fac251f6')
+
+build() {
+  cd shodan-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd shodan-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

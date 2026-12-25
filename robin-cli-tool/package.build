@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=robin-cli-tool
+pkgver=1.8.0
+pkgrel=1
+pkgdesc="A CLI tool to run scripts for any project"
+arch=(x86_64)
+url="https://github.com/cesarferreira/robin"
+license=(MIT)
+depends=(glibc gcc-libs openssl)
+makedepends=(rust pkgconf)
+provides=(robin)
+conflicts=(robin)
+source=("robin-$pkgver.crate::https://crates.io/api/v1/crates/robin_cli_tool/$pkgver/download")
+sha256sums=('fb7fabed6da887cdda259ca1d25a01de594aebfd54fc85288a17f915432fb7ca')
+
+prepare() {
+  cd "robin_cli_tool-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "robin_cli_tool-$pkgver"
+  RUSTFLAGS=--remap-path-prefix="$PWD=/build/" cargo build --offline --release --locked
+}
+
+package() {
+  cd "robin_cli_tool-$pkgver"
+  install -Dm755 target/release/robin "$pkgdir/usr/bin/robin"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/robin-cli-tool/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/robin-cli-tool/LICENSE"
+}

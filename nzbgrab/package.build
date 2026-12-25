@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=nzbgrab
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Fast parallel NZB downloader with PAR2 and extraction"
+arch=(x86_64)
+url="https://github.com/andyjeffries/nzbgrab"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+optdepends=(
+  'par2cmdline: PAR2 verification and repair'
+  'unrar: RAR extraction'
+  'p7zip: 7z extraction'
+  'unzip: ZIP extraction'
+)
+source=("nzbgrab-$pkgver.tar.gz::https://github.com/andyjeffries/nzbgrab/archive/v$pkgver.tar.gz")
+sha256sums=('c96ebdbab168f1ac62bf3776891b6fc88f6cf161f8edbf9e3c61ab2e5be6c365')
+
+prepare() {
+  cd "nzbgrab-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "nzbgrab-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  go build -ldflags "-s -w -X main.version=$pkgver -linkmode=external" -o nzbgrab ./cmd/nzbgrab
+}
+
+package() {
+  cd "nzbgrab-$pkgver"
+  install -Dm755 nzbgrab "$pkgdir/usr/bin/nzbgrab"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/nzbgrab/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/nzbgrab/README.md"
+}

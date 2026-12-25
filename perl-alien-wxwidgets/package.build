@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgname=perl-alien-wxwidgets
+pkgver=0.69
+pkgrel=1
+pkgdesc="building, finding and using wxWidgets binaries"
+arch=(any)
+url="https://metacpan.org/dist/Alien-wxWidgets"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=('perl>=5.10.0' wxwidgets-gtk3 perl-module-pluggable)
+makedepends=(perl-module-build perl-lwp-protocol-https)
+options=('!emptydirs')
+source=("https://cpan.org/modules/by-module/Alien/Alien-wxWidgets-$pkgver.tar.gz")
+b2sums=('304dd5664fd9e628eb45c5c67cd9ca8250129c8c0eaba1a0d5e1d2ad6afe6cb7acf0eccfe954d2f35714942970613fd1cdcc466104d776119dcaea3a8b1ddff1')
+
+build() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export WX_CONFIG=/usr/bin/wx-config
+  export MODULEBUILDRC=/dev/null
+  cd "Alien-wxWidgets-$pkgver"
+  perl Makefile.PL
+  make
+}
+
+check() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export WX_CONFIG=/usr/bin/wx-config
+  export MODULEBUILDRC=/dev/null
+  cd "Alien-wxWidgets-$pkgver"
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export WX_CONFIG=/usr/bin/wx-config
+  export MODULEBUILDRC=/dev/null
+  cd "Alien-wxWidgets-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

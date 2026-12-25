@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=workmux-bin
+pkgver=0.1.277
+pkgrel=1
+pkgdesc="git worktrees + tmux windows for zero-friction parallel dev (prebuilt binary)"
+arch=(x86_64)
+url="https://github.com/raine/workmux"
+license=(MIT)
+depends=(git)
+optdepends=(
+  'tmux: default multiplexer backend'
+  'github-cli: PR checkout'
+  'git-delta: enhanced diffs'
+)
+provides=(workmux)
+conflicts=(workmux)
+options=('!strip')
+source=(
+  "LICENSE-$pkgver::https://github.com/raine/workmux/raw/v$pkgver/LICENSE"
+  "workmux-bin-$pkgver-x86_64.tar.gz::https://github.com/raine/workmux/releases/download/v$pkgver/workmux-linux-amd64.tar.gz"
+)
+sha256sums=(
+  '7a87de55d7cb84a5f017db6da9a58e4a7bba563253e9a821a384bb2900fccdf3'
+  '55c0144c79b55881d7210cbcc6278ce6b64b7a66317959d251140309aef73064'
+)
+
+build() {
+  for sh in bash zsh fish; do
+    ./workmux completions "$sh" > "workmux.$sh"
+  done
+}
+
+package() {
+  install -Dm755 workmux -t "$pkgdir/usr/bin"
+  install -Dm644 "LICENSE-$pkgver" "$pkgdir/usr/share/licenses/workmux-bin/LICENSE"
+  install -Dm644 workmux.bash "$pkgdir/usr/share/bash-completion/completions/workmux"
+  install -Dm644 workmux.zsh "$pkgdir/usr/share/zsh/site-functions/_workmux"
+  install -Dm644 workmux.fish -t "$pkgdir/usr/share/fish/vendor_completions.d"
+}

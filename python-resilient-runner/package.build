@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-resilient-runner
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="An async task runner with concurrency control, retries, and dynamic timeouts"
+arch=(any)
+url="https://pypi.org/project/resilient-runner/"
+license=(MIT)
+depends=(python)
+makedepends=(
+  python-setuptools
+  python-wheel
+  python-build
+  python-installer
+  python-uv-build
+  python-hatchling
+)
+source=("https://files.pythonhosted.org/packages/source/r/resilient_runner/resilient_runner-$pkgver.tar.gz")
+sha256sums=('048af364a75574324065ae290013ef0124d5e77105a4de0058dc38092c0c4a72')
+
+build() {
+  cd "resilient_runner-$pkgver/"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd "resilient_runner-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/python-resilient-runner/README.md"
+}

@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=zulip-desktop-bin
+pkgver=5.12.3
+pkgrel=1
+pkgdesc="Real-time team chat based on the email threading model (bin)"
+arch=(x86_64)
+url="https://zulipchat.com"
+license=(Apache)
+depends=(libxkbfile gtk3 libxss nss)
+provides=(zulip-desktop)
+conflicts=(zulip-desktop)
+source=(
+  "zulip-desktop-bin-$pkgver.tar.xz::https://github.com/zulip/zulip-desktop/releases/download/v$pkgver/Zulip-$pkgver-x64.tar.xz"
+  "https://raw.githubusercontent.com/zulip/zulip-desktop/v$pkgver/LICENSE"
+  "https://raw.githubusercontent.com/zulip/zulip-desktop/v$pkgver/build/zulip.png"
+  "zulip-desktop.desktop"
+)
+sha512sums=(
+  '5a18c0becc4cb565f90da474356c722a46b6d07c8184652a83e716f17057461d1d41d2b03905d50891c405581945db582873b2ec3ba5a4e7b0d3e9a57807bab7'
+  '389080b6132d3eaae780648d6998390d8cc71908561bce09578e27c542aa1a9f3122e01f640c5b01bee73004c23aa4e9f2066fe5ee0ca2072c2420578b28d71f'
+  '7dc054b1dae348312d4d11ef737a1224f2d3b08048c6971fd8a70821a58aa62287eead44a667881eb1618f562104d3214e786a39c98a595e1db7e1b5f3410820'
+  'ec15429d4ce7c6fb5c3a6ee4f723bc08dde0128dd9629fbc8a54724acd307596ba68ecdf6e9dd0cc2eb1126168ac4a2ccae65e8a0f4beb0c3836671a443689f1'
+)
+
+package() {
+  install -d "$pkgdir/usr/"{bin,lib/zulip-desktop}
+  tar xJf "zulip-desktop-bin-$pkgver.tar.xz" -C "$pkgdir/usr/lib/zulip-desktop" --strip-components=1
+  ln -s /usr/lib/zulip-desktop/zulip "$pkgdir/usr/bin"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/zulip-desktop"
+  install -Dm644 zulip-desktop.desktop -t "$pkgdir/usr/share/applications"
+  install -Dm644 zulip.png -t "$pkgdir/usr/share/pixmaps"
+}

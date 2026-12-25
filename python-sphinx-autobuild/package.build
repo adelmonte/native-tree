@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-sphinx-autobuild
+pkgver=2024.10.03
+pkgrel=1
+pkgdesc="Rebuild Sphinx documentation on changes, with live-reload in the browser"
+arch=(any)
+url="https://github.com/executablebooks/sphinx-autobuild"
+license=(BSD)
+depends=(
+  python
+  python-sphinx
+  python-colorama
+  python-watchfiles
+  uvicorn
+  python-starlette
+)
+makedepends=(python-build python-installer python-flit-core)
+source=("https://files.pythonhosted.org/packages/source/s/sphinx-autobuild/sphinx_autobuild-2024.10.3.tar.gz")
+sha256sums=('248150f8f333e825107b6d4b86113ab28fa51750e5f9ae63b59dc339be951fb1')
+
+build() {
+  cd sphinx_autobuild-2024.10.3
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd sphinx_autobuild-2024.10.3
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.rst -t "$pkgdir/usr/share/licenses/$pkgname"
+}

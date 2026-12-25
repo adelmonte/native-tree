@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=timesup
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="A lightweight terminal timer with desktop notifications that runs as a daemon"
+arch=(x86_64)
+url="https://github.com/neonvoidx/timesup"
+license=(MIT)
+depends=(alsa-lib libnotify)
+makedepends=(rust cargo)
+source=("timesup-$pkgver.tar.gz::https://github.com/neonvoidx/timesup/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('6bc98cb67c3e6e718245806038d73a9f49822808bbad4759b8973f56eb90d616')
+
+prepare() {
+  cd "timesup-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "timesup-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "timesup-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "timesup-$pkgver"
+  install -Dm755 target/release/timesup "$pkgdir/usr/bin/timesup"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/timesup/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/timesup/LICENSE"
+}

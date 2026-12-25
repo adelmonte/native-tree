@@ -1,0 +1,53 @@
+# Maintainer: adelmonte
+
+pkgname=afdko
+pkgver=5.0.1
+pkgrel=1
+pkgdesc="Adobe Font Development Kit for OpenType"
+arch=(x86_64)
+url="https://github.com/adobe-type-tools/afdko"
+license=(Apache-2.0)
+depends=(
+  gcc-libs
+  glibc
+  libxml2
+  python
+  python-booleanoperations
+  python-brotli
+  python-defcon
+  python-fontmath
+  python-fontpens
+  python-fonttools
+  python-fs
+  python-lxml
+  python-tqdm
+  python-ufonormalizer
+  python-ufoprocessor
+  python-unicodedata2
+  python-zopfli
+)
+makedepends=(
+  cmake
+  cython
+  git
+  ninja
+  python-build
+  python-installer
+  python-wheel
+  python-scikit-build-core
+  python-setuptools-scm
+)
+conflicts=(spot-client)
+source=("https://github.com/adobe-type-tools/afdko/releases/download/$pkgver/afdko-$pkgver.tar.gz")
+sha256sums=('083b504a1cd865e8bfbb42134a34318ce42ef5130daebfc5b0e2f2fb444326c5')
+
+build() {
+  cd "afdko-$pkgver"
+  python -m build -wn
+}
+
+package() {
+  cd "afdko-$pkgver"
+  python -m installer -d "$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/afdko/"
+}

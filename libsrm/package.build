@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=libsrm
+pkgver=0.13.0_1
+pkgrel=1
+pkgdesc="C library that simplifies the development of Linux DRM/KMS applications"
+arch=(x86_64)
+url="https://github.com/CuarzoSoftware/SRM"
+license=(LGPL-2.1-only)
+depends=(libglvnd libdrm mesa libdisplay-info libinput seatd glibc systemd-libs)
+makedepends=(meson)
+source=("srm-0.13.0-1.tar.gz::https://github.com/CuarzoSoftware/SRM/archive/refs/tags/v0.13.0-1.tar.gz")
+sha256sums=('13b9dcad0d41b3e1351992317f77fe33b36d3ce576584d6e0ba7b14434fb82f9')
+
+build() {
+  buildbot-meson SRM-0.13.0-1/src build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

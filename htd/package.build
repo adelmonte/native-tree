@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=htd
+pkgver=1.2
+pkgrel=1
+pkgdesc="A small but efficient C++ library for computing (customized) tree and hypertree decompositions."
+arch=(x86_64)
+url="https://github.com/mabseher/htd/"
+license=(GPL3)
+depends=(gcc-libs)
+makedepends=(cmake doxygen)
+provides=('libhtd.so=1.2' 'htd_main=1.2')
+source=("htd-$pkgver.tar.gz::https://github.com/mabseher/htd/archive/$pkgver.tar.gz")
+sha256sums=('072a67d0853316626012961d2fcf2a112c4df75369b02a88f9d8757a868ccba4')
+
+build() {
+  cd "htd-$pkgver"
+  cmake -DCMAKE_INSTALL_PREFIX=/usr .
+  make
+  make doc
+}
+
+check() {
+  cd "htd-$pkgver"
+  make test
+}
+
+package() {
+  cd "htd-$pkgver"
+  make DESTDIR="$pkgdir" install
+  rm "$pkgdir/usr/lib/libgmock_main.so"
+  rm "$pkgdir/usr/lib/libgtest_main.so"
+  rm "$pkgdir/usr/lib/libgtest.so"
+  rm "$pkgdir/usr/lib/libgmock.so"
+  rm -r "$pkgdir/usr/include/gtest"
+  rm -r "$pkgdir/usr/include/gmock"
+}

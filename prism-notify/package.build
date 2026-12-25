@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=prism-notify
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="Notification daemon for the prism compositor — damascene-rendered, layer-shell native"
+arch=(x86_64)
+url="https://github.com/computer-whisperer/prism-notify"
+license=('MIT OR Apache-2.0')
+depends=(gcc-libs glibc vulkan-icd-loader wayland)
+makedepends=(cargo)
+provides=(notification-daemon)
+source=("prism-notify-$pkgver.tar.gz::https://github.com/computer-whisperer/prism-notify/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('b97fbf6b67560001f94f991f6d6af108aa07074ae4a3a1669195eabc844bfc3c')
+
+prepare() {
+  cd "prism-notify-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "prism-notify-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --release --frozen
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "prism-notify-$pkgver"
+  cargo test --release --frozen
+}
+
+package() {
+  cd "prism-notify-$pkgver"
+  install -Dm755 target/release/prism-notify "$pkgdir/usr/bin/prism-notify"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/prism-notify/README.md"
+  install -Dm644 prism-notify.service \
+    "$pkgdir/usr/share/dbus-1/services/org.freedesktop.Notifications.service"
+  install -Dm644 LICENSE-MIT "$pkgdir/usr/share/licenses/prism-notify/LICENSE-MIT"
+  install -Dm644 LICENSE-APACHE "$pkgdir/usr/share/licenses/prism-notify/LICENSE-APACHE"
+}

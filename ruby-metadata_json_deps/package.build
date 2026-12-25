@@ -1,0 +1,21 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-metadata_json_deps
+pkgver=2.3.0
+pkgrel=1
+pkgdesc="Verify all your dependencies allow the latest versions on Puppet Forge"
+arch=(any)
+url="https://github.com/voxpupuli/metadata_json_deps"
+license=(MIT)
+depends=(ruby ruby-puppet_forge ruby-puppet_metadata)
+makedepends=(ruby-rdoc)
+options=('!emptydirs')
+source=("https://rubygems.org/downloads/metadata_json_deps-$pkgver.gem")
+sha256sums=('0559cdfc0779ed14b7d988ceb053316b65fb5d4f2d78577e0f5bfb786cc3f283')
+
+package() {
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin "$srcdir/metadata_json_deps-$pkgver.gem"
+  rm "$pkgdir$gems/cache/"*.gem
+}

@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-sorted_set
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="Implements a variant of Set whose elements are sorted in ascending order"
+arch=(any)
+url="https://github.com/knu/sorted_set"
+license=(BSD-2-Clause)
+depends=(ruby-rbtree)
+makedepends=(git ruby)
+options=('!emptydirs')
+source=("git+https://github.com/knu/sorted_set.git#commit=1230cd8e24b950058fc11e579f6d3b5255d4443b")
+sha256sums=('SKIP')
+
+build() {
+  cd sorted_set
+  gem build sorted_set.gemspec
+}
+
+package() {
+  cd sorted_set
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin ./*.gem
+  rm "$pkgdir$gems/cache/"*.gem
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

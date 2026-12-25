@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgname=openmw-tes3mp
+pkgver=0.8.1
+pkgrel=1
+pkgdesc="TES3MP is a project aiming to add multiplayer functionality to OpenMW, a free and open source recreation of the popular Bethesda Softworks game \"The Elder Scrolls III: Morrowind\"."
+arch=(x86_64)
+url="http://tes3mp.com"
+license=(GPL3 custom)
+depends=(qt5-base libxt numactl)
+optdepends=('openmw: create initial engine configuration files')
+source=(
+  "openmw-tes3mp.tar.gz::https://github.com/TES3MP/TES3MP/releases/download/tes3mp-$pkgver/tes3mp-GNU+Linux-x86_64-release-$pkgver-68954091c5-6da3fdea59.tar.gz"
+  "https://raw.githubusercontent.com/TES3MP/openmw-tes3mp/$pkgver/files/tes3mp/tes3mp_logo.png"
+  "tes3mp-browser.desktop"
+)
+sha256sums=(
+  '3f033c3d42054ad5ce469664e7d3c513199e18a3fccf88751be3635d13dfc242'
+  '861e5e8cc7ddec2dbfb842d68cdd45e7cc564079b9cb37ad113ff140bf424fd9'
+  'd1ca6d3aa29e6e51386d2bfc837236cac881a0c12c415ed24c6101c19b42d0a7'
+)
+
+prepare() {
+  cd TES3MP
+  find . -name '*git*' -exec rm -rf {} +
+  rm -f lib/*.a
+  rm bsatool*
+  rm esmtool*
+}
+
+package() {
+  install -Dm644 tes3mp-browser.desktop "$pkgdir/usr/share/applications/tes3mp-browser.desktop"
+  install -Dm644 tes3mp_logo.png "$pkgdir/usr/share/pixmaps/tes3mp.png"
+  cd "$srcdir/TES3MP"
+  install -d "$pkgdir/usr/local/etc/openmw"
+  install -Dm644 tes3mp-server-default.cfg -t "$pkgdir/usr/local/etc/openmw/"
+  install -Dm644 tes3mp-client-default.cfg -t "$pkgdir/usr/local/etc/openmw/"
+  install -d "$pkgdir/usr/share/licenses"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/openmw-tes3mp/LICENSE"
+  install -Dm644 tes3mp-credits.md "$pkgdir/usr/share/licenses/openmw-tes3mp/tes3mp-credits.md"
+  sed -i \
+    '18c\\t\tcp -f /usr/local/etc/openmw/tes3mp-server-default.cfg "$TES3MP_HOME"/tes3mp-server.cfg' \
+    tes3mp-prelaunch
+  sed -i \
+    '43c\\t\tcp -f /usr/local/etc/openmw/tes3mp-client-default.cfg "$TES3MP_HOME"/tes3mp-client.cfg' \
+    tes3mp-prelaunch
+  cd "$srcdir"
+  install -d "$pkgdir/opt"
+  mv TES3MP "$pkgdir/opt/openmw-tes3mp"
+  install -d "$pkgdir/usr/bin"
+  ln -s "$pkgdir/opt/openmw-tes3mp/tes3mp" "$pkgdir/usr/bin"
+  ln -s "$pkgdir/opt/openmw-tes3mp/tes3mp-server" "$pkgdir/usr/bin"
+  ln -s "$pkgdir/opt/openmw-tes3mp/tes3mp-browser" "$pkgdir/usr/bin"
+}

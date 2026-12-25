@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=ants-bin
+pkgver=2.6.5
+pkgrel=1
+pkgdesc="Advanced Normalization Tools (ANTs): medical image registration and segmentation (prebuilt binary)"
+arch=(x86_64)
+url="https://github.com/ANTsX/ANTs"
+license=(Apache-2.0)
+depends=(glibc gcc-libs)
+optdepends=(
+  'r: for R-based ANTs scripts (antsBOLDNetworkAnalysis, antsLaplacianBoundaryCondition, antsNetworkAnalysis)'
+  'perl: for queue-wait helper scripts (waitFor{PBSQ,SGEQ,Slurm}Jobs.pl, antsNeuroimagingBattery)'
+  'bash: for ANTs shell pipelines'
+)
+provides=('ants=2.6.5')
+conflicts=(ants)
+options=('!strip')
+source=("https://github.com/ANTsX/ANTs/releases/download/v$pkgver/ants-$pkgver-almalinux9-X64-gcc.zip")
+sha256sums=('e7410139964dc493b41be7cef720cc6231ea7456b937505bcf84a424011c3002')
+
+package() {
+  install -d "$pkgdir/opt/ants/bin"
+  cp -a "$srcdir/ants-$pkgver/bin/." "$pkgdir/opt/ants/bin/"
+  install -d "$pkgdir/usr/bin"
+  for f in "$srcdir/ants-$pkgver/bin/"*; do
+    printf '%s\n' '#!/bin/sh' 'export ANTSPATH=/opt/ants/bin/' \
+      "exec /opt/ants/bin/$(basename "$f") \"\$@\"" > "$pkgdir/usr/bin/$(basename "$f")"
+    chmod 755 "$pkgdir/usr/bin/$(basename "$f")"
+  done
+  install -d "$pkgdir/etc/profile.d"
+  printf '%s\n' 'export ANTSPATH=/opt/ants/bin/' > "$pkgdir/etc/profile.d/ants.sh"
+  chmod 644 "$pkgdir/etc/profile.d/ants.sh"
+}

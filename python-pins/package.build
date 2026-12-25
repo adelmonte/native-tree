@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=python-pins
+pkgver=0.9.2
+pkgrel=1
+pkgdesc="Module to publishes data, models and other Python objects"
+arch=(any)
+url="https://github.com/rstudio/pins-python"
+license=(MIT)
+depends=(
+  python
+  python-appdirs
+  python-databackend
+  python-fsspec
+  python-humanize
+  python-importlib-metadata
+  python-importlib_resources
+  python-jinja
+  python-joblib
+  python-pandas
+  python-pyyaml
+  python-requests
+  python-typing_extensions
+  python-xxhash
+)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/rstudio/pins-python.git#commit=996888db634fd5d3351e784dc5cabac31402e7db")
+sha256sums=('SKIP')
+
+build() {
+  cd pins-python
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pins-python
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=jq-static
+pkgver=1.8.2
+pkgrel=1
+pkgdesc="Command-line JSON processor"
+arch=(x86_64)
+url="https://jqlang.github.io/jq/"
+license=(MIT)
+makedepends=(musl gcc make)
+provides=(jq libjq.a)
+conflicts=(jq)
+source=("https://github.com/jqlang/jq/releases/download/jq-$pkgver/jq-$pkgver.tar.gz")
+sha512sums=('d4058940cff1cd9946d7f2a9057316bf05915679385386685d140b7a82d870d43ae5b5b4d0a5560c864cf0ef2cc59d7b6ed3afb46b3aea0f4d35329678b2c328')
+
+build() {
+  cd "jq-$pkgver"
+  export CC='musl-gcc -fno-link-libatomic'
+  ./configure --prefix=/usr --enable-all-static --enable-shared=no --enable-static=yes \
+    --with-oniguruma=builtin
+  make
+  make jq.1
+}
+
+package() {
+  export CC='musl-gcc -fno-link-libatomic'
+  cd "jq-$pkgver"
+  make DESTDIR="$pkgdir" prefix=/usr install-binPROGRAMS
+  strip "$pkgdir/usr/bin/jq"
+  make DESTDIR="$pkgdir" prefix=/usr install-man
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/jq/COPYING"
+}

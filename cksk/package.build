@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=cksk
+pkgver=0.3.2
+pkgrel=1
+pkgdesc="Server-monitor boards for a clck kiosk display"
+arch=(x86_64)
+url="https://git.corbet.ch/corbet-libre/cksk"
+license=('LGPL-3.0-only WITH LGPL-3.0-linking-exception')
+makedepends=(cargo git)
+conflicts=(cksk-bin)
+options=('!lto')
+source=("cksk::git+https://git.corbet.ch/corbet-libre/cksk.git#commit=4e8f1028ea749a9b7ca4d3815d0883ce2f301563")
+sha256sums=('SKIP')
+
+prepare() {
+  cd cksk
+  cargo fetch --locked
+}
+
+build() {
+  cd cksk
+  cargo build --release --frozen --bin cksk
+}
+
+package() {
+  cd cksk
+  install -Dm755 target/release/cksk "$pkgdir/usr/bin/cksk"
+  install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/cksk/LICENSE"
+}

@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=script-communicator
+pkgver=6.08
+pkgrel=1
+pkgdesc="A Qt-based scriptable terminal with Serial/TCP/UDP/SPI/CAN support"
+arch=(x86_64)
+url="http://sourceforge.net/projects/scriptcommunicator/"
+license=(LGPL-3.0-only)
+depends=(qt6-serialport qt6-multimedia qt6-declarative qt6-tools)
+source=(
+  "https://github.com/szieke/ScriptCommunicator_serial-terminal/archive/Release_06_08.zip"
+  "script-communicator.desktop"
+)
+sha256sums=(
+  '3b8774e23b58b81d609cc70a3a009291513fa58dc08f56d6f46f83e1604eba82'
+  'efc5218de87a9d9bf89a89e23b319b7d18ad04937701c9ad8964752613bc936f'
+)
+
+prepare() {
+  mv ScriptCommunicator_serial-terminal-Release_06_08/ScriptCommunicator/ script-communicator
+  cd script-communicator
+  echo 'DESTDIR = build' >> ScriptCommunicator.pro
+  echo 'DESTDIR = build' >> ScriptEditor/ScriptEditor.pro
+}
+
+build() {
+  cd script-communicator
+  qmake6 -o Makefile ScriptCommunicator.pro
+  make --no-print-directory
+  cd ScriptEditor/
+  qmake6 -o Makefile ScriptEditor.pro
+  make --no-print-directory
+}
+
+package() {
+  install -Dm644 script-communicator.desktop "$pkgdir/usr/share/applications/script-communicator.desktop"
+  cd script-communicator
+  install -Dm644 images/main_32x32.png "$pkgdir/usr/share/pixmaps/script-communicator.png"
+  install -d "$pkgdir/opt/script-communicator"
+  install -Dm755 build/ScriptCommunicator -t "$pkgdir/opt/script-communicator/"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/script-communicator/ScriptCommunicator "$pkgdir/usr/bin/script-communicator"
+  cp -r templates exampleScripts documentation "$pkgdir/opt/script-communicator/"
+  cd ScriptEditor/
+  install -Dm755 build/ScriptEditor -t "$pkgdir/opt/script-communicator/"
+  ln -s /opt/script-communicator/ScriptEditor "$pkgdir/usr/bin/script-editor"
+}

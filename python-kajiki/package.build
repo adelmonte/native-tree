@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-kajiki
+pkgver=1.0.3
+pkgrel=1
+pkgdesc="Python XML-based template engine with Genshi-like syntax and Jinja-style blocks"
+arch=(any)
+url="https://github.com/nandoflorestan/kajiki"
+license=(LGPL)
+depends=(python python-linetable)
+makedepends=(
+  python-hatchling
+  python-build
+  python-installer
+  python-setuptools
+  python-sphinx
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/k/kajiki/kajiki-$pkgver.tar.gz")
+sha256sums=('31468f6808557b38a129df54edfc092e06bef8ea2c91827fd1d496b3f00bd6af')
+
+build() {
+  cd kajiki-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd kajiki-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.rst -t "$pkgdir/usr/share/licenses/$pkgname"
+}

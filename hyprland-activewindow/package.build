@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=hyprland-activewindow
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="A multi-monitor aware Hyprland active window title outputer."
+arch=(x86_64)
+url="https://github.com/FieldofClay/hyprland-activewindow"
+license=(MIT)
+depends=(hyprland)
+makedepends=(cargo)
+source=("https://github.com/FieldofClay/hyprland-activewindow/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('f84b3f8a9e96efec35eb9bface3c9bb40d9e5e9ffde784ac02e287c4ca4aaeab')
+
+prepare() {
+  cd "hyprland-activewindow-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "hyprland-activewindow-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  cd "hyprland-activewindow-$pkgver"
+  install -Dm755 target/release/hyprland-activewindow -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/hyprland-activewindow"
+  install -d "$pkgdir/usr/share/licenses/hyprland-activewindow"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/hyprland-activewindow/"
+}

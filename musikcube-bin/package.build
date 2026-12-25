@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=musikcube-bin
+pkgver=3.0.5
+pkgrel=1
+pkgdesc="A terminal-based cross-platform music player, audio engine, metadata indexer, and server"
+arch=(x86_64)
+url="https://github.com/clangen/musikcube"
+license=(BSD-3-Clause)
+depends=(pulse-native-provider libpulse libev alsa-lib)
+provides=(musikcube)
+conflicts=(musikcube)
+source=("musikcube-bin-${pkgver}.tar.bz2::https://github.com/clangen/musikcube/releases/download/${pkgver}/musikcube_${pkgver}_linux_x86_64.tar.bz2")
+sha256sums=('86ce5dfdae55099b7d1cad94c1bff13df7a656684ada1ee13174ca70bdb0966c')
+
+prepare() {
+  cd "musikcube_${pkgver}_linux_x86_64"
+  printf '%s\n' '#!/bin/sh' '' 'set -eu' '' 'cd /usr/share/musikcube/' 'exec ./musikcube "$@"' > musikcube.sh
+  printf '%s\n' '#!/bin/sh' '' 'set -eu' '' 'cd "/usr"/share/musikcube/' 'exec ./musikcubed "$@"' \
+    > musikcubed.sh
+}
+
+package() {
+  cd "musikcube_${pkgver}_linux_x86_64"
+  install -Dm644 libmusikcore.so -t "$pkgdir/usr/share/musikcube"
+  install -Dm644 lib/* -t "$pkgdir/usr/share/musikcube/lib"
+  install -Dm644 locales/*.json -t "$pkgdir/usr/share/musikcube/locales"
+  install -Dm775 musikcube -t "$pkgdir/usr/share/musikcube"
+  install -Dm775 musikcubed -t "$pkgdir/usr/share/musikcube"
+  install -Dm644 plugins/* -t "$pkgdir/usr/share/musikcube/plugins"
+  install -Dm644 themes/* -t "$pkgdir/usr/share/musikcube/themes"
+  install -Dm775 musikcube.sh "$pkgdir/usr/bin/musikcube"
+  install -Dm775 musikcubed.sh "$pkgdir/usr/bin/musikcubed"
+}

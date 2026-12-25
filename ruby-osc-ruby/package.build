@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-osc-ruby
+pkgver=1.1.5
+pkgrel=1
+pkgdesc="a ruby client for the OSC protocol"
+arch=(any)
+url="http://github.com/aberant/osc-ruby"
+license=(MIT)
+depends=(ruby)
+makedepends=(git)
+options=('!emptydirs')
+source=("osc-ruby-$pkgver::git+https://github.com/aberant/osc-ruby.git#tag=v$pkgver")
+sha256sums=('0a86412ac26e8d7317891ca205d7231274f6492246ea250b311b3ec25dc59ca1')
+
+build() {
+  cd "osc-ruby-$pkgver"
+  gem build osc-ruby.gemspec
+  gem install --local --verbose --ignore-dependencies --build-root tmp_install "osc-ruby-$pkgver.gem"
+  rm --recursive "tmp_install/$(gem env gemdir)/cache/" \
+    "tmp_install/$(gem env gemdir)/gems/osc-ruby-$pkgver/vendor/" \
+    "tmp_install/$(gem env gemdir)/doc/osc-ruby-$pkgver/ri/ext/"
+  find "tmp_install/$(gem env gemdir)/gems/" -type f \( -iname '*.o' -o -iname '*.c' -o -iname \
+    '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
+  find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
+    gem_make.out \) -delete
+}
+
+package() {
+  cd "osc-ruby-$pkgver"
+  cp --archive tmp_install/* "$pkgdir"
+  install -Dm644 LICENSE --target-directory -t "$pkgdir/usr/share/licenses/ruby-osc-ruby"
+}

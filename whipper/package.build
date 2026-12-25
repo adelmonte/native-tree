@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=whipper
+pkgver=0.10.0
+pkgrel=1
+pkgdesc="Python CD-DA ripper preferring accuracy over speed"
+arch=(x86_64)
+url="https://github.com/whipper-team/whipper"
+license=(GPL-3.0-or-later)
+depends=(
+  cdrdao
+  flac
+  libcdio-paranoia
+  libsndfile
+  python
+  python-discid
+  python-musicbrainzngs
+  python-mutagen
+  python-pycdio
+  python-ruamel-yaml
+  python-packaging
+  sox
+  glibc
+)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+  python-docutils
+)
+optdepends=('python-pillow: cover art support')
+provides=(accuraterip-checksum)
+conflicts=(accuraterip-checksum)
+source=("git+https://github.com/whipper-team/whipper.git#commit=be1db82270a6d444d0ac4516fdaebd1b106ced9c")
+sha256sums=('SKIP')
+
+build() {
+  cd $pkgname
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd $pkgname
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 com.github.whipper_team.Whipper.metainfo.xml "$pkgdir"/usr/share/metainfo/com.github.whipper_team.Whipper.metainfo.xml
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

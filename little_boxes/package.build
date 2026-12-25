@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=little_boxes
+pkgver=1.14.0
+pkgrel=1
+pkgdesc="Add boxes are input text"
+arch=(x86_64)
+url="https://github.com/giodamelio/little_boxes"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/giodamelio/little_boxes.git#commit=9226d6110c60f9000c9f5a0aee5f4066c267ab64")
+sha256sums=('SKIP')
+
+prepare() {
+  cd little_boxes
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd little_boxes
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd little_boxes
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-lhafile
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="LHA archive support for Python"
+arch=(x86_64)
+url="https://github.com/FrodeSolheim/python-lhafile/"
+license=(BSD-3-Clause)
+depends=(glibc python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/l/lhafile/lhafile-$pkgver.tar.gz")
+sha256sums=('7440a9902862383b1f7c364322615a2c1b908a194611f1ab24e45142fcb9a500')
+
+build() {
+  cd lhafile-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd lhafile-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 COPYING.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

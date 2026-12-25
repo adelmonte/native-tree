@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=nova-password
+pkgver=0.5.12
+pkgrel=1
+pkgdesc="Decrypt the admin password generated for the VM in OpenStack"
+arch=(x86_64)
+url="https://github.com/sapcc/nova-password"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/sapcc/nova-password.git#commit=ac4094cfe865322280c88fb8f9725ffc56e40ba5")
+sha256sums=('SKIP')
+
+prepare() {
+  cd nova-password
+  go mod download -modcacherw
+}
+
+build() {
+  cd nova-password
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd nova-password
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

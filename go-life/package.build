@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=go-life
+pkgver=0.4.0+r7+gc22a0f1
+pkgrel=1
+pkgdesc="Terminal based Conway's Game of Life. Implemented in Go."
+arch=(x86_64)
+url="https://github.com/sachaos/go-life"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+source=("go-life-c22a0f1b479af8ff5568cd18d1029f65917f98c9.tar.gz::https://github.com/sachaos/go-life/archive/c22a0f1b479af8ff5568cd18d1029f65917f98c9.tar.gz")
+sha256sums=('2f4859d038e8533843c4620895220ab8f2f5380f1343e496c0bfa4dbe06211c3')
+
+prepare() {
+  cd go-life-c22a0f1b479af8ff5568cd18d1029f65917f98c9
+  mkdir -p build
+  go mod tidy
+}
+
+build() {
+  cd go-life-c22a0f1b479af8ff5568cd18d1029f65917f98c9
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o build/go-life .
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd go-life-c22a0f1b479af8ff5568cd18d1029f65917f98c9
+  go test ./...
+}
+
+package() {
+  cd go-life-c22a0f1b479af8ff5568cd18d1029f65917f98c9
+  install -Dm755 build/go-life "$pkgdir/usr/bin/go-life"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/go-life/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/go-life/LICENSE"
+}

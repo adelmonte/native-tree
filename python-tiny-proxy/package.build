@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-tiny-proxy
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Simple proxy (SOCKS4(a), SOCKS5(h), HTTP tunnel) server built with anyio"
+arch=(any)
+url="https://github.com/romis2012/tiny-proxy"
+license=(Apache-2.0)
+depends=(python python-anyio)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/t/tiny-proxy/tiny_proxy-$pkgver.tar.gz")
+sha256sums=('e664e8969f8766dde1650c5cfa0070d87b487fc6c928561ea32e45ddcc1dc2b5')
+
+build() {
+  cd tiny_proxy-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd tiny_proxy-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

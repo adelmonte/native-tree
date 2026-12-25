@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=gotest
+pkgver=0.0.7
+pkgrel=1
+pkgdesc="go test with colors"
+arch=(x86_64)
+url="https://github.com/rakyll/gotest"
+license=(BSD-3-Clause)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/rakyll/gotest.git#commit=2b76d60c5af49b510a4d92e5f739671f87fc19c6")
+sha256sums=('SKIP')
+
+prepare() {
+  cd gotest
+  go mod download -modcacherw
+}
+
+build() {
+  cd gotest
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ .
+}
+
+package() {
+  cd gotest
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

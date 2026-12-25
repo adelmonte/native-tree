@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=che
+pkgver=26.12.13
+pkgrel=1
+pkgdesc="💥 Blazing fast terminal file manager written in Rust, based on async I/O with true dual panel mode"
+arch=(x86_64)
+url="https://github.com/aroum/che"
+license=(MIT)
+depends=(glibc libgcc)
+makedepends=(cargo)
+provides=(ch)
+options=('!strip')
+source=("che-$pkgver.tgz::https://github.com/aroum/che/archive/v$pkgver.tar.gz")
+sha256sums=('c817d7a274e6f6600c652e85957593b31572001f5e95fb33bb8be0c597884ecc')
+
+prepare() {
+  cd "che-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "che-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  cd "che-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo test --frozen --release
+}
+
+package() {
+  cd "che-$pkgver"
+  install -Dm755 target/release/che "$pkgdir/usr/bin/che"
+  install -Dm755 target/release/ch "$pkgdir/usr/bin/ch"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/che/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/che/LICENSE"
+}

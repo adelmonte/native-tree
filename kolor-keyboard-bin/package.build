@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=kolor-keyboard-bin
+pkgver=0.1.5
+pkgrel=1
+pkgdesc="RGB keyboard backlight based on keyboard layout"
+arch=(x86_64)
+url="https://github.com/jidckii/kolor-keyboard"
+license=(MIT)
+depends=(libudev hidapi)
+optdepends=('plasma-desktop: for KDE Plasma layout detection')
+provides=(kolor-keyboard)
+conflicts=(kolor-keyboard)
+source=("https://github.com/jidckii/kolor-keyboard/releases/download/v\${pkgver}/kolor-keyboard_\${pkgver}_linux_amd64.tar.gz")
+sha256sums=('95147399a6af1377d1253e3a0a832432b6ebb6a9fa81ebd7e6f40d0687676ad9')
+
+package() {
+  install -Dm755 kolor-keyboard "$pkgdir/usr/bin/kolor-keyboard"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/kolor-keyboard-bin/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/kolor-keyboard-bin/README.md"
+  install -d "$pkgdir/usr/share/doc/kolor-keyboard-bin/examples"
+  cp -r examples/* "$pkgdir/usr/share/doc/kolor-keyboard-bin/examples/"
+  install -Dm644 scripts/udev/50-qmk.rules "$pkgdir/etc/udev/rules.d/50-qmk.rules"
+  install -Dm644 scripts/udev/51-kolor-keyboard.rules "$pkgdir/etc/udev/rules.d/51-kolor-keyboard.rules"
+}

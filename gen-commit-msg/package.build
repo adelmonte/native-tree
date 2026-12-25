@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=gen-commit-msg
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Generate git commit message candidates from staged changes"
+arch=(x86_64)
+url="https://github.com/chpock/gen-commit-msg"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+optdepends=(
+  'git: collect staged change context'
+  'pi-coding-agent-bin>=1.4.0: generate commit messages with Pi'
+  'opencode: generate commit messages with OpenCode'
+)
+provides=('gen-commit-msg=0.2.0')
+conflicts=(gen-commit-msg-git)
+source=("gen-commit-msg-$pkgver.tar.gz::https://github.com/chpock/gen-commit-msg/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('52f7278e66d8339e20a0482788f0954eeb65836e801177a8bd8880feabc9925a')
+
+prepare() {
+  cd "gen-commit-msg-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "gen-commit-msg-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  go build -ldflags -linkmode="external -X main.version=$pkgver" -o gen-commit-msg ./cmd/gen-commit-msg
+}
+
+package() {
+  cd "gen-commit-msg-$pkgver"
+  install -Dm755 gen-commit-msg "$pkgdir/usr/bin/gen-commit-msg"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/gen-commit-msg/LICENSE"
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-trubar
+pkgver=0.3.4
+pkgrel=1
+pkgdesc="Translation and localization of Python programs via modification of source files."
+arch=(any)
+url="https://github.com/janezd/trubar"
+license=(MIT)
+depends=(python-libcst python-yaml)
+makedepends=(python-build python-installer python-wheel python-setuptools)
+checkdepends=(python-pytest)
+source=("python-trubar-$pkgver.tar.gz::https://github.com/janezd/trubar/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('08f5351d8cf8a96ee5f14a6eb44405b91c3898af655bcee89aa4519eb1193696')
+
+build() {
+  cd "trubar-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "trubar-$pkgver"
+  pytest -vv
+}
+
+package() {
+  cd "trubar-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-trubar"
+}

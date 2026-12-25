@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=perl-io-pipely
+pkgver=0.006
+pkgrel=1
+pkgdesc="Portably create pipe() or pipe-like handles, one way or another."
+arch=(any)
+url="https://search.cpan.org/dist/IO-Pipely/"
+license=(GPL PerlArtistic)
+depends=('perl>=5.10.0')
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/R/RC/RCAPUTO/IO-Pipely-$pkgver.tar.gz")
+sha256sums=('0e3fcd841a327efb549fa01b2083dc3695e72ea0c63303e56ed5161bf810413b')
+
+build() {
+  cd IO-Pipely-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd IO-Pipely-$pkgver
+  make test
+}
+
+package() {
+  cd IO-Pipely-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

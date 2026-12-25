@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=smplxmpp
+pkgver=0.9.3
+pkgrel=1
+pkgdesc="simple XMPP client for the commandline"
+arch=(x86_64)
+url="https://smplxmpp.com/"
+license=(GPL3)
+choices=('doc: its documentation')
+depends=(spdlog gloox gnutls)
+makedepends=(git cmake $(pick doc gtk-doc))
+source=("smplxmpp-$pkgver.tar.gz::https://codeberg.org/tropf/smplxmpp/archive/v$pkgver.tar.gz")
+sha256sums=('2544a09fa5a71efe97d6eb79c99d012767964ae835989df0975d80f95c4e87bf')
+
+build() {
+  cmake -B build -S "$srcdir/smplxmpp" -Wno-dev $(pick doc -DBUILD_DOCUMENTATION=ON -DBUILD_DOCUMENTATION=OFF) \
+    -DSMPLXMPP_INSTALL_LICENSE=OFF -DSMPLXMPP_LICENSE_INSTALL_DIR=/usr/share/licenses/common/GPL3 \
+    -DSMPLXMPP_LICENSE_INSTALL_FILENAME=license.txt -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX:PATH=/usr -DSMPLXMPP_VERSION_GUESS_GIT=OFF -DSMPLXMPP_VERSION="$pkgver"
+  make -C build
+}
+
+package() {
+  make -C build DESTDIR="$pkgdir/" install
+}

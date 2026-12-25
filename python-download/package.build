@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-download
+pkgver=0.0.4.1
+pkgrel=1
+pkgdesc="Python for download."
+arch=(any)
+url="https://pypi.org/project/python-download"
+license=(MIT)
+depends=(
+  python
+  python-asynctools
+  python-concurrenttools
+  python-filewrap
+  python-http-response
+  python-urlopen
+)
+makedepends=(python-poetry python-build python-installer python-wheel python-setuptools)
+options=('!strip')
+source=("python_download-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/p/python_download/python_download-$pkgver.tar.gz")
+sha256sums=('f60a4029f8e28ec0720a40dc39986f9afb01dda2c339f6c21c3a87ebc96f19a1')
+
+build() {
+  cd "python_download-$pkgver"
+  rm -rf LICENSE
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "python_download-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

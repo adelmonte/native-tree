@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=huhnitor
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="An intergalactic serial monitor for the ESP8266 Deauther v3"
+arch=(x86_64)
+url="https://github.com/SpacehuhnTech/Huhnitor"
+license=(MIT)
+makedepends=(rust)
+source=("https://github.com/SpacehuhnTech/Huhnitor/archive/$pkgver.tar.gz")
+sha256sums=('0fb71a75842a6e977fb079d350e8bbf587448b3c0dedae8f7158f44c28921ad6')
+
+prepare() {
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  tar xzvf "$pkgver.tar.gz"
+  cd "Huhnitor-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  install -Dm755 "$srcdir/Huhnitor-$pkgver/target/release/huhnitor" "$pkgdir/opt/huhnitor/huhnitor"
+  install -Dm644 "$srcdir/Huhnitor-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/huhnitor/LICENSE"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/huhnitor/huhnitor "$pkgdir/usr/bin"
+}

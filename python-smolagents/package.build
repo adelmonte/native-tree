@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=python-smolagents
+pkgver=1.26.1
+pkgrel=1
+pkgdesc="A barebones library for agents that write Python code to call tools or orchestrate other agents"
+arch=(any)
+url="https://github.com/huggingface/smolagents"
+license=(Apache-2.0)
+depends=(
+  python
+  python-huggingface-hub
+  python-requests
+  python-rich
+  python-jinja
+  python-pillow
+  python-dotenv
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=(
+  'ipython: for notebook display and interactive source recovery'
+  'python-openai: for OpenAI model support'
+  'litellm: for LiteLLM model support'
+  'python-transformers: for local Transformers model support'
+  'python-accelerate: for local Transformers model support'
+  'python-pytorch: for torch-based features'
+  'python-torchvision: for torch-based features'
+  'python-gradio: for Gradio UI support'
+  'python-docker: for Docker code execution'
+  'python-mcp: for MCP tool support'
+  'python-boto3: for AWS Bedrock model support'
+)
+source=("python-smolagents-$pkgver.tar.gz::https://github.com/huggingface/smolagents/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('a9853ab1f61fcbd65826cbd86931d1db0c4c65187943c4d873312742342d24c3')
+
+build() {
+  cd "smolagents-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "smolagents-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-smolagents/LICENSE"
+}

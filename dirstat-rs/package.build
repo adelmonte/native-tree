@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=dirstat-rs
+pkgver=0.3.7
+pkgrel=1
+pkgdesc="Disk usage CLI"
+arch=(x86_64)
+url="https://github.com/scullionw/dirstat-rs"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/scullionw/dirstat-rs.git#commit=aafe0687ee2b778941451847c8a2a65789ebe85d")
+sha256sums=('SKIP')
+
+prepare() {
+  cd dirstat-rs
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd dirstat-rs
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd dirstat-rs
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=lazynpm
+pkgver=0.1.4
+pkgrel=1
+pkgdesc="Terminal UI for npm"
+arch=(x86_64)
+url="https://github.com/jesseduffield/lazynpm"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/jesseduffield/lazynpm.git#commit=cc2722775b61eb15a22e8ceb0782ee5cb8888370")
+sha256sums=('SKIP')
+
+build() {
+  cd lazynpm
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=vendor -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X=main.version=$pkgver -X=main.date=1970-01-01T00:00:00Z -X=main.buildSource=nixpkgs" -o bin.out/ ./...
+}
+
+package() {
+  cd lazynpm
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

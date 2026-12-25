@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=hoard
+pkgver=1.4.2
+pkgrel=1
+pkgdesc="A CLI command organizer written in Rust"
+arch=(x86_64)
+url="https://github.com/Hyde46/hoard"
+license=(MIT)
+depends=(gcc-libs openssl)
+makedepends=(cargo)
+options=('!lto')
+source=("hoard-$pkgver.tar.gz::https://github.com/Hyde46/hoard/archive/v$pkgver.tar.gz")
+sha256sums=('5d9cdd2ac78f916524404d8ca5fea26fb06a101fae8f1ac0194d772a6da73929')
+
+prepare() {
+  cd "hoard-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "hoard-$pkgver"
+  cargo build --release --frozen
+}
+
+check() {
+  cd "hoard-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "hoard-$pkgver"
+  install -Dm755 target/release/hoard -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/hoard"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/hoard"
+  install -Dm644 src/shell/hoard.bash -t "$pkgdir/usr/share/doc/hoard"
+  install -Dm644 src/shell/hoard.zsh -t "$pkgdir/usr/share/doc/hoard"
+  install -Dm644 src/shell/hoard.fish -t "$pkgdir/usr/share/fish/vendor_completions.d"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=gqmqtt
+pkgver=0.2.0.alpha
+pkgrel=1
+pkgdesc="GQ GMC-500+ USB serial to MQTT bridge"
+arch=(x86_64)
+url="https://github.com/klumw/gqmqtt"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/klumw/gqmqtt.git#commit=67cbdedd66fd4a20824d7f1434cd6fb5fdef113e")
+sha256sums=('SKIP')
+
+prepare() {
+  cd gqmqtt
+  go mod download -modcacherw
+}
+
+build() {
+  cd gqmqtt
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd gqmqtt
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

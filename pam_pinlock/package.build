@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=pam_pinlock
+pkgver=1.2.1
+pkgrel=1
+pkgdesc="Secure, feature-rich PIN-based PAM module for Linux"
+arch=(x86_64)
+url="https://github.com/saltnpepper97/pam_pinlock"
+license=(MIT)
+depends=(pam argon2)
+makedepends=(git make gcc)
+backup=(etc/pinlock.conf)
+source=("pam_pinlock-$pkgver.tar.gz::https://github.com/saltnpepper97/pam_pinlock/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('9f0635f4024b0234182b632c7ff897017092fe835e5eb92ff3070f78a6b7cfa8')
+
+build() {
+  cd "pam_pinlock-$pkgver"
+  make
+}
+
+package() {
+  cd "pam_pinlock-$pkgver"
+  install -Dm755 pam_pinlock.so "$pkgdir/usr/lib/security/pam_pinlock.so"
+  install -Dm755 pinlockctl "$pkgdir/usr/bin/pinlockctl"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/pam_pinlock/LICENSE"
+  install -Dm644 examples/pinlock.conf "$pkgdir/etc/pinlock.conf"
+}

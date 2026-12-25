@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=mcman
+pkgver=0.4.5
+pkgrel=1
+pkgdesc="Powerful Minecraft Server Manager CLI. Docker and git support included."
+arch=(x86_64)
+url="https://github.com/deniz-blue/mcman"
+license=(GPL-3.0-or-later)
+depends=(bzip2 glibc libgcc)
+makedepends=(cargo)
+optdepends=('docker: for docker support' 'git: for git support')
+options=('!lto')
+source=("https://github.com/deniz-blue/mcman/archive/refs/tags/$pkgver/mcman-$pkgver.tar.gz")
+b2sums=('6081fe57b122e7551b25a95edb137ddd14411f5bd635ce7c74c676d7534da3c869b08b831a0c5f6fd6588b399fdf48403ad2a3ea6d41220e12d3726bcf5ec9a9')
+
+prepare() {
+  export CARGO_TARGET_DIR=target
+  cd "$srcdir/mcman-$pkgver"
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  cd "$srcdir/mcman-$pkgver"
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "$srcdir/mcman-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  export CARGO_TARGET_DIR=target
+  cd "$srcdir/mcman-$pkgver"
+  install -Dm755 target/release/mcman -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/mcman"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/mcman"
+}

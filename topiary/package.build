@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=topiary
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="The universal code formatter"
+arch=(x86_64)
+url="https://topiary.tweag.io/"
+license=(MIT)
+depends=(glibc libgcc)
+makedepends=(rust)
+options=('!lto')
+source=("topiary-$pkgver.tar.gz::https://github.com/topiary/topiary/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('203bdc6007989f51ef728424c7e051da2c131c0415fc76fb359da8fc49b8006e')
+
+prepare() {
+  cd "topiary-$pkgver"
+  cargo fetch --locked
+}
+
+build() {
+  cd "topiary-$pkgver"
+  cargo build --frozen --release --bin topiary
+  mkdir -p completions
+  cargo run --frozen --release --bin topiary -- completion bash > completions/topiary
+  cargo run --frozen --release --bin topiary -- completion elvish > completions/topiary.elv
+  cargo run --frozen --release --bin topiary -- completion fish > completions/topiary.fish
+  cargo run --frozen --release --bin topiary -- completion zsh > completions/_topiary
+}
+
+check() {
+  cd "topiary-$pkgver"
+  cargo test --frozen -- --test-threads=1 --skip coverage_input_ocaml
+}
+
+package() {
+  cd "topiary-$pkgver"
+  install -Dm755 target/x86_64-unknown-linux-gnu/release/topiary -t "$pkgdir/usr/bin/"
+  install -Dm755 LICENSE -t "$pkgdir/usr/share/licenses/topiary/"
+  install -Dm644 completions/topiary -t "$pkgdir/usr/share/bash-completion/completions/"
+  install -Dm644 completions/topiary.elv -t "$pkgdir/usr/share/elvish/lib/"
+  install -Dm644 completions/topiary.fish -t "$pkgdir/usr/share/fish/vendor_completions.d/"
+  install -Dm644 completions/_topiary -t "$pkgdir/usr/share/zsh/site-functions/"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-biopython
+pkgver=1.89
+pkgrel=1
+pkgdesc="Freely available Python tools for computational molecular biology"
+arch=(x86_64)
+url="http://www.biopython.org"
+license=('LicenseRef-Biopython License')
+depends=(python-numpy glibc python python-scipy python-pillow)
+makedepends=(python-setuptools python-build python-installer python-wheel)
+optdepends=(
+  'python-mysql-connector: for BioSQL module'
+  'python-reportlab: for graph generation'
+  'python-networkx: for certain niche functions in Bio.Phylo module'
+  'python-matplotlib: to plot phylogenetic trees.'
+  'python-rdflib: CDAO parser under Bio.Phylo module'
+)
+source=("https://github.com/biopython/biopython/archive/refs/tags/biopython-189.tar.gz")
+sha512sums=('cd45eb167996a60e3a29ed7e3ef59062e5f89cdab518a3484072e97762b88e91a31e400e13d150015457877b21fac1d7b8a5a15c0f19bdad734533b3719362f6')
+
+build() {
+  cd biopython-biopython-189
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd biopython-biopython-189
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.rst "$pkgdir/usr/share/licenses/python-biopython/LICENSE"
+}

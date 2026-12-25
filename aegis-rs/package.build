@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=aegis-rs
+pkgver=0.5.1
+pkgrel=1
+pkgdesc="Aegis compatible OTP generator for the CLI"
+arch=(x86_64)
+url="https://github.com/Granddave/aegis-rs"
+license=(GPL-3.0-or-later)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/Granddave/aegis-rs.git#commit=e4f139b013dda7ea5f4fca9744ff13321c397db6")
+sha256sums=('SKIP')
+
+prepare() {
+  cd aegis-rs
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd aegis-rs
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd aegis-rs
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

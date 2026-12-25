@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=pwru
+pkgver=1.0.12
+pkgrel=1
+pkgdesc="Packet, where are you? -- eBPF-based Linux kernel networking debugger"
+arch=(x86_64)
+url="https://github.com/cilium/pwru"
+license=(GPL2)
+depends=(glibc)
+makedepends=(clang llvm go git)
+source=("git+https://github.com/cilium/pwru.git#commit=f1d6cf8898953ac1560401e181f3ac5f0e33b486")
+sha256sums=('SKIP')
+
+build() {
+  cd $pkgname
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=vendor -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ .
+}
+
+package() {
+  cd $pkgname
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

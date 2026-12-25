@@ -1,0 +1,51 @@
+# Maintainer: adelmonte
+
+pkgname=darkplaces-xonotic
+pkgver=0.8.6
+pkgrel=1
+pkgdesc="An advanced Quake 1 game engine (Xonotic fork)"
+arch=(x86_64)
+url="https://gitlab.com/xonotic/darkplaces"
+license=(GPL2)
+depends=(
+  libglvnd-glx
+  alsa-lib
+  curl
+  libjpeg-turbo
+  libmodplug
+  libvorbis
+  libxpm
+  libxxf86vm
+  sdl2
+  'libpng>=1.4.0'
+  hicolor-icon-theme
+  gtk-update-icon-cache
+  desktop-file-utils
+)
+makedepends=(unzip mesa xorgproto)
+provides=(darkplaces)
+conflicts=(darkplaces)
+source=(
+  "https://github.com/xonotic/darkplaces/archive/xonotic-v$pkgver.tar.gz"
+  "darkplaces-xonotic.desktop"
+)
+sha256sums=(
+  '2bcb24e5bd6fe22506dcdf8dc916187b579c2cbd01de3884ce36587d75f8d005'
+  '48acebfc0bd4e9249ad2303c31823ef609d6065df18f6b4cffd5fddec04a0239'
+)
+
+build() {
+  cd "darkplaces-xonotic-v$pkgver"
+  make OPTIM_RELEASE="$CFLAGS" DP_FS_BASEDIR=/usr/share/games/quake DP_LINK_TO_LIBJPEG=1 release
+}
+
+package() {
+  cd "darkplaces-xonotic-v$pkgver"
+  install -d "$pkgdir/usr/"{bin,share/games/quake}
+  install -Dm755 darkplaces-{dedicated,glx,sdl} -t "$pkgdir/usr/bin"
+  for i in 16 24 32 48 64 72; do
+    install -Dm644 "darkplaces${i}x$i.png" "$pkgdir/usr/share/icons/hicolor/${i}x$i/apps/darkplaces.png"
+  done
+  install -Dm644 "$srcdir/darkplaces-xonotic.desktop" \
+    "$pkgdir/usr/share/applications/darkplaces-xonotic.desktop"
+}

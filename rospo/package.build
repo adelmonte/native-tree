@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=rospo
+pkgver=0.15.3
+pkgrel=1
+pkgdesc="Simple, reliable, persistent ssh tunnels with embedded ssh server"
+arch=(x86_64)
+url="https://github.com/ferama/rospo"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/ferama/rospo.git#commit=dcb2275d0054b7dcf29aef3a0b1febbca9d1611f")
+sha256sums=('SKIP')
+
+prepare() {
+  cd rospo
+  go mod download -modcacherw
+}
+
+build() {
+  cd rospo
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X github.com/ferama/rospo/cmd.Version=$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd rospo
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

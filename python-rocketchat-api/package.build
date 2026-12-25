@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-rocketchat-api
+pkgver=3.8.1
+pkgrel=1
+pkgdesc="Python API wrapper for Rocket.Chat"
+arch=(any)
+url="https://github.com/jadolg/rocketchat_API"
+license=(MIT)
+depends=(python python-packaging python-requests)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/jadolg/rocketchat_API.git#commit=f8cede72b900b02a40cba0e16303e8b685a1d650")
+sha256sums=('SKIP')
+
+build() {
+  cd rocketchat_API
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd rocketchat_API
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-geopy
+pkgver=2.5.0
+pkgrel=1
+pkgdesc="Geocoding library for Python"
+arch=(any)
+url="https://github.com/geopy/geopy"
+license=(MIT)
+depends=(python python-geographiclib)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+optdepends=(
+  'python-aiohttp: for async http support'
+  'python-pytz: for timezone support'
+  'python-requests: for requests support'
+  'python-urllib3: for requests support'
+  'python-yarl: for async http support'
+)
+source=("https://files.pythonhosted.org/packages/source/g/geopy/geopy-$pkgver.tar.gz")
+sha256sums=('7b6c849f18108dcce4faa3d614e2801107b465f7b05fd3c1db9db12e225ae950')
+
+build() {
+  cd geopy-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd geopy-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

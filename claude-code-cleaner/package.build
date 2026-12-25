@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=claude-code-cleaner
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="Interactive TUI tool to clean up disk space accumulated by Claude Code (~/.claude/)"
+arch=(x86_64)
+url="https://github.com/GarrickZ2/claude-code-cleaner"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("claude-code-cleaner-$pkgver.tar.gz::https://github.com/GarrickZ2/claude-code-cleaner/archive/v$pkgver.tar.gz")
+sha256sums=('52f1edd2ad79534681e648ae1e12d67a1a977e8a9e12bb9d8e76c8cfdb4eca68')
+
+prepare() {
+  cd "claude-code-cleaner-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "claude-code-cleaner-$pkgver"
+  cargo build --release --frozen
+}
+
+check() {
+  cd "claude-code-cleaner-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "claude-code-cleaner-$pkgver"
+  install -Dm755 target/release/claude-code-cleaner -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/claude-code-cleaner"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/claude-code-cleaner"
+}

@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=networkd-dispatcher
+pkgver=2.2.4
+pkgrel=1
+pkgdesc="A dispatcher daemon for systemd-networkd events"
+arch=(any)
+url="https://gitlab.com/craftyguy/networkd-dispatcher"
+license=(GPL3)
+depends=(python python-dbus python-gobject dbus-glib)
+makedepends=(asciidoc)
+optdepends=(
+  'wireless_tools: for interacting with wlan interfaces,'
+  'iw: for interacting with wlan interfaces'
+)
+backup=(etc/conf.d/networkd-dispatcher.conf)
+source=("https://gitlab.com/craftyguy/networkd-dispatcher/-/archive/$pkgver/networkd-dispatcher-$pkgver.tar.bz2")
+sha512sums=('6eb8a3d2d2c4b1c57b10e6b7539744c6747e5a0e3680937190d3a802fab55c491a3560727a7f84354be71dc8bf50a7432deaa624a0bdd6671ebc9cd655f1e564')
+
+package() {
+  cd "networkd-dispatcher-$pkgver"
+  install -d "$pkgdir/usr/bin"
+  install -d "$pkgdir/etc/conf.d"
+  install -Dm755 networkd-dispatcher "$pkgdir/usr/bin/networkd-dispatcher"
+  install -Dm644 "$srcdir/networkd-dispatcher-$pkgver/networkd-dispatcher.service" \
+    "$pkgdir/usr/lib/systemd/system/networkd-dispatcher.service"
+  install -Dm644 "$srcdir/networkd-dispatcher-$pkgver/networkd-dispatcher.conf" \
+    "$pkgdir/etc/conf.d/networkd-dispatcher.conf"
+  install -d \
+    "$pkgdir/etc/networkd-dispatcher/"{off.d,routable.d,dormant.d,no-carrier.d,carrier.d,degraded.d,configured.d,configuring.d}
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/networkd-dispatcher/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/networkd-dispatcher/README.md"
+  make
+  install -Dm644 networkd-dispatcher.8 "$pkgdir/usr/share/man/man8/networkd-dispatcher.8"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-local-registry
+pkgver=0.2.12
+pkgrel=1
+pkgdesc="Cargo subcommand to manage local registries"
+arch=(x86_64)
+url="https://github.com/dhovart/cargo-local-registry"
+license=(Apache-2.0 MIT)
+depends=(glibc curl libgit2 openssl zlib sqlite)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/dhovart/cargo-local-registry.git#commit=5eaeeb4d1651cd09645ae041b24356d394b6ccaf")
+sha256sums=('SKIP')
+
+prepare() {
+  cd cargo-local-registry
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd cargo-local-registry
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd cargo-local-registry
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

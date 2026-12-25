@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=xfce4-sensors-plugin-nvidia
+pkgver=1.5.0
+pkgrel=1
+pkgdesc="A lm_sensors plugin for the Xfce panel with nvidia gpu support"
+arch=(x86_64)
+url="https://goodies.xfce.org/projects/panel-plugins/xfce4-sensors-plugin"
+license=(GPL-2.0-or-later)
+depends=(xfce4-panel lm_sensors libnotify hicolor-icon-theme libxnvctrl)
+makedepends=(meson ninja)
+optdepends=(
+  'hddtemp: Use hddtemp to read your harddisk temperature'
+  'netcat: Use netcat to read your hddtemp temperature'
+)
+provides=(xfce4-sensors-plugin)
+conflicts=(xfce4-sensors-plugin)
+source=("https://archive.xfce.org/src/panel-plugins/xfce4-sensors-plugin/1.5/xfce4-sensors-plugin-$pkgver.tar.xz")
+sha256sums=('840442b87fdddcd8595bd9f83ea8b81f771fe296bb9d2abf0e1979e208727ae9')
+
+prepare() {
+  meson subprojects download --sourcedir="$srcdir/xfce4-sensors-plugin-$pkgver"
+}
+
+build() {
+  buildbot-meson "$srcdir/xfce4-sensors-plugin-$pkgver" build -Dxnvctrl=enabled
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

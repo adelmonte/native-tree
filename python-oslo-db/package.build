@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=python-oslo-db
+pkgver=18.2.0
+pkgrel=1
+pkgdesc="OpenStack Database Pattern Library"
+arch=(any)
+url="https://pypi.org/project/oslo.db/18.2.0/"
+license=(Apache-2.0)
+depends=(
+  python-pbr
+  python-alembic
+  python-debtcollector
+  python-oslo-i18n
+  python-oslo-config
+  python-oslo-utils
+  python-sqlalchemy
+  python-stevedore
+)
+makedepends=(git python-build python-installer python-wheel)
+optdepends=(
+  'python-testresources: for sqlalchemy test fixtures'
+  'python-testscenarios: for sqlalchemy test fixtures'
+)
+source=("https://files.pythonhosted.org/packages/source/o/oslo.db/oslo_db-$pkgver.tar.gz")
+sha256sums=('240f768adf6d76a3402b88642e257a40291b205a9bde4ee0c12b877d6eb3d869')
+
+build() {
+  cd oslo_db-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd oslo_db-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

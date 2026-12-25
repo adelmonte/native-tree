@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=crosshair-overlay
+pkgver=0.3.5
+pkgrel=1
+pkgdesc="Native Wayland crosshair overlay for gaming, with a graphical settings tool"
+arch=(any)
+url="https://github.com/m39d/crosshair-overlay"
+license=(MIT)
+depends=(python python-gobject gtk4 gtk4-layer-shell python-cairo gdk-pixbuf2)
+source=("crosshair-overlay-$pkgver.tar.gz::https://github.com/m39d/crosshair-overlay/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('ebc492ff24e5ac7a59f9385f0ae474982c75eb07a889889966b5224d3c6de1ef')
+
+package() {
+  install -Dm644 "$srcdir/crosshair-overlay-$pkgver/crosshair_common.py" \
+    "$pkgdir/usr/lib/crosshair-overlay/crosshair_common.py"
+  install -Dm644 "$srcdir/crosshair-overlay-$pkgver/crosshaird.py" \
+    "$pkgdir/usr/lib/crosshair-overlay/crosshaird.py"
+  install -Dm644 "$srcdir/crosshair-overlay-$pkgver/crosshair-gui.py" \
+    "$pkgdir/usr/lib/crosshair-overlay/crosshair-gui.py"
+  install -Dm644 "$srcdir/crosshair-overlay-$pkgver/crosshairctl.py" \
+    "$pkgdir/usr/lib/crosshair-overlay/crosshairctl.py"
+  install -Dm644 "$srcdir/crosshair-overlay-$pkgver/crosshair-overlay.desktop" \
+    "$pkgdir/usr/share/applications/crosshair-overlay.desktop"
+  install -Dm644 "$srcdir/crosshair-overlay-$pkgver/crosshair-overlay.svg" \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/crosshair-overlay.svg"
+  install -Dm644 "$srcdir/crosshair-overlay-$pkgver/LICENSE" \
+    "$pkgdir/usr/share/licenses/crosshair-overlay/LICENSE"
+  install -Dm644 "$srcdir/crosshair-overlay-$pkgver/README.md" \
+    "$pkgdir/usr/share/doc/crosshair-overlay/README.md"
+  install -Dm644 "$srcdir/crosshair-overlay-$pkgver/config.example.toml" \
+    "$pkgdir/usr/share/doc/crosshair-overlay/config.example.toml"
+  install -d "$pkgdir/usr/bin"
+  for name in crosshaird crosshair-gui crosshairctl; do
+    printf '%s\n' '#!/bin/sh' \
+      "exec /usr/bin/python3 \"/usr/lib/crosshair-overlay/$name.py\" \"\$@\"" > \
+      "$pkgdir/usr/bin/$name"
+    chmod 755 "$pkgdir/usr/bin/$name"
+  done
+  printf '%s\n' '#!/bin/sh' \
+    'exec /usr/bin/python3 "/usr/lib/crosshair-overlay/crosshair-gui.py" "$@"' > \
+    "$pkgdir/usr/bin/crosshair-overlay"
+  chmod 755 "$pkgdir/usr/bin/crosshair-overlay"
+}

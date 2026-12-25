@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=metapac
+pkgver=0.10.3
+pkgrel=1
+pkgdesc="multi-backend declarative package manager"
+arch=(x86_64)
+url="https://github.com/ripytide/metapac"
+license=(GPL-3.0-or-later)
+makedepends=(cargo)
+options=('!lto')
+source=("metapac-$pkgver.tar.gz::https://static.crates.io/crates/metapac/metapac-$pkgver.crate")
+sha256sums=('fefc376b4a916273392890c44b1fa0ee6b191eb832aa59b0de7de8161ee18f04')
+
+prepare() {
+  cd "metapac-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "metapac-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+  mkdir -p completions
+  for shell in bash elvish fish powershell zsh nushell; do
+    ./target/release/metapac completions --shell "$shell" > "completions/$shell"
+  done
+}
+
+package() {
+  cd "metapac-$pkgver"
+  install -Dm755 target/release/metapac -t "$pkgdir/usr/bin/"
+  install -Dm644 completions/bash "$pkgdir/usr/share/bash-completion/completions/metapac"
+  install -Dm644 completions/elvish "$pkgdir/usr/share/elvish/lib/metapac.elv"
+  install -Dm644 completions/fish "$pkgdir/usr/share/fish/vendor_completions.d/metapac.fish"
+  install -Dm644 completions/powershell "$pkgdir/usr/share/powershell/Modules/metapac/completions.ps1"
+  install -Dm644 completions/zsh "$pkgdir/usr/share/zsh/site-functions/_metapac"
+  install -Dm644 completions/nushell "$pkgdir/usr/share/nushell/vendor/autoload/metapac.nu"
+}

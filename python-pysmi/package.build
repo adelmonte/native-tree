@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-pysmi
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="SNMP/SMI MIB parsing and conversion library designed to turn ASN.1 MIBs into various formats"
+arch=(any)
+url="https://github.com/lextudio/pysmi"
+license=(BSD-2-Clause)
+depends=(python python-jinja python-lark-parser python-requests)
+makedepends=(python-build python-flit-core python-installer python-wheel)
+source=("https://files.pythonhosted.org/packages/source/p/pysmi/pysmi-$pkgver.tar.gz")
+sha256sums=('9eeba85ed59c5de38f512fe9858ce3332864526f7efc8135b3e3f552666cf79b')
+
+build() {
+  cd pysmi-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pysmi-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.rst -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=serwis-app-bin
+pkgver=4.0
+pkgrel=1
+pkgdesc="Proste Prowadzenie Serwisu"
+arch=(x86_64)
+url="https://github.com/KlapkiSzatana/serwis-app"
+license=(GPL-3.0)
+provides=(serwis-app)
+conflicts=(serwis-app)
+options=('!strip')
+source=("https://github.com/KlapkiSzatana/serwis-app/releases/download/v$pkgver/SerwisApp_linux.tar.gz")
+sha256sums=('2c9359507dba3f3c1b48caebe9520a54d4d5bd019fec76473c61fa3f9bc0e0d6')
+
+package() {
+  cd linux-package
+  install -d "$pkgdir/opt/SerwisApp"
+  install -d "$pkgdir/usr/bin"
+  install -d "$pkgdir/usr/share/pixmaps"
+  install -d "$pkgdir/usr/share/applications"
+  cp -r SerwisApp "$pkgdir/opt/"
+  cp serwisapp.png "$pkgdir/opt/SerwisApp/"
+  chmod +x "$pkgdir/opt/SerwisApp/SerwisApp"
+  install -Dm644 serwisapp.png "$pkgdir/usr/share/pixmaps/serwis-app.png"
+  printf '%s\n' '#!/bin/sh' 'exec /opt/SerwisApp/SerwisApp "$@"' > "$pkgdir/usr/bin/serwis-app"
+  chmod 755 "$pkgdir/usr/bin/serwis-app"
+  printf '%s\n' '[Desktop Entry]' Name=SerwisApp 'GenericName=Proste Prowadzenie Serwisu' \
+    Exec=/usr/bin/serwis-app Icon=serwis-app Terminal=false Type=Application \
+    'Categories=Office;Utility;' StartupWMClass=SerwisApp StartupNotify=true > \
+    "$pkgdir/usr/share/applications/serwis-app.desktop"
+  chmod 644 "$pkgdir/usr/share/applications/serwis-app.desktop"
+}

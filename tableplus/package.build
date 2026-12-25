@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=tableplus
+pkgver=27.5.0
+pkgrel=1
+pkgdesc="Modern, native, and friendly GUI tool for relational databases (Alpha)"
+arch=(x86_64)
+url="https://tableplus.com/"
+license=(custom)
+depends=(gtksourceview3 libgee gnome-keyring)
+source=(
+  "tableplus_$pkgver-406_amd64.deb::https://deb.tableplus.com/debian/26/pool/main/t/tableplus/tableplus_$pkgver-406_amd64.deb"
+  "tableplus.desktop"
+)
+sha256sums=(
+  'a25a80122e648a0547842b25e23f69e299b0cb795e036784033e4f1ba4874347'
+  '9298995c1569e66d94ab738a01c7f47eafeeb0d3a69838590160b9b210701913'
+)
+
+prepare() {
+  tar -xf "$srcdir/data.tar.zst"
+}
+
+package() {
+  install -d "$pkgdir/opt/tableplus" "$pkgdir/usr/local/bin"
+  install -Dm755 "$srcdir/opt/tableplus/tableplus" -t "$pkgdir/opt/tableplus/"
+  install -Dm755 "$srcdir/opt/tableplus/tableplus" -t "$pkgdir/opt/tableplus/"
+  install -Dm644 "$srcdir/opt/tableplus/tableplus.desktop" -t "$pkgdir/usr/share/applications/"
+  cp -r "$srcdir/opt/tableplus/resource" "$pkgdir/opt/tableplus/"
+  echo -e '#!/bin/sh\n/opt/tableplus/tableplus "$@"' > "$pkgdir/usr/local/bin/tableplus"
+  chmod 755 "$pkgdir/usr/local/bin/tableplus"
+}

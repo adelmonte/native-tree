@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=whim
+pkgver=0.14.0
+pkgrel=1
+pkgdesc="Whim Programming Language. Whim is a toy programming language. Do not use it in production."
+arch=(x86_64)
+url="https://whim.sh/"
+license=(MIT)
+makedepends=(cargo openssl)
+source=("whim-$pkgver.tar.gz::https://github.com/carthage-software/whim/archive/refs/tags/$pkgver.tar.gz")
+b2sums=('6e92689e1c69d4c72d3618e787adfd06c4106bfa467de8664fcce57cacbb99eda6dcb0c0191d38af2b52036d58a178bc1240ccb584d5d42d8d88fd8365902fa4')
+
+prepare() {
+  cd "whim-$pkgver"
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd "whim-$pkgver"
+  export CFLAGS="$CFLAGS -ffat-lto-objects"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "whim-$pkgver"
+  install -Dm755 target/release/whim -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE-MIT -t "$pkgdir/usr/share/licenses/whim/"
+  install -Dm644 LICENSE-APACHE -t "$pkgdir/usr/share/licenses/whim/"
+}

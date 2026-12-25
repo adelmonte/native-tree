@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=elfshaker
+pkgver=0.9.0
+pkgrel=1
+pkgdesc="A low-footprint, high-performance version control system fine-tuned for binaries"
+arch=(x86_64)
+url="https://github.com/elfshaker/elfshaker"
+license=(Apache)
+depends=(gcc-libs)
+makedepends=(rust)
+source=("elfshaker-$pkgver.tar.gz::https://github.com/elfshaker/elfshaker/archive/v$pkgver.tar.gz")
+b2sums=('33fa3c31d06dd663d5f8703d708f073aead97ed590bcea2e75748caa0c105e581a7f8ae43decd99dbb718f52e80e86ae332e5d11d59d72aaac9c3ad658dee944')
+
+prepare() {
+  cd "elfshaker-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "elfshaker-$pkgver"
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  cd "elfshaker-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "elfshaker-$pkgver"
+  install -Dm755 target/release/elfshaker -t "$pkgdir/usr/bin"
+  install -Dm644 README.md SECURITY.md -t "$pkgdir/usr/share/doc/elfshaker"
+  cp -r docs/* "$pkgdir/usr/share/doc/elfshaker"
+}

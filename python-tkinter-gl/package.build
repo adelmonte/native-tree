@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-tkinter-gl
+pkgver=1.1
+pkgrel=1
+pkgdesc="An OpenGL drawing surface for tkinter based on TkGL"
+arch=(x86_64)
+url="https://snappy.computop.org/"
+license=(GPL-2.0-or-later)
+depends=(libglvnd-glx glibc libglvnd libx11 python)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools-scm
+  python-setuptools
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/t/tkinter-gl/tkinter_gl-$pkgver.tar.gz")
+sha256sums=('28226f8dbb9af893094ddaeb47f552455512b270b372cf2dedc5cad9638f9f84')
+
+build() {
+  cd tkinter_gl-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd tkinter_gl-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

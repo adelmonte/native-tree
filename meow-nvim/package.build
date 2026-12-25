@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=meow-nvim
+pkgver=2.1.1
+pkgrel=1
+pkgdesc="cat alternative using Neovim for highlighting and configuration"
+arch=(x86_64)
+url="https://github.com/datsfilipe/meow"
+license=(MIT)
+depends=(neovim)
+makedepends=(rust)
+source=("meow-$pkgver.tar.gz::https://github.com/datsfilipe/meow/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('145dea745f45ff42ac62198f4eab9a94ae90375744deccb9442b95d299020ba688f8d12574a4a2d9f421612538bad485d1c70990320a614f450cd01cffc42216')
+
+prepare() {
+  cd "meow-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "meow-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  cd "meow-$pkgver"
+  install -Dm755 target/release/meow "$pkgdir/usr/bin/meow"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/meow-nvim/LICENSE"
+}

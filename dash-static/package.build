@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=dash-static
+pkgver=0.5.13.5
+pkgrel=1
+pkgdesc="POSIX compliant shell that aims to be as small as possible. Statically compiled"
+arch=(x86_64)
+url="http://gondor.apana.org.au/~herbert/dash/"
+license=(BSD)
+makedepends=(gcc make gzip)
+provides=(dash)
+conflicts=(dash)
+source=("http://gondor.apana.org.au/~herbert/dash/files/dash-$pkgver.tar.gz")
+sha512sums=('ae326c110713a9da6b7afb977ca6fd931793b03011f0a7aa2c42e873f116ed09448deea9ef5ca4515fe3afe24e210e0aaa580f7de89934edda9cf31ee44c94dd')
+
+build() {
+  cd "dash-$pkgver"
+  ./configure --enable-static
+  make
+  gzip -f -k9 src/dash.1
+}
+
+package() {
+  cd "dash-$pkgver"
+  install -Dm755 src/dash "$pkgdir/usr/bin/dash"
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/dash/COPYING"
+  install -Dm644 src/dash.1.gz "$pkgdir/usr/share/man/man1/dash.1.gz"
+}

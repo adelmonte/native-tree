@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=libcrossguid
+pkgver=0.2.2
+pkgrel=1
+epoch=1
+pkgdesc="Lightweight cross platform C++ GUID/UUID library"
+arch=(x86_64)
+url="https://github.com/graeme-hill/crossguid"
+license=(MIT)
+makedepends=(cmake git)
+source=("git+https://github.com/graeme-hill/crossguid.git#commit=5b45cdd9a56ca9da35ee0f8845cb4e2603d245dc")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S crossguid \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd crossguid
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

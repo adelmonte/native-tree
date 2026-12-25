@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=jdk17-jetbrains-bin
+pkgver=17.0.14b1367.22
+pkgrel=1
+pkgdesc="OpenJDK development kit with some fixes and enhancements by JetBrains"
+arch=(x86_64)
+url="https://github.com/JetBrains/JetBrainsRuntime/releases"
+license=(GPL2)
+depends=(java-runtime-common ca-certificates-java java-environment-common)
+provides=(
+  'java-runtime=17'
+  'java-runtime-headless=17'
+  'java-environment=17'
+  'java-runtime-openjdk=17'
+  'java-runtime-headless-jre=17'
+  'java-environment-openjdk=17'
+)
+source=("jbrsdk_jcef-17.0.14-linux-x64-b1367.22.tar.gz::https://cache-redirector.jetbrains.com/intellij-jbr/jbrsdk_jcef-17.0.14-linux-x64-b1367.22.tar.gz")
+sha512sums=('83a2f32e5a5a72e3a0b2ffb3307ace95d1da3cf0d740de534a5cc67ddc9fd39c08615eb8da13524a4f46d36af792b9c6133a9327818b858f5add7be9cd82e520')
+
+package() {
+  find . -exec chmod g+r,o+r {} +
+  install -d "$pkgdir/usr/lib/jvm"
+  cp -a jbrsdk_jcef-17.0.14-linux-x64-b1367.22 "$pkgdir/usr/lib/jvm/java-17-jetbrains"
+  ln -sf /etc/ssl/certs/java/cacerts "$pkgdir/usr/lib/jvm/java-17-jetbrains/lib/security/cacerts"
+}

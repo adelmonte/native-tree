@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=syspass-cli
+pkgver=0.12.1
+pkgrel=1
+pkgdesc="CLI client for sysPass"
+arch=(x86_64)
+url="https://github.com/ggnosh/syspass-cli"
+license=(MIT)
+depends=(glibc libgcc openssl)
+makedepends=(cargo git)
+options=('!lto')
+source=("syspass-cli-$pkgver.tar.gz::https://github.com/ggnosh/syspass-cli/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('d2eeae04f5e6ab7b3480545b4826b5d7dc2d367ee6df5f86481e2c69d92d6f4d')
+
+prepare() {
+  cd "syspass-cli-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "syspass-cli-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "syspass-cli-$pkgver"
+  install -Dm755 target/release/syspass-cli -t "$pkgdir/usr/bin/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/syspass-cli"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/syspass-cli"
+}

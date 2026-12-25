@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-niche-elf
+pkgver=0.3.7
+pkgrel=1
+pkgdesc="Library that optimizes some niche operations commonly used by debugger extensions"
+arch=(any)
+url="https://github.com/pwndbg/niche-elf"
+license=(GPL-3.0-or-later)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/n/niche-elf/niche_elf-$pkgver.tar.gz")
+sha256sums=('fccb1d53ac31fda9569f0874fc3bb99ebd8ccd05f1173ae9d8616bc4b864a85f')
+
+build() {
+  cd niche_elf-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd niche_elf-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

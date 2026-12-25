@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname="intel-oneapi-dpcpp-cpp"
+pkgver=2026.3.0_625
+_pkgver=$(echo $pkgver | sed 's/_/-/')
+_majmin=$(echo $pkgver | cut -d. -f1,2)
+pkgrel=1
+pkgdesc="Intel oneAPI DPC++/C++ Compiler"
+arch=(x86_64)
+url='https://software.intel.com/content/www/us/en/develop/tools/oneapi.html'
+license=("LicenseRef-Intel-EULA-Developer-Tools")
+source=("https://apt.repos.intel.com/oneapi/pool/main/${pkgname}-${_majmin}-${_pkgver}_amd64.deb")
+b2sums=('89a21195624d860e3355aa8c2475e9dff965e357c9f1d0b8204caae042171ff9ba9bb5ab8f5d700c64f50b1d3b06c6bf438ae23f0939383fc6549851aeb0265a')
+noextract=(
+    "${pkgname}-${_majmin}-${_pkgver}_amd64.deb"
+)
+depends=(
+  'intel-oneapi-compiler-dpcpp-cpp-runtime'
+  'intel-oneapi-compiler-shared-runtime'
+  'intel-oneapi-compiler-shared'
+  'intel-oneapi-openmp-offload'
+  'intel-oneapi-tbb'
+  'intel-oneapi-common'
+  'gcc'
+  'libgcc'
+  'glibc'
+  'bash'
+  'zlib'
+)
+conflicts=('intel-oneapi-basekit')
+
+package() {
+    cd "${srcdir}"
+    ar x "${srcdir}/${pkgname}-${_majmin}-${_pkgver}_amd64.deb"
+    tar xvf data.tar.xz -C "${pkgdir}"
+    rm data.tar.xz
+
+    install -d "${pkgdir}"/usr/share/licenses/"${pkgname}"
+    ln -s /usr/share/licenses/intel-oneapi "${pkgdir}"/usr/share/licenses/"${pkgname}"/oneapi
+}

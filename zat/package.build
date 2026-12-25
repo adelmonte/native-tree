@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=zat
+pkgver=0.5.4
+pkgrel=1
+pkgdesc="Cat files and directories with code outline for LLM coding agents"
+arch=(x86_64)
+url="https://github.com/bglgwyng/zat"
+license=(GPL-3.0-only)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/bglgwyng/zat.git#commit=fd6bcc127da8f02b2be7cffb5f55fe755d0aa62f")
+sha256sums=('SKIP')
+
+prepare() {
+  cd zat
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd zat
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd zat
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

@@ -1,0 +1,60 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=deepin-kwin
+pkgver=6.1.70
+pkgrel=1
+pkgdesc='DDE window manager forked from KWin'
+arch=(x86_64)
+url="https://github.com/linuxdeepin/deepin-kwin"
+license=('GPL-2.0-or-later')
+depends=(libglvnd-glx qt6-base qt6-declarative qt6-shadertools kauth kconfig kconfigwidgets
+         kcoreaddons kdbusaddons kdeclarative kglobalaccel kglobalacceld ki18n kidletime kitemmodels kitemviews knotifications
+         kpackage libepoxy kwidgetsaddons kwindowsystem kcmutils knewstuff kservice
+         kwayland ktextwidgets kxmlgui xcb-util-cursor xorg-xwayland libpipewire libkscreen
+         kscreenlocker lcms2 libqaccessibilityclient-qt6 python freetype2 gsettings-qt6 libcap
+         systemd-libs bash libxkbcommon libxss libxi libinput xcb-util-wm wayland perl libxcb
+         xcb-util-keysyms libx11 libxtst libdrm glibc libgcc libstdc++ mesa deepin-qt6platform-plugins
+         kcolorscheme libglvnd libxcvt kquickcharts milou)
+makedepends=(git extra-cmake-modules ninja qt6-tools clang wayland-protocols
+             deepin-wayland-protocols)
+conflicts=('kwin' 'kwin-x11')
+source=("git+https://github.com/linuxdeepin/deepin-kwin.git#tag=$pkgver"
+        "git+https://github.com/linuxdeepin/dde-kwin.git#tag=6.0.10"
+        kscreenlocker-6.8.patch
+        disable-kglobalaccel.patch
+        gcc-16.patch)
+sha512sums=('1f73a6f4e6e5b9ea41fcfb99449cbc2a0f39056325999d8d85ef0732df4f182bbf88d0178577682bcd616548668df38ad4aa62cf78da3b7e560c1bfe8ecb613c'
+            '229e55b798199e9f9e4bc40690a7e2b7d55939cc25e1eeaaf6f6dea9bd76eba004a07595d955938a2653703443396d698ec22937d5ae13d8b590f51dd3156b59'
+            '933f19eeb787db0fec48ae4c1e324b6e8b0bfd4d453c9be9d24a27e2d7432dd5d6404cfc751e914c9d274826064c0299cec6afa5bf350719ec5db71c54730c6a'
+            '233f4bc9c108b0b66f779e03ecbde4552f2c71220fbcdb4801620db363ef4d26909a825dbd732e1c65afdf94d45c4d1e5718e1b2eed1159d0b196f6621eb87ce'
+            '84da5bdb4f84540e68fd4fc042f5e0c458abdebdfeb545d03febd744e7155bfc381577ba50f2833ab43b7d0187778fd065e5de7820ca05325ce227f6a0f8499f')
+
+prepare() {
+  cd deepin-kwin
+  patch -p1 -i ../gcc-16.patch
+# KScreenLocker 6.8 removed AcquiringLock and lockScreenShown()
+  patch -p1 -i ../kscreenlocker-6.8.patch
+# kglobalacceld 6.8 removed the private interface header required by this fork
+  patch -p1 -i ../disable-kglobalaccel.patch
+}
+
+build() {
+  cd deepin-kwin
+  cmake . -GNinja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBEXECDIR=lib \
+          -DBUILD_TESTING=OFF -DKWIN_BUILD_SCREENLOCKER=ON \
+          -DENABLE_KGLOBALACCEL=OFF
+  ninja
+
+  cd "$srcdir/dde-kwin"
+  cmake . -GNinja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_SYSCONFDIR=/etc
+  ninja
+}
+
+package() {
+  cd deepin-kwin
+  DESTDIR="$pkgdir" ninja install
+
+  cd "$srcdir/dde-kwin"
+  DESTDIR="$pkgdir" ninja install
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=senv
+pkgver=0.7.0
+pkgrel=1
+pkgdesc="Friends don't let friends leak secrets on their terminal window"
+arch=(x86_64)
+url="https://github.com/SpectralOps/senv"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/SpectralOps/senv.git#commit=800387f0fc1b2bbcef6aeceecb27fcef66dec84b")
+sha256sums=('SKIP')
+
+prepare() {
+  cd senv
+  go mod download -modcacherw
+}
+
+build() {
+  cd senv
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ .
+}
+
+package() {
+  cd senv
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

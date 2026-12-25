@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-ipython-sql
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="RDBMS access via IPython"
+arch=(any)
+url="https://pypi.python.org/pypi/ipython-sql"
+license=(MIT)
+depends=(ipython python-sqlalchemy python-prettytable python-sqlparse python-six)
+makedepends=(python-build python-installer python-wheel python-setuptools)
+optdepends=(
+  'python-pandas: DataFrame support'
+  'python-pymysql: connect to MySQL database'
+  'python-psycopg2: connect to PostgreSQL database'
+)
+source=("https://files.pythonhosted.org/packages/source/i/ipython-sql/ipython-sql-$pkgver.tar.gz")
+sha256sums=('3db3ce7f9a95dfaf43876fa80b16bdbb9a04de0ba12042cab13e9f596fcffdbe')
+
+build() {
+  cd "ipython-sql-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "ipython-sql-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-ipython-sql/LICENSE"
+  install -Dm644 *.rst -t "$pkgdir/usr/share/doc/python-ipython-sql/"
+}

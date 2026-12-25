@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=gcalcli
+pkgver=4.5.1
+pkgrel=1
+pkgdesc="Google calendar command line interface"
+arch=(any)
+url="https://github.com/insanum/gcalcli"
+license=(MIT)
+depends=(
+  python-argcomplete
+  python-babel
+  python-cryptography
+  python-dateutil
+  python-google-api-core
+  python-google-api-python-client
+  python-google-auth-oauthlib
+  python-httplib2
+  python-parsedatetime
+  python-platformdirs
+  python-pydantic
+  python-truststore
+)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+optdepends=('python-vobject: for ics/vcal importing')
+source=("git+https://github.com/insanum/gcalcli.git#tag=v$pkgver")
+sha256sums=('093572d0151245d061c1504953e7ad9f8f2b883ea70fd2d2f48fa766c919e8af')
+
+build() {
+  cd gcalcli
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd gcalcli
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 docs/*.{md,png} -t "$pkgdir/usr/share/doc/gcalcli"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/gcalcli"
+}

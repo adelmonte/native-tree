@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-fluids
+pkgver=1.3.1
+pkgrel=1
+pkgdesc="Fluid dynamics component of Chemical Engineering Design Library"
+arch=(any)
+url="https://github.com/CalebBell/fluids"
+license=(MIT)
+depends=(python-scipy)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://pypi.org/packages/source/f/fluids/fluids-$pkgver.tar.gz")
+sha512sums=('ee4805b9e640721a80e630b4b621f550ba8e0bff6061858f2a7f916856684d4bd2696f5459d13f06fb0aceee0f2d414a33731f561b5d5ccb15756cb95bbf0313')
+
+build() {
+  cd "fluids-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "fluids-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/python-fluids"
+}

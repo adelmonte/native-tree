@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-colored
+pkgver=2.3.2
+pkgrel=2
+pkgdesc="Simple python library for color and formatting to terminal"
+arch=(any)
+url="https://dslackw.gitlab.io/colored"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-flit-core python-installer python-wheel)
+source=("https://gitlab.com/dslackw/colored/-/archive/$pkgver/colored-$pkgver.tar.gz")
+sha256sums=('0eceada151aceac9197b783f1825a6c41115c7a39ab9e200e45d8e928b74e798')
+
+prepare() {
+  cd "colored-$pkgver"
+  sed -i 's/flit_core>=3.10.1,<4/flit_core>=3.10.1/g' pyproject.toml
+  sed -i '/#!\/usr\/bin\/env python/d' colored/*.py
+}
+
+build() {
+  cd "colored-$pkgver"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd "colored-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/python-colored/"
+}

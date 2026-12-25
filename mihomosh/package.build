@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=mihomosh
+pkgver=2.3.2
+pkgrel=1
+pkgdesc="A CLI Toolkit for Mihomo"
+arch=(x86_64)
+url="https://github.com/SamuNatsu/mihomosh"
+license=(GPL3)
+depends=(openssl)
+makedepends=(cargo rust base-devel pkg-config git)
+options=('!lto')
+source=("git+https://github.com/SamuNatsu/mihomosh.git#tag=v$pkgver")
+sha256sums=('5c71a6147d8b62eb3bd0de62e991847296cf0a58b5165cfeab3b8acb0b7e592c')
+
+prepare() {
+  cd mihomosh
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd mihomosh
+  export CARGO_PROFILE_RELEASE_LTO=false
+  cargo build --offline --profile release --locked
+}
+
+package() {
+  cd mihomosh
+  install -Dm755 target/release/mihomosh "$pkgdir/usr/bin/mihomosh"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/mihomosh/LICENSE"
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-forbiddenfruit
+pkgver=0.1.5
+pkgrel=1
+pkgdesc="Patch built-in python objects"
+arch=(any)
+url="https://github.com/clarete/forbiddenfruit"
+license=('GPL-3.0-or-later OR MIT')
+depends=(python)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/f/forbiddenfruit/forbiddenfruit-$pkgver.tar.gz")
+sha256sums=('786de92f86b9bcb028286ac96911740f6bf2bbe8f4604c8a3ee1ad6b362d4df9')
+
+build() {
+  cd forbiddenfruit-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd forbiddenfruit-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 COPYING COPYING.mit -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=g3k
+pkgver=0.16.0
+pkgrel=1
+pkgdesc="A 3DUI widget toolkit"
+arch=(x86_64)
+url="https://gitlab.freedesktop.org/xrdesktop/g3k"
+license=(MIT)
+depends=(glibc libgcc gxr json-glib libcanberra pango shaderc)
+makedepends=(meson vulkan-headers)
+source=("g3k-$pkgver-src.tar.gz::https://gitlab.freedesktop.org/xrdesktop/g3k/-/archive/$pkgver/g3k-$pkgver.tar.gz")
+sha256sums=('6022143a66f507f5c3524605c040b39156ab98c03ed9f071e05fdbd87bd561ef')
+
+build() {
+  cd "g3k-$pkgver"
+  meson setup --buildtype=plain --prefix=/usr --sbindir=bin _build
+  meson compile -C _build
+}
+
+package() {
+  cd "g3k-$pkgver"
+  meson install -C _build --destdir "$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/g3k"
+}

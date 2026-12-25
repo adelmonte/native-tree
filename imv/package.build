@@ -7,7 +7,8 @@ pkgdesc='Image viewer for Wayland and X11'
 url='https://sr.ht/~exec64/imv/'
 arch=(x86_64)
 license=(MIT)
-depends=(glu libheif libinih libjxl libnsbmp libnsgif librsvg libxkbcommon pango qoi)
+choices=('x11: run on an X server too')
+depends=(glu libheif libinih libjxl libnsbmp libnsgif librsvg libxkbcommon pango qoi $(pick x11 libxkbcommon-x11))
 makedepends=(asciidoc cmake cmocka meson wayland-protocols tinyxxd)
 conflicts=(renameutils)
 source=("$pkgname-$pkgver.tar.gz::https://git.sr.ht/~exec64/$pkgname/archive/v$pkgver.tar.gz")
@@ -19,7 +20,7 @@ prepare() {
 
 build() {
   export CFLAGS+=' -w'
-  buildbot-meson -D windows=wayland build $pkgname-v$pkgver
+  buildbot-meson $(pick x11 '' '-D windows=wayland') build $pkgname-v$pkgver
   ninja -C build
 }
 

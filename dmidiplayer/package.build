@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=dmidiplayer
+pkgver=1.8.0
+pkgrel=1
+pkgdesc="MIDI file player based on Drumstick"
+arch=(x86_64)
+url="https://dmidiplayer.sourceforge.io/"
+license=(GPL-3.0-or-later)
+depends=(
+  drumstick
+  glibc
+  hicolor-icon-theme
+  kdsingleapplication
+  libgcc
+  libstdc++
+  uchardet
+  qt6-base
+  qt6-5compat
+)
+makedepends=(cmake qt6-tools pandoc)
+source=("https://downloads.sourceforge.net/dmidiplayer/dmidiplayer-$pkgver.tar.gz")
+sha512sums=('a0571a0aa382c4fcc4a16d709848ea28351713230d0f982ccb1154067fa82d5d4d265c5d55073939755687df297da07b6fd65279f7e08b6bd314fa8cc9c9b3aa')
+
+build() {
+  cmake -B build -S "dmidiplayer-$pkgver" -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_DOCS=ON
+  make -C build
+}
+
+package() {
+  make DESTDIR="$pkgdir" -C build install
+  install -Dm644 "dmidiplayer-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/dmidiplayer/LICENSE"
+  install -Dm644 "dmidiplayer-$pkgver/"{ChangeLog,README.md} -t "$pkgdir/usr/share/doc/dmidiplayer/"
+}

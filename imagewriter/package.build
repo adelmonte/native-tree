@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=imagewriter
+pkgver=1.10.1432200249.1d253d9.2.27
+pkgrel=1
+pkgdesc="A graphical utility for writing raw disk images & hybrid isos to USB keys"
+arch=(x86_64)
+url="https://github.com/openSUSE/imagewriter"
+license=(GPL-2.0-only)
+depends=(hicolor-icon-theme qt5-base udisks2)
+source=("https://download.opensuse.org/tumbleweed/repo/src-oss/src/imagewriter-1.10.1432200249.1d253d9-2.27.src.rpm")
+sha256sums=('81af0f56fafeddde487ed2cdcc4d0685b4d26ae2ab407f1828e9af5be4b73fa7')
+
+prepare() {
+  bsdtar xvf imagewriter-1.10.1432200249.1d253d9.tar.xz
+  cd imagewriter-1.10.1432200249.1d253d9
+  patch -Np1 -i ../0001-remove-include-sys-sysctl.h.patch
+  find . -type f -exec sed -i s/toAscii/toLatin1/g {} \;
+}
+
+build() {
+  cd imagewriter-1.10.1432200249.1d253d9
+  qmake-qt5 QMAKE_CFLAGS="$CFLAGS -DKIOSKHACK" QMAKE_CXXFLAGS="$CXXFLAGS -DKIOSKHACK" \
+    QMAKE_LFLAGS="$LDFLAGS" PREFIX="$pkgdir/usr" DEFINES=USEUDISKS2 imagewriter.pro
+  make
+}
+
+package() {
+  cd imagewriter-1.10.1432200249.1d253d9
+  make DESTDIR="$pkgdir" install
+}

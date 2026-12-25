@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=r-zip
+pkgver=3.0.1
+pkgrel=1
+pkgdesc="Cross-Platform 'zip' Compression"
+arch=(x86_64)
+url="https://cran.r-project.org/package=zip"
+license=(MIT)
+depends=(r)
+makedepends=(r-cli)
+optdepends=(r-callr r-cli r-curl r-pillar r-processx r-r6 r-testthat r-webfakes r-withr)
+source=("https://cran.r-project.org/src/contrib/zip_$pkgver.tar.gz")
+b2sums=('c4c6d3b25c39cf3c6d8a5e8fe1af6d08406f3f43862666f28abf5e3097406bde6d8711b6e70942c531344ecb15b07638812ab260c240faa6e778db5a12025b4d')
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build zip
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/zip "$pkgdir/usr/lib/R/library"
+  install -d "$pkgdir/usr/share/licenses/r-zip"
+  ln -s /usr/lib/R/library/zip/LICENSE "$pkgdir/usr/share/licenses/r-zip"
+}

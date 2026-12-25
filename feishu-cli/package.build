@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=feishu-cli
+pkgver=1.44.0
+pkgrel=1
+pkgdesc="CLI for Feishu (Lark) Open Platform"
+arch=(x86_64)
+url="https://github.com/riba2534/feishu-cli"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/riba2534/feishu-cli.git#commit=64f67287a929d8aedcfcdde8c988529ed415c9e3")
+sha256sums=('SKIP')
+
+prepare() {
+  cd feishu-cli
+  go mod download -modcacherw
+}
+
+build() {
+  cd feishu-cli
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ .
+}
+
+package() {
+  cd feishu-cli
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-nkeys
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="Public-key signature system based on Ed25519 for the NATS ecosystem"
+arch=(any)
+url="https://github.com/nats-io/nkeys.py"
+license=(Apache-2.0)
+depends=('python>=3.6' python-pynacl)
+makedepends=(python-build python-installer 'python-setuptools>=68' python-wheel)
+source=("python-nkeys-$pkgver.tar.gz::https://github.com/nats-io/nkeys.py/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('1586d7bd60a89f5b5613c6426361d9550add92a6d7475b95de1729a6ca9ddc8c')
+
+build() {
+  cd "nkeys.py-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "nkeys.py-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-nkeys/LICENSE"
+}

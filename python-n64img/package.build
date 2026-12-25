@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-n64img
+pkgver=0.3.3
+pkgrel=1
+pkgdesc="N64 image format library"
+arch=(any)
+url="https://github.com/decompals/n64img"
+license=(MIT)
+depends=(python python-pypng)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/n/n64img/n64img-$pkgver.tar.gz")
+sha256sums=('488b37916eb4a943231eaf49ce9052f7d6f96f7c90712ef3aeaaaef49e3bbf12')
+
+build() {
+  cd n64img-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd n64img-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -7,7 +7,8 @@ pkgdesc='Volume control for the system tray'
 arch=(x86_64)
 url='https://github.com/Maato/volumeicon'
 license=(GPL-3.0-only)
-depends=(alsa-lib gtk3 libnotify)
+choices=('+notify: desktop notifications')
+depends=(alsa-lib gtk3 $(pick notify libnotify))
 makedepends=(git intltool)
 source=("git+$url#tag=$pkgver"
         "notify.patch::$url/commit/78a9c23775ebe12d3f3be93c0798144a6e732d90.patch"
@@ -24,7 +25,7 @@ prepare() {
 
 build() {
   cd $pkgname
-  ./configure --prefix=/usr --enable-notify
+  ./configure --prefix=/usr $(pick notify --enable-notify --disable-notify)
   make
 }
 

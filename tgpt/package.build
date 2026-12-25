@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=tgpt
+pkgver=2.15.0
+pkgrel=1
+pkgdesc="AI Chatbots in terminal without needing API keys"
+arch=(x86_64)
+url="https://github.com/aandrew-me/tgpt"
+license=(GPL-3.0-or-later)
+depends=(glibc)
+makedepends=(go libx11 git)
+source=("git+https://github.com/aandrew-me/tgpt.git#commit=21b3778945f08c81f9d666477035444290738567")
+sha256sums=('SKIP')
+
+prepare() {
+  cd $pkgname
+  go mod download -modcacherw
+}
+
+build() {
+  cd $pkgname
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ .
+}
+
+package() {
+  cd $pkgname
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+  install -Dm644 tgpt.svg "$pkgdir"/usr/share/icons/hicolor/scalable/apps/tgpt.svg
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

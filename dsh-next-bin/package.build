@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=dsh-next-bin
+pkgver=2.0.29_next
+pkgrel=1
+pkgdesc="DSH Desktop NEXT - desktop client for DeepSeek Harness"
+arch=(x86_64)
+url="https://github.com/anywhere-labs/dsh-desktop"
+license=(custom)
+depends=(
+  libglvnd-glx
+  gtk3
+  libnotify
+  nss
+  libxss
+  libxtst
+  at-spi2-core
+  xdg-utils
+  util-linux
+  libsecret
+  mesa
+  alsa-lib
+)
+options=('!strip')
+source=("https://github.com/anywhere-labs/dsh-desktop/releases/download/v2.0.29-next/DSH-NEXT-2.0.29-next-amd64.deb")
+sha256sums=('e20ecbfd0ac0f018e82a8443cdd8c1e0066a1b4472bdb1c70566cd608cda1a0f')
+
+package() {
+  ar x "$srcdir/DSH-NEXT-2.0.29-next-amd64.deb"
+  bsdtar -xf data.tar.* -C "$pkgdir"
+  mv "$pkgdir/opt/DSH NEXT" "$pkgdir/opt/dsh-desktop-next"
+  if [[ -f "$pkgdir/usr/share/applications/dsh-desktop-next.desktop" ]]; then
+    sed -i 's|/opt/DSH NEXT|/opt/dsh-desktop-next|g' "$pkgdir/usr/share/applications/dsh-desktop-next.desktop"
+  fi
+}

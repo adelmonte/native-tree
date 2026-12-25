@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=cfait
+pkgver=1.2.3
+pkgrel=1
+pkgdesc="Powerful, fast and elegant task / TODO manager. (GUI & TUI, CalDAV & local)"
+arch=(x86_64)
+url="https://git.disroot.org/trougnouf/cfait"
+license=(GPL-3.0-or-later)
+depends=(
+  gcc-libs
+  glibc
+  fontconfig
+  libxkbcommon
+  vulkan-icd-loader
+  org.freedesktop.secrets
+)
+makedepends=(cargo pkgconf git)
+optdepends=(
+  'vulkan-driver: Required by the GUI for hardware-accelerated rendering'
+  'wayland: Required by the GUI for Wayland session support'
+  'xdg-desktop-portal: Required by the GUI for the file picker (export/import)'
+)
+provides=(cfait-tui cfait-gui)
+options=('!lto' '!strip')
+source=("cfait-source-v$pkgver.tar.gz::https://git.disroot.org/trougnouf/cfait/releases/download/v$pkgver/cfait-source-v$pkgver.tar.gz")
+sha256sums=('7e8d59808a7619e6dcfef8dabaa22c82d45047efda612be606c1b5c5ac70fa5b')
+
+prepare() {
+  cd "cfait-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "cfait-$pkgver"
+  export CARGO_TARGET_DIR="$srcdir/target"
+  export AWS_LC_SYS_NO_JITTER_ENTROPY=1
+  export RUST_MIN_STACK=16777216
+  cargo build --offline --release --features gui
+}
+
+package() {
+  cd "cfait-$pkgver"
+  install -Dm755 "$srcdir/target/release/cfait" "$pkgdir/usr/bin/cfait"
+  install -Dm755 "$srcdir/target/release/cfait-gui" "$pkgdir/usr/bin/cfait-gui"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/cfait/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/cfait/README.md"
+  install -Dm644 assets/cfait.desktop "$pkgdir/usr/share/applications/cfait.desktop"
+  install -Dm644 assets/cfait.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/cfait.svg"
+}

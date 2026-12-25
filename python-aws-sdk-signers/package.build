@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-aws-sdk-signers
+pkgver=0.6.1
+pkgrel=1
+pkgdesc="Standalone HTTP Request Signers for Amazon Web Services."
+arch=(any)
+url="https://github.com/smithy-lang/smithy-python/tree/develop/packages/aws-sdk-signers"
+license=(Apache-2.0)
+depends=(python)
+makedepends=(python-hatchling python-build python-installer)
+checkdepends=(
+  python-pytest
+  python-pytest-asyncio
+  python-freezegun
+  python-smithy-aws-event-stream
+)
+source=("aws-sdk-signers-$pkgver.tar.gz::https://github.com/smithy-lang/smithy-python/archive/refs/tags/aws-sdk-signers/v$pkgver.tar.gz")
+sha256sums=('fcc8e8ed5106fc19b2bebfbf2c6f025f4b447792c5c60e118ad5b2429f81caa5')
+
+build() {
+  cd "smithy-python-aws-sdk-signers-v$pkgver/packages/aws-sdk-signers"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "smithy-python-aws-sdk-signers-v$pkgver/packages/aws-sdk-signers"
+  PYTHONPATH="$PWD/src" pytest -vv --disable-warnings --override-ini=addopts= tests
+}
+
+package() {
+  cd "smithy-python-aws-sdk-signers-v$pkgver/packages/aws-sdk-signers"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

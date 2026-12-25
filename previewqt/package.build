@@ -1,0 +1,55 @@
+# Maintainer: adelmonte
+
+pkgname=previewqt
+pkgver=6.0
+pkgrel=1
+pkgdesc="Simple application for previewing all kinds of files, from images to videos, from documents to archives."
+arch=(x86_64)
+url="http://previewqt.org/"
+license=(GPL2)
+choices=('pdf: PDF files')
+depends=(
+  exiv2
+  imagemagick
+  qt6-imageformats
+  qt6-multimedia
+  qt6-svg
+  qt6-declarative
+  libraw
+  hicolor-icon-theme
+  libarchive
+  kimageformats
+  resvg
+  qt6-webview
+  syntax-highlighting
+  libappimage
+  lcms2
+  $(pick pdf poppler)
+)
+makedepends=(cmake qt6-tools extra-cmake-modules)
+optdepends=(
+  'yt-dlp: Stream media directly from supported websites'
+  'musescore: Preview MuseScore score sheets'
+  'libreoffice-fresh: Preview office documents (fresh version)'
+  'libreoffice-still: Preview office documents (still version)'
+)
+source=("https://previewqt.org/downloads/source/previewqt-$pkgver.tar.gz")
+sha256sums=('dfba52e0a04e6f51165f0bf09fa7d1cf7fee706362f7b66a487bad88bc0217fa')
+
+prepare() {
+  cd "previewqt-$pkgver"
+  cmake . -DCMAKE_INSTALL_PREFIX=/usr -DWITH_FREEIMAGE=OFF -DWITH_DEVIL=OFF $(pick pdf -DWITH_POPPLER=ON -DWITH_POPPLER=OFF) \
+    -DWITH_QTPDF=ON -DWITH_IMAGEMAGICK=ON -DWITH_GRAPHICSMAGICK=OFF -DWITH_LIBVIPS=OFF \
+    -DWITH_LIBMPV=OFF -DWITH_RESVG=ON -DWITH_EPUB=ON -DCMAKE_BUILD_TYPE=Release \
+    -DWITH_OPENSLIDE=OFF -DWITH_LIBREOFFICE=ON -DWITH_LIBREOFFICEKIT=OFF
+}
+
+build() {
+  cd "previewqt-$pkgver"
+  make
+}
+
+package() {
+  cd "previewqt-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

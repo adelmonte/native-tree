@@ -1,0 +1,98 @@
+# Maintainer: adelmonte
+
+pkgname=mailcraft-bin
+pkgver=0.19.0
+pkgrel=1
+pkgdesc="Open-source native mail, calendar, contacts and tasks app, Outlook alternative (binary release)"
+arch=(x86_64)
+url="https://github.com/UCSLabs/mailcraft"
+license=(
+  'MIT OR Apache-2.0'
+  MIT
+  Apache-2.0
+  BSD-3-Clause
+  BSD-2-Clause
+  ISC
+  Zlib
+  Unlicense
+  Unicode-3.0
+  OFL-1.1
+  Ubuntu-font-1.0
+  Bitstream-Vera
+  LicenseRef-SCOWL
+  BSD-Mark-Modifications
+  LicenseRef-UCS-Labs-trademarks
+)
+depends=(
+  libglvnd-glx
+  ca-certificates
+  dbus
+  glibc
+  hicolor-icon-theme
+  libgcc
+  libglvnd
+  libx11
+  libxcb
+  libxcursor
+  libxi
+  libxkbcommon
+  libxkbcommon-x11
+  vulkan-icd-loader
+  wayland
+)
+optdepends=(
+  'cups: print on the system printers (File > Print)'
+  'glib2: open attachments with gio'
+  'gnome-online-accounts: import mail accounts set up in GNOME (File > Info)'
+  'gnupg: OpenPGP keys kept in GnuPG'
+  'noto-fonts: Hebrew and Georgian interface, Arabic, Thai and Devanagari text'
+  'noto-fonts-cjk: Japanese interface, Chinese, Japanese and Korean text'
+  'opensc: S/MIME keys on smart cards and USB tokens (PKCS#11)'
+  'org.freedesktop.secrets: remember sign-ins, encrypt the mailbox and private settings (e.g. gnome-keyring)'
+  'pdfcraft: preview PDF attachments (off by default)'
+  'photocraft: preview image attachments (off by default)'
+  'shared-mime-info: tell attachment kinds apart, needed to open them'
+  'vulkan-driver: Vulkan rendering (falls back to OpenGL/EGL without one)'
+  'xdg-desktop-portal: native open and save dialogs'
+  'xdg-utils: open links, sign-in pages and the data folder with xdg-open'
+)
+provides=('mailcraft=0.19.0')
+conflicts=(mailcraft)
+options=('!strip')
+source=(
+  "mailcraft-$pkgver-OFL-Inter.txt::https://raw.githubusercontent.com/UCSLabs/mailcraft/v$pkgver/assets/fonts/OFL-Inter.txt"
+  "mailcraft-$pkgver-OFL-SourceSans3.txt::https://raw.githubusercontent.com/UCSLabs/mailcraft/v$pkgver/assets/fonts/OFL-SourceSans3.txt"
+  "mailcraft-$pkgver-OFL-JetBrainsMono.txt::https://raw.githubusercontent.com/UCSLabs/mailcraft/v$pkgver/assets/fonts/OFL-JetBrainsMono.txt"
+  "mailcraft-$pkgver-TRADEMARKS.md::https://raw.githubusercontent.com/UCSLabs/mailcraft/v$pkgver/TRADEMARKS.md"
+  "epaint_default_fonts-0.37.0.tar.gz::https://static.crates.io/crates/epaint_default_fonts/epaint_default_fonts-0.37.0.crate"
+  "https://github.com/UCSLabs/mailcraft/releases/download/v$pkgver/mailcraft-$pkgver-linux-x86_64.tar.gz"
+)
+sha256sums=(
+  '262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a'
+  '56af9b9c6715597e458284a474dc118a50a4150e9d547c70f7b4a33c3e6a9328'
+  'a76abf002c49097d146e86740a3105a5d00450b1592e820a1109a8c5680cd697'
+  '4df00358549b17eddf9297178ab3ec1475f62da3cf11b0fb1fd400203c7f0e17'
+  'cfc1cc505827f4c23eedc297975a0fd038268d41293f389dd8ff3b574aefab19'
+  '8f6bfa75e051297578236c586096dfd519d4f5f26c5ac35829190635119fce5e'
+)
+
+package() {
+  cd "mailcraft-$pkgver-linux-x86_64"
+  install -d "$pkgdir/usr"
+  cp -r bin share "$pkgdir/usr/"
+  for _file in LICENSE-MIT NOTICE LICENSE-en_US-dictionary.txt; do
+    install -Dm644 "share/doc/mailcraft/$_file" "$pkgdir/usr/share/licenses/mailcraft-bin/$_file"
+  done
+  cd "$srcdir"
+  for _file in OFL-Inter.txt OFL-SourceSans3.txt OFL-JetBrainsMono.txt TRADEMARKS.md; do
+    install -Dm644 "mailcraft-$pkgver-$_file" "$pkgdir/usr/share/licenses/mailcraft-bin/$_file"
+  done
+  install -Dm644 epaint_default_fonts-0.37.0/fonts/OFL.txt \
+    "$pkgdir/usr/share/licenses/mailcraft-bin/egui-NotoEmoji-OFL.txt"
+  install -Dm644 epaint_default_fonts-0.37.0/fonts/UFL.txt \
+    "$pkgdir/usr/share/licenses/mailcraft-bin/egui-Ubuntu-UFL.txt"
+  install -Dm644 epaint_default_fonts-0.37.0/fonts/Hack-Regular.txt \
+    "$pkgdir/usr/share/licenses/mailcraft-bin/egui-Hack.txt"
+  install -Dm644 epaint_default_fonts-0.37.0/fonts/emoji-icon-font-mit-license.txt \
+    "$pkgdir/usr/share/licenses/mailcraft-bin/egui-emoji-icon-font-MIT.txt"
+}

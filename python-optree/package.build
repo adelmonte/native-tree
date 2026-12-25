@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=python-optree
+pkgver=0.20.0
+pkgrel=1
+pkgdesc="Optimized PyTree Utilities"
+arch=(any)
+url="https://github.com/metaopt/optree"
+license=(Apache-2.0)
+depends=(python python-typing_extensions)
+makedepends=(
+  python-setuptools
+  python-build
+  python-installer
+  python-wheel
+  cmake
+  gcc
+  pybind11
+  python-cmake-build-extension
+)
+source=("https://files.pythonhosted.org/packages/source/o/optree/optree-$pkgver.tar.gz")
+sha256sums=('c7403eb0f2b2a060a97803a8f52904212df85ed6cff4b0eeed9cc6e38c2cf88d')
+
+build() {
+  cmake -B build -S optree-$pkgver \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd optree-$pkgver
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

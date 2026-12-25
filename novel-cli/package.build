@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=novel-cli
+pkgver=0.7.7
+pkgrel=1
+pkgdesc="tool for downloading novels from the web, manipulating text, and generating EPUBs"
+arch=(x86_64)
+url="https://github.com/novel-rs/cli"
+license=(Apache-2.0 MIT)
+depends=(gcc-libs glibc opencc)
+makedepends=(clang cmake rust sqlite)
+checkdepends=(mdbook pandoc)
+options=('!lto')
+source=("https://github.com/novel-rs/cli/archive/$pkgver/cli-$pkgver.tar.gz")
+sha256sums=('c8b192f3f330f219717034f95cef701e2841c81ea82b20c713149021262a5a62')
+
+prepare() {
+  cd "cli-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "cli-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  cd "cli-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "cli-$pkgver"
+  install -Dm755 target/release/novel-cli -t "$pkgdir/usr/bin/"
+  install -Dm664 LICENSE-{MIT,APACHE} -t "$pkgdir/usr/share/licenses/novel-cli/"
+}

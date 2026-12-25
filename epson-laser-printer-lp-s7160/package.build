@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=epson-laser-printer-lp-s7160
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="Epson laser printer driver (LP-S7160)"
+arch=(any)
+url="https://download.ebz.epson.net/dsc/search/01/search/?OSC=LX"
+license=(MIT)
+depends=(epson-laser-printer-filter cups cups-filters)
+source=("https://download3.ebz.epson.net/dsc/f/03/00/05/37/11/4aff6d0b43b3e28aaa4cf1d57ce7315df63286e2/epson-laser-printer-lp-s7160-$pkgver.tar.gz")
+sha256sums=('0f1311072603d0903d494353f64f89e9b6044d824863d1f3502cd154c38b01e1')
+
+build() {
+  cd "epson-laser-printer-lp-s7160-$pkgver"
+  find ppd -type f -name '*.ppd' -exec sed -e \
+    's|/opt/epson-laser-printer-lp-s7160/cups/lib/filter|/usr/lib/cups/filter|g' -e \
+    's|pstolpf-lp-s7160.sh|escpage-wrapper.sh|g' -i '{}' +
+}
+
+package() {
+  cd "epson-laser-printer-lp-s7160-$pkgver"
+  install -Dm644 NEWS "$pkgdir/usr/share/doc/epson-laser-printer-lp-s7160/NEWS"
+  install -Dm644 README "$pkgdir/usr/share/doc/epson-laser-printer-lp-s7160/README"
+  install -Dm644 README.ja "$pkgdir/usr/share/doc/epson-laser-printer-lp-s7160/README.ja"
+  find ppd -type f -name '*.ppd' -execdir install -vDm644 '{}' \
+    "$pkgdir/usr/share/cups/model/epson-laser-printer-lp-s7160/{}" \;
+}

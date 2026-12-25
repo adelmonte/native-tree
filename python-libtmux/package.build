@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-libtmux
+pkgver=0.70.0
+pkgrel=1
+pkgdesc="Python api for tmux"
+arch=(any)
+url="https://libtmux.git-pull.com/"
+license=(MIT)
+depends=(python python-typing_extensions tmux)
+makedepends=(python-build python-installer python-hatchling python-wheel)
+optdepends=('python-pytest: for pytest plugin')
+source=("https://files.pythonhosted.org/packages/source/l/libtmux/libtmux-$pkgver.tar.gz")
+sha256sums=('1496d6253aea98321a99b5e414f378154967a570ffd1f5dc9f1effaa01f782c3')
+
+build() {
+  cd libtmux-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd libtmux-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

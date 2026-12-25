@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=whale
+pkgver=0.1.66
+pkgrel=1
+pkgdesc="Terminal-first AI coding agent for DeepSeek"
+arch=(x86_64)
+url="https://github.com/usewhale/Whale"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/usewhale/Whale.git#commit=676a0a228882c457ff4dc00d9d285d972aea4a43")
+sha256sums=('SKIP')
+
+prepare() {
+  cd Whale
+  go mod download -modcacherw
+}
+
+build() {
+  cd Whale
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X=github.com/usewhale/whale/internal/build.Version=$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd Whale
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

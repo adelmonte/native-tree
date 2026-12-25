@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=kvazaar
+pkgver=2.3.2
+pkgrel=1
+pkgdesc="An open-source HEVC encoder"
+arch=(x86_64)
+url="https://github.com/ultravideo/kvazaar/"
+license=(BSD-3-Clause)
+depends=(crypto++ glibc libgcc libstdc++)
+makedepends=(git cmake)
+source=("git+https://github.com/ultravideo/kvazaar.git#commit=6040962bed5cc68c5ad01234c38c08b8b2822068")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S $pkgname \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd $pkgname
+  install -Dm644 LICENSE LICENSE.EXT.greatest -t "$pkgdir/usr/share/licenses/$pkgname"
+}

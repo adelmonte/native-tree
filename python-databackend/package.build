@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-databackend
+pkgver=0.0.3
+pkgrel=1
+pkgdesc="Module to register a subclass, without needing to import the subclass itself"
+arch=(any)
+url="https://github.com/machow/databackend"
+license=(MIT)
+depends=(python)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/machow/databackend.git#commit=fc73142b402622ba4b979d19d018f9369204acba")
+sha256sums=('SKIP')
+
+build() {
+  cd databackend
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd databackend
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

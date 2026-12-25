@@ -1,0 +1,61 @@
+# Maintainer: adelmonte
+
+pkgname=dream-voicetraining
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="Voice analysis for training your speaking voice: pitch, formants, resonance and voice quality"
+arch=(any)
+url="https://github.com/yakuda-stack/Dream-VoiceTraining"
+license=(GPL-3.0-or-later)
+depends=(
+  python
+  python-numpy
+  python-pyqtgraph
+  python-colorama
+  pyside6
+  python-sounddevice
+  python-praat-parselmouth
+  portaudio
+)
+checkdepends=(python-pytest)
+optdepends=(
+  'libpulse: readable PipeWire/PulseAudio device names via pactl'
+  'pipewire-pulse: same, on a PipeWire system'
+  'python-setproctitle: show the program name instead of python3 in process lists'
+)
+source=("dream-voicetraining-$pkgver.tar.gz::https://github.com/yakuda-stack/Dream-VoiceTraining/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('f1e9f02cca7606cc989ff34ad55035c9d6db5a5a4ad74c0262d5a4d84cff5c8e')
+
+check() {
+  cd "Dream-VoiceTraining-$pkgver"
+  python -m pytest tests/ -q
+}
+
+package() {
+  cd "Dream-VoiceTraining-$pkgver"
+  install -d "$pkgdir/usr/lib/dream-voicetraining"
+  install -Dm644 main.py -t "$pkgdir/usr/lib/dream-voicetraining"
+  for dir in core voice ui; do
+    install -Dm644 "$dir/"*.py -t "$pkgdir/usr/lib/dream-voicetraining/$dir"
+  done
+  install -Dm644 locales/*.json -t "$pkgdir/usr/lib/dream-voicetraining/locales"
+  install -Dm644 assets/intro/* -t "$pkgdir/usr/lib/dream-voicetraining/assets/intro"
+  install -Dm755 packaging/dream-voicetraining.sh "$pkgdir/usr/bin/dream-voicetraining"
+  install -Dm644 packaging/dream-voicetraining.desktop \
+    "$pkgdir/usr/share/applications/dream-voicetraining.desktop"
+  install -Dm644 packaging/dream-voicetraining.svg \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/dream-voicetraining.svg"
+  for size in 16 24 32 48 64 128 256 512; do
+    install -Dm644 "packaging/icons/$size.png" \
+      "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/dream-voicetraining.png"
+  done
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/dream-voicetraining/LICENSE"
+  install -Dm644 THIRD_PARTY_NOTICES.md \
+    "$pkgdir/usr/share/licenses/dream-voicetraining/THIRD_PARTY_NOTICES.md"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/dream-voicetraining/CHANGELOG.md"
+  install -Dm644 HIGHLIGHTS.md "$pkgdir/usr/share/doc/dream-voicetraining/HIGHLIGHTS.md"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/dream-voicetraining/README.md"
+  install -Dm644 README.de.md "$pkgdir/usr/share/doc/dream-voicetraining/README.de.md"
+  install -Dm644 docs/metrics.md -t "$pkgdir/usr/share/doc/dream-voicetraining/docs"
+  install -Dm644 docs/metrics.de.md -t "$pkgdir/usr/share/doc/dream-voicetraining/docs"
+}

@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=electron30-bin
+pkgver=30.5.1
+pkgrel=1
+pkgdesc="Build cross platform desktop apps with web technologies — prebuilt"
+arch=(x86_64)
+url="https://electronjs.org"
+license=(MIT LicenseRef-custom)
+depends=(alsa-lib gtk3 nss)
+optdepends=(
+  'kde-cli-tools: file deletion support (kioclient5)'
+  'pipewire: WebRTC desktop sharing under Wayland'
+  'qt6-base: enable Qt6 with --enable-features=AllowQt'
+  'gtk4: for --gtk-version=4 (GTK4 IME might work better on Wayland)'
+  'trash-cli: file deletion support (trash-put)'
+  'xdg-utils: open URLs with desktop`s default'
+)
+provides=('electron30=30.5.1')
+conflicts=(electron30)
+noextract=(electron30-chromedriver-30.5.1-x86_64.zip electron30-30.5.1-x86_64.zip)
+source=(
+  "electron30-chromedriver-$pkgver-x86_64.zip::https://github.com/electron/electron/releases/download/v$pkgver/chromedriver-v$pkgver-linux-x64.zip"
+  "electron30-$pkgver-x86_64.zip::https://github.com/electron/electron/releases/download/v$pkgver/electron-v$pkgver-linux-x64.zip"
+)
+sha256sums=(
+  '688e4da8dbcb7dbfacab6f29341d96736e6d06e4c8029835b83ef30b69885b01'
+  'ec4707783d39e86005f42899e30ae59e50dd5d9c7f28531ed494eb43f2361403'
+)
+
+prepare() {
+  install -d "$srcdir/electron30"
+  bsdtar -xf "$srcdir/electron30-$pkgver-x86_64.zip" -C "$srcdir/electron30"
+  bsdtar -xf "$srcdir/electron30-chromedriver-$pkgver-x86_64.zip" -C "$srcdir/electron30"
+  rm -rf "$srcdir/electron30/"{gen,chromedriver.debug}
+  chmod u+s "$srcdir/electron30/chrome-sandbox"
+}
+
+package() {
+  install -d "$pkgdir/usr/"{bin,lib}
+  cp -r --no-preserve=ownership --preserve=mode "$srcdir/electron30" "$pkgdir/usr/lib"
+  ln -nfs /usr/lib/electron30/electron "$pkgdir/usr/bin/electron30"
+  install -Dm644 "$srcdir/electron30/LICENSE"* -t "$pkgdir/usr/share/licenses/electron30-bin"
+}

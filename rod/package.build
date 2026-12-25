@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=rod
+pkgver=0.1.13
+pkgrel=1
+pkgdesc="Tool for detecting the lightness of the terminal background"
+arch=(x86_64)
+url="https://github.com/leiserfg/rod"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/leiserfg/rod.git#commit=5d378a226a3a0108f657eccc3dc457cf3e374b73")
+sha256sums=('SKIP')
+
+prepare() {
+  cd rod
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd rod
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd rod
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

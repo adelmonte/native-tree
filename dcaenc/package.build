@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=dcaenc
+pkgver=3
+pkgrel=1
+pkgdesc="An open-source implementation of the DTS Coherent Acoustics lossy audio codec"
+arch=(x86_64)
+url="https://gitlab.com/patrakov/dcaenc"
+license=(LGPL)
+depends=(alsa-lib)
+options=('!libtool')
+source=("https://gitlab.com/patrakov/dcaenc/-/archive/v3/dcaenc-v3.tar.gz")
+sha256sums=('c928071679be586891c06bdd56aaadbef59b2f38c13d54d01a1fb868dee24c10')
+
+build() {
+  cd dcaenc-v3
+  autoreconf -f -i -v
+  ./configure --prefix=/usr
+  make
+}
+
+check() {
+  cd dcaenc-v3
+  make check
+}
+
+package() {
+  cd dcaenc-v3
+  make DESTDIR="$pkgdir/" install
+  install -Dm644 AUTHORS "$pkgdir/usr/share/doc/dcaenc/AUTHORS"
+  install -Dm644 BUGS "$pkgdir/usr/share/doc/dcaenc/BUGS"
+  install -Dm644 NEWS "$pkgdir/usr/share/doc/dcaenc/NEWS"
+  install -Dm644 README "$pkgdir/usr/share/doc/dcaenc/README"
+}

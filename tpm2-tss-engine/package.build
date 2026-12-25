@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=tpm2-tss-engine
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="OpenSSL engine for Trusted Platform Module 2.0 devices"
+arch=(x86_64)
+url="https://github.com/tpm2-software/tpm2-tss-engine"
+license=(BSD-3-Clause)
+depends=(glibc openssl-3 tpm2-tss)
+makedepends=(git autoconf-archive pandoc)
+source=("git+https://github.com/tpm2-software/tpm2-tss-engine.git#commit=dcc5477c2fafc059c270296b763cb2119b8ed02f")
+sha256sums=('SKIP')
+
+build() {
+  cd $pkgname
+  autoreconf -fi
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd $pkgname
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

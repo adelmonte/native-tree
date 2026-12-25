@@ -8,6 +8,18 @@ pkgdesc='Complete solution to record, convert and stream audio and video'
 arch=(x86_64)
 url=https://ffmpeg.org
 license=(GPL-3.0-only)
+choices=('+cuda: compute with CUDA on Nvidia GPUs'
+         'jack: sound through JACK'
+         '+lcms: colour profiles'
+         '+mp3: MP3 sound'
+         '+opus: Opus sound'
+         '+pulse: sound through PulseAudio'
+         'sndio: sound through sndio'
+         'vdpau: video decoding on the GPU through VDPAU'
+         '+vulkan: draw with Vulkan'
+         '+webp: WebP pictures'
+         'x11: run on an X server'
+         '+xml: XML through libxml2')
 depends=(
   alsa-lib
   bzip2
@@ -20,37 +32,41 @@ depends=(
   glibc
   gnutls
   harfbuzz
-  lame
-  lcms2
+  $(pick mp3 lame)
+  $(pick lcms lcms2)
   libass
   libdrm
   libgcc
   libplacebo
-  libpulse
+  $(pick pulse libpulse)
   libsoxr
   libva
   libvorbis
   libvpx
-  libwebp
-  libxml2
+  $(pick webp libwebp)
+  $(pick xml libxml2)
   onevpl
-  opus
+  $(pick opus opus)
   svt-av1
-  vulkan-icd-loader
+  $(pick vulkan vulkan-icd-loader)
   x264
   x265
   xz
   zimg
   zlib
+  $(pick jack jack)
+  $(pick sndio sndio)
+  $(pick vdpau libvdpau)
+  $(pick x11 'libx11 libxcb libxext')
 )
 makedepends=(
   clang
-  ffnvcodec-headers
+  $(pick cuda ffnvcodec-headers)
   git
   mesa
   nasm
   spirv-headers
-  vulkan-headers
+  $(pick vulkan vulkan-headers)
 )
 optdepends=(
   'avisynthplus: AviSynthPlus support'
@@ -95,48 +111,48 @@ build() {
     --disable-debug \
     --disable-static \
     --disable-stripping \
-    --disable-sndio \
+    $(pick sndio --enable-sndio --disable-sndio) \
     --disable-amf \
     --enable-lto \
     --enable-fontconfig \
     --enable-gnutls \
     --enable-gpl \
-    --enable-lcms2 \
+    $(pick lcms --enable-lcms2 --disable-lcms2) \
     --enable-libass \
     --enable-libdav1d \
     --enable-libdrm \
     --enable-libfreetype \
     --enable-libfribidi \
     --enable-libharfbuzz \
-    --enable-libmp3lame \
-    --enable-libopus \
+    $(pick mp3 --enable-libmp3lame --disable-libmp3lame) \
+    $(pick opus --enable-libopus --disable-libopus) \
     --enable-libplacebo \
-    --enable-libpulse \
+    $(pick pulse --enable-libpulse --disable-libpulse) \
     --enable-libsoxr \
     --enable-libsvtav1 \
     --enable-libvorbis \
     --enable-libvpl \
     --enable-libvpx \
-    --enable-libwebp \
+    $(pick webp --enable-libwebp --disable-libwebp) \
     --enable-libx264 \
     --enable-libx265 \
-    --enable-libxml2 \
+    $(pick xml --enable-libxml2 --disable-libxml2) \
     --enable-libzimg \
-    --enable-nvdec \
-    --enable-nvenc \
+    $(pick cuda --enable-nvdec --disable-nvdec) \
+    $(pick cuda --enable-nvenc --disable-nvenc) \
     --enable-shared \
     --enable-version3 \
-    --enable-vulkan \
-    --disable-vdpau \
-    --disable-xlib \
+    $(pick vulkan --enable-vulkan --disable-vulkan) \
+    $(pick vdpau --enable-vdpau --disable-vdpau) \
+    $(pick x11 --enable-xlib --disable-xlib) \
     --disable-libxcb \
-    --disable-libxcb-shm \
-    --disable-libxcb-xfixes \
-    --disable-libxcb-shape \
+    $(pick x11 --enable-libxcb-shm --disable-libxcb-shm) \
+    $(pick x11 --enable-libxcb-xfixes --disable-libxcb-xfixes) \
+    $(pick x11 --enable-libxcb-shape --disable-libxcb-shape) \
     --disable-sdl2 \
     --disable-ffplay \
     --disable-libv4l2 \
-    --disable-libjack \
+    $(pick jack --enable-libjack --disable-libjack) \
     --disable-librubberband \
     --disable-decoder=magicyuv # pixelsmash
   make

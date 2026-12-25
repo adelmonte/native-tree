@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=ezbar
+pkgver=0.1.17
+pkgrel=1
+pkgdesc="GPU-rendered status bar for Sway (iced + wlr-layer-shell), with pluggable widgets"
+arch=(x86_64)
+url="https://github.com/birdayz/ezbar"
+license=(MIT)
+depends=(glibc gcc-libs libxkbcommon wayland vulkan-icd-loader vulkan-driver)
+makedepends=(cargo)
+optdepends=(
+  'sway: the wlroots compositor ezbar targets'
+  'noto-fonts-emoji: emoji glyphs in the bar'
+)
+options=('!lto')
+source=("ezbar-$pkgver.tar.gz::https://github.com/birdayz/ezbar/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('89ea72d2b83c3b0ac19b9104db5ad8559ceb16d23029eb1a5fcb82431229969e')
+
+prepare() {
+  cd "ezbar-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "ezbar-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --bin ezbar
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "ezbar-$pkgver"
+  cargo test --frozen --workspace --all-targets
+}
+
+package() {
+  cd "ezbar-$pkgver"
+  install -Dm755 target/release/ezbar "$pkgdir/usr/bin/ezbar"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ezbar/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ezbar/README.md"
+}

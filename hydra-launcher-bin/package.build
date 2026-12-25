@@ -1,0 +1,52 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=hydra-launcher-bin
+pkgver=5.0.4
+pkgrel=1
+pkgdesc="A gaming platform to manage your whole game library, from PC games to the classics"
+arch=(x86_64)
+url="https://hydralauncher.gg"
+license=(LicenseRef-Apache-2.0-with-Commons-Clause)
+depends=(
+  alsa-lib
+  dav1d
+  fontconfig
+  gcc-libs
+  gdk-pixbuf2
+  glib2
+  glibc
+  gtk3
+  libpipewire
+  libsoup3
+  libva
+  libvdpau
+  libx11
+  libxcb
+  libxkbcommon
+  libxkbcommon-x11
+  openssl
+  systemd-libs
+  vulkan-driver
+  vulkan-icd-loader
+  webkit2gtk-4.1
+  zlib
+)
+optdepends=(
+  'python: run Windows games through UMU and Proton'
+  'xdg-utils: open links and folders'
+)
+provides=(hydra-launcher)
+conflicts=(hydra-launcher)
+options=('!strip')
+source=("https://builds.hydralauncher.gg/neo/releases/$pkgver/Hydra-Neo-$pkgver-b6b6f07-amd64.deb")
+sha256sums=('2f69865fafbb4d83527e23199dad9bd5bc21c6ff5275f796e7e213b8104ec9f0')
+
+package() {
+  bsdtar -xf data.tar.xz -C "$pkgdir" --no-same-permissions
+  ln -s /opt/hydra-neo/hydra "$pkgdir/usr/bin/hydralauncher"
+  install -d "$pkgdir/opt/Hydra"
+  ln -s /opt/hydra-neo/hydra "$pkgdir/opt/Hydra/hydralauncher"
+  install -d "$pkgdir/usr/share/licenses/hydra-launcher-bin"
+  ln -s /opt/hydra-neo/LICENSE /opt/hydra-neo/NOTICE "$pkgdir/usr/share/licenses/hydra-launcher-bin/"
+}

@@ -1,0 +1,52 @@
+# Maintainer: adelmonte
+
+pkgname=python-nbdime
+pkgver=4.0.4
+pkgrel=1
+pkgdesc="Diff and merge of Jupyter Notebooks"
+arch=(any)
+url="https://github.com/jupyter/nbdime"
+license=(BSD-3-Clause)
+depends=(
+  python
+  jupyter-nbformat
+  python-colorama
+  python-pygments
+  python-tornado
+  python-requests
+  python-gitpython
+  jupyter-server
+  python-jinja
+  python-traitlets
+  python-jupyter-core
+)
+makedepends=(
+  python-build
+  python-installer
+  python-hatchling
+  jupyterlab
+  python-hatch-jupyter-builder
+  npm
+  python-tabulate
+  jupyter-notebook
+  python-packaging
+)
+optdepends=(
+  'python-tabulate: for nbdime.profiling'
+  'jupyter-notebook: support for notebook 6'
+  'python-packaging: support for notebook 6'
+)
+provides=(jupyterlab-extension-nbdime jupyter-nbdime)
+source=("https://files.pythonhosted.org/packages/source/n/nbdime/nbdime-$pkgver.tar.gz")
+sha256sums=('8cd25ecfeeb5105d563237d7f64eb4748058fba9bba9ab3892a1ff61e177ce16')
+
+build() {
+  cd nbdime-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd nbdime-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/$pkgname"
+}

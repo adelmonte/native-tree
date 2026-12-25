@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=rgd
+pkgver=1.7.0
+pkgrel=1
+pkgdesc="Installed game detection utility for Linux"
+arch=(x86_64)
+url="https://github.com/rolv-apneseth/rgd"
+license=(AGPL3)
+depends=(gcc-libs glibc sqlite)
+makedepends=(cargo)
+options=('!lto')
+source=("rgd-$pkgver.tar.gz::https://github.com/rolv-apneseth/rgd/archive/v$pkgver.tar.gz")
+sha512sums=('352914963f80ec80fdaa4c3018e6d594db684188f77f399f81234b2e6e2ff22c9aa816cd90f6d2003b635519867fb62eaf91a36e5c6ed184518316209ffa9946')
+
+prepare() {
+  cd "rgd-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "rgd-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --release --frozen
+}
+
+package() {
+  cd "rgd-$pkgver"
+  install -Dm755 target/release/rgd -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/rgd"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/rgd"
+  install -Dm644 completions/rgd.bash.in "$pkgdir/usr/share/bash-completion/completions/rgd"
+  install -Dm644 completions/rgd.zsh.in "$pkgdir/usr/share/zsh/site-functions/_rgd"
+  install -Dm644 completions/rgd.fish.in "$pkgdir/usr/share/fish/vendor_completions.d/rgd.fish"
+}

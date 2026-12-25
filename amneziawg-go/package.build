@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=amneziawg-go
+pkgver=3.1.20261116
+pkgrel=1
+pkgdesc="AmneziaWG userspace implementation (Go) — AWG 3.1"
+arch=(x86_64)
+url="https://github.com/amnezia-vpn/amneziawg-go"
+license=(MIT)
+makedepends=(go)
+optdepends=('amneziawg-tools: tools for configuring AmneziaWG')
+source=("amneziawg-go-$pkgver.tar.gz::https://github.com/amnezia-vpn/amneziawg-go/archive/refs/tags/v$pkgver.tar.gz")
+sha512sums=('c9677eaf3663c744543046d0e42fe0e79168a24cea0c640b0c9eea8a86c0008e931e6a3fa34a68f2c454de2911585b7edc3d3fd61382c69d2628459ec35861c3')
+
+build() {
+  cd "amneziawg-go-$pkgver"
+  export GOFLAGS='-trimpath -mod=readonly -modcacherw'
+  make
+}
+
+package() {
+  export GOFLAGS='-trimpath -mod=readonly -modcacherw'
+  cd "amneziawg-go-$pkgver"
+  make DESTDIR="$pkgdir/" install
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/amneziawg-go/LICENSE"
+}

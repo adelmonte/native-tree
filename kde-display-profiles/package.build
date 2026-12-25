@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=kde-display-profiles
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="GUI to save and load display profiles using kscreen-doctor"
+arch=(any)
+url="https://github.com/Dawsani/kde-display-profiles"
+license=(MIT)
+depends=(python pyside6 kscreen)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("kde-display-profiles-$pkgver.tar.gz::https://github.com/Dawsani/kde-display-profiles/archive/v$pkgver.tar.gz")
+sha256sums=('e161775a605ee74426645b35d686ceb29ac2f700f2833efd5a98602e3d540089')
+
+build() {
+  cd "kde-display-profiles-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "kde-display-profiles-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 kde-display-profiles.desktop "$pkgdir/usr/share/applications/kde-display-profiles.desktop"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/kde-display-profiles/LICENSE"
+}

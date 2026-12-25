@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=zfsbackrest-bin
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="ZFS Backup and Restore Tool"
+arch=(x86_64)
+url="https://github.com/gargakshit/zfsbackrest"
+license=(MIT)
+depends=(zfs-utils libunwind)
+optdepends=('age: for generating encryption keys')
+provides=(zfsbackrest)
+conflicts=(zfsbackrest)
+source=("https://github.com/gargakshit/zfsbackrest/releases/download/v$pkgver/zfsbackrest_Linux_x86_64.tar.gz")
+sha256sums=('2d052e36491a973fc6bb5371b021fe7413c01dcc126fe5999c7313fa5d4d2d33')
+
+package() {
+  install -Dm755 ./zfsbackrest "$pkgdir/usr/bin/zfsbackrest"
+  install -Dm644 ./LICENSE "$pkgdir/usr/share/licenses/zfsbackrest/LICENSE"
+  install -d "$pkgdir/usr/share/doc/zfsbackrest"
+  install -Dm644 ./README.md "$pkgdir/usr/share/doc/zfsbackrest/README"
+  install -Dm644 ./zfsbackrest.example.toml "$pkgdir/etc/zfsbackrest.example.toml"
+  install -Dm644 ./systemd/zfsbackrest-backup@.service \
+    "$pkgdir/etc/systemd/system/zfsbackrest-backup@.service"
+  install -d "$pkgdir/usr/share/bash-completion/completions/"
+  install -d "$pkgdir/usr/share/zsh/site-functions/"
+  install -d "$pkgdir/usr/share/fish/vendor_completions.d/"
+  ./zfsbackrest completions bash > "$pkgdir/usr/share/bash-completion/completions/zfsbackrest"
+  ./zfsbackrest completions zsh > "$pkgdir/usr/share/zsh/site-functions/_zfsbackrest"
+  ./zfsbackrest completions fish > "$pkgdir/usr/share/fish/vendor_completions.d/zfsbackrest.fish"
+}

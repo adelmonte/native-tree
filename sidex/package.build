@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=sidex
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Extract files from Steam .sim / .sid files (Old Steam games on DVD's)."
+arch=(x86_64)
+url="https://codeberg.org/CYBERDEV/SIDEx"
+license=(GPL-3.0-or-later)
+depends=(openssl zlib glibc)
+makedepends=(make gcc gzip)
+source=("sidex-$pkgver.tar.gz::https://codeberg.org/CYBERDEV/SIDEx/archive/v$pkgver.tar.gz")
+sha512sums=('e40a21c1409ad5054ad53ac63b2c5b1f70f0a21e27e8640d9e277fbd67dbbb63ad4fd56e9b0b1610eb0339061b2c9379f091d146b7ec1001e5ca2a97b20caa57')
+
+build() {
+  cd sidex
+  gzip -f sidex.1
+  make
+}
+
+package() {
+  cd sidex
+  install -Dm755 sidex "$pkgdir/usr/bin/sidex"
+  install -Dm644 sidex.1.gz "$pkgdir/usr/share/man/man1/sidex.1.gz"
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/sidex/COPYING"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/sidex/README.md"
+}

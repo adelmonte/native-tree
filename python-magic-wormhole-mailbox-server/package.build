@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-magic-wormhole-mailbox-server
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="the rendezvous/mailbox server for magic-wormhole clients"
+arch=(any)
+url="https://github.com/magic-wormhole/magic-wormhole-mailbox-server"
+license=(MIT)
+depends=(python-autobahn python-twisted)
+makedepends=(
+  python-build
+  python-installer
+  python-wheel
+  python-setuptools
+  python-versioneer
+)
+source=("https://files.pythonhosted.org/packages/source/m/magic-wormhole-mailbox-server/magic_wormhole_mailbox_server-$pkgver.tar.gz")
+sha256sums=('c6426c4658cc66722bec0f4231bd52e8088e43379a8508776208dd0252a58273')
+
+build() {
+  cd magic_wormhole_mailbox_server-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd magic_wormhole_mailbox_server-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

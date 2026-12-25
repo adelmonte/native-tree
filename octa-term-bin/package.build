@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=octa-term-bin
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="终端无感数学计算：把 shell 输入行变成 Octave 计算器（预编译包）"
+arch=(x86_64)
+url="https://github.com/cublueer/octa-term"
+license=(MIT)
+depends=(octave libgcc glibc)
+optdepends=(
+  'fish: fish shell integration (Enter 劫持、多行矩阵、自动续行)'
+  'bash: bash shell integration (单行兜底)'
+  'zsh: zsh shell integration (单行兜底)'
+)
+provides=(octa-term)
+conflicts=(octa-term)
+options=('!strip')
+source=("octa-term-$pkgver-1-x86_64.pkg.tar.zst::https://github.com/cublueer/octa-term/releases/download/v$pkgver/octa-term-$pkgver-1-x86_64.pkg.tar.zst")
+sha256sums=('e7b27a757107137c0520d4bc55cb0198dff82a2745cfc71c3745b4bfbefe4655')
+
+package() {
+  mkdir -p "$srcdir/extracted"
+  bsdtar -xf "$srcdir/octa-term-$pkgver-1-x86_64.pkg.tar.zst" -C "$srcdir/extracted" --exclude \
+    .BUILDINFO --exclude .MTREE --exclude .PKGINFO
+  install -Dm755 "$srcdir/extracted/usr/bin/octa-term" "$pkgdir/usr/bin/octa-term"
+  install -Dm644 "$srcdir/extracted/usr/share/licenses/octa-term/LICENSE" \
+    "$pkgdir/usr/share/licenses/octa-term-bin/LICENSE"
+}

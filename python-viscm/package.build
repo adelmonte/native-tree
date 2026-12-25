@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=python-viscm
+pkgver=0.10
+pkgrel=1
+pkgdesc="A colormap tool"
+arch=(any)
+url="https://github.com/matplotlib/viscm"
+license=(MIT)
+depends=(python-matplotlib python-colorspacious python-scipy)
+makedepends=(python-build python-installer python-setuptools-scm python-wheel)
+optdepends=('pyside6: for Qt Python bindings' 'python-pyqt6: for Qt Python bindings')
+source=("viscm-$pkgver.tar.gz::https://github.com/matplotlib/viscm/archive/v$pkgver.tar.gz")
+sha512sums=('92896eb98fecbf29e919bbdfab7fb6fce29fc21ef0e41d01f72742f5a01a0d8d0493195395c9596f1822f4b33dbf89753d79c9a57a4135c4b18fc20c59ce3c9c')
+
+build() {
+  cd "viscm-$pkgver"
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  cd "viscm-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-viscm"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=deqp-runner
+pkgver=0.18.0
+pkgrel=1
+pkgdesc="VK-GL-CTS/dEQP wrapper program to parallelize it across CPUs and report results against a baseline"
+arch=(x86_64)
+url="https://gitlab.freedesktop.org/anholt/deqp-runner"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://gitlab.freedesktop.org/anholt/deqp-runner.git#commit=b34e97eb6449c9a3e0bbdd3489695f7773cfcc1f")
+sha256sums=('SKIP')
+
+prepare() {
+  cd deqp-runner
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd deqp-runner
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd deqp-runner
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

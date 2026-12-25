@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=openpam
+pkgver=20230627
+pkgrel=1
+pkgdesc="Open source PAM library that focuses on simplicity, correctness, and cleanliness"
+arch=(x86_64)
+url="https://www.openpam.org"
+license=(BSD-3-Clause)
+depends=(glibc)
+makedepends=(pkgconf autoconf automake libtool)
+source=("https://downloads.sourceforge.net/openpam/openpam/Ximenia/openpam-$pkgver.tar.gz")
+sha256sums=('0d9ac8f5b55a6241f5073f13eff1e95461422c45ac1a30445d7e1068e91db4fd')
+
+build() {
+  cd openpam-$pkgver
+  autoreconf -fi
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd openpam-$pkgver
+  make DESTDIR="$pkgdir" install
+}

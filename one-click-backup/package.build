@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=one-click-backup
+pkgver=1.2.2.1
+pkgrel=1
+pkgdesc="Simple Program to backup folders to an external location by copying them"
+arch=(x86_64)
+url="https://gitlab.com/dev-nis/nis-one-click-backup-qt"
+license=(GPL-3.0-only)
+depends=(glibc qt6-declarative)
+makedepends=(cmake extra-cmake-modules ninja git)
+source=("git+https://gitlab.com/dev-nis/nis-one-click-backup-qt.git#commit=fbecc454871c79add00ff35d363b262d543cd2ed")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S nis-one-click-backup-qt \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=keep
+pkgver=2.11
+pkgrel=2
+pkgdesc="A Meta CLI toolkit : Personal shell command keeper"
+arch=(any)
+url="https://github.com/OrkoHunter/keep"
+license=(MIT)
+depends=(
+  python-click
+  python-requests
+  python-tabulate
+  python-terminaltables3
+  python-pygithub
+)
+makedepends=(python-setuptools python-build python-installer python-flit-core)
+source=(
+  "https://github.com/OrkoHunter/keep/archive/$pkgver.tar.gz"
+  "keep-LICENSE.md::https://raw.githubusercontent.com/OrkoHunter/keep/$pkgver/LICENSE.md"
+)
+sha256sums=(
+  '3fbe225069755f46dae2bdee61129904a15ad000c8a4050a8b38d6d3b371b4a7'
+  'cdec0192e6b836d26da21b042893a8047b0b2792b933b464ac410509d8303459'
+)
+
+build() {
+  cd "keep-$pkgver"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd "keep-$pkgver"
+  python -m installer --destdir="$pkgdir/" dist/*.whl
+  install -Dm644 "$srcdir/keep-LICENSE.md" "$pkgdir/usr/share/licenses/keep/LICENSE"
+}

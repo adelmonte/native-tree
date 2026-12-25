@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=anycable-go
+pkgver=1.6.22
+pkgrel=1
+pkgdesc="AnyCable WebSocket Server written in Go"
+arch=(x86_64)
+url="http://anycable.io"
+license=(MIT)
+makedepends=(go rsync)
+source=("https://github.com/anycable/anycable/archive/v$pkgver.tar.gz")
+sha256sums=('6f3253a90a64b6cc1be1b7dd32a734d3f74f34be7060357a7314b9bc1b6e1190')
+
+prepare() {
+  mkdir -p gopath/src/github.com/anycable
+  ln -rTsf "anycable-$pkgver" "$srcdir/gopath/src/github.com/anycable/anycable"
+  cd "$srcdir/gopath/src/github.com/anycable/anycable"
+  cd "$srcdir"/"anycable-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "anycable-$pkgver"
+  go build -trimpath -buildmode=pie -mod=readonly -modcacherw -ldflags \
+    "-linkmode external -extldflags \"$LDFLAGS\" -X main.version=$pkgver" -a -o anycable-go \
+    cmd/anycable-go/main.go
+}
+
+package() {
+  cd "anycable-$pkgver"
+  install -Dm755 anycable-go "$pkgdir/usr/bin/anycable-go"
+}

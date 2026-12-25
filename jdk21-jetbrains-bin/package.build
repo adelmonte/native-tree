@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=jdk21-jetbrains-bin
+pkgver=21.0.11b1163.116
+pkgrel=1
+pkgdesc="OpenJDK development kit with some fixes and enhancements by JetBrains"
+arch=(x86_64)
+url="https://github.com/JetBrains/JetBrainsRuntime/releases"
+license=(GPL2)
+depends=(java-runtime-common ca-certificates-java java-environment-common)
+provides=(
+  'java-runtime=21'
+  'java-runtime-headless=21'
+  'java-environment=21'
+  'java-runtime-openjdk=21'
+  'java-runtime-headless-jre=21'
+  'java-environment-openjdk=21'
+)
+source=("jbrsdk_jcef-21.0.11-linux-x64-b1163.116.tar.gz::https://cache-redirector.jetbrains.com/intellij-jbr/jbrsdk_jcef-21.0.11-linux-x64-b1163.116.tar.gz")
+sha512sums=('6085bd3823ae88719e9920a43b3fed299d5e0454eb3b9755746f0f4833d1746a2b92aadb9608bf3df2da4c71fd88e6697e08000136885b6098fd30f42c29def8')
+
+package() {
+  find . -exec chmod g+r,o+r {} +
+  install -d "$pkgdir/usr/lib/jvm"
+  cp -a jbrsdk_jcef-21.0.11-linux-x64-b1163.116 "$pkgdir/usr/lib/jvm/java-21-jetbrains"
+  ln -sf /etc/ssl/certs/java/cacerts "$pkgdir/usr/lib/jvm/java-21-jetbrains/lib/security/cacerts"
+}

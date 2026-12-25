@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=jumpy
+pkgver=0.12.2
+pkgrel=1
+pkgdesc="Tactical 2D shooter in fishy pixels style"
+arch=(x86_64)
+url="https://fishfolk.org/games/jumpy"
+license=(MIT Apache-2.0)
+depends=(pkg-config mesa-libgl alsa-lib libudev libudev.so)
+makedepends=(cargo libudev rust)
+options=('!lto')
+source=("jumpy-$pkgver.tar.gz::https://github.com/fishfight/jumpy/archive/v$pkgver.tar.gz")
+sha512sums=('b54740ad4c1938e93f8589df0e1a36cb7968ba59eb10fee7cab3875c5f723472b30202c0da32ac4a164ab4229941beb8639abc110de4a071561f7a9f7fb6c4b7')
+
+prepare() {
+  cd jumpy-$pkgver
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd jumpy-$pkgver
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd jumpy-$pkgver
+  cargo test --locked --offline
+}
+
+package() {
+  cd jumpy-$pkgver
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 contrib/jumpy.desktop "$pkgdir"/usr/share/applications/jumpy.desktop
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

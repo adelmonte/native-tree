@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-readme-renderer
+pkgver=46.0
+pkgrel=1
+pkgdesc="A library that will safely render arbitrary README files into HTML"
+arch=(any)
+url="https://github.com/pypa/readme_renderer"
+license=(Apache-2.0)
+depends=(python python-docutils python-pygments python-nh3)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+  python-comrak
+)
+optdepends=('python-comrak: for Markdown support')
+source=("https://files.pythonhosted.org/packages/source/r/readme-renderer/readme_renderer-$pkgver.tar.gz")
+sha256sums=('af3e964914f6310a33ff67b72a4bdd940bed8d7c3bdecd2d14f40edf284bfe90')
+
+build() {
+  cd readme_renderer-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd readme_renderer-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

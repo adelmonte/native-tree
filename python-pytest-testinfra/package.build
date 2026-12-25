@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-testinfra
+pkgver=10.2.2
+pkgrel=1
+pkgdesc="Testinfra test your infrastructures"
+arch=(any)
+url="https://github.com/pytest-dev/pytest-testinfra"
+license=(Apache-2.0)
+depends=(python python-pytest)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-hatchling
+  python-hatch-vcs
+  python-sphinx
+  python-wheel
+)
+optdepends=(
+  'ansible: for tests using ansible inventories'
+  'docker: for test running docker containers'
+  'kubectl: for test running containers in kubernetes'
+  'lxd: for test running LXC or LXD containers'
+  'podman: for test running podman containers'
+  'python-paramiko: for testing remote hosts'
+  'python-pywinrm: for testing on Windows hosts'
+  'salt: for tests using saltstack'
+)
+source=("https://files.pythonhosted.org/packages/source/p/pytest-testinfra/pytest_testinfra-$pkgver.tar.gz")
+sha256sums=('537fd5eb88da618c1f461248aa20594cf8d44512e8519b239837e83875e1e9cd')
+
+build() {
+  cd pytest_testinfra-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pytest_testinfra-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

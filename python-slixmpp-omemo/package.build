@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=python-slixmpp-omemo
+pkgver=2.2.0
+pkgrel=1
+pkgdesc="Slixmpp OMEMO plugin"
+arch=(any)
+url="https://github.com/Syndace/slixmpp-omemo"
+license=(AGPL-3.0-only)
+depends=(
+  python
+  python-oldmemo
+  python-omemo
+  python-slixmpp
+  python-twomemo
+  python-xmlschema
+  python-typing_extensions
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+checkdepends=(python-pytest python-pytest-asyncio)
+source=("python-slixmpp-omemo-$pkgver.tar.gz::https://github.com/Syndace/slixmpp-omemo/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('ddf1ee0fbccfe1e3a93bdf69791e91402c7e16e36ec299cd2a729a791dd5b221')
+
+prepare() {
+  mv "slixmpp-omemo-$pkgver" "python-slixmpp-omemo-$pkgver"
+}
+
+build() {
+  cd "python-slixmpp-omemo-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "python-slixmpp-omemo-$pkgver"
+  pytest -o addopts=
+}
+
+package() {
+  cd "python-slixmpp-omemo-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

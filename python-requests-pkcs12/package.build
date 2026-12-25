@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=python-requests-pkcs12
+pkgver=1.27
+pkgrel=1
+pkgdesc="Adds PKCS#12 support to python-requests"
+arch=(any)
+url="https://github.com/m-click/requests_pkcs12"
+license=(ISC)
+depends=(python-requests python-cryptography)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("python-requests-pkcs12-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/r/requests_pkcs12/requests_pkcs12-$pkgver.tar.gz")
+sha512sums=('c15ae672538770ccb41dadfd8db137bd71c237cc2ffd359769d2748f752daeb06b995b7f0ebeaa8d00e68017d1a3d1fdfedb5850b4e1dd112d7920a2a019f766')
+
+build() {
+  cd "requests_pkcs12-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "requests_pkcs12-$pkgver"
+  PYTHONHASHSEED=0 python -m installer --destdir="$pkgdir/" dist/*.whl
+  install -Dm644 README.rst -t "$pkgdir/usr/share/doc/python-requests-pkcs12/"
+  install -d "$pkgdir/usr/share/licenses/python-requests-pkcs12/"
+  ln -s \
+    "$(python -c 'import site; print(site.getsitepackages()[0])')/requests_pkcs12-$pkgver.dist-info/licenses/LICENSE" \
+    "$pkgdir/usr/share/licenses/python-requests-pkcs12/"
+}

@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-geoviews
+pkgver=1.16.0
+pkgrel=1
+pkgdesc="Simple, concise geographical visualization in Python"
+arch=(any)
+url="https://github.com/pyviz/geoviews"
+license=(BSD-3-Clause)
+depends=(python-cartopy python-holoviews)
+makedepends=(python-build python-installer python-hatchling python-wheel npm)
+source=("geoviews-$pkgver.tar.gz::https://github.com/pyviz/geoviews/archive/v$pkgver.tar.gz")
+sha512sums=('ec1e55219bc2262021467860587c5ccd7e782a02f2c137402b0ce18d14899296b6cd1330d5d9a657f9abd31ad30efe6550cb8c6b2035720fa9bf0601e2e9a4a6')
+
+build() {
+  cd "geoviews-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "geoviews-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-geoviews"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/python-geoviews"
+}

@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=python-formulaic
+pkgver=1.2.1
+pkgrel=1
+pkgdesc="A high performance of Wilkinson formulas in Pythonn"
+arch=(any)
+url="https://github.com/matthewwardrop/formulaic"
+license=(MIT)
+depends=(
+  python
+  python-astor
+  python-interface-meta
+  python-narwhals
+  python-numpy
+  python-pandas
+  python-scipy
+  python-typing_extensions
+  python-wrapt
+)
+makedepends=(
+  python-build
+  python-hatch-vcs
+  python-hatchling
+  python-installer
+  python-wheel
+)
+checkdepends=(python-pytest python-sympy)
+optdepends=(python-pyarrow python-sympy)
+source=("https://files.pythonhosted.org/packages/source/f/formulaic/formulaic-$pkgver.tar.gz")
+sha256sums=('dc79476baa2d811b35798893eb2f2c1e51edee8d7a9c1429b400e56f4e0beccc')
+
+build() {
+  cd "formulaic-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "formulaic-$pkgver"
+  PYTHONPATH=. pytest tests
+}
+
+package() {
+  cd "formulaic-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-formulaic/LICENSE.md"
+}

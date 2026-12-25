@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=libsepol
+pkgver=3.11
+pkgrel=1
+pkgdesc="SELinux binary policy manipulation library"
+arch=(x86_64)
+url="https://github.com/SELinuxProject/selinux"
+license=(LGPL2.1)
+depends=(glibc)
+makedepends=(flex)
+provides=('selinux-usr-libsepol=3.11-1' libsepol.so)
+conflicts=(selinux-usr-libsepol)
+options=('!lto' staticlibs)
+source=(
+  "https://github.com/SELinuxProject/selinux/releases/download/$pkgver/libsepol-$pkgver.tar.gz"
+  "https://github.com/SELinuxProject/selinux/releases/download/$pkgver/libsepol-$pkgver.tar.gz.asc"
+)
+sha256sums=('79f3d2c88f44b7eb5cf54d9792e03232297e17f97a179163f2750099a00f164d' 'SKIP')
+validpgpkeys=(
+  '63191CE94183098689CAB8DB7EF137EC935B0EAF'
+  '68D21823342A13683AEB3E4EFB4C685B5DC1C13E'
+)
+
+build() {
+  cd "libsepol-$pkgver"
+  export CFLAGS="$CFLAGS -fno-semantic-interposition"
+  make
+}
+
+package() {
+  cd "libsepol-$pkgver"
+  make DESTDIR="$pkgdir" SHLIBDIR=/usr/lib install
+}

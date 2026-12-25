@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-azure-storage-blob
+pkgver=12.31.1
+pkgrel=1
+pkgdesc="Microsoft Azure Blob Storage Client Library for Python."
+arch=(any)
+url="https://github.com/Azure/azure-sdk-for-python/tree/main/sdk/storage/azure-storage-blob"
+license=(MIT)
+depends=(
+  python
+  python-azure-core
+  python-cryptography
+  python-typing_extensions
+  python-isodate
+)
+makedepends=(python-setuptools python-build python-installer python-wheel)
+optdepends=('python-aiohttp: aio' 'python-azure-storage-extensions: ext-checksums')
+source=("https://files.pythonhosted.org/packages/source/a/azure-storage-blob/azure_storage_blob-$pkgver.tar.gz")
+sha256sums=('0d6e5b860a1357efc602db04cfa7c9950ac86126edcf7db89320cde281555fe5')
+
+build() {
+  cd "azure_storage_blob-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "azure_storage_blob-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

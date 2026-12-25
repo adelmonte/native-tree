@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=k4dirstat
+pkgver=3.4.3
+pkgrel=1
+pkgdesc="A graphical disk usage utility for KDE"
+arch=(x86_64)
+url="https://github.com/jeromerobert/k4dirstat"
+license=(GPL-2.0-only)
+depends=(
+  gcc-libs
+  glibc
+  hicolor-icon-theme
+  kconfig5
+  kconfigwidgets5
+  kcoreaddons5
+  ki18n5
+  kiconthemes5
+  kio5
+  kxmlgui5
+  kwidgetsaddons5
+  qt5-base
+  zlib
+)
+makedepends=(extra-cmake-modules kdoctools5)
+source=("k4dirstat-$pkgver.tar.gz::https://github.com/jeromerobert/k4dirstat/archive/refs/tags/$pkgver.tar.gz")
+b2sums=('c87a5c0d37616607e2c7bcd95803f3d4411b6331fa259d899245773d91dd5b0b5ececae658f4fb80536dedde972a69ebded5442be79e3993a5857f2db07a136f')
+
+prepare() {
+  sed -e 's/JobWidgets //' -i "k4dirstat-$pkgver/CMakeLists.txt"
+  sed -e 's/\(Qt5 REQUIRED COMPONENTS\) Widgets/\1 Core/' -i "k4dirstat-$pkgver/CMakeLists.txt"
+  cmake -B build -S "k4dirstat-$pkgver" -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+    -DCMAKE_EXE_LINKER_FLAGS_INIT="$LDFLAGS" -DCMAKE_SHARED_LINKER_FLAGS_INIT="$LDFLAGS" \
+    -DCMAKE_MODULE_LINKER_FLAGS_INIT="$LDFLAGS" -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_TESTING=OFF
+}
+
+build() {
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

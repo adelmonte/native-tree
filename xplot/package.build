@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=xplot
+pkgver=0.90.7.1
+pkgrel=1
+pkgdesc="Reads from a xpl file to generate plots"
+arch=(x86_64)
+url="http://www.xplot.org/"
+license=(MIT)
+depends=(libx11 perl)
+source=("http://www.xplot.org/xplot/xplot-$pkgver.tar.gz")
+sha256sums=('01ceac45540f2d01e6ffe368cc0e950f4bb7fe1d235efde5349a09199e662240')
+
+build() {
+  cd "xplot-$pkgver"
+  CFLAGS=' -Wno-implicit-int -Wno-implicit-function-declaration -std=gnu17' ./configure --prefix="$pkgdir/usr"
+  sed -e 's|mandir = $(exec_prefix)/man/man1|mandir = $(exec_prefix)/share/man/man1|' -i Makefile
+  make
+}
+
+package() {
+  cd "xplot-$pkgver"
+  make install
+  install -d "$pkgdir/usr/share/licenses/xplot/"
+  sed -n 2,31p "$srcdir/xplot-$pkgver/xplot.c" > "$pkgdir/usr/share/licenses/xplot/LICENSE"
+}

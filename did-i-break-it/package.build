@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=did-i-break-it
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Dibi or 'Did-I-Break-It' is a simple snapshot tool written in C. It will create a .DIBI file in your /home/nikzo directory and a snapshot directory. It'll run basic tests and compare them."
+arch=(x86_64)
+url="https://github.com/NikzoOff/DIBI"
+license=(MIT)
+depends=(glibc systemd)
+makedepends=(git gcc make)
+source=("did-i-break-it-$pkgver.tar.gz::https://github.com/NikzoOff/DIBI/archive/v$pkgver.tar.gz")
+sha256sums=('a7beeb0161dc599ccc044c211dd51161d3a86cb49cfe0b38bfb72636f3db6503')
+
+build() {
+  cd "DIBI-$pkgver"
+  make
+}
+
+package() {
+  cd "DIBI-$pkgver"
+  make PREFIX=/usr DESTDIR="$pkgdir/" install
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/did-i-break-it/LICENSE"
+}

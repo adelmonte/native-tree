@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyzstd
+pkgver=0.20.1
+pkgrel=1
+pkgdesc="Python bindings to Zstandard (zstd) compression library"
+arch=(x86_64)
+url="https://pypi.org/project/pyzstd"
+license=(BSD-3-Clause)
+depends=(python)
+makedepends=(
+  python-build
+  python-installer
+  python-wheel
+  python-hatch-vcs
+  python-hatchling
+)
+source=("https://files.pythonhosted.org/packages/source/p/pyzstd/pyzstd-$pkgver.tar.gz")
+sha256sums=('391dc2042e2a377e562f4d63373d6a2445dcf6cb5ff540488e87445de956e12a')
+
+build() {
+  cd pyzstd-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pyzstd-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

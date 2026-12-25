@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-orocos-kdl
+pkgver=1.5.4
+pkgrel=1
+pkgdesc="The Kinematics and Dynamics Library is a framework for modelling and computation of kinematic chains"
+arch=(any)
+url="https://www.orocos.org/kdl.html"
+license=(LGPL-2.1-or-later)
+depends=(orocos-kdl python)
+makedepends=(cmake)
+source=("python-orocos-kdl-$pkgver.tar.gz::https://github.com/orocos/orocos_kinematics_dynamics/archive/$pkgver.tar.gz")
+sha256sums=('b47c75b03d5980a8b3a5382ab1176ae552f2f5418ad42b0e530a4178e3e1c301')
+
+build() {
+  cmake -B build -S "$srcdir/orocos_kinematics_dynamics-$pkgver/python_orocos_kdl" \
+    -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr \
+    -DPYTHON_SITE_PACKAGES_INSTALL_DIR="$(python -c 'import site; print(site.getsitepackages()[0])')"
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

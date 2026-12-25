@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=packer
+pkgver=1.16.3
+pkgrel=1
+pkgdesc="tool for creating machine images for platforms from a single source configuration"
+arch=(x86_64)
+url="https://github.com/hashicorp/packer"
+license=(LicenseRef-BSL-1.1)
+depends=(glibc)
+makedepends=(git go go-tools)
+source=("git+https://github.com/hashicorp/packer.git#commit=806a0ab4c623ef43e961f0d98d28d2deff323684")
+sha256sums=('SKIP')
+
+prepare() {
+  cd $pkgname
+  go mod download -modcacherw
+}
+
+build() {
+  cd $pkgname
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./cmd/...
+}
+
+package() {
+  cd $pkgname
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+  install -Dm644 contrib/zsh-completion/_packer "$pkgdir"/usr/share/zsh/site-functions/_packer
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=dungeonrush
+pkgver=1.1
+pkgrel=1
+pkgdesc="A opensource game inspired by Snake with RPG elements, written in pure C with SDL"
+arch=(x86_64)
+url="https://github.com/Rapiz1/DungeonRush"
+license=(MIT)
+depends=(sdl2 sdl2_mixer sdl2_ttf sdl2_net sdl2_image)
+makedepends=(cmake)
+conflicts=(dungeonrush-git)
+source=("dungeonrush-$pkgver-beta.tar.gz::https://github.com/Rapiz1/DungeonRush/archive/refs/tags/v$pkgver-beta.tar.gz")
+sha256sums=('295b83cb023bf5d21318992daee125399892bdf16a87c835dfc90b841c929eda')
+
+prepare() {
+  sed -i 's#res/#/opt/dungeonrush/res/#g' "$srcdir/DungeonRush-$pkgver-beta/src/res.c"
+  sed -i 's#storage.dat#/opt/dungeonrush/save/storage.dat#g' "$srcdir/DungeonRush-$pkgver-beta/src/storage.h"
+}
+
+build() {
+  cd "DungeonRush-$pkgver-beta"
+  cmake .
+  make
+}
+
+package() {
+  cd "DungeonRush-$pkgver-beta"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/dungeonrush/LICENSE"
+  install -d "$pkgdir/opt/dungeonrush/save"
+  chmod 777 "$pkgdir/opt/dungeonrush/save"
+  cp -r bin/res "$pkgdir/opt/dungeonrush/"
+  install -Dm755 bin/dungeon_rush "$pkgdir/usr/bin/dungeonrush"
+  install -Dm644 dungeonrush.desktop "$pkgdir/usr/share/applications/dungeonrush.desktop"
+  install -Dm644 dungeonrush.png "$pkgdir/usr/share/icons/hicolor/256x256/apps/dungeonrush.png"
+}

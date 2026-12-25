@@ -7,6 +7,7 @@ pkgdesc='Library with common API for various Cinnamon modules'
 arch=(x86_64)
 url='https://github.com/linuxmint/cinnamon-desktop'
 license=('GPL-2.0-or-later AND LGPL-2.0-or-later')
+choices=('systemd: report to systemd and its log')
 depends=(
   cairo
   dconf
@@ -20,6 +21,7 @@ depends=(
   libx11
   libxkbfile
   libudev
+  $(pick systemd systemd-libs)
 )
 makedepends=(
   git
@@ -31,7 +33,7 @@ source=("git+https://github.com/linuxmint/cinnamon-desktop.git#tag=$pkgver")
 b2sums=('c20b193eee2f795c974b485caaf35105db69a5323ea364c605f8dc90e052b82b09ab5ef503c53f1a84b627dddf6c40f5fdc0df7e897ca852f0ab960d71cfc33d')
 
 build() {
-  buildbot-meson -D systemd=disabled $pkgname build
+  buildbot-meson -D $(pick systemd systemd=enabled systemd=disabled) $pkgname build
   meson compile -C build
 }
 

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-svglib
+pkgver=2.6.0
+pkgrel=1
+pkgdesc="Read SVG files and convert them to other formats"
+arch=(any)
+url="https://github.com/deeplook/svglib"
+license=(LGPL-3.0-only)
+depends=(
+  python
+  python-lxml
+  python-pillow
+  python-reportlab
+  python-tinycss2
+  python-cssselect2
+)
+makedepends=(python-build python-hatchling python-installer)
+source=("https://files.pythonhosted.org/packages/source/s/svglib/svglib-$pkgver.tar.gz")
+sha256sums=('5b8cb5ccde74b19eb5879dafe26e0046a71bef64571f4665618009fdf3757a29')
+
+build() {
+  cd svglib-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd svglib-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

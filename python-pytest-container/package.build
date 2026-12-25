@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-container
+pkgver=0.4.4
+pkgrel=1
+pkgdesc="Pytest fixtures for writing container based tests"
+arch=(any)
+url="https://dcermak.github.io/pytest_container/"
+license=(LGPL)
+depends=(
+  python
+  python-pytest
+  python-pytest-testinfra
+  python-filelock
+  python-deprecation
+)
+makedepends=(
+  python-build
+  python-installer
+  python-wheel
+  python-setuptools-scm
+  python-setuptools
+  git
+)
+optdepends=('podman: podman support' 'buildah: podman support' 'docker: docker support')
+source=("https://files.pythonhosted.org/packages/source/p/pytest-container/pytest_container-$pkgver.tar.gz")
+sha256sums=('e19c7b6004e03e8977901a3761a235396cb656ebe671ca15b52702736020f328')
+
+build() {
+  cd pytest_container-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pytest_container-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

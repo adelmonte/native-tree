@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=r-webutils
+pkgver=1.2.3
+pkgrel=1
+pkgdesc="Utility Functions for Developing Web Applications"
+arch=(x86_64)
+url="https://cran.r-project.org/package=webutils"
+license=(MIT)
+depends=(r-curl r-jsonlite)
+optdepends=(r-httpuv r-testthat)
+source=("https://cran.r-project.org/src/contrib/webutils_$pkgver.tar.gz")
+b2sums=('e6f92967c3fdcc14656a60da8c03b2e6c106b7163f31b94d629231f743f8fc2986e94378995dbdaf7a53c0c33d197a681474a3857cbc5b058184edb18791a315')
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build webutils
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/webutils "$pkgdir/usr/lib/R/library"
+  install -d "$pkgdir/usr/share/licenses/r-webutils"
+  ln -s /usr/lib/R/library/webutils/LICENSE "$pkgdir/usr/share/licenses/r-webutils"
+}

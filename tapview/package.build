@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=tapview
+pkgver=1.15
+pkgrel=1
+pkgdesc="A tiny viewer/consumer for TAP (Test Anything Protocol)"
+arch=(any)
+url="https://gitlab.com/esr/tapview"
+license=(custom:MIT0)
+makedepends=(asciidoctor)
+checkdepends=(shellcheck)
+source=("https://gitlab.com/esr/tapview/-/archive/$pkgver/tapview-$pkgver.tar.bz2")
+sha512sums=('9666afccc42f6aff65856ab222d882d82fd86dce8b0bd0ed02a2ad6d3b745f3e96956bb8d9201ca5414fae6a48eb8cb726b1e2e069d677636cc6186fd5dc83f7')
+
+build() {
+  cd "tapview-$pkgver"
+  make
+}
+
+check() {
+  cd "tapview-$pkgver"
+  make -k check
+}
+
+package() {
+  cd "tapview-$pkgver"
+  make DESTDIR="$pkgdir" prefix=/usr install
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/tapview"
+}

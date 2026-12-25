@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=clin-rs
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="Feature-packed TUI note management app inspired by Obsidian"
+arch=(x86_64)
+url="https://github.com/reekta92/clin-rs"
+license=(GPL-3.0-only)
+depends=(glibc hicolor-icon-theme libgcc libgit2)
+makedepends=(cargo)
+options=('!lto')
+source=("clin-rs-$pkgver.tar.gz::https://github.com/reekta92/clin-rs/archive/v$pkgver.tar.gz")
+sha256sums=('f4293ec92dc593632d0fc0977634e0ed4caa47c1530f9a4d9d2de60125466137')
+
+prepare() {
+  cd "clin-rs-$pkgver/"
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd "clin-rs-$pkgver/"
+  export CARGO_TARGET_DIR=target
+  export LIBGIT2_NO_VENDOR=1
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "clin-rs-$pkgver/"
+  export LIBGIT2_NO_VENDOR=1
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "clin-rs-$pkgver/"
+  install -Dm755 target/release/clin -t "$pkgdir/usr/bin/"
+  install -Dm644 assets/clin.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm644 assets/clin.png -t "$pkgdir/usr/share/icons/hicolor/256x256/apps/"
+  install -Dm644 {README,CHANGELOG}.md -t "$pkgdir/usr/share/doc/clin-rs/"
+}

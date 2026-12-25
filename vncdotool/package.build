@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=vncdotool
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="A command line VNC client"
+arch=(any)
+url="https://github.com/sibson/vncdotool"
+license=(MIT)
+depends=(
+  python-pillow
+  python-twisted
+  python-cryptography
+  python-autobahn
+  python-pyopenssl
+  python-service-identity
+)
+makedepends=(python-build python-installer python-hatchling)
+source=("https://files.pythonhosted.org/packages/source/v/vncdotool/vncdotool-$pkgver.tar.gz")
+sha256sums=('b57324e64363035b15d06486b2a943b373f85f86935782847cd868d1d7c1f80f')
+
+build() {
+  cd vncdotool-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd vncdotool-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

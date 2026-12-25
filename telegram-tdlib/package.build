@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=telegram-tdlib
+pkgver=1.8.72
+pkgrel=1
+pkgdesc="Cross-platform library for building Telegram clients"
+arch=(x86_64)
+url="https://core.telegram.org/tdlib"
+license=(BSL-1.0)
+depends=(gcc-libs glibc openssl zlib)
+makedepends=(cmake gperf git)
+options=('!lto')
+source=("telegram-tdlib-$pkgver::git+https://github.com/tdlib/td.git#commit=13dc0eb1222c037858df722cb0141ec436bb23b2")
+sha256sums=('9862b647996e1935fb9c9adeed98ff9f684d236d5e390d1b46d770282ec705b6')
+
+build() {
+  cd "telegram-tdlib-$pkgver"
+  mkdir -p build
+  cd build
+  cmake -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release ..
+  cmake --build .
+}
+
+package() {
+  cd "telegram-tdlib-$pkgver/build"
+  DESTDIR="$pkgdir" cmake --build . --target install
+}

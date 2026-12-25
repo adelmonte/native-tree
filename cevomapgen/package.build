@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=cevomapgen
+pkgver=46
+pkgrel=1
+pkgdesc="External Random Map Generator for C-evo"
+arch=(x86_64)
+url="https://sourceforge.net/projects/cevomapgen"
+license=(GPL-3.0-or-later)
+depends=(qt6pas glibc libx11 hicolor-icon-theme)
+makedepends=(fpc lazarus-qt6)
+source=("https://sourceforge.net/projects/cevomapgen/files/Source/cevomapgen-$pkgver.tar.xz")
+sha256sums=('84838d9cf7d59964de5bd1fbfd412652d7ef399951d82ae28a2ebe7a5e0a54fd')
+
+build() {
+  cd cevomapgen-46
+  make -B LAZDIR=--lazarusdir=/usr/lib/lazarus all
+}
+
+package() {
+  cd cevomapgen-46
+  make DESTDIR="$pkgdir/" prefix=/usr install
+  install -d "$pkgdir/usr/share/doc/c-evo-map-gen"
+  cp "$pkgdir/usr/share/doc/cevomapgen/Reference.html" "$pkgdir/usr/share/doc/c-evo-map-gen/Reference.html"
+}

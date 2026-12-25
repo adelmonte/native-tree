@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=controller-manager
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="GUI for viewing connected game controllers and testing inputs on Linux"
+arch=(any)
+url="https://github.com/bandyburrito/ControllerManagerArch"
+license=(MIT)
+depends=('python>=3.10' python-pyqt6 python-evdev python-pyudev)
+makedepends=(git)
+source=("controller-manager-$pkgver.tar.gz::https://github.com/bandyburrito/ControllerManagerArch/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('56a96e4b5de8203007fd2eda01746c4b3d287017f2dcc240f7181e36de7e2cc6')
+
+package() {
+  cd "ControllerManagerArch-$pkgver"
+  install -d "$pkgdir/usr/share/controller-manager"
+  install -Dm644 main.py backend.py widgets.py tester.py window.py -t "$pkgdir/usr/share/controller-manager/"
+  install -d "$pkgdir/usr/bin"
+  printf '%s\n' '#!/bin/sh' 'exec python /usr/share/controller-manager/main.py "$@"' > \
+    "$pkgdir/usr/bin/controller-manager"
+  chmod 755 "$pkgdir/usr/bin/controller-manager"
+  install -Dm644 controller-manager.desktop "$pkgdir/usr/share/applications/controller-manager.desktop"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/controller-manager/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/controller-manager/README.md"
+}

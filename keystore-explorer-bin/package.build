@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=keystore-explorer-bin
+pkgver=5.7.1
+pkgrel=1
+pkgdesc="A free GUI replacement for the Java command-line utilities keytool, jarsigner and jadtool"
+arch=(x86_64)
+url="http://www.keystore-explorer.org/"
+license=(GPL)
+depends=(java-runtime)
+conflicts=(keystore-explorer)
+source=(
+  "https://github.com/kaikramer/keystore-explorer/releases/download/v$pkgver/kse-571.zip"
+  "keystore-explorer.desktop"
+)
+sha256sums=(
+  '97723d27a5c2c97184263195c683d9fd75bc84f0adb33bc134869d023208a89b'
+  '7bd18c7225e1bbec38ae3b7babf337ece34b0b260645c74a40405a78e967c6bb'
+)
+
+package() {
+  cd kse-571
+  install -d "$pkgdir/usr/lib/keystore-explorer-bin/lib"
+  install -d "$pkgdir/usr/share/doc/keystore-explorer-bin"
+  install -d "$pkgdir/usr/share/licenses/keystore-explorer-bin"
+  install -d "$pkgdir/usr/bin"
+  install -d "$pkgdir/usr/share/applications"
+  install -Dm644 *.jar -t "$pkgdir/usr/lib/keystore-explorer-bin"
+  install -Dm755 kse.sh "$pkgdir/usr/lib/keystore-explorer-bin"
+  install -Dm644 readme.txt "$pkgdir/usr/share/doc/keystore-explorer-bin"
+  install -Dm644 licenses/*.txt -t "$pkgdir/usr/share/licenses/keystore-explorer-bin"
+  install -Dm644 lib/*.jar -t "$pkgdir/usr/lib/keystore-explorer-bin/lib"
+  ln -sf /usr/lib/keystore-explorer-bin/kse.sh "$pkgdir/usr/bin/kse"
+  for i in 16 32 48 128; do
+    install -Dm644 "icons/kse_$i.png" "$pkgdir/usr/share/icons/hicolor/${i}x$i/apps/kse.png"
+  done
+  install -Dm644 "$srcdir/keystore-explorer.desktop" "$pkgdir/usr/share/applications"
+}

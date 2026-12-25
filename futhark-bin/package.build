@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=futhark-bin
+pkgver=0.26.1
+pkgrel=1
+pkgdesc="A data-parallel functional programming language."
+arch=(x86_64)
+url="https://futhark-lang.org/"
+license=(LicenseRef-ISC)
+optdepends=(
+  'opencl-headers: OpenCL backend'
+  'cuda: CUDA backend'
+  'python-pyopencl: PyOpenCL backend'
+)
+provides=(futhark)
+conflicts=(futhark)
+source=(
+  "https://github.com/diku-dk/futhark/releases/download/v$pkgver/futhark-$pkgver-linux-x86_64.tar.xz"
+  "LICENSE-futhark-bin-$pkgver::https://raw.githubusercontent.com/diku-dk/futhark/v$pkgver/LICENSE"
+)
+sha256sums=(
+  'dd566ced0c09904ab06eb5344661aa33bf5c3d108ccf5f4b4d04179584065c9d'
+  'd029ffa271dcee84cc883fb9e83744f703401e2abb097b8ef084fff0674d935b'
+)
+
+package() {
+  cd "futhark-$pkgver-linux-x86_64"
+  make PREFIX="$pkgdir/usr" install
+  install -Dm644 "$srcdir/LICENSE-futhark-bin-$pkgver" "$pkgdir/usr/share/licenses/futhark-bin/LICENSE"
+}

@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=snmpscan
+pkgver=2.1.0
+pkgrel=1
+pkgdesc="CLI-Tool to monitor routers and switches by SNMP"
+arch=(x86_64)
+url="https://github.com/mafri27/snmpscan"
+license=(GPL-3.0-or-later)
+depends=(glibc)
+makedepends=(go)
+source=("snmpscan-$pkgver.tar.gz::https://github.com/mafri27/snmpscan/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('8ebf7a07fa03ac8d7db95e95fe41bf74d61a1b835b24f030b33f6970f22d2fa5')
+
+prepare() {
+  cd "snmpscan-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "snmpscan-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o snmpscan ./cmd/snmpscan
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "snmpscan-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "snmpscan-$pkgver"
+  install -Dm755 snmpscan "$pkgdir/usr/bin/snmpscan"
+  install -Dm644 .snmpscan/*.device -t "$pkgdir/etc/snmpscan/"
+  install -Dm644 README.md snmpscan.yml.example -t "$pkgdir/usr/share/doc/snmpscan/"
+}

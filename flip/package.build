@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=flip
+pkgver=1.2
+pkgrel=1
+pkgdesc="Tool for visualizing and communicating the errors in rendered images"
+arch=(x86_64)
+url="https://github.com/NVlabs/flip"
+license=(BSD-3-Clause)
+depends=(glibc)
+makedepends=(cmake git)
+source=("git+https://github.com/NVlabs/flip.git#commit=8303adb2060d69423d040453995f4ad1a030a1cc")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S flip \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

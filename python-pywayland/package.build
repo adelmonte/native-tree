@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-pywayland
+pkgver=0.4.19
+pkgrel=1
+pkgdesc="Python bindings for the libwayland library"
+arch=(x86_64)
+url="https://github.com/flacjacket/pywayland"
+license=(Apache-2.0)
+depends=(glibc python python-cffi wayland)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+  wayland-protocols
+)
+source=("https://files.pythonhosted.org/packages/source/p/pywayland/pywayland-$pkgver.tar.gz")
+sha256sums=('9d8478f5b0df3540333ccf85a55fe8b34150b2c28c685805de9ffa855898549e')
+
+build() {
+  cd pywayland-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pywayland-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

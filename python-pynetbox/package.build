@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-pynetbox
+pkgver=7.9.0
+pkgrel=1
+pkgdesc="NetBox API client library"
+arch=(any)
+url="https://github.com/netbox-community/pynetbox"
+license=(Apache-2.0)
+depends=(python python-packaging python-requests)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools-scm
+  python-wheel
+  python-setuptools
+)
+source=("https://files.pythonhosted.org/packages/source/p/pynetbox/pynetbox-$pkgver.tar.gz")
+sha256sums=('a50e5caa07df1795a9706e5262a864cf371ae63592585191c1ad361d42695d8b')
+
+build() {
+  cd pynetbox-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pynetbox-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

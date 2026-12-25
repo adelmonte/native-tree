@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=python-fastparquet
+pkgver=2026.9.0
+pkgrel=1
+pkgdesc="A Python implementation of the Parquet columnar file format"
+arch=(x86_64)
+url="https://github.com/dask/fastparquet"
+license=(Apache-2.0)
+depends=(
+  glibc
+  python
+  python-cramjam
+  python-fsspec
+  python-numpy
+  python-packaging
+  python-pandas
+)
+makedepends=(
+  cython
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/f/fastparquet/fastparquet-$pkgver.tar.gz")
+sha256sums=('bdf391e7d212707c884ad0ea6047719b7a1b2b4642b8d79d223b4d745f3bd4bb')
+
+build() {
+  cd fastparquet-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd fastparquet-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

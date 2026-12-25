@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=piclift
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="SD card photo import, cull, and upload tool for photographers"
+arch=(x86_64)
+url="https://codeberg.org/Bykow/piclift"
+license=(AGPL-3.0-only)
+depends=(dbus gcc-libs glibc)
+makedepends=(cargo cmake nasm)
+options=('!lto')
+source=("piclift-$pkgver.tar.gz::https://codeberg.org/Bykow/piclift/archive/v$pkgver.tar.gz")
+sha256sums=('e44163f2cbf137769bfe88d461f4fa5bb347bec23af64cc0cae09737637df0f6')
+
+prepare() {
+  cd piclift
+  rm -f rust-toolchain.toml
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd piclift
+  export CARGO_TARGET_DIR=target
+  export AWS_LC_SYS_CMAKE_BUILDER=1
+  cargo build --frozen --release
+  ./target/release/piclift completions bash > completions.bash
+  ./target/release/piclift completions zsh > completions.zsh
+  ./target/release/piclift completions fish > completions.fish
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  export AWS_LC_SYS_CMAKE_BUILDER=1
+  cd piclift
+  cargo test --frozen --release
+}
+
+package() {
+  cd piclift
+  install -Dm755 target/release/piclift "$pkgdir/usr/bin/piclift"
+  install -Dm644 completions.bash "$pkgdir/usr/share/bash-completion/completions/piclift"
+  install -Dm644 completions.zsh "$pkgdir/usr/share/zsh/site-functions/_piclift"
+  install -Dm644 completions.fish "$pkgdir/usr/share/fish/vendor_completions.d/piclift.fish"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/piclift/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/piclift/LICENSE"
+}

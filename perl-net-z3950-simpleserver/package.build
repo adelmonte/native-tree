@@ -1,0 +1,60 @@
+# Maintainer: adelmonte
+
+pkgname=perl-net-z3950-simpleserver
+pkgver=1.29
+pkgrel=1
+pkgdesc="Simple Perl API for building Z39.50 servers."
+arch=(x86_64)
+url="https://metacpan.org/release/Net-Z3950-SimpleServer"
+license=(PerlArtistic GPL)
+depends=(
+  'perl>=0'
+  'glibc>=2.40+r16+gaa533d58ff'
+  'libxml2>=2.13.4'
+  'libxslt>=1.1.42'
+  'yaz>=5.34.0'
+)
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/M/MI/MIRK/Net-Z3950-SimpleServer-$pkgver.tar.gz")
+sha512sums=('dad4e75a3323d738123c0ebf77dae8576180a3b41d47821779d1f116dc9d239e1fe07f2d620e3212935743d6d0560ff8246c69125d366b90f3e17cc6de31375f')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Net-Z3950-SimpleServer-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Net-Z3950-SimpleServer-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "Net-Z3950-SimpleServer-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

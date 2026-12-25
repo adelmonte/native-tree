@@ -7,6 +7,7 @@ pkgdesc='xdg-desktop-portal backend for wlroots'
 arch=(x86_64)
 url="https://github.com/emersion/xdg-desktop-portal-wlr"
 license=('MIT')
+choices=('systemd: report to systemd and its log')
 depends=(
   'glibc'
   'grim'
@@ -20,6 +21,7 @@ depends=(
   'basu'
   'wayland'
   'xdg-desktop-portal'
+  $(pick systemd systemd-libs)
 )
 makedepends=(
   'meson'
@@ -36,7 +38,7 @@ sha512sums=('05c4ec1148aec480f38d83cfe99be19144315e9848584664956dd56e36c07792df9
 
 build() {
   cd "$pkgname-$pkgver"
-  buildbot-meson -Dsd-bus-provider=basu -Dsystemd=disabled build
+  buildbot-meson -Dsd-bus-provider=basu $(pick systemd -Dsystemd=enabled -Dsystemd=disabled) build
   ninja -C build
 }
 

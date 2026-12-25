@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgname=tical
+pkgver=0.2.2
+pkgrel=1
+pkgdesc="Minimalist TUI calculator with mouse & keyboard control and a Tokyo Night theme"
+arch=(x86_64)
+url="https://github.com/atiladefreitas/tical"
+license=(MIT)
+makedepends=(go)
+optdepends=(
+  'wl-clipboard: copy results to the clipboard on Wayland'
+)
+source=("tical-$pkgver.tar.gz::https://github.com/atiladefreitas/tical/archive/v$pkgver.tar.gz")
+sha256sums=('5261a7fabc00b08e6ace5396358e0f0d5ef8fcce9368dd58923319789dda51b2')
+
+prepare() {
+  cd "tical-$pkgver"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  go mod download
+}
+
+build() {
+  cd "tical-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o tical .
+}
+
+check() {
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "tical-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "tical-$pkgver"
+  install -Dm755 tical "$pkgdir/usr/bin/tical"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/tical/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/tical/README.md"
+}

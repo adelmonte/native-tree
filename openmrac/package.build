@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=openmrac
+pkgver=1.3
+pkgrel=1
+pkgdesc="OpenMRac, a split-screen racing game"
+arch=(x86_64)
+url="https://github.com/Franticware/OpenMRac"
+license=(BSD)
+depends=(openmrac-data sdl2 openal glm)
+conflicts=(openmrac-git)
+source=("openmrac-$pkgver.tar.gz::https://github.com/Franticware/OpenMRac/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('bf318012f04d130608f218799e3d35269c7964c2a28f5209a7414ec174fb20c3')
+
+prepare() {
+  cd "OpenMRac-$pkgver/src"
+  mv Makefile.linux Makefile
+}
+
+build() {
+  cd "OpenMRac-$pkgver/src"
+  make
+}
+
+package() {
+  cd "OpenMRac-$pkgver/src"
+  install -Dm755 openmrac "$pkgdir/usr/bin/openmrac"
+  install -Dm644 openmrac.ico "$pkgdir/usr/share/pixmaps/openmrac.ico"
+  install -Dm644 openmrac.desktop "$pkgdir/usr/share/applications/openmrac.desktop"
+  install -Dm644 ../LICENSE "$pkgdir/usr/share/licenses/openmrac/LICENSE"
+}

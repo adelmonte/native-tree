@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=libsral
+pkgver=0.3
+pkgrel=1
+pkgdesc="A Screen Reader Abstraction Library"
+arch=(x86_64)
+url="https://github.com/m1maker/sral"
+license=(MIT)
+depends=(gcc-libs libspeechd libx11)
+makedepends=(cmake ninja)
+source=("https://github.com/m1maker/sral/archive/refs/tags/$pkgver-Stable.tar.gz")
+sha256sums=('31b5e6b43fbeecbe9701dee9fab485ca6090575293562ebeb17e5b8ae30f85b8')
+
+build() {
+  cd "SRAL-$pkgver-Stable"
+  cmake -B build -S . -G Ninja -W no-dev -D CMAKE_BUILD_TYPE=None -D CMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+package() {
+  cd "SRAL-$pkgver-Stable"
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/libsral/LICENSE"
+}

@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-ci-info
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Gather continuous integration information on the fly"
+arch=(any)
+url="https://github.com/mgxd/ci-info"
+license=(MIT)
+depends=(python)
+makedepends=(python-hatch-vcs python-hatchling python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/c/ci_info/ci_info-$pkgver.tar.gz")
+sha256sums=('34d5a18726b3780abdf985234b871ac33124d64dd8e294870b8cc5b410c18418')
+
+build() {
+  cd ci_info-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd ci_info-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

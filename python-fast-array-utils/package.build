@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-fast-array-utils
+pkgver=1.6.0
+pkgrel=1
+pkgdesc="Fast array utilities"
+arch=(x86_64)
+url="https://icb-fast-array-utils.readthedocs-hosted.com"
+license=(MPL-2.0)
+depends=(python python-array-api-compat python-numpy)
+makedepends=(
+  python-hatch-docstring-description
+  python-hatch-fancy-pypi-readme
+  python-hatch-vcs
+  python-hatchling
+  git
+  python-build
+  python-installer
+)
+source=("git+https://github.com/scverse/fast-array-utils.git#commit=dc2fe0d895a130b6080647f790670bdb90b24714")
+sha256sums=('SKIP')
+
+build() {
+  cd fast-array-utils
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd fast-array-utils
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

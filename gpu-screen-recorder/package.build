@@ -8,6 +8,7 @@ arch=(x86_64)
 url="https://git.dec05eba.com/gpu-screen-recorder"
 license=('GPL-3.0-only')
 install=gpu-screen-recorder.install
+choices=('systemd: report to systemd and its log')
 makedepends=(
   meson
   vulkan-headers
@@ -34,6 +35,7 @@ depends=(
   libpipewire
   dbus
   libjpeg-turbo
+  $(pick systemd systemd-libs)
 )
 optdepends=(
     'nvidia-utils: Required to record your screen on NVIDIA'
@@ -49,7 +51,7 @@ sha512sums=('d764182e406ce486f6094788a4c58e4ca198a04dfba061c517b998a33edce50cc91
 
 build() {
   cd "$srcdir"/$pkgname
-  buildbot-meson build -Dsystemd=false -Dffmpeg_static=false --buildtype=release -Dstrip=true
+  buildbot-meson build $(pick systemd -Dsystemd=true -Dsystemd=false) -Dffmpeg_static=false --buildtype=release -Dstrip=true
   meson compile -C build
 }
 

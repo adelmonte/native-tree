@@ -7,6 +7,7 @@ pkgdesc='Source code editing widget library'
 arch=(x86_64)
 url='https://gitlab.gnome.org/World/gedit/libgedit-gtksourceview'
 license=(LGPL-2.1-or-later)
+choices=('+doc: its documentation')
 depends=(
   cairo
   gdk-pixbuf2
@@ -22,7 +23,7 @@ makedepends=(
   git
   glib2-devel
   gobject-introspection
-  gtk-doc
+  $(pick doc gtk-doc)
   meson
 )
 provides=(libgedit-gtksourceview-300.so)
@@ -32,11 +33,11 @@ validpgpkeys=(08C0A6B1A08310A45363B328426F014A261FD87F) # Sébastien Wilmet
 
 build() {
   buildbot-meson $pkgname build \
-    -D gtk_doc=true
+    -D $(pick doc gtk_doc=true gtk_doc=false)
   meson compile -C build
 }
 
-# check() is off: its tests need an X server (xorg-server-xvfb), which this tree doesn't have.
+# check() is off: its tests need an X server (xorg-server-xvfb).
 
 package() {
   meson install -C build --destdir "$pkgdir"

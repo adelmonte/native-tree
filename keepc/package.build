@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=keepc
+pkgver=0.1.3
+pkgrel=1
+pkgdesc="CLI note taking app for commands! Coded in Rust."
+arch=(x86_64)
+url="https://github.com/nickcat1/keepc"
+license=(GPL-3.0)
+depends=(glib2 glibc gcc-libs)
+makedepends=(cargo)
+optdepends=('nano: text editing support')
+source=("keepc-$pkgver.tar.gz::https://github.com/nickcat1/keepc/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('492b1facb5c5f8b2177802d6dacf9776876281738bd946d31cfc6c9297ec4412')
+
+prepare() {
+  cd "keepc-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "keepc-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  install -Dm755 "keepc-$pkgver/target/release/keepc" "$pkgdir/usr/bin/keepc"
+}

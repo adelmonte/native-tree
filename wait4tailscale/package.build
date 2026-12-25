@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=wait4tailscale
+pkgver=1.1.4
+pkgrel=1
+pkgdesc="Monitor Tailscale connection status with systemd integration"
+arch=(x86_64)
+url="https://github.com/josh/wait4tailscale"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+source=("https://github.com/josh/wait4tailscale/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('f981f6e89b9bb7d5c603d1bf9aaf6ff8e141b824176c0dbdb7fa112b89bb656765a590f5eb5c0933cb31f6f29bd3daac883b4565338673ae6e6d042ddab6af7a')
+
+prepare() {
+  cd "wait4tailscale-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "wait4tailscale-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -mod=readonly -modcacherw'
+  go build -ldflags '-compressdwarf=false -linkmode external' .
+}
+
+package() {
+  cd "wait4tailscale-$pkgver"
+  install -Dm755 wait4tailscale -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/wait4tailscale/"
+}

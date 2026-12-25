@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=plex-mpv-shim
+pkgver=1.11.1
+pkgrel=1
+pkgdesc="Cast media from Plex Mobile and Web apps to MPV"
+arch=(any)
+url="https://github.com/endlesseden/plex-mpv-shim"
+license=(MIT)
+depends=(python-certifi python-mpv python-mpv-jsonipc python-requests)
+makedepends=(python-setuptools)
+optdepends=(
+  'mpv-shim-default-shaders: for the default shader pack'
+  'python-pystray: for system tray support'
+  'tk: for GUI support'
+)
+source=("https://github.com/endlesseden/plex-mpv-shim/archive/v$pkgver/plex-mpv-shim-$pkgver.tar.gz")
+b2sums=('a4c52e516cb138684927f9f7f270e1e9d9dd77728394800d52569f7c70b782302bb2f68f7ab16ead19322eae4bff8eca5b7f4e2c155db86c6593303a375e5d07')
+
+build() {
+  cd "plex-mpv-shim-$pkgver"
+  python setup.py build
+}
+
+package() {
+  cd "plex-mpv-shim-$pkgver"
+  python setup.py install --root="$pkgdir" --optimize=1 --skip-build
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/plex-mpv-shim"
+  ln -s /usr/share/mpv-shim-default-shaders \
+    "$pkgdir/$(python -c 'import site; print(site.getsitepackages()[0])')/plex_mpv_shim/default_shader_pack"
+}

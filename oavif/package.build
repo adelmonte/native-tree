@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=oavif
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="Target quality AVIF encoding"
+arch=(x86_64)
+url="https://github.com/gianni-rosato/oavif"
+license=(Apache-2.0)
+depends=(glibc libavif)
+makedepends=(zig)
+source=("oavif-$pkgver.tar.gz::https://github.com/gianni-rosato/oavif/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('1d9011499a53d789ef528ce69ffade37fa4f4f56f828a540b52c14891f2b866a')
+
+prepare() {
+  cd "oavif-$pkgver"
+  sed -i "s|getVersionString(b) catch [^;]*|\"$pkgver\"|" build.zig
+  sed -i 's/\.preferred_link_mode = \.static/.preferred_link_mode = .dynamic/g' build.zig
+  sed -i 's|b\.installArtifact(bin);|bin.pie = true;\n    b.installArtifact(bin);|' build.zig
+  export ZIG_GLOBAL_CACHE_DIR="$srcdir/.zig-cache"
+  zig build --fetch
+}
+
+build() {
+  cd "oavif-$pkgver"
+  export ZIG_GLOBAL_CACHE_DIR="$srcdir/.zig-cache"
+  zig build --release=fast --prefix "$srcdir/dist"
+}
+
+package() {
+  cd "oavif-$pkgver"
+  install -Dm755 "$srcdir/dist/bin/oavif" -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/oavif"
+}

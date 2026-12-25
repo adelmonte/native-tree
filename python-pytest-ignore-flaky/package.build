@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-ignore-flaky
+pkgver=2.2.1
+pkgrel=1
+pkgdesc="Ignore failures from flaky tests (pytest plugin)"
+arch=(any)
+url="https://github.com/coherent-oss/pytest-ignore-flaky/"
+license=(MIT)
+depends=(python-pytest)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/p/pytest-ignore-flaky/pytest_ignore_flaky-$pkgver.tar.gz")
+sha256sums=('04416f6b2177ef1f2adcb9308a887bf1cf77e7062d71778e404f358d4bbef0c9')
+
+build() {
+  cd pytest_ignore_flaky-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pytest_ignore_flaky-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

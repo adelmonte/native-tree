@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-s3fs
+pkgver=2026.9.0
+pkgrel=1
+pkgdesc="A Python file interface to S3"
+arch=(any)
+url="https://github.com/fsspec/s3fs"
+license=(BSD-3-Clause)
+depends=(
+  python
+  python-aiobotocore
+  python-botocore
+  python-urllib3
+  python-fsspec
+  python-aiohttp
+)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/s/s3fs/s3fs-$pkgver.tar.gz")
+sha256sums=('ec078ff0122d28fd21d36ea4987794e4f42ecd6e8785eeaa083208771c1464e5')
+
+build() {
+  cd s3fs-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd s3fs-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

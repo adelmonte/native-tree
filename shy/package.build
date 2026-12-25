@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=shy
+pkgver=0.1.10
+pkgrel=1
+pkgdesc="Bare-bones SSH launcher"
+arch=(x86_64)
+url="https://github.com/xvxx/shy"
+license=(MIT)
+depends=(glibc libgcc)
+makedepends=(rust git)
+source=("git+https://github.com/xvxx/shy.git#commit=246948f56aec5a32ecb838d1912e81174ec72cad")
+sha256sums=('SKIP')
+
+prepare() {
+  cd $pkgname
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd $pkgname
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd $pkgname
+  cargo test --locked --offline
+}
+
+package() {
+  cd $pkgname
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 doc/shy.1 "$pkgdir"/usr/share/man/man1/shy.1
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

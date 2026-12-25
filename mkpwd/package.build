@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=mkpwd
+pkgver=1.6.1
+pkgrel=1
+pkgdesc="Command line password generator"
+arch=(x86_64)
+url="https://codeberg.org/dptpirate/mkpwd"
+license=(GPL-3.0-or-later)
+depends=(glibc libxcrypt)
+source=("mkpwd-$pkgver.tar.gz::https://codeberg.org/dptpirate/mkpwd/archive/v$pkgver.tar.gz")
+sha256sums=('157439e2e6a77c60e6058c30d204903b707b14a494e71ae45251bd73c5f40a9b')
+
+build() {
+  cd mkpwd
+  CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS" ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd mkpwd
+  make install DESTDIR="$pkgdir"
+  install -Dm644 AUTHORS ChangeLog README -t "$pkgdir/usr/share/doc/mkpwd"
+}

@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=wkmailsync
+pkgver=1.0.14
+pkgrel=1
+pkgdesc="IMAP/Maildir mail sync and backup tool with EML/ZIP export and Virtualmin support"
+arch=(x86_64)
+url="https://github.com/Warky-Devs/WkMailSync"
+license=(GPL-3.0-only)
+depends=(glibc)
+makedepends=(go)
+source=("WkMailSync-$pkgver.tar.gz::https://github.com/Warky-Devs/WkMailSync/archive/v$pkgver.tar.gz")
+sha256sums=('52a033a25df84507a6e230dffd1d8cc3fd86f07159ee083824b81468d7fbd5b0')
+
+prepare() {
+  cd "WkMailSync-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "WkMailSync-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  go build -trimpath -buildmode=pie -mod=readonly -ldflags \
+    "-s -w -linkmode external -extldflags \"$LDFLAGS\"" -o wkmailsync ./cmd/wkmailsync
+  chmod -R u+w "$srcdir/go/pkg/mod" || true
+}
+
+package() {
+  cd "WkMailSync-$pkgver"
+  install -Dm755 wkmailsync "$pkgdir/usr/bin/wkmailsync"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/wkmailsync/LICENSE"
+}

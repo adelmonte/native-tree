@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=spice-gstreamer
+pkgver=0.16.0
+pkgrel=1
+pkgdesc="SPICE server with GStreamer support"
+arch=(x86_64)
+url="https://www.spice-space.org"
+license=(LGPL2.1)
+depends=(pixman opus libjpeg-turbo glib2 libsasl lz4 spice-protocol libcacard gstreamer)
+makedepends=(meson python-six python-pyparsing)
+checkdepends=(gdk-pixbuf2 glib-networking)
+provides=(libspice-server.so spice)
+conflicts=(spice)
+source=(
+  "https://www.spice-space.org/download/releases/spice-server/spice-$pkgver.tar.bz2"
+  "https://www.spice-space.org/download/releases/spice-server/spice-$pkgver.tar.bz2.sig"
+)
+sha256sums=('0a6ec9528f05371261bbb2d46ff35e7b5c45ff89bb975a99af95a5f20ff4717d' 'SKIP')
+validpgpkeys=('206D3B352F566F3B0E6572E997D9123DE37A484F')
+
+prepare() {
+  cd "spice-$pkgver"
+  sed -i "s/if not version_info.contains('git')/if version_info.length() >= 4/" server/meson.build
+  sed -i /meson-dist/d meson.build
+}
+
+build() {
+  buildbot-meson "spice-$pkgver" build -D gstreamer=1.0
+  ninja -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  DESTDIR="$pkgdir" meson install -C build
+}

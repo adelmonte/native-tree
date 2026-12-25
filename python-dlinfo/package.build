@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-dlinfo
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="Python wrapper for libc's dlinfo and dyld_find on Mac"
+arch=(any)
+url="https://pypi.org/project/dlinfo"
+license=(MIT)
+depends=(python)
+makedepends=(
+  python-build
+  python-installer
+  python-wheel
+  python-setuptools
+  python-setuptools-scm
+)
+optdepends=('python-pytorch-cuda: Tensors and Dynamic neural networks in Python with strong GPU acceleration (with CUDA)')
+options=('!strip')
+source=("dlinfo-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/d/dlinfo/dlinfo-$pkgver.tar.gz")
+sha256sums=('88a2bc04f51d01bc604cdc9eb1c3cc0bde89057532ca6a3e71a41f6235433e17')
+
+build() {
+  cd "dlinfo-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "dlinfo-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-dlinfo/LICENSE"
+}

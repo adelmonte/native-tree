@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=circom
+pkgver=2.2.3
+pkgrel=1
+pkgdesc="zkSnark circuit compiler"
+arch=(x86_64)
+url="https://github.com/iden3/circom"
+license=(GPL-3.0-only)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/iden3/circom.git#commit=ad44e915a12bb047b05745c2884aad9cc8326bc6")
+sha256sums=('SKIP')
+
+prepare() {
+  cd circom
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd circom
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd circom
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

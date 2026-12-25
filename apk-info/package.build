@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=apk-info
+pkgver=1.1.1
+pkgrel=1
+pkgdesc="Fast, malware-robust parser for Android APK/XAPK/APKM files"
+arch=(x86_64)
+url="https://github.com/delvinru/apk-info"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(python git rust)
+source=("git+https://github.com/delvinru/apk-info.git#commit=13770539b8ea5b80b8ad777800631e422ce73a1e")
+sha256sums=('SKIP')
+
+prepare() {
+  cd apk-info
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd apk-info
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd apk-info
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

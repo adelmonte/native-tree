@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=restls
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="Perfect Impersonation of TLS"
+arch=(x86_64)
+url="https://github.com/3andne/restls"
+license=(BSD-3-Clause)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/3andne/restls.git#commit=d3d7c87ec2a52992b4fcca293d5854a90bae058a")
+sha256sums=('SKIP')
+
+prepare() {
+  cd restls
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd restls
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd restls
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

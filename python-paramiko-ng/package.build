@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-paramiko-ng
+pkgver=2.9.0
+pkgrel=1
+pkgdesc="Python module that implements the SSH2 protocol"
+arch=(any)
+url="https://ploxiln.github.io/paramiko-ng/"
+license=(LGPL-2.1-only)
+depends=(python python-bcrypt python-cryptography python-pyasn1)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+checkdepends=(python-mock python-pytest)
+provides=(python-paramiko)
+conflicts=(python-paramiko)
+source=("paramiko-ng-$pkgver.tar.gz::https://github.com/ploxiln/paramiko-ng/archive/$pkgver.tar.gz")
+sha256sums=('d9ed4cd9c891bf12d76ce4dd81f87a554e4c2440d2b3bd512e9f2664f17a06c1')
+
+build() {
+  cd "paramiko-ng-$pkgver"
+  PARAMIKO_REPLACE=1 python -m build -wn
+}
+
+check() {
+  cd "paramiko-ng-$pkgver"
+  LANG=en_US.UTF-8 pytest
+}
+
+package() {
+  cd "paramiko-ng-$pkgver"
+  PARAMIKO_REPLACE=1 python -m installer --dest="$pkgdir" dist/*.whl
+  install -d "$pkgdir/usr/share/doc/python-paramiko-ng/demos"
+  install -Dm644 demos/* -t "$pkgdir/usr/share/doc/python-paramiko-ng/demos"
+  chmod 755 "$pkgdir/usr/share/doc/python-paramiko-ng/demos/"*.py
+}

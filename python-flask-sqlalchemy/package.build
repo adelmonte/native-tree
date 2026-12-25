@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-flask-sqlalchemy
+pkgver=3.1.1
+pkgrel=1
+pkgdesc="Adds SQLAlchemy support to your Flask application"
+arch=(any)
+url="https://github.com/pallets-eco/flask-sqlalchemy"
+license=(BSD-3-Clause)
+depends=(python python-flask python-sqlalchemy)
+makedepends=(
+  python-build
+  python-flit-core
+  python-installer
+  python-pallets-sphinx-themes
+  python-sphinx
+  python-sphinx-issues
+)
+source=("https://files.pythonhosted.org/packages/source/f/Flask-SQLAlchemy/flask_sqlalchemy-$pkgver.tar.gz")
+sha256sums=('e4b68bb881802dda1a7d878b2fc84c06d1ee57fb40b874d3dc97dabfa36b8312')
+
+build() {
+  cd flask_sqlalchemy-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd flask_sqlalchemy-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.rst -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=bili-liveluckdraw-appimage
+pkgver=1.0.5
+pkgrel=1
+pkgdesc="一个B站直播抽奖工具，通过获取弹幕关键词进行抽奖，使用Electron + React + Vite构建"
+arch=(x86_64)
+url="https://github.com/grtsinry43/Bili-LiveLuckDraw"
+license=(MIT)
+options=('!strip')
+noextract=(bili-liveluckdraw-1.0.5.AppImage)
+source=(
+  "bili-liveluckdraw-$pkgver.AppImage::https://github.com/grtsinry43/Bili-LiveLuckDraw/releases/download/v$pkgver/Bili-LiveLuckDraw-Linux-v$pkgver.AppImage"
+  "icon.png::https://github.com/grtsinry43/Bili-LiveLuckDraw/raw/main/public/icon.png"
+)
+sha256sums=(
+  '6e0727aa0eb869e787962a3e46e55c807cee5c517f69a469ecb20dd7a69cfbf7'
+  '5da3f0c0fe4d63683191a14c54bb4117fef51e3d6289a22ef02c98cd8262eaa6'
+)
+
+package() {
+  install -Dm755 "$srcdir/bili-liveluckdraw-$pkgver.AppImage" \
+    "$pkgdir/opt/bili-liveluckdraw-appimage/bili-liveluckdraw-appimage.AppImage"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/bili-liveluckdraw-appimage/bili-liveluckdraw-appimage.AppImage \
+    "$pkgdir/usr/bin/bili-liveluckdraw-appimage"
+  install -d "$pkgdir/usr/share/applications"
+  printf '%s\n' '[Desktop Entry]' Name=Bili-LiveLuckDraw \
+    'Comment=一个B站直播抽奖工具，通过获取弹幕关键词进行抽奖，使用Electron + React + Vite构建' \
+    Exec=/opt/bili-liveluckdraw-appimage/bili-liveluckdraw-appimage.AppImage \
+    Icon=/opt/bili-liveluckdraw-appimage/icon.png Terminal=false Type=Application \
+    'Categories=Utility;' > "$pkgdir/usr/share/applications/bili-liveluckdraw-appimage.desktop"
+  install -Dm644 "$srcdir/icon.png" "$pkgdir/opt/bili-liveluckdraw-appimage/icon.png"
+}

@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=bash-pinyin-completion-rs
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="Simple completion script for pinyin, written in rust."
+arch=(x86_64)
+url="https://github.com/AOSC-Dev/bash-pinyin-completion-rs"
+license=(GPL-3.0-only)
+depends=(bash bash-completion glibc gcc-libs)
+makedepends=(cargo)
+source=("bash-pinyin-completion-rs-$pkgver.tar.gz::https://github.com/AOSC-Dev/bash-pinyin-completion-rs/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('a17923a339ab5553d8984a09365b8e3e6b0d30a3efc8f5522f60ae0ad788458f')
+
+prepare() {
+  cd "bash-pinyin-completion-rs-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "bash-pinyin-completion-rs-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "bash-pinyin-completion-rs-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "bash-pinyin-completion-rs-$pkgver"
+  install -Dm755 target/release/bash-pinyin-completion-rs -t "$pkgdir/usr/bin"
+  install -Dm644 scripts/bash_pinyin_completion -t "$pkgdir/usr/share/bash-pinyin-completion-rs"
+}

@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=libjpeg9
+pkgver=9f
+pkgrel=1
+pkgdesc="JPEG image compression"
+arch=(x86_64)
+url="http://www.ijg.org/"
+license=(LicenseRef-custom)
+depends=(glibc)
+makedepends=(libtool)
+source=("http://www.ijg.org/files/jpegsrc.v$pkgver.tar.gz")
+sha256sums=('04705c110cb2469caa79fb71fba3d7bf834914706e9641a4589485c1f832565b')
+
+build() {
+  cd jpeg-9f
+  ./configure --prefix=/usr --enable-shared --enable-static
+  make
+}
+
+check() {
+  cd jpeg-9f
+  make -k check
+}
+
+package() {
+  cd jpeg-9f
+  make prefix="$pkgdir/usr" mandir="$pkgdir/usr/share/man" install
+  install -d "$pkgdir/usr/share/licenses/libjpeg9"
+  install -Dm644 README "$pkgdir/usr/share/licenses/libjpeg9/README"
+  install -d "$pkgdir/usr/include/libjpeg9"
+  install -Dm644 jpegint.h "$pkgdir/usr/include/libjpeg9"
+  cd "$pkgdir"
+  rm usr/lib/libjpeg.a
+  rm usr/lib/libjpeg.so
+  rm usr/lib/libjpeg.la
+  mv usr/lib/pkgconfig/libjpeg.pc usr/lib/pkgconfig/libjpeg9.pc
+  for _file in usr/bin/*; do
+    mv "$_file" "${_file}9"
+  done
+  for _file in usr/share/man/man1/*; do
+    mv "$_file" "${_file%.1}9"
+  done
+  mv usr/include/*.h usr/include/libjpeg9
+}

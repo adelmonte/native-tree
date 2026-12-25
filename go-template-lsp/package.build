@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=go-template-lsp
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="LSP for the Go template engine"
+arch=(x86_64)
+url="https://github.com/yayolande/go-template-lsp"
+license=(MIT)
+makedepends=(go)
+source=("go-template-lsp-$pkgver.tar.gz::https://github.com/yayolande/go-template-lsp/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('24546b8849cbac45dfe666e94924c46759c3916c98ef0679dd3c9b1c5ca6f033')
+
+prepare() {
+  cd "go-template-lsp-$pkgver"
+  mkdir -p build
+  go mod tidy
+}
+
+build() {
+  cd "go-template-lsp-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -modcacherw'
+  go build -o build/ .
+}
+
+package() {
+  cd "go-template-lsp-$pkgver"
+  install -Dm755 build/go-template-lsp "$pkgdir/usr/bin/go-template-lsp"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/go-template-lsp/LICENSE"
+}

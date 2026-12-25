@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=pwtool
+pkgver=0.11.0
+pkgrel=1
+pkgdesc="pwtool, default generated password set is copy/paste friendly without extended characters that would break the default copy selection you get when double-clicking a word"
+arch=(any)
+url="https://gitlab.com/edneville/pwtool"
+license=(GPL3)
+depends=(gcc-libs)
+makedepends=(cargo git)
+source=("https://gitlab.com/edneville/pwtool/-/archive/v$pkgver/pwtool-v$pkgver.tar.gz")
+sha512sums=('54ea9b1d464632e52a24ce4ec769bc90f63d624aa0c92eea2ab5c0a611cdbf67fcc8764e5b7803706043756705681e988bc1332ef9f7de17356db241d82feb6e')
+
+prepare() {
+  cd "pwtool-v$pkgver"
+  cargo fetch --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "pwtool-v$pkgver"
+  cargo build --release --frozen --all-targets
+}
+
+check() {
+  cd "pwtool-v$pkgver"
+  cargo test --release --frozen || true
+}
+
+package() {
+  cd "pwtool-v$pkgver"
+  install -Dm755 target/release/pwtool -t "$pkgdir/usr/bin"
+}

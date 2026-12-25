@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-biosutilities
+pkgver=25.7.1
+pkgrel=1
+pkgdesc="Various BIOS Utilities for Modding/Research"
+arch=(any)
+url="https://pypi.org/project/biosutilities"
+license=(BSD-2-Clause-Patent)
+depends=(python python-pefile python-dissect.util)
+makedepends=(python-build python-installer python-wheel python-setuptools)
+optdepends=(
+  '7zip: File archiver for extremely high compression'
+  'uefitool: UEFI firmware image viewer and editor and utilities'
+  'bgscripttool: Intel BIOS Guard Script Tool'
+  'toshibacomextractor: Quick and dirty tool to extract Toshiba .COM firmware files, released so it does not get lost.'
+)
+provides=(biosutilities)
+conflicts=(biosutilities)
+options=('!strip')
+source=("biosutilities-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/b/biosutilities/biosutilities-$pkgver.tar.gz")
+sha256sums=('d7ecce1cf8c9cff5ed391cbee4ccc70a86ae5f9213e406815121be417ff2cd8d')
+
+build() {
+  cd "biosutilities-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "biosutilities-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-biosutilities/"
+}

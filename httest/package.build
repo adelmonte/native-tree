@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=httest
+pkgver=2.4.24
+pkgrel=1
+pkgdesc="HTTP Test Tool"
+arch=(x86_64)
+url="https://htt.sourceforge.net"
+license=(APACHE)
+source=(
+  "https://downloads.sourceforge.net/project/htt/htt2.4/httest-$pkgver/httest-$pkgver.tar.gz"
+  "httest-$pkgver-guide.pdf::https://downloads.sourceforge.net/project/htt/htt2.4/httest-$pkgver/users-guide.pdf"
+)
+sha256sums=(
+  'b154361a6ed7aa07bfe86b874a84b2c24e09aafa1f0c23d94ad5989914e22cdf'
+  'fda1c737c325582faaa772a6fb0e6f49a4de4ece5c0bd42771ad5fe91a644972'
+)
+
+prepare() {
+  cd "httest-$pkgver"
+  sed -i 's/^apr_time_t start_time;$/static apr_time_t start_time;/' src/date_module.c src/perf_module.c
+}
+
+build() {
+  cd "httest-$pkgver"
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd "httest-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -Dm644 "$srcdir/httest-$pkgver-guide.pdf" "$pkgdir/usr/share/doc/httest/users-guide.pdf"
+}

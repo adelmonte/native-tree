@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=python-pynitrokey
+pkgver=0.15.1
+pkgrel=1
+pkgdesc="A command line interface for the Nitrokey FIDO2, Nitrokey Start, Nitrokey 3 and NetHSM"
+arch=(any)
+url="https://github.com/Nitrokey/pynitrokey"
+license=('Apache-2.0 OR MIT' LGPL-3.0-only GPL-3.0-or-later)
+depends=(
+  nitrokey-udev-rules
+  python
+  python-cffi
+  python-click
+  python-cryptography
+  python-fido2
+  python-intelhex
+  python-libusb1
+  python-nethsm
+  python-nitrokey
+  python-nkdfu
+  python-pyserial
+  python-pyusb
+  python-requests
+  python-semver
+  python-tlv8
+  python-tqdm
+)
+makedepends=(git python-build python-poetry-core python-installer python-wheel)
+optdepends=('python-pyscard: for PC/SC support')
+source=("https://files.pythonhosted.org/packages/source/p/pynitrokey/pynitrokey-$pkgver.tar.gz")
+sha256sums=('005ce92e2d0b91481bda36f205716056eedab5490a2cfb6577e19eb1ea5558f7')
+
+build() {
+  cd pynitrokey-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pynitrokey-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

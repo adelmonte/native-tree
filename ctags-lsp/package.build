@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=ctags-lsp
+pkgver=0.11.0
+pkgrel=1
+pkgdesc="LSP implementation using universal-ctags as backend"
+arch=(x86_64)
+url="https://github.com/netmute/ctags-lsp"
+license=(MIT)
+depends=(ctags)
+makedepends=(go)
+conflicts=(ctags-lsp-git)
+source=("ctags-lsp-$pkgver.tar.gz::https://github.com/netmute/ctags-lsp/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('86d1090c7281e65aa5f16bb3a06bb57b19b9dbb5f778c108a8f33662236523d9')
+validpgpkeys=('EF4B4CB5DFB8822216A473B1597AB12E66262898')
+
+prepare() {
+  cd "ctags-lsp-$pkgver"
+  mkdir -p build
+  go mod download -modcacherw
+}
+
+build() {
+  cd "ctags-lsp-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o build
+}
+
+package() {
+  cd "ctags-lsp-$pkgver"
+  install -Dm755 build/ctags-lsp "$pkgdir/usr/bin/ctags-lsp"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/ctags-lsp/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/ctags-lsp/"
+}

@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=inspectors-desktop
+pkgver=0.1.0alpha4
+pkgrel=1
+pkgdesc="Linux-first Tauri operator app for the Agent Computer Use Platform"
+arch=(x86_64)
+url="https://github.com/OneNoted/inspectors"
+license=(MIT)
+depends=(glib-networking gtk3 libsoup3 'nodejs>=22' webkit2gtk-4.1)
+makedepends=(cargo pkgconf)
+conflicts=(inspectors-desktop-git)
+options=('!lto')
+source=("inspectors-desktop-v0.1.0-alpha.4.tar.gz::https://github.com/OneNoted/inspectors/archive/refs/tags/v0.1.0-alpha.4.tar.gz")
+sha256sums=('f0dd8089094f9c276cf7aca08f4e7b5fa6ba55591a3d80c75393af4bb09695cc')
+
+prepare() {
+  cd inspectors-0.1.0-alpha.4
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd inspectors-0.1.0-alpha.4
+  cargo build --offline --release --locked --package desktop-app --bin inspectors-desktop
+}
+
+check() {
+  cd inspectors-0.1.0-alpha.4
+  cargo test --offline --locked --package desktop-app
+}
+
+package() {
+  cd inspectors-0.1.0-alpha.4
+  install -Dm755 target/release/inspectors-desktop "$pkgdir/usr/bin/inspectors-desktop"
+  install -Dm644 crates/desktop-app/packaging/inspectors.desktop \
+    "$pkgdir/usr/share/applications/inspectors.desktop"
+  install -Dm644 crates/desktop-app/icons/icon.png "$pkgdir/usr/share/icons/hicolor/32x32/apps/inspectors.png"
+}

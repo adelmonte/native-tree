@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=r-osmdata
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="Import 'OpenStreetMap' Data as Simple Features or Spatial Objects"
+arch=(any)
+url="https://cran.r-project.org/package=osmdata"
+license=(GPL-3.0-only)
+depends=(r r-curl r-httr2 'r-rcpp>=0.12.4' r-rvest r-tibble r-xml2)
+makedepends=(gcc-fortran)
+optdepends=(
+  r-httptest2
+  r-jsonlite
+  r-knitr
+  r-markdown
+  r-rmarkdown
+  r-sf
+  r-sp
+  r-terra
+  r-testthat
+)
+source=("https://cran.r-project.org/src/contrib/osmdata_$pkgver.tar.gz")
+sha256sums=('5ee078216c9f1de7ca8cfcaa1fc8c38e6b6cf90636b205111775b4c9af4bcdaf')
+
+build() {
+  mkdir -p "$srcdir/build/"
+  R CMD INSTALL "osmdata_$pkgver.tar.gz" -l "$srcdir/build/"
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership "$srcdir/build/osmdata" "$pkgdir/usr/lib/R/library"
+  if [[ -f "$srcdir/build/osmdata/LICENSE" ]]; then
+    install -Dm644 "$srcdir/build/osmdata/LICENSE" "$pkgdir/usr/share/licenses/r-osmdata/LICENSE"
+  fi
+}

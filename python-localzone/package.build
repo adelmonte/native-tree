@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-localzone
+pkgver=0.9.8
+pkgrel=1
+pkgdesc="A simple library for managing DNS zones"
+arch=(any)
+url="https://localzone.iomaestro.com"
+license=(BSD-3-Clause)
+depends=(python python-dnspython)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/l/localzone/localzone-$pkgver.tar.gz")
+sha256sums=('23cb6b55a620868700b3f44e93d7402518e08eb7960935b3352ad3905c964597')
+
+build() {
+  cd localzone-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd localzone-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

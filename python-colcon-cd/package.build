@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-colcon-cd
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="A shell function for colcon-core to change the current working directory."
+arch=(any)
+url="https://pypi.org/project/colcon-cd"
+license=(Apache)
+depends=(python-colcon-core)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+checkdepends=(python-pytest)
+source=("https://github.com/colcon/colcon-cd/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('91f14108b6f9db780fc5a579b9c809e9a8c62b688e81f2267788fd0e12f178dc')
+
+build() {
+  cd "colcon-cd-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "colcon-cd-$pkgver"
+  pytest test --ignore=test/test_spell_check.py --ignore=test/test_flake8.py
+}
+
+package() {
+  cd "colcon-cd-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.rst -t "$pkgdir/usr/share/doc/python-colcon-cd"
+}

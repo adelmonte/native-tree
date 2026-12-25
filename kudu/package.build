@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=kudu
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="TUI for creating and managing virtual machines on Linux"
+arch=(x86_64)
+url="https://github.com/pythops/kudu"
+license=(GPL-3.0-or-later)
+depends=(gcc-libs glibc libisoburn passt qemu-img qemu-system-x86)
+makedepends=(cargo rust git)
+optdepends=(
+  'qemu-system-aarch64: AArch64 virtual machine support'
+  'qemu-system-riscv: RISC-V virtual machine support'
+  'xz: extracting compressed VM images, including FreeBSD images'
+  'qemu-ui-egl-headless: headless EGL/OpenGL display support'
+  'qemu-ui-gtk: GTK display support'
+  'qemu-ui-opengl: OpenGL display support'
+  'qemu-ui-sdl: SDL display support'
+  'qemu-hw-display-qxl: QXL display device support'
+  'qemu-hw-display-virtio-gpu: virtio GPU display device support'
+)
+source=("git+https://github.com/pythops/kudu.git#commit=b8abbd61dcb9c9d0d8a06cddeadbd18b0e0bbb10")
+sha256sums=('SKIP')
+
+prepare() {
+  cd $pkgname
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd $pkgname
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd $pkgname
+  cargo test --locked --offline
+}
+
+package() {
+  cd $pkgname
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

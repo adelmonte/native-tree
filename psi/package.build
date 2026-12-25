@@ -7,9 +7,10 @@ pkgdesc="Powerful XMPP (Jabber) client (Qt, C++) designed for power users"
 url="https://psi-im.org"
 license=('GPL-2.0-only')
 arch=(x86_64)
+choices=('x11: run on an X server too')
 depends=('zlib' 'openssl' 'hunspell' 'minizip'
 	 'libomemo-c' 'libusrsctp'
-	 'qt6-multimedia' 'qt6-webengine' 'qca-qt6' 'qt6-svg' 'qtkeychain-qt6')
+	 'qt6-multimedia' 'qt6-webengine' 'qca-qt6' 'qt6-svg' 'qtkeychain-qt6' $(pick x11 'libx11 libxss'))
 makedepends=('cmake' 'git')
 provides=("psi-nowebengine=$pkgver")
 conflicts=('psi-nowebengine')
@@ -25,7 +26,7 @@ prepare() {
 build() {
   mkdir -p build
 
-  cmake -DUSE_X11=OFF -DUSE_XSS=OFF -B build -S psi \
+  cmake $(pick x11 '' '-DUSE_X11=OFF -DUSE_XSS=OFF') -B build -S psi \
     -DCMAKE_INSTALL_PREFIX=/usr \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \

@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=markdown-oxide
+pkgver=0.26.0
+pkgrel=1
+pkgdesc='PKM oriented Markdown Language Server with Obsidian syntax support'
+arch=(x86_64)
+url="https://github.com/Feel-ix-343/$pkgname"
+license=(Apache-2.0)
+depends=(
+  libgcc
+  glibc
+)
+makedepends=(cargo)
+_archive="$pkgname-$pkgver"
+source=("$url/archive/v$pkgver/$_archive.tar.gz")
+sha256sums=('0d43a5f5e18e1426c1405ccff82d6a02d2e6fca4aaf25c2055a52eea662d95ac')
+
+prepare() {
+	cd "$_archive"
+	cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+	cd "$_archive"
+	cargo build --release --frozen
+}
+
+package() {
+	cd "$_archive"
+	install -Dm0755 -t "$pkgdir/usr/bin/" "target/release/$pkgname"
+	install -Dm0644 -t "$pkgdir/usr/share/licenses/$pkgname/" LICENSE
+}

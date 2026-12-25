@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=snapraid
+pkgver=15.3
+pkgrel=1
+pkgdesc="tool for Snapshot RAID: generate parity files, maintain checksums on data, restore lost data"
+arch=(x86_64)
+url="http://www.snapraid.it/"
+license=(GPL3)
+depends=(libutil-linux glibc)
+optdepends=(
+  'smartmontools: needed for snapraid smart'
+  'snapraid-daemon: daemon for SnapRAID ux/ui'
+)
+source=("https://github.com/amadvance/snapraid/releases/download/v$pkgver/snapraid-$pkgver.tar.gz")
+sha256sums=('2844cbfa7838dc9546ce7349820b56b4b17581d38844e899e4799a0f3abb4431')
+
+build() {
+  cd "snapraid-$pkgver"
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd "snapraid-$pkgver"
+  make DESTDIR="$pkgdir/" prefix=/usr mandir=/usr/share/man install
+  install -Dm644 snapraid.conf.example "$pkgdir/usr/share/snapraid/snapraid.conf.example"
+  install -Dm644 AUTHORS "$pkgdir/usr/share/doc/snapraid/AUTHORS"
+  install -Dm644 COPYING "$pkgdir/usr/share/doc/snapraid/COPYING"
+  install -Dm644 HISTORY "$pkgdir/usr/share/doc/snapraid/HISTORY"
+  install -Dm644 INSTALL "$pkgdir/usr/share/doc/snapraid/INSTALL"
+  install -Dm644 README "$pkgdir/usr/share/doc/snapraid/README"
+  install -Dm644 CHECK "$pkgdir/usr/share/doc/snapraid/CHECK"
+  install -Dm644 TODO "$pkgdir/usr/share/doc/snapraid/TODO"
+}

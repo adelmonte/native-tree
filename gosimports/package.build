@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=gosimports
+pkgver=0.3.8
+pkgrel=1
+pkgdesc="Simpler goimports"
+arch=(x86_64)
+url="https://github.com/rinchsan/gosimports"
+license=(BSD-3-Clause)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/rinchsan/gosimports.git#commit=534855ef4bf84d4fe68023d3cf0afb2fd6674479")
+sha256sums=('SKIP')
+
+prepare() {
+  cd gosimports
+  go mod download -modcacherw
+}
+
+build() {
+  cd gosimports
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X main.version=$pkgver" -o bin.out/ ./cmd/gosimports
+}
+
+package() {
+  cd gosimports
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

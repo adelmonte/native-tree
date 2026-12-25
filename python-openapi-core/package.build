@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=python-openapi-core
+pkgver=0.23.1
+pkgrel=1
+pkgdesc="Client-side and server-side support for the OpenAPI Specification v3"
+arch=(any)
+url="https://github.com/p1c2u/openapi-core"
+license=(BSD-3-Clause)
+depends=(
+  python
+  python-isodate
+  python-jsonschema
+  python-jsonschema-path
+  python-more-itertools
+  python-openapi-schema-validator
+  python-openapi-spec-validator
+  python-werkzeug
+)
+makedepends=(git python-build python-installer python-poetry-core)
+optdepends=(
+  python-aiohttp
+  python-aioitertools
+  python-django
+  python-falcon
+  python-fastapi
+  python-flask
+  python-multidict
+  python-requests
+  python-starlette
+)
+source=("https://files.pythonhosted.org/packages/source/o/openapi-core/openapi_core-$pkgver.tar.gz")
+sha256sums=('8021c9cf5fbb356ea5694c233fbfba0dc7ec595dfbdc1d2b295ac13f3de4fdad')
+
+build() {
+  cd openapi_core-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd openapi_core-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

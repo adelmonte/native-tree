@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=tox-node
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Server application to run tox node written in pure Rust"
+arch=(x86_64)
+url="https://github.com/tox-rs/tox"
+license=(GPL-3.0-or-later)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/tox-rs/tox.git#commit=b234f33035779307da6bfd8588a01ddf48268882")
+sha256sums=('SKIP')
+
+prepare() {
+  cd tox
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd tox
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd tox
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

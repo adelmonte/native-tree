@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-sass-embedded
+pkgver=2.1.0
+pkgrel=1
+pkgdesc="Embedded Sass Host for Ruby"
+arch=(any)
+url="https://github.com/sass-contrib/sass-embedded-host-ruby"
+license=(MIT)
+depends=(dart-sass ruby ruby-google-protobuf ruby-rake)
+makedepends=(ruby-rdoc protobuf git)
+options=('!emptydirs')
+source=("git+https://github.com/sass-contrib/sass-embedded-host-ruby.git#commit=d2346e8e335d3d8812d054f6ea47ad78af8681d5")
+sha256sums=('SKIP')
+
+build() {
+  cd sass-embedded-host-ruby
+  gem build sass-embedded.gemspec
+}
+
+package() {
+  cd sass-embedded-host-ruby
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin ./*.gem
+  rm "$pkgdir$gems/cache/"*.gem
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

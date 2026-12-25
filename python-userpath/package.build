@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-userpath
+pkgver=1.9.2
+pkgrel=1
+pkgdesc="Cross-platform tool for adding locations to the user PATH, no elevated privileges required!"
+arch=(any)
+url="https://github.com/ofek/userpath"
+license=(MIT)
+depends=(python python-click python-distro)
+makedepends=(python-build python-installer python-hatchling python-wheel)
+source=("https://files.pythonhosted.org/packages/source/u/userpath/userpath-$pkgver.tar.gz")
+sha256sums=('6c52288dab069257cc831846d15d48133522455d4677ee69a9781f11dbefd815')
+
+build() {
+  cd userpath-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd userpath-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

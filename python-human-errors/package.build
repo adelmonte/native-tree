@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=python-human-errors
+pkgver=0.0.3
+pkgrel=1
+pkgdesc="Everyone makes mistakes, show the errors to them"
+arch=(any)
+url="https://github.com/NSPC911/human-errors"
+license=(MIT)
+depends=(python python-yaml python-orjson python-toml python-rich python-poethepoet)
+makedepends=(
+  python-setuptools
+  python-wheel
+  python-build
+  python-installer
+  python-uv-build
+  python-hatchling
+)
+source=("https://files.pythonhosted.org/packages/source/h/human_errors/human_errors-$pkgver.tar.gz")
+sha256sums=('a89e9b6725a2bbd1978957aa90e7aed31383d50d8e4103306779e1d3dee3c7c3')
+
+prepare() {
+  cd "human_errors-$pkgver/"
+  sed -e 's|\(requires = \["uv_build\)[^"]*\("\]\)|\1\2|g' -i ./pyproject.toml
+}
+
+build() {
+  cd "human_errors-$pkgver/"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd "human_errors-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/python-human-errors/README.md"
+}

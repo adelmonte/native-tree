@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-phiml
+pkgver=1.16.1
+pkgrel=1
+pkgdesc="Unified API for machine learning"
+arch=(any)
+url="https://github.com/tum-pbs/PhiML"
+license=(MIT)
+depends=(python-scipy python-packaging)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://pypi.org/packages/source/P/PhiML/phiml-$pkgver.tar.gz")
+sha512sums=('82eab6842af60cf2abcf9ec6cede777406de79112f8af56269d00515a1b277011c3299dcfb67f91c0c7b1eace8ce3e1243592baa06c59db408bb1d1c278f57ad')
+
+build() {
+  cd "phiml-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "phiml-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/python-phiml"
+}

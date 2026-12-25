@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=ares-rs
+pkgver=0.11.0
+pkgrel=1
+pkgdesc="Automated decoding of encrypted text without knowing the key or ciphers used"
+arch=(x86_64)
+url="https://github.com/bee-san/ares"
+license=(MIT)
+depends=(glibc openssl)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/bee-san/ares.git#commit=f0df3efa0272bbc7c1b8fa14f06b6104fdd287d1")
+sha256sums=('SKIP')
+
+prepare() {
+  cd ares
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd ares
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd ares
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

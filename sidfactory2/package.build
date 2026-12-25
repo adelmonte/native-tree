@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=sidfactory2
+pkgver=20231002
+pkgrel=1
+pkgdesc="Cross-platform editor for composing music for the Commodore C64 SID chip"
+arch=(x86_64)
+url="https://github.com/Chordian/sidfactory2"
+license=(GPL)
+depends=(sdl2)
+makedepends=(pkgconfig make gcc)
+source=("sidfactory2-$pkgver.tar.gz::https://github.com/Chordian/sidfactory2/archive/release-$pkgver.tar.gz")
+sha256sums=('bb8e421895979526ccfed4f176831d02077b43d10ef97308a08e988aa9c6a314')
+
+build() {
+  cd "sidfactory2-release-$pkgver"
+  make
+}
+
+package() {
+  cd "sidfactory2-release-$pkgver"
+  install -d "$pkgdir/usr/share/doc/sidfactory2/"
+  cp -R "$srcdir/sidfactory2-release-$pkgver/dist/documentation/"* "$pkgdir/usr/share/doc/sidfactory2/"
+  install -d "$pkgdir/usr/share/sidfactory2"
+  cp -R "$srcdir/sidfactory2-release-$pkgver/artifacts/config" "$pkgdir/usr/share/sidfactory2"
+  cp -R "$srcdir/sidfactory2-release-$pkgver/artifacts/drivers" "$pkgdir/usr/share/sidfactory2"
+  cp -R "$srcdir/sidfactory2-release-$pkgver/artifacts/overlay" "$pkgdir/usr/share/sidfactory2"
+  cp -R "$srcdir/sidfactory2-release-$pkgver/artifacts/color_schemes" "$pkgdir/usr/share/sidfactory2"
+  cp -R "$srcdir/sidfactory2-release-$pkgver/SIDFactoryII/music" "$pkgdir/usr/share/sidfactory2"
+  install -d "$pkgdir/opt/sidfactory2"
+  install -Dm755 "$srcdir/sidfactory2-release-$pkgver/artifacts/SIDFactoryII" \
+    "$pkgdir/opt/sidfactory2/SIDFactoryII"
+  strip "$pkgdir/opt/sidfactory2/SIDFactoryII"
+  install -d "$pkgdir/usr/bin"
+  ln -sf /opt/sidfactory2/SIDFactoryII "$pkgdir/usr/bin/SIDFactoryII"
+  ln -sf SIDFactoryII "$pkgdir/usr/bin/sidfactory2"
+  ln -sf SIDFactoryII "$pkgdir/usr/bin/sf2"
+  ln -s /usr/share/sidfactory2/config "$pkgdir/opt/sidfactory2/"
+  ln -s /usr/share/sidfactory2/drivers "$pkgdir/opt/sidfactory2/"
+  ln -s /usr/share/sidfactory2/overlay "$pkgdir/opt/sidfactory2/"
+  ln -s /usr/share/sidfactory2/color_schemes "$pkgdir/opt/sidfactory2/"
+  ln -s /usr/share/sidfactory2/music "$pkgdir/opt/sidfactory2/"
+}

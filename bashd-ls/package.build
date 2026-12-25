@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=bashd-ls
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Bash language server"
+arch=(x86_64)
+url="https://github.com/matkrin/bashd"
+license=(BSD-3-Clause)
+depends=(glibc)
+makedepends=(go)
+optdepends=('shellcheck: The shellcheck integration')
+source=("bashd-$pkgver.tar.gz::https://github.com/matkrin/bashd/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('8eec552f3b9d7e3bb7e5bbc52194397a84477c3a792f77f569b30f4519119fb1')
+
+prepare() {
+  cd "bashd-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "bashd-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -mod=readonly -modcacherw'
+  go build -ldflags "-X main.VERSION=$pkgver -compressdwarf=false -linkmode external" -o bashd-ls ./cmd/bashd
+}
+
+package() {
+  cd "bashd-$pkgver"
+  install -Dm755 bashd-ls -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/bashd-ls"
+  install -Dm644 docs/bashd.1 -t "$pkgdir/usr/share/man/man1"
+}

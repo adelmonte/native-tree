@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=vespera
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="Standalone music player companion: MPRIS control, synced lyrics, visualizer and equalizer"
+arch=(x86_64)
+url="https://github.com/hamza-abdelmoumene/vespera"
+license=(MIT)
+depends=(qt6-base qt6-declarative)
+makedepends=(cmake ninja)
+optdepends=('cava: audio visualizer' 'easyeffects: 10-band equalizer')
+source=("vespera-$pkgver.tar.gz::https://github.com/hamza-abdelmoumene/vespera/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('d00212edfaead47dc598178d26f290b7a1faa9ef93b5f8ff793caf4c89170cb0')
+
+build() {
+  cmake -S "vespera-$pkgver" -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 "vespera-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/vespera/LICENSE"
+}

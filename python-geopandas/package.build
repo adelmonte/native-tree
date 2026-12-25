@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=python-geopandas
+pkgver=1.1.4
+pkgrel=1
+pkgdesc="Python tools for geographic data"
+arch=(any)
+url="https://geopandas.org"
+license=(BSD-3-Clause)
+depends=(
+  gdal
+  python-fiona
+  python-numpy
+  python-packaging
+  python-pandas
+  python-pyogrio
+  python-pyproj
+  python-shapely
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=(
+  'python-rtree: spatial access methods'
+  'python-psycopg2: PostGIS access'
+  'python-sqlalchemy: other geodatabase access'
+  'python-geopy: geocoding'
+  'python-matplotlib: plotting'
+)
+source=("https://files.pythonhosted.org/packages/source/g/geopandas/geopandas-$pkgver.tar.gz")
+sha256sums=('06f2890a07e1a239047daa14b486a7c6ae5ce82dcf7405e13c46bf31f5d0dd66')
+
+build() {
+  cd geopandas-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd geopandas-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

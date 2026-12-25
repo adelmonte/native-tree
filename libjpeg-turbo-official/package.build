@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=libjpeg-turbo-official
+pkgver=3.1.2
+pkgrel=1
+pkgdesc="Official binaries compiled by the libjpeg-turbo project (v6b API/ABI, libjpeg.so.62)"
+arch=(x86_64)
+url="https://github.com/libjpeg-turbo/libjpeg-turbo"
+license=(BSD-3-Clause IJG)
+depends=(glibc)
+optdepends=('java-runtime>=8: for TurboJPEG Java wrapper')
+provides=(
+  libjpeg6
+  libjpeg.so.62
+  libjpeg.so.62.4.0
+  libturbojpeg.so.0
+  libturbojpeg.so.0.4.0
+)
+conflicts=(libjpeg6)
+options=('!buildflags' '!makeflags')
+source=("https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/${pkgver}/libjpeg-turbo-official_${pkgver}_amd64.deb")
+sha256sums=('e42e8319a632a1e3f13fc394cf06d9bf017b2db1546d0b41d6d6246a8a979078')
+
+package() {
+  bsdtar -xvf data.tar.xz -C "$pkgdir"
+  install -d "$pkgdir/etc/ld.so.conf.d/"
+  echo /opt/libjpeg-turbo/lib64 > "$pkgdir/etc/ld.so.conf.d/libjpeg-turbo-official.conf"
+  install -Dm644 "$pkgdir/usr/share/doc/libjpeg-turbo-official-$pkgver/"{LICENSE.md,README.ijg} -t \
+    "$pkgdir/usr/share/licenses/libjpeg-turbo-official"
+}

@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=forgit
+pkgver=26.11.0
+pkgrel=1
+pkgdesc="Utility tool powered by fzf for using git interactively"
+arch=(any)
+url="https://github.com/wfxr/forgit"
+license=(MIT)
+depends=(bash 'fzf>=0.60.0' git)
+optdepends=(
+  'zsh: supported shell'
+  'fish: supported shell'
+  'git-delta: human readable diffs'
+  'diff-so-fancy: human readable diffs'
+  'bat: syntax highlighting for .gitignore'
+  'emoji-cli: emoji support for git log'
+  'tree: directory tree view for gclean'
+)
+conflicts=(forgit-git)
+source=("forgit-$pkgver.tar.gz::https://github.com/wfxr/forgit/archive/$pkgver.tar.gz")
+sha256sums=('3f4ad383101f65daf208681b9091e47f1bb7370c738ed86036c3ba694cd3f806')
+
+package() {
+  cd "forgit-$pkgver"
+  install -Dm755 bin/git-forgit -t "$pkgdir/usr/bin/"
+  install -Dm644 -T completions/git-forgit.bash "$pkgdir/usr/share/bash-completion/completions/git-forgit"
+  install -Dm644 forgit.plugin.zsh -t "$pkgdir/usr/share/zsh/plugins/forgit/"
+  install -d "$pkgdir/usr/share/zsh/plugins/forgit/bin/"
+  ln -s /usr/bin/git-forgit "$pkgdir/usr/share/zsh/plugins/forgit/bin/"
+  install -Dm644 completions/_git-forgit -t "$pkgdir/usr/share/zsh/site-functions/"
+  install -Dm644 conf.d/forgit.plugin.fish -t "$pkgdir/usr/share/fish/vendor_conf.d/"
+  install -d "$pkgdir/usr/share/fish/vendor_conf.d/bin/"
+  ln -s /usr/bin/git-forgit "$pkgdir/usr/share/fish/vendor_conf.d/bin/"
+  install -Dm644 completions/git-forgit.fish -t "$pkgdir/usr/share/fish/vendor_completions.d/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/forgit/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/forgit/"
+}

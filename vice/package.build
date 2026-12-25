@@ -8,7 +8,9 @@ pkgdesc='Versatile Commodore Emulator'
 arch=(x86_64)
 license=(GPL-2.0-only)
 url='https://vice-emu.sourceforge.io/'
-depends=(libglvnd-glx alsa-lib giflib libpng libpulse libusb)
+choices=('+gif: GIF pictures'
+         'ffmpeg: sound and video through FFmpeg')
+depends=(libglvnd-glx alsa-lib $(pick gif giflib) libpng libpulse libusb $(pick ffmpeg ffmpeg))
 makedepends=(dos2unix glew glib2-devel gtk3 libevdev libjpeg-turbo libpcap libxaw python sdl2 sdl2_image xa xdg-utils xorg-bdftopcf xorg-mkfontscale)
 source=("https://downloads.sourceforge.net/project/vice-emu/releases/$pkgbase-$pkgver.tar.gz"
         disable-fc-cache.patch)
@@ -30,23 +32,23 @@ build() {
 
   cd $pkgbase-$pkgver
   PKG_CONFIG_PATH='/usr/lib/ffmpeg/pkgconfig' ./configure \
-    --disable-ffmpeg \
+    $(pick ffmpeg --enable-ffmpeg --disable-ffmpeg) \
     --disable-sdl2ui \
     --enable-gtk3ui \
     --enable-x64 \
     --enable-desktop-files \
-    --with-gif \
+    $(pick gif --with-gif --without-gif) \
     --libdir=/usr/lib \
     --prefix=/usr
   make
 
   cd "$srcdir/$pkgbase-sdl2"
   PKG_CONFIG_PATH='/usr/lib/ffmpeg/pkgconfig' ./configure \
-    --disable-ffmpeg \
+    $(pick ffmpeg --enable-ffmpeg --disable-ffmpeg) \
     --disable-gtk3ui \
     --enable-sdl2ui \
     --enable-x64 \
-    --with-gif \
+    $(pick gif --with-gif --without-gif) \
     --libdir=/usr/lib \
     --prefix=/usr
   make

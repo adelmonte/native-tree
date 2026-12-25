@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=perl-text-multimarkdown
+pkgver=1.005
+pkgrel=1
+pkgdesc="Convert MultiMarkdown syntax to (X)HTML."
+arch=(any)
+url="https://metacpan.org/dist/Text-MultiMarkdown"
+license=(BSD)
+depends=(perl-text-markdown perl-html-parser)
+makedepends=(perl-module-install)
+checkdepends=(perl-test-exception perl-test-pod perl-test-pod-coverage perl-text-diff)
+source=("https://cpan.metacpan.org/authors/id/B/BR/BRIANDFOY/Text-MultiMarkdown-$pkgver.tar.gz")
+sha256sums=('0a191e99b77e68fcb0c88d2affaa79752baa633a8b65a786dfaba79f930a8719')
+
+build() {
+  (
+    unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+    export PERL_MM_USE_DEFAULT=1
+    export PERL_AUTOINSTALL=--skipdeps
+    cd "Text-MultiMarkdown-$pkgver"
+    perl Makefile.PL INSTALLDIRS=vendor
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  (
+    cd "Text-MultiMarkdown-$pkgver"
+    unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+    export PERL_MM_USE_DEFAULT=1
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_USE_DEFAULT=1
+  (
+    cd "Text-MultiMarkdown-$pkgver"
+    unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+    make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/perl-text-multimarkdown/LICENSE"
+    find "$pkgdir" -name .packlist -delete
+    find "$pkgdir" -name perllocal.pod -delete
+    find "$pkgdir" -type d -empty -delete
+  )
+}

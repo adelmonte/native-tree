@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-conway-polynomials
+pkgver=0.10
+pkgrel=1
+pkgdesc="Python interface to Frank Lübeck's Conway polynomial database"
+arch=(any)
+url="https://github.com/sagemath/conway-polynomials"
+license=(GPL-3.0-or-later)
+depends=(python)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/c/conway-polynomials/conway_polynomials-$pkgver.tar.gz")
+sha256sums=('4f619f64f81a3eb16c4e26c5a284feeec27a6f4aad647643e79af289801ae0f3')
+
+build() {
+  cd conway_polynomials-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd conway_polynomials-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 COPYING LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

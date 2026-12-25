@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=atrium
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Wayland multiseat display manager"
+arch=(x86_64)
+url="https://github.com/kavau/atrium"
+license=(GPL-2.0-or-later)
+depends=(systemd-libs pam gtk4 cage)
+makedepends=(meson ninja)
+backup=(etc/atrium.conf etc/atrium-greeter.conf etc/pam.d/atrium)
+source=("atrium-$pkgver.tar.gz::https://github.com/kavau/atrium/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('b854423bb46142ccda6f419aab6530eb2b1e48e074b097f9f8eab40ae205765d')
+
+build() {
+  cd "atrium-$pkgver"
+  meson setup --wipe build --prefix=/usr --sysconfdir=/etc --buildtype=release -Ddist=arch
+  ninja -C build
+}
+
+package() {
+  cd "atrium-$pkgver"
+  DESTDIR="$pkgdir" meson install -C build
+  install -Dm644 build/atrium.conf "$pkgdir/etc/atrium.conf"
+  install -Dm644 data/atrium-greeter.conf "$pkgdir/etc/atrium-greeter.conf"
+}

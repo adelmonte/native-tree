@@ -1,0 +1,60 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=virt-firmware
+pkgver=26.12.1
+pkgrel=1
+pkgdesc="Collection of tools for edk2 firmware images"
+arch=(any)
+url="https://gitlab.com/kraxel/virt-firmware"
+license=(GPL-2.0-or-later)
+depends=(
+  python
+  python-crypt_r
+  python-cryptography
+  python-pefile
+  python-pyyaml
+  qemu-img
+)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+)
+checkdepends=(
+  python-pytest
+  systemd
+)
+optdepends=(
+  'python-crc32c: for faster CRC checks'
+  'python-requests: for QEMU test integration'
+)
+source=($url/-/archive/v$pkgver/$pkgname-v$pkgver.tar.gz)
+sha512sums=('caeb9c0a785eb88f7600803074d183875db74b42637268f45648fc144fd331345f1fba0ef93d24d6c6079ad21e4417ea51b1de2497f245d178a5fcaa4c235a0e')
+b2sums=('543a7c8a980ba57457f7be61abcadb0a4e5f1d9d569b837c4494cf72dd195aec01f650395585214ca920399d5633e995fabd6a7a74ffe69202dcc9fe2d2f24d4')
+
+build() {
+  cd $pkgname-v$pkgver
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  local _site_packages=$(python -c "import site; print(site.getsitepackages()[0])")
+
+  cd $pkgname-v$pkgver
+  python -m installer --destdir=test_dir dist/*.whl
+  export PYTHONPATH="test_dir/$_site_packages:$PYTHONPATH"
+
+  pytest -vv tests/tests.py
+}
+
+package() {
+  cd $pkgname-v$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -vDm 644 man/virt-*.1 -t "$pkgdir/usr/share/man/man1/"
+  install -vDm 644 README.md -t "$pkgdir/usr/share/doc/$pkgname/"
+  install -vDm 644 systemd/kernel-bootcfg-boot-successful.service -t "$pkgdir/usr/lib/systemd/system/"
+  install -vDm 755 systemd/99-uki-uefi-setup.install -t "$pkgdir/usr/lib/kernel/install.d/"
+}

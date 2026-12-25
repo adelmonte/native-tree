@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+# Needs systemd to be built; whether its project builds without isn't known.
+
+pkgname=intel-undervolt
+pkgver=1.7
+pkgrel=2
+pkgdesc="Intel CPU undervolting tool"
+arch=(x86_64)
+url="https://github.com/kitsunyan/intel-undervolt"
+license=(GPL3)
+depends=(glibc)
+makedepends=(systemd)
+backup=(etc/intel-undervolt.conf)
+source=("https://github.com/kitsunyan/intel-undervolt/archive/$pkgver/intel-undervolt-$pkgver.tar.gz"
+        'intel-undervolt-loop.toml'
+        'intel-undervolt.toml')
+b2sums=('0daade381b492184616356f097de32d14c76d6ab3f7dd59240fb25f92ee1b9aebb16cbef8b6836e16e361a9560b000655470140c31b5822fed7bd90e0b9d9bf2'
+        'e82389b7190b35774c4ac0b609aa77d96e79189526115195f9963291d7ecf2c7b3347e5f8c3ae3dbc8aa290720722142530775f4aea2df4706b652e160f575c0'
+        'c4b7a24cf3d86011134b1cbba80b7839eceba1bcd16ac802d85c4d065d3313eed7c9f929d7a2143811d5753af29d7bab56aa328b7084a96411ea7fa50311e4d6')
+
+build() {
+  cd intel-undervolt-$pkgver
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd intel-undervolt-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+
+  install -Dm644 "$srcdir/intel-undervolt-loop.toml" "$srcdir/intel-undervolt.toml" -t "$pkgdir/usr/lib/supervisor/"
+}

@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-axelrod
+pkgver=4.13.1
+pkgrel=1
+pkgdesc="Research tool for the Iterated Prisoner's Dilemma"
+arch=(any)
+url="https://github.com/Axelrod-Python/Axelrod"
+license=(MIT)
+depends=(
+  python-dask
+  python-matplotlib
+  python-numpy
+  python-pandas
+  python-pyarrow
+  python-yaml
+  python-scipy
+  python-tqdm
+)
+makedepends=(python-setuptools)
+options=('!emptydirs')
+source=("python-axelrod-v$pkgver.tar.gz::https://github.com/Axelrod-Python/Axelrod/archive/v$pkgver.tar.gz")
+sha256sums=('1b6b0e658c2859fa6ce4258a5924186226e0429af131961a1a8b952e229918e5')
+
+prepare() {
+  cd "Axelrod-$pkgver"
+  sed -i 's/\.core//' axelrod/tests/unit/test_resultset.py
+}
+
+package() {
+  cd "Axelrod-$pkgver"
+  python setup.py install --root="$pkgdir/" --optimize=1
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/python-axelrod/LICENSE.txt"
+}

@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=kanban
+pkgver=0.14.0
+pkgrel=1
+pkgdesc="Terminal-based kanban board with MCP server integration"
+arch=(x86_64)
+url="https://github.com/kanban-rs/kanban"
+license=(Apache-2.0)
+makedepends=(rust cargo)
+source=("kanban-$pkgver.tar.gz::https://github.com/kanban-rs/kanban/archive/v$pkgver.tar.gz")
+sha256sums=('560a98f121f314e9d5c0374b74c734deb215e7e752930fe630a6851cac27ae64')
+
+prepare() {
+  cd "kanban-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "kanban-$pkgver"
+  cargo build --offline --release --locked --bin kanban --bin kanban-mcp
+}
+
+check() {
+  cd "kanban-$pkgver"
+  cargo test --offline --release --locked
+}
+
+package() {
+  cd "kanban-$pkgver"
+  install -Dm755 target/release/kanban "$pkgdir/usr/bin/kanban"
+  install -Dm755 target/release/kanban-mcp "$pkgdir/usr/bin/kanban-mcp"
+  install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/kanban/LICENSE"
+}

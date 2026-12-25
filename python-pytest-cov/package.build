@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-cov
+pkgver=7.1.0
+pkgrel=1
+pkgdesc="py.test plugin for coverage reporting with support for both centralised and distributed testing, including subprocesses and multiprocessing"
+arch=(any)
+url="https://github.com/pytest-dev/pytest-cov"
+license=(MIT)
+depends=(python-coverage python-pluggy python-pytest)
+makedepends=(
+  git
+  python-build
+  python-hatch-fancy-pypi-readme
+  python-hatchling
+  python-installer
+)
+source=("https://files.pythonhosted.org/packages/source/p/pytest-cov/pytest_cov-$pkgver.tar.gz")
+sha256sums=('30674f2b5f6351aa09702a9c8c364f6a01c27aae0c1366ae8016160d1efc56b2')
+
+build() {
+  cd pytest_cov-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pytest_cov-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

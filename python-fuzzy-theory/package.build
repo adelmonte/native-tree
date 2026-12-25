@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-fuzzy-theory
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="The fuzzy-theory library provides a PyTorch interface to fuzzy set theory and fuzzy logic operations"
+arch=(any)
+url="https://github.com/johnHostetter/fuzzy-theory"
+license=(MIT)
+depends=(
+  python-entmax
+  python-optuna
+  python-sympy
+  python-torchquad
+  python-scienceplots
+  python-natsort
+  python-rough-theory
+)
+makedepends=(python-build python-installer python-hatchling)
+source=("fuzzy-theory-$pkgver.tar.gz::https://github.com/johnHostetter/fuzzy-theory/archive/v$pkgver.tar.gz")
+sha512sums=('a02cf48a0003c5dcd672fc86934cd8ba871ae6584c6452cbb8e793c7480115a1cbf4ae81cd0b51d1db786d0581f9ebbab1296a8654a37fb967636fe653217563')
+
+build() {
+  cd "fuzzy-theory-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "fuzzy-theory-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-fuzzy-theory"
+}

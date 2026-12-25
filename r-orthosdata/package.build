@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=r-orthosdata
+pkgver=1.12.0
+pkgrel=1
+pkgdesc="Data for the orthos package"
+arch=(any)
+url="https://bioconductor.org/packages/orthosData"
+license=(MIT)
+depends=(
+  r-annotationhub
+  r-biocfilecache
+  r-experimenthub
+  r-hdf5array
+  r-stringr
+  r-summarizedexperiment
+)
+optdepends=(r-biocstyle r-ggplot2 r-knitr r-rmarkdown r-testthat)
+source=("https://bioconductor.org/packages/release/data/experiment/src/contrib/orthosData_$pkgver.tar.gz")
+b2sums=('42066f6a695a82aadcda183a411e0415b0b41505dedeb89db41fdd3ba4f9d8b515c4f3bbaab5b482623233d0e636530119e4e6e2c5b3bf22312ee2692d2dff40')
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build orthosData
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/orthosData "$pkgdir/usr/lib/R/library"
+  install -d "$pkgdir/usr/share/licenses/r-orthosdata"
+  ln -s /usr/lib/R/library/orthosData/LICENSE "$pkgdir/usr/share/licenses/r-orthosdata"
+}

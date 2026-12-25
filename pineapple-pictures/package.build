@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=pineapple-pictures
+pkgver=1.6.1
+pkgrel=1
+pkgdesc="Yet another lightweight image viewer"
+arch=(x86_64)
+url="https://github.com/BLumia/pineapple-pictures/"
+license=(MIT)
+depends=(qt6-svg exiv2)
+makedepends=(git qt6-tools cmake)
+optdepends=(
+  'kimageformats: XCF, EXR, PSD and other extra image format support'
+  'qt6-imageformats: TIFF, WEBP, and other extra image formats'
+)
+source=("pineapple-pictures-$pkgver.tar.gz::https://github.com/BLumia/pineapple-pictures/archive/$pkgver.tar.gz")
+sha256sums=('91738c3ed0d93f97bd3717c0e698dc3893a1ee9ac9953397fc12d5908eeccf36')
+
+build() {
+  cd "pineapple-pictures-$pkgver"
+  cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr .
+  cmake --build .
+}
+
+package() {
+  make -C "$srcdir/pineapple-pictures-$pkgver" DESTDIR="$pkgdir" install
+  cd "$srcdir/pineapple-pictures-$pkgver"
+  install -d "$pkgdir/usr/share/licenses/pineapple-pictures"
+  install -Dm755 ./LICENSE "$pkgdir/usr/share/licenses/pineapple-pictures/LICENSE"
+}

@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=in-toto
+pkgver=3.1.0
+pkgrel=1
+pkgdesc="A framework to secure your software supply chain"
+arch=(any)
+url="https://in-toto.io"
+license=(Apache-2.0)
+depends=(
+  python
+  python-attrs
+  python-cryptography
+  python-dateutil
+  python-iso8601
+  python-pathspec
+  python-securesystemslib
+)
+makedepends=(git python-build python-hatchling python-installer python-wheel)
+optdepends=('gnupg: pgp signing/verification')
+source=("https://files.pythonhosted.org/packages/source/i/in-toto/in_toto-$pkgver.tar.gz")
+sha256sums=('56b02363e0eb74be3365faf98a60f6d2c3c6a06419be7fcb4dd59e0d1b86fb09')
+
+build() {
+  cd in_toto-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd in_toto-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

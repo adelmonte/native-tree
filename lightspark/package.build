@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=lightspark
+pkgver=0.10.0
+pkgrel=1
+pkgdesc="An open source flash player implementation"
+arch=(x86_64)
+url="https://github.com/lightspark/lightspark"
+license=(LGPL-3.0-only)
+depends=(curl ffmpeg freetype2 libgl libjpeg-turbo libpng rtmpdump sdl2 xz zlib)
+makedepends=(cmake nasm ninja)
+optdepends=('fontconfig: system font detection')
+conflicts=(pepper-flash)
+source=("lightspark-$pkgver.tar.gz::https://github.com/lightspark/lightspark/archive/$pkgver.tar.gz")
+b2sums=('709996048b7cfd68839bb6516ab0ca689059e0e4f38e3fb70a6573becd1206012ebe1e88db31adda628cfd777dd3c6ce60be2bac1fde356711a15b2e25214e65')
+
+prepare() {
+  mkdir -p "$srcdir/lightspark-$pkgver/build/"
+}
+
+build() {
+  cd "lightspark-$pkgver/"
+  cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so -S . -B build/ -G Ninja -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build/
+}
+
+package() {
+  cd "lightspark-$pkgver/"
+  DESTDIR="$pkgdir" cmake --install build/
+}

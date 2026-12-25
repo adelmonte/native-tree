@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=kubernix
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="Single dependency Kubernetes clusters for local testing, experimenting and development"
+arch=(x86_64)
+url="https://github.com/saschagrunert/kubernix"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/saschagrunert/kubernix.git#commit=b25561a1f52bc17e1199a096ed26e50d6d96d4f6")
+sha256sums=('SKIP')
+
+prepare() {
+  cd kubernix
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd kubernix
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd kubernix
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

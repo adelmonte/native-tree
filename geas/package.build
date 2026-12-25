@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=geas
+pkgver=0.7.3
+pkgrel=1
+pkgdesc="Contract oriented interop language: contracts compile to in process C ABI modules and a gRPC bridge"
+arch=(x86_64)
+url="https://github.com/choice404/geas"
+license=(MIT)
+depends=(gcc)
+makedepends=(dusk-lang)
+source=("geas-$pkgver.tar.gz::https://github.com/choice404/geas/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('7e9248ea5fe1705799240463828b914147849f2e834303fa42418d620dfdde5f')
+
+build() {
+  cd "geas-$pkgver"
+  make compiler runtime
+}
+
+check() {
+  cd "geas-$pkgver"
+  make test-lang test-std
+}
+
+package() {
+  cd "geas-$pkgver"
+  make DESTDIR="$pkgdir" PREFIX=/usr install
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/geas/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/geas/README.md"
+  install -Dm644 spec.md "$pkgdir/usr/share/doc/geas/spec.md"
+}

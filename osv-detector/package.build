@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=osv-detector
+pkgver=0.16.2
+pkgrel=1
+pkgdesc="Auditing tool for detecting vulnerabilities"
+arch=(x86_64)
+url="https://github.com/G-Rath/osv-detector"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/G-Rath/osv-detector.git#commit=31d64a0c2ac1ffd0813758d68d9392982c463011")
+sha256sums=('SKIP')
+
+prepare() {
+  cd osv-detector
+  go mod download -modcacherw
+}
+
+build() {
+  cd osv-detector
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X=main.version=$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd osv-detector
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

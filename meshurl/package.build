@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=meshurl
+pkgver=0.6.2
+pkgrel=1
+pkgdesc="A Meshtastic channel configuration URL encoder and decoder written in Rust"
+arch=(x86_64)
+url="https://github.com/ogarcia/meshurl"
+license=(GPL-3.0-or-later)
+depends=(libgcc)
+makedepends=(git rust)
+source=("meshurl::git+https://github.com/ogarcia/meshurl.git#tag=$pkgver")
+b2sums=('f76a2e0d625676e75db50600f0a6f6e444fa08cfa10a6c4fe4460b6ce2d2a708efe3092a862f2fea5d16b60204cbb08e79c29e7c3ab4dcee238de0c3686e03af')
+
+prepare() {
+  cd meshurl
+  cargo fetch --locked
+}
+
+build() {
+  cd meshurl
+  cargo build --frozen --release --target-dir=target
+}
+
+package() {
+  install -Dm755 "$srcdir/meshurl/target/release/meshurl" "$pkgdir/usr/bin/meshurl"
+  install -Dm644 "$srcdir/meshurl/README.md" "$pkgdir/usr/share/doc/meshurl/README.md"
+}

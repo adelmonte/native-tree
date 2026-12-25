@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=openvaf-reloaded
+pkgver=r747.d878f55
+pkgrel=1
+pkgdesc="Continuation of OpenVAF - A Next-generation VerilogA Compiler - OSDI >= 4 support"
+arch=(x86_64)
+url="https://github.com/OpenVAF/OpenVAF-Reloaded"
+license=(GPL-3.0-or-later)
+depends=(glibc libgcc llvm-libs)
+makedepends=(git cargo clang llvm lld python)
+optdepends=('python: For running verilogae to obtain equations of compact models')
+provides=(openvaf-r)
+options=('!lto')
+source=("openvaf-reloaded::git+https://github.com/OpenVAF/OpenVAF-Reloaded#commit=d878f5519b1767b64c6ebeb4d67e29e7cd46e60b")
+b2sums=('02859461ee3ac8455cc23aded48d34c308e8f7c51a2d1bd140a4070f9bc220d79010b1afeef500bef3d4d3c094f2fa9a65a99ecf9a7453faacb7da7e1058c340')
+
+prepare() {
+  cd openvaf-reloaded
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd openvaf-reloaded
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd openvaf-reloaded
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd openvaf-reloaded
+  install -Dm755 target/release/openvaf-r -t "$pkgdir/usr/bin/"
+  install -Dm755 target/release/verilogae -t "$pkgdir/usr/bin/"
+  install -Dm644 target/release/libverilogae.so -t "$pkgdir/usr/lib/openvaf-reloaded/"
+  install -Dm644 target/release/libverilogae_py.so -t "$pkgdir/usr/lib/openvaf-reloaded/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/openvaf-reloaded/"
+}

@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=perl-http-request-ascgi
+pkgver=1.2
+pkgrel=1
+pkgdesc="Set up a CGI environment from an HTTP::Request"
+arch=(any)
+url="https://metacpan.org/dist/HTTP-Request-AsCGI"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(
+  perl
+  perl-carp
+  perl-class-accessor
+  perl-http-message
+  perl-io
+  perl-test-simple
+  perl-uri
+)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/F/FL/FLORA/HTTP-Request-AsCGI-$pkgver.tar.gz")
+sha256sums=('945bfb07c6d1af52773fb7845ba62e3a74111b35cbd2d5e43ef8319e55acbcea')
+
+build() {
+  cd "HTTP-Request-AsCGI-$pkgver"
+  unset PERL_MM_OPT PERL5LIB PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  perl Makefile.PL NO_PACKLIST=1 NO_PERLLOCAL=1
+  make
+}
+
+check() {
+  export PERL_MM_USE_DEFAULT=1
+  cd "HTTP-Request-AsCGI-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  cd "HTTP-Request-AsCGI-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+}

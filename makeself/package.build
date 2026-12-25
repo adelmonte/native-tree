@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=makeself
+pkgver=2.7.1
+pkgrel=1
+pkgdesc="Utility to create self-extracting packages"
+arch=(any)
+url="https://makeself.io/"
+license=(GPL-2.0-or-later)
+depends=(bash)
+optdepends=(
+  'gzip: compression support'
+  'bzip2: compression support'
+  'pbzip2: compression support'
+  'xz: compression support'
+  'lzop: compression support (lzo)'
+  'lz4: compression support'
+  'zstd: compression support'
+  'pigz: compression support'
+  'gnupg: encryption support'
+  'openssl: encryption support'
+  'ncompress: compression support'
+  'tar: archive support'
+)
+source=("makeself-release-$pkgver.tar.gz::https://github.com/megastep/makeself/archive/release-$pkgver.tar.gz")
+sha256sums=('96843e5db70da71dcb3cb594a6899886043f115e9205c6b5ca2f26000389514e')
+
+prepare() {
+  cd makeself
+  sed -e 's|^HEADER=.*|HEADER=/usr/share/makeself/makeself-header.sh|' -i makeself.sh
+}
+
+package() {
+  cd makeself
+  install -Dm644 README.md -t "$pkgdir/usr/share/makeself/"
+  install -Dm644 makeself.1 -t "$pkgdir/usr/share/man/man1/"
+  install -Dm755 makeself.sh "$pkgdir/usr/bin/makeself"
+  install -Dm755 makeself-header.sh -t "$pkgdir/usr/share/makeself/"
+}

@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: prometheus-wireguard-exporter
+
+pkgname=prometheus-wireguard-exporter
+pkgver=3.6.6
+pkgrel=1
+pkgdesc="A Prometheus exporter for WireGuard, written in Rust."
+arch=(x86_64)
+url="https://github.com/MindFlavor/prometheus_wireguard_exporter"
+license=(MIT)
+depends=(wireguard-tools)
+makedepends=(cargo rust)
+source=("prometheus-wireguard-exporter-$pkgver.tar.gz::https://static.crates.io/crates/prometheus_wireguard_exporter/prometheus_wireguard_exporter-$pkgver.crate")
+sha512sums=('81b6fa1b0fa0bef17a97d841b2fe42c88a80d4c5d0bca8d82aaf24e24b2eeefdac6e283c729aabc9c0c0420d5277d2bd0e733054ed286346f3db166c32858a8a')
+
+prepare() {
+  cd prometheus_wireguard_exporter-$pkgver
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd prometheus_wireguard_exporter-$pkgver
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd prometheus_wireguard_exporter-$pkgver
+  cargo test --locked --offline
+}
+
+package() {
+  cd prometheus_wireguard_exporter-$pkgver
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

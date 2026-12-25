@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=salmon2
+pkgver=2.14.0
+pkgrel=1
+pkgdesc="Highly-accurate & wicked fast transcript-level quantification from RNA-seq reads using lightweight alignments (v2)"
+arch=(x86_64)
+url="https://combine-lab.github.io/salmon/"
+license=(BSD-3-Clause)
+depends=(glibc bzip2 xz)
+makedepends=(cargo)
+provides=(salmon)
+conflicts=(salmon salmon-cpp)
+options=('!emptydirs' '!lto')
+source=("salmon2-$pkgver.tar.gz::https://github.com/COMBINE-lab/salmon/archive/v$pkgver.tar.gz")
+sha256sums=('a16d021ec33a3954a084414a55803df9b05943181f32e0cc4255d431f3fb69e2')
+
+prepare() {
+  cd "salmon-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "salmon-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd "salmon-$pkgver"
+  install -Dm755 target/release/salmon "$pkgdir/usr/bin/salmon"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/salmon2/LICENSE"
+}

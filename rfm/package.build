@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=rfm
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="Command-line interface to perform file management on RepRapFirmware based devices."
+arch=(any)
+url="https://github.com/wilriker/rfm"
+license=(MIT)
+makedepends=(go)
+source=("https://github.com/wilriker/rfm/archive/v$pkgver.tar.gz")
+sha256sums=('9eeef7ed740313020566e311cf88cf00cc1b704b16295eb2f2fdea46c679905a')
+
+prepare() {
+  cd "rfm-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "rfm-$pkgver"
+  go build -o rfm cmd/rfm/main.go
+}
+
+package() {
+  cd "rfm-$pkgver"
+  install -Dm755 rfm "$pkgdir/usr/bin/rfm"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/rfm/LICENSE"
+}

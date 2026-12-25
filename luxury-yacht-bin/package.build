@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=luxury-yacht-bin
+pkgver=2.1.1
+pkgrel=1
+pkgdesc="Cross-platform GUI desktop app for managing Kubernetes clusters"
+arch=(x86_64)
+url="https://luxury-yacht.app"
+license=(GPL-3.0-only)
+depends=(gtk4 webkitgtk-6.0)
+provides=(luxury-yacht)
+conflicts=(luxury-yacht)
+options=('!emptydirs' '!strip')
+source=(
+  "LICENSE::https://raw.githubusercontent.com/luxury-yacht/app/v$pkgver/LICENSE"
+  "https://github.com/luxury-yacht/app/releases/download/v${pkgver}/luxury-yacht_v${pkgver}_linux_amd64.deb"
+)
+sha256sums=(
+  'f817886ee6bb65ed3098a7987b1e9781653d15c71f85589ce0d2af663c66d373'
+  '0c0c41eb2d864b547045a3ffc8677ad4cc3bbc0f360887346955ab7a1ce065aa'
+)
+
+package() {
+  bsdtar -xf data.tar.* -C "$pkgdir/"
+  install -Dm755 "$pkgdir/usr/local/bin/luxury-yacht" "$pkgdir/usr/bin/luxury-yacht"
+  rm -rf "$pkgdir/usr/local"
+  sed -i 's|/usr/local/bin/|/usr/bin/|' "$pkgdir/usr/share/applications/luxury-yacht.desktop"
+  install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/luxury-yacht-bin/LICENSE"
+}

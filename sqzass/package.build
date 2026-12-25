@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=sqzass
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="A static site generator written in Rust"
+arch=(x86_64)
+url="https://github.com/sqzer-x/sqzass"
+license=(MIT)
+depends=(glibc libgcc)
+makedepends=(cargo)
+options=('!lto')
+source=("sqzass-$pkgver.tar.gz::https://github.com/sqzer-x/sqzass/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('a68262010c3e4b8ada884edaa174025d1b605376be26673ea6d44c926cee3dc9')
+
+prepare() {
+  cd "sqzass-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "sqzass-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "sqzass-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "sqzass-$pkgver"
+  install -Dm755 target/release/sqzass -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/sqzass/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/sqzass/"
+}

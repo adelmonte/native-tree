@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=bruteforce-salted-openssl
+pkgver=1.5.0
+pkgrel=1
+pkgdesc="Try to find the password of file encrypted with OpenSSL"
+arch=(x86_64)
+url="https://github.com/glv2/bruteforce-salted-openssl"
+license=(GPL-3.0-or-later)
+depends=(glibc openssl)
+makedepends=(git autoconf automake libtool)
+source=("git+https://github.com/glv2/bruteforce-salted-openssl.git#commit=30b272ec518e0f21b2409126e2e27fd1642d2319")
+sha256sums=('SKIP')
+
+build() {
+  cd bruteforce-salted-openssl
+  autoreconf -fi
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd bruteforce-salted-openssl
+  make DESTDIR="$pkgdir" install
+}

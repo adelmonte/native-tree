@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=wt-zig
+pkgver=0.4.8
+pkgrel=1
+pkgdesc="Git worktree manager with organized directory structure"
+arch=(x86_64)
+url="https://github.com/douglas/wt-zig"
+license=(AGPL-3.0-or-later)
+depends=(glibc git)
+makedepends=(zig)
+provides=(wt)
+conflicts=(wt)
+source=("wt-zig-$pkgver.tar.gz::https://github.com/douglas/wt-zig/archive/v$pkgver.tar.gz")
+sha256sums=('195e61ab777a99c0356ee80d2feefdb032eb8de4dd34feeda994ce8be38fd77c')
+
+build() {
+  cd "wt-zig-$pkgver"
+  zig build -Doptimize=ReleaseSafe -Dversion="$pkgver" --prefix build --cache-dir \
+    "$srcdir/zig-cache" --global-cache-dir "$srcdir/zig-global-cache"
+}
+
+check() {
+  cd "wt-zig-$pkgver"
+  zig build test --cache-dir "$srcdir/zig-cache" --global-cache-dir "$srcdir/zig-global-cache"
+}
+
+package() {
+  cd "wt-zig-$pkgver"
+  install -Dm755 build/bin/wt "$pkgdir/usr/bin/wt"
+}

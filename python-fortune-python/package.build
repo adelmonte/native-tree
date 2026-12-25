@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-fortune-python
+pkgver=1.1.2
+pkgrel=1
+pkgdesc="A simple self-contained clone of fortune."
+arch=(any)
+url="https://codeberg.org/jamesansley/fortune"
+license=(Apache-2.0)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+noextract=(fortune-python-1.1.2.tar.gz)
+source=("fortune-python-$pkgver.tar.gz::https://codeberg.org/jamesansley/fortune/archive/v$pkgver.tar.gz")
+sha256sums=('d582fc7a36c8c146e7f0622be277cb2ea35bffc5524a91c3c1ba920399c71e9d')
+
+prepare() {
+  mkdir -p "fortune-python-$pkgver"
+  bsdtar xf "fortune-python-$pkgver.tar.gz" --strip-components 1 -C "fortune-python-$pkgver"
+}
+
+build() {
+  cd "fortune-python-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "fortune-python-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

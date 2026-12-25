@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=elephant
+pkgver=2.22.1
+pkgrel=1
+pkgdesc="general purpose datasource and executor"
+arch=(x86_64)
+url="https://github.com/abenz1267/elephant"
+license=(GPL)
+makedepends=(go)
+source=("https://github.com/abenz1267/elephant/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('3d1d0d4c55ae531fa3f06406b96504b5165a0d7b53523d1f8351d9d93e457f44')
+
+prepare() {
+  cd "elephant-$pkgver/cmd/elephant"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "elephant-$pkgver/cmd/elephant"
+  go build '-ldflags=-s -w' -buildvcs=false -x -o elephant -trimpath
+}
+
+package() {
+  cd "elephant-$pkgver/cmd/elephant"
+  install -Dm755 elephant -t "$pkgdir/usr/bin"
+  cd ../../
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/elephant"
+}

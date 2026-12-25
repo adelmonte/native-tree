@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytools
+pkgver=2026.1.1
+pkgrel=1
+pkgdesc="A collection of tools for Python"
+arch=(any)
+url="https://github.com/inducer/pytools"
+license=(MIT)
+depends=(python python-platformdirs python-siphash24 python-typing_extensions)
+makedepends=(git python-build python-hatchling python-installer)
+optdepends=('python-numpy: NumPy-related functionality')
+source=("https://files.pythonhosted.org/packages/source/p/pytools/pytools-$pkgver.tar.gz")
+sha256sums=('260e0d88c9a903c65cfe34fbe818764f44a3f96e722e1a3645ce4d596add22b1')
+
+build() {
+  cd pytools-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pytools-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

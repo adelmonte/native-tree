@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=procs
+pkgver=0.14.12
+pkgrel=1
+pkgdesc="A modern replacement for ps written in Rust"
+arch=(x86_64)
+url="https://github.com/dalance/procs"
+license=(MIT)
+depends=(libgcc glibc)
+makedepends=(cargo asciidoctor rust git)
+source=("git+https://github.com/dalance/procs.git#commit=8ad5da5ef0c33a7c9dbe30625548469f88e824d8")
+sha256sums=('SKIP')
+
+prepare() {
+  cd $pkgname
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd $pkgname
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd $pkgname
+  cargo test --locked --offline
+}
+
+package() {
+  cd $pkgname
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 img/procs.png "$pkgdir"/usr/share/pixmaps/procs.png
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

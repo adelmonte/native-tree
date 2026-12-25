@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=python-flanker
+pkgver=0.9.16
+pkgrel=1
+pkgdesc="Mailgun MIME and email parsing library"
+arch=(any)
+url="https://github.com/mailgun/flanker"
+license=(Apache-2.0)
+depends=(
+  python
+  python-attrs
+  python-chardet
+  python-cryptography
+  python-idna
+  python-ply
+  python-regex
+  python-six
+  python-standard-imghdr
+  python-tld
+  python-webob
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://github.com/mailgun/flanker/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('df9df81eada6035a857ff49f3a131c372b3519baa40f57949ef6f377936f7be4')
+
+build() {
+  cd "flanker-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "flanker-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-flanker/LICENSE"
+}

@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=quick-lookup
+pkgver=2.1.2
+pkgrel=1
+pkgdesc="Simple GTK dictionary application powered by Wiktionary"
+arch=(any)
+url="https://github.com/johnfactotum/quick-lookup"
+license=(GPL-3.0-or-later)
+depends=(gjs gtk4 libadwaita webkitgtk-6.0)
+makedepends=(meson)
+source=("quick-lookup-$pkgver.tar.gz::https://github.com/johnfactotum/quick-lookup/archive/$pkgver.tar.gz")
+sha256sums=('040d3570e5799396ef728402242ab06d8b7dfda4f365a5ae9d20e28d95c4f701')
+
+prepare() {
+  cd "quick-lookup-$pkgver"
+  sed -i "s/2.1.0/$pkgver/g" meson.build
+}
+
+build() {
+  buildbot-meson "quick-lookup-$pkgver" build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

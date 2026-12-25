@@ -1,0 +1,22 @@
+# Maintainer: adelmonte
+
+pkgname=xremap-gnome-bin
+pkgver=0.15.21
+pkgrel=1
+pkgdesc="Dynamic key remapper for X11 and Wayland (Gnome Wayland Version)"
+arch=(x86_64)
+url="https://github.com/k0kubun/xremap"
+license=(MIT)
+provides=(xremap)
+source=("xremap-gnome-bin-$pkgver-x86_64.zip::https://github.com/k0kubun/xremap/releases/download/v$pkgver/xremap-linux-x86_64-gnome.zip")
+sha256sums=('2a3915d1855e05947850a43a0c4ee2a2c66ecf58c567dc6f1c04e36cdea3871a')
+
+package() {
+  ./xremap --completions zsh > zsh_completions
+  ./xremap --completions fish > fish_completions
+  ./xremap --completions bash > bash_completions
+  install -Dm644 zsh_completions "$pkgdir/usr/share/zsh/site-functions/_xremap"
+  install -Dm644 fish_completions "$pkgdir/usr/share/fish/vendor_completions.d/xremap.fish"
+  install -Dm644 bash_completions "$pkgdir/usr/share/bash-completion/completions/xremap"
+  install -Dm755 xremap "$pkgdir/usr/bin/xremap"
+}

@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=tauri-cli-prerelease
+pkgver=2.10.1
+pkgrel=1
+pkgdesc="Command line interface for building Tauri apps"
+arch=(x86_64)
+url="https://tauri.app"
+license=(Apache-2.0 MIT)
+depends=(
+  gcc-libs
+  cargo
+  gcc
+  webkit2gtk-4.1
+  curl
+  wget
+  file
+  openssl
+  appmenu-gtk-module
+  libappindicator-gtk3
+  librsvg
+)
+provides=('tauri-cli=2.10.1')
+conflicts=(tauri-cli)
+source=("tauri-cli-$pkgver.tar.gz::https://crates.io/api/v1/crates/tauri-cli/$pkgver/download")
+sha512sums=('ad6e0f8defe589753887d708d1f6122b357b29ed99401df6ddfc64d21ca1bc350de5f9f7c9dfa328485334aa65ec3102654366380b701fac656f2ae027e8c247')
+
+prepare() {
+  cd "tauri-cli-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "tauri-cli-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export CFLAGS=' -ffat-lto-objects'
+  cargo build --offline --locked --release
+}
+
+package() {
+  cd "tauri-cli-$pkgver"
+  install -Dm755 target/release/cargo-tauri -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE_MIT -t "$pkgdir/usr/share/licenses/tauri-cli-prerelease/"
+  install -Dm644 LICENSE_APACHE-2.0 -t "$pkgdir/usr/share/licenses/tauri-cli-prerelease/"
+}

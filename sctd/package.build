@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=sctd
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="A daemon to change the display color temperature based on time of day"
+arch=(x86_64)
+url="https://github.com/amir/sctd"
+license=(custom)
+depends=(gcc-libs libx11 libxrandr)
+makedepends=(cargo)
+source=("sctd-$pkgver.tar.gz::https://github.com/amir/sctd/archive/$pkgver.tar.gz")
+sha512sums=('f281dbccee7fd187333259049d7b39be41a1c6fc62a5dbccbcc49cdef95884e963c0747fce49502a2bb6d57f574e255896543a6cfb4cdcbd2ba3c70371b8d8de')
+
+prepare() {
+  cd "sctd-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "sctd-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd "sctd-$pkgver"
+  install -Dm755 -T target/release/sctd "$pkgdir/usr/bin/sctd"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/sctd"
+}

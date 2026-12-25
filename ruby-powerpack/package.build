@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-powerpack
+pkgver=0.1.3
+pkgrel=1
+pkgdesc="A few useful extensions to core Ruby classes"
+arch=(any)
+url="https://github.com/bbatsov/powerpack"
+license=(MIT)
+depends=(ruby)
+makedepends=(rubygems ruby-rdoc)
+options=('!emptydirs')
+source=("https://github.com/bbatsov/powerpack/archive/v$pkgver/powerpack-$pkgver.tar.gz")
+sha256sums=('0fe44e577de75ca6b2cbc037fe468a26fec428afe4fda90ca6bdbc118e9dc2df')
+
+prepare() {
+  cd "powerpack-$pkgver"
+  sed -i 's|git ls-files|find|' powerpack.gemspec
+  sed -i 's/%r{^(test|spec|features)\/}/%r{^\\.\/(test|spec|features)\/}/' powerpack.gemspec
+  sed -i /yard/d powerpack.gemspec
+  sed -i /yard/d Rakefile
+  sed -i /YARD/,+3d Rakefile
+}
+
+build() {
+  cd "powerpack-$pkgver"
+  gem build powerpack.gemspec
+}
+
+package() {
+  cd "powerpack-$pkgver"
+  gem install --local --ignore-dependencies --no-user-install -i "$pkgdir/$(gem env gemdir)" -n \
+    "$pkgdir/usr/bin" "powerpack-$pkgver.gem"
+  rm -rf "$pkgdir/$(gem env gemdir)/cache"
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/ruby-powerpack/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ruby-powerpack/README.md"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/ruby-powerpack/CHANGELOG.md"
+}

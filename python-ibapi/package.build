@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=python-ibapi
+pkgver=10.47.01
+pkgrel=1
+pkgdesc="Python IB API"
+arch=(any)
+url="https://interactivebrokers.github.io/tws-api"
+license=(custom)
+depends=(python python-protobuf)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://interactivebrokers.github.io/downloads/twsapi_macunix.1047.01.zip")
+sha256sums=('832bf9c8fbcd2d95dc278d42dd51be8dc64aae67d4c11c5f2ff0297d9ee087e3')
+
+build() {
+  cd IBJts/source/pythonclient
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd IBJts/source/pythonclient
+  python -m installer --destdir="$pkgdir" --compile-bytecode=2 dist/*.whl
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-betterspy
+pkgver=0.1.6
+pkgrel=1
+pkgdesc="Show sparsity patterns of sparse matrices"
+arch=(any)
+url="https://github.com/nschloe/betterspy"
+license=(GPL-3.0-or-later)
+depends=(python-matplotlib python-scipy python-pypng)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=('python-networkx: for creation of graphs')
+source=("betterspy-$pkgver.tar.gz::https://github.com/nschloe/betterspy/archive/v$pkgver.tar.gz")
+sha512sums=('322045cdf95a260ef55c478aa9c20b75a2294b8e8843d7cc76de969de4e597ea1a5f45b61b661b901a5f35a4f83f7bc1e3b350d4f8a49ae7bfb827d23d76aa8a')
+
+prepare() {
+  sed -i s/purepng/pypng/ "betterspy-$pkgver/setup.cfg"
+}
+
+build() {
+  cd "betterspy-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "betterspy-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/python-betterspy"
+}

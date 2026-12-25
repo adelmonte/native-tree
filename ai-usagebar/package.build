@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=ai-usagebar
+pkgver=1.62.0
+pkgrel=1
+pkgdesc="Omarchy/Waybar widgets + TUI for tracking multi-provider AI plan usage"
+arch=(x86_64)
+url="https://github.com/akitaonrails/ai-usagebar"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo git nasm)
+optdepends=(
+  'waybar: status bar that hosts the widget'
+  'libnotify: desktop notifications on hard auth failures'
+)
+conflicts=(ai-usagebar-bin)
+options=('!lto')
+source=("ai-usagebar-$pkgver.tar.gz::https://github.com/akitaonrails/ai-usagebar/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('03c1757946f602870cccb3d18999cab123d459a6ba7380542a4f55ad2f1dfc36')
+
+prepare() {
+  cd "ai-usagebar-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "ai-usagebar-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "ai-usagebar-$pkgver"
+  cargo test --frozen --release
+}
+
+package() {
+  cd "ai-usagebar-$pkgver"
+  install -Dm755 target/release/ai-usagebar -t "$pkgdir/usr/bin/"
+  install -Dm755 target/release/ai-usagebar-tui -t "$pkgdir/usr/bin/"
+  install -Dm644 config.example.toml -t "$pkgdir/usr/share/ai-usagebar/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/ai-usagebar/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ai-usagebar/LICENSE"
+}

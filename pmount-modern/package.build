@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=pmount-modern
+pkgver=0.10.0_dbus
+pkgrel=1
+pkgdesc="Modernized pmount with D-Bus, PolicyKit, and systemd integration"
+arch=(x86_64)
+url="https://github.com/zHappySnake/pmount-modern"
+license=(GPL-3.0-or-later)
+choices=("+polkit: ask for root's rights through polkit")
+depends=(dbus dbus-glib glib2 $(pick polkit polkit) systemd util-linux util-linux-libs)
+makedepends=(cmake meson pkgconf)
+optdepends=('cryptsetup: LUKS support' 'ntfs-3g: NTFS mounting via ntfs-3g')
+provides=(pmount)
+conflicts=(pmount)
+backup=(etc/pmount.allow etc/pmount.conf)
+source=("pmount-modern-$pkgver.tar.gz::https://github.com/zHappySnake/pmount-modern/archive/refs/tags/0.10.0-dbus.tar.gz")
+sha256sums=('2c2a57149c009bc93feea045bfae7d867672692a1fc08434639baf6261f418c2')
+
+build() {
+  buildbot-meson pmount-modern-0.10.0-dbus build -Ddbus=enabled $(pick polkit -Dpolkit=enabled -Dpolkit=disabled) -Dsystemd=enabled \
+    -Dmount-prog=/usr/bin/mount -Dumount-prog=/usr/bin/umount \
+    -Dcryptsetup-prog=/usr/bin/cryptsetup -Dmount-ntfs-3g=/usr/bin/mount.ntfs-3g \
+    -Dfsck-prog=/usr/bin/fsck -Dlosetup-prog=/usr/bin/losetup --prefix=/usr --sysconfdir=/etc \
+    --sharedstatedir=/var/lib
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir" --no-rebuild
+}

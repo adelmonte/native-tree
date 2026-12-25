@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-google-re2
+pkgver=1.1.20261208
+pkgrel=1
+pkgdesc="Python bindings for re2"
+arch=(x86_64)
+url="https://github.com/google/re2"
+license=(BSD-3-Clause)
+depends=(glibc libgcc libstdc++ python re2)
+makedepends=(git python-build python-installer python-setuptools python-wheel pybind11)
+source=("https://files.pythonhosted.org/packages/source/g/google-re2/google_re2-$pkgver.tar.gz")
+sha256sums=('5698d1fd7936d13267d16234db874856c8b8ee85764b9537cfc7d4c09ef82951')
+
+build() {
+  cd google_re2-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd google_re2-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

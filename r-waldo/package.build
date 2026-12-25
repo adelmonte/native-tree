@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=r-waldo
+pkgver=0.6.2
+pkgrel=1
+pkgdesc="Anything to ‘POSIXct’ or ‘Date’ Converter"
+arch=(any)
+url="https://cran.r-project.org/package=waldo"
+license=(MIT)
+depends=('r>=4.0' r-cli 'r-diffobj>=0.3.4' r-glue 'r-rlang>=1.1.0')
+optdepends=(r-bit64 r-r6 r-s7 'r-testthat>=3.0.0' r-withr r-xml2)
+source=("https://cloud.r-project.org/src/contrib/waldo_$pkgver.tar.gz")
+b2sums=('fe4bd4b98135cb652b57999e314f3af81fb515375dbae5457e6b3632887236a90329df7a46914ce572fcceddd745ec364df226c1863ea0d51d904ef0e4944410')
+
+build() {
+  mkdir -p "$srcdir/build/"
+  R CMD INSTALL "waldo_$pkgver.tar.gz" -l "$srcdir/build/"
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership "$srcdir/build/waldo" "$pkgdir/usr/lib/R/library"
+  if [[ -f waldo/LICENSE ]]; then
+    install -Dm644 waldo/LICENSE "$pkgdir/usr/share/licenses/r-waldo/LICENSE"
+  fi
+}

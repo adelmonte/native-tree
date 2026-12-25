@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=smartsvn
+pkgver=14.5.1
+pkgrel=1
+pkgdesc="A Subversion (SVN) GUI client"
+arch=(any)
+url="https://www.smartsvn.com"
+license=(LicenseRef-custom)
+depends=(java-runtime desktop-file-utils hunspell-dictionary hicolor-icon-theme)
+source=(
+  "https://www.smartsvn.com/downloads/smartsvn/smartsvn-linux-14_5_1.tar.gz"
+  "smartsvn.desktop"
+)
+sha256sums=(
+  'c856b2abff75d5bd80ed2db620858845758b3ad2db86aa4fcfaf4c56adef5f41'
+  '2ec8aeb231618f209372ba4a3295b2d6ad8470c1dd2e4e6d7951bcb9cafb2ca3'
+)
+
+package() {
+  install -d "$pkgdir/usr/share/licenses/smartsvn"
+  mv smartsvn/licenses/* "$pkgdir/usr/share/licenses/smartsvn"
+  rmdir smartsvn/licenses
+  ln -s /opt/smartsvn/license.html "$pkgdir/usr/share/licenses/smartsvn"
+  rm -rf smartsvn/jre
+  install -d "$pkgdir/opt"
+  mv smartsvn "$pkgdir/opt/smartsvn"
+  install -Dm644 smartsvn.desktop "$pkgdir/usr/share/applications/smartsvn.desktop"
+  install -d "$pkgdir/usr/share/icons/hicolor"
+  cd "$pkgdir/usr/share/icons/hicolor"
+  for _size in 32 48 64 128 256; do
+    install -d "${_size}x$_size/apps"
+    ln -s "/opt/smartsvn/bin/smartsvn-$_size.png" "${_size}x$_size/apps/smartsvn.png"
+  done
+  chmod 755 "$pkgdir/opt/smartsvn/bin/smartsvn.sh"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/smartsvn/bin/smartsvn.sh "$pkgdir/usr/bin/smartsvn"
+  ln -s /usr/share/hunspell "$pkgdir/opt/smartsvn/dictionaries"
+}

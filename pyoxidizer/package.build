@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=pyoxidizer
+pkgver=0.22.0
+pkgrel=1
+pkgdesc="A modern Python application packaging and distribution tool"
+arch=(x86_64)
+url="https://github.com/indygreg/PyOxidizer"
+license=(MIT)
+depends=(gcc-libs openssl zlib)
+makedepends=(cargo python3)
+source=("pyoxidizer-$pkgver.tar.gz::https://github.com/indygreg/PyOxidizer/archive/pyoxidizer/$pkgver.tar.gz")
+sha512sums=('f3c6a0cf658069b77bcc4ac914e8099ce63199daa723122189506d6cdd6f42bf0cd1a3cfd113eca9a0ae14d89de93a0e07d0d3f4cfadfe124c854af565f50a09')
+
+prepare() {
+  cd "PyOxidizer-pyoxidizer-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "PyOxidizer-pyoxidizer-$pkgver"
+  cargo build --offline --bin pyoxidizer --release --locked
+}
+
+package() {
+  cd "PyOxidizer-pyoxidizer-$pkgver"
+  install -Dm755 target/release/pyoxidizer -t "$pkgdir/usr/bin"
+}

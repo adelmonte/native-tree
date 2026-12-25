@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=raifetch
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="A Superfast (<5ms) and feature rich System Information Fetch Tool written in Rust"
+arch=(x86_64)
+url="https://github.com/Prithiv-0/raifetch"
+license=(GPL3)
+makedepends=(cargo rust)
+source=("raifetch-$pkgver.tar.gz::https://github.com/Prithiv-0/raifetch/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('5b8b16b8cc0dccaa7ac5b5af47097c85b560f6e6eb14e34300bfdb2e55f40574')
+
+prepare() {
+  cd "raifetch-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "raifetch-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  cd "raifetch-$pkgver"
+  install -Dm755 target/release/raifetch "$pkgdir/usr/bin/raifetch"
+  install -Dm644 config/default.toml "$pkgdir/etc/raifetch/config.toml.example"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/raifetch/LICENSE"
+}

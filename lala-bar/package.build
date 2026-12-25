@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=lala-bar
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="A bar with layershell"
+arch=(x86_64)
+url="https://github.com/Decodetalkers/lala-bar"
+license=(MIT)
+makedepends=(git ninja meson rust)
+options=('!lto')
+source=("lala-bar-v$pkgver.tar.gz::https://github.com/Decodetalkers/lala-bar/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('31df78953370ab0d68a8cd5072b0ed9464701e20a8a040e7756ee433def22024')
+
+build() {
+  cd "lala-bar-$pkgver"
+  meson setup -Dprefix=/usr -Dbuildtype=release build
+  meson compile -C build
+}
+
+package() {
+  cd "lala-bar-$pkgver"
+  DESTDIR="$pkgdir" ninja -C build install
+}

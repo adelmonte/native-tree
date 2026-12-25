@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=spotube-bin
+pkgver=6.2.0
+pkgrel=1
+pkgdesc="Open source, plugin powered music streaming client"
+arch=(x86_64)
+url="https://spotube.org"
+license=(AGPL-3.0-or-later)
+depends=(
+  libglvnd-glx
+  libvlc
+  vlc-plugins-base
+  vlc-plugin-ffmpeg
+  vlc-plugin-gnutls
+  vlc-plugin-pulse
+  webkit2gtk-4.1
+  gtk3
+  glib2
+  dbus
+  alsa-lib
+  libglvnd
+  fontconfig
+  freetype2
+  libx11
+  libxext
+  libxi
+  libxrender
+  libxtst
+  zlib
+)
+provides=(spotube)
+conflicts=(spotube)
+options=('!strip')
+source=("https://github.com/team-spotube/spotube/releases/download/v$pkgver/spotube-linux-$pkgver-x86_64.tar.xz")
+sha256sums=('14de5a811391370278c4598a095fef094cb54bed28b1e34a25fc83d1c81b799a')
+
+package() {
+  cd "spotube-linux-$pkgver-x86_64"
+  install -d "$pkgdir/opt" "$pkgdir/usr/bin" "$pkgdir/usr/share"
+  cp -a app "$pkgdir/opt/spotube"
+  cp -a share/. "$pkgdir/usr/share/"
+  ln -s /opt/spotube/spotube "$pkgdir/usr/bin/spotube"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/spotube-bin/LICENSE"
+}

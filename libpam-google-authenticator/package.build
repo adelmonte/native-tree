@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=libpam-google-authenticator
+pkgver=1.11
+pkgrel=1
+pkgdesc="PAM module for google authenticator app"
+arch=(x86_64)
+url="https://github.com/google/google-authenticator-libpam"
+license=(Apache)
+depends=(pam)
+makedepends=(git)
+optdepends=('qrencode: scannable QR codes for google auth phone app')
+source=("git+https://github.com/google/google-authenticator-libpam.git#commit=016774b0b75ee8f5e80028998d386de762ba1697")
+sha256sums=('SKIP')
+
+build() {
+  cd google-authenticator-libpam
+  autoreconf -fi
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd google-authenticator-libpam
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

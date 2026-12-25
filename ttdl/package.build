@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=ttdl
+pkgver=6.2.5
+pkgrel=1
+pkgdesc="Terminal ToDo List, a CLI tool to manage todo lists in todo.txt format."
+arch=(x86_64)
+url="https://github.com/VladimirMarkelov/ttdl"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo)
+options=('!lto')
+source=("ttdl-$pkgver.tar.gz::https://github.com/VladimirMarkelov/ttdl/archive/v$pkgver.tar.gz")
+b2sums=('ee79180cfe02600215f65d9aad73d8b92b89882b3586b17581bca52fdfb31f3173f838d36f09b782c50ddb2e182cf3b7b06b5e3625e019b3e935e602bbbf6e57')
+
+prepare() {
+  cd "ttdl-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "ttdl-$pkgver"
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  cd "ttdl-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "ttdl-$pkgver"
+  install -Dm755 target/release/ttdl "$pkgdir/usr/bin/ttdl"
+  install -Dm644 ttdl.toml "$pkgdir/etc/ttdl.toml"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ttdl/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ttdl/LICENSE"
+}

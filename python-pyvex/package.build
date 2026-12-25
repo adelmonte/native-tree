@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyvex
+pkgver=10.0.6
+pkgrel=1
+pkgdesc="Python bindings for Valgrind's VEX IR"
+arch=(x86_64)
+url="https://github.com/angr/pyvex"
+license=('BSD-2-Clause AND GPL-2.0-only')
+depends=(glibc python python-bitstring python-cffi)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-scikit-build-core
+  python-wheel
+  cmake
+)
+source=("https://files.pythonhosted.org/packages/source/p/pyvex/pyvex-$pkgver.tar.gz")
+sha256sums=('d62941eb515bffdc90fa852381a36d644fd2216fd8a2059556184b3d1ba693c8')
+
+build() {
+  cmake -B build -S pyvex-$pkgver \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd pyvex-$pkgver
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

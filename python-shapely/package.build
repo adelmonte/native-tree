@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-shapely
+pkgver=2.2.0
+pkgrel=1
+pkgdesc="Manipulation and analysis of geometric objects in the Cartesian plane"
+arch=(x86_64)
+url="https://pypi.python.org/pypi/Shapely"
+license=(BSD)
+depends=(geos python)
+makedepends=(python-build python-installer meson-python python-numpy cython meson)
+optdepends=('python-numpy: for shapely.vectorized submodule')
+source=("https://files.pythonhosted.org/packages/source/s/shapely/shapely-$pkgver.tar.gz")
+sha256sums=('e8865e553d874a1ec4a032057ea81fca9def37b188cd8fb550af3b3480b3f88c')
+
+build() {
+  buildbot-meson shapely-$pkgver build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  cd shapely-$pkgver
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=python-vapor-steam
+pkgver=1.7.0
+pkgrel=1
+pkgdesc="TUI program to check the ProtonDB compatibility of all the games of a Steam user"
+arch=(any)
+url="https://github.com/TabulateJarl8/vapor"
+license=(GPLv3)
+depends=(
+  python-aiohttp
+  python-rich
+  python-textual
+  python-platformdirs
+  python-linkify-it-py
+)
+makedepends=(python-build python-installer python-poetry-core python-wheel)
+checkdepends=(python-pytest python-pytest-asyncio)
+source=("https://files.pythonhosted.org/packages/source/v/vapor_steam/vapor_steam-$pkgver.tar.gz")
+sha512sums=('17d3181f416f98aac5165630db034019c0a1afd684076adcfd9d9aa644300659a3101920287365f6bd41f8dd56e96f81c4a923779c86d16f151c1daa3e516fa0')
+
+build() {
+  cd "vapor_steam-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "vapor_steam-$pkgver"
+  pytest
+}
+
+package() {
+  cd "vapor_steam-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

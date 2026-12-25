@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=perl-unicode-stringprep
+pkgver=1.105
+pkgrel=1
+pkgdesc="Preparation of Internationalized Strings (RFC 3454)"
+arch=(any)
+url="https://search.cpan.org/dist/Unicode-Stringprep/"
+license=(GPL PerlArtistic)
+depends=(perl)
+makedepends=('perl-module-build>=0.42')
+checkdepends=(perl-test-nowarnings)
+provides=(
+  'perl-unicode-stringprep-bidi=1.105'
+  'perl-unicode-stringprep-mapping=1.105'
+  'perl-unicode-stringprep-prohibited=1.105'
+  'perl-unicode-stringprep-unassigned=1.105'
+)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/C/CF/CFAERBER/Unicode-Stringprep-$pkgver.tar.gz")
+sha256sums=('e6bebbc58408231fd1317db9102449b3e7da4fa437e79f637382d36313efd011')
+
+build() {
+  cd Unicode-Stringprep-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Unicode-Stringprep-$pkgver
+  make test
+}
+
+package() {
+  cd Unicode-Stringprep-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

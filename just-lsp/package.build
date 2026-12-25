@@ -1,0 +1,53 @@
+# Maintainer: adelmonte
+
+pkgname=just-lsp
+pkgver=0.13.1
+pkgrel=1
+pkgdesc="A language server for just"
+arch=(x86_64)
+url="https://github.com/terror/just-lsp"
+license=(CC0-1.0)
+depends=(glibc # libc.so libm.so
+         libgcc libgcc_s.so)
+makedepends=(cargo)
+_archive="$pkgname-$pkgver"
+source=("$url/archive/refs/tags/$pkgver/$_archive.tar.gz")
+sha512sums=('0075860257fb6980ece455d8cb55d538aa68264115e080d2203a2aa6e29cd9d2a83b8c6b7e7c05a5b643b4ac771d0d94f21549ef916e9e45c9b92b2bfc01ad94')
+b2sums=('5830aab3c8aaf3ba5f3237b779489566e5f61d9a1b38563e9af1e5f56cdbcdc75e2656f79d10aa1b2bee4e6f4a99132f175abcc5730a22616c13c06c60afeca1')
+
+_srcenv() {
+  cd "$_archive"
+  export CARGO_HOME="$srcdir"
+  export CARGO_PROFILE_RELEASE_DEBUG=2
+  export CARGO_PROFILE_RELEASE_STRIP=false
+  export CARGO_PROFILE_RELEASE_LTO=true
+  export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
+  export CARGO_PROFILE_RELEASE_OPT_LEVEL=3
+  CFLAGS+=' -ffat-lto-objects'
+}
+
+prepare() {
+  _srcenv
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  _srcenv
+  cargo build --frozen --release
+}
+
+check() {
+  _srcenv
+  local skipped=(
+    # Test does not panic as expected because we're testing the release profile
+    tree_walker::tests::find_unknown_kind
+  )
+  cargo test --frozen --release -- ${skipped[@]/#/--skip }
+}
+
+package() {
+  cd $_archive
+  install -vDm 755 -t "$pkgdir/usr/bin/" "target/release/$pkgname"
+  install -vDm 644 -t "$pkgdir/usr/share/doc/$pkgname/" README.md
+  install -vDm 644 -t "$pkgdir/usr/share/licenses/$pkgname/" LICENSE
+}

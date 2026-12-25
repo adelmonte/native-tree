@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=osc2midi
+pkgver=0.2.5
+pkgrel=1
+pkgdesc="A highly flexible and configurable OSC to JACK MIDI (and back) bridge"
+arch=(x86_64)
+url="https://github.com/ssj71/osc2midi"
+license=(GPL-3.0-only)
+depends=(glibc jack liblo)
+makedepends=(cmake git)
+source=("git+https://github.com/ssj71/osc2midi.git#commit=f48748377eff4302d034eb360d7607af4166c3ef")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S $pkgname \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd $pkgname
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

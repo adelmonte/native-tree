@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=perl-test-mocktime-hires
+pkgver=0.08
+pkgrel=1
+pkgdesc="Replaces actual time with simulated high resolution tim"
+arch=(any)
+url="https://metacpan.org/dist/Test-MockTime-HiRes"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(perl perl-test-mocktime)
+makedepends=(perl-module-build-tiny)
+checkdepends=(perl-test-class perl-test-requires)
+options=('!emptydirs')
+source=("perl-test-mocktime-hires-$pkgver.tar.gz::https://cpan.metacpan.org/authors/id/T/TA/TARAO/Test-MockTime-HiRes-$pkgver.tar.gz")
+sha256sums=('5f49f7aef895d327dafdf2744f39c176c8ab0e4b8227d2d6e3de689a259bdec1')
+
+build() {
+  cd "Test-MockTime-HiRes-$pkgver"
+  unset PERL_MB_OPT PERL5LIB PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  export MODULEBUILDRC=/dev/null
+  perl Build.PL --create_packlist=0
+  ./Build
+}
+
+check() {
+  export PERL_MM_USE_DEFAULT=1
+  export MODULEBUILDRC=/dev/null
+  cd "Test-MockTime-HiRes-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  ./Build test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export MODULEBUILDRC=/dev/null
+  cd "Test-MockTime-HiRes-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  ./Build install --installdirs=vendor --destdir="$pkgdir"
+}

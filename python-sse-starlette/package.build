@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-sse-starlette
+pkgver=4.0.1
+pkgrel=1
+pkgdesc="SSE plugin for Starlette"
+arch=(any)
+url="https://github.com/sysid/sse-starlette"
+license=(BSD-3-Clause)
+depends=(python python-anyio python-starlette)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/s/sse-starlette/sse_starlette-$pkgver.tar.gz")
+sha256sums=('9c17694696fc98f91a5bf2b358c9e2d6c9269e44ad452f4f8feb5c124dcc9e38')
+
+build() {
+  cd sse_starlette-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd sse_starlette-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

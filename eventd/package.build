@@ -1,0 +1,52 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=eventd
+pkgver=0.30.0
+pkgrel=1
+pkgdesc="A small daemon to act on remote or local events"
+arch=(x86_64)
+url="https://www.eventd.org"
+license=(GPL3 LGPL3 MIT)
+choices=('+systemd: report to systemd and its log'
+         'introspection: use from other languages, through GObject introspection')
+depends=(
+  'cairo>=1.12.0'
+  gdk-pixbuf2
+  'glib2>=2.66.0'
+  glib-networking
+  pango
+  $(pick systemd systemd-libs)
+  libxcb
+  'libxkbcommon>=0.4.1'
+  libxkbcommon-x11
+  util-linux
+  xcb-util
+  xcb-util-wm
+)
+makedepends=(git meson pkg-config ninja libxslt docbook-xsl $(pick introspection gobject-introspection))
+optdepends=(
+  'avahi: DNS-SD support'
+  'gssdp: SSDP support'
+  'librsvg: SVG images support'
+  'libsoup3: WebSocket support'
+)
+options=('!strip')
+source=("https://www.eventd.org/download/eventd/eventd-$pkgver.tar.xz")
+sha256sums=('77f8feaf745817c86e6e712d5082b7ac73445330f1e8c6c80143584ab96ca91d')
+
+build() {
+  cd "eventd-$pkgver"
+  meson "$srcdir/build" --prefix=/usr $(pick systemd -Dsystemd=true -Dsystemd=false) $(pick introspection -Dgobject-introspection=true -Dgobject-introspection=false) \
+    -Dnd-wayland=false -Dim=false -Dsound=false
+  ninja -C "$srcdir/build"
+}
+
+check() {
+  LC_ALL=C ninja -C "$srcdir/build" test
+}
+
+package() {
+  DESTDIR="$pkgdir" ninja -C "$srcdir/build" install
+}

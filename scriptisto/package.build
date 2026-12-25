@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=scriptisto
+pkgver=2.2.0
+pkgrel=1
+pkgdesc="A language-agnostic \"shebang interpreter\" that enables you to write scripts in compiled languages"
+arch=(x86_64)
+url="https://github.com/igor-petruk/scriptisto"
+license=(Apache)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("scriptisto-$pkgver.tar.gz::https://github.com/igor-petruk/scriptisto/archive/v$pkgver.tar.gz")
+sha256sums=('192d20885b563eeaf66766695314ab3e2711dc10c44f938aeeee6271e9720397')
+
+prepare() {
+  cd "scriptisto-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "scriptisto-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "scriptisto-$pkgver"
+  install -Dm755 target/release/scriptisto -t "$pkgdir/usr/bin"
+}

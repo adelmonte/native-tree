@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=retoc
+pkgver=0.1.5
+pkgrel=1
+pkgdesc="Convert Unreal Engine IoStore (.utoc/.ucas) containers to/from legacy .pak format"
+arch=(x86_64)
+url="https://github.com/trumank/retoc"
+license=(MIT)
+depends=(libgcc zlib)
+makedepends=(cargo git)
+source=("retoc-$pkgver.tar.gz::https://github.com/trumank/retoc/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('77db43389db898a5dbc0046fa266bcf1a318a45958a774a36060ea854f9141f3')
+
+prepare() {
+  cd "retoc-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "retoc-$pkgver"
+  export CARGO_TARGET_DIR=target
+  unset CFLAGS CXXFLAGS LDFLAGS RUSTFLAGS
+  cargo build --offline --release --bin retoc
+}
+
+package() {
+  cd "retoc-$pkgver"
+  install -Dm755 target/release/retoc "$pkgdir/usr/bin/retoc"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/retoc/"
+}

@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=bitclk
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="A terminal binary clock with runtime toggle between binary and normal modes"
+arch=(x86_64)
+url="https://github.com/heyifan142857/bitclk"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("bitclk-$pkgver.tar.gz::https://github.com/heyifan142857/bitclk/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('8b2fd7f87b8672a8f3bff7fa7f172f8bd480b3bd9581343019e43ddad4b74709')
+
+prepare() {
+  cd "bitclk-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "bitclk-$pkgver"
+  cargo build --offline --release --locked
+}
+
+check() {
+  cd "bitclk-$pkgver"
+  cargo test --offline --release --locked
+}
+
+package() {
+  cd "bitclk-$pkgver"
+  install -Dm755 target/release/bitclk "$pkgdir/usr/bin/bitclk"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/bitclk/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/bitclk/LICENSE"
+}

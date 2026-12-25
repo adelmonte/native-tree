@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=dong
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="A striking clock on your computer"
+arch=(x86_64)
+url="https://gitlab.com/TuTiuTe/dong"
+license=(GPL-3.0-only)
+depends=(alsa-lib glibc gcc-libs)
+makedepends=(cargo)
+options=('!lto')
+source=("https://gitlab.com/TuTiuTe/dong/-/archive/v$pkgver/dong-v$pkgver.tar.gz")
+sha256sums=('4d5fe142771350b992b8e95eb91d12ac24c7d5d2af2178ad223cf674c7469562')
+
+prepare() {
+  cd "dong-v$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "dong-v$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd "dong-v$pkgver"
+  install -Dm755 target/release/dong -t "$pkgdir/usr/bin/"
+  install -Dm644 daemon/systemd/dong.service "$pkgdir/etc/systemd/user/dong.service"
+  install -Dm644 desktop-entry/org.mitsyped.dong.desktop \
+    "$pkgdir/usr/share/applications/org.mitsyped.dong.desktop"
+  install -Dm644 desktop-entry/icons/hicolor/128x128/apps/dong.png \
+    "$pkgdir/usr/share/icons/hicolor/128x128/apps/dong.png"
+  install -Dm644 desktop-entry/icons/hicolor/64x64/apps/dong.png \
+    "$pkgdir/usr/share/icons/hicolor/64x64/apps/dong.png"
+  install -Dm644 desktop-entry/icons/hicolor/32x32/apps/dong.png \
+    "$pkgdir/usr/share/icons/hicolor/32x32/apps/dong.png"
+  install -Dm644 desktop-entry/icons/hicolor/16x16/apps/dong.png \
+    "$pkgdir/usr/share/icons/hicolor/16x16/apps/dong.png"
+  install -Dm644 desktop-entry/icons/hicolor/scalable/apps/dong.svg \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/dong.svg"
+  install -Dm644 desktop-entry/icons/hicolor/symbolic/apps/dong.svg \
+    "$pkgdir/usr/share/icons/hicolor/symbolic/apps/dong.svg"
+}

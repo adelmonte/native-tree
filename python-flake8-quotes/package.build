@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-flake8-quotes
+pkgver=3.4.0
+pkgrel=1
+pkgdesc="Flake8 lint for quotes"
+arch=(any)
+url="https://github.com/zheller/flake8-quotes"
+license=(MIT)
+depends=(flake8)
+makedepends=(python-build python-installer python-wheel python-setuptools)
+checkdepends=(python-pytest)
+source=("python-flake8-quotes-$pkgver.tar.gz::https://github.com/zheller/flake8-quotes/archive/$pkgver.tar.gz")
+sha256sums=('3d372716b21b3885a387e7f4fd0669833e0863cf69dd1262db06a58da1ae1417')
+
+build() {
+  cd "flake8-quotes-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "flake8-quotes-$pkgver"
+  PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -k 'not test_stdin'
+}
+
+package() {
+  cd "flake8-quotes-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-flake8-quotes/LICENSE"
+}

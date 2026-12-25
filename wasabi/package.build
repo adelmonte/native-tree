@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=wasabi
+pkgver=1.0.4
+pkgrel=1
+pkgdesc="A modern and fast real-time MIDI player written in Rust."
+arch=(x86_64)
+url="https://github.com/BlackMIDIDevs/wasabi"
+license=(GPL-3.0-only)
+depends=(alsa-lib gcc-libs glibc)
+makedepends=(cargo-nightly cmake git shaderc openssl rust)
+source=("wasabi-$pkgver.tar.gz::https://github.com/BlackMIDIDevs/wasabi/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('bfed0862cc865e410bce15c1dc24ad126eb4a7028bf54d3884e56e650bf7da6fb9d906d6d2d4ea6e81ac4bf88933bf102c5b9facae7e1fe2651dc029ec691b89')
+
+prepare() {
+  cd "wasabi-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "wasabi-$pkgver"
+  export CFLAGS="$CFLAGS -ffat-lto-objects"
+  export RUSTFLAGS="$RUSTFLAGS --remap-path-prefix $srcdir=src"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CFLAGS="$CFLAGS -ffat-lto-objects"
+  export RUSTFLAGS="$RUSTFLAGS --remap-path-prefix $srcdir=src"
+  export CARGO_TARGET_DIR=target
+  cd "wasabi-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  install -Dm755 "$srcdir/wasabi-$pkgver/target/release/wasabi" "$pkgdir/usr/bin/wasabi"
+  install -Dm644 "$srcdir/wasabi-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/wasabi/LICENSE"
+}

@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=faustlive
+pkgver=2.5.22
+pkgrel=1
+pkgdesc="Faust prototyping environment"
+arch=(x86_64)
+url="https://github.com/grame-cncm/faustlive"
+license=(GPL-3.0-only)
+choices=('+qt: a Qt window')
+depends=(
+  hicolor-icon-theme
+  $(pick qt qt6-base)
+  libasound.so
+  libcurl.so
+  libfaust.so
+  libHTTPDFaust.so
+  libjack.so
+  libmicrohttpd.so
+  libOSCFaust.so
+  libsndfile.so
+)
+makedepends=(alsa-lib cmake faust jack libmicrohttpd libsndfile)
+source=("faustlive-$pkgver.tar.gz::https://github.com/grame-cncm/faustlive/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('a69c795c6a9bb6a4533bd965fc2b3a2da4ef0684a496ef67ddc52fb850bd7b8b')
+
+prepare() {
+  cd "faustlive-$pkgver"
+  rm -r Resources/Libs
+  ln -s /usr/share/faust Resources/Libs
+  make -C Resources application.qrc
+}
+
+build() {
+  cmake -B build -S "faustlive-$pkgver/Build" -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr $(pick qt -DQT6=ON -DQT6=OFF) -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

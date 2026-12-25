@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=brother-hl-l3220cw
+pkgver=3.5.1
+pkgrel=1
+pkgdesc="CUPS driver for Brother HL-L3220CW"
+arch=(x86_64)
+url="http://solutions.brother.com/linux/en_us/"
+license=('custom:brother commercial license')
+depends=(cups)
+source=("https://download.brother.com/welcome/dlf105743/hll3220cwpdrv-$pkgver-1.i386.rpm")
+sha256sums=('229197fb5b5e5f58570f129f681df617c1297117354ee71c07ce16c081988fe3')
+
+package() {
+  install -d "$pkgdir/opt/brother"
+  cp -R "$srcdir/opt/brother" "$pkgdir/opt"
+  cp "$srcdir/opt/brother/Printers/hll3220cw/lpd/x86_64/"* "$pkgdir/opt/brother/Printers/hll3220cw/lpd"
+  rm -rf "$pkgdir/opt/brother/Printers/hll3220cw/lpd/"{i686,x86_64}
+  install -d "$pkgdir/usr/lib/cups/filter/"
+  ln -s /opt/brother/Printers/hll3220cw/cupswrapper/brother_lpdwrapper_hll3220cw \
+    "$pkgdir/usr/lib/cups/filter/brother_lpdwrapper_hll3220cw"
+  install -d "$pkgdir/usr/share/cups/model/Brother"
+  ln -s /opt/brother/Printers/hll3220cw/cupswrapper/brother_hll3220cw_printer_en.ppd \
+    "$pkgdir/usr/share/cups/model/Brother"
+  ln -s /opt/brother/Printers/hll3220cw/inf "$pkgdir/opt/brother/Printers/hll3220cw/lpd/"
+}

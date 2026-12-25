@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=pybar-bin
+pkgver=2.3.0
+pkgrel=1
+pkgdesc="Statusbar for Sway and Hyprland"
+arch=(x86_64)
+url="https://github.com/thnikk/pybar"
+license=(MIT)
+depends=(gtk4-layer-shell)
+optdepends=(
+  'libpulse: for volume module'
+  'libvirt: for virtual machine module'
+  'git: for git module'
+  'docker: for docker module'
+  'networkmanager: for network module'
+)
+provides=(pybar)
+conflicts=(pybar)
+source=("pybar-bin-$pkgver.zip::https://github.com/thnikk/pybar/releases/download/v$pkgver/pybar-arch.zip")
+sha256sums=('ba0a34c76643cdff92b2a6b96b4df8db79aaa39a99ec50d16662e941d45aad7c')
+
+package() {
+  install -d "$pkgdir/opt/pybar"
+  cp -dr --no-preserve=ownership "$srcdir/_internal" "$pkgdir/opt/pybar/"
+  install -Dm755 "$srcdir/pybar" "$pkgdir/opt/pybar/pybar"
+  install -d "$pkgdir/usr/bin"
+  ln -sf /opt/pybar/pybar "$pkgdir/usr/bin/pybar"
+  install -Dm644 "$srcdir/_internal/LICENSE" "$pkgdir/usr/share/licenses/pybar-bin/LICENSE"
+}

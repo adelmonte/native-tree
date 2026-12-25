@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-onepasswordconnectsdk
+pkgver=2.1.1
+pkgrel=1
+pkgdesc="Python SDK for 1Password Connect"
+arch=(any)
+url="https://github.com/1Password/connect-sdk-python"
+license=(MIT)
+depends=(python python-dateutil python-httpx)
+makedepends=(python-build python-installer python-poetry python-wheel)
+checkdepends=(python-pytest python-pytest-asyncio python-pytest-cov python-respx)
+source=("https://github.com/1Password/connect-sdk-python/archive/v$pkgver/onepasswordconnectsdk-$pkgver.tar.gz")
+sha256sums=('fe32f3ad72c8265cf9d80fc3dafa579523035cee893aead706a8eef0bed7ac7d')
+
+build() {
+  cd "connect-sdk-python-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "connect-sdk-python-$pkgver"
+  pytest
+}
+
+package() {
+  cd "connect-sdk-python-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/python-onepasswordconnectsdk/README.md"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/python-onepasswordconnectsdk/CHANGELOG.md"
+  install -Dm644 USAGE.md "$pkgdir/usr/share/doc/python-onepasswordconnectsdk/USAGE.md"
+  install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/python-onepasswordconnectsdk/LICENSE"
+}

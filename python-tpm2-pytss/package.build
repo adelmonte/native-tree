@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=python-tpm2-pytss
+pkgver=3.0.0
+pkgrel=1
+pkgdesc="Python bindings for tpm2-tss"
+arch=(x86_64)
+url="https://github.com/tpm2-software/tpm2-pytss"
+license=(BSD-2-Clause)
+depends=(
+  glibc
+  python
+  python-asn1crypto
+  python-cffi
+  python-cryptography
+  python-packaging
+  python-yaml
+  tpm2-tss
+)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-pkgconfig
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/t/tpm2-pytss/tpm2_pytss-$pkgver.tar.gz")
+sha256sums=('c193cf1908b482f93c4aa464132920fe3a37d4b9d802e267974ff2dfe37d4433')
+
+build() {
+  cd tpm2_pytss-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd tpm2_pytss-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

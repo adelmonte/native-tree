@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-sqlcipher3
+pkgver=0.6.2
+pkgrel=1
+pkgdesc="Python 3 bindings for SQLCipher"
+arch=(x86_64)
+url="https://github.com/coleifer/sqlcipher3"
+license=(Zlib)
+depends=(python glibc openssl)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://github.com/coleifer/sqlcipher3/archive/refs/tags/$pkgver/python-sqlcipher3-$pkgver.zip")
+sha256sums=('9cac69722c0e6f22782a3864dc710bf7a3159a6c39a5de59de093badc9cc8707')
+
+prepare() {
+  cd "sqlcipher3-$pkgver"
+  sed -i /conan/d pyproject.toml
+  sed -i /sys.path.insert/d tests/__main__.py
+}
+
+build() {
+  cd "sqlcipher3-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "sqlcipher3-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-sqlcipher3"
+}

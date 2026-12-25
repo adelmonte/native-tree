@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=python-weaviate-client
+pkgver=4.25.1
+pkgrel=1
+pkgdesc="A python native client for easy interaction with a Weaviate instance."
+arch=(any)
+url="https://github.com/weaviate/weaviate-python-client"
+license=(BSD-3-Clause)
+depends=(
+  python
+  python-httpx
+  python-validators
+  python-authlib
+  python-pydantic
+  python-grpcio
+  python-protobuf
+  python-deprecation
+)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+  python-setuptools-scm
+)
+optdepends=(weaviate)
+source=("python-weaviate-client::git+https://github.com/weaviate/weaviate-python-client#commit=112476f7?signed")
+sha256sums=('890b127498457307bcfe2cb7e87fbeb43fed88ff779cd8920e56ecc13bee66e2')
+validpgpkeys=('968479A1AFF927E37D1A566BB5690EEEBB952194')
+
+build() {
+  cd python-weaviate-client
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd python-weaviate-client
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -d "$pkgdir/usr/share/licenses/python-weaviate-client/"
+  ln -s \
+    "$(python -c 'import site; print(site.getsitepackages()[0])')/weaviate_client-$pkgver.dist-info/licenses/LICENSE" \
+    "$pkgdir/usr/share/licenses/python-weaviate-client/"
+}

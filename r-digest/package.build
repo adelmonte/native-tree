@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=r-digest
+pkgver=0.6.39
+pkgrel=1
+pkgdesc="Create Compact Hash Digests of R Objects"
+arch=(x86_64)
+url="https://cran.r-project.org/package=digest"
+license=(GPL-2.0-or-later)
+depends=(google-crc32c libblake3 r xxhash zlib)
+optdepends=(r-simplermarkdown r-tinytest r-rbenchmark)
+source=("https://cran.r-project.org/src/contrib/digest_$pkgver.tar.gz")
+b2sums=('fc9010cf2080a4ead658205d40625fe4d40ae0a9bdcf7a28d1f18a5a85ee3eacf5b4ace69094a90f9478a28050bf2c1dd7a096144ac53b68e8a0870eaf71dcf3')
+
+prepare() {
+  cd digest/src
+  rm -r crc32c
+  rm blake3* crc32.* crc32c* xxhash.* z*
+  sed -i s/digest_crc32/crc32/ digest.c
+  sed -e 's|PKG_CPPFLAGS = -I.|PKG_CPPFLAGS = -I/usr/include/crc32c -I.|' -e \
+    '2 a PKG_LIBS = -lblake3 -lcrc32c -lxxhash -lz' -i Makevars
+}
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build digest
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/digest "$pkgdir/usr/lib/R/library"
+}

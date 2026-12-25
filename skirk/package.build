@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=skirk
+pkgver=0.1.60
+pkgrel=1
+pkgdesc="Socks over Google Drive"
+arch=(any)
+url="https://github.com/ShahabSL/Skirk"
+license=(MIT)
+makedepends=(git go make)
+source=("git+https://github.com/ShahabSL/Skirk.git#tag=v$pkgver")
+sha256sums=('f8c24ae19d15e38e9cdb586ccccdefc56c7434590b57ad4cb565407150fc7c43')
+
+prepare() {
+  cd Skirk
+  go mod download -modcacherw
+}
+
+build() {
+  cd Skirk
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  mkdir -p bin
+  go build -o bin/skirk -buildmode=pie -trimpath -mod=readonly -modcacherw -ldflags \
+    "-linkmode external               -extldflags \"$LDFLAGS\"" ./cmd/skirk
+}
+
+package() {
+  cd Skirk
+  install -Dm755 bin/skirk "$pkgdir/usr/bin/skirk"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/skirk"
+  install -Dm755 bin/skirk "$pkgdir/usr/bin/skirk"
+}

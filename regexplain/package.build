@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=regexplain
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="A terminal UI for explaining and visualizing regular expressions, kindof like regex101."
+arch=(x86_64)
+url="https://github.com/kapilpokhrel/regexplain"
+license=(MIT)
+depends=(glibc libgcc)
+makedepends=(rust cargo)
+options=('!strip')
+source=("regexplain-x86_64-$pkgver::https://github.com/kapilpokhrel/regexplain/archive/v$pkgver.tar.gz")
+sha256sums=('523b716162a6912e54473b1c7eb87e37dddaea06c80b50203281e8d5da80dbcf')
+
+prepare() {
+  cd "regexplain-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "regexplain-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  cd "regexplain-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo test --frozen --release
+}
+
+package() {
+  cd "regexplain-$pkgver"
+  install -Dm755 target/release/regexplain "$pkgdir/usr/bin/regexplain"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/regexplain/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/regexplain/LICENSE"
+}

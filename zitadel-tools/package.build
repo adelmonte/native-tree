@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=zitadel-tools
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Helper tools for zitadel"
+arch=(x86_64)
+url="https://github.com/zitadel/zitadel-tools"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/zitadel/zitadel-tools.git#commit=efe2446696bb6f9b6ff10df4c8411b82c2ab6b24")
+sha256sums=('SKIP')
+
+prepare() {
+  cd zitadel-tools
+  go mod download -modcacherw
+}
+
+build() {
+  cd zitadel-tools
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X main.version=$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd zitadel-tools
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=python-tyro
+pkgver=1.0.17
+pkgrel=1
+pkgdesc="Strongly typed, zero-effort CLI interfaces"
+arch=(any)
+url="https://github.com/brentyi/tyro"
+license=(MIT)
+depends=(
+  python
+  python-msgspec
+  python-docstring-parser
+  python-pydantic
+  python-pytorch
+  python-typeguard
+  python-typing_extensions
+  python-attrs
+  python-yaml
+  python-universal_pathlib
+  python-shtab
+)
+makedepends=(python-build python-installer python-hatchling python-wheel)
+source=("tyro-$pkgver.tar.gz::https://github.com/brentyi/tyro/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('dc16e88e0016091771f8ff10b8c37698dea3f0373b1a5468a769f7cfe20bb319')
+
+build() {
+  cd "tyro-$pkgver/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "tyro-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/python-tyro/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-tyro/LICENSE"
+}

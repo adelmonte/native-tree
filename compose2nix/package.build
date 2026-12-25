@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=compose2nix
+pkgver=0.3.5
+pkgrel=1
+pkgdesc="Generate a NixOS config from a Docker Compose project"
+arch=(x86_64)
+url="https://github.com/aksiksi/compose2nix"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/aksiksi/compose2nix.git#commit=c1bd3eace9fc735b8e54ac4cf3ecd5e084d4f89d")
+sha256sums=('SKIP')
+
+prepare() {
+  cd compose2nix
+  go mod download -modcacherw
+}
+
+build() {
+  cd compose2nix
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd compose2nix
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

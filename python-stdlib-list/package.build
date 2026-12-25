@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=python-stdlib-list
+pkgver=0.12.0
+pkgrel=2
+pkgdesc="A list of Python Standard Libraries"
+arch=(any)
+url="https://github.com/pypi/stdlib-list"
+license=(MIT)
+depends=(python)
+makedepends=(git python-build python-installer python-flit-core)
+checkdepends=(python-pytest)
+source=("python-stdlib-list::git+https://github.com/pypi/stdlib-list#commit=v$pkgver")
+b2sums=('c017ad0067d39415551fb9ae6020965c07136faa0219dcd2880cdc6aecb58ff9191383902973c758b6e134606fb51a64c0ec35f3d8581e4cad4b14f0df95a9a2')
+
+prepare() {
+  cd python-stdlib-list
+  sed -i 's/,<4//' pyproject.toml
+}
+
+build() {
+  cd python-stdlib-list
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+check() {
+  cd python-stdlib-list
+  pytest -v
+}
+
+package() {
+  cd python-stdlib-list
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md{,.old} -t "$pkgdir/usr/share/doc/python-stdlib-list"
+  install -d "$pkgdir/usr/share/licenses/python-stdlib-list"
+  ln -s \
+    "$(python -c 'import site; print(site.getsitepackages()[0])')/stdlib_list-$pkgver.dist-info/LICENSE" \
+    "$pkgdir/usr/share/licenses/python-stdlib-list/LICENSE"
+}

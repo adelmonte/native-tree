@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=perl-pegex
+pkgver=0.75
+pkgrel=1
+pkgdesc="Acmeist PEG Parser Framework"
+arch=(any)
+url="https://metacpan.org/release/Pegex"
+license=(PerlArtistic GPL)
+depends=(perl-yaml-libyaml perl-file-sharedir-install perl-yaml-pp)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/I/IN/INGY/Pegex-$pkgver.tar.gz")
+sha256sums=('4dc8d335de80b25247cdb3f946f0d10d9ba0b3c34b0ed7d00316fd068fd05edc')
+
+build() {
+  cd Pegex-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Pegex-$pkgver
+  make test
+}
+
+package() {
+  cd Pegex-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

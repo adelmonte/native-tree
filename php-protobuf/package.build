@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=php-protobuf
+pkgver=5.37.0
+pkgrel=1
+pkgdesc="Google's language-neutral, platform-neutral, extensible mechanism for serializing structured data."
+arch=(x86_64)
+url="https://pecl.php.net/package/protobuf"
+license=(BSD-3-Clause)
+depends=(glibc php)
+backup=(etc/php/conf.d/protobuf.ini)
+source=("https://pecl.php.net/get/protobuf-$pkgver.tgz")
+sha256sums=('e22f2710dd60bbdf0083d19ce7e377e22ed0bb6f720a2f688e4e94ab2cfed032')
+
+build() {
+  cd "protobuf-$pkgver/"
+  phpize
+  ./configure --prefix=/usr
+  make
+}
+
+check() {
+  cd "protobuf-$pkgver/"
+  make test
+}
+
+package() {
+  cd "protobuf-$pkgver/"
+  make INSTALL_ROOT="$pkgdir" install
+  echo extension=protobuf.so > protobuf.ini
+  install -Dm644 protobuf.ini "$pkgdir/etc/php/conf.d/protobuf.ini"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/php-protobuf/LICENSE"
+}

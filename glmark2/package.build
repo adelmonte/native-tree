@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=glmark2
+pkgver=2023.01
+pkgrel=1
+pkgdesc="An OpenGL 2.0 and ES 2.0 benchmark"
+arch=(x86_64)
+url="https://github.com/glmark2/glmark2"
+license=(GPL3 custom:SGI)
+depends=(libjpeg-turbo libpng libgl systemd-libs)
+makedepends=(meson systemd wayland-protocols)
+source=("glmark2-$pkgver.tar.gz::https://github.com/glmark2/glmark2/archive/$pkgver.tar.gz")
+sha256sums=('8fece3fc323b643644a525be163dc4931a4189971eda1de8ad4c1712c5db3d67')
+
+build() {
+  buildbot-meson glmark2-$pkgver build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  cd glmark2-$pkgver
+  install -Dm644 COPYING COPYING.SGI -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=uplosi
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Upload OS images to cloud provider"
+arch=(x86_64)
+url="https://github.com/edgelesssys/uplosi"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/edgelesssys/uplosi.git#commit=0e3e5e14e00f49de79085ac18d1fb13a865006ff")
+sha256sums=('SKIP')
+
+prepare() {
+  cd uplosi
+  go mod download -modcacherw
+}
+
+build() {
+  cd uplosi
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X main.version=$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd uplosi
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

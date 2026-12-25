@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-python-arango
+pkgver=8.3.7
+pkgrel=1
+pkgdesc="Python Driver for ArangoDB"
+arch=(any)
+url="https://github.com/ArangoDB-Community/python-arango"
+license=(MIT)
+depends=(
+  python
+  python-importlib-metadata
+  python-requests
+  python-requests-toolbelt
+  python-packaging
+  python-pyjwt
+  python-setuptools
+  python-urllib3
+)
+makedepends=(python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/arangodb/python-arango.git#commit=0693f0d75a67c024fd7bf499fd66d16ea5b2e946")
+sha256sums=('SKIP')
+
+build() {
+  cd python-arango
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd python-arango
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

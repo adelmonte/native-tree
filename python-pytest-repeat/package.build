@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-repeat
+pkgver=0.9.4
+pkgrel=1
+pkgdesc="pytest plugin for repeating test execution"
+arch=(any)
+url="https://github.com/pytest-dev/pytest-repeat"
+license=(MPL-2.0)
+depends=(python-pytest)
+makedepends=(git python-build python-installer python-hatchling python-hatch-vcs)
+source=("https://files.pythonhosted.org/packages/source/p/pytest-repeat/pytest_repeat-$pkgver.tar.gz")
+sha256sums=('d92ac14dfaa6ffcfe6917e5d16f0c9bc82380c135b03c2a5f412d2637f224485')
+
+build() {
+  cd pytest_repeat-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pytest_repeat-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,60 @@
+# Maintainer: adelmonte
+
+pkgname=perl-math-anynum
+pkgver=0.42
+pkgrel=1
+pkgdesc="Math::AnyNum - arbitrary size precision for integers, rationals, floating-points and complex numbers."
+arch=(any)
+url="https://metacpan.org/release/Math-AnyNum"
+license=(Artistic2.0)
+depends=(
+  'perl-math-gmpq>=0.45'
+  'perl-math-gmpz>=0.39'
+  'perl-math-mpc>=1.07'
+  'perl-math-mpfr>=3.29'
+)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/T/TR/TRIZEN/Math-AnyNum-$pkgver.tar.gz")
+b2sums=('0ed88cd08256b3abbd498f38dcb6933e690b8ec8cc4c4fcfa97517c3891d05cd73a3ca8bd2ed577ee8f7ef6648b22015a2067e1e270fb18d7147cabb6862129b')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Math-AnyNum-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Math-AnyNum-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "Math-AnyNum-$pkgver"
+  make install
+  rm -r "$pkgdir/usr/lib"
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

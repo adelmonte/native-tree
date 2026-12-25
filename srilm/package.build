@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=srilm
+pkgver=1.7.3
+pkgrel=1
+pkgdesc="The SRI Language Modelling Toolkit"
+arch=(any)
+url="https://www.speech.sri.com/projects/srilm/"
+license=(custom)
+makedepends=(make git)
+conflicts=(kaldi-srilm)
+source=("git+https://github.com/dignissimus/SRILM#commit=d571a4424fb0cf08b29fbfccfddd092ea969eae3")
+sha256sums=('SKIP')
+
+build() {
+  make -C "$srcdir/SRILM" SRILM="$srcdir/SRILM"
+}
+
+package() {
+  install -d "$pkgdir/usr/bin"
+  for file in "$srcdir/SRILM/bin/"**/*; do
+    if [[ -f "$file" ]]; then
+      cp "$file" "$pkgdir/usr/bin/"
+    fi
+  done
+}

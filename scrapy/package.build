@@ -1,0 +1,61 @@
+# Maintainer: adelmonte
+
+pkgname=scrapy
+pkgver=2.20.0
+pkgrel=1
+pkgdesc="A fast high-level scraping and web crawling framework"
+arch=(any)
+url="https://scrapy.org"
+license=(BSD-3-Clause)
+depends=(
+  python
+  python-aiodns
+  python-aioftp
+  python-aiohttp
+  python-brotli
+  python-cryptography
+  python-cssselect
+  python-defusedxml
+  python-formerly
+  python-frostwork
+  python-itemadapter
+  python-itemloaders
+  python-lxml
+  python-packaging
+  python-parsel
+  python-platformdirs
+  python-protego
+  python-pydispatcher
+  python-pyopenssl
+  python-queuelib
+  python-service-identity
+  python-tldextract
+  python-twisted
+  python-w3lib
+  python-zope-interface
+)
+makedepends=(git python-build python-hatchling python-installer python-wheel)
+optdepends=(
+  'bpython: for ncurses support in cmdline'
+  'ipython: for enhanced support of the interactive scraping shell'
+  'python-anyio: for HTTPX download handler asyncio support'
+  'python-botocore: for various utils'
+  'python-colorlog: for colored logging'
+  'python-h2: for HTTP2 support'
+  'python-hpack: for HTTP2 streaming support'
+  'python-httpx2: for HTTPX download handler support'
+)
+source=("https://files.pythonhosted.org/packages/source/s/Scrapy/scrapy-$pkgver.tar.gz")
+sha256sums=('27af677573787a15800332f1998b3e05c48eb06f0e02c1702542e71ccd327b1a')
+
+build() {
+  cd scrapy-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd scrapy-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 extras/scrapy.1 "$pkgdir"/usr/share/man/man1/scrapy.1
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

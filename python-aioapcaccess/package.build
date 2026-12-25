@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-aioapcaccess
+pkgver=1.1.1
+pkgrel=1
+pkgdesc="Module for working with apcaccess"
+arch=(any)
+url="https://github.com/yuxincs/aioapcaccess"
+license=(MIT)
+depends=(python)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/yuxincs/aioapcaccess.git#commit=dffccefcafda67eda61ebbca595b5e549fc5a2b8")
+sha256sums=('SKIP')
+
+build() {
+  cd aioapcaccess
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd aioapcaccess
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

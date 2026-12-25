@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-brickschema
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="A library for working with the Brick ontology for buildings (brickschema.org)"
+arch=(x86_64)
+url="https://brickschema.org/"
+license=(BSD)
+depends=(python-owlrl python-pyshacl)
+makedepends=(python-build python-installer python-wheel python-hatchling)
+source=("https://files.pythonhosted.org/packages/source/b/brickschema/brickschema-$pkgver.tar.gz")
+sha512sums=('97a058c25d69cd4fb9eb22c2ac4880769b0c1f6b415b1d5b797e45fbd7ad5c0a28fef86724d37650d1f28c07e733351348173a958ce5d2621b438a0bc9bd687a')
+
+build() {
+  cd "brickschema-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "brickschema-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-brickschema"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/python-brickschema"
+}

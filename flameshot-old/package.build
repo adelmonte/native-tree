@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=flameshot-old
+pkgver=0.10.2
+pkgrel=1
+pkgdesc="Powerful yet simple to use screenshot software(The last version where non-English language translations work correctly)"
+arch=(x86_64)
+url="https://github.com/flameshot-org/flameshot"
+license=(GPL)
+depends=(qt5-svg hicolor-icon-theme)
+makedepends=(make qt5-tools cmake git)
+optdepends=(
+  'gnome-shell-extension-appindicator: for system tray icon if you are using Gnome'
+  'grim: for wlroots wayland support'
+  'xdg-desktop-portal: for wayland support, you will need the implementation for your wayland desktop environment'
+)
+provides=(flameshot)
+conflicts=(flameshot flameshot-git)
+source=("flameshot-$pkgver::git+https://github.com/flameshot-org/flameshot.git#commit=cda5a0f148ade1536d390ed988091848ecf62d13")
+sha256sums=('SKIP')
+
+build() {
+  cd "flameshot-$pkgver"
+  mkdir -p build
+  cd build
+  cmake .. -DCMAKE_INSTALL_PREFIX=/usr
+  make
+}
+
+package() {
+  cd "flameshot-$pkgver/build"
+  make DESTDIR="$pkgdir" install
+  rm -rf "$pkgdir/usr/share/zsh/"
+}

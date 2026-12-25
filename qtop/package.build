@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=qtop
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="A modern, responsive TUI system monitor written in Go"
+arch=(x86_64)
+url="https://github.com/QurieGLord/QTop"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+source=("qtop-$pkgver.tar.gz::https://github.com/QurieGLord/QTop/archive/master.tar.gz")
+sha256sums=('6a6190304e8d7d4f47ca82fad0c6cd31900a33320551ba71b1eb401e11b68109')
+
+prepare() {
+  cd QTop-master
+  go mod download -modcacherw
+}
+
+build() {
+  cd QTop-master
+  go build -o qtop ./cmd/qtop
+}
+
+package() {
+  cd QTop-master
+  install -Dm755 qtop "$pkgdir/usr/bin/qtop"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/qtop/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/qtop/LICENSE"
+}

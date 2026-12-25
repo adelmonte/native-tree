@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=perl-encode-detect
+pkgver=1.01
+pkgrel=1
+pkgdesc="An Encode::Encoding subclass that detects the encoding of data"
+arch=(any)
+url="https://metacpan.org/release/Encode-Detect"
+license=(GPL PerlArtistic)
+depends=(perl)
+makedepends=(perl-module-build)
+options=('!emptydirs' purge)
+source=("https://cpan.metacpan.org/authors/id/J/JG/JGMYERS/Encode-Detect-$pkgver.tar.gz")
+sha512sums=('cc9c81f716dcb61abb321abd84e4ebb95a674d9aa34c4265f58cace38f6d15ef4f2b8338190ae7d200672e047b795a30ce6155f9c1b1c424e25d962579b96224')
+
+build() {
+  cd "Encode-Detect-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  perl Makefile.PL
+  make
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "Encode-Detect-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_USE_DEFAULT=1
+  cd "Encode-Detect-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+}

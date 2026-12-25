@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=jjj
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="A modal interface for Jujutsu"
+arch=(x86_64)
+url="https://github.com/icorbrey/jjj"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("jjj-$pkgver.tar.gz::https://github.com/icorbrey/jjj/archive/v$pkgver.tar.gz")
+sha256sums=('012d111279821ca9c34bdb5d2562f3241cd9cac83f1239e33fd59ded3f2daff3')
+
+prepare() {
+  cd "jjj-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "jjj-$pkgver"
+  cargo build --release --frozen
+}
+
+check() {
+  cd "jjj-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "jjj-$pkgver"
+  install -Dm755 target/release/jjj "$pkgdir/usr/bin/jjj"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/jjj"
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/jjj"
+}

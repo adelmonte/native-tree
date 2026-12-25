@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=emitter
+pkgver=3.1
+pkgrel=1
+pkgdesc="High performance, distributed and low latency publish-subscribe platform"
+arch=(x86_64)
+url="https://emitter.io/"
+license=(AGPL-3.0-or-later)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/emitter-io/emitter.git#commit=996fa4af0e95b98804d312103b57474490e9c122")
+sha256sums=('SKIP')
+
+prepare() {
+  cd emitter
+  go mod download -modcacherw
+}
+
+build() {
+  cd emitter
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X github.com/emitter-io/emitter/internal/command/version.version=$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd emitter
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

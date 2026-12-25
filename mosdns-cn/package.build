@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=mosdns-cn
+pkgver=1.4.0
+pkgrel=1
+pkgdesc="A DNS forwarder"
+arch=(any)
+url="https://github.com/IrineSistiana/mosdns-cn"
+license=(GPL3)
+makedepends=(go)
+optdepends=(
+  'v2ray-domain-list-community: geosite.dat'
+  'v2ray-geoip: geoip.dat'
+  'v2ray-rules-dat-git: geosite.dat & geoip.dat'
+)
+source=("mosdns-cn-$pkgver.tar.gz::https://github.com/IrineSistiana/mosdns-cn/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('5e4f416cf7c83bb9f4b77c1946b829774d12b67757a9025490a85ae3d98eeee0')
+
+prepare() {
+  cd "mosdns-cn-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "mosdns-cn-$pkgver"
+  GOPATH="$srcdir/gopath" go build -trimpath -ldflags "-s -w -X main.version=$pkgver" .
+}
+
+package() {
+  cd "mosdns-cn-$pkgver"
+  install -Dm755 mosdns-cn "$pkgdir/usr/bin/mosdns-cn"
+}

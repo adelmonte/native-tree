@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=libmobi
+pkgver=0.12
+pkgrel=1
+pkgdesc="Library for handling Kindle formats of ebook documents"
+arch=(x86_64)
+url="https://github.com/bfabiszewski/libmobi"
+license=(LGPL-3.0-or-later)
+choices=('+xml: XML through libxml2')
+depends=($(pick xml libxml2) zlib)
+makedepends=(git)
+source=("libmobi::git+https://github.com/bfabiszewski/libmobi.git#tag=v$pkgver")
+b2sums=('489032cba7da8b10fb5829664350036f054c216f6abbae968681af978a66442b4a1d52beb3e9cc0acc9f8fd8c6581fb147d04f49774ad88c05e1191889c624b2')
+
+prepare() {
+  cd libmobi
+  ./autogen.sh
+}
+
+build() {
+  cd libmobi
+  ./configure --prefix=/usr --disable-static $(pick xml --with-libxml2 --without-libxml2) --with-zlib
+  make
+}
+
+check() {
+  cd libmobi
+  make test
+}
+
+package() {
+  cd libmobi
+  make DESTDIR="$pkgdir" install
+}

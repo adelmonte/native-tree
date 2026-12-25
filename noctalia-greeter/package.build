@@ -1,0 +1,51 @@
+# Maintainer: adelmonte
+
+pkgname=noctalia-greeter
+pkgver=1.7.3
+pkgrel=1
+pkgdesc="Minimal greetd greeter matching the look and feel of Noctalia Shell"
+arch=(x86_64)
+url="https://github.com/noctalia-dev/noctalia-greeter"
+license=(MIT)
+depends=(
+  bash
+  cairo
+  dbus
+  fontconfig
+  freetype2
+  glib2
+  glibc
+  greetd
+  libgcc
+  libglvnd
+  libinput
+  libjxl
+  librsvg
+  libstdc++
+  libwebp
+  libxkbcommon
+  libxml2
+  pango
+  tomlplusplus
+  wayland
+  wlroots0.20
+)
+makedepends=(git meson nlohmann-json stb wayland-protocols)
+optdepends=(
+  'noctalia: wallpaper and palette sync from Noctalia Shell'
+  'polkit: authorize appearance sync from Noctalia Shell'
+)
+provides=(greetd-greeter)
+source=("git+https://github.com/noctalia-dev/noctalia-greeter.git#commit=559bb9691e0ead9fecc19a7e6bc3dcb176ee10bf")
+sha256sums=('SKIP')
+
+build() {
+  buildbot-meson $pkgname build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  cd $pkgname
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

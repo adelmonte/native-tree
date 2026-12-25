@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=lcode-bin
+pkgver=v0.10.0
+pkgrel=1
+pkgdesc="An application of terminal write leetcode."
+arch=(x86_64)
+url="https://github.com/saying121/lcode"
+license=(Apache-2.0)
+depends=(dbus sqlite mdcat)
+optdepends=(gnome-keyring)
+provides=(lcode)
+source=("https://github.com/saying121/lcode/releases/download/$pkgver/lcode-$pkgver-x86_64-unknown-linux-gnu.tar.gz")
+sha256sums=('90511898130e92f0854ef85ab6cc47bddb24f4757e573533185409ee2157bda7')
+
+build() {
+  install -d completions
+  ./lcode --generate=zsh > completions/_lcode
+  ./lcode --generate=bash > completions/lcode.bash
+  ./lcode --generate=fish > completions/lcode.fish
+}
+
+package() {
+  install -Dm755 ./lcode "$pkgdir/usr/bin/lcode"
+  install -Dm644 completions/_lcode "$pkgdir/usr/share/zsh/site-functions/_lcode"
+  install -Dm644 completions/lcode.bash "$pkgdir/usr/share/bash-completion/completions/lcode"
+  install -Dm644 completions/lcode.fish "$pkgdir/usr/share/fish/vendor_completions.d/lcode.fish"
+}

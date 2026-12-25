@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-event_stream_parser
+pkgver=1.0.2
+pkgrel=1
+pkgdesc="Ruby gem for a lightweight, fully spec-compliant parser for the event stream format"
+arch=(x86_64)
+url="https://github.com/Shopify/event_stream_parser"
+license=(MIT)
+depends=(ruby rubygems)
+source=("ruby-event_stream_parser-$pkgver.tar.gz::https://github.com/Shopify/event_stream_parser/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('13e05afddf66bb6c34567c0c4dcee17671ae47be5da3e070ff0e2d9206476894')
+
+build() {
+  cd "event_stream_parser-$pkgver"
+  gem build event_stream_parser.gemspec
+}
+
+package() {
+  cd "event_stream_parser-$pkgver"
+  gem install --local --ignore-dependencies --no-user-install -i "$pkgdir/$(gem env gemdir)" -n \
+    "$pkgdir/usr/bin" "event_stream_parser-$pkgver.gem"
+  rm "$pkgdir/$(gem env gemdir)/cache/event_stream_parser-$pkgver.gem"
+  install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/ruby-event_stream_parser/LICENSE"
+}

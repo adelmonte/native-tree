@@ -1,0 +1,65 @@
+# Maintainer: adelmonte
+
+pkgname=postgresql-14-upgrade
+pkgver=14.17
+pkgrel=1
+pkgdesc="PostgreSQL build for migrating between major versions with pg_upgrade"
+arch=(x86_64)
+url="https://www.postgresql.org/"
+license=(PostgreSQL)
+choices=('systemd: report to systemd and its log'
+         'nls: other languages than English'
+         '+perl: Perl in it'
+         '+tcl: Tcl in it'
+         '+ldap: LDAP directories'
+         '+kerberos: Kerberos'
+         '+pam: log in through PAM'
+         '+zstd: Zstandard compression'
+         '+lz4: LZ4 compression'
+         'readline: edit its prompt with readline'
+         '+icu: Unicode through ICU')
+depends=(
+  'postgresql-libs>=14'
+  bash
+  gcc-libs
+  glibc
+  $(pick icu icu)
+  $(pick kerberos krb5)
+  $(pick ldap libldap)
+  libxml2
+  llvm-libs
+  $(pick lz4 lz4)
+  openssl
+  $(pick pam pam)
+  zlib
+  $(pick zstd zstd)
+  $(pick systemd systemd-libs)
+  $(pick readline readline)
+)
+makedepends=(clang llvm $(pick perl perl) python $(pick tcl tcl) $(pick nls gettext))
+optdepends=(
+  'perl: for PL/Perl support'
+  'python: for PL/Python 3 support'
+  'tcl: for PL/Tcl support'
+)
+source=("https://ftp.postgresql.org/pub/source/v$pkgver/postgresql-$pkgver.tar.bz2")
+b2sums=('e81c2416e69e3b31a69b5e8db32543c8aaff1b81f7163b3a204827d5ee4cffd08a5cc45bdc774a4ffd19d4b48dee5797842364bb9706ada945fd6ff415687486')
+
+build() {
+  cd "postgresql-$pkgver"
+  export CFLAGS=' -ffat-lto-objects'
+  ./configure --prefix=/opt/pgsql-14 --disable-rpath $(pick nls --enable-nls --disable-nls) --disable-tap-tests \
+    --enable-thread-safety $(pick kerberos --with-gssapi --without-gssapi) $(pick icu --with-icu --without-icu) $(pick ldap --with-ldap --without-ldap) --with-libxml --without-libxslt \
+    --with-llvm $(pick lz4 --with-lz4 --without-lz4) --with-openssl $(pick pam --with-pam --without-pam) $(pick perl --with-perl --without-perl) --with-python $(pick readline --with-readline --without-readline) \
+    --with-system-tzdata=/usr/share/zoneinfo $(pick systemd --with-systemd --without-systemd) $(pick tcl --with-tcl --without-tcl) --with-uuid=e2fs \
+    $(pick zstd --with-zstd --without-zstd)
+  make -C src all
+  make -C contrib all
+}
+
+package() {
+  cd "postgresql-$pkgver"
+  make -C src DESTDIR="$pkgdir" install
+  make -C contrib DESTDIR="$pkgdir" install
+  install -Dm644 COPYRIGHT -t "$pkgdir/usr/share/licenses/postgresql-14-upgrade"
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=mu-emacsless
+pkgver=1.8.13
+pkgrel=1
+pkgdesc="Maildir indexer/searcher without the Emacs client (mu4e)"
+arch=(x86_64)
+url="http://www.djcbsoftware.nl/code/mu"
+license=(GPL)
+choices=('guile: Guile in it')
+depends=(gmime3 xapian-core $(pick guile guile))
+makedepends=(meson)
+source=("https://github.com/djcb/mu/releases/download/v$pkgver/mu-$pkgver.tar.xz")
+sha256sums=('20d69c1a918c1e48e6dbf5375d87ef3ed358bb6b3b7d0a120e93a88b16d5a026')
+
+prepare() {
+  cd "mu-emacsless-$pkgver"
+  buildbot-meson -Dc_args="$CFLAGS" -Dcpp_args="$CFLAGS" -Dc_link_args="$LDFLAGS" \
+    -Dcpp_link_args="$LDFLAGS" $(pick guile -Dguile=enabled -Dguile=disabled) -Dreadline=enabled -Demacs=disabled build
+}
+
+build() {
+  cd "mu-emacsless-$pkgver"
+  ninja -C build
+}
+
+package() {
+  cd "mu-emacsless-$pkgver"
+  DESTDIR="$pkgdir" meson install -C build
+}

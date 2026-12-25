@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-javaobj-py3
+pkgver=0.6.1
+pkgrel=1
+pkgdesc="Module for reading and writing serialized java objects"
+arch=(any)
+url="https://github.com/tcalmant/python-javaobj"
+license=(Apache-2.0)
+depends=(python)
+makedepends=(python-build python-installer python-wheel python-setuptools)
+checkdepends=(python-pytest)
+optdepends=('python-numpy: use numpy for loading arrays of primitive types')
+source=("python-javaobj-py3-$pkgver.tar.gz::https://github.com/tcalmant/python-javaobj/archive/$pkgver.tar.gz")
+sha256sums=('bc7d4acf389f4ead293e2b42f9244f729050f7ffba42126c572e74b0dc6cc981')
+
+build() {
+  cd "python-javaobj-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "python-javaobj-$pkgver"
+  JAVAOBJ_NO_MAVEN=1 python -m pytest -q
+}
+
+package() {
+  cd "python-javaobj-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

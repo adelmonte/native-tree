@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=mdcat
+pkgver=2.21.0
+pkgrel=1
+pkgdesc="Sophisticated Markdown rendering for the terminal"
+arch=(x86_64)
+url="https://github.com/BIRSAx2/mdcat"
+license=(MPL-2.0)
+depends=(gcc-libs openssl curl)
+makedepends=(asciidoctor cargo)
+checkdepends=(less fzf)
+optdepends=('less: for mdless' 'fzf: for mdpick')
+options=('!lto')
+source=("mdcat-$pkgver.tar.gz::https://github.com/BIRSAx2/mdcat/archive/mdcat-$pkgver.tar.gz")
+sha256sums=('4063603fe1c7fc913c78dff37c03d58dd4fdc4c2681388e7a9b089fb4866a767')
+
+prepare() {
+  cd "mdcat-mdcat-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "mdcat-mdcat-$pkgver"
+  cargo build --frozen --release --target-dir=target
+  asciidoctor -b manpage -a reproducible -o mdcat.1 mdcat.1.adoc
+}
+
+check() {
+  cd "mdcat-mdcat-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "mdcat-mdcat-$pkgver"
+  install -Dm755 target/release/mdcat "$pkgdir/usr/bin/mdcat"
+  ln -sf mdcat "$pkgdir/usr/bin/mdless"
+  ln -sf mdcat "$pkgdir/usr/bin/mdpick"
+  install -d "$pkgdir/usr/share/bash-completion/completions" \
+    "$pkgdir/usr/share/zsh/site-functions/" "$pkgdir/usr/share/fish/vendor_completions.d/"
+  for binary in mdcat mdless mdpick; do
+    "$pkgdir/usr/bin/$binary" --completions bash > "$pkgdir/usr/share/bash-completion/completions/$binary"
+    "$pkgdir/usr/bin/$binary" --completions zsh > "$pkgdir/usr/share/zsh/site-functions/_$binary"
+    "$pkgdir/usr/bin/$binary" --completions fish > "$pkgdir/usr/share/fish/vendor_completions.d/$binary.fish"
+  done
+  gzip -n mdcat.1
+  install -Dm644 mdcat.1.gz "$pkgdir/usr/share/man/man1/mdcat.1.gz"
+  ln -sf mdcat.1.gz "$pkgdir/usr/share/man/man1/mdless.1.gz"
+  ln -sf mdcat.1.gz "$pkgdir/usr/share/man/man1/mdpick.1.gz"
+}

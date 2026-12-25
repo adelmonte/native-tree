@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-libpulse
+pkgver=0.7
+pkgrel=2
+pkgdesc="Asyncio interface to the Pulseaudio and Pipewire pulse library"
+arch=(any)
+url="https://gitlab.com/xdegaye/libpulse"
+license=(MIT)
+depends=(python libpulse)
+makedepends=(
+  git
+  python-build
+  python-flit-core
+  python-installer
+  python-setuptools
+  python-wheel
+)
+provides=('python-libpulse=0.7')
+source=("python-libpulse::git+https://gitlab.com/xdegaye/libpulse.git#tag=$pkgver")
+sha256sums=('5b3cf50a1a5aad6c038e6160f58d669815a947d3188748b479c71a96027794e9')
+
+build() {
+  cd python-libpulse
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd python-libpulse
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.rst -t "$pkgdir/usr/share/doc/python-libpulse"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-libpulse"
+  ln -sr "$pkgdir/usr/share/licenses/python-libpulse/LICENSE" "$pkgdir/usr/share/doc/python-libpulse/LICENSE"
+}

@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-fastapi-github-oidc
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="FastAPI compatible middleware to authenticate Github OIDC Tokens"
+arch=(any)
+url="https://github.com/atopile/fastapi-github-oidc"
+license=(MIT)
+depends=(python python-fastapi python-pyjwt python-httpx python-requests)
+makedepends=(python-hatchling python-hatch-vcs git python-build python-installer)
+source=("git+https://github.com/atopile/fastapi-github-oidc.git#commit=c42d2d2a3dc63908253eabf0f224e1e0b99474cb")
+sha256sums=('SKIP')
+
+build() {
+  cd fastapi-github-oidc
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd fastapi-github-oidc
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

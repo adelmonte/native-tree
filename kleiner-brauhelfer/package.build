@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=kleiner-brauhelfer
+pkgver=2.6.4
+pkgrel=1
+pkgdesc="A Qt-based tool for hobby brewer to calculate and manage the beer brewing process."
+arch=(x86_64)
+url="https://github.com/kleiner-brauhelfer/kleiner-brauhelfer-2"
+license=(GPL3)
+depends=(qt6-webengine qt6-charts qt6-svg)
+source=(
+  "kleiner-brauhelfer-$pkgver.tar.gz::https://github.com/kleiner-brauhelfer/kleiner-brauhelfer-2/archive/refs/tags/v$pkgver.tar.gz"
+  "kleiner-brauhelfer.desktop"
+)
+sha256sums=(
+  'b25fd562b6140fa2f304740357aa3ff51c3770a15ad648ce445a357c1d31892b'
+  'aa9e2de8f7b96cf41dc84f3c4bf2c4264101e3c2ec90b2743b738ae47f18d801'
+)
+
+build() {
+  cd "kleiner-brauhelfer-2-$pkgver"
+  qmake6 kleiner-brauhelfer-2.pro
+  make
+}
+
+package() {
+  cd "kleiner-brauhelfer-2-$pkgver"
+  install -d "$pkgdir/usr/bin"
+  install -Dm755 bin/kleiner-brauhelfer-2 "$pkgdir/usr/bin"
+  install -d "$pkgdir/usr/share/pixmaps"
+  install -Dm644 deployment/kleiner-brauhelfer-2.svg "$pkgdir/usr/share/pixmaps"
+  install -d "$pkgdir/usr/share/applications"
+  install -Dm644 "$srcdir/kleiner-brauhelfer.desktop" "$pkgdir/usr/share/applications"
+}

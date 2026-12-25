@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-fasttext
+pkgver=0.9.3
+pkgrel=1
+pkgdesc="Library for fast text representation and classification – Python bindings"
+arch=(x86_64)
+url="https://github.com/facebookresearch/fastText"
+license=(BSD-3-Clause)
+depends=(python-numpy python-pytorch python-scipy)
+makedepends=(pybind11 python-build python-installer python-setuptools python-wheel)
+source=("python-fasttext-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/f/fasttext/fasttext-$pkgver.tar.gz")
+b2sums=('a24a891650ea12c50544a4baa0c3579ffe68fe2b28e5a43b35fb334113edce5a94fba987ddda1d35b78a93eed76e81d256c9480e3a6a8b85aed619522c889759')
+
+build() {
+  cd "fasttext-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "fasttext-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-fasttext/LICENSE"
+}

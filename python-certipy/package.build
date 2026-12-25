@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-certipy
+pkgver=0.2.3
+pkgrel=1
+pkgdesc="A simple python tool for creating certificate authorities and certificates on the fly"
+arch=(any)
+url="https://github.com/LLNL/certipy"
+license=(BSD-3-Clause)
+depends=(python python-cryptography)
+makedepends=(python-build python-installer python-setuptools python-setuptools-scm)
+checkdepends=(python-flask python-pytest python-requests)
+source=("https://files.pythonhosted.org/packages/source/c/certipy/certipy-$pkgver.tar.gz")
+sha256sums=('4e8701e6a2f281e7a154c2f368cff4edf374009084d29788cbe8c3838897784f')
+
+build() {
+  cd "certipy-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "certipy-$pkgver"
+  python -m pytest
+}
+
+package() {
+  cd "certipy-$pkgver"
+  python -m installer --destdir="$pkgdir" "dist/certipy-$pkgver-"*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-certipy"
+  rm -r "$pkgdir/usr/lib/python"*/site-packages/certipy/test
+}

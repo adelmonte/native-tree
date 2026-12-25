@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=basic256-qt5
+pkgver=2.0.99.10
+pkgrel=1
+pkgdesc="Educational BASIC programming environment (last Qt5 release, for systems without Qt6)"
+arch=(x86_64)
+url="http://www.basic256.org/"
+license=(GPL2)
+depends=(qt5-multimedia qt5-serialport qt5-speech)
+makedepends=(bison flex)
+provides=(basic256)
+conflicts=(basic256)
+source=(
+  "http://downloads.sourceforge.net/kidbasic/basic256_$pkgver.orig.tar.gz"
+  "basic256.desktop"
+)
+sha256sums=(
+  'cceb8447dd64b778080c7cf7e995105f4890b94c774374f62c72cab86cfd11be'
+  '0f59296f457603da971ea896ba197763812a604d6344e8ed4a5de6ee56e0d735'
+)
+
+build() {
+  cd "basic256-$pkgver"
+  qmake BASIC256.pro
+  make
+}
+
+package() {
+  cd "basic256-$pkgver"
+  install -Dm755 basic256 "$pkgdir/usr/bin/basic256"
+  install -Dm755 "$srcdir/basic256-$pkgver/resources/icons/basic256.png" \
+    "$pkgdir/usr/share/icons/basic256.png"
+  install -Dm755 "$srcdir/basic256.desktop" "$pkgdir/usr/share/applications/basic256.desktop"
+  install -d "$pkgdir/usr/share/basic256/examples"
+  cp -pr Examples/* "$pkgdir/usr/share/basic256/examples"
+  cp -pr Translations/* "$pkgdir/usr/share/basic256/"
+}

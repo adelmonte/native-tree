@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=sword-tui
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="A terminal-based Bible application built with Go and bubbletea"
+arch=(x86_64)
+url="https://github.com/kmf/sword-tui"
+license=(GPL-2.0-or-later)
+makedepends=(go)
+source=("sword-tui-$pkgver.tar.gz::https://github.com/kmf/sword-tui/archive/v$pkgver.tar.gz")
+sha256sums=('938fa79798e9a12ce78261b822d6ab6a3d57216b5a1278ae76e5b9444d1c0a71')
+
+prepare() {
+  cd "sword-tui-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "sword-tui-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o sword-tui ./cmd/sword-tui
+}
+
+package() {
+  cd "sword-tui-$pkgver"
+  install -Dm755 sword-tui "$pkgdir/usr/bin/sword-tui"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/sword-tui/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/sword-tui/LICENSE"
+}

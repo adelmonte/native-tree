@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=tcpterm-bin
+pkgver=0.0.2
+pkgrel=1
+pkgdesc="A packet visualizer in TUI."
+arch=(x86_64)
+url="https://github.com/sachaos/tcpterm"
+license=(MIT)
+depends=(glibc libpcap)
+makedepends=(help2man)
+provides=(tcpterm)
+conflicts=(tcpterm)
+source=(
+  "README-$pkgver.md::https://raw.githubusercontent.com/sachaos/tcpterm/v$pkgver/README.md"
+  "tcpterm-$pkgver::https://github.com/sachaos/tcpterm/releases/download/v$pkgver/tcpterm_linux_amd64"
+)
+sha256sums=(
+  '6fcbefe8d40e664f37c372ad961774177ab76273f3a725d2ef392945f4b6dd97'
+  'f54d102afa5e5211a948a421f98877db7164f893dde369b8dbfa1985dec80a4d'
+)
+
+prepare() {
+  chmod +x "./tcpterm-$pkgver"
+}
+
+build() {
+  help2man "./tcpterm-$pkgver" --output "MAN-$pkgver.1" --no-info --no-discard-stderr
+  gzip "MAN-$pkgver.1"
+}
+
+package() {
+  install -Dm755 "tcpterm-$pkgver" "$pkgdir/usr/bin/tcpterm"
+  install -Dm644 "README-$pkgver.md" "$pkgdir/usr/share/doc/tcpterm-bin/README.md"
+  install -Dm644 "MAN-$pkgver.1.gz" "$pkgdir/usr/share/man/man1/tcpterm.1.gz"
+  install -d "$pkgdir/usr/lib/"
+  ln -s /usr/lib/libpcap.so "$pkgdir/usr/lib/libpcap.so.0.8"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=go-crx3
+pkgver=1.7.0
+pkgrel=1
+pkgdesc="Chrome browser extension tools"
+arch=(x86_64)
+url="https://github.com/mmadfox/go-crx3"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/mmadfox/go-crx3.git#commit=fd0d7c19c61679ca253afb3c2f93ff2cfadb0ecb")
+sha256sums=('SKIP')
+
+prepare() {
+  cd go-crx3
+  go mod download -modcacherw
+}
+
+build() {
+  cd go-crx3
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd go-crx3
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-geojson
+pkgver=3.3.0
+pkgrel=1
+pkgdesc="Python bindings and utilities for GeoJSON"
+arch=(any)
+url="https://github.com/jazzband/geojson"
+license=(BSD-3-Clause)
+depends=(python)
+makedepends=(python-build python-installer python-wheel python-setuptools)
+source=("https://files.pythonhosted.org/packages/source/g/geojson/geojson-$pkgver.tar.gz")
+sha256sums=('92e83b9cb378a450b42f1207bb9b2a031f9fc89185f335153c44369b8b8b71fd')
+
+build() {
+  cd geojson-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd geojson-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.rst -t "$pkgdir/usr/share/licenses/$pkgname"
+}

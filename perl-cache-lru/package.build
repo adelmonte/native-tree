@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=perl-cache-lru
+pkgver=0.04
+pkgrel=1
+pkgdesc="a simple, fast implementation of LRU cache in pure perl"
+arch=(any)
+url="https://metacpan.org/release/KAZUHO/Cache-LRU-0.04"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=('perl>=5.8.1')
+makedepends=('perl-extutils-makemaker>=6.42' perl-test-requires perl-test-simple)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/K/KA/KAZUHO/Cache-LRU-$pkgver.tar.gz")
+sha256sums=('1a38d62365ded89315568a80c31f5bf77f1330bf20463ce11a35a6489a6abdc4')
+
+build() {
+  cd "Cache-LRU-$pkgver"
+  unset PERL_MM_OPT PERL5LIB PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  perl Makefile.PL NO_PACKLIST=1 NO_PERLLOCAL=1
+  make
+}
+
+check() {
+  export PERL_MM_USE_DEFAULT=1
+  cd "Cache-LRU-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  cd "Cache-LRU-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-clear-html
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="Clean and normalize HTML"
+arch=(any)
+url="https://github.com/zytedata/clear-html"
+license=(MIT)
+depends=(python python-attrs python-html-text python-lxml)
+makedepends=(git python-build python-hatchling python-installer)
+source=("https://files.pythonhosted.org/packages/source/c/clear-html/clear_html-$pkgver.tar.gz")
+sha256sums=('26a98b6ac36468d461343ed8617c131dc1ad1cb52d2d0767df2041685e671151')
+
+build() {
+  cd clear_html-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd clear_html-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

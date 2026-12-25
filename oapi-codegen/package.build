@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=oapi-codegen
+pkgver=2.9.0
+pkgrel=1
+pkgdesc="Go client and server OpenAPI 3 generator"
+arch=(x86_64)
+url="https://github.com/oapi-codegen/oapi-codegen"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/oapi-codegen/oapi-codegen.git#commit=9606063bf4891118949c3e2fa9ec060ea39b892c")
+sha256sums=('SKIP')
+
+prepare() {
+  cd oapi-codegen
+  go mod download -modcacherw
+}
+
+build() {
+  cd oapi-codegen
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X main.noVCSVersionOverride=$pkgver" -o bin.out/ ./cmd/oapi-codegen
+}
+
+package() {
+  cd oapi-codegen
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-deepdiff
+pkgver=9.3.0
+pkgrel=1
+pkgdesc="Deep Difference and Search of any Python object/data."
+arch=(any)
+url="https://github.com/qlustered/deepdiff"
+license=(MIT)
+depends=(python-orderly-set)
+makedepends=(python-build python-flit-core python-installer git)
+optdepends=(
+  'python-click: for cli'
+  'python-tomli-w: for TOML support'
+  'python-yaml: for YAML support'
+  'python-clevercsv: for more robust CSV parsing'
+  'python-orjson: for speed and memory optimized parsing'
+)
+source=("https://files.pythonhosted.org/packages/source/d/deepdiff/deepdiff-$pkgver.tar.gz")
+sha256sums=('9564b630bf16cdd82e1574ba936964dddc1bfe5eb33da75c33bdd39195c9128b')
+
+build() {
+  cd deepdiff-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd deepdiff-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

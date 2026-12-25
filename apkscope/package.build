@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=apkscope
+pkgver=0.14.0
+pkgrel=1
+pkgdesc="Android reverse engineering for humans and AI agents"
+arch=(x86_64)
+url="https://github.com/suffixing/apkscope"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/suffixing/apkscope.git#commit=40b82b3aedffee86d5e990ed837258e444e7ea7c")
+sha256sums=('SKIP')
+
+prepare() {
+  cd apkscope
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd apkscope
+  cargo build --release --locked --offline --no-default-features
+}
+
+package() {
+  cd apkscope
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

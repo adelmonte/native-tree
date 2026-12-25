@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-baize
+pkgver=0.24.0
+pkgrel=1
+pkgdesc="Powerful and exquisite WSGI/ASGI framework/toolkit"
+arch=(any)
+url="https://github.com/abersheeran/baize"
+license=(Apache-2.0)
+depends=(python)
+makedepends=(
+  python-build
+  python-installer
+  python-wheel
+  python-pdm-backend
+  python-setuptools
+)
+source=("https://files.pythonhosted.org/packages/source/b/baize/baize-$pkgver.tar.gz")
+sha256sums=('dc4ceba2b724dafc2e90ae8d9c46cf3bf9835c04d3be7cf1c8256be00e6906ec')
+
+build() {
+  cd baize-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd baize-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

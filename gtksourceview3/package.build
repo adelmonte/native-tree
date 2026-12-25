@@ -8,6 +8,7 @@ pkgdesc='Text widget with syntax highlighting for GNOME'
 url='https://wiki.gnome.org/Projects/GtkSourceView'
 arch=(x86_64)
 license=(GPL-2.0-or-later)
+choices=('doc: its documentation')
 depends=(
   at-spi2-core
   cairo
@@ -47,7 +48,7 @@ build() {
   cd gtksourceview
   ./configure \
     --disable-glade-catalog \
-    --disable-gtk-doc \
+    $(pick doc --enable-gtk-doc --disable-gtk-doc) \
     --disable-static \
     --disable-Werror \
     --localstatedir=/var \
@@ -57,7 +58,7 @@ build() {
   make
 }
 
-# check() is off: its tests need an X server (xorg-server-xvfb), which this tree doesn't have.
+# check() is off: its tests need an X server (xorg-server-xvfb).
 
 package() {
   make -C gtksourceview DESTDIR="$pkgdir" install

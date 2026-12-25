@@ -1,0 +1,57 @@
+# Maintainer: adelmonte
+
+pkgname=pelican
+pkgver=4.12.0
+pkgrel=1
+pkgdesc="A tool to generate a static blog, with restructured text (or markdown) input files."
+arch=(any)
+url="https://blog.getpelican.com/"
+license=(AGPL-3.0-or-later)
+depends=(
+  python
+  python-blinker
+  python-dateutil
+  python-docutils
+  python-feedgenerator
+  python-jinja
+  python-ordered-set
+  python-pygments
+  python-rich
+  python-unidecode
+  python-watchfiles
+)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-pdm-backend
+  python-sphinx
+  python-sphinxext-opengraph
+)
+optdepends=(
+  'pandoc: for pelican-import auto convert'
+  'python-beautifulsoup4: importing from wordpress/dotclear/posterous'
+  'python-feedparser: importing from feeds'
+  'python-invoke: Task parallelism'
+  'python-typogrify: typographical enhancements'
+  'asciidoc: AsciiDoc support'
+  'python-markdown: Markdown support'
+  'lftp: uploading through FTP'
+  'openssh: uploading through SSH'
+  'python-ghp-import: uploading through gh-pages'
+  'rsync: uploading through rsync+SSH'
+  's3cmd: uploading through S3'
+)
+source=("https://files.pythonhosted.org/packages/source/p/pelican/pelican-$pkgver.tar.gz")
+sha256sums=('3983b5d2dc84c7bdf967154359077a2b78c0bbd2f7dcc55292133a7779609458')
+
+build() {
+  cd pelican-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pelican-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

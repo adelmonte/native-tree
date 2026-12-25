@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=polkit-stdin-agent
+pkgver=0.3.5
+pkgrel=1
+pkgdesc="Non-interactive polkit authentication agent that answers PAM prompts from a file descriptor"
+arch=(x86_64)
+url="https://codeberg.org/r-vdp/polkit-stdin-agent"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://codeberg.org/r-vdp/polkit-stdin-agent.git#commit=c8bcc08cad9fa00e071abedbcd72b73a2477e04c")
+sha256sums=('SKIP')
+
+prepare() {
+  cd polkit-stdin-agent
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd polkit-stdin-agent
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd polkit-stdin-agent
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

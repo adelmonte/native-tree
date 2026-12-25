@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-nose2
+pkgver=0.16.0
+pkgrel=1
+pkgdesc="The next generation of nicer testing for python"
+arch=(any)
+url="https://github.com/nose-devs/nose2"
+license=(BSD-2-Clause BSD-3-Clause)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=(
+  'python-coverage: for coverage_plugin'
+  'python-setuptools: for eggdiscovery plugin'
+  'python-sphinx: for doc'
+  'python-sphinx_rtd_theme: for doc'
+)
+source=("https://files.pythonhosted.org/packages/source/n/nose2/nose2-$pkgver.tar.gz")
+sha256sums=('19db5ad20e264501a8ee64e3e157a3766a5e744170e54ceecb4e5ca09b08655a')
+
+build() {
+  cd nose2-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd nose2-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=goverview
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="Tool to get an overview of the list of URLs"
+arch=(x86_64)
+url="https://github.com/j3ssie/goverview"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/j3ssie/goverview.git#commit=f8c4710dadd50c28892d0c7f7fa8289574f190bb")
+sha256sums=('SKIP')
+
+prepare() {
+  cd goverview
+  go mod download -modcacherw
+}
+
+build() {
+  cd goverview
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd goverview
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

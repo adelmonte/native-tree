@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=zengit
+pkgver=0.8.6
+pkgrel=1
+pkgdesc="A minimalistic, simple, yet a feature rich Git TUI."
+arch=(x86_64)
+url="https://github.com/rokybeast/zengit"
+license=(MIT)
+makedepends=(go)
+conflicts=(zengit-git)
+source=("zengit-$pkgver.tar.gz::https://github.com/rokybeast/zengit/archive/v$pkgver.tar.gz")
+sha256sums=('423e7368d751e0d6f7fdd6aee9199c5318694f424ffd86fd7fe036ec0917eaeb')
+
+prepare() {
+  cd "zengit-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "zengit-$pkgver"
+  export CGO_ENABLED=0
+  go build -o zengit '-ldflags=-s -w' main.go
+}
+
+package() {
+  cd "zengit-$pkgver"
+  install -Dm755 zengit "$pkgdir/usr/bin/zengit"
+}

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=pkedit-qt
+pkgver=0.5.2
+pkgrel=1
+pkgdesc="QT GUI frontend utilizing libpkedit"
+arch=(x86_64)
+url="https://codeberg.org/ramenu/pkedit-qt"
+license=(GPL-3.0-only)
+depends=(glibc libpkedit qt6-base)
+makedepends=(cmake)
+source=(
+  "pkedit-qt-$pkgver.tar.gz::https://codeberg.org/ramenu/pkedit-qt/archive/v$pkgver.tar.gz"
+  "pkedit-qt.desktop"
+)
+b2sums=(
+  '48f6c955afba950a88506436a5ce9bcd70fefd5b36dd95cf526c33b3bf3233c7dc53c21aec7761bd1604eb1545956dabb2a4424537c342bde0979721ec789f37'
+  '22e506bd54e7e047b46315bf6579eda0e53fc36ccd2bc39bff349cac5c5d35daede30c577c6ccc13a97988838c642b53b8dfb8fd5922484ccf761dd38bdb6a7d'
+)
+
+build() {
+  cmake -B build -S pkedit-qt -G 'Unix Makefiles' -W no-dev -D CMAKE_BUILD_TYPE=Release -D \
+    CMAKE_INSTALL_PREFIX=/usr -D CMAKE_CXX_STANDARD=20
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 pkedit-qt/LICENSE -t "$pkgdir/usr/share/licenses/pkedit-qt/"
+  install -Dm644 pkedit-qt/README.md -t "$pkgdir/usr/share/doc/pkedit-qt/"
+  install -Dm644 pkedit-qt.desktop -t "$pkgdir/usr/share/applications/"
+}

@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=python-apipkg
+pkgver=3.0.2
+pkgrel=1
+pkgdesc="Namespace control and lazy-import mechanism"
+arch=(any)
+url="https://github.com/pytest-dev/apipkg"
+license=(MIT)
+depends=(python)
+makedepends=(git python-build python-installer python-hatchling python-hatch-vcs)
+source=("https://files.pythonhosted.org/packages/source/a/apipkg/apipkg-$pkgver.tar.gz")
+sha256sums=('c7aa61a4f82697fdaa667e70af1505acf1f7428b1c27b891d204ba7a8a3c5e0d')
+
+build() {
+  cd apipkg-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd apipkg-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

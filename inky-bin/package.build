@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=inky-bin
+pkgver=0.15.2
+pkgrel=1
+pkgdesc="Editor for ink: inkle's narrative scripting language - precompiled binary"
+arch=(x86_64)
+url="http://www.inklestudios.com/ink"
+license=(MIT)
+depends=(icu)
+optdepends=('mono: for exporting to web and JSON')
+provides=(inky)
+conflicts=(inky)
+options=('!strip')
+source=(
+  "inky-bin-$pkgver.zip::https://github.com/inkle/inky/releases/download/$pkgver/Inky_linux.zip"
+  "inky-bin-$pkgver.png::https://github.com/inkle/inky/raw/$pkgver/resources/Icon1024.png"
+  "inky.desktop"
+)
+sha512sums=(
+  'ff4a2cfcaea6a469aad926756b55e16afc02de27145ff6a41ab4b2e6a4680d212bf3bd5a21acc2065b9255c0926b1e48daf6b57f445c39cc899e69b1f0ff8da2'
+  '9b88362b61635a2328bd2439aaeca7b26875e158b3c15f7317d0f0f26306891f48d147cd1d63602e36ee249880c0b500397a20cdff14e090a699925f37e18ef9'
+  '8b969a10c1b57e457ca1d4d4700bbee9e8f39a8555a6c34cd98650bfc7c2df92a142c4ed9415edfa2ee588ba3bddbd8c1d276e852d9216b6443081e18c44fc36'
+)
+
+package() {
+  mv "inky-bin-$pkgver.png" "inky-$pkgver.png"
+  install -Dm644 inky.desktop "$pkgdir/usr/share/applications/inky-bin.desktop"
+  install -Dm644 "inky-$pkgver.png" "$pkgdir/usr/share/pixmaps/inky-bin.png"
+  install -d "$pkgdir/usr/share/inky"
+  cp -a -r * "$pkgdir/usr/share/inky"
+  install -Dm755 Inky "$pkgdir/usr/share/inky/Inky"
+  install -d "$pkgdir/usr/bin"
+  ln -s /usr/share/inky/Inky "$pkgdir/usr/bin/inky"
+}

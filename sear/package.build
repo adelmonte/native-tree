@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=sear
+pkgver=0.0.0
+pkgrel=1
+pkgdesc="Signed/Encrypted ARchive"
+arch=(x86_64)
+url="https://github.com/iqlusioninc/sear"
+license=(Apache)
+makedepends=(cargo)
+source=("sear-ba1f37f5dd1a32c5de2a20e8c385678d95d403a8.zip::https://github.com/iqlusioninc/sear/archive/ba1f37f5dd1a32c5de2a20e8c385678d95d403a8.zip")
+sha256sums=('391e5fd18fa7ca14eb866b448f8e5efe355c276cf4b78814c97bdaffb25f8811')
+
+prepare() {
+  cd sear-ba1f37f5dd1a32c5de2a20e8c385678d95d403a8
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd sear-ba1f37f5dd1a32c5de2a20e8c385678d95d403a8
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd sear-ba1f37f5dd1a32c5de2a20e8c385678d95d403a8
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd sear-ba1f37f5dd1a32c5de2a20e8c385678d95d403a8
+  install -Dm755 target/release/sear -t "$pkgdir/usr/bin/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/sear/"
+}

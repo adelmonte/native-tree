@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=conmon-rs
+pkgver=1.2.3
+pkgrel=1
+pkgdesc="OCI container runtime monitor written in Rust"
+arch=(x86_64)
+url="https://github.com/containers/conmon-rs"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(capnproto protobuf git rust)
+source=("git+https://github.com/containers/conmon-rs.git#commit=4ec80a6f6457c83aa5284475559a6938762d5d68")
+sha256sums=('SKIP')
+
+prepare() {
+  cd conmon-rs
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd conmon-rs
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd conmon-rs
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

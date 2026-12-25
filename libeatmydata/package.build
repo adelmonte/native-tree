@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=libeatmydata
+pkgver=131
+pkgrel=1
+pkgdesc="Library and utilities designed to disable fsync and friends."
+arch=(x86_64)
+url="https://github.com/stewartsmith/libeatmydata"
+license=(GPL3)
+depends=(bash)
+makedepends=(git)
+source=("git+https://github.com/stewartsmith/libeatmydata.git#commit=b1a531a952cc0d330539aac5ac9b15328f82967a")
+sha256sums=('SKIP')
+
+build() {
+  cd $pkgname
+  autoreconf -fi
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd $pkgname
+  make DESTDIR="$pkgdir" install
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}

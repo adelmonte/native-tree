@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=zerotier-systemd-manager-bin
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Get ZeroTier playing nice with systemd-networkd and -resolved"
+arch=(x86_64)
+url="https://github.com/zerotier/zerotier-systemd-manager"
+license=(BSD-3-Clause)
+depends=(zerotier-one)
+provides=(zerotier-systemd-manager)
+conflicts=(zerotier-systemd-manager zerotier-systemd-manager-git)
+source=("https://github.com/zerotier/zerotier-systemd-manager/releases/download/v${pkgver}/zerotier-systemd-manager_${pkgver}_linux_amd64.tar.gz")
+sha256sums=('2eb17a5c326d1853ca1c51b50c526c6dc77ef81bafb74615aebacdc12d66b58d')
+
+prepare() {
+  find . -maxdepth 1 ! -path . -type d -exec mv {} zerotier-systemd-manager \;
+}
+
+package() {
+  install -Dm644 "$srcdir/zerotier-systemd-manager/contrib/zerotier-systemd-manager.service" \
+    "$pkgdir/usr/lib/systemd/system/zerotier-systemd-manager.service"
+  install -Dm644 "$srcdir/zerotier-systemd-manager/contrib/zerotier-systemd-manager.timer" \
+    "$pkgdir/usr/lib/systemd/system/zerotier-systemd-manager.timer"
+  install -Dm755 "$srcdir/zerotier-systemd-manager/zerotier-systemd-manager" \
+    "$pkgdir/usr/bin/zerotier-systemd-manager"
+  install -Dm644 "$srcdir/zerotier-systemd-manager/LICENSE" \
+    "$pkgdir/usr/share/licenses/zerotier-systemd-manager-bin/LICENSE"
+}

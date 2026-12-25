@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=pulldocker
+pkgver=0.4.4
+pkgrel=1
+pkgdesc="Watch git repositories for Docker compose configuration changes"
+arch=(any)
+url="http://www.muflone.com/pulldocker"
+license=(GPL-3.0-or-later)
+depends=(python-gitpython python-yaml)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("pulldocker-$pkgver.tar.gz::https://github.com/muflone/pulldocker/archive/$pkgver.tar.gz")
+sha512sums=('4c7bf3c3fae3a890b44e830c4e1c4bdaa3e7a53cb70c13c270f3d7047034dcb06c07d1002d345fde6a1789f74499587587bffb4db4bff217f43045c61bb3b726')
+
+build() {
+  cd "pulldocker-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "pulldocker-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  for _size in 16 24 32 48 64 96 128 256 512; do
+    install -Dm644 "icons/${_size}x$_size/pulldocker.png" \
+      "$pkgdir/usr/share/icons/hicolor/${_size}x$_size/apps/pulldocker.png"
+  done
+  install -Dm644 icons/scalable/pulldocker.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/pulldocker.svg"
+}

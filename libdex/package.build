@@ -10,6 +10,7 @@ pkgdesc="A library supporting 'Deferred Execution'"
 url="https://gitlab.gnome.org/GNOME/libdex"
 arch=(x86_64)
 license=(LGPL-2.1-or-later)
+choices=('doc: its documentation')
 depends=(
   glib2
   glibc
@@ -27,6 +28,7 @@ makedepends=(
   libsoup3
   meson
   vala
+  $(pick doc gtk-doc)
 )
 source=("git+$url.git#tag=${pkgver/[a-z]/.&}")
 b2sums=('17885d51d02a1ad78084d7f4c7814064a8aa990004dc91287038557de328656171ea24616c29fb02f5dd2e696adaee0d4692a66d536a3466de422d0070bdaf2f')
@@ -37,7 +39,7 @@ prepare() {
 
 build() {
   local meson_options=(
-    -D docs=false
+    -D $(pick doc docs=true docs=false)
     -D sysprof=true
   )
 
@@ -45,7 +47,7 @@ build() {
   meson compile -C build
 }
 
-# check() is off: its tests need an X server (xorg-server-xvfb), which this tree doesn't have.
+# check() is off: its tests need an X server (xorg-server-xvfb).
 
 package_libdex() {
   provides=(libdex-1.so)

@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=codesearch
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="Fast, indexed regexp search over large file trees"
+arch=(x86_64)
+url="https://github.com/google/codesearch"
+license=(BSD-3-Clause)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/google/codesearch.git#commit=8ba29bd255b740aee4eb4e4ddb5d7ec0b4d9f23e")
+sha256sums=('SKIP')
+
+build() {
+  cd codesearch
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=vendor -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd codesearch
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

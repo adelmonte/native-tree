@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=elapsed
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Show runtime while a command runs"
+arch=(x86_64)
+url="https://github.com/jwodder/elapsed"
+license=(MIT)
+makedepends=(cargo)
+source=("https://github.com/jwodder/elapsed/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('c880429d90be81825a4f5472f9d69d0b1d7b8ef754c7c06f6b92b9d03185540d')
+
+prepare() {
+  cd "elapsed-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "elapsed-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "elapsed-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "elapsed-$pkgver"
+  install -Dm755 target/release/elapsed -t "$pkgdir/usr/bin/"
+}

@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=madcow
+pkgver=0.0.11
+pkgrel=1
+pkgdesc="ZFS snapshot manager command line tool"
+arch=(x86_64)
+url="https://codeberg.org/dimus/madcow"
+license=(MIT)
+depends=(pv)
+makedepends=(go)
+source=("https://codeberg.org/dimus/madcow/archive/v$pkgver.tar.gz")
+sha256sums=('93755b7ae28a98569198d73a3ffe689046fe5e39aaaa2a8e1224202f620d7a23')
+
+prepare() {
+  cd madcow
+  mkdir -p build/
+  go mod download -modcacherw
+}
+
+build() {
+  cd madcow
+  make buildrel
+}
+
+check() {
+  cd madcow
+  go test ./...
+}
+
+package() {
+  cd madcow
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/madcow"
+  install -Dm755 ./madcow "$pkgdir/usr/bin/madcow"
+}

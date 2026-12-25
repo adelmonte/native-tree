@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=rinklecate
+pkgver=2.1.0
+pkgrel=1
+pkgdesc="Rust implementation of inklecate - compile and play Ink stories from the command line"
+arch=(x86_64)
+url="https://github.com/bladecoder/blade-ink-rs"
+license=(Apache-2.0)
+depends=(glibc libgcc)
+makedepends=(cargo)
+source=("rinklecate-$pkgver.tar.gz::https://github.com/bladecoder/blade-ink-rs/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('b5c21703a22cebf058b2c33c67fbea1f2acfe85e12bb07924c51a79df09a852d')
+
+prepare() {
+  cd "blade-ink-rs-$pkgver"
+  cargo fetch --target host-tuple
+}
+
+build() {
+  cd "blade-ink-rs-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "blade-ink-rs-$pkgver"
+  cargo test --frozen --all-features --workspace
+}
+
+package() {
+  cd "blade-ink-rs-$pkgver"
+  install -Dm755 target/release/rinklecate -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/rinklecate"
+}

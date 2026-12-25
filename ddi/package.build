@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=ddi
+pkgver=1.0
+pkgrel=1
+pkgdesc="A safer dd"
+arch=(x86_64)
+url="https://github.com/tralph3/ddi"
+license=(GPL3)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("ddi-$pkgver.tar.gz::https://github.com/tralph3/ddi/archive/v$pkgver.tar.gz")
+sha256sums=('8853fc563d905074a7fa79ccc984398dce99ed3ce7556c6f44dbb0ace3176256')
+
+prepare() {
+  cd "ddi-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  cd "ddi-$pkgver"
+  cargo build --release --frozen --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "ddi-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "ddi-$pkgver"
+  install -Dm755 target/release/ddi -t "$pkgdir/usr/bin/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/ddi/"
+}

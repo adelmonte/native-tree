@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=cashshuffle
+pkgver=0.6.20
+pkgrel=1
+pkgdesc="CashShuffle server for BCH."
+arch=(x86_64)
+url="http://github.com/cashshuffle/cashshuffle"
+license=(MIT)
+depends=(glibc)
+makedepends=(go git)
+options=('!emptydirs' '!strip')
+source=("https://github.com/cashshuffle/cashshuffle/archive/v$pkgver.tar.gz")
+sha256sums=('7d2c3cd333a8825b5897531ec2564ee2098121fc84de9a5a98ad8d6fb799c1e3')
+
+prepare() {
+  go mod download -modcacherw
+}
+
+build() {
+  mkdir -p "$srcdir/go/src/github.com/cashshuffle"
+  export GOBIN="$srcdir/go/bin"
+  mv "cashshuffle-$pkgver" "$srcdir/go/src/github.com/cashshuffle/cashshuffle"
+  cd "$srcdir/go/src/github.com/cashshuffle/cashshuffle"
+  export GO111MODULE=on
+  go build .
+}
+
+package() {
+  cd go/src/github.com/cashshuffle/cashshuffle
+  install -Dm775 cashshuffle "$pkgdir/usr/bin/cashshuffle"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/cashshuffle/LICENSE"
+}

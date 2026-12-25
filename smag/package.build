@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=smag
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="Easily create graphs from cli commands and view them in the terminal."
+arch=(x86_64)
+url="https://github.com/aantn/smag/"
+license=(MIT)
+makedepends=(cargo)
+source=("smag-$pkgver.tar.gz::https://github.com/aantn/smag//archive/v$pkgver.tar.gz")
+sha256sums=('3a70accf49b1ac2324fab93afd6ed2e3fa98f137f3d63c52d7e9b6be15e68fa0')
+
+prepare() {
+  cd "smag-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "smag-$pkgver"
+  cargo build --offline --release --all-features --target-dir=target
+}
+
+check() {
+  cd "smag-$pkgver"
+  cargo test --offline --release --target-dir=target
+}
+
+package() {
+  cd "smag-$pkgver"
+  install -Dm755 target/release/smag -t "$pkgdir/usr/bin"
+}

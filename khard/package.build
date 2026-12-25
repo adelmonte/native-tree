@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=khard
+pkgver=0.22.0
+pkgrel=1
+pkgdesc="Console address book manager"
+arch=(any)
+url="https://github.com/lucc/khard"
+license=(GPL-3.0-only)
+depends=(python python-configobj python-ruamel-yaml python-vobject)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools-scm
+  python-sphinx
+  python-sphinx-argparse
+  python-sphinx-autoapi
+  python-wheel
+  python-setuptools
+)
+optdepends=(
+  'diffutils: Using sdiff_khard_wrapper.sh'
+  'vdirsyncer: Synchronization of address books with a DAV server'
+)
+source=("https://files.pythonhosted.org/packages/source/k/khard/khard-$pkgver.tar.gz")
+sha256sums=('99f8ce6ab338eafb4840d82881a155b3f13031505123efc92ea42e88e900c6dd')
+
+build() {
+  cd khard-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd khard-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 misc/zsh/_khard "$pkgdir"/usr/share/zsh/site-functions/_khard
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

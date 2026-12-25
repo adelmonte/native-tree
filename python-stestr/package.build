@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-stestr
+pkgver=4.2.1
+pkgrel=1
+pkgdesc="A test runner runner similar to testrepository"
+arch=(any)
+url="https://stestr.readthedocs.io/en/latest/"
+license=(Apache-2.0)
+depends=(
+  python-cliff
+  python-subunit
+  python-fixtures
+  python-testtools
+  python-yaml
+  python-voluptuous
+  python-tomlkit
+)
+makedepends=(git python-build python-installer python-flit-core)
+source=("https://files.pythonhosted.org/packages/source/s/stestr/stestr-$pkgver.tar.gz")
+sha256sums=('b60495225fa783476252572adda29d33ae3706f95fc32564f78fb4e7c9e5df20')
+
+build() {
+  cd stestr-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd stestr-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

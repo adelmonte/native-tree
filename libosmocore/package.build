@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=libosmocore
+pkgver=1.14.2
+pkgrel=1
+pkgdesc="Osmocom core libraries"
+arch=(x86_64)
+url="https://osmocom.org/projects/libosmocore/"
+license=(GPL-2.0-or-later)
+depends=(pcsclite talloc libusb lksctp-tools libmnl gnutls liburing)
+makedepends=(python)
+provides=(
+  'libosmocodec.so=4-64'
+  'libosmocoding.so=0-64'
+  'libosmocore.so=22-64'
+  'libosmoctrl.so=0-64'
+  'libosmogb.so=14-64'
+  'libosmogsm.so=20-64'
+  'libosmoisdn.so=0-64'
+  'libosmosim.so=2-64'
+  'libosmousb.so=0-64'
+  'libosmovty.so=13-64'
+)
+conflicts=(libosmocore-git)
+source=("https://downloads.osmocom.org/releases/libosmocore/libosmocore-$pkgver.tar.bz2")
+sha256sums=('9c029a1f5bb617e86b3278df3dad3af732a5ce0bc9427b4012ff7d813d708b65')
+
+build() {
+  cd "libosmocore-$pkgver"
+  ./configure --prefix=/usr --exec-prefix=/usr --bindir=/usr/bin --sbindir=/usr/bin \
+    --datadir=/usr/share --libexecdir=/usr/lib --localstatedir=/var \
+    --docdir=/usr/share/doc/libosmocore --libdir=/usr/lib/ --disable-systemd-logging
+  make
+}
+
+check() {
+  cd "libosmocore-$pkgver"
+  make check
+}
+
+package() {
+  cd "libosmocore-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

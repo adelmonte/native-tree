@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=pmbs
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="Make btrfs snapshot (every minute), and auto clean"
+arch=(x86_64)
+url="https://crates.io/crates/pmbs"
+license=(MIT)
+depends=('btrfs-progs>=7.1')
+makedepends=('rust>=1:1.97')
+optdepends=('rsync: send snapshot to remote machine')
+conflicts=(pmbs-bin)
+source=("pmbs-$pkgver.tar.gz::https://github.com/fm-elpac/pmbs/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('fff051185fe7d014126e3e0aec7e58052b5db26f3205aed70adf2b095faa37c6')
+
+prepare() {
+  cd "pmbs-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "pmbs-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  cd "pmbs-$pkgver"
+  install -Dm755 target/release/pmbs -t "$pkgdir/usr/bin/"
+  make FROM=. TO="$pkgdir" install-config
+}

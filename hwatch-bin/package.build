@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=hwatch-bin
+pkgver=0.4.2
+pkgrel=1
+pkgdesc="A modern alternative to the watch command"
+arch=(x86_64)
+url="https://github.com/blacknon/hwatch"
+license=(MIT)
+depends=(glibc libgcc)
+provides=(hwatch)
+conflicts=(hwatch)
+source=(
+  "LICENSE-$pkgver::https://raw.githubusercontent.com/blacknon/hwatch/$pkgver/LICENSE"
+  "README-$pkgver.md::https://raw.githubusercontent.com/blacknon/hwatch/$pkgver/README.md"
+  "https://github.com/blacknon/hwatch/releases/download/$pkgver/hwatch-$pkgver.x86_64-unknown-linux-gnu.tar.gz"
+)
+sha256sums=(
+  '83e4dd21429a91fb7cea67a476032a9641425e5355df2e0f589a738b6ec9fd2c'
+  '521ef0f689ad3c8e01a1bab30a63b1e318b5d9e0dadddf0210afede15662a211'
+  'f601d0e7011257861eb2512f98f1d67612d1fadf86c6e3183d981f1ffb09f6e8'
+)
+
+build() {
+  gzip -f ./man/hwatch.1
+}
+
+package() {
+  install -Dm755 bin/hwatch "$pkgdir/usr/bin/hwatch"
+  install -Dm644 man/hwatch.1.gz "$pkgdir/usr/share/man/man1/hwatch.1.gz"
+  install -Dm644 completion/bash/hwatch-completion.bash "$pkgdir/usr/share/bash-completion/completions/hwatch"
+  install -Dm644 completion/fish/hwatch.fish "$pkgdir/usr/share/fish/vendor_completions.d/hwatch.fish"
+  install -Dm644 completion/zsh/_hwatch "$pkgdir/usr/share/zsh/site-functions/_hwatch"
+  install -Dm644 "README-$pkgver.md" "$pkgdir/usr/share/doc/hwatch-bin/README.md"
+  install -Dm644 "LICENSE-$pkgver" "$pkgdir/usr/share/licenses/hwatch-bin/LICENSE"
+}

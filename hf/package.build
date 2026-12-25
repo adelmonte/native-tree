@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=hf
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="Cross-platform hidden file library and utility"
+arch=(x86_64)
+url="https://github.com/sorairolake/hf"
+license=(MIT Apache-2.0 CC-BY-4.0)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("hf-$pkgver.tar.gz::https://github.com/sorairolake/hf/archive/v$pkgver.tar.gz")
+sha512sums=('7baa484b6225746600f542e4ada8ba059053965f057334d21485237e2de0c056e343bca98b2bcd49dd590d89c42d662ffae2131b4d2facd96ea9cc94e1e8cf43')
+
+prepare() {
+  cd "hf-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+  mkdir -p completions
+}
+
+build() {
+  cd "hf-$pkgver"
+  cargo build --offline --release
+  target/release/hf completion bash > completions/hf
+  target/release/hf completion fish > completions/hf.fish
+  target/release/hf completion zsh > completions/_hf
+}
+
+check() {
+  cd "hf-$pkgver"
+  cargo test --offline
+}
+
+package() {
+  cd "hf-$pkgver"
+  install -Dm755 target/release/hf -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/hf"
+  install -Dm644 LICENSES/MIT.txt -t "$pkgdir/usr/share/licenses/hf"
+  install -Dm644 LICENSES/CC-BY-4.0.txt -t "$pkgdir/usr/share/licenses/hf"
+  install -Dm644 completions/hf -t "$pkgdir/usr/share/bash-completion/completions/"
+  install -Dm644 completions/hf.fish -t "$pkgdir/usr/share/fish/vendor_completions.d/"
+  install -Dm644 completions/_hf -t "$pkgdir/usr/share/zsh/site-functions/"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=pride
+pkgver=0.4.3
+pkgrel=1
+pkgdesc="Pride flags in the terminal."
+arch=(x86_64)
+url="https://git.sleeplessval.io/valerie/pride"
+license=(MIT)
+makedepends=(rust)
+source=("https://git.sleeplessval.io/valerie/pride/archive/v$pkgver.tar.gz")
+sha256sums=('62333ec4ad0d4e0e85edb349231c02ce0167f65a6972e32b5fc918ccc8c485bc')
+
+prepare() {
+  cd pride
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd pride
+  cargo build --offline --release
+}
+
+package() {
+  cd pride
+  install -Dm755 target/release/pride -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/pride/LICENSE"
+  install -Dm644 man/pride.6 "$pkgdir/usr/share/man/man6/pride.6"
+}

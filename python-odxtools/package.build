@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=python-odxtools
+pkgver=11.8.0
+pkgrel=1
+pkgdesc="Utilities to work with the ODX standard for automotive diagnostics"
+arch=(any)
+url="https://github.com/mercedes-benz/odxtools"
+license=(MIT)
+depends=(
+  python
+  python-can
+  python-deprecation
+  python-jinja
+  python-markdownify
+  python-packaging
+  python-rich
+  python-typing_extensions
+  python-bincopy
+  python-bitstruct
+  python-inquirerpy
+)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-wheel
+  python-setuptools
+  python-setuptools-scm
+)
+options=('!strip')
+source=("odxtools::git+https://github.com/mercedes-benz/odxtools.git#tag=$pkgver")
+sha256sums=('bbb5094e9941c90c2d6d4e4e3ec84f8a6f3f2ae85be46629203d930b26f8f4f5')
+
+build() {
+  cd odxtools
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd odxtools
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-odxtools/"
+}

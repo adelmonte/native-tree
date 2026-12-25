@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=python-fontaine
+pkgver=1.4.0
+pkgrel=1
+pkgdesc="Font analysis tool for determining character/glyph support"
+arch=(any)
+url="https://github.com/googlefonts/pyfontaine"
+license=(GPL-3.0-only)
+depends=(
+  python
+  python-fonttools
+  python-lxml
+  python-pyicu
+  python-requests
+  python-tabulate
+)
+makedepends=(python-build python-installer python-wheel python-setuptools)
+source=("https://github.com/googlefonts/pyfontaine/archive/$pkgver/pyfontaine-$pkgver.tar.gz")
+sha256sums=('92215da45fed003032e5849e3d0917aaae9024e255affe9d28c67aed0223f11e')
+
+prepare() {
+  cd "pyfontaine-$pkgver"
+  echo "version = '$pkgver'" > fontaine/_version.py
+  sed -i -e /_scm/d setup.py
+}
+
+build() {
+  cd "pyfontaine-$pkgver"
+  python -m build -wn
+}
+
+package() {
+  cd "pyfontaine-$pkgver"
+  python -m installer -d "$pkgdir" dist/*.whl
+}

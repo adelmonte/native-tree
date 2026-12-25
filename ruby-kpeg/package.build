@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-kpeg
+pkgver=1.3.3
+pkgrel=1
+pkgdesc="A simple PEG library for ruby"
+arch=(any)
+url="https://github.com/evanphx/kpeg"
+license=(MIT)
+depends=(ruby)
+makedepends=(ruby-hoe ruby-rake ruby-rdoc)
+options=('!emptydirs')
+source=("https://github.com/evanphx/kpeg/archive/v$pkgver/ruby-kpeg-$pkgver.tar.gz")
+b2sums=('1f89ccef059e10e062e6e6c1da4cfe8f141a060494dacf07551da35b6902017174212a7ec7e0c349a4d2cb9f55586866d19976baef95845ef5512a1872429a58')
+
+build() {
+  cd kpeg-$pkgver
+  gem build kpeg.gemspec
+}
+
+package() {
+  cd kpeg-$pkgver
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin ./*.gem
+  rm "$pkgdir$gems/cache/"*.gem
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

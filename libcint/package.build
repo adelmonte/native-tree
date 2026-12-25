@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=libcint
+pkgver=6.2.1
+pkgrel=1
+pkgdesc="General GTO integrals for quantum chemistry"
+arch=(x86_64)
+url="https://github.com/sunqm/libcint"
+license=(Apache-2.0)
+makedepends=(cmake gcc-fortran)
+checkdepends=(python python-numpy)
+optdepends=('clisp: for common lisp scripts.')
+provides=('libcint=6.2.1')
+source=("libcint-$pkgver.tar.gz::https://github.com/sunqm/libcint/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('726241d9be6fdaf959707a64b923b54b29e1a50f572ab476cac38396a7c730c9')
+
+build() {
+  cd "libcint-$pkgver"
+  cmake -B build -S . -DWITH_F12=ON -DWITH_RANGE_COULOMB=1 -DWITH_COULOMB_ERF=1 -DENABLE_EXAMPLE=1 \
+    -DENABLE_TEST=1 -DCMAKE_INSTALL_LIBDIR:PATH=lib -DCMAKE_INSTALL_PREFIX:PATH=/usr \
+    -DCMAKE_C_STANDARD=99
+  cmake --build build
+}
+
+check() {
+  cd "libcint-$pkgver"
+  ctest --test-dir build -I 1,1 --output-on-failure
+}
+
+package() {
+  cd "libcint-$pkgver"
+  DESTDIR="$pkgdir" cmake --install build
+}

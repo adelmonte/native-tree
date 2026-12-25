@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=continuous-testing
+pkgver=2.0.1
+pkgrel=1
+pkgdesc="A continuous integration testing project"
+arch=(any)
+url="https://github.com/taishingi/continuous-testing"
+license=(GPL3)
+depends=(packer libnotify curl fuse-overlayfs less rustup fd git)
+makedepends=(rust)
+provides=(again)
+source=("continuous-testing-$pkgver.tar.gz::https://static.crates.io/crates/continuous-testing/continuous-testing-$pkgver.crate")
+sha256sums=('59b58af83b6c2f1d7a3711a591ac032854742197558da0ba9af1f39d05f078a4')
+
+prepare() {
+  cd "continuous-testing-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "continuous-testing-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --offline --release
+}
+
+package() {
+  cd "continuous-testing-$pkgver"
+  install -Dm755 target/release/again -t "$pkgdir/usr/bin/"
+}

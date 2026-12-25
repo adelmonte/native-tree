@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=gotlsaflare
+pkgver=2.9.0
+pkgrel=1
+pkgdesc="Update TLSA DANE records on Cloudflare from X509 certificate"
+arch=(x86_64)
+url="https://github.com/Stenstromen/gotlsaflare"
+license=(MIT)
+depends=(glibc)
+makedepends=(go git)
+source=("git+https://github.com/Stenstromen/gotlsaflare#tag=v$pkgver")
+b2sums=('21872771842ec3d5566d44a610b01fc63750f3f0b7f430a29f871b3d663599472123b992dfa538490b9fe2caa15632961aafe113d01a16a98476023844730a54')
+
+prepare() {
+  cd gotlsaflare
+  go mod download -modcacherw
+}
+
+build() {
+  cd gotlsaflare
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  go build -ldflags '-compressdwarf=false -linkmode external' .
+}
+
+package() {
+  cd gotlsaflare
+  install -Dm755 gotlsaflare "$pkgdir/usr/bin/gotlsaflare"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/gotlsaflare/LICENSE"
+}

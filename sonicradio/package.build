@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=sonicradio
+pkgver=0.8.14
+pkgrel=1
+pkgdesc="A TUI radio player making use of Radio Browser API and Bubbletea."
+arch=(x86_64)
+url="https://github.com/dancnb/sonicradio"
+license=(MIT)
+depends=(glibc)
+makedepends=(go make)
+optdepends=(
+  'mpv: Use mpv for audio playback.'
+  'ffmpeg: Use ffplay for audio playback.'
+  'vlc: Use vlc for audio playback.'
+  'mplayer: Use mplayer for audio playback.'
+  'mpd: Use mpd for audio playback.'
+)
+source=("sonicradio-$pkgver.tar.gz::https://github.com/dancnb/sonicradio/archive/refs/tags/v$pkgver.tar.gz")
+sha512sums=('0ff3e6ca641a968c78295d3e5f0e576bdd6b6435d2230e6889fc29db7e4a8d2dad3a9af43ed9b00d3890ac92ac8301c0473a18f1ceea6efa6b45889e2164f563')
+
+prepare() {
+  go mod download -modcacherw
+}
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "sonicradio-$pkgver/cmd/sonicradio"
+  go build -o sonicradio
+}
+
+package() {
+  install -Dm755 "sonicradio-$pkgver/cmd/sonicradio/sonicradio" "$pkgdir/usr/bin/sonicradio"
+  install -Dm644 "sonicradio-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/sonicradio/LICENSE"
+}

@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=simgear
+pkgver=2024.1.8
+pkgrel=1
+pkgdesc="Set of open-source libraries designed to be used as building blocks for quickly assembling 3d simulations, games, and visualization applications"
+arch=(x86_64)
+url="https://gitlab.com/flightgear/simgear"
+license=(LGPL-2.0-only)
+depends=(
+  c-ares
+  curl
+  expat
+  ffmpeg
+  glibc
+  libgcc
+  libglvnd
+  libstdc++
+  openal
+  openscenegraph
+  xz
+  zlib
+)
+makedepends=(boost boost-libs cmake ninja)
+source=("https://gitlab.com/flightgear/simgear/-/archive/$pkgver/simgear-$pkgver.tar.gz")
+sha256sums=('c863f3d93ba116aeb7e7c05b0b62a1101de3fbb1ee23615a8c36740168510ba0')
+
+build() {
+  cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so -B build -G Ninja -S "simgear-$pkgver" -W no-author -D CMAKE_BUILD_TYPE=None -D \
+    CMAKE_INSTALL_PREFIX=/usr -D ENABLE_TESTS=OFF -D SIMGEAR_SHARED=ON -D SYSTEM_EXPAT=ON -D \
+    SYSTEM_UDNS=ON
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=protobuf-language-server
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="A language server implementation for Google Protocol Buffers"
+arch=(x86_64)
+url="https://github.com/lasorda/protobuf-language-server"
+license=(Apache-2.0)
+makedepends=(go)
+source=("protobuf-language-server-$pkgver.tar.gz::https://github.com/lasorda/protobuf-language-server/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('b73e45fdd2420003928099413896c1ad196422771226e95158b9a301e6c24fb111c88a0335f2f19bf4284f87b68bceb607f39ab95a990d4f19b6f77257bb7f35')
+
+prepare() {
+  cd "protobuf-language-server-$pkgver"
+  mkdir -p build/
+  go mod download -modcacherw
+}
+
+build() {
+  cd "protobuf-language-server-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o build ./...
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "protobuf-language-server-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "protobuf-language-server-$pkgver"
+  install -Dm755 build/protobuf-language-server "$pkgdir/usr/bin/protobuf-language-server"
+}

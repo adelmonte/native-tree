@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=prometheus-graphite-exporter
+pkgver=0.16.0
+pkgrel=1
+pkgdesc="Exporter for metrics exported in the Graphite plaintext protocol"
+arch=(x86_64)
+url="https://github.com/prometheus/graphite_exporter"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/prometheus/graphite_exporter.git#commit=27e7320279ddd399784af59a45fcb431273ea4c9")
+sha256sums=('SKIP')
+
+prepare() {
+  cd graphite_exporter
+  go mod download -modcacherw
+}
+
+build() {
+  cd graphite_exporter
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd graphite_exporter
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

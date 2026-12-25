@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=kodi-addon-inputstream-adaptive-any
+pkgver=21.5.26
+pkgrel=1
+pkgdesc="Inputstream adaptive without kodi-dev dependency, so it can be built on any architecture"
+arch=(any)
+url="https://github.com/xbmc/inputstream.adaptive"
+license=(GPL)
+depends=(kodi)
+makedepends=(cmake git patch)
+provides=(kodi-addon-inputstream-adaptive)
+conflicts=(kodi-addon-inputstream-adaptive kodi-addon-inputstream-adaptive-19)
+source=(
+  "https://github.com/xbmc/inputstream.adaptive/archive/$pkgver-Omega.tar.gz"
+  "https://github.com/xbmc/xbmc/archive/21.3-Omega.tar.gz"
+)
+sha256sums=(
+  'c6fca33834d6bbba70766a0a1795cf75a6e6e3a1836e67a0bbae721df3de617e'
+  'a60afcb556e4a00cb19fc35b7e77758107c9a8096c6ce9b66af5f92396be31aa'
+)
+
+build() {
+  mkdir -p "inputstream.adaptive-$pkgver-Omega/build"
+  cd "inputstream.adaptive-$pkgver-Omega/build"
+  cmake -D CMAKE_POLICY_VERSION_MINIMUM=3.5 -D CMAKE_INSTALL_PREFIX=/usr -D \
+    CMAKE_INSTALL_LIBDIR=/usr/lib/kodi -D CMAKE_BUILD_TYPE=Release -D BUILD_SHARED_LIBS=1 -D \
+    ADDONS_TO_BUILD=inputstream.adaptive -D ADDONS_SRC_PREFIX=../.. \
+    ../../xbmc-21.3-Omega/cmake/addons
+  make
+}
+
+package() {
+  cd "inputstream.adaptive-$pkgver-Omega/build"
+  install -d "$pkgdir/usr"
+  mv .install/lib "$pkgdir/usr/"
+  mv .install/share "$pkgdir/usr/"
+}

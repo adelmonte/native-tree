@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=backslash
+pkgver=0.8.2
+pkgrel=1
+pkgdesc="A fast, extensible launcher for Linux"
+arch=(x86_64)
+url="https://github.com/backslash-app/backslash"
+license=(MIT)
+depends=(
+  electron
+  nodejs
+  python
+  glibc
+  libgcc
+  gtk4
+  glib2
+  git
+  gdk-pixbuf2
+  pango
+  graphene
+  hicolor-icon-theme
+)
+makedepends=(cargo deno)
+optdepends=(
+  'bubblewrap: Sandbox for non-TypeScript extensions'
+  'gtk4-layer-shell: Overlay on wlroots compositors'
+  'wl-clipboard: Clipboard history on Wayland'
+  'libsecret: Keyring for extension secrets'
+  'fd: Faster file search'
+)
+options=('!strip')
+source=("backslash-$pkgver.tgz::https://github.com/backslash-app/backslash/archive/v$pkgver.tar.gz")
+sha256sums=('ab8bbbd19d20ba638f450bfb5290a511aaa95115afea271992c8ad535345ab01')
+
+build() {
+  cd "backslash-$pkgver"
+  make all
+}
+
+package() {
+  cd "backslash-$pkgver"
+  make DESTDIR="$pkgdir" PREFIX=/usr install
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/backslash/"
+}

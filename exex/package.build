@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=exex
+pkgver=0.3.2
+pkgrel=1
+pkgdesc="Terminal UI for exploring ELF, Mach-O and PE binaries"
+arch=(x86_64)
+url="https://github.com/shellcell/exex"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+source=("exex-$pkgver.tar.gz::https://github.com/shellcell/exex/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('839ac1dcd56b6ec07cf99110aab2fcfede19e190fa2e1bd6cf4a317282f71023')
+
+prepare() {
+  cd "exex-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "exex-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  go build -o build/exex -ldflags="-linkmode=external -X main.version=$pkgver" .
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  cd "exex-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "exex-$pkgver"
+  install -Dm755 build/exex -t "$pkgdir/usr/bin/"
+  install -Dm644 docs/exex.1 -t "$pkgdir/usr/share/man/man1/"
+  install -Dm644 docs/config.example.yaml -t "$pkgdir/usr/share/exex/"
+  install -Dm644 completions/exex.bash "$pkgdir/usr/share/bash-completion/completions/exex"
+  install -Dm644 completions/_exex "$pkgdir/usr/share/zsh/site-functions/_exex"
+  install -Dm644 completions/exex.fish "$pkgdir/usr/share/fish/vendor_completions.d/exex.fish"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/exex/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/exex/"
+}

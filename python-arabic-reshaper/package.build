@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-arabic-reshaper
+pkgver=3.1.0
+pkgrel=1
+pkgdesc="Reconstruct Arabic sentences to be used in applications that do not support Arabic"
+arch=(any)
+url="https://github.com/mpcabd/python-arabic-reshaper"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer python-hatchling)
+checkdepends=(python-pytest python-pytest-cov)
+optdepends=('python-fonttools>=4: TTF support')
+source=("python-arabic-reshaper-$pkgver.tar.gz::https://github.com/mpcabd/python-arabic-reshaper/archive/refs/tags/v$pkgver/python-arabic-reshaper-$pkgver.tar.gz")
+sha256sums=('8262ed8f26aeca7fc937ea1d9638fa4ab16ab6e8fa3a34d949f6f39560d5455f')
+
+build() {
+  cd "python-arabic-reshaper-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "python-arabic-reshaper-$pkgver"
+  pytest
+}
+
+package() {
+  cd "python-arabic-reshaper-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/python-arabic-reshaper/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-arabic-reshaper/LICENSE"
+}

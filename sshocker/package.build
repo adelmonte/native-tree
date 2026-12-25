@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=sshocker
+pkgver=0.3.11
+pkgrel=1
+pkgdesc="Tool for SSH, reverse sshfs and port forwarder"
+arch=(x86_64)
+url="https://github.com/lima-vm/sshocker"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/lima-vm/sshocker.git#commit=bda6eca2979ae19ac0917f914093721c88813726")
+sha256sums=('SKIP')
+
+prepare() {
+  cd sshocker
+  go mod download -modcacherw
+}
+
+build() {
+  cd sshocker
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X=github.com/lima-vm/sshocker/pkg/version.Version=$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd sshocker
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

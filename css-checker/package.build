@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=css-checker
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="Command-line tool for identifying similar or duplicated CSS code"
+arch=(x86_64)
+url="https://github.com/ruilisi/css-checker"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/ruilisi/css-checker.git#commit=20f98dc26929f1a81ffa5077e9d7f1e05d33378d")
+sha256sums=('SKIP')
+
+prepare() {
+  cd css-checker
+  go mod download -modcacherw
+}
+
+build() {
+  cd css-checker
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd css-checker
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

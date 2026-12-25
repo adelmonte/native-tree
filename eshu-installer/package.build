@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=eshu-installer
+pkgver=0.4.6
+pkgrel=1
+pkgdesc="AI-Driven Universal Package Installer for Linux"
+arch=(any)
+url="https://eshu-apps.com"
+license=(MIT)
+depends=('python>=3.9' python-pip git)
+optdepends=(
+  'ollama: For local AI support'
+  'timeshift: For system snapshots'
+  'snapper: For system snapshots (alternative)'
+  'distrobox: For Ghost Mode'
+  'podman: For Ghost Mode (alternative)'
+)
+source=("eshu-installer-$pkgver.tar.gz::https://github.com/eshu-apps/eshu-installer/archive/v$pkgver.tar.gz")
+sha256sums=('9538eea9b420bdddbf1c786a792981acff22c9dc48294337b490d04f5bf64bdf')
+
+package() {
+  cd "eshu-installer-$pkgver"
+  install -d "$pkgdir/usr/share/eshu-installer"
+  cp -r src setup.py requirements.txt LICENSE README.md systemd "$pkgdir/usr/share/eshu-installer/"
+  install -Dm755 install-eshu.sh "$pkgdir/usr/share/eshu-installer/install-eshu.sh"
+  install -d "$pkgdir/usr/bin"
+  printf '%s\n' '#!/bin/bash' 'cd /usr/share/eshu-installer' './install-eshu.sh "$@"' > \
+    "$pkgdir/usr/bin/install-eshu"
+  chmod +x "$pkgdir/usr/bin/install-eshu"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/eshu-installer/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/eshu-installer/README.md"
+}

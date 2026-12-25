@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=ww-manager
+pkgver=2.5.6
+pkgrel=1
+pkgdesc="ww-manager (A Wuthering Waves CLI Manager)"
+arch=(any)
+url="https://github.com/timetetng/wutheringwaves-cli-manager"
+license=(MIT)
+depends=(
+  'python>=3.13'
+  python-typer
+  python-rich
+  python-typing_extensions
+  python-prompt_toolkit
+)
+makedepends=(python-build python-installer python-hatchling)
+source=("ww-manager-$pkgver.tar.gz::https://github.com/timetetng/wutheringwaves-cli-manager/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('a8ae56db0127ebbb38fee1a5dde06c251142d062160534c01f24381fbb38b70e')
+
+build() {
+  cd "wutheringwaves-cli-manager-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "wutheringwaves-cli-manager-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ww-manager/LICENSE"
+}

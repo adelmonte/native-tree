@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=r-easylift
+pkgver=1.12.0
+pkgrel=1
+pkgdesc="An R package to perform genomic liftover"
+arch=(any)
+url="https://bioconductor.org/packages/easylift"
+license=(MIT)
+depends=(r-biocfilecache r-genomeinfodb r-genomicranges r-r.utils r-rtracklayer)
+optdepends=(r-biocstyle r-iranges r-knitr r-rmarkdown r-testthat)
+source=("https://bioconductor.org/packages/release/bioc/src/contrib/easylift_$pkgver.tar.gz")
+b2sums=('c6c08ccb79d7226b431f2740a94934f4d225414c0f8ee68e4fc5f3661213a4c5cc54bee77c7633c27a4c747166f7395336447bc6604925fde9f6b4cb3e529ce6')
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build easylift
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/easylift "$pkgdir/usr/lib/R/library"
+  install -d "$pkgdir/usr/share/licenses/r-easylift"
+  ln -s /usr/lib/R/library/easylift/LICENSE "$pkgdir/usr/share/licenses/r-easylift"
+}

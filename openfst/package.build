@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=openfst
+pkgver=1.8.5
+pkgrel=1
+pkgdesc="Library for constructing, combining, optimizing, and searching weighted finite-state transducers (FSTs)"
+arch=(x86_64)
+url="https://www.openfst.org"
+license=(Apache-2.0)
+depends=(gcc-libs glibc)
+options=('!libtool' '!lto')
+source=("https://www.openfst.org/twiki/pub/FST/FstDownload/openfst-$pkgver.tar.gz")
+sha256sums=('895f98d04e98815b6c5c6b94427d112300f2996f14687b2a2bd536d9bd0ff7ec')
+
+build() {
+  cd "openfst-$pkgver"
+  LIBS=-ldl ./configure --prefix=/usr --disable-dependency-tracking --enable-bin \
+    --enable-compact-fsts --enable-compress --enable-const-fsts --enable-far --enable-linear-fsts \
+    --enable-lookahead-fsts --enable-mpdt --enable-ngram-fsts --enable-pdt
+  make
+}
+
+package() {
+  cd "openfst-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -d "$pkgdir/etc/ld.so.conf.d/"
+  echo /usr/lib/fst > "$pkgdir/etc/ld.so.conf.d/openfst.conf"
+}

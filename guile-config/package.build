@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=guile-config
+pkgver=0.5.1
+pkgrel=1
+pkgdesc="Configuration management library for GNU Guile"
+arch=(x86_64)
+url="https://gitlab.com/a-sassmannshausen/guile-config"
+license=(GPL-3.0-or-later)
+depends=(glibc guile)
+makedepends=(pkgconf texinfo git autoconf automake libtool)
+source=("git+https://gitlab.com/a-sassmannshausen/guile-config.git#commit=6a00702d044663fef6d6d619f4aeb75417e1b10b")
+sha256sums=('SKIP')
+
+build() {
+  cd guile-config
+  autoreconf -fi
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd guile-config
+  make DESTDIR="$pkgdir" install
+}

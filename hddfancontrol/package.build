@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=hddfancontrol
+pkgver=2.1.2
+pkgrel=1
+pkgdesc="Regulate fan speed according to hard drive temperature"
+arch=(x86_64)
+url="https://github.com/desbma/hddfancontrol"
+license=(GPL-3.0-only)
+depends=(gcc-libs hddtemp hdparm smartmontools)
+makedepends=(cargo)
+optdepends=('sdparm: SAS drive support')
+backup=(etc/conf.d/hddfancontrol)
+source=("hddfancontrol-$pkgver.tar.gz::https://github.com/desbma/hddfancontrol/archive/$pkgver.tar.gz")
+sha512sums=('1d9f08a9758445ec7eecd1c3ffb04adcddfd73e8e79ed4dc499519caac11bd06c50ff82ced914f1621df70022f19b21209d93590129ea802c028bed824c8f185')
+
+prepare() {
+  cd "hddfancontrol-$pkgver"
+  cargo fetch --locked
+}
+
+build() {
+  cd "hddfancontrol-$pkgver"
+  mkdir -p target/man
+  cargo run --frozen --features generate-extras -- gen-man-pages ./target/man/
+  rm ./target/man/hddfancontrol-gen-*
+  mkdir -p target/shellcompletions
+  cargo run --frozen --features generate-extras -- gen-shell-completions ./target/shellcompletions
+  cargo build --frozen --release
+}
+
+check() {
+  cd "hddfancontrol-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "hddfancontrol-$pkgver"
+  install -Dm755 ./target/release/hddfancontrol -t "$pkgdir/usr/bin"
+  install -Dm644 systemd/hddfancontrol.service "$pkgdir/usr/lib/systemd/system/hddfancontrol.service"
+  install -Dm644 systemd/hddfancontrol.conf "$pkgdir/etc/conf.d/hddfancontrol"
+  install -Dm644 ./target/man/* -t "$pkgdir/usr/share/man/man1"
+  install -Dm644 ./target/shellcompletions/*.bash -t "$pkgdir/usr/share/bash-completion/completions"
+  install -Dm644 ./target/shellcompletions/_hddfancontrol -t "$pkgdir/usr/share/zsh/site-functions"
+  install -Dm644 ./target/shellcompletions/*.fish -t "$pkgdir/usr/share/fish/vendor_completions.d"
+}

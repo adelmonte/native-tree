@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=idphotomaker
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="Create official French Passport/ID Photos (35x45mm) compliant with ANTS standards"
+arch=(any)
+url="https://github.com/Djkawada/IDPhotoMaker"
+license=(MIT)
+depends=(python python-pillow tk)
+makedepends=(git)
+source=(
+  "https://github.com/Djkawada/IDPhotoMaker/archive/refs/tags/v$pkgver.tar.gz"
+  "idphotomaker.desktop"
+)
+sha256sums=(
+  'e8c93fe067aa7df78dfbbe3800c6ada42a583414fbb1dc6daa4752e3480b2715'
+  'e890d74271448ea0b82d1c37a01095713095a43b69b2db17a945f57156f2b08d'
+)
+
+package() {
+  cd "IDPhotoMaker-$pkgver"
+  install -Dm755 id_photo_maker.py "$pkgdir/usr/lib/idphotomaker/id_photo_maker.py"
+  install -d "$pkgdir/usr/bin"
+  echo '#!/bin/sh' > "$pkgdir/usr/bin/idphotomaker"
+  echo 'exec /usr/bin/python3 /usr/lib/idphotomaker/id_photo_maker.py "$@"' >> "$pkgdir/usr/bin/idphotomaker"
+  chmod 755 "$pkgdir/usr/bin/idphotomaker"
+  install -Dm644 "$srcdir/idphotomaker.desktop" "$pkgdir/usr/share/applications/idphotomaker.desktop"
+}

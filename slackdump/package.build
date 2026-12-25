@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=slackdump
+pkgver=4.6.0
+pkgrel=1
+pkgdesc="Save your private and public slack messages, threads, files, and users locally"
+arch=(x86_64)
+url="https://github.com/rusq/slackdump"
+license=(GPL-3.0-only)
+depends=(glibc)
+makedepends=(go)
+source=("slackdump-$pkgver.tar.gz::https://github.com/rusq/slackdump/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('dedc59eb5dc24d7280fc1d024dc66d716243b9c07b2043dfcc2e0574d76e3116244b2dddb85e87ed3ac3c6956cd73da6713f2c0812147c185dc923678a588447')
+
+prepare() {
+  cd "slackdump-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "slackdump-$pkgver"
+  mkdir -p build
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o build ./cmd/...
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "slackdump-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "slackdump-$pkgver"
+  install -Dm755 build/slackdump "$pkgdir/usr/bin/slackdump"
+}

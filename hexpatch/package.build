@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=hexpatch
+_pkgname=HexPatch
+pkgver=1.13.2
+pkgrel=1
+pkgdesc="A binary patcher and editor with a TUI"
+url="https://github.com/Etto48/HexPatch"
+depends=(
+  'libgcc'
+  'libstdc++'
+)
+makedepends=('cargo' 'cmake' 'python')
+arch=(x86_64)
+license=('MIT')
+source=("${pkgname}-${pkgver}.tar.gz::$url/archive/v$pkgver.tar.gz")
+sha512sums=('976045b2b821b556ff4f7398c73e5f9d8126ca0d0fa4771d389ca1c343ca00a195406a6322b9f5690b3c4beb0a459799ba9533516128dd21bb8bdd6880e0dcb3')
+options=('!lto')
+
+prepare() {
+  cd "${_pkgname}-${pkgver}"
+  cargo fetch --target "$(rustc --print host-tuple)" --locked
+}
+
+build() {
+  cd "${_pkgname}-${pkgver}"
+  cargo build --release --frozen
+}
+
+check() {
+  cd "${_pkgname}-${pkgver}"
+  cargo test --frozen
+}
+
+package() {
+  cd "${_pkgname}-${pkgver}"
+  install -Dm 755 "target/release/hex-patch" "${pkgdir}/usr/bin/${pkgname}"
+  install -Dm 644 docs/README.md -t "${pkgdir}/usr/share/doc/${pkgname}"
+  install -Dm 644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}
+
+# vim: ts=2 sw=2 et:

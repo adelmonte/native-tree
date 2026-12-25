@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=electron24-bin
+pkgver=24.8.8
+pkgrel=1
+pkgdesc="Build cross platform desktop apps with web technologies — prebuilt"
+arch=(x86_64)
+url="https://electronjs.org"
+license=(MIT LicenseRef-custom)
+depends=(alsa-lib gtk3 nss)
+optdepends=(
+  'kde-cli-tools: file deletion support (kioclient5)'
+  'pipewire: WebRTC desktop sharing under Wayland'
+  'qt5-base: enable Qt5 with --enable-features=AllowQt'
+  'trash-cli: file deletion support (trash-put)'
+  'xdg-utils: open URLs with desktop`s default'
+)
+provides=('electron24=24.8.8')
+conflicts=(electron24)
+source=(
+  "electron24-chromedriver-$pkgver-x86_64.zip::https://github.com/electron/electron/releases/download/v$pkgver/chromedriver-v$pkgver-linux-x64.zip"
+  "electron24-$pkgver-x86_64.zip::https://github.com/electron/electron/releases/download/v$pkgver/electron-v$pkgver-linux-x64.zip"
+)
+sha256sums=(
+  '520b621fe045e6193c705c381cde0b49554954e044e882231783b9d11d250051'
+  'f4604c0f0f346787abdbc364cac1e488441a2d21068ecbcf53052ed6ffb0309b'
+)
+
+package() {
+  install -d "$pkgdir/usr/lib/electron24/"
+  find . -mindepth 1 -maxdepth 1 -type f ! -name '*.zip' ! -name 'LICENSE*' -exec cp -r \
+    --no-preserve=ownership --preserve=mode -t "$pkgdir/usr/lib/electron24/." {} +
+  for _folder in locales resources; do
+    cp -r --no-preserve=ownership --preserve=mode "$_folder/" "$pkgdir/usr/lib/electron24/$_folder/"
+  done
+  chmod u+s "$pkgdir/usr/lib/electron24/chrome-sandbox"
+  install -d "$pkgdir/usr/bin"
+  ln -nfs /usr/lib/electron24/electron "$pkgdir/usr/bin/electron24"
+  for _license in LICENSE LICENSES.chromium.html; do
+    install -Dm644 "$_license" "$pkgdir/usr/share/licenses/electron24-bin/$_license"
+  done
+}

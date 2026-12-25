@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=wizer
+pkgver=11.0.3
+pkgrel=1
+pkgdesc="WebAssembly pre-initializer"
+arch=(x86_64)
+url="https://github.com/bytecodealliance/wizer"
+license=(Apache-2.0)
+depends=(glibc zstd)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/bytecodealliance/wizer.git#commit=61301504fd49c18ddd61c672231f6b280f6c37db")
+sha256sums=('SKIP')
+
+prepare() {
+  cd wizer
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd wizer
+  cargo build --release --locked --offline --bin wizer --features cli
+}
+
+package() {
+  cd wizer
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

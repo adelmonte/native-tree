@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=python-update-checker
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="A python module that will check for package updates"
+arch=(any)
+url="https://github.com/bboe/update_checker"
+license=(BSD-2-Clause)
+depends=(python)
+makedepends=(git python-build python-installer python-uv-build)
+optdepends=('python-aiohttp: async API support')
+provides=(python-update_checker)
+conflicts=(python-update_checker)
+source=("https://files.pythonhosted.org/packages/source/u/update_checker/update_checker-$pkgver.tar.gz")
+sha256sums=('d72a8751f36664974a8b2b9d87080efdc0562c5ec07eaa73cd1937c69857db98')
+
+build() {
+  cd update_checker-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd update_checker-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

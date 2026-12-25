@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=clutter-gtk
+pkgver=1.8.4
+pkgrel=1
+pkgdesc="Clutter integration with GTK+"
+arch=(x86_64)
+url="https://gitlab.gnome.org/Archive/clutter-gtk"
+license=(LGPL-2.1)
+choices=('+doc: its documentation')
+depends=(clutter)
+makedepends=(git gobject-introspection $(pick doc gtk-doc) meson)
+source=("clutter-gtk-$pkgver::git+https://gitlab.gnome.org/Archive/clutter-gtk.git#commit=77483ba46384adde76f6c4599eae77eeec852c56")
+sha256sums=('31f1beba9da45d87c602e3241a630f6131bb3c7f9a8dc5d8af442271305b9013')
+
+build() {
+  buildbot-meson "clutter-gtk-$pkgver" build $(pick doc -Denable_docs=true -Denable_docs=false)
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-zope-schema
+pkgver=8.2
+pkgrel=1
+pkgdesc="zope.interface extension for defining data schemas"
+arch=(any)
+url="https://github.com/zopefoundation/zope.schema"
+license=(ZPL-2.1)
+depends=(python python-zope-event python-zope-interface)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/z/zope.schema/zope_schema-$pkgver.tar.gz")
+sha256sums=('16902a4bfb2b49c7c8a8bd4c2f817420700d0b39ab53040ce18a003f5f709198')
+
+build() {
+  cd zope_schema-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd zope_schema-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 COPYRIGHT.txt LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

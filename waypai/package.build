@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=waypai
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Minimal Wayland overlay for drawing on your screen"
+arch=(x86_64)
+url="https://codeberg.org/nari/waypai"
+license=(MIT)
+depends=(wayland)
+makedepends=(cargo)
+conflicts=(waypai-git)
+source=("waypai-$pkgver.tar.gz::https://codeberg.org/nari/waypai/archive/v$pkgver.tar.gz")
+sha256sums=('148870f34b85a9eec408782f418b3dc6beaad49a6580f909065d2aa5c608591b')
+
+prepare() {
+  cd waypai
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd waypai
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd waypai
+  install -Dm755 target/release/waypai "$pkgdir/usr/bin/waypai"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/waypai/LICENSE"
+}

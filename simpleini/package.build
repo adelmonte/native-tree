@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=simpleini
+pkgver=4.28
+pkgrel=1
+pkgdesc="Cross-platform C++ library providing a simple API to read and write INI-style configuration files"
+arch=(x86_64)
+url="https://github.com/brofield/simpleini"
+license=(MIT)
+makedepends=(cmake gtest)
+source=("https://github.com/brofield/simpleini/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('ec14f7b2c706d798a051b0b75561b1cec8e616cee1021f900767244f59f96a79')
+
+build() {
+  cd "simpleini-$pkgver"
+  cmake . -B build -DCMAKE_INSTALL_PREFIX=/usr -DSIMPLEINI_USE_SYSTEM_GTEST=ON
+  cmake --build build
+}
+
+package() {
+  cd "simpleini-$pkgver"
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 LICENCE.txt "$pkgdir/usr/share/licenses/simpleini/LICENSE.txt"
+}

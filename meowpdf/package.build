@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=meowpdf
+pkgver=1.2.2
+pkgrel=1
+pkgdesc="PDF viewer for the Kitty terminal with GUI-like usage and Vim-like keybindings written in Rust"
+arch=(x86_64)
+url="https://github.com/monoamine11231/meowpdf"
+license=(MIT)
+depends=(glibc)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/monoamine11231/meowpdf.git#commit=df862ed7691c5090906ddababb827a111303070a")
+sha256sums=('SKIP')
+
+prepare() {
+  cd meowpdf
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd meowpdf
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd meowpdf
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

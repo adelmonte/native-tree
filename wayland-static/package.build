@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=wayland-static
+pkgver=1.25.0
+pkgrel=1
+pkgdesc="A computer display server protocol (static library)"
+arch=(x86_64)
+url="https://wayland.freedesktop.org/"
+license=(MIT)
+choices=('doc: its documentation')
+depends=('wayland=1.25.0' glibc libffi expat libxml2 default-cursors)
+makedepends=(meson libxslt xmlto graphviz docbook-xsl $(pick doc gtk-doc))
+provides=(libwayland-client.a libwayland-cursor.a libwayland-egl.a libwayland-server.a)
+options=('!lto')
+source=(
+  "https://gitlab.freedesktop.org/wayland/wayland/-/releases/$pkgver/downloads/wayland-$pkgver.tar.xz"
+  "https://gitlab.freedesktop.org/wayland/wayland/-/releases/$pkgver/downloads/wayland-$pkgver.tar.xz.sig"
+)
+sha256sums=('c065f040afdff3177680600f249727e41a1afc22fccf27222f15f5306faa1f03' 'SKIP')
+validpgpkeys=(
+  'C7223EBE4EF66513B892598911A30156E0E67611'
+  'C0066D7DB8E9AC6844D728715E54498E697F11D7'
+  '34FF9526CFEF0E97A340E2E40FDE7BE0E88F5E48'
+)
+
+build() {
+  CFLAGS="$CFLAGS -fno-lto" CXXFLAGS="$CXXFLAGS -fno-lto" LDFLAGS="$LDFLAGS -fno-lto" buildbot-meson \
+    "wayland-$pkgver" build -Ddefault_library=static $(pick doc -Ddocumentation=true -Ddocumentation=false) -Db_lto=false
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  find "$pkgdir/usr/lib" -name '*.so*' -delete
+  rm -r "$pkgdir/usr/"{bin,include,lib/pkgconfig,share}
+  install -Dm644 "wayland-$pkgver/COPYING" "$pkgdir/usr/share/licenses/wayland-static/COPYING"
+}

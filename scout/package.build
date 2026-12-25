@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=scout
+pkgver=0.15.1
+pkgrel=1
+pkgdesc="Lightweight URL fuzzer and spider: Discover a web server's undisclosed files, directories and VHOSTs"
+arch=(x86_64)
+url="https://github.com/liamg/scout"
+license=(Unlicense)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/liamg/scout.git#commit=6a91ed84727558e0ee8366c0d93620d9d4c52958")
+sha256sums=('SKIP')
+
+prepare() {
+  cd scout
+  go mod download -modcacherw
+}
+
+build() {
+  cd scout
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd scout
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

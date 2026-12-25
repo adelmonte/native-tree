@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-littleutils
+pkgver=0.2.4
+pkgrel=1
+pkgdesc="Small personal collection of python utility functions"
+arch=(any)
+url="https://github.com/alexmojaki/littleutils"
+license=(MIT)
+depends=(python)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/l/littleutils/littleutils-$pkgver.tar.gz")
+sha256sums=('c7835b01020ced42e291118b7d78fb16bc2d9a1b4f3f42f3cb3787bb4da53d19')
+
+build() {
+  cd littleutils-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd littleutils-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

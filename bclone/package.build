@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=bclone
+pkgver=1.76.2
+pkgrel=1
+pkgdesc="rclone with Alist, Alldebrid, iCloud Photos, Teldrive, Terabox, Tmpfs, and unofficial Google Photos (gotohp) support"
+arch=(x86_64)
+url="https://github.com/BenjiThatFoxGuy/bclone"
+license=(MIT)
+depends=(glibc)
+makedepends=(go git)
+optdepends=('fuse3: for rclone mount')
+provides=(rclone)
+conflicts=(rclone)
+options=('!strip')
+source=("git+https://github.com/BenjiThatFoxGuy/bclone.git#tag=v$pkgver")
+sha256sums=('a69c180772241f65ba3a8ec11215f41df48c52a3c2da14e72daef05c0bad34e4')
+
+prepare() {
+  cd bclone
+  go mod download -modcacherw
+}
+
+build() {
+  cd bclone
+  export CGO_ENABLED=0
+  go build -mod=mod \
+    -ldflags="-s -w         -X 'github.com/rclone/rclone/fs.VersionTag=v$pkgver'         -X 'github.com/rclone/rclone/fs.VersionSuffix='         " \
+    -o rclone .
+}
+
+package() {
+  cd bclone
+  install -Dm755 rclone "$pkgdir/usr/bin/rclone"
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/bclone/COPYING"
+  install -Dm644 rclone.1 "$pkgdir/usr/share/man/man1/rclone.1"
+  install -Dm644 MANUAL.txt "$pkgdir/usr/share/doc/bclone/MANUAL.txt"
+  install -Dm644 CONTRIBUTING.md "$pkgdir/usr/share/doc/bclone/CONTRIBUTING.md"
+  if [[ -f completions/bash/rclone ]]; then
+    install -Dm644 completions/bash/rclone "$pkgdir/usr/share/bash-completion/completions/rclone"
+  fi
+  if [[ -f completions/zsh/rclone ]]; then
+    install -Dm644 completions/zsh/rclone "$pkgdir/usr/share/zsh/site-functions/_rclone"
+  fi
+  if [[ -f completions/fish/rclone.fish ]]; then
+    install -Dm644 completions/fish/rclone.fish "$pkgdir/usr/share/fish/vendor_completions.d/rclone.fish"
+  fi
+}

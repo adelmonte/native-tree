@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-xkcdrandom
+pkgver=0.0.2
+pkgrel=1
+pkgdesc="A random number generator made in accordance with https://xkcd.com/221/"
+arch=(any)
+url="https://github.com/patrickarmengol/xkcdrandom"
+license=(MIT)
+depends=('python>=3.7')
+makedepends=(python-build python-installer python-hatchling python-wheel)
+checkdepends=(python-pytest)
+source=("xkcdrandom-$pkgver.tar.gz::https://github.com/patrickarmengol/xkcdrandom/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('6b1b2bbbdfec9af893eb08ffbe39b7abb152de0be053982e7e215257134a978e')
+
+build() {
+  cd "xkcdrandom-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "xkcdrandom-$pkgver"
+  PYTHONPATH="$PWD/src" pytest
+}
+
+package() {
+  cd "xkcdrandom-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/python-xkcdrandom"
+}

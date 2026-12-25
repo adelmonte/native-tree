@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-satel-integra
+pkgver=1.7.1
+pkgrel=1
+pkgdesc="Communication library and basic testing tool for Satel Integra alarm system"
+arch=(any)
+url="https://github.com/c-soft/satel_integra"
+license=(MIT)
+depends=(python python-cryptography)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/c-soft/satel_integra.git#commit=b131b537aef94a3485d46dbe4fbf40dedb2e536b")
+sha256sums=('SKIP')
+
+build() {
+  cd satel_integra
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd satel_integra
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

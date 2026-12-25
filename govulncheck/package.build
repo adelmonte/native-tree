@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=govulncheck
+pkgver=1.11.0
+pkgrel=1
+pkgdesc='Database client and tools for the Go vulnerability database'
+arch=(x86_64)
+url='https://github.com/golang/vuln'
+license=(BSD-3-Clause)
+depends=(glibc)
+makedepends=(git go)
+source=(go-vuln::git+https://go.googlesource.com/vuln#tag=v$pkgver)
+sha256sums=('9083f37da5933e8752323b5e5086291e05b6417c710443990a25b6e5917b68e5')
+
+prepare() {
+  cd "go-vuln"
+  mkdir -p bin/
+
+  export GOPATH="${srcdir}"
+  go mod download -modcacherw
+}
+
+build() {
+  export GOPATH="${srcdir}"
+  cd "go-vuln"
+  # export CGO_CPPFLAGS="${CPPFLAGS}"
+  # export CGO_CFLAGS="${CFLAGS}"
+  # export CGO_CXXFLAGS="${CXXFLAGS}"
+  # export CGO_LDFLAGS="${LDFLAGS}"
+  export CGO_ENABLED=1
+  export GOFLAGS="-buildmode=pie -mod=readonly -modcacherw"
+  go build -o bin/ ./cmd/...
+}
+
+check() {
+  cd "go-vuln"
+  # TODO: The tests doesn't actually run because of a rather complicate setup
+  # go test ./...
+}
+
+package() {
+  cd "go-vuln"
+  install -Dm755 bin/govulncheck "$pkgdir/usr/bin/govulncheck"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

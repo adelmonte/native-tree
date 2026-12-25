@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=jackett-bin
+pkgver=0.25.267
+pkgrel=1
+pkgdesc='Use many torrent trackers with software that supports torznab/potato feeds.'
+arch=(x86_64)
+license=('GPL-2.0-or-later')
+url='https://github.com/Jackett/Jackett'
+depends=(
+  bash
+  gcc-libs
+  glibc
+  zlib
+)
+optdepends=(
+  'flaresolverr: A proxy server to bypass Cloudflare protection'
+)
+options=(!strip staticlibs !debug)
+provides=(jackett)
+conflicts=(jackett)
+source=(
+  'jackett.toml'
+  jackett.sysusers
+  jackett.tmpfiles
+)
+
+source_x86_64=("Jackett.Binaries.LinuxAMDx64-${pkgver}.tar.gz::${url}/releases/download/v${pkgver}/Jackett.Binaries.LinuxAMDx64.tar.gz")
+
+sha256sums=('3baab4c671df1ccc2e953f5e2f221b290e2ee74c03c4d1ffca6b4772aa83203d'
+            'f865c06ffd21a12d37bf05953d9b483819c0f4e43d243a56db33986113fc40e4'
+            '64022e15565a609f449090f02d53ee90ef95cffec52ae14f99e4e2132b6cffe1')
+sha256sums_x86_64=('9d3c1a368f7daf9e05da19cfd21d0a4bdcc2367c25bb279e21eca9e7ff040c73')
+
+package() {
+  cd "${srcdir}"
+
+  install -dm755 "${pkgdir}/usr/lib/jackett/"
+  cp -dpr --no-preserve=ownership "Jackett/"* "${pkgdir}/usr/lib/jackett/"
+
+  install -Dm644 jackett.toml "${pkgdir}/usr/lib/supervisor/jackett.toml"
+  install -Dm644 jackett.sysusers "${pkgdir}/usr/lib/sysusers.d/jackett.conf"
+  install -Dm644 jackett.tmpfiles "${pkgdir}/usr/lib/tmpfiles.d/jackett.conf"
+}

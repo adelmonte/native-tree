@@ -8,6 +8,7 @@ arch=(x86_64)
 url="https://github.com/BuddiesOfBudgie/budgie-session"
 license=(GPL-2.0-or-later)
 groups=(budgie)
+choices=('systemd: report to systemd and its log')
 depends=(
 	libglvnd-glx
 	bash
@@ -25,6 +26,7 @@ depends=(
 	libx11
 	libxcomposite
 	wayland
+	$(pick systemd systemd-libs)
 )
 makedepends=(
 	docbook-xsl
@@ -44,7 +46,7 @@ validpgpkeys=(
 )
 
 build() {
-	buildbot-meson -D systemd=false -D systemd_journal=false $pkgname build
+	buildbot-meson -D $(pick systemd systemd=true systemd=false) -D systemd_journal=false $pkgname build
 	meson compile -C build
 }
 

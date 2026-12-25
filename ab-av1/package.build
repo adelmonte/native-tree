@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=ab-av1
+pkgver=0.12.0
+pkgrel=1
+pkgdesc="AV1 encoding tool with fast VMAF sampling."
+arch=(x86_64)
+url="https://github.com/alexheretic/ab-av1"
+license=(MIT)
+depends=(svt-av1 ffmpeg vmaf)
+makedepends=(cargo git)
+source=("ab-av1-$pkgver.tar.gz::https://github.com/alexheretic/ab-av1/archive/v$pkgver.tar.gz")
+sha256sums=('2117ebd7091f6d22423bbfbf24bfffa53178babc24ae984174ae20014bd8bf7e')
+
+prepare() {
+  cd "ab-av1-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "ab-av1-$pkgver"
+  RUSTUP_TOOLCHAIN=stable cargo build --offline --release --locked
+}
+
+package() {
+  "\"ab-av1-$pkgver/target\"/release/ab-av1" print-completions bash > out.txt
+  install -Dm644 out.txt "$pkgdir/usr/share/bash-completion/completions/ab-av1"
+  "\"ab-av1-$pkgver/target\"/release/ab-av1" print-completions fish > out.txt
+  install -Dm644 out.txt "$pkgdir/usr/share/fish/vendor_completions.d/ab-av1.fish"
+  "\"ab-av1-$pkgver/target\"/release/ab-av1" print-completions zsh > out.txt
+  install -Dm644 out.txt "$pkgdir/usr/share/zsh/site-functions/_ab-av1"
+  install -Dm755 "\"ab-av1-$pkgver/target\"/release/ab-av1" -t "$pkgdir/usr/bin"
+}

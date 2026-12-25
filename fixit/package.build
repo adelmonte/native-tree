@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=fixit
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="A utility to fix mistakes in your commands."
+arch=(x86_64)
+url="https://github.com/eugene-babichenko/fixit"
+license=(MIT)
+makedepends=(rust)
+source=("fixit-$pkgver.tar.gz::https://github.com/eugene-babichenko/fixit/archive/v$pkgver.tar.gz")
+sha256sums=('123bbf1859e493491e3424718e17c9f5adaa4f737709e928d536218ae0a50554')
+
+prepare() {
+  cd "fixit-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "fixit-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --offline --locked --release
+}
+
+package() {
+  cd "fixit-$pkgver"
+  install -Dm755 target/release/fixit -t "$pkgdir/usr/bin"
+}

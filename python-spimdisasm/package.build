@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-spimdisasm
+pkgver=1.43.0
+pkgrel=1
+pkgdesc="A matching MIPS disassembler API and front-ends with built-in instruction analysis"
+arch=(any)
+url="https://github.com/Decompollaborate/spimdisasm"
+license=(MIT)
+depends=(python python-rabbitizer)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/s/spimdisasm/spimdisasm-$pkgver.tar.gz")
+sha256sums=('04ac6c741009e98e9d6c41ed366bb3d196d5bef596a93458c0365597080fe0f2')
+
+build() {
+  cd spimdisasm-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd spimdisasm-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

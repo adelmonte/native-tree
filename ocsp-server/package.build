@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=ocsp-server
+pkgver=0.7.0
+pkgrel=1
+pkgdesc="OCSP responder fetching certificate status from MySQL/MariaDB database"
+arch=(x86_64)
+url="https://github.com/DorianCoding/OCSP-server"
+license=(GPL-3.0-only)
+depends=(glibc openssl sqlite mariadb postgresql-libs mbedtls)
+makedepends=(pkgconf perl mariadb-libs git rust)
+source=("git+https://github.com/DorianCoding/OCSP-server.git#commit=303ac3954cb38438514849bb2b4f45415ed70da3")
+sha256sums=('SKIP')
+
+prepare() {
+  cd OCSP-server
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd OCSP-server
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd OCSP-server
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

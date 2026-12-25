@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=vizex
+pkgver=2.1.1c
+pkgrel=1
+pkgdesc="Visualize disk space and disk usage in your terminal"
+arch=(any)
+url="https://github.com/bexxmodd/vizex"
+license=(MIT)
+depends=(
+  python-click
+  python-colored
+  python-pandas
+  python-psutil
+  python-magic
+  python-tabulate
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("vizex-$pkgver.tar.gz::https://github.com/bexxmodd/vizex/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('7081af2197a98c5b9871c62b56c8c16e19f62e022221f1759793f615481ce8f6')
+
+build() {
+  cd "vizex-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "vizex-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/vizex"
+}

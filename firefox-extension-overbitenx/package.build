@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=firefox-extension-overbitenx
+pkgver=0.9.2.1
+pkgrel=1
+pkgdesc="Add gopher support to Firefox (beta)"
+arch=(x86_64)
+url="https://github.com/classilla/overbitenx"
+license=(custom)
+noextract=(overbitenx-0.9.2.1.xpi)
+source=(
+  "overbitenx-$pkgver.tar.gz::https://github.com/classilla/overbitenx/archive/$pkgver.tar.gz"
+  "overbitenx-$pkgver.xpi::https://addons.mozilla.org/firefox/downloads/file/1731666/overbitenx-0.2-fx.xpi"
+)
+sha256sums=(
+  'c9e121c4a8edbb64c01f8e4d38fb8f24d11d838fbfd4db925eac5784bf8a823a'
+  'ad35b96f9001c51fcee16fe8a206ec4c0312b088d3a4ba0f62c33afe9eeebdd0'
+)
+
+prepare() {
+  cd "overbitenx-$pkgver"
+  sed 's|/home/linus/bin/onyx|/usr/lib/overbitenx/onyx|g' EXAMPLE_onyx.json > onyx.json
+}
+
+build() {
+  cd "overbitenx-$pkgver"
+  make onyx
+}
+
+package() {
+  install -Dm644 "overbitenx-$pkgver.xpi" \
+    "$pkgdir/usr/lib/firefox/browser/extensions/overbitenx@floodgap.com.xpi"
+  install -Dm644 "overbitenx-$pkgver/onyx.json" "$pkgdir/usr/lib/mozilla/native-messaging-hosts/onyx.json"
+  install -Dm755 "overbitenx-$pkgver/onyx" "$pkgdir/usr/lib/overbitenx/onyx"
+  install -Dm644 "overbitenx-$pkgver/LICENSE.txt" \
+    "$pkgdir/usr/share/licenses/firefox-extension-overbitenx/LICENSE"
+}

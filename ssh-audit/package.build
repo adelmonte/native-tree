@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=ssh-audit
+pkgver=3.9.0
+pkgrel=1
+pkgdesc="SSH configuration auditing"
+arch=(any)
+url="https://github.com/jtesta/ssh-audit"
+license=(MIT)
+depends=(python)
+makedepends=(git python-build python-installer python-wheel python-setuptools)
+source=("https://files.pythonhosted.org/packages/source/s/ssh-audit/ssh_audit-$pkgver.tar.gz")
+sha256sums=('f1225d0364b3cb61c7dfb1f5065a6958dbb814d98b2c1dd2a779ba2cdef41f61')
+
+build() {
+  cd ssh_audit-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd ssh_audit-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

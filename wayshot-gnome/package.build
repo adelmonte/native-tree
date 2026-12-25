@@ -1,0 +1,55 @@
+# Maintainer: adelmonte
+
+pkgname=wayshot-gnome
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Fast screenshot and annotation tool for GNOME on Wayland"
+arch=(x86_64)
+url="https://github.com/gutopardini/wayshot"
+license=(MIT)
+depends=(
+  bash
+  cairo
+  gdk-pixbuf2
+  glib2
+  glibc
+  gtk4
+  hicolor-icon-theme
+  libadwaita
+  libgcc
+  wl-clipboard
+  xdg-desktop-portal-gnome
+)
+makedepends=(cargo)
+optdepends=('libjxl: JPEG XL export support')
+conflicts=(wayshot wayshot-bin wayshot-git)
+source=("wayshot-gnome-$pkgver.tar.gz::https://github.com/gutopardini/wayshot/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('8b73bf1b3492481414cc5837b80d5b2abae6bbf607bbca00c90471889f6688e7')
+
+prepare() {
+  cd "wayshot-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "wayshot-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "wayshot-$pkgver"
+  install -Dm755 target/release/wayshot "$pkgdir/usr/bin/wayshot"
+  install -Dm755 scripts/wayshot-gnome-capture "$pkgdir/usr/bin/wayshot-gnome-capture"
+  install -Dm644 data/io.github.gutopardini.wayshot.desktop \
+    "$pkgdir/usr/share/applications/io.github.gutopardini.wayshot.desktop"
+  install -Dm644 data/io.github.gutopardini.wayshot.metainfo.xml \
+    "$pkgdir/usr/share/metainfo/io.github.gutopardini.wayshot.metainfo.xml"
+  install -Dm644 assets/icons/wayshot-icon.svg \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/io.github.gutopardini.wayshot.svg"
+  for size in 256 512 1024; do
+    install -Dm644 "assets/app-icons/${size}x$size/apps/io.github.gutopardini.wayshot.png" \
+      "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/io.github.gutopardini.wayshot.png"
+  done
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/wayshot-gnome/LICENSE"
+}

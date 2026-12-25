@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-patsy
+pkgver=1.0.3
+pkgrel=1
+pkgdesc="A Python package for describing statistical models using symbolic formulas"
+arch=(any)
+url="https://github.com/pydata/patsy"
+license=(BSD)
+depends=(python-numpy)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=('python-scipy: needed for spline-related functions')
+source=("https://files.pythonhosted.org/packages/source/p/patsy/patsy-$pkgver.tar.gz")
+sha256sums=('79ebf4c93ff4d296e58a9d5be2b2ee31bd49d737cf11d70ffbd8a44b2de42e65')
+
+build() {
+  cd patsy-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd patsy-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

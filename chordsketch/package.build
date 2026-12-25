@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=chordsketch
+pkgver=0.11.0
+pkgrel=1
+pkgdesc="ChordPro file format parser and renderer"
+arch=(x86_64)
+url="https://github.com/koedame/chordsketch"
+license=(MIT OFL-1.1)
+depends=(glibc libgcc zlib)
+makedepends=(cargo)
+source=("chordsketch-$pkgver.tar.gz::https://github.com/koedame/chordsketch/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('5f0f05d00b3f2b28b46977dc7cb5d3d4b529c16205ccc5b1296a25ab95ccce8c')
+
+prepare() {
+  cd "chordsketch-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "chordsketch-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release -p chordsketch
+}
+
+package() {
+  cd "chordsketch-$pkgver"
+  install -Dm755 target/release/chordsketch "$pkgdir/usr/bin/chordsketch"
+  install -Dm644 LICENSE NOTICE THIRD_PARTY_LICENSES.md -t "$pkgdir/usr/share/licenses/chordsketch/"
+}

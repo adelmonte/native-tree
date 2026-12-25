@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=cosmic-ext-applet-kdeconnect
+pkgver=0.11.2
+pkgrel=1
+pkgdesc="Native KDE Connect applet for the COSMIC desktop"
+arch=(x86_64)
+url="https://github.com/cosmic-ext-orbit/kdeconnect"
+license=(GPL-3.0-only)
+depends=(cosmic-applets libpulse)
+makedepends=(cargo just cmake go clang lld)
+conflicts=(cosmic-ext-applet-kdeconnect-git)
+options=('!lto')
+source=("cosmic-ext-applet-kdeconnect-$pkgver.tar.gz::https://github.com/cosmic-ext-orbit/kdeconnect/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('46af7d2b1e0f0a0d3a0057726625e498763ccd0560acadd37b05b69607581121')
+
+prepare() {
+  cd "kdeconnect-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "kdeconnect-$pkgver"
+  CARGO_PROFILE_RELEASE_LTO=false cargo build --release --frozen
+}
+
+package() {
+  cd "kdeconnect-$pkgver"
+  install -Dm755 target/release/kdeconnect-service "$pkgdir/usr/bin/kdeconnect-service"
+  install -Dm755 target/release/cosmic-ext-connect-applet "$pkgdir/usr/bin/cosmic-ext-connect-applet"
+  install -Dm755 target/release/cosmic-ext-connect-settings "$pkgdir/usr/bin/cosmic-ext-connect-settings"
+  install -Dm755 target/release/cosmic-ext-connect-sms "$pkgdir/usr/bin/cosmic-ext-connect-sms"
+  install -Dm644 resources/io.github.hepp3n.kdeconnect.svg \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/io.github.hepp3n.kdeconnect.svg"
+  install -Dm644 resources/io.github.hepp3n.kdeconnect.metainfo.xml \
+    "$pkgdir/usr/share/metainfo/io.github.hepp3n.kdeconnect.metainfo.xml"
+  install -d "$pkgdir/usr/share/applications"
+  sed 's|Exec=cosmic-ext-connect-applet|Exec=/usr/bin/cosmic-ext-connect-applet|' \
+    resources/io.github.hepp3n.kdeconnect.desktop > \
+    "$pkgdir/usr/share/applications/io.github.hepp3n.kdeconnect.desktop"
+  install -Dm644 resources/io.github.hepp3n.kdeconnect.settings.desktop \
+    "$pkgdir/usr/share/applications/io.github.hepp3n.kdeconnect.settings.desktop"
+  install -Dm644 resources/io.github.hepp3n.kdeconnect.sms.desktop \
+    "$pkgdir/usr/share/applications/io.github.hepp3n.kdeconnect.sms.desktop"
+  install -d "$pkgdir/usr/share/dbus-1/services"
+  printf '[D-BUS Service]\nName=io.github.hepp3n.kdeconnect\nExec=/usr/bin/kdeconnect-service\n' > \
+    "$pkgdir/usr/share/dbus-1/services/io.github.hepp3n.kdeconnect.service"
+}

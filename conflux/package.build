@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=conflux
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="Background file-sync daemon syncing local directories to multiple remotes"
+arch=(x86_64)
+url="https://github.com/AperteDev/conflux"
+license=(GPL-3.0-or-later)
+depends=(gcc-libs glibc openssl zlib)
+makedepends=(cargo git)
+backup=(etc/conflux/config.toml)
+options=('!lto')
+source=("conflux::git+https://github.com/AperteDev/conflux.git#tag=v$pkgver")
+sha256sums=('ee503fa9dc9f93b8785d4390a7d9657d6ae5abf037a12757a565cdf142d878bc')
+
+prepare() {
+  cd conflux
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd conflux
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --bin conflux
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd conflux
+  cargo test --frozen
+}
+
+package() {
+  export CARGO_TARGET_DIR=target
+  cd conflux
+  if [[ -f Makefile ]]; then
+    make install-cli DESTDIR="$pkgdir"
+  fi
+  install -Dm755 target/release/conflux "$pkgdir/usr/bin/conflux"
+  install -Dm644 config.example.toml "$pkgdir/etc/conflux/config.toml"
+  install -Dm644 config.example.toml "$pkgdir/usr/share/doc/conflux/config.example.toml"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/conflux/LICENSE"
+}

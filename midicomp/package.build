@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=midicomp
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Convert SMF MIDI files to and from plain text"
+arch=(x86_64)
+url="https://github.com/markc/midicomp"
+license=(MIT)
+depends=(glibc)
+makedepends=(cmake git)
+source=("git+https://github.com/markc/midicomp.git#commit=4c39dcb26ce7497c2c3aa06ec75813d454bcaa22")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S midicomp \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=tex-fmt-bin
+pkgver=0.5.6
+pkgrel=1
+pkgdesc="An extremely fast LaTeX formatter written in Rust"
+arch=(x86_64)
+url="https://github.com/WGUNDERWOOD/tex-fmt"
+license=(MIT)
+depends=(gcc-libs glibc)
+provides=(tex-fmt)
+conflicts=(tex-fmt)
+source=(
+  "tex-fmt-$pkgver-README.md::https://github.com/WGUNDERWOOD/tex-fmt/raw/refs/tags/v$pkgver/README.md"
+  "tex-fmt-$pkgver-LICENSE::https://github.com/WGUNDERWOOD/tex-fmt/raw/refs/tags/v$pkgver/LICENSE"
+  "tex-fmt-$pkgver-x86_64.tar.gz::https://github.com/WGUNDERWOOD/tex-fmt/releases/download/v$pkgver/tex-fmt-x86_64-linux.tar.gz"
+)
+sha256sums=(
+  '526f311481cf709ca518de47e3ad1ea392bceff9a0f3d1476f18ddab87c54b83'
+  'd909d9843225ff2ccec3a74f3b13c889fb0bfabb7b3801dcad68505a872c941d'
+  '0cdc0f9079d082b397c04cd94b23f5752a574f3de9e10ddb1af48fa1f9fc3960'
+)
+
+prepare() {
+  mkdir -p completions manpages
+  chmod +x ./tex-fmt
+  for _sh in bash fish elvish powershell zsh; do
+    ./tex-fmt --completion "$_sh" > "completions/tex-fmt.$_sh"
+  done
+  ./tex-fmt --man > manpages/tex-fmt.1
+}
+
+package() {
+  install -Dm755 tex-fmt "$pkgdir/usr/bin/tex-fmt"
+  install -Dm644 "tex-fmt-$pkgver-README.md" "$pkgdir/usr/share/doc/tex-fmt/README.md"
+  install -Dm644 "tex-fmt-$pkgver-LICENSE" "$pkgdir/usr/share/licenses/tex-fmt/LICENSE"
+  cd "$srcdir/completions"
+  install -Dm644 tex-fmt.bash "$pkgdir/usr/share/bash-completion/completions/tex-fmt"
+  install -Dm644 tex-fmt.fish "$pkgdir/usr/share/fish/vendor_completions.d/tex-fmt.fish"
+  install -Dm644 tex-fmt.elvish "$pkgdir/usr/share/elvish/lib/tex-fmt.elv"
+  install -Dm644 tex-fmt.powershell "$pkgdir/usr/share/powershell/Completions/tex-fmt.ps1"
+  install -Dm644 tex-fmt.zsh "$pkgdir/usr/share/zsh/site-functions/_tex-fmt"
+  cd "$srcdir/manpages"
+  install -Dm644 tex-fmt.1 "$pkgdir/usr/share/man/man1/tex-fmt.1"
+}

@@ -1,0 +1,53 @@
+# Maintainer: adelmonte
+
+pkgname=python-cvxpy
+pkgver=1.10.0
+pkgrel=1
+pkgdesc="A Python-embedded modeling language for convex optimization problems"
+arch=(x86_64)
+url="https://www.cvxpy.org/"
+license=(Apache-2.0)
+depends=(
+  glibc
+  libgcc
+  libstdc++
+  python
+  python-clarabel
+  python-highspy
+  python-numpy
+  python-osqp
+  python-qdldl
+  python-scipy
+  python-scs
+  python-sparsediffpy
+)
+makedepends=(
+  git
+  pybind11
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+optdepends=(
+  'python-cvxopt: GLPK solver'
+  'python-cylp: CBC solver'
+  'python-ecos: ECOS solver'
+  'python-pyscipopt: SCIP solver'
+)
+source=("https://files.pythonhosted.org/packages/source/c/cvxpy/cvxpy-$pkgver.tar.gz")
+sha256sums=('e6b6f3fa72ca949e0fa84cb15d7e94edb44b52f09b1f9abf034a6dfa56832afb')
+
+build() {
+  cd cvxpy-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd cvxpy-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE copyright.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

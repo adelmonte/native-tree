@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=workforest
+pkgver=0.9.0
+pkgrel=1
+pkgdesc="Git worktree forest management: per-branch worktrees with project-defined setup hooks"
+arch=(x86_64)
+url="https://github.com/ArkadyBuryakov/workforest"
+license=(MIT)
+depends=(git gcc-libs glibc)
+makedepends=(cargo)
+source=("workforest-$pkgver.tar.gz::https://github.com/ArkadyBuryakov/workforest/archive/v$pkgver.tar.gz")
+sha256sums=('3fb66547a575bece3130ba1e9e0efe614654871fd504cd5f7f308469b938fc0d')
+
+prepare() {
+  cd "workforest-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "workforest-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --bin workforest
+}
+
+package() {
+  cd "workforest-$pkgver"
+  install -Dm755 target/release/workforest "$pkgdir/usr/bin/workforest"
+  ln -s workforest "$pkgdir/usr/bin/wf"
+  install -Dm644 packaging/pypi/data/share/man/man1/workforest.1 \
+    packaging/pypi/data/share/man/man1/wf.1 -t "$pkgdir/usr/share/man/man1"
+  install -Dm644 packaging/pypi/data/share/man/man5/workforest.5 \
+    packaging/pypi/data/share/man/man5/wf.5 -t "$pkgdir/usr/share/man/man5"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/workforest/LICENSE"
+  install -Dm644 resources/shell/completion.bash "$pkgdir/usr/share/bash-completion/completions/workforest"
+  install -Dm644 completions/_workforest "$pkgdir/usr/share/zsh/site-functions/_workforest"
+  install -Dm644 resources/examples/config.yaml "$pkgdir/usr/share/doc/workforest/examples/config.yaml"
+  install -Dm644 resources/examples/.workforest.yaml \
+    "$pkgdir/usr/share/doc/workforest/examples/workforest.project.yaml"
+}

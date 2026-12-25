@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=libzlog
+pkgver=1.2.20
+pkgrel=1
+pkgdesc="A reliable pure C logging library"
+arch=(x86_64)
+url="https://github.com/hardysimpson/zlog"
+license=(Apache-2.0)
+depends=(glibc)
+provides=(libzlog.so)
+source=("libzlog-$pkgver.tar.gz::https://github.com/hardysimpson/zlog/archive/$pkgver.tar.gz")
+sha256sums=('432723ccd9a5b07ec1e4b8cc985d9011d768633b1e4c4facfc0e3e9a7ad5fcf7')
+
+build() {
+  cd "zlog-$pkgver"
+  make all
+}
+
+check() {
+  cd "zlog-$pkgver"
+  make test
+}
+
+package() {
+  cd "zlog-$pkgver"
+  make PREFIX="$pkgdir/usr" install
+  install -d "$pkgdir/usr/share/libzlog/doc"
+  install -Dm755 doc/*.txt -t "$pkgdir/usr/share/libzlog/doc"
+  install -Dm755 doc/*.conf -t "$pkgdir/usr/share/libzlog/doc"
+}

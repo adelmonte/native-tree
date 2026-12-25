@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=albedo
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="HTTP reflector and black hole"
+arch=(x86_64)
+url="https://github.com/coreruleset/albedo"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/coreruleset/albedo.git#commit=3f7d0238b32d1f98059f5c70e0ffcafad514952c")
+sha256sums=('SKIP')
+
+prepare() {
+  cd albedo
+  go mod download -modcacherw
+}
+
+build() {
+  cd albedo
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd albedo
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

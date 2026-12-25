@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-langgraph-checkpoint
+pkgver=4.4.1
+pkgrel=1
+pkgdesc="Library with base interfaces for LangGraph checkpoint savers"
+arch=(any)
+url="https://github.com/langchain-ai/langgraph/tree/main/libs/checkpoint"
+license=(MIT)
+depends=(python python-langchain-core python-ormsgpack)
+makedepends=(git python-build python-hatchling python-installer python-wheel)
+source=("https://files.pythonhosted.org/packages/source/l/langgraph-checkpoint/langgraph_checkpoint-$pkgver.tar.gz")
+sha256sums=('87a9431529b9d4ff65f5bbbf95bed9174a44ff392175931a263d584eda1af482')
+
+build() {
+  cd langgraph_checkpoint-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd langgraph_checkpoint-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

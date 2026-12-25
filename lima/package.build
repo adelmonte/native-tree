@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=lima
+pkgver=2.3.1
+pkgrel=1
+pkgdesc="Linux virtual machines, typically on macOS, for running containerd."
+arch=(x86_64)
+url="https://github.com/lima-vm/lima"
+license=(Apache)
+makedepends=('go>=1.18' git gzip tar gcc make)
+conflicts=(lima-bin)
+source=("lima-$pkgver.tar.gz::https://github.com/lima-vm/lima/archive/v$pkgver.tar.gz")
+sha256sums=('5749c82356f6e6daedd1490b56ec74351df724789ba81c80eaee5b2e0e96bb99')
+
+build() {
+  cd "lima-$pkgver"
+  export CGO_ENABLED=1
+  export GOFLAGS='-buildmode=pie -buildvcs=false -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  make native
+}
+
+package() {
+  cd "lima-$pkgver"
+  install -Dm755 _output/bin/limactl "$pkgdir/usr/bin/limactl"
+  install -Dm755 cmd/apptainer.lima "$pkgdir/usr/bin/apptainer.lima"
+  install -Dm755 cmd/docker.lima "$pkgdir/usr/bin/docker.lima"
+  install -Dm755 cmd/kubectl.lima "$pkgdir/usr/bin/kubectl.lima"
+  install -Dm755 cmd/nerdctl.lima "$pkgdir/usr/bin/nerdctl.lima"
+  install -Dm755 cmd/podman.lima "$pkgdir/usr/bin/podman.lima"
+  install -Dm755 cmd/lima "$pkgdir/usr/bin/lima"
+  install -d "$pkgdir/usr/share/lima/templates/"
+  install -Dm644 _output/share/lima/lima-guestagent.Linux-x86_64.gz \
+    "$pkgdir/usr/share/lima/lima-guestagent.Linux-x86_64.gz"
+  cp -r templates/* "$pkgdir/usr/share/lima/templates/"
+  install -d "$pkgdir/usr/share/doc/lima/"
+  cp -r docs/* "$pkgdir/usr/share/doc/lima/"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/lima/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/lima/LICENSE"
+}

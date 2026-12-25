@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-portalocker
+pkgver=4.5.0
+pkgrel=1
+pkgdesc="Easy, portable file locking API."
+arch=(any)
+url="https://github.com/WoLpH/portalocker"
+license=(BSD-3-Clause)
+depends=(python)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-uv-build
+  python-wheel
+)
+optdepends=('python-redis: redis lock support')
+source=("https://files.pythonhosted.org/packages/source/p/portalocker/portalocker-$pkgver.tar.gz")
+sha256sums=('80a98b111507da89685729816248e2d52e29fa78fd2523ae1b64b55817690fce')
+
+build() {
+  cd "portalocker-$pkgver"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd "portalocker-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-portalocker"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-xbuild
+pkgver=0.6.6
+pkgrel=1
+pkgdesc="Automatically cross-compiles the sysroot crates core, compiler_builtins, and alloc"
+arch=(x86_64)
+url="https://github.com/rust-osdev/cargo-xbuild"
+license=(MIT Apache-2.0)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/rust-osdev/cargo-xbuild.git#commit=4dd5dbb579bca07e4066cd25a4c99b36fb5ea1ae")
+sha256sums=('SKIP')
+
+prepare() {
+  cd cargo-xbuild
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd cargo-xbuild
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd cargo-xbuild
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=snapper-tools
+pkgver=1.3.2
+pkgrel=1
+pkgdesc="A highly opinionated Snapper GUI and CLI"
+arch=(x86_64)
+url="https://gitlab.com/garuda-linux/applications/snapper-tools"
+license=(GPL3)
+depends=(qt6-base qt6-svg polkit)
+makedepends=(qt6-tools cmake git)
+source=("snapper-tools-$pkgver.tar.gz::https://gitlab.com/garuda-linux/applications/snapper-tools/-/archive/$pkgver/snapper-tools-$pkgver.tar.gz")
+sha256sums=('71462162362a63a3baf52e2984630b7572e4e409b8714ed56410cfe520663c9a')
+
+build() {
+  cd "snapper-tools-$pkgver"
+  cmake -B build -S . -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -Wno-dev
+  make -C build
+}
+
+package() {
+  cd "snapper-tools-$pkgver"
+  make -C build DESTDIR="$pkgdir" install
+  install -Dm644 org.garuda.snapper-tools.pkexec.policy \
+    "$pkgdir/usr/share/polkit-1/actions/org.garuda.snapper-tools.pkexec.policy"
+  install -Dm755 snapper-tools-pkexec "$pkgdir/usr/lib/snapper-tools-pkexec"
+  install -Dm644 snapper-tools-check.desktop "$pkgdir/etc/xdg/autostart/snapper-tools-check.desktop"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=libtsm
+pkgver=4.8.1
+pkgrel=1
+pkgdesc='Terminal-emulator State Machine'
+arch=(x86_64)
+url='https://github.com/kmscon/libtsm'
+license=('MIT')
+depends=('glibc')
+makedepends=(
+  check
+  git
+  meson
+  libxkbcommon
+)
+options=(!libtool)
+source=(git+${url}.git#tag=v$pkgver)
+b2sums=('c456005b1251b67e5ba3172d3ec591fcdd46224b0bb91aedda057014e0cf700c9ef5186e8d1f58ea06bfb2771ce1e6260cf28603330a0095c41472df7fc18bf1')
+
+build() {
+  buildbot-meson "$pkgname" build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir="$pkgdir"
+  install -Dm644 $pkgname/COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+}

@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=mansnip
+pkgver=0.6.7
+pkgrel=1
+pkgdesc="The universal manual indexer"
+arch=(any)
+url="https://github.com/day50-dev/llm-manpage-tool"
+license=(MIT)
+depends=('python>=3.2')
+makedepends=(python-build python-installer python-setuptools)
+optdepends=('python-mcp: mcp server support')
+source=("llm-manpage-tool-$pkgver.tar.gz::https://github.com/day50-dev/llm-manpage-tool/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('ea9ed0f695eafabf7407409a598ef9060d7775f0908cd3b6337bf61918670de2')
+
+build() {
+  cd "llm-manpage-tool-$pkgver"
+  python -m build --no-isolation
+}
+
+package() {
+  cd "llm-manpage-tool-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm755 mcp-server.py "$pkgdir/usr/bin/manpage-query"
+  install -Dm644 mansnip "$pkgdir$(python -c 'import site; print(site.getsitepackages()[0])')/mansnip.py"
+  install -Dm644 LICENSE.MIT "$pkgdir/usr/share/licenses/mansnip/LICENSE"
+}

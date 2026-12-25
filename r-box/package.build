@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=r-box
+pkgver=1.2.3
+pkgrel=1
+pkgdesc="Write Reusable, Composable and Modular R Code"
+arch=(x86_64)
+url="https://cran.r-project.org/package=box"
+license=(MIT)
+optdepends=(r-devtools r-knitr r-rmarkdown r-roxygen2 r-rstudioapi r-shiny r-stringr)
+source=("https://cran.r-project.org/src/contrib/box_$pkgver.tar.gz")
+b2sums=('83776a4eb077c6330f40bda0e10cef25c42612a3172eeab74908b785531bdf2741c68c6627a6585908640850eb213ecff83c19dfb488a85227b99797dce9f95c')
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build box
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/box "$pkgdir/usr/lib/R/library"
+  install -d "$pkgdir/usr/share/licenses/r-box"
+  ln -s /usr/lib/R/library/box/LICENSE "$pkgdir/usr/share/licenses/r-box"
+}

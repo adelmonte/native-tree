@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=ddrescueview
+pkgver=0.4.5
+pkgrel=1
+pkgdesc="Graphical viewer for GNU ddrescue log files"
+arch=(x86_64)
+url="https://sourceforge.net/projects/ddrescueview"
+license=(GPL)
+depends=(gtk2)
+makedepends=(xz lazarus)
+source=("https://downloads.sourceforge.net/project/ddrescueview/Test%20builds/v$pkgver/ddrescueview-source-$pkgver.tar.xz")
+b2sums=('bc4ef003b0df7a7059a9f3d738e294a527a039e04e84732b285497df60a575dfedcec3deea87166dd8136cb7745b8d821e18bd499cc2b059fa463e178bdeb892')
+
+build() {
+  cd "ddrescueview-source-$pkgver/source"
+  lazbuild --lazarusdir=/usr/lib/lazarus ddrescueview.lpi
+}
+
+package() {
+  cd "ddrescueview-source-$pkgver"
+  install -Dm755 source/ddrescueview "$pkgdir/usr/bin/ddrescueview"
+  install -d "$pkgdir/usr/share"
+  cp -r resources/linux/{applications,icons,man} "$pkgdir/usr/share"
+  install -Dm644 changelog.txt "$pkgdir/usr/share/doc/ddrescueview/changelog.txt"
+  install -Dm644 readme.txt "$pkgdir/usr/share/doc/ddrescueview/readme.txt"
+}

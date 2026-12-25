@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-editorconfig
+pkgver=0.17.1
+pkgrel=1
+pkgdesc="EditorConfig File Locator and Interpreter for Python"
+arch=(any)
+url="https://github.com/editorconfig/editorconfig-core-py"
+license=(PSF-2.0)
+depends=(python)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/e/EditorConfig/editorconfig-$pkgver.tar.gz")
+sha256sums=('23c08b00e8e08cc3adcddb825251c497478df1dada6aefeb01e626ad37303745')
+
+build() {
+  cd editorconfig-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd editorconfig-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 COPYING LICENSE.BSD LICENSE.PSF -t "$pkgdir/usr/share/licenses/$pkgname"
+}

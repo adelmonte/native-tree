@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=xf86-input-synaptics
+pkgver=1.10.1
+pkgrel=1
+pkgdesc="Synaptics driver for notebook touchpads"
+arch=(x86_64)
+license=('MIT')
+url="https://xorg.freedesktop.org/"
+depends=('libxtst' 'libevdev' 'libx11' 'libxi' 'glibc')
+makedepends=('xorg-server-devel' 'X-ABI-XINPUT_VERSION=26.0' 'xorgproto')
+conflicts=('xorg-server<21.1.2' 'X-ABI-XINPUT_VERSION<26' 'X-ABI-XINPUT_VERSION>=27')
+replaces=('synaptics')
+provides=('synaptics')
+conflicts=('synaptics')
+groups=('xorg-drivers')
+install=xf86-input-synaptics.install
+source=(https://xorg.freedesktop.org/releases/individual/driver/${pkgname}-${pkgver}.tar.xz{,.sig})
+sha512sums=('2a916ae3ce6088acb9b62d6e088122de67ee63747e2c4af53f4ca46042dd6081e5cf01cf87e068e9869d4a9661773502b5290d04e742644c6c82142b7f6b5603'
+            'SKIP')
+#validpgpkeys=('3C2C43D9447D5938EF4551EBE23B7E70B467F0BF') # Peter Hutterer (Who-T)
+validpgpkeys=('3AB285232C46AE43D8E192F4DAB0F78EA6E7E2D2') # Alan Coopersmith
+
+build() {
+  cd ${pkgname}-${pkgver}
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd ${pkgname}-${pkgver}
+
+  make DESTDIR="${pkgdir}" install
+  install -m755 -d "${pkgdir}/usr/share/licenses/${pkgname}"
+  install -m644 COPYING "${pkgdir}/usr/share/licenses/${pkgname}/"
+}

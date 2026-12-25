@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-aiodocker
+pkgver=0.27.0
+pkgrel=1
+pkgdesc="Docker API client for asyncio"
+arch=(any)
+url="https://github.com/aio-libs/aiodocker"
+license=(Apache-2.0)
+depends=(python python-aiohttp)
+makedepends=(python-hatchling python-hatch-vcs git python-build python-installer)
+source=("git+https://github.com/aio-libs/aiodocker.git#commit=c7aa432f847da092d9b7db910124f0ce806944da")
+sha256sums=('SKIP')
+
+build() {
+  cd aiodocker
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd aiodocker
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=signalkit-bin
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Search and browse your Signal history. Local desktop app + CLI + MCP server. Sends and receives messages too, by linking as a Signal secondary device. Drives Signal via AI agents through the Model Context Protocol."
+arch=(x86_64)
+url="https://github.com/rotkonetworks/signalkit"
+license=(AGPL-3.0-only)
+depends=(webkit2gtk-4.1 libsoup3 gtk3 libsecret libayatana-appindicator sqlite)
+optdepends=(
+  'gnome-keyring: libsecret backend on gnome'
+  'kwallet: libsecret backend on kde'
+)
+provides=(signalkit signalkit-tauri)
+conflicts=(signalkit signalkit-tauri signalkit-git)
+noextract=(signalkit-0.1.0-amd64.deb)
+source=(
+  "signalkit-$pkgver-linux-x86_64::https://github.com/rotkonetworks/signalkit/releases/download/v$pkgver/signalkit-linux-x86_64"
+  "signalkit-${pkgver}-amd64.deb::https://github.com/rotkonetworks/signalkit/releases/download/v${pkgver}/signalkit_${pkgver}_amd64.deb"
+  "LICENSE::https://github.com/rotkonetworks/signalkit/raw/v$pkgver/LICENSE"
+)
+sha256sums=(
+  '48c95a134b82a763c01871db7e4c7f4b6cef658fe3f5f7cf4ea49d2f426ce62f'
+  'bc3679f013ddd6e04e4e0e43e2d4d1f26506b1f73d0d45a0f14d7544808de039'
+  '0f309351ed5b050517371a441d5eb4da26c4ee1afa7081a700920355bec3fd8b'
+)
+
+package() {
+  mkdir -p _deb
+  bsdtar -xf "signalkit-$pkgver-amd64.deb" -C _deb
+  bsdtar -xf _deb/data.tar.* -C "$pkgdir/"
+  install -Dm755 "signalkit-$pkgver-linux-x86_64" "$pkgdir/usr/bin/signalkit"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/signalkit-bin/LICENSE"
+}

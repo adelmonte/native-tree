@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgname=zapzap
+pkgver=7.5.3
+pkgrel=1
+pkgdesc="WhatsApp desktop application written in Pyqt6 + PyQt6-WebEngine"
+arch=(x86_64)
+url="https://github.com/rafatosta/zapzap"
+license=(GPL3)
+depends=(
+  python-pyqt6
+  python-pyqt6-webengine
+  python-dbus
+  qt6-wayland
+  python-jaraco.text
+  python-inflect
+  'python-pydantic>=1.9.1'
+  'python-typing_extensions>=4.6.1'
+)
+makedepends=(
+  git
+  python-build
+  python-installer
+  'python-setuptools>=40.8.0'
+  python-wheel
+  desktop-file-utils
+)
+optdepends=('hunspell: spell check')
+source=(
+  "git+https://github.com/rafatosta/zapzap#tag=$pkgver"
+  "com.rtosta.zapzap.nogpu.desktop"
+)
+b2sums=(
+  'eedc239cb9a5e98fd44c4d9332df6f2476a59d660816e12adec62a9ede5aad3a7212c9b5f7ab09a4c98f6469178d46ae00a960100301fc2f145bb6c735edadfb'
+  '52ea6da7ac0d7a9e93e79ccaa508a23cc6395345414dd831780f03aeff57d9aebc3948975ebdac9e14522db00681c69a7744ca13274847174be6b53b7a89897d'
+)
+
+build() {
+  cd zapzap
+  rm -rf dist/
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd zapzap
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 share/icons/com.rtosta.zapzap.svg \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/com.rtosta.zapzap.svg"
+  install -Dm664 share/applications/com.rtosta.zapzap.desktop \
+    "$pkgdir/usr/share/applications/com.rtosta.zapzap.desktop"
+  install -Dm664 "$srcdir/com.rtosta.zapzap.nogpu.desktop" -t "$pkgdir/usr/share/applications/"
+  install -Dm664 share/metainfo/com.rtosta.zapzap.appdata.xml \
+    "$pkgdir/usr/share/metainfo/com.rtosta.zapzap.appdata.xml"
+}

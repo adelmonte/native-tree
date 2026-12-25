@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=python-ufonormalizer
+pkgver=0.6.3
+pkgrel=1
+pkgdesc="A tool that will normalize XML and other data inside of a UFO"
+arch=(any)
+url="https://github.com/unified-font-object/ufoNormalizer"
+license=(BSD-3-Clause)
+depends=(python)
+makedepends=(python-build python-installer python-wheel python-setuptools-scm)
+checkdepends=(python-pytest)
+source=("https://files.pythonhosted.org/packages/source/u/ufonormalizer/ufonormalizer-$pkgver.tar.gz")
+sha256sums=('c3271097aba9d290594b75c2b432cf681088b74fe3eb334ca4319324e2bddd4e')
+
+prepare() {
+  cd "ufonormalizer-$pkgver"
+  sed -i -e 's/ "wheel",//' pyproject.toml
+}
+
+build() {
+  cd "ufonormalizer-$pkgver"
+  python -m build -wn
+}
+
+check() {
+  cd "ufonormalizer-$pkgver"
+  export PYTHONPATH="$PWD/build/lib"
+  pytest
+}
+
+package() {
+  cd "ufonormalizer-$pkgver"
+  python -m installer -d "$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/python-ufonormalizer/"
+}

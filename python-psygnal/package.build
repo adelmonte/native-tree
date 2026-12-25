@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=python-psygnal
+pkgver=0.17.0
+pkgrel=1
+pkgdesc="Python observer pattern (callback/event system) modeled after Qt Signals & Slots (but independent of Qt)"
+arch=(any)
+url="https://github.com/pyapp-kit/psygnal"
+license=(BSD-3-Clause)
+depends=(python)
+makedepends=(python-build python-hatch-vcs python-hatchling python-installer)
+source=("https://files.pythonhosted.org/packages/source/p/psygnal/psygnal-$pkgver.tar.gz")
+sha256sums=('6fc6d071724cf4ca8a35f1f0d0c3c953518bcb0253ccb4fcc5ea54faf4aabfad')
+
+build() {
+  cd psygnal-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd psygnal-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

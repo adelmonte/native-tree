@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=container-use-bin
+pkgver=0.4.2
+pkgrel=1
+pkgdesc="Development environments for coding agents."
+arch=(x86_64)
+url="https://container-use.com"
+license=(Apache-2.0)
+source=(
+  "LICENSE-$pkgver::https://github.com/dagger/container-use/raw/refs/tags/v$pkgver/LICENSE"
+  "https://github.com/dagger/container-use/releases/download/v${pkgver}/container-use_v${pkgver}_linux_amd64.tar.gz"
+)
+sha256sums=(
+  '4442a42853bd02d190ce5f06f76ba62f1a0ff803e8cc1a524dcaa7085a0b100b'
+  '3fa52b5833ae4aed2be4b86f7cf42671fdf4bca8c211fe5fff08cc19553d409b'
+)
+
+package() {
+  install -Dm755 container-use "$pkgdir/usr/bin/container-use"
+  ln -sr "$pkgdir/usr/bin/container-use" "$pkgdir/usr/bin/cu"
+  install -Dm644 "LICENSE-$pkgver" "$pkgdir/usr/share/licenses/container-use-bin/LICENSE"
+  cd "$srcdir/completions"
+  for cmd in container-use cu; do
+    install -Dm644 "$cmd.bash" "$pkgdir/usr/share/bash-completion/completions/$cmd.bash"
+    install -Dm644 "$cmd.fish" "$pkgdir/usr/share/fish/vendor_completions.d/$cmd.fish"
+    install -Dm644 "$cmd.zsh" "$pkgdir/usr/share/zsh/site-functions/_$cmd"
+  done
+}

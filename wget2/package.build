@@ -1,0 +1,63 @@
+# Maintainer: adelmonte
+
+pkgname=wget2
+pkgver=2.3.0
+pkgrel=1
+pkgdesc="GNU Wget2 is the successor of GNU Wget, a file and recursive website downloader(without docs)"
+arch=(x86_64)
+url="https://gitlab.com/gnuwget/wget2"
+license=('GPL-3.0-or-later AND LGPL-3.0-or-later')
+choices=('+bzip2: bzip2 compression'
+         '+xz: XZ compression'
+         'idn: domain names in other scripts')
+depends=(
+  glibc
+  pcre2
+  libidn2
+  zstd
+  brotli
+  $(pick xz xz)
+  zlib
+  gpgme
+  $(pick bzip2 bzip2)
+  libnghttp2
+  libpsl
+  lzlib
+  gnutls
+  ca-certificates
+)
+makedepends=(python)
+checkdepends=(libmicrohttpd)
+source=(
+  "https://ftp.gnu.org/gnu/wget/wget2-$pkgver.tar.gz"
+  "https://ftp.gnu.org/gnu/wget/wget2-$pkgver.tar.gz.sig"
+)
+b2sums=(
+  '10e3ae64283209a30b0f9734275d86ea604909ce258edbc10bbc63fe236f725cfc9d304dfe31b55d160ed9e399e8f7ec4d507d95444574c93903eee10fed634c'
+  'SKIP'
+)
+validpgpkeys=('1CB27DBC98614B2D5841646D08302DB6A2670428')
+
+build() {
+  cd "wget2-$pkgver"
+  ./configure --prefix=/usr --sysconfdir=/etc --with-openssl=no --with-ssl=gnutls \
+    --without-libhsts $(pick idn --with-libidn --without-libidn) --without-libpcre --enable-year2038 $(pick bzip2 --with-bzip2 --without-bzip2) \
+    $(pick xz --with-lzma --without-lzma) --disable-doc
+  make
+}
+
+check() {
+  cd "wget2-$pkgver"
+  make check
+}
+
+package() {
+  cd "wget2-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -Dm644 docs/man/man1/wget2.1 -t "$pkgdir/usr/share/man/man1/"
+  install -Dm644 docs/man/man3/*.3 -t "$pkgdir/usr/share/man/man3/"
+  install -Dm644 docs/wget2.info -t "$pkgdir/usr/share/info/"
+  install -Dm644 docs/wget2.md -t "$pkgdir/usr/share/doc/wget2/"
+  install -Dm644 COPYING COPYING.LESSER -t "$pkgdir/usr/share/licenses/wget2/"
+  rm -f "$pkgdir/usr/bin/wget2_noinstall"
+}

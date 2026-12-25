@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=ndg
+pkgver=2.10.2
+pkgrel=1
+pkgdesc="Not A Docs Generator"
+arch=(x86_64)
+url="https://github.com/feel-co/ndg"
+license=(MPL-2.0)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/feel-co/ndg.git#commit=beea6100b2ea4f1c0b24151aa8fe17402ca3acba")
+sha256sums=('SKIP')
+
+prepare() {
+  cd ndg
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd ndg
+  cargo build --release --locked --offline -p ndg -p xtask
+}
+
+package() {
+  cd ndg
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

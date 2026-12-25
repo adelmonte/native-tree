@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-sybil
+pkgver=10.2.0
+pkgrel=1
+pkgdesc="Automated testing for the examples in your documentation."
+arch=(any)
+url="https://github.com/simplistix/sybil"
+license=(MIT)
+depends=(python)
+makedepends=(git python-build python-hatchling python-installer)
+source=("https://files.pythonhosted.org/packages/source/s/sybil/sybil-$pkgver.tar.gz")
+sha256sums=('b2a41dd63aad5f6a348d95b1e957361df2bd0f5d88db071b14854411cb4cdecd')
+
+build() {
+  cd sybil-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd sybil-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

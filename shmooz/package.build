@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=shmooz
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="A zoom / magnifier utility for Wayland compositors"
+arch=(x86_64)
+url="https://github.com/chmouel/shmooz"
+license=(Apache-2.0)
+depends=(wayland)
+makedepends=(cargo)
+source=("shmooz-$pkgver.tar.gz::https://github.com/chmouel/shmooz/archive/v$pkgver.tar.gz")
+sha256sums=('64ca76c8714b6ff98b2207ff5023a61539088c1d82f1bcda96e5c8601ad29c38')
+
+prepare() {
+  cd "shmooz-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "shmooz-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "shmooz-$pkgver"
+  install -Dm755 target/release/shmooz "$pkgdir/usr/bin/shmooz"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/shmooz/LICENSE"
+}

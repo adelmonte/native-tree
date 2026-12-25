@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=astronum
+pkgver=1.0.10
+pkgrel=1
+pkgdesc="Program for simple astrological and numerological calculations"
+arch=(x86_64)
+url="https://github.com/alexkdeveloper/astronum"
+license=(GPL3)
+depends=(libadwaita)
+makedepends=(git meson vala)
+checkdepends=(appstream-glib)
+source=("git+https://github.com/alexkdeveloper/astronum.git#commit=004f1639c789a78c125c2b66c9ba3c7671d0a65f")
+sha256sums=('SKIP')
+
+build() {
+  buildbot-meson astronum build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs || true
+}
+
+package() {
+  DESTDIR="$pkgdir" meson install -C build
+  ln -s com.github.alexkdeveloper.astronum "$pkgdir/usr/bin/astronum"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-ppmd-cffi
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="PPMd compression/decompression library"
+arch=(x86_64)
+url="https://github.com/miurahr/ppmd"
+license=(LGPL)
+depends=(python-cffi)
+makedepends=(python-setuptools-scm)
+checkdepends=(python-hypothesis python-pytest)
+source=("https://files.pythonhosted.org/packages/source/p/ppmd-cffi/ppmd-cffi-$pkgver.tar.gz")
+b2sums=('063a7a2e69a790d750ecc0efed77ae14d5203e06c74bd42b487e8901f147410964948846a258f2f2cff6864d8ecdb2f95758cfaf36af1662fbebb11cac681eaf')
+
+build() {
+  cd "ppmd-cffi-$pkgver"
+  python setup.py build
+}
+
+check() {
+  cd "ppmd-cffi-$pkgver"
+  PYTHONPATH="$PWD/build/lib.linux-x86_64-3*" pytest -rsx -k 'not test_cli_help'
+}
+
+package() {
+  cd "ppmd-cffi-$pkgver"
+  python setup.py install --root="$pkgdir" --optimize=1 --skip-build
+}

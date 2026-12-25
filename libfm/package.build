@@ -7,15 +7,12 @@ pkgname=(
   libfm-gtk3
 )
 pkgver=1.4.1
-# menu-cache needs libfm-extra: a first build makes only that.
-if ((BOOTSTRAP)); then
-  pkgname=(libfm-extra)
-fi
 pkgrel=1
 pkgdesc='Library for file management'
 arch=(x86_64)
 url='https://github.com/lxde/libfm'
 license=('LGPL-2.1-or-later OR GPL-2.0-or-later')
+choices=('+doc: its documentation')
 depends=(
   at-spi2-core
   cairo
@@ -30,11 +27,10 @@ depends=(
 makedepends=(
   git
   glib2-devel
-  gtk-doc
+  $(pick doc gtk-doc)
   intltool
   vala
 )
-bootstrap_without=(menu-cache)
 source=("git+https://github.com/lxde/libfm.git#tag=$pkgver")
 b2sums=(b56c71996377ee5ac5065ac0d5a291cc6b64ff2771b6bc5fef7bbeb75cc636f4a79a9b4bc4380273673ceeb0a78edad783fb909818a061bbe1ab2931a5d289d7)
 
@@ -49,8 +45,9 @@ build() {
     --prefix=/usr \
     --sysconfdir=/etc \
     --localstatedir=/var \
-    $( ((BOOTSTRAP)) && echo --with-extra-only --with-gtk=no || echo --enable-gtk-doc --with-gtk=3 ) \
-    --with-gnu-ld
+    $(pick doc --enable-gtk-doc --disable-gtk-doc) \
+    --with-gnu-ld \
+    --with-gtk=3
   make
 }
 
@@ -95,13 +92,6 @@ package_libfm-extra() {
     glib2
     glibc
   )
-
-  if ((BOOTSTRAP)); then
-    make -C "$pkgbase" DESTDIR="$pkgdir" install
-    rm "$pkgdir"/usr/include/libfm
-    mv "$pkgdir"/usr/include/libfm{-1.0,}
-    return
-  fi
 
   cd "$srcdir"/libfm-extra
   mkdir -p "$pkgdir"/usr/{include/libfm,lib/pkgconfig}

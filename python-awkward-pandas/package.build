@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-awkward-pandas
+pkgver=2023.8.0
+pkgrel=1
+pkgdesc="Awkward Array Pandas Extension"
+arch=(any)
+url="https://pypi.org/project/awkward-pandas/"
+license=(BSD-3-Clause)
+depends=(python python-awkward python-pandas)
+makedepends=(python-hatch-vcs python-hatchling python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/a/awkward_pandas/awkward_pandas-$pkgver.tar.gz")
+sha256sums=('56b7b735241502423ac9afb49db0dd3bb5905a51a53cdfe476e9d4316a975fde')
+
+build() {
+  cd awkward_pandas-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd awkward_pandas-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

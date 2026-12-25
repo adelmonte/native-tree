@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=hyprdim
+pkgver=3.0.1
+pkgrel=1
+pkgdesc="Automatically dim windows in Hyprland when switching between them"
+arch=(x86_64)
+url="https://github.com/donovanglover/hyprdim"
+license=(GPL3)
+depends=(gcc-libs 'hyprland>=0.42.0')
+makedepends=(cargo)
+source=("hyprdim-$pkgver.tar.gz::https://github.com/donovanglover/hyprdim/archive/$pkgver.tar.gz")
+sha256sums=('d262d56577dd96c6912830eec940573fe97d18da0d972b8a9b70939536faab7f')
+
+prepare() {
+  cd "hyprdim-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "hyprdim-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --release --frozen
+}
+
+package() {
+  cd "hyprdim-$pkgver"
+  install -Dm755 target/release/hyprdim -t "$pkgdir/usr/bin"
+  install -Dm644 target/completions/_hyprdim -t "$pkgdir/usr/share/zsh/site-functions/"
+  install -Dm644 target/completions/hyprdim.bash -t "$pkgdir/usr/share/bash-completion/completions"
+  install -Dm644 target/completions/hyprdim.fish -t "$pkgdir/usr/share/fish/vendor_completions.d"
+  install -Dm644 target/man/hyprdim.1 -t "$pkgdir/usr/share/man/man1"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/hyprdim"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/hyprdim"
+}

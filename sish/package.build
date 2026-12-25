@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=sish
+pkgver=2.23.0
+pkgrel=1
+pkgdesc="HTTP(S)/WS(S)/TCP Tunnels to localhost using only SSH"
+arch=(x86_64)
+url="https://github.com/antoniomika/sish"
+license=(MIT)
+depends=(glibc openssh)
+makedepends=(go)
+source=("https://github.com/antoniomika/sish/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('fbf741b12f3037dd1307656d1f6ff3be53643882df936c89bcf98f938c9cd29a')
+
+prepare() {
+  cd "sish-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "sish-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o sish .
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "sish-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "sish-$pkgver"
+  install -Dm755 sish -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/sish/"
+  for dir in deploy templates; do
+    install -d "$pkgdir/usr/share/sish/$dir/"
+    cp -a "$dir/." "$pkgdir/usr/share/sish/$dir/"
+  done
+}

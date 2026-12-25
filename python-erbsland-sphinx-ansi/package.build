@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=python-erbsland-sphinx-ansi
+pkgver=1.2.4
+pkgrel=1
+pkgdesc="A Sphinx extension to format ANSI colored/formated terminal output"
+arch=(any)
+url="https://github.com/erbsland-dev/erbsland-sphinx-ansi"
+license=(Apache-2.0)
+depends=(python python-docutils python-sphinx)
+makedepends=(python-build python-hatchling python-hatch-vcs python-installer)
+source=("https://files.pythonhosted.org/packages/source/e/erbsland-sphinx-ansi/erbsland_sphinx_ansi-$pkgver.tar.gz")
+sha256sums=('5a558b081fb5b4ecf0d69c5c55e73355de56cbdf639b1aec4e1e4a6292e0c7e0')
+
+build() {
+  cd erbsland_sphinx_ansi-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd erbsland_sphinx_ansi-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

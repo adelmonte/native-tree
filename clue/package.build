@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=clue
+pkgver=3.4.7
+pkgrel=1
+pkgdesc="Clue is a programming language that compiles blazingly fast into Lua code with a syntax similar to languages like C or Rust."
+arch=(x86_64)
+url="https://github.com/ClueLang/Clue"
+license=(MIT)
+makedepends=(cargo rust git)
+source=("git+https://github.com/ClueLang/Clue.git#commit=a731816a13a765d042d9ef45b3e6b8dddd21d144")
+sha256sums=('SKIP')
+
+prepare() {
+  cd Clue
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd Clue
+  cargo build --offline --release
+}
+
+package() {
+  cd Clue
+  install -Dm755 target/release/clue "$pkgdir/usr/bin/clue"
+}

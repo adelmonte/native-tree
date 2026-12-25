@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=notmutt
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="Async terminal email client built on notmuch (cgo backend)"
+arch=(x86_64)
+url="https://github.com/fishman/notmutt"
+license=(GPL-3.0-only)
+depends=(notmuch)
+makedepends=(go go-md2man git)
+source=("notmutt::git+https://github.com/fishman/notmutt.git#commit=a67727a8e422636de8c14c9e0b532627b36d587b")
+sha256sums=('SKIP')
+
+prepare() {
+  cd notmutt/src
+  go mod download -modcacherw
+}
+
+build() {
+  cd notmutt/src
+  go build -tags lua -o ../notmutt .
+  cd "$srcdir/notmutt"
+  make man
+}
+
+package() {
+  cd notmutt
+  install -Dm755 notmutt "$pkgdir/usr/bin/notmutt"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/notmutt/README.md"
+  install -Dm644 man/notmutt.1 "$pkgdir/usr/share/man/man1/notmutt.1"
+  install -Dm644 man/notmutt-config.5 "$pkgdir/usr/share/man/man5/notmutt-config.5"
+}

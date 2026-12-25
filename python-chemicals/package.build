@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-chemicals
+pkgver=1.5.2
+pkgrel=1
+pkgdesc="Chemical database of Chemical Engineering Design Library"
+arch=(any)
+url="https://github.com/CalebBell/chemicals"
+license=(MIT)
+depends=(python-fluids python-pandas)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://pypi.org/packages/source/c/chemicals/chemicals-$pkgver.tar.gz")
+sha512sums=('0eac942e334ec9d34dc34e914a7efda196931c6d9a28c200615e564f7bba8f51c2c00f51fa3c5704db5121d870c55eadfe0e89643b4e24d941cb6b655d0dc516')
+
+build() {
+  cd "chemicals-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "chemicals-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/python-chemicals"
+}

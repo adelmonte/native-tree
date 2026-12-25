@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=goblob
+pkgver=1.2.2
+pkgrel=1
+pkgdesc="Enumeration tool for publicly exposed Azure Storage blobs"
+arch=(x86_64)
+url="https://github.com/Macmod/goblob"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/Macmod/goblob.git#commit=3b0a90378846db220c3c12059f8a903ee31febd5")
+sha256sums=('SKIP')
+
+build() {
+  cd goblob
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=vendor -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd goblob
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

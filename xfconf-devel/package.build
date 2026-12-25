@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=xfconf-devel
+pkgver=4.21.3
+pkgrel=1
+pkgdesc="A simple client-server configuration storage and query system"
+arch=(x86_64)
+url="https://docs.xfce.org/xfce/xfconf/start"
+license=(GPL-2.0-or-later)
+choices=('+doc: its documentation')
+depends=(libxfce4util)
+makedepends=(meson xfce4-dev-tools $(pick doc gtk-doc) vala gobject-introspection glib2-devel)
+provides=('xfconf=4.21.3')
+conflicts=(xfconf)
+source=("https://archive.xfce.org/src/xfce/xfconf/4.21/xfconf-$pkgver.tar.xz")
+sha256sums=('5c318b0d1057cbf686d4d921e4edd3b72c9443f5e86fd8d8f9ca9c25e50f9fcd')
+
+build() {
+  buildbot-meson "xfconf-$pkgver" build -D $(pick doc gtk-doc=true gtk-doc=false)
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

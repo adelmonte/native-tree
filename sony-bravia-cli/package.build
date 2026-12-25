@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=sony-bravia-cli
+pkgver=0.7.0
+pkgrel=1
+pkgdesc="CLI for controlling Sony Bravia TV's over RS-232"
+arch=(x86_64)
+url="https://github.com/andrewrabert/sony-bravia-cli"
+license=(MIT)
+makedepends=(cargo)
+source=("sony-bravia-cli-$pkgver.tar.gz::https://github.com/andrewrabert/sony-bravia-cli/archive/$pkgver.tar.gz")
+sha256sums=('403978c1cf836a78370c57546f509dcdadbc26abfb422de76f5890e72447122d')
+
+prepare() {
+  cd "sony-bravia-cli-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "sony-bravia-cli-$pkgver"
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd "sony-bravia-cli-$pkgver"
+  install -Dm755 target/release/sony-bravia-cli "$pkgdir/usr/bin/sony-bravia-cli"
+}

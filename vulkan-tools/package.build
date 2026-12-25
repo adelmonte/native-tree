@@ -7,12 +7,14 @@ pkgdesc="Vulkan tools and utilities"
 url="https://www.vulkan.org/"
 arch=(x86_64)
 license=(Apache-2.0)
+choices=('x11: run on an X server too')
 depends=(
   glibc
   libgcc
   libstdc++
   vulkan-icd-loader
   wayland
+  $(pick x11 'libx11 libxcb')
 )
 makedepends=(
   cmake
@@ -24,6 +26,7 @@ makedepends=(
   volk
   vulkan-headers
   wayland-protocols
+  $(pick x11 libxrandr)
 )
 groups=(vulkan-devel)
 source=("git+https://github.com/KhronosGroup/Vulkan-Tools#tag=vulkan-sdk-$pkgver")
@@ -38,7 +41,7 @@ build() {
     -D CMAKE_SKIP_INSTALL_RPATH=ON
   )
 
-  cmake -D BUILD_WSI_XCB_SUPPORT=OFF -D BUILD_WSI_XLIB_SUPPORT=OFF -S Vulkan-Tools -B build -G Ninja "${cmake_options[@]}"
+  cmake $(pick x11 '' '-D BUILD_WSI_XCB_SUPPORT=OFF -D BUILD_WSI_XLIB_SUPPORT=OFF') -S Vulkan-Tools -B build -G Ninja "${cmake_options[@]}"
   cmake --build build
 }
 

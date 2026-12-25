@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=rompr
+pkgver=2.29
+pkgrel=1
+pkgdesc="A php web frontend to MPD and Mopidy"
+arch=(any)
+url="https://github.com/fatg3erman/RompR/"
+license=(LicenseRef-rompr)
+depends=(imagemagick php php-sqlite php-gd php-intl python python-websockets)
+optdepends=(
+  'apache: webserver to serve app'
+  'nginx: webserver to serve app'
+  'mysql: alternate database platform to sqlite'
+  'atomicparsley: handle metadata in m4a podcasts'
+)
+conflicts=('rompr<2.00')
+backup=(var/lib/rompr/albumart var/lib/rompr/prefs)
+options=(emptydirs)
+source=("https://github.com/fatg3erman/RompR/releases/download/$pkgver/rompr-$pkgver.zip")
+sha256sums=('8918de1c9334bfb873634bf0322e9c5f3097981eab1a25ba84b8e3d2f40d0dd4')
+
+package() {
+  find -name .svn -delete
+  install -d "$pkgdir/usr/share/webapps"
+  cp -ra rompr "$pkgdir/usr/share/webapps/"
+  install -d "$pkgdir/var/lib/rompr/albumart"
+  ln -s /var/lib/rompr/albumart "$pkgdir/usr/share/webapps/rompr/albumart"
+  install -d "$pkgdir/var/lib/rompr/prefs"
+  ln -s /var/lib/rompr/prefs "$pkgdir/usr/share/webapps/rompr/prefs"
+  install -d "$pkgdir/usr/share/licenses/rompr"
+  mv "$pkgdir/usr/share/webapps/rompr/LICENSE.txt" "$pkgdir/usr/share/licenses/rompr/LICENSE"
+}

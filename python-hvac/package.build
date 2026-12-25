@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-hvac
+pkgver=2.4.0
+pkgrel=1
+pkgdesc="Python client for HashiCorp Vault"
+arch=(any)
+url="https://python-hvac.org/"
+license=(Apache-2.0)
+depends=(python python-requests)
+makedepends=(python-build python-installer python-poetry-core python-pyhcl)
+optdepends=('python-pyhcl: for HCL parser')
+source=("https://files.pythonhosted.org/packages/source/h/hvac/hvac-$pkgver.tar.gz")
+sha256sums=('e0056ad9064e7923e874e6769015b032580b639e29246f5ab1044f7959c1c7e0')
+
+build() {
+  cd hvac-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd hvac-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-ipycanvas
+pkgver=0.14.3
+pkgrel=1
+pkgdesc="Interactive widgets library exposing the browser's Canvas API"
+arch=(any)
+url="https://ipycanvas.readthedocs.io/en/latest/"
+license=(BSD-3-Clause)
+depends=(ipython python python-ipywidgets python-numpy python-pillow python-traitlets)
+makedepends=(
+  corepack
+  git
+  jupyterlab
+  python-build
+  python-hatch-build-scripts
+  python-hatch-jupyter-builder
+  python-hatch-nodejs-version
+  python-hatchling
+  python-installer
+)
+source=("https://files.pythonhosted.org/packages/source/i/ipycanvas/ipycanvas-$pkgver.tar.gz")
+sha256sums=('c6a53a22eebf4d611b168b8f4434145883f27a7575509bd99a4bfc48c5385a39')
+
+build() {
+  cd ipycanvas-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd ipycanvas-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-diofant
+pkgver=0.15.0
+pkgrel=1
+pkgdesc="Python CAS library"
+arch=(any)
+url="https://github.com/diofant/diofant"
+license=(BSD-3-Clause)
+depends=(python python-mpmath)
+makedepends=(python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/diofant/diofant.git#commit=b39ae680fd5a445c39cfd500084b8a750073e44b")
+sha256sums=('SKIP')
+
+build() {
+  cd diofant
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd diofant
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

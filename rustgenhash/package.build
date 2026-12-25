@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=rustgenhash
+pkgver=0.8.2
+pkgrel=1
+pkgdesc="A toolkit to generate and analyze hashes"
+arch=(x86_64)
+url="https://github.com/vschwaberow/rustgenhash"
+license=(MIT Apache)
+makedepends=(cargo)
+options=('!lto')
+source=("rustgenhash-$pkgver.tar.gz::https://github.com/vschwaberow/rustgenhash/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('3c8a7e65de2970ca3eb590644f4b969024201099f3fad28e84c2866fb2527897')
+
+prepare() {
+  cd "rustgenhash-$pkgver"
+  cargo fetch --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "rustgenhash-$pkgver"
+  cargo build --release --frozen
+}
+
+check() {
+  cd "rustgenhash-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "rustgenhash-$pkgver"
+  install -Dm755 target/release/rgh -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/rustgenhash"
+  install -Dm644 LICENSE-MIT -t "$pkgdir/usr/share/licenses/rustgenhash"
+  install -Dm644 LICENSE-APACHE -t "$pkgdir/usr/share/licenses/rustgenhash"
+}

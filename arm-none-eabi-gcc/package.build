@@ -9,8 +9,9 @@ pkgdesc='The GNU Compiler Collection - cross compiler for ARM EABI (bare-metal) 
 arch=(x86_64)
 url='https://gcc.gnu.org/'
 license=(GPL LGPL FDL)
+choices=('nls: other languages than English')
 depends=($_target-binutils zlib libmpc libisl zstd)
-makedepends=(gmp mpfr $_target-newlib)
+makedepends=(gmp mpfr $_target-newlib $(pick nls gettext))
 optdepends=('arm-none-eabi-newlib: Standard C library optimized for embedded systems')
 options=(!emptydirs !lto)
 source=(https://ftp.gnu.org/gnu/gcc/gcc-$pkgver/gcc-$pkgver.tar.xz{,.sig})
@@ -51,7 +52,7 @@ _build_gcc() {
     --disable-libquadmath \
     --disable-libssp \
     --disable-libstdcxx-pch \
-    --disable-nls \
+    $(pick nls --enable-nls --disable-nls) \
     --disable-shared \
     --disable-threads \
     --disable-tls \

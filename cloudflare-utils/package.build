@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=cloudflare-utils
+pkgver=1.4.2
+pkgrel=1
+pkgdesc="Helpful Cloudflare utility program"
+arch=(x86_64)
+url="https://github.com/Cyb3r-Jak3/cloudflare-utils"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/Cyb3r-Jak3/cloudflare-utils.git#commit=f07e489f61d5574c1f0cbb503366ad6fa94d60f7")
+sha256sums=('SKIP')
+
+prepare() {
+  cd cloudflare-utils
+  go mod download -modcacherw
+}
+
+build() {
+  cd cloudflare-utils
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd cloudflare-utils
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

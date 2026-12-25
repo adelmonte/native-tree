@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=easystroke
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="Use mouse gestures to initiate commands and hotkeys"
+arch=(x86_64)
+url="https://github.com/mrsteve0924/easystroke"
+license=(custom:ISC)
+depends=(gtkmm3 boost-libs libxtst dbus-glib xorg-server)
+makedepends=(boost xorgproto intltool gettext xorg-server-devel help2man)
+source=("easystroke-$pkgver.tar.gz::https://github.com/mrsteve0924/easystroke/archive/v$pkgver.tar.gz")
+sha256sums=('4d632610242a07ab37338ec7cabd0f7d4fc318db1a322fa0a66ae13a359cf509')
+
+build() {
+  cd "easystroke-$pkgver"
+  make
+  make man
+}
+
+package() {
+  cd "easystroke-$pkgver"
+  make PREFIX=/usr DESTDIR="$pkgdir" install
+  install -Dm644 easystroke.1 "$pkgdir/usr/share/man/man1/easystroke.1"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/easystroke/LICENSE"
+}

@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=libgamma
+pkgver=0.9
+pkgrel=1
+pkgdesc="Display server abstraction layer for gamma ramps"
+arch=(x86_64)
+url="https://codeberg.org/maandree/libgamma"
+license=(custom:ISC)
+depends=(libxcb libx11 libxxf86vm libdrm)
+makedepends=(pkg-config)
+source=("libgamma-$pkgver.tar.gz::https://codeberg.org/maandree/libgamma/archive/$pkgver.tar.gz")
+sha256sums=('9af13a6e28ef02d0082319a44b41eb48aa8249ea5a289c5b2902798a2ebd3343')
+
+prepare() {
+  cd libgamma
+  printf '%s\n' 'CC = cc' >> config.mk
+}
+
+build() {
+  cd libgamma
+  make CONFIGFILE=config.mk PREFIX=/usr
+}
+
+package() {
+  cd libgamma
+  make CONFIGFILE=config.mk PREFIX=/usr DESTDIR="$pkgdir" install
+}

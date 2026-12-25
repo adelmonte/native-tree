@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=cfrds
+pkgver=1.1.8
+pkgrel=1
+pkgdesc="Client side ColdFusion RDS protocol."
+arch=(x86_64)
+url="https://github.com/bokic/cfrds"
+license=(MIT)
+depends=(libgcc glibc libxml2 json-c)
+makedepends=(cmake ninja gcc pkgconf)
+source=("cfrds-$pkgver.tar.gz::https://github.com/bokic/cfrds/archive/refs/tags/$pkgver.tar.gz")
+sha512sums=('293ac545b42cc886678c13238df9575df4efb75f4882a3e3cbcd475e13a90c0ce1d9fb1711779c927c4e82d48d01d02acfd6dd55fe881f57c5669b87f9304ea5')
+
+build() {
+  export CFRDS_VERSION="$pkgver"
+  cmake -DCMAKE_INSTALL_PREFIX="$pkgdir/usr" "-Bcfrds-$pkgver/build" -G Ninja "cfrds-$pkgver"
+  cmake --build "cfrds-$pkgver/build"
+}
+
+package() {
+  export CFRDS_VERSION="$pkgver"
+  cmake --install "$srcdir/cfrds-$pkgver/build"
+  install -Dm644 "$srcdir/cfrds-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/cfrds/LICENSE"
+}

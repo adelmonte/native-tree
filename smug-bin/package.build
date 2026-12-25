@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=smug-bin
+pkgver=0.3.19
+pkgrel=1
+pkgdesc="A session manager for tmux written in Go"
+arch=(x86_64)
+url="https://github.com/ivaaaan/smug"
+license=(MIT)
+depends=(glibc)
+makedepends=(help2man)
+provides=(smug)
+conflicts=(smug)
+source=("https://github.com/ivaaaan/smug/releases/download/v${pkgver}/smug_${pkgver}_Linux_x86_64.tar.gz")
+sha256sums=('0a877c462a12d3ed7d0d34063707d70be3c2252b6e26f666547c5413e8013ab8')
+
+build() {
+  help2man ./smug --output "MAN-$pkgver.1" --no-discard-stderr
+}
+
+package() {
+  install -Dm755 smug "$pkgdir/usr/bin/smug"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/smug-bin/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/smug-bin/README.md"
+  install -Dm644 "MAN-$pkgver.1" "$pkgdir/usr/share/man/man1/smug.1"
+  gzip "$pkgdir/usr/share/man/man1/smug.1"
+}

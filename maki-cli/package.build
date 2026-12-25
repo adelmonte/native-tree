@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=maki-cli
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="A cross-platform fuzzy Makefile task finder"
+arch=(x86_64)
+url="https://github.com/cesarferreira/maki"
+license=(MIT)
+depends=(glibc gcc-libs)
+makedepends=(rust)
+provides=(maki)
+conflicts=(maki)
+source=("maki-$pkgver.crate::https://crates.io/api/v1/crates/maki-cli/$pkgver/download")
+sha256sums=('2fdcd16b69b2999379ca7b1c7337cec31adbbe8fd10deae8364c7fc91502c1d2')
+
+prepare() {
+  cd "maki-cli-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "maki-cli-$pkgver"
+  RUSTFLAGS=--remap-path-prefix="$PWD=/build/" cargo build --offline --release --locked
+}
+
+package() {
+  cd "maki-cli-$pkgver"
+  install -Dm755 target/release/maki-cli "$pkgdir/usr/bin/maki"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/maki-cli/README.md"
+}

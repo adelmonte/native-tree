@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=imapfilter
+pkgver=2.8.7
+pkgrel=1
+pkgdesc="A mail filtering utility for processing IMAP mailboxes"
+arch=(x86_64)
+url="https://github.com/lefcha/imapfilter"
+license=(MIT)
+depends=(lua pcre2 openssl)
+optdepends=('openssl: SSL/TLS encryption and CRAM-MD5 authentication')
+source=("imapfilter-$pkgver.tar.gz::https://github.com/lefcha/imapfilter/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('fad8eb3779f2b40ba10b1ebaeee57044cac14139a6a59b37d27aeb598f19799d')
+
+build() {
+  cd "imapfilter-$pkgver"
+  sed -i "s@MYCFLAGS =@MYCFLAGS=$CFLAGS@" src/Makefile
+  sed -i "s@MYLDFLAGS =@MYLDFLAGS=$LDFLAGS@" src/Makefile
+  make PREFIX=/usr SSLCAFILE=/etc/ssl/certs/ca-certificates.crt all
+}
+
+package() {
+  cd "imapfilter-$pkgver"
+  make PREFIX=/usr DESTDIR="$pkgdir/" MANDIR=/usr/share/man install
+  install -Dm644 samples/config.lua "$pkgdir/usr/share/imapfilter/samples/config.lua"
+  install -Dm644 samples/extend.lua "$pkgdir/usr/share/imapfilter/samples/extend.lua"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/imapfilter/LICENSE"
+}

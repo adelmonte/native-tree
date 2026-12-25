@@ -1,0 +1,55 @@
+# Maintainer: adelmonte
+
+pkgname=coyote-bin
+pkgver=0.10.3
+pkgrel=1
+pkgdesc="All-in-one, batteries-included LLM CLI Tool"
+arch=(x86_64)
+url="https://github.com/Dark-Alex-17/coyote"
+license=(MIT)
+depends=(jq usql docker uv ast-grep duckdb)
+provides=(coyote)
+conflicts=(coyote)
+options=('!strip')
+source=(
+  "INTEGRATION-$pkgver.fish::https://raw.githubusercontent.com/Dark-Alex-17/coyote/v$pkgver/scripts/shell-integration/integration.fish"
+  "INTEGRATION-$pkgver.bash::https://raw.githubusercontent.com/Dark-Alex-17/coyote/v$pkgver/scripts/shell-integration/integration.bash"
+  "INTEGRATION-$pkgver.zsh::https://raw.githubusercontent.com/Dark-Alex-17/coyote/v$pkgver/scripts/shell-integration/integration.zsh"
+  "README-$pkgver.md::https://raw.githubusercontent.com/Dark-Alex-17/coyote/v$pkgver/README.md"
+  "LICENSE-$pkgver::https://raw.githubusercontent.com/Dark-Alex-17/coyote/v$pkgver/LICENSE"
+  "coyote-x86_64-$pkgver.tgz::https://github.com/Dark-Alex-17/coyote/releases/download/v$pkgver/coyote-x86_64-unknown-linux-gnu.tar.gz"
+)
+sha256sums=(
+  '164ff98c54fd3842fa51ab014b23bbfbd20e426e0bfdc82a245144b283978c7d'
+  '31d7be9837c323843c9ff9ed4a81ea18368f3dd89275887a923f5c16fd21f5eb'
+  '8eea4eccb4e6a8a20b96c1b6c58960da93ca9a08f732fc4cfdb812fff86416fd'
+  '9e5df042fcd8772063f9916ac2e3d534126945230a4b3be84b486daef2b76cf9'
+  '0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0'
+  'af5da548d5471b00e64c05ee38a964ec11b66ed3f0052dcb5cd2b22c134ef50a'
+)
+
+prepare() {
+  mkdir -p ./integrations
+  mv "INTEGRATION-$pkgver.fish" ./integrations/
+  mv "INTEGRATION-$pkgver.bash" ./integrations/
+  mv "INTEGRATION-$pkgver.zsh" ./integrations/
+  mkdir -p ./completions
+  ./coyote --completions zsh > ./completions/coyote.zsh
+  ./coyote --completions bash > ./completions/coyote.bash
+  ./coyote --completions fish > ./completions/coyote.fish
+}
+
+package() {
+  install -Dm755 coyote "$pkgdir/usr/bin/coyote"
+  install -Dm644 "integrations/INTEGRATION-$pkgver.zsh" \
+    "$pkgdir/usr/share/coyote/shell-integration/coyote.zsh"
+  install -Dm644 "integrations/INTEGRATION-$pkgver.bash" \
+    "$pkgdir/usr/share/coyote/shell-integration/coyote.bash"
+  install -Dm644 "integrations/INTEGRATION-$pkgver.fish" \
+    "$pkgdir/usr/share/coyote/shell-integration/coyote.fish"
+  install -Dm644 completions/coyote.zsh "$pkgdir/usr/share/zsh/site-functions/_coyote"
+  install -Dm644 completions/coyote.bash "$pkgdir/usr/share/bash-completion/completions/coyote"
+  install -Dm644 completions/coyote.fish "$pkgdir/usr/share/fish/vendor_completions.d/coyote.fish"
+  install -Dm644 "README-$pkgver.md" "$pkgdir/usr/share/doc/coyote-bin/README.md"
+  install -Dm644 "LICENSE-$pkgver" "$pkgdir/usr/share/licenses/coyote-bin/LICENSE"
+}

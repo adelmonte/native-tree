@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=cui
+pkgver=0.5.1
+pkgrel=1
+pkgdesc="http request/response tui"
+arch=(x86_64)
+url="https://github.com/mfinelli/cui"
+license=(GPL-3.0-or-later)
+depends=(glibc)
+makedepends=(go)
+source=(
+  "https://github.com/mfinelli/cui/releases/download/v$pkgver/cui_v$pkgver.tar.gz"
+  "https://github.com/mfinelli/cui/releases/download/v$pkgver/cui_v$pkgver.tar.gz.asc"
+)
+sha256sums=('92fe6665ca1932964cd02eaff1535fc68a21a79450525416378057bc9ca3a362' 'SKIP')
+validpgpkeys=('7A701FCB0E832A8CDADADA907C3ACA9DD0C33A05')
+
+build() {
+  cd "cui_v$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  go build -buildmode=pie -trimpath -ldflags "-linkmode external -extldflags \"$LDFLAGS\"" \
+    -mod=vendor -modcacherw -o cui
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  cd "cui_v$pkgver"
+  make test
+}
+
+package() {
+  cd "cui_v$pkgver"
+  make install DESTDIR="$pkgdir" PREFIX=/usr
+}

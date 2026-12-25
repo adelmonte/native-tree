@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=bdinfo-rs-gui-bin
+pkgver=5.0.0
+pkgrel=1
+pkgdesc="Native desktop GUI for bdinfo-rs, the memory-safe Blu-ray disc analyzer"
+arch=(x86_64)
+url="https://github.com/agentjp/bdinfo-rs"
+license=(LGPL-2.1-or-later)
+depends=(gcc-libs fontconfig freetype2 libx11 libxkbcommon wayland)
+optdepends=(
+  'vulkan-icd-loader: GPU rendering via wgpu; without it the app falls back to its built-in tiny-skia software renderer'
+  'vulkan-driver: a Vulkan implementation for the GPU in use'
+  'xdg-desktop-portal: native file-open dialogs (with a desktop portal backend, e.g. xdg-desktop-portal-gtk)'
+)
+provides=(bdinfo-rs-gui)
+conflicts=(bdinfo-rs-gui)
+options=('!strip')
+source=("bdinfo-rs-gui-$pkgver-x86_64.deb::https://github.com/agentjp/bdinfo-rs/releases/download/gui-v$pkgver/bdinfo-rs-gui-x86_64-unknown-linux-gnu.deb")
+sha256sums=('36bebd33e1e9df55669074fd30413da524e28908c4fcb29f608d68b7bee17eee')
+
+package() {
+  tar -xf "$srcdir/data.tar."* -C "$srcdir"
+  install -Dm755 "$srcdir/usr/bin/bdinfo-rs-gui" "$pkgdir/usr/bin/bdinfo-rs-gui"
+  install -Dm644 "$srcdir/usr/share/applications/io.github.agentjp.bdinfo-rs.desktop" \
+    "$pkgdir/usr/share/applications/io.github.agentjp.bdinfo-rs.desktop"
+  install -Dm644 "$srcdir/usr/share/metainfo/io.github.agentjp.bdinfo-rs.metainfo.xml" \
+    "$pkgdir/usr/share/metainfo/io.github.agentjp.bdinfo-rs.metainfo.xml"
+  for size in 16 24 32 48 64 128 256 512; do
+    install -Dm644 \
+      "$srcdir/usr/share/icons/hicolor/${size}x$size/apps/io.github.agentjp.bdinfo-rs.png" \
+      "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/io.github.agentjp.bdinfo-rs.png"
+  done
+  install -Dm644 "$srcdir/usr/share/doc/bdinfo-rs-gui/copyright" \
+    "$pkgdir/usr/share/licenses/bdinfo-rs-gui-bin/LICENSE"
+}

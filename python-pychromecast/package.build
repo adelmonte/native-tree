@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-pychromecast
+pkgver=14.1.1
+pkgrel=1
+pkgdesc="Library for Python to communicate with the Google Chromecast"
+arch=(any)
+url="https://github.com/home-assistant-libs/pychromecast"
+license=(MIT)
+depends=(python-casttube python-protobuf python-zeroconf)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/p/PyChromecast/pychromecast-$pkgver.tar.gz")
+sha256sums=('9b75553770c8007bc146ca7b5ad30dd165c71bb1335a0ea6659a514087a63c67')
+
+build() {
+  cd pychromecast-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pychromecast-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

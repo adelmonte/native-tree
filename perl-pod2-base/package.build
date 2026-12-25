@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=perl-pod2-base
+pkgver=0.043
+pkgrel=1
+pkgdesc="Base module for translations of Perl documentation"
+arch=(any)
+url="https://metacpan.org/release/POD2-Base"
+license=('GPL-1.0-or-later OR Artistic-1.0-Perl')
+depends=(perl)
+checkdepends=(perl-test-pod perl-test-pod-coverage)
+options=('!emptydirs')
+source=("perl-pod2-base-$pkgver.tar.gz::https://cpan.metacpan.org/authors/id/F/FE/FERREIRA/POD2-Base-$pkgver.tar.gz")
+sha256sums=('071910a2233d11767c9576f1909b8686b4696acb6a7035d1513f9c15ccf0237e')
+
+build() {
+  cd "POD2-Base-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  perl Makefile.PL
+  make
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "POD2-Base-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_USE_DEFAULT=1
+  cd "POD2-Base-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+}

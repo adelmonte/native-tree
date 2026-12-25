@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=rdx
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="APK and DEX decompiler"
+arch=(x86_64)
+url="https://github.com/Ch0pin/rdx"
+license=(Apache-2.0)
+depends=(glibc libxkbcommon vulkan-icd-loader wayland)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/Ch0pin/rdx.git#commit=dfbee4a31a135c90654fbd96d2b40d4a5a4be020")
+sha256sums=('SKIP')
+
+prepare() {
+  cd rdx
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd rdx
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd rdx
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

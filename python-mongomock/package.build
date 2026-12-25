@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=python-mongomock
+pkgver=4.3.0
+pkgrel=1
+pkgdesc="Fake pymongo stub for testing simple MongoDB-dependent code"
+arch=(any)
+url="https://github.com/mongomock/mongomock"
+license=(ISC)
+depends=(python-sentinels python-packaging python-pytz)
+makedepends=(git python-build python-hatch-vcs python-hatchling python-installer)
+source=("https://files.pythonhosted.org/packages/source/m/mongomock/mongomock-$pkgver.tar.gz")
+sha256sums=('32667b79066fabc12d4f17f16a8fd7361b5f4435208b3ba32c226e52212a8c30')
+
+build() {
+  cd mongomock-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd mongomock-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,51 @@
+# Maintainer: adelmonte
+
+pkgname=hwsonnet
+pkgver=1.0.2
+pkgrel=1
+pkgdesc="Modern hardware information and monitoring tool for Linux"
+arch=(x86_64)
+url="https://github.com/Varionetzwerk/hwsonnet"
+license=(MIT)
+depends=('python>=3.10' python-pyqt6 python-psutil)
+makedepends=(git)
+optdepends=(
+  'lm_sensors: hardware temperature and fan speed monitoring'
+  'smartmontools: SSD/HDD/NVMe SMART health data'
+  'nvidia-utils: NVIDIA GPU utilization and temperature'
+  'mesa-utils: OpenGL information (glxinfo)'
+  'vulkan-tools: Vulkan information (vulkaninfo)'
+  'dmidecode: detailed RAM type/speed and mainboard info (requires root)'
+  'pciutils: PCI device listing for GPU fallback'
+  'usbutils: USB device info'
+  'python-reportlab: PDF export support'
+)
+source=("git+https://github.com/Varionetzwerk/hwsonnet.git#commit=901e7475dd3890893dce602a06a9d1c73683e177")
+sha256sums=('SKIP')
+
+prepare() {
+  cd hwsonnet
+  rm -rf tests/ .github/ .git/ || true
+}
+
+package() {
+  cd hwsonnet
+  install -d "$pkgdir/usr/share/hwsonnet"
+  cp -r main.py src "$pkgdir/usr/share/hwsonnet/"
+  if [[ -d assets ]]; then
+    install -d "$pkgdir/usr/share/hwsonnet/assets"
+    cp -r assets/* "$pkgdir/usr/share/hwsonnet/assets/"
+  fi
+  install -d "$pkgdir/usr/share/icons/hicolor/scalable/apps"
+  if [[ -f assets/icon.svg ]]; then
+    install -Dm644 assets/icon.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/hwsonnet.svg"
+  fi
+  install -Dm644 hwsonnet.desktop "$pkgdir/usr/share/applications/hwsonnet.desktop"
+  if [[ -f LICENSE ]]; then
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/hwsonnet/LICENSE"
+  fi
+  install -d "$pkgdir/usr/bin"
+  printf '%s\n' '#!/usr/bin/env bash' 'exec python3 /usr/share/hwsonnet/main.py "$@"' > \
+    "$pkgdir/usr/bin/hwsonnet"
+  chmod 755 "$pkgdir/usr/bin/hwsonnet"
+}

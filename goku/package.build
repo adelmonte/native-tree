@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=goku
+pkgver=3.0.0
+pkgrel=1
+pkgdesc="HTTP load testing application"
+arch=(x86_64)
+url="https://github.com/jcaromiq/goku"
+license=(MIT)
+depends=(gcc-libs openssl)
+makedepends=(cargo)
+options=('!lto')
+source=("goku-$pkgver.tar.gz::https://github.com/jcaromiq/goku/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('25479076ab75225dfd4cbc1c645faa821bdaf2a193f5f86454854e2867f06a54e1707281325b61f353584db395d410372522ef98cbae236aa5f86ccad6e80b7a')
+
+prepare() {
+  cd "goku-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "goku-$pkgver"
+  CARGO_TARGET_DIR=target cargo build --frozen --release
+}
+
+package() {
+  cd "goku-$pkgver"
+  install -Dm755 target/release/goku -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/goku"
+}

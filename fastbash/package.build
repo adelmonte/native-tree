@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=fastbash
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="A simple script manager for fast Bash scripting."
+arch=(x86_64)
+url="https://github.com/vinceTheProgrammer/fastbash"
+license=(MIT)
+makedepends=(rust cargo)
+options=('!strip')
+source=("fastbash-$pkgver.tar.gz::https://github.com/vinceTheProgrammer/fastbash/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('264a758ae06eefd6b904688c2f88b79bb50a33e9991d5a413073b3b5b098d7ce')
+
+prepare() {
+  cd "fastbash-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "fastbash-$pkgver"
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd "fastbash-$pkgver"
+  install -Dm755 target/release/fastbash "$pkgdir/usr/bin/fastbash"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/fastbash/LICENSE"
+  install -Dm644 completions/fastbash.bash "$pkgdir/usr/share/bash-completion/completions/fastbash"
+}

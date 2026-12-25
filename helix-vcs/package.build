@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=helix-vcs
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="A modern version control system written in Rust"
+arch=(x86_64)
+url="https://github.com/amirhosseinghanipour/helix"
+license=(MIT)
+depends=(gcc openssl curl)
+makedepends=(rust cargo)
+options=('!lto')
+source=("helix-vcs-$pkgver-2.tar.gz::https://github.com/amirhosseinghanipour/helix/archive/6359f4aad00e4968e2f86ebcb54e953ac59b2b18.tar.gz")
+sha256sums=('65d42f93c2e1bba1430ba6e447b3d692b109208944525558f547e5682f7e23ca')
+
+prepare() {
+  cd helix-6359f4aad00e4968e2f86ebcb54e953ac59b2b18
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd helix-6359f4aad00e4968e2f86ebcb54e953ac59b2b18
+  cargo build --offline --release
+}
+
+package() {
+  cd helix-6359f4aad00e4968e2f86ebcb54e953ac59b2b18
+  install -Dm755 target/release/hx "$pkgdir/usr/bin/hx"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/helix-vcs/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/helix-vcs/README.md"
+}

@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=code-minimap
+pkgver=0.6.8
+pkgrel=1
+pkgdesc="High performance code minimap render"
+arch=(x86_64)
+url="https://github.com/wfxr/code-minimap"
+license=('Apache-2.0 OR MIT')
+depends=(gcc-libs)
+makedepends=(git rust)
+source=("git+https://github.com/wfxr/code-minimap.git#tag=v$pkgver")
+b2sums=('84248f8660ba9ea377823fb71a7c2bbec36398fc7fe51deb8d6e48c4182946e525365463ba9fb6f02847a43d8719ff3040e47655174b399bc38dfc4ec7f00878')
+
+prepare() {
+  cd code-minimap
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd code-minimap
+  SHELL_COMPLETIONS_DIR=completions cargo build --release --locked --offline
+}
+
+check() {
+  cd code-minimap
+  cargo test --locked --offline
+}
+
+package() {
+  cd code-minimap
+  install -Dm755 target/release/code-minimap -t "$pkgdir/usr/bin"
+  install -Dm644 completions/fish/code-minimap.fish -t "$pkgdir/usr/share/fish/vendor_completions.d"
+  install -Dm644 completions/zsh/_code-minimap -t "$pkgdir/usr/share/zsh/site-functions"
+  install -Dm644 LICENSE-MIT -t "$pkgdir/usr/share/licenses/code-minimap"
+}

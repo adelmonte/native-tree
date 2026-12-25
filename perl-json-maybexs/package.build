@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=perl-json-maybexs
+pkgver=1.004008
+pkgrel=1
+pkgdesc="Use Cpanel::JSON::XS with a fallback to JSON::XS and JSON::PP"
+arch=(any)
+url="https://metacpan.org/dist/JSON-MaybeXS"
+license=(Artistic-1.0-Perl GPL-1.0-or-later)
+depends=(perl)
+makedepends=(perl-test-needs perl-cpanel-json-xs)
+optdepends=('perl-cpanel-json-xs: Using Cpanel-JSON-XS')
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/E/ET/ETHER/JSON-MaybeXS-$pkgver.tar.gz")
+sha256sums=('cd3937afa78831f80a2ad5abab6c51b9e82fca4c31e5856ea208d598db5dc867')
+
+build() {
+  cd JSON-MaybeXS-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd JSON-MaybeXS-$pkgver
+  make test
+}
+
+package() {
+  cd JSON-MaybeXS-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

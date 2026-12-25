@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=relax-player
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="Ambient sound player (rain, thunder, campfire) with an alsamixer-style TUI"
+arch=(x86_64)
+url="https://github.com/ebithril/relax-player"
+license=(MIT)
+depends=(alsa-lib)
+makedepends=(rust cargo pkgconf openssl)
+source=("https://github.com/ebithril/relax-player/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('7d123fc2550a2806a96dc4790a56f334c94e5fb83a3b1acf89397b5562b9a40a')
+
+prepare() {
+  cd "relax-player-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "relax-player-$pkgver"
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd "relax-player-$pkgver"
+  install -Dm755 target/release/relax-player "$pkgdir/usr/bin/relax-player"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/relax-player/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/relax-player/README.md"
+}

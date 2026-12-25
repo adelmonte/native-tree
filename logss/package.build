@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=logss
+pkgver=0.0.3
+pkgrel=1
+pkgdesc="A simple cli for logs splitting"
+arch=(x86_64)
+url="https://github.com/todoesverso/logss"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("logss-$pkgver.tar.gz::https://github.com/todoesverso/logss/archive/v$pkgver.tar.gz")
+sha512sums=('7bd39d5a1a2c4297537908ce9ca8d730308142afae76aaae5048e74aa2f305125969b223ec9796f5ecb62adb552561fb415676f29096052d56b6186a39b3a568')
+
+prepare() {
+  cd "logss-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "logss-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --release --frozen
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "logss-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "logss-$pkgver"
+  install -Dm755 target/release/logss -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/logss"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/logss/LICENSE"
+}

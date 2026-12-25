@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=vibepanel
+pkgver=0.19.0
+pkgrel=1
+pkgdesc="A GTK4 panel for Wayland with notifications, OSD, and quick settings"
+arch=(x86_64)
+url="https://github.com/prankstr/vibepanel"
+license=(MIT)
+depends=(
+  'gtk4>=1:4.22'
+  gtk4-layer-shell
+  libpulse
+  upower
+  networkmanager
+  bluez
+  systemd-libs
+)
+makedepends=(cargo rust pkg-config)
+optdepends=(
+  'power-profiles-daemon: power profile switching in battery popover'
+  'modemmanager: cellular/mobile network support'
+  'cava: audio visualizer in the media widget'
+  'iwd: alternative to NetworkManager for Wi-Fi'
+)
+conflicts=(vibepanel-bin vibepanel-git)
+options=('!lto')
+source=("vibepanel-$pkgver.tar.gz::https://github.com/prankstr/vibepanel/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('3718f82c8d5f93949a568b267596da190308f64bf8cab7d9435ac459272cb56d')
+
+prepare() {
+  cd "vibepanel-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "vibepanel-$pkgver"
+  cargo build --release --frozen -p vibepanel
+}
+
+package() {
+  cd "vibepanel-$pkgver"
+  install -Dm755 target/release/vibepanel "$pkgdir/usr/bin/vibepanel"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/vibepanel/LICENSE"
+}

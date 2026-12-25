@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=go-httpbin
+pkgver=2.26.0
+pkgrel=1
+pkgdesc="Reasonably complete and well-tested golang port of httpbin, with zero dependencies outside the go stdlib"
+arch=(x86_64)
+url="https://github.com/mccutchen/go-httpbin"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/mccutchen/go-httpbin.git#commit=8b1bc1433750404fefd2a419cda3720d3088701b")
+sha256sums=('SKIP')
+
+build() {
+  cd go-httpbin
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=vendor -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X main.version=$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd go-httpbin
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

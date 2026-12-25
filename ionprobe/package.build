@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=ionprobe
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="Async security reconnaissance scanner — powered by the NEMESIS ENGINE"
+arch=(x86_64)
+url="https://github.com/VanHoney-ltd/ionprobe"
+license=(MIT)
+makedepends=(rust cargo)
+source=("ionprobe-$pkgver.tar.gz::https://github.com/VanHoney-ltd/ionprobe/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('729d15f9f9480d33e9d03c681bc246dcc34609641c2023591517117a57455d4f')
+
+prepare() {
+  cd "ionprobe-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "ionprobe-$pkgver"
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd "ionprobe-$pkgver"
+  install -Dm755 target/release/ionprobe "$pkgdir/usr/bin/ionprobe"
+  for verb in probe audit strike watch; do
+    ln -sf ionprobe "$pkgdir/usr/bin/$verb"
+  done
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ionprobe/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ionprobe/README.md"
+}

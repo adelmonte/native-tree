@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=task2
+pkgver=2.6.2
+pkgrel=1
+pkgdesc="Taskwarrior 2.X, a command-line todo list manager (prior to its breaking-change rewrite of version 3.0)"
+arch=(x86_64)
+url="https://taskwarrior.org/"
+license=(MIT)
+depends=(util-linux gnutls)
+makedepends=(cmake)
+optdepends=(
+  'bash-completion: for bash completion'
+  'python: for python export addon'
+  'ruby: for ruby export addon'
+  'perl: for perl export addon'
+  'perl-json: for perl export addon'
+)
+provides=(task)
+conflicts=(task)
+source=("https://taskwarrior.org/download/task-$pkgver.tar.gz")
+sha256sums=('b1d3a7f000cd0fd60640670064e0e001613c9e1cb2242b9b3a9066c78862cfec')
+
+prepare() {
+  patch -Np0 -d "$srcdir/task-$pkgver" -i ../cstdint.patch
+}
+
+build() {
+  cd "task-$pkgver"
+  cmake -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_INSTALL_PREFIX=/usr .
+  make
+}
+
+package() {
+  cd "task-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -Dm644 "$pkgdir/usr/share/doc/task/scripts/bash/task.sh" \
+    "$pkgdir/usr/share/bash-completion/completions/task"
+  install -Dm644 "$pkgdir/usr/share/doc/task/scripts/fish/task.fish" \
+    "$pkgdir/usr/share/fish/vendor_completions.d/task.fish"
+  install -Dm644 "$pkgdir/usr/share/doc/task/scripts/vim/ftdetect/task.vim" \
+    "$pkgdir/usr/share/vim/vimfiles/ftdetect/task.vim"
+  install -Dm644 "$pkgdir/usr/share/doc/task/scripts/vim/syntax/taskdata.vim" \
+    "$pkgdir/usr/share/vim/vimfiles/syntax/taskdata.vim"
+  install -Dm644 "$pkgdir/usr/share/doc/task/scripts/vim/syntax/taskedit.vim" \
+    "$pkgdir/usr/share/vim/vimfiles/syntax/taskedit.vim"
+  install -Dm644 "$pkgdir/usr/share/doc/task/scripts/vim/syntax/taskrc.vim" \
+    "$pkgdir/usr/share/vim/vimfiles/syntax/taskrc.vim"
+  install -Dm644 "$srcdir/task-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/task/LICENSE"
+}

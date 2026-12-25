@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=udpreplay
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="Replay UDP packets from a pcap file"
+arch=(any)
+url="https://github.com/rigtorp/udpreplay"
+license=(MIT)
+depends=(glibc gcc-libs libpcap)
+makedepends=('cmake>=3.2.0')
+checkdepends=(expect time)
+source=("udpreplay-$pkgver.tar.gz::https://github.com/rigtorp/udpreplay/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('27ef2fc6d13e7dde7ec4f3ddc58e7c43daad047af968b10d6cb404746e02228b')
+
+build() {
+  cmake -G 'Unix Makefiles' -B "udpreplay-$pkgver/build" -S "udpreplay-$pkgver" \
+    -DCMAKE_BUILD_TYPE:STRING=None -DCMAKE_INSTALL_PREFIX:PATH=/usr -Wno-dev
+  cmake --build "udpreplay-$pkgver/build"
+}
+
+check() {
+  ctest --test-dir "udpreplay-$pkgver/build" --output-on-failure --stop-on-failure
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install "udpreplay-$pkgver/build"
+  cd "udpreplay-$pkgver"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/udpreplay/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/udpreplay/LICENSE"
+}

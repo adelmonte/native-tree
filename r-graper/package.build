@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=r-graper
+pkgver=1.30.0
+pkgrel=1
+pkgdesc="Adaptive penalization in high-dimensional regression and classification with external covariates using variational Bayes"
+arch=(x86_64)
+url="https://bioconductor.org/packages/graper"
+license=(GPL)
+depends=(r r-bh r-cowplot r-ggplot2 r-matrixstats r-rcpp r-rcpparmadillo)
+optdepends=(r-biocstyle r-knitr r-rmarkdown r-testthat)
+source=("https://bioconductor.org/packages/release/bioc/src/contrib/graper_$pkgver.tar.gz")
+sha256sums=('787bba9f88aec8135fba95fff50ebe41bec5bbd4f97199dbf1045e11460ef1dc')
+
+prepare() {
+  sed -i graper/src/Makevars -e /CXX_STD/d
+}
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build graper
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/graper "$pkgdir/usr/lib/R/library"
+}

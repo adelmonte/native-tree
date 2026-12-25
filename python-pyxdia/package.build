@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyxdia
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="Utility to extract useful program info from a PDB file in an easily parsed format"
+arch=(x86_64)
+url="https://github.com/mborgerson/xdia"
+license=('MIT AND LGPL-2.1-only')
+depends=(glibc icu python)
+makedepends=(cmake python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/p/pyxdia/pyxdia-$pkgver.tar.gz")
+sha256sums=('0324253eefca4655a3f2b0b855ac84f8238a253d975b33e401bcd7b23b040f5a')
+
+build() {
+  cd pyxdia-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pyxdia-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

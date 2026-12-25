@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=ai-memory
+pkgver=3.8.1
+pkgrel=1
+pkgdesc="Local-first long-term memory MCP server for AI coding agents"
+arch=(x86_64)
+url="https://aimemory.sh"
+license=(MIT)
+depends=(ca-certificates gcc-libs glibc)
+makedepends=(cargo)
+optdepends=()
+conflicts=(ai-memory-bin)
+backup=(etc/ai-memory/config.toml etc/ai-memory/env)
+options=('!lto')
+source=("ai-memory-$pkgver.tar.gz::https://github.com/akitaonrails/ai-memory/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('cfc347e601bc9a251fc5066e7c7e29f9d658f1884bc1334d6e29f32eecda6691')
+
+prepare() {
+  cd "ai-memory-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "ai-memory-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export TAILWIND_SKIP=1
+  cargo build --frozen --release -p ai-memory-cli
+}
+
+package() {
+  cd "ai-memory-$pkgver"
+  install -Dm755 target/release/ai-memory "$pkgdir/usr/bin/ai-memory"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ai-memory/README.md"
+  install -Dm644 docs/install.md "$pkgdir/usr/share/doc/ai-memory/install.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ai-memory/LICENSE"
+  install -d "$pkgdir/usr/share/ai-memory"
+  cp -a hooks "$pkgdir/usr/share/ai-memory/"
+  install -Dm644 crates/ai-memory-cli/templates/config.default.toml "$pkgdir/etc/ai-memory/config.toml"
+  install -Dm640 packaging/env/ai-memory.env "$pkgdir/etc/ai-memory/env"
+  install -Dm644 packaging/sysusers/ai-memory.conf "$pkgdir/usr/lib/sysusers.d/ai-memory.conf"
+  install -Dm644 packaging/tmpfiles/ai-memory.conf "$pkgdir/usr/lib/tmpfiles.d/ai-memory.conf"
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=jsonnetfmt
+pkgver=0.22.0
+pkgrel=1
+pkgdesc="The data templating language, formatter"
+arch=(x86_64)
+url="https://jsonnet.org"
+license=(Apache)
+choices=('man: its manual pages')
+depends=(gcc-libs nlohmann-json)
+makedepends=($(pick man scdoc))
+source=("jsonnet-$pkgver.tar.gz::https://github.com/google/jsonnet/archive/v$pkgver.tar.gz")
+sha512sums=('5f076f741b131bc920d316d2857e58fa9797e8d010104660a07db066cbb1c459c7fcc29f2c5f3e5165ff41c2cc1b57a253dfc4d94bd0127500f00d34ea4d5577')
+
+build() {
+  cd "jsonnet-$pkgver"
+  mkdir -p build
+  cd build
+  cmake -DBUILD_JSONNET=OFF -DBUILD_JSONNETFMT=ON -DBUILD_TESTS=OFF -DUSE_SYSTEM_JSON=OFF \
+    $(pick man -DBUILD_MAN_PAGES=ON -DBUILD_MAN_PAGES=OFF) -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -Wno-dev -DCMAKE_INSTALL_PREFIX=/usr \
+    ..
+  cmake --build .
+}
+
+package() {
+  cd "jsonnet-$pkgver"
+  install -Dm755 build/jsonnetfmt "$pkgdir/usr/bin/jsonnetfmt"
+  install -Dm644 include/libjsonnet_fmt.h "$pkgdir/usr/include/libjsonnet_fmt.h"
+}

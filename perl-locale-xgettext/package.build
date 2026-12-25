@@ -1,0 +1,59 @@
+# Maintainer: adelmonte
+
+pkgname=perl-locale-xgettext
+pkgver=0.8
+pkgrel=1
+pkgdesc="Extract Strings To PO Files"
+arch=(any)
+url="https://metacpan.org/release/Locale-XGettext"
+license=(LGPL3)
+depends=(
+  'perl-locale-po>=0.27'
+  'perl-module-build>=0.28'
+  'perl-libintl-perl>=0'
+  'perl>=5.008'
+)
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/G/GU/GUIDO/Locale-XGettext-$pkgver.tar.gz")
+sha512sums=('beb4e671f11400cf61da023b234e1d10fbb79ded86c722062da404fa29979b21258934608b93abd156a54120908385d3fe67cbc7da55a0fd605ab18794622a6f')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Locale-XGettext-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Locale-XGettext-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "Locale-XGettext-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

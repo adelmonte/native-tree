@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=perl-dbi-shell
+pkgver=11.98
+pkgrel=1
+pkgdesc="Perl/CPAN Module DBI::Shell"
+arch=(any)
+url="https://search.cpan.org/dist/DBI-Shell"
+license=(GPL PerlArtistic)
+depends=(perl-text-reform perl-io-tee)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/D/DL/DLAMBLEY/DBI-Shell-$pkgver.tar.gz")
+sha256sums=('e931c3287ad523321e142ca89c629c3bcc82e29e5758401553efaa2486bc55d3')
+
+build() {
+  cd DBI-Shell-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd DBI-Shell-$pkgver
+  make test
+}
+
+package() {
+  cd DBI-Shell-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

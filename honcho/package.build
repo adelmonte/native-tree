@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=honcho
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="Python clone of Foreman, a tool for managing Procfile-based applications"
+arch=(any)
+url="https://github.com/nickstenning/honcho"
+license=(MIT)
+depends=(python)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/nickstenning/honcho.git#commit=8af63177405a574612abf90ef55aaa68d76f7686")
+sha256sums=('SKIP')
+
+build() {
+  cd honcho
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd honcho
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-jsondiff
+pkgver=2.2.1
+pkgrel=1
+pkgdesc="Diff JSON and JSON-like structures in Python"
+arch=(any)
+url="https://github.com/xlwings/jsondiff"
+license=(MIT)
+depends=(python python-yaml)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+  python-setuptools-scm
+)
+source=("https://files.pythonhosted.org/packages/source/j/jsondiff/jsondiff-$pkgver.tar.gz")
+sha256sums=('658d162c8a86ba86de26303cd86a7b37e1b2c1ec98b569a60e2ca6180545f7fe')
+
+build() {
+  cd jsondiff-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd jsondiff-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

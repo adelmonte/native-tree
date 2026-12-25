@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-spec
+pkgver=6.1.0
+pkgrel=1
+pkgdesc="Pytest plugin to display test execution output like a SPECIFICATION"
+arch=(any)
+url="https://github.com/pchomik/pytest-spec"
+license=(GPL-2.0-or-later)
+depends=(python python-pytest)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/pchomik/pytest-spec.git#commit=8fd9297f90d7c2f2216b3bcba8a7b33d91e40dff")
+sha256sums=('SKIP')
+
+build() {
+  cd pytest-spec
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pytest-spec
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

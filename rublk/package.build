@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=rublk
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Rust block device in userspace"
+arch=(x86_64)
+url="https://github.com/ublk-org/rublk"
+license=(GPL-2.0-or-later)
+depends=(glibc libgcc)
+makedepends=(git rust)
+source=("git+https://github.com/ublk-org/rublk.git#commit=45d997404113b46490ceaeea84fd091434a2fdf3")
+sha256sums=('SKIP')
+
+prepare() {
+  cd rublk
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd rublk
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd rublk
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

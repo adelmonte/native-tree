@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=lefthook-bin
+pkgver=2.3.3
+pkgrel=1
+pkgdesc="Git hooks manager"
+arch=(x86_64)
+url="https://github.com/evilmartians/lefthook"
+license=(MIT)
+provides=(lefthook)
+conflicts=(lefthook)
+source=("https://github.com/evilmartians/lefthook/releases/download/v${pkgver}/lefthook_${pkgver}_Linux_x86_64.gz")
+sha256sums=('bea48e8c288466c8cd8a4dfbda120ccbab011c69d1b567f799f9f439f1df62f8')
+
+build() {
+  mv "lefthook_${pkgver}_Linux_x86_64" lefthook
+  chmod +x lefthook
+  ./lefthook completion zsh > lefthook.zsh
+  ./lefthook completion fish > lefthook.fish
+  ./lefthook completion bash > lefthook.bash
+}
+
+package() {
+  install -Dm755 lefthook "$pkgdir/usr/bin/lefthook"
+  install -Dm644 lefthook.zsh "$pkgdir/usr/share/zsh/site-functions/_lefthook"
+  install -Dm644 lefthook.fish "$pkgdir/usr/share/fish/completions/lefthook.fish"
+  install -Dm644 lefthook.bash "$pkgdir/usr/share/bash-completion/completions/lefthook"
+}

@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=pa-dlna
+pkgver=1.1
+pkgrel=2
+pkgdesc="Forwards audio to DLNA devices via PulseAudio or PipeWire (via 'python-libpulse')"
+arch=(any)
+url="https://gitlab.com/xdegaye/pa-dlna"
+license=(MIT)
+depends=(libpulse python python-psutil 'python-libpulse>=0.7' python-systemd)
+makedepends=(
+  git
+  python-build
+  python-flit-core
+  python-installer
+  python-setuptools
+  python-wheel
+)
+checkdepends=(python-pytest)
+optdepends=(
+  'ffmpeg: multiple formats support'
+  'flac: flac transcoding support'
+  'lame: mp3 transcoding support'
+  'pulse-native-provider: To be used by a local pulseaudio implementation'
+  'pipewire-pulse: To be used by a local pipewire implementation'
+  'pulseaudio-dlna: Service file for pa-dlna in systemd format'
+)
+provides=(
+  'pa-dlna=1.1'
+  'upnp-cmd=1.1'
+  'upnp-cmd-git=1.1'
+  'python-pa_dlna=1.1'
+  'python-pa_dlna-git=1.1'
+  PULSEAUDIO-DLNA-SINK
+)
+source=("git+https://gitlab.com/xdegaye/pa-dlna.git#tag=$pkgver")
+sha256sums=('eb9fb7443dc98562979982c3654f2e34b685850702ed20f5cfff63b403b3fa2b')
+
+build() {
+  cd pa-dlna
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+check() {
+  cd pa-dlna
+  python -m pytest
+}
+
+package() {
+  cd pa-dlna
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/pa-dlna/LICENSE"
+}

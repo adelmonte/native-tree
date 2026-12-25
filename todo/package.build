@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=todo
+pkgver=2.5
+pkgrel=1
+pkgdesc="Simple todo cli program written in rust"
+arch=(x86_64)
+url="https://github.com/sioodmy/todo"
+license=(GPL-3.0-only)
+depends=(glibc openssl)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/sioodmy/todo.git#commit=dd24e0e1f67713835dd87dc835072529a6060975")
+sha256sums=('SKIP')
+
+prepare() {
+  cd todo
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd todo
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd todo
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

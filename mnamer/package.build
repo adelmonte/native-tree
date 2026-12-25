@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=mnamer
+pkgver=2.8.0
+pkgrel=1
+pkgdesc="A media organization tool"
+arch=(any)
+url="https://github.com/jkwill87/mnamer"
+license=(MIT)
+depends=(
+  python
+  python-appdirs
+  python-babelfish
+  python-guessit
+  python-installer
+  python-requests
+  python-requests-cache
+  python-teletype
+)
+makedepends=(python-build python-setuptools-scm python-wheel)
+source=("mnamer-$pkgver.tar.gz::https://github.com/jkwill87/mnamer/archive/$pkgver.tar.gz")
+sha256sums=('2eab239344fd12ba1d61b87b45d34f359b0844a08fc92f260012f6cd35aa9ca8')
+
+build() {
+  cd "mnamer-$pkgver"
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  cd "mnamer-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/mnamer/LICENSE"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/mnamer"
+}

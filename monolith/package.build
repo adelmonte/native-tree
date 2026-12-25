@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=monolith
+pkgver=2.10.1
+pkgrel=1
+pkgdesc="CLI to save web pages as single HTML files"
+arch=(x86_64)
+url="https://github.com/Y2Z/monolith"
+license=('CC0-1.0')
+depends=(
+  'openssl'
+  'libgcc'
+)
+makedepends=('cargo')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
+sha256sums=('1afafc94ba693597f591206938e998fcf2c78fd6695e7dfd8c19e91061f7b44a')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  # Update the locked OpenSSL bindings for compatibility with system OpenSSL 4.
+  # https://github.com/rust-openssl/rust-openssl/pull/2591
+  cargo update -p openssl --precise 0.10.81
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  cargo build --release --frozen --no-default-features --features cli --bin "$pkgname"
+  mkdir "target/debug"
+  cp "target/release/$pkgname" "target/debug"
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  cargo test --frozen --no-default-features
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm 755 "target/release/$pkgname" -t "$pkgdir/usr/bin"
+  install -Dm 644 README.md -t "$pkgdir/usr/share/doc/$pkgname"
+  install -Dm 644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}
+
+# vim:set ts=2 sw=2 et:

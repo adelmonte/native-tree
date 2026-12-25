@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyftpdlib
+pkgver=2.2.0
+pkgrel=1
+pkgdesc="Extremely fast and scalable Python FTP server library"
+arch=(any)
+url="https://github.com/giampaolo/pyftpdlib"
+license=(MIT)
+depends=(python python-pyasynchat python-pyasyncore)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=(
+  'python-pyopenssl: FTPS support'
+  'python-psutil: to keep track of FTP server memory usage'
+)
+source=("https://files.pythonhosted.org/packages/source/p/pyftpdlib/pyftpdlib-$pkgver.tar.gz")
+sha256sums=('4ba0642078792df63dd3b2e9c8f838f2a3ecf428c7518d5921c0530d53512acf')
+
+build() {
+  cd pyftpdlib-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pyftpdlib-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

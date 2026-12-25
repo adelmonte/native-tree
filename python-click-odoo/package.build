@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-click-odoo
+pkgver=1.8.0
+pkgrel=1
+pkgdesc="Odoo scripting helper library"
+arch=(any)
+url="https://github.com/acsone/click-odoo"
+license=(LGPL-3.0-only)
+depends=(python python-click)
+makedepends=(python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/acsone/click-odoo.git#commit=bfb9e6f6869d9c0c87fba5b1b71912444a9c6c40")
+sha256sums=('SKIP')
+
+build() {
+  cd click-odoo
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd click-odoo
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

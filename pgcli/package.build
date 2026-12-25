@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgname=pgcli
+pkgver=4.7.1
+pkgrel=1
+pkgdesc="A command line interface for PostgreSQL with auto-completion and syntax highlighting"
+arch=(any)
+url="https://www.pgcli.com/"
+license=(BSD-3-Clause)
+depends=(
+  python
+  python-cli_helpers
+  python-click
+  python-configobj
+  python-pgspecial
+  python-prompt_toolkit
+  python-psycopg
+  python-pygments
+  python-setproctitle
+  python-sqlparse
+  python-tzlocal
+)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+optdepends=(
+  'python-keyring: for keyring integration'
+  'python-sshtunnel: for accessing remote instances over SSH'
+)
+source=("https://files.pythonhosted.org/packages/source/p/pgcli/pgcli-$pkgver.tar.gz")
+sha256sums=('195d00ae994c89d43ed8e570ddfa0a9fb6105e6b783dfc1eb6cea9b326dc3346')
+
+build() {
+  cd pgcli-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pgcli-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

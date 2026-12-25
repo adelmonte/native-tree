@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=systemctl-manager
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="A simple utility to interact with systemd services through a TUI (Vim-Keys)"
+arch=(x86_64)
+url="https://github.com/yarso-su/systemctl-manager"
+license=(MIT)
+depends=(systemd)
+makedepends=(cargo)
+source=("systemctl-manager-$pkgver.tar.gz::https://crates.io/api/v1/crates/systemctl-manager/$pkgver/download")
+sha256sums=('d9f3f20d8158b97e0b4a144f09be6f9ade68cfbefb22891195de3a6c55d19405')
+
+prepare() {
+  cd "systemctl-manager-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "systemctl-manager-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --offline --release --locked
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "systemctl-manager-$pkgver"
+  cargo test --offline --release --locked
+}
+
+package() {
+  cd "systemctl-manager-$pkgver"
+  install -Dm755 target/release/sm "$pkgdir/usr/bin/sm"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/systemctl-manager/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/systemctl-manager/README.md"
+}

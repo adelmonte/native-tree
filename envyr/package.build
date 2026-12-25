@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=envyr
+pkgver=0.4.2
+pkgrel=1
+pkgdesc="Automagically package and run applications in sandboxed environments"
+arch=(x86_64)
+url="https://github.com/tchaudhry91/envyr"
+license=(Apache-2.0)
+depends=(git)
+makedepends=(cargo)
+optdepends=('docker: for Docker executor' 'podman: for Docker executor (alternative)')
+source=("envyr-$pkgver.tar.gz::https://github.com/tchaudhry91/envyr/archive/v$pkgver.tar.gz")
+sha256sums=('82fd8b961b697ab7964054ca0817094bffac313537ef309af461918fc9c24375')
+
+prepare() {
+  cd "envyr-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "envyr-$pkgver"
+  cargo build --release --frozen
+}
+
+package() {
+  cd "envyr-$pkgver"
+  install -Dm755 target/release/envyr "$pkgdir/usr/bin/envyr"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/envyr/LICENSE"
+}

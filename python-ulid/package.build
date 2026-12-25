@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-ulid
+pkgver=4.1.0
+pkgrel=1
+pkgdesc="ULID implementation for Python"
+arch=(any)
+url="https://github.com/mdomke/python-ulid"
+license=(MIT)
+depends=(python)
+makedepends=(
+  python-build
+  python-hatch-fancy-pypi-readme
+  python-hatch-vcs
+  python-hatchling
+  python-installer
+  python-wheel
+)
+optdepends=('python-pydantic: for pydantic integration')
+source=("https://files.pythonhosted.org/packages/source/p/python-ulid/python_ulid-$pkgver.tar.gz")
+sha256sums=('7991ae0b139eed37fd843be81d561c56ec2c7544ef78262a401cd1a31bc41021')
+
+build() {
+  cd python_ulid-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd python_ulid-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=lemmy-help
+pkgver=0.11.0
+pkgrel=1
+pkgdesc="CLI for generating vim help docs from emmylua comments"
+arch=(x86_64)
+url="https://github.com/numToStr/lemmy-help"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/numToStr/lemmy-help.git#commit=98954944ba0e6f7cc8425ee45bfe0b85519b42d6")
+sha256sums=('SKIP')
+
+prepare() {
+  cd lemmy-help
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd lemmy-help
+  cargo build --release --locked --offline --features cli
+}
+
+package() {
+  cd lemmy-help
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

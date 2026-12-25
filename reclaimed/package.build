@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=reclaimed
+pkgver=0.2.9
+pkgrel=1
+pkgdesc="disk space utilization & cleanup application (python tui)"
+arch=(any)
+url="https://github.com/taylorwilsdon/reclaimed"
+license=(MIT)
+depends=(python python-click python-rich python-psutil python-textual)
+makedepends=(python-build python-setuptools python-installer)
+checkdepends=(python-pytest)
+source=("reclaimed-$pkgver.tar.gz::https://github.com/taylorwilsdon/reclaimed/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('0fb12a2cdfb53a9c5986a522ece9e33b3ceede49a53aa8d07b2794cfc12aa8a3')
+
+build() {
+  cd "reclaimed-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "reclaimed-$pkgver"
+  PYTHONPATH="$PWD" python -m pytest
+}
+
+package() {
+  cd "reclaimed-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/reclaimed-*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/reclaimed/LICENSE"
+}

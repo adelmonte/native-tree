@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=python-mongoengine
+pkgver=0.29.3
+pkgrel=1
+pkgdesc="A Python Object-Document-Mapper for working with MongoDB"
+arch=(any)
+url="https://github.com/MongoEngine/mongoengine"
+license=(MIT)
+depends=(python python-pymongo)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=(
+  'python-dateutil: for DateTimeField'
+  'python-pillow: for ImageField / ImageGridFsProxy'
+)
+source=("https://files.pythonhosted.org/packages/source/m/mongoengine/mongoengine-$pkgver.tar.gz")
+sha256sums=('4267702aea433012845cb12b6334bff86a0a3084b5d141c1e4553ea20374a9b4')
+
+build() {
+  cd mongoengine-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd mongoengine-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

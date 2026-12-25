@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=markdown-to-standalone-html
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="Create a standalone HTML file from Markdown with basic CSS, table of contents and source code highlighting"
+arch=(x86_64)
+url="https://github.com/EdJoPaTo/markdown-to-standalone-html"
+license=(MIT)
+makedepends=(cargo)
+optdepends=('monolith: inline assets like images or CSS')
+source=("markdown-to-standalone-html-$pkgver.tar.gz::https://github.com/EdJoPaTo/markdown-to-standalone-html/archive/v$pkgver.tar.gz")
+sha256sums=('d65f119ac4db6294f5ee5d124b621d868457ec69874cbe42fcc2d72ad23c6ac0')
+
+prepare() {
+  cd "markdown-to-standalone-html-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "markdown-to-standalone-html-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  cd "markdown-to-standalone-html-$pkgver"
+  install -Dm755 target/release/markdown-to-standalone-html -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/markdown-to-standalone-html"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/markdown-to-standalone-html"
+  install -Dm644 completions/markdown-to-standalone-html.bash \
+    "$pkgdir/usr/share/bash-completion/completions/markdown-to-standalone-html.bash"
+  install -Dm644 completions/markdown-to-standalone-html.fish \
+    "$pkgdir/usr/share/fish/vendor_completions.d/markdown-to-standalone-html.fish"
+  install -Dm644 completions/_markdown-to-standalone-html \
+    "$pkgdir/usr/share/zsh/site-functions/_markdown-to-standalone-html"
+}

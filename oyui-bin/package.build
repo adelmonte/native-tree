@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=oyui-bin
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="Modern TUI merge tool and interactive diff editor for Jujutsu (jj) and Git"
+arch=(x86_64)
+url="https://github.com/emilien-jegou/oyui"
+license=(GPL-3.0)
+depends=(glibc libgcc)
+makedepends=(patchelf)
+provides=(oyui)
+conflicts=(oyui)
+options=('!strip')
+source=(
+  "THEMES-$pkgver.md::https://raw.githubusercontent.com/emilien-jegou/oyui/v$pkgver/docs/themes.md"
+  "oyui-x86_64-$pkgver.tgz::https://github.com/emilien-jegou/oyui/releases/download/v$pkgver/oyui-v$pkgver-x86_64-unknown-linux-gnu.tar.gz"
+)
+sha256sums=(
+  'cd62106acad7264dd4e59fbcc676a4de5df6d09be8b5f2d0ed8bb5c8a33d9050'
+  'f2709e62ea65eea6c425d50d254ded267cd0a7d6d42d34a7704bf2982c739570'
+)
+
+prepare() {
+  patchelf --set-interpreter /lib64/ld-linux-x86-64.so.2 "oyui-v$pkgver-x86_64-unknown-linux-gnu/oyui"
+}
+
+package() {
+  install -Dm755 "oyui-v$pkgver-x86_64-unknown-linux-gnu/oyui" "$pkgdir/usr/bin/oyui"
+  install -Dm644 "oyui-v$pkgver-x86_64-unknown-linux-gnu/README.md" "$pkgdir/usr/share/doc/oyui-bin/README.md"
+  install -Dm644 "THEMES-$pkgver.md" "$pkgdir/usr/share/doc/oyui-bin/THEMES.md"
+}

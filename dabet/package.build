@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=dabet
+pkgver=3.0.1
+pkgrel=1
+pkgdesc="Print the duration between two times"
+arch=(x86_64)
+url="https://codeberg.org/annaaurora/dabet"
+license=(LGPL-3.0-only)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://codeberg.org/annaaurora/dabet.git#commit=10408b2e70dfc3a6079309346e79f2b7aaf4d67c")
+sha256sums=('SKIP')
+
+prepare() {
+  cd dabet
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd dabet
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd dabet
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

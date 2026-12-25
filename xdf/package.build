@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=xdf
+pkgver=1.6.40
+pkgrel=1
+pkgdesc="An exquisite version of df, reporting file system disk space usage."
+arch=(x86_64)
+url="https://sourceforge.net/projects/xdf"
+license=(Apache-2.0)
+depends=(glibc libxcrypt)
+source=("https://sourceforge.net/projects/xdf/files/xdf-$pkgver.tar.gz")
+sha256sums=('d3b756b055523d239826d6482fd8313aeef33d7ca72d7649beb5bc5a3ff8c38f')
+
+prepare() {
+  cd "xdf-$pkgver"
+  ./configure
+}
+
+build() {
+  cd "xdf-$pkgver"
+  make
+}
+
+package() {
+  cd "xdf-$pkgver"
+  for f in xdf xdf128; do
+    install -Dm755 "bin/$f" "$pkgdir/usr/bin/$f"
+  done
+  install -Dm644 man/xdf.1 "$pkgdir/usr/share/man/man1/xdf.1"
+}

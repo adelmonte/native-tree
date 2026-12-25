@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=invasion-of-greek
+pkgver=1.0.0_pre_20220925
+pkgrel=1
+pkgdesc="a stupid arcade game for your terminal"
+arch=(x86_64)
+url="https://gitlab.fem-net.de/mabl/invasion-of-greek"
+license=(MIT)
+makedepends=(rust)
+source=("https://gitlab.fem-net.de/mabl/invasion-of-greek/-/archive/e36bd4fe82bbfa59808492f66358fabad41f3e3e/invasion-of-greek-e36bd4fe82bbfa59808492f66358fabad41f3e3e.tar.gz")
+sha256sums=('961f1a9e4fcd45e54b87d0bca545caa74b30a70924b9ca033cec2f06191c4789')
+
+prepare() {
+  cd invasion-of-greek-e36bd4fe82bbfa59808492f66358fabad41f3e3e
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd invasion-of-greek-e36bd4fe82bbfa59808492f66358fabad41f3e3e
+  export CARGO_TARGET_DIR=target
+  cargo build --release --frozen --all-targets
+}
+
+package() {
+  cd invasion-of-greek-e36bd4fe82bbfa59808492f66358fabad41f3e3e
+  install -Dm755 target/release/invasion-of-greek -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/invasion-of-greek"
+}

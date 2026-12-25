@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=dislocker
+pkgver=0.7.4
+pkgrel=1
+pkgdesc="Read/write BitLocker-encrypted volumes"
+arch=(x86_64)
+url="https://github.com/Aorimn/dislocker"
+license=(GPL2)
+choices=('+ruby: Ruby in it')
+depends=(fuse3 mbedtls3 $(pick ruby ruby))
+makedepends=(make cmake)
+optdepends=('ntfs-3g: NTFS file system support')
+conflicts=(dislocker-git)
+source=("https://github.com/Aorimn/dislocker/archive/v$pkgver.tar.gz")
+sha256sums=('c39261727a4993af13f90beec5ce1b56932f8a6d813df26e437ed0a668cf4141')
+
+build() {
+  cd "dislocker-$pkgver"
+  cmake -DCMAKE_INSTALL_PREFIX=/usr -DMbedTLS_DIR=/usr/lib/mbedtls3/cmake/MbedTLS \
+    -Dlibdir=/usr/lib -DCRYPTO_BACKEND=mbedtls $(pick ruby -DWITH_RUBY=ON -DWITH_RUBY=OFF) -DBUILD_TESTING=ON \
+    '-DWARN_FLAGS:STRING=-Wall -Wextra'
+  make
+}
+
+package() {
+  cd "dislocker-$pkgver"
+  make DESTDIR="$pkgdir/" install
+  install -Dm644 README.md "$pkgdir/usr/share/doc/dislocker/README"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/dislocker/CHANGELOG"
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/dislocker/LICENSE"
+}

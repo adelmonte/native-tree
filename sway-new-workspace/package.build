@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=sway-new-workspace
+pkgver=0.1.5
+pkgrel=1
+pkgdesc="A command to create new Sway workspaces"
+arch=(x86_64)
+url="https://github.com/nzig/sway-new-workspace"
+license=(MIT)
+depends=(gcc-libs glibc)
+makedepends=(cargo)
+optdepends=(sway)
+source=("sway-new-workspace-$pkgver.tar.gz::https://github.com/nzig/sway-new-workspace/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('f01534ab6013660ec00ba1b0c136dcd5afa866415a239a78e4d91c5e8bdc3a41')
+
+prepare() {
+  cd "sway-new-workspace-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "sway-new-workspace-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd "sway-new-workspace-$pkgver"
+  install -Dm755 target/release/sway-new-workspace -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/sway-new-workspace/LICENSE"
+}

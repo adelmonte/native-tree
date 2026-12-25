@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=classfi
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="A simple classical music player"
+arch=(x86_64)
+url="https://github.com/carmiac/classfi"
+license=(GPL-3.0)
+depends=(mpv)
+makedepends=(cargo)
+conflicts=(classfi-git classfi-bin)
+source=("classfi-$pkgver.tar.gz::https://github.com/carmiac/classfi/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('0cd7f217b50f16f5a9cdcf8d46502a8993afdcfe91142559a33b7ca23ecc755c')
+
+prepare() {
+  cd "classfi-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "classfi-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "classfi-$pkgver"
+  install -Dm755 target/release/classfi "$pkgdir/usr/bin/classfi"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/classfi/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/classfi/"
+}

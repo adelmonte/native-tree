@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=go-xmlstruct
+pkgver=1.11.2
+pkgrel=1
+pkgdesc="Generate Go structs from multiple XML documents"
+arch=(x86_64)
+url="https://github.com/twpayne/go-xmlstruct"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/twpayne/go-xmlstruct.git#commit=004386b80f1c5b5351b5830f87bd5e7fb34585d1")
+sha256sums=('SKIP')
+
+prepare() {
+  cd go-xmlstruct
+  go mod download -modcacherw
+}
+
+build() {
+  cd go-xmlstruct
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd go-xmlstruct
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

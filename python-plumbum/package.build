@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=python-plumbum
+pkgver=2.0.2
+pkgrel=1
+pkgdesc="A small yet feature-rich Python library for shell script-like programs, and more"
+arch=(any)
+url="https://github.com/tomerfiliba/plumbum"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-hatch-vcs python-hatchling python-installer)
+source=("https://files.pythonhosted.org/packages/source/p/plumbum/plumbum-$pkgver.tar.gz")
+sha256sums=('233751d7819c9e6743ec1c2405927eb4fa52a284c7b894bd10e28106a9309a92')
+
+build() {
+  cd plumbum-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd plumbum-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-rocket-fft
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="Rocket-FFT extends Numba by scipy.fft and numpy.fft"
+arch=(any)
+url="https://github.com/styfenschaer/rocket-fft"
+license=(BSD-3-Clause)
+depends=(python-numba)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("rocket-fft-$pkgver.tar.gz::https://github.com/styfenschaer/rocket-fft/archive/v$pkgver.tar.gz")
+sha512sums=('87737ea5e6654f4b7c049a9e669a9528867635dca47ed4801e9efe1bad1d4350af3d95161eb0a9cb62d3f2190d7694a46edc444ed8133828c6c21a08f120c644')
+
+build() {
+  cd "rocket-fft-$pkgver"
+  python setup.py build_ext --inplace
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "rocket-fft-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-rocket-fft"
+}

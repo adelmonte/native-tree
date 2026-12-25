@@ -1,0 +1,51 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=guarda-bin
+pkgver=1.1.1
+pkgrel=1
+pkgdesc="A multi-crypto wallet"
+arch=(x86_64)
+url="https://guarda.com"
+license=(LicenseRef-Unknown)
+depends=(
+  libglvnd-glx
+  alsa-lib
+  at-spi2-core
+  cairo
+  dbus
+  expat
+  glib2
+  glibc
+  gtk3
+  hicolor-icon-theme
+  libcups
+  libgcc
+  libx11
+  libxcb
+  libxcomposite
+  libxdamage
+  libxext
+  libxfixes
+  libxkbcommon
+  libxrandr
+  mesa
+  nspr
+  nss
+  pango
+  systemd-libs
+)
+provides=(guarda)
+conflicts=(guarda)
+options=('!strip')
+noextract=(guarda-1.1.1.deb)
+source=("guarda-$pkgver.deb::https://github.com/guardaco/guarda-desktop-releases/releases/download/v$pkgver/Guarda-$pkgver.deb")
+sha256sums=('8827dcfc97d41b1faff85f4cc68399dc3688fa28e8de937060ea2725f4bf5a04')
+
+package() {
+  bsdtar -xf "guarda-$pkgver.deb" data.tar.*
+  bsdtar -xf data.tar.* -C "$pkgdir"
+  rm -rf "$pkgdir/usr/share/doc"
+  install -d "$pkgdir/usr/bin"
+  ln -sf /opt/Guarda/guarda "$pkgdir/usr/bin/guarda"
+}

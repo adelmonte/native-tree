@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=xmp
+pkgver=4.3.1
+pkgrel=1
+pkgdesc="The Extended Module Player is a portable command-line module player that supports over 90 module formats (Amiga, Atari, ..)"
+arch=(x86_64)
+url="http://xmp.sourceforge.net/"
+license=(GPL-2.0-or-later)
+choices=('+pulse: sound through PulseAudio')
+depends=('libxmp>=4.6' $(pick pulse libpulse) glibc alsa-lib sndio)
+backup=(etc/xmp/xmp.conf etc/xmp/modules.conf)
+source=("http://downloads.sourceforge.net/sourceforge/xmp/xmp-$pkgver.tar.gz")
+sha256sums=('cbfdab11233708c4de6ab965f64d96d4cb5b9d8e14d2d23df3b1b896386f870f')
+
+build() {
+  cd "xmp-$pkgver"
+  ./configure --prefix=/usr --disable-oss $(pick pulse --enable-pulseaudio --disable-pulseaudio)
+  make
+}
+
+package() {
+  cd "xmp-$pkgver"
+  make DESTDIR="$pkgdir/" install
+}

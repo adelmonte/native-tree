@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=streamdock-bin
+pkgver=2.0.1
+pkgrel=1
+pkgdesc="Streaming service viewer.(Prebuilt version)"
+arch=(x86_64)
+url="https://github.com/jtvberg/StreamDock"
+license=(MIT)
+depends=(alsa-lib nspr gtk3 nss)
+provides=('streamdock=2.0.1')
+conflicts=(streamdock)
+source=(
+  "streamdock-${pkgver}.deb::https://github.com/jtvberg/StreamDock/releases/download/v${pkgver}/StreamDock_${pkgver}_amd64.deb"
+  "LICENSE-$pkgver::https://raw.githubusercontent.com/jtvberg/StreamDock/v$pkgver/LICENSE"
+)
+sha256sums=(
+  '0c9ba367771a5e7ad1147d30821ded2ea00eeb90e26470f58985e79c08f26609'
+  'b6e6ffdf656d1070c5cbaa10491eb4ae4977c8312c7da38d2ed5f118006ce776'
+)
+
+prepare() {
+  bsdtar -xf "$srcdir/data."*
+  sed -i -e '
+        s/\/opt\/StreamDock\///g
+        s/Video;/AudioVideo;/g
+    ' \
+    "$srcdir/usr/share/applications/streamdock.desktop"
+}
+
+package() {
+  install -d "$pkgdir/usr/"{bin,lib/streamdock}
+  cp -Pr --no-preserve=ownership "$srcdir/opt/StreamDock/"* "$pkgdir/usr/lib/streamdock"
+  ln -sf /usr/lib/streamdock/streamdock "$pkgdir/usr/bin/streamdock"
+  install -Dm644 "$srcdir/usr/share/applications/streamdock.desktop" -t "$pkgdir/usr/share/applications"
+  for _icons in 16x16 32x32 48x48 64x64 128x128 256x256 512x512 1024x1024; do
+    install -Dm644 "$srcdir/usr/share/icons/hicolor/$_icons/apps/streamdock.png" -t \
+      "$pkgdir/usr/share/icons/hicolor/${_icons}x$_icons/apps"
+  done
+  install -Dm644 "$srcdir/LICENSE-$pkgver" "$pkgdir/usr/share/licenses/streamdock-bin/LICENSE"
+}

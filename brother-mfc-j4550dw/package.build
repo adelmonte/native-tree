@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=brother-mfc-j4550dw
+pkgver=3.6.1
+pkgrel=1
+pkgdesc="LPR and CUPS driver for Brother MFC-J4550DW"
+arch=(x86_64)
+url="https://www.brother.de/support/mfcj4550dw/downloads"
+license=(EULA)
+depends=(cups perl)
+optdepends=('brscan5: scanner support')
+source=("https://download.brother.com/welcome/dlf107055/mfcj4550dwpdrv-$pkgver-1.x86_64.rpm")
+sha256sums=('db833b716238a217c585005f0cff7032db115149c41ce5989f3f34f5cfad139f')
+
+package() {
+  install -d "$pkgdir/opt"
+  cp -r "$srcdir/opt/brother" "$pkgdir/opt"
+  find "$pkgdir" -type f -name 'setupPrintcap*' -delete
+  install -d "$pkgdir/usr/share/cups/model/Brother"
+  ln -s /opt/brother/Printers/mfcj4550dw/cupswrapper/brother_mfcj4550dw_printer_en.ppd \
+    "$pkgdir/usr/share/cups/model/Brother/"
+  chmod +x "$pkgdir/opt/brother/Printers/mfcj4550dw/cupswrapper/brother_lpdwrapper_mfcj4550dw"
+  install -d "$pkgdir/usr/lib/cups/filter"
+  ln -s /opt/brother/Printers/mfcj4550dw/cupswrapper/brother_lpdwrapper_mfcj4550dw \
+    "$pkgdir/usr/lib/cups/filter/"
+  ln -s /opt/brother/Printers/mfcj4550dw/lpd/x86_64/brmfcj4550dwfilter \
+    "$pkgdir/opt/brother/Printers/mfcj4550dw/lpd/"
+  ln -s /opt/brother/Printers/mfcj4550dw/lpd/x86_64/brprintconf_mfcj4550dw \
+    "$pkgdir/opt/brother/Printers/mfcj4550dw/lpd/"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/brother/Printers/mfcj4550dw/lpd/brprintconf_mfcj4550dw "$pkgdir/usr/bin/brprintconf_mfcj4550dw"
+  install -Dm644 "$srcdir/opt/brother/Printers/mfcj4550dw/LICENSE_ENG.txt" \
+    "$pkgdir/usr/share/licenses/brother-mfc-j4550dw/LICENSE_ENG.txt"
+}

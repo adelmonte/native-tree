@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=unikmer
+pkgver=0.20.0
+pkgrel=1
+pkgdesc="Versatile toolkit for nucleotide k-mers with taxonomic information"
+arch=(x86_64)
+url="https://github.com/shenwei356/unikmer"
+license=(MIT)
+makedepends=(go)
+conflicts=(unikmer-bin)
+options=('!strip')
+source=("unikmer-$pkgver.tar.gz::https://github.com/shenwei356/unikmer/archive/v$pkgver.tar.gz")
+sha256sums=('5e1513b2c01a7e04ce1041f8be3a53d209b5bee8b19a0ec7103bbd306d90abab')
+
+prepare() {
+  cd "unikmer-$pkgver/unikmer"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "unikmer-$pkgver/unikmer"
+  export CGO_ENABLED=0
+  export GOFLAGS='-mod=readonly -buildvcs=false'
+  go build -trimpath -ldflags '-s -w' -o "$srcdir/unikmer" .
+}
+
+package() {
+  install -Dm755 "$srcdir/unikmer" "$pkgdir/usr/bin/unikmer"
+  install -Dm644 "$srcdir/unikmer-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/unikmer/LICENSE"
+  install -Dm644 "$srcdir/unikmer-$pkgver/CHANGELOG.md" "$pkgdir/usr/share/doc/unikmer/CHANGELOG.md"
+}

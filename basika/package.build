@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=basika
+pkgver=0.99.9
+pkgrel=1
+pkgdesc="BASIC Interpreter"
+arch=(x86_64)
+url="https://github.com/kdekorte/basika"
+license=(Unlincense)
+depends=(glibc sdl3 sdl3_ttf sdl3_mixer sdl3_image)
+makedepends=(gcc pkgconf make)
+options=('!lto')
+source=("basika-$pkgver.tgz::https://github.com/kdekorte/basika/archive/v$pkgver.tar.gz")
+sha256sums=('6020cb344601d438e730185b59478a95fc963096ac5fa3cbf5c89d2fc5d6fbe8')
+
+prepare() {
+  cd "basika-$pkgver"
+  sed -e '1i #include <stdint.h>' -i src/interpreter.c
+}
+
+build() {
+  cd "basika-$pkgver"
+  make
+}
+
+check() {
+  cd "basika-$pkgver"
+  BASIKA_SKIP_PERFORMANCE=1 make test
+}
+
+package() {
+  cd "basika-$pkgver"
+  make DESTDIR="$pkgdir" install PREFIX=/usr
+  install -d "$pkgdir/usr/share/basika/demo/"
+  cp -rf demo/* "$pkgdir/usr/share/basika/demo/"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/basika/README.md"
+  install -Dm644 KEYWORDS.md "$pkgdir/usr/share/doc/basika/KEYWORDS.md"
+  install -Dm644 ERROR_CODES.md "$pkgdir/usr/share/doc/basika/ERROR_CODES.md"
+}

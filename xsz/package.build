@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=xsz
+pkgver=0.5.3
+pkgrel=1
+pkgdesc="a compsize rewrite with multithread support"
+arch=(x86_64)
+url="https://github.com/SaltyKitkat/xsz"
+license=(GPL-2.0)
+depends=(libgcc glibc)
+makedepends=(cargo)
+source=("https://github.com/SaltyKitkat/xsz/archive/v$pkgver/xsz-$pkgver.tar.gz")
+b2sums=('ab622f13c37497c1e57f5c5a602d6574376519248a322666fb2869ea27640097ab42358322d59def4204e26c6546e8162e80fafa8e18586e1e3d742688542a74')
+
+prepare() {
+  cd "xsz-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "xsz-$pkgver"
+  export CFLAGS=' -ffat-lto-objects'
+  cargo build --frozen --release
+}
+
+check() {
+  export CFLAGS=' -ffat-lto-objects'
+  cd "xsz-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "xsz-$pkgver"
+  install -Dm755 target/release/xsz "$pkgdir/usr/bin/xsz"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-plottable
+pkgver=0.1.5
+pkgrel=1
+pkgdesc="Beautifully customized tables with matplotlib"
+arch=(any)
+url="https://github.com/znstrider/plottable"
+license=(MIT)
+depends=(python python-matplotlib python-numpy python-pandas python-pillow)
+makedepends=(python-setuptools)
+checkdepends=(python-pytest)
+source=("https://files.pythonhosted.org/packages/source/p/plottable/plottable-$pkgver.tar.gz")
+sha256sums=('235d762a31c82129dc5bf74205c103a14b1e4393d0f921cc0231be5de884041d')
+
+build() {
+  cd "plottable-$pkgver"
+  python setup.py build
+}
+
+check() {
+  cd "plottable-$pkgver"
+  pytest
+}
+
+package() {
+  cd "plottable-$pkgver"
+  python setup.py install --root="$pkgdir" --optimize=1
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/python-plottable/LICENSE.txt"
+  rm -rf "$pkgdir/$(python -c 'import site; print(site.getsitepackages()[0])')/tests"
+}

@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-whool
+pkgver=1.3.1
+pkgrel=1
+pkgdesc="Standards-compliant Python build backend to package Odoo addons"
+arch=(any)
+url="https://github.com/sbidoul/whool"
+license=(MIT)
+depends=(python python-manifestoo-core python-wheel)
+makedepends=(python-hatch-vcs git python-build python-installer)
+source=("git+https://github.com/sbidoul/whool.git#commit=12eb242fa5fbdac0a34d28387e6f91e1ffdbed9b")
+sha256sums=('SKIP')
+
+build() {
+  cd whool
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd whool
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

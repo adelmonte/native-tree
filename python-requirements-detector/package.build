@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-requirements-detector
+pkgver=1.6.0
+pkgrel=1
+pkgdesc="Python tool to find and list requirements of a Python project"
+arch=(any)
+url="https://github.com/prospector-dev/requirements-detector"
+license=(MIT)
+depends=(python-astroid python-packaging python-semver)
+makedepends=(python-build python-installer python-poetry-core python-wheel)
+source=("requirements-detector-$pkgver.tar.gz::https://github.com/prospector-dev/requirements-detector/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('f874aa6113a9f7218329afc28caa49ff9842cdb4f3ea0a5d13723d0945ed92cb')
+
+build() {
+  cd "requirements-detector-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "requirements-detector-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-requirements-detector/"
+}

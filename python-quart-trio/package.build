@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-quart-trio
+pkgver=0.13.0
+pkgrel=1
+pkgdesc="Extension for Quart to support the Trio event loop"
+arch=(any)
+url="https://github.com/pgjones/quart-trio"
+license=(MIT)
+depends=(hypercorn python python-quart python-trio python-werkzeug)
+makedepends=(python-build python-installer python-pdm-backend python-wheel)
+source=("https://files.pythonhosted.org/packages/source/q/quart-trio/quart_trio-$pkgver.tar.gz")
+sha256sums=('76617d2651ab42824ff8ee53a7bde8e482a8543aac4381f8333f8e97ca90f46f')
+
+build() {
+  cd quart_trio-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd quart_trio-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

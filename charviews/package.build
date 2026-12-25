@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=charviews
+pkgver=0.1.5
+pkgrel=1
+pkgdesc="TUI dashboard and terminal ASCII webcam viewer"
+arch=(x86_64)
+url="https://github.com/Just-Utkarsh/charviews"
+license=(MIT)
+depends=(gcc-libs ffmpeg libjpeg-turbo)
+makedepends=(cargo)
+optdepends=('v4l-utils: list V4L devices with v4l2-ctl')
+source=("charviews-$pkgver.tar.gz::https://github.com/Just-Utkarsh/charviews/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('a9fac799b0bba33f3025d523125942a90ee424273fe73819dddcc1c0e17bd3c8')
+
+prepare() {
+  cd "charviews-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "charviews-$pkgver"
+  export RUSTFLAGS='-C link-arg=-ljpeg'
+  cargo build --offline --release --all-features
+}
+
+package() {
+  cd "charviews-$pkgver"
+  install -Dm755 target/release/charviews "$pkgdir/usr/bin/charviews"
+  install -Dm644 LICENSE-MIT "$pkgdir/usr/share/licenses/charviews/LICENSE-MIT"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/charviews/README.md"
+}

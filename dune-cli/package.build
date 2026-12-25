@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=dune-cli
+pkgver=0.1.28
+pkgrel=1
+pkgdesc="Dune Analytics CLI"
+arch=(x86_64)
+url="https://github.com/duneanalytics/cli"
+license=(MIT)
+makedepends=(go glibc)
+conflicts=(dune-cli-git dune-cli-bin)
+source=("https://github.com/duneanalytics/cli/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('7125c41108b8ca85d78cf11b189db966b0f4eb7ceea768652f8faa3fdce9d91b')
+
+prepare() {
+  cd "cli-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "cli-$pkgver"
+  export CGO_ENABLED=1
+  go build -v -trimpath -buildmode=pie -ldflags "-linkmode external -extldflags \"$LDFLAGS\"" -o dune ./cmd
+}
+
+package() {
+  cd "cli-$pkgver"
+  install -Dm755 dune "$pkgdir/usr/bin/dune"
+}

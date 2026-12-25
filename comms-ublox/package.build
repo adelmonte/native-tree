@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=comms-ublox
+pkgver=2.9
+pkgrel=1
+pkgdesc="UBLOX (UBX) protocol definition, generated out of cc.ublox.commsdsl"
+arch=(any)
+url="https://github.com/commschamp/cc.ublox.commsdsl"
+license=(MPL-2.0)
+makedepends=(cmake ninja comms-dsl)
+source=("comms-ublox-$pkgver.tar.gz::https://github.com/commschamp/cc.ublox.commsdsl/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('5c0bbc5581325eb912293b34bb51f3d0ada906351d1b7bd6118bfa992b041013be4ee7afd64e37d9b9bd0967d1d35d761726f06686244783875cb6b708c4ad36')
+
+build() {
+  cd "cc.ublox.commsdsl-$pkgver"
+  mkdir -p ../build
+  mkdir -p ../usr
+  cmake -B ../build -S . -DCMAKE_INSTALL_PREFIX=../usr
+  make -C ../build
+}
+
+package() {
+  install -d "$pkgdir/usr/include"
+  install -d "$pkgdir/usr/lib/cmake/cc_ublox"
+  cp -r usr/include/cc_ublox "$pkgdir/usr/include"
+  cp -r usr/lib/cc_ublox/cmake/* "$pkgdir/usr/lib/cmake/cc_ublox"
+}

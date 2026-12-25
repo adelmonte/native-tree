@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=arm-none-eabi-picolibc
+pkgver=1.8.11
+pkgrel=1
+pkgdesc="Fork of newlib with stdio bits from avrlibc"
+arch=(x86_64)
+url="https://github.com/picolibc/picolibc"
+license=(BSD)
+makedepends=(arm-none-eabi-gcc meson)
+options=('!buildflags' '!strip')
+source=("picolibc-$pkgver.tar.gz::https://github.com/picolibc/picolibc/archive/$pkgver.tar.gz")
+sha256sums=('28e60a2d218da70c71278708887adc5ecb0843ed31579dcb691e82d7567c203f')
+
+build() {
+  meson --prefix=/usr/arm-none-eabi/picolibc --cross-file \
+    "picolibc-$pkgver/scripts/cross-arm-none-eabi.txt" -Dspecsdir=/usr/arm-none-eabi/lib \
+    -Dsystem-libc=false --buildtype=plain "picolibc-$pkgver" build
+  meson compile -C build
+}
+
+package() {
+  DESTDIR="$pkgdir" meson install -C build
+  install -Dm644 "$srcdir/picolibc-$pkgver/COPYING.picolibc" -t \
+    "$pkgdir/usr/share/licenses/arm-none-eabi-picolibc/"
+}

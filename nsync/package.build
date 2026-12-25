@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=nsync
+pkgver=1.30.0
+pkgrel=1
+pkgdesc="A C library that exports various synchronization primitives, such as mutexes"
+arch=(x86_64)
+url="https://github.com/google/nsync"
+license=(Apache-2.0)
+depends=(libstdc++)
+makedepends=(cmake git)
+source=("git+https://github.com/google/nsync.git#commit=5b420ef6b16532a4fad4be1fde8e483b6b7bd8f4")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S $pkgname \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd $pkgname
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

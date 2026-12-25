@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=tau-tower
+pkgver=0.2.3
+pkgrel=1
+pkgdesc="Webradio server - broadcasts audio source to clients"
+arch=(x86_64)
+url="https://github.com/tau-org/tau-tower"
+license=(EUPL-1.2)
+depends=(glibc openssl)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/tau-org/tau-tower.git#commit=0747f38f06cfc7d3b412c49b7514d1a3e89b7145")
+sha256sums=('SKIP')
+
+prepare() {
+  cd tau-tower
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd tau-tower
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd tau-tower
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

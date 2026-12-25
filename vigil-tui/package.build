@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=vigil-tui
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Real-time terminal power monitor — CPU · GPU · RAM · Network · Processes"
+arch=(x86_64)
+url="https://github.com/GIN-SYSTEMS/vigil-tui"
+license=(MIT)
+depends=(python python-textual python-psutil python-rich python-nvidia-ml-py)
+provides=(vigil)
+conflicts=(vigil)
+options=('!strip')
+source=("vigil-$pkgver.tgz::https://github.com/GIN-SYSTEMS/vigil-tui/archive/v$pkgver.tar.gz")
+sha256sums=('cb989414ca4784264e083f5e2b89b8ab7c707dff6ea76b7cd5d69301fcd898bd')
+
+build() {
+  cd "vigil-tui-$pkgver/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "vigil-tui-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/vigil-tui/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/vigil-tui/LICENSE"
+}

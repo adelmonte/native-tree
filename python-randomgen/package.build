@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-randomgen
+pkgver=2.1.1
+pkgrel=1
+pkgdesc="Numpy-compatible bit generators and random variates distributions"
+arch=(x86_64)
+url="http://github.com/bashtage/randomgen"
+license=(BSD-3-Clause)
+depends=(python python-numpy)
+makedepends=(cython python-setuptools)
+checkdepends=(python-pytest)
+source=("https://pypi.org/packages/source/r/randomgen/randomgen-$pkgver.tar.gz")
+sha256sums=('2f402afff92d2025e0a054bd5aa3069bed476951f18a5476c715cb695f3c418b')
+
+build() {
+  cd "randomgen-$pkgver"
+  python -m build -wn
+}
+
+check() {
+  cd "randomgen-$pkgver"
+  python -m installer --destdir=test_dir dist/*.whl
+  pytest "test_dir/$(python -c 'import site; print(site.getsitepackages()[0])')/randomgen"
+}
+
+package() {
+  cd "randomgen-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/python-randomgen/LICENSE.md"
+}

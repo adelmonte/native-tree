@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=bristol
+pkgver=0.60.11
+pkgrel=1
+pkgdesc="Vintage synthesizers emulator"
+arch=(x86_64)
+url="http://bristol.sourceforge.net"
+license=(GPL)
+depends=(jack libx11)
+makedepends=(gcc)
+options=('!libtool')
+source=(
+  "http://downloads.sourceforge.net/sourceforge/bristol/bristol-$pkgver.tar.gz"
+  "https://sources.debian.org/data/main/b/bristol/$pkgver-3.1/debian/patches/04-gcc_10.patch"
+)
+sha256sums=(
+  '7d1f0bbd0d7d303fc77c6b9549b61708d7a83b4dc007818011b1f55d1fa922ba'
+  '4080f34444e301fcd94b454813dc646f39fb2e5787f3fe74cdc9c36520458c81'
+)
+
+prepare() {
+  cd "bristol-$pkgver"
+  sed -i '/#include <alsa\/iatomic.h>/ s/^/\/\//' libbristolaudio/audioEngineJack.c
+  patch --forward --strip=1 --input="$srcdir/04-gcc_10.patch"
+}
+
+build() {
+  cd "bristol-$pkgver"
+  ./configure --prefix=/usr --disable-version-check --enable-jack-default-audio
+  make
+}
+
+package() {
+  cd "bristol-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -Dm644 ChangeLog -t "$pkgdir/usr/share/bristol/"
+  install -Dm644 README -t "$pkgdir/usr/share/bristol/"
+}

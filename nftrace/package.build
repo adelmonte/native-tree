@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=nftrace
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Commodity tool to use nftables trace functionality"
+arch=(x86_64)
+url="https://github.com/aojea/nftrace"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/aojea/nftrace.git#commit=da3ac8160a213985b05a418849c0c5708aa850ed")
+sha256sums=('SKIP')
+
+prepare() {
+  cd nftrace
+  go mod download -modcacherw
+}
+
+build() {
+  cd nftrace
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd nftrace
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

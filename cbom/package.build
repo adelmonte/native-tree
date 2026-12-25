@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=cbom
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="CBOM Generator & PQC Readiness Scanner"
+arch=(x86_64)
+url="https://github.com/qelens/cbom"
+license=(MPL-2.0)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/qelens/cbom.git#commit=43a674e7e15ec000c783b62e43cf844a0870a5c8")
+sha256sums=('SKIP')
+
+prepare() {
+  cd cbom
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd cbom
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd cbom
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

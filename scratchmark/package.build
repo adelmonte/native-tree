@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=scratchmark
+pkgver=1.11.0
+pkgrel=1
+pkgdesc="Organized markdown editor"
+arch=(x86_64)
+url="https://scratchmark.org"
+license=(GPL-3.0-or-later)
+depends=(gtk4 gtksourceview5 libadwaita libgcc libspelling)
+makedepends=(cargo meson)
+checkdepends=(appstream desktop-file-utils)
+source=("scratchmark-$pkgver.tar.gz::https://github.com/sevonj/scratchmark/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('042f8ab9736f6676a240e17de2f68e7a4790bda19facedccaa6f8916dfde34a4')
+
+prepare() {
+  cd "scratchmark-$pkgver"
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  export GETTEXT_SYSTEM=true
+  buildbot-meson "scratchmark-$pkgver" build --buildtype=release -Doffline=true
+  meson compile -C build
+}
+
+check() {
+  export GETTEXT_SYSTEM=true
+  meson test -C build --no-rebuild --print-errorlogs
+}
+
+package() {
+  export GETTEXT_SYSTEM=true
+  meson install -C build --no-rebuild --destdir "$pkgdir"
+}

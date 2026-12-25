@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-gemoji
+pkgver=4.1.0
+pkgrel=1
+pkgdesc="Character information and metadata for Unicode emoji"
+arch=(any)
+url="https://github.com/github/gemoji"
+license=(MIT)
+depends=(ruby)
+makedepends=(rubygems ruby-rdoc)
+source=("https://github.com/github/gemoji/archive/v$pkgver/gemoji-$pkgver.tar.gz")
+sha256sums=('68c26ccc2901eca303f29d38efe65b66434f92461fb218a00fd7919fb7839c21')
+
+prepare() {
+  cd "gemoji-$pkgver"
+  sed -i s/MiniTest/Minitest/g test/test_helper.rb
+}
+
+build() {
+  cd "gemoji-$pkgver"
+  gem build gemoji.gemspec
+  gem install --local --verbose --ignore-dependencies --no-user-install --install-dir \
+    "tmp_install/$(gem env gemdir)" --bindir tmp_install/usr/bin "gemoji-$pkgver.gem"
+  rm --recursive "tmp_install/$(gem env gemdir)/cache/" \
+    "tmp_install/$(gem env gemdir)/gems/gemoji-$pkgver/vendor/" \
+    "tmp_install/$(gem env gemdir)/doc/gemoji-$pkgver/ri/ext/"
+  find "tmp_install/$(gem env gemdir)/gems/" -type f \( -iname '*.o' -o -iname '*.c' -o -iname \
+    '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
+  find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
+    gem_make.out \) -delete
+}
+
+package() {
+  cd "gemoji-$pkgver"
+  cp --archive tmp_install/* "$pkgdir"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ruby-gemoji/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ruby-gemoji/README.md"
+}

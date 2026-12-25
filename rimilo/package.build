@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=rimilo
+pkgver=0.2.8
+pkgrel=1
+pkgdesc="Rapida rimvort-serĉilo por Esperanto-angla vortaro"
+arch=(x86_64)
+url="https://github.com/Fierthraix/rimilo"
+license=(MIT)
+depends=(gcc-libs glibc)
+makedepends=(cargo)
+conflicts=(rimilo-bin rimilo-git)
+source=("rimilo-$pkgver.crate::https://static.crates.io/crates/rimilo/rimilo-$pkgver.crate")
+sha256sums=('a46274daf4f628bf477157f8d0ff71326bd9f7d8843cfd1d28375670855701ae')
+
+prepare() {
+  cd "rimilo-$pkgver"
+  cargo fetch --locked
+}
+
+build() {
+  cd "rimilo-$pkgver"
+  cargo build --offline --release --locked --all-features
+}
+
+package() {
+  cd "rimilo-$pkgver"
+  install -Dm755 target/release/rimilo "$pkgdir/usr/bin/rimilo"
+}

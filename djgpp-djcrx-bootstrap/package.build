@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=djgpp-djcrx-bootstrap
+pkgver=2.05
+pkgrel=1
+pkgdesc="DJGPP C library and development files for initial bootstrapping djgpp-gcc"
+arch=(x86_64)
+url="http://www.delorie.com/djgpp/"
+license=(GPL LGPL custom:djgpp)
+provides=(djgpp-djcrx)
+options=('!strip')
+source=("http://www.delorie.com/pub/djgpp/current/v2/djcrx205.zip")
+sha512sums=('248034a3c026971eeaa6421ef40f44d03873c62d4edf97490e98c71ac76662eaed531eb734e137a38a644483a34065c3ffc70d3d739682d53c8863bf7b521b90')
+
+build() {
+  make -f cross/makefile stub CFLAGS="$CFLAGS"
+}
+
+package() {
+  install -d "$pkgdir/usr/i686-pc-msdosdjgpp/sys-include"
+  cp -r "$srcdir/include/"* "$pkgdir/usr/i686-pc-msdosdjgpp/sys-include/"
+  cp -r "$srcdir/lib" "$pkgdir/usr/i686-pc-msdosdjgpp"
+  for _file in stubedit stubify; do
+    install -Dm755 "$srcdir/$_file" "$pkgdir/usr/bin/$_file"
+  done
+  for file in copying copying.dj copying.lib readme.1st; do
+    install -Dm644 "$file" "$pkgdir/usr/share/licenses/djgpp-djcrx-bootstrap/$file"
+  done
+}

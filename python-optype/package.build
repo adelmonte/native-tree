@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-optype
+pkgver=0.20.0
+pkgrel=1
+pkgdesc="Building blocks for precise & flexible type hints"
+arch=(x86_64)
+url="https://github.com/jorenham/optype"
+license=(BSD-3-Clause)
+depends=(python)
+makedepends=(python-build python-installer python-uv-build)
+optdepends=('python-numpy: for Numpy Support')
+source=("optype-$pkgver.tar.gz::https://github.com/jorenham/optype/archive/v$pkgver.tar.gz")
+sha512sums=('e5a5a52a7801bce643dc4201e89e86b2a2afb5832ae8f217070c1c0c6bb320478629464e1c1bc438ee4b1f2b52f8e8b0bdbe9b57881326ddfbae820c003e521c')
+
+build() {
+  cd "optype-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "optype-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-optype"
+}

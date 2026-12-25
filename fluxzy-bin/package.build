@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=fluxzy-bin
+pkgver=1.39.52.38106
+pkgrel=1
+pkgdesc="Fully streamed MITM proxy to intercept, record and alter HTTP/1.1, H2, WebSocket and gRPC traffic (prebuilt)"
+arch=(x86_64)
+url="https://github.com/haga-rak/fluxzy.core"
+license=(GPL-3.0-only)
+depends=(glibc icu libgcc libstdc++ 'libcrypto.so=3-64' 'libssl.so=3-64')
+optdepends=(
+  'libpcap: raw packet capture (-c/--include-dump, pcapng export)'
+  'polkit: pkexec prompt used to elevate the fluxzynetcap capture helper'
+  'libcap: getpcaps, used to detect already-granted capture capabilities'
+)
+provides=('fluxzy=1.39.52.38106')
+conflicts=(fluxzy)
+options=('!strip')
+noextract=(fluxzy-bin-1.39.52.38106-x86_64.tar.gz)
+source=(
+  "LICENSE-$pkgver.md::https://raw.githubusercontent.com/haga-rak/fluxzy.core/v$pkgver/src/Fluxzy/LICENSE.md"
+  "fluxzy-bin-$pkgver-x86_64.tar.gz::https://github.com/haga-rak/fluxzy.core/releases/download/v$pkgver/fluxzy-cli-$pkgver-linux-x64.tar.gz"
+)
+sha256sums=(
+  '7c1472911e95d77d49e02160933d8222fa187cac3599476f1c7d11983585445d'
+  '09a65751d4fe3443b01cc2b24831ab38b6ed44beedaaa949eba423571e5c6dbd'
+)
+
+prepare() {
+  rm -rf fluxzy
+  mkdir -p fluxzy
+  bsdtar -xf "fluxzy-bin-$pkgver-x86_64.tar.gz" -C fluxzy
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/fluxzy"
+  install -Dm644 fluxzy/* -t "$pkgdir/usr/lib/fluxzy/"
+  chmod 755 "$pkgdir/usr/lib/fluxzy/"{fluxzy,fluxzynetcap,createdump}
+  install -d "$pkgdir/usr/bin"
+  ln -s ../lib/fluxzy/fluxzy "$pkgdir/usr/bin/fluxzy"
+  install -Dm644 "LICENSE-$pkgver.md" "$pkgdir/usr/share/licenses/fluxzy-bin/LICENSE.md"
+}

@@ -1,0 +1,53 @@
+# Maintainer: adelmonte
+
+pkgname=payload2iso
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="BlissOS OTA payload-to-ISO converter"
+arch=(x86_64)
+url="https://github.com/shadichy/payload2iso"
+license=(GPL-3.0-or-later)
+depends=(bzip2 erofs-utils gcc-libs glibc grub libisoburn squashfs-tools xz)
+makedepends=(cargo protobuf)
+checkdepends=(p7zip)
+optdepends=(
+  'dosfstools: for EFI boot support in grub-mkrescue'
+  'mtools: for FAT/EFI filesystem staging in grub-mkrescue'
+  'e2fsprogs: for debugfs inspection of ext4 images'
+  'crau-nbd: for zero-scratch NBD block device mapping'
+)
+provides=(p2i)
+conflicts=(payload2iso-git)
+source=("payload2iso-$pkgver.tar.gz::https://github.com/shadichy/payload2iso/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('7c9d2e5426bc4e2e74c1eca544ad22e3641b471872249ac297ef10f8b7d153f8')
+
+prepare() {
+  cd "payload2iso-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "payload2iso-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --offline --release
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "payload2iso-$pkgver"
+  cargo test --offline
+}
+
+package() {
+  cd "payload2iso-$pkgver"
+  install -Dm755 target/release/p2i "$pkgdir/usr/bin/p2i"
+  ln -s p2i "$pkgdir/usr/bin/payload2iso"
+  install -d "$pkgdir/usr/share/p2i/assets"
+  if [[ -d assets ]]; then
+    cp -r assets/* "$pkgdir/usr/share/p2i/assets/"
+  fi
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/payload2iso/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/payload2iso/README.md"
+  install -Dm644 NEWS "$pkgdir/usr/share/doc/payload2iso/NEWS"
+  install -Dm644 ChangeLog "$pkgdir/usr/share/doc/payload2iso/ChangeLog"
+}

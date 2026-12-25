@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=python-uploadserver
+pkgver=6.0.0
+pkgrel=1
+pkgdesc="Python http.server extended to include a file upload page"
+arch=(any)
+url="https://github.com/Densaugeo/uploadserver"
+license=(MIT)
+depends=(python-requests python-pytest)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("python-uploadserver-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/u/uploadserver/uploadserver-$pkgver.tar.gz")
+sha512sums=('615f155b60e83974ac2c83f369f9673969a0b369e5b2583a681311fc039e4aff125b5b4803d94d0fabeaaae40fad1f8164bc872f7fecc732f67d799daf4eb614')
+
+build() {
+  cd "uploadserver-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "uploadserver-$pkgver"
+  PYTHONHASHSEED=0 python -m installer --destdir="$pkgdir/" dist/*.whl
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/python-uploadserver/"
+  install -d "$pkgdir/usr/share/licenses/python-uploadserver/"
+  ln -s \
+    "$(python -c 'import site; print(site.getsitepackages()[0])')/uploadserver-$pkgver.dist-info/LICENSE" \
+    "$pkgdir/usr/share/licenses/python-uploadserver/"
+}

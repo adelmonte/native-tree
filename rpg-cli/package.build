@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=rpg-cli
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="Your filesystem as a dungeon!"
+arch=(x86_64)
+url="https://github.com/facundoolano/rpg-cli"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo rust git)
+source=("git+https://github.com/facundoolano/rpg-cli.git#commit=8e5ce77e1ba59c67cf17a547d1af9a5a720fe8a7")
+sha256sums=('SKIP')
+
+prepare() {
+  cd $pkgname
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd $pkgname
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd $pkgname
+  cargo test --locked --offline
+}
+
+package() {
+  cd $pkgname
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 rpg-cli.png "$pkgdir"/usr/share/pixmaps/rpg-cli.png
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

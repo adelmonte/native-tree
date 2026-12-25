@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-whelk
+pkgver=3.0
+pkgrel=1
+pkgdesc="Easy access to shell commands from python"
+arch=(any)
+url="https://pypi.python.org/pypi/whelk"
+license=(custom:zlib)
+depends=(python)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/w/whelk/whelk-$pkgver.tar.gz")
+sha256sums=('b98a0aa777e3633e91339cb8e17fe3ae64696266f5ac84d6d20bcf208784e401')
+
+build() {
+  cd whelk-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd whelk-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}

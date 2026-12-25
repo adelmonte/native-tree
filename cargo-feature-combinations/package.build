@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-feature-combinations
+pkgver=0.10.0
+pkgrel=1
+pkgdesc="Cargo plugin to run commands against all combinations of features"
+arch=(x86_64)
+url="https://github.com/romnn/cargo-feature-combinations"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/romnn/cargo-feature-combinations.git#commit=7641edd07f51d57dd68b0c90476ac164aada6b44")
+sha256sums=('SKIP')
+
+prepare() {
+  cd cargo-feature-combinations
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd cargo-feature-combinations
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd cargo-feature-combinations
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

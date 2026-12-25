@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=go-licence-detector
+pkgver=0.11.1
+pkgrel=1
+pkgdesc="Detect licences in Go projects and generate documentation"
+arch=(x86_64)
+url="https://github.com/elastic/go-licence-detector"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/elastic/go-licence-detector.git#commit=1629a841f26141067941aebe9328789358b90460")
+sha256sums=('SKIP')
+
+prepare() {
+  cd go-licence-detector
+  go mod download -modcacherw
+}
+
+build() {
+  cd go-licence-detector
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd go-licence-detector
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

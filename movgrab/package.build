@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=movgrab
+pkgver=3.1.2
+pkgrel=1
+pkgdesc="command-line movie downloader"
+arch=(x86_64)
+url="https://github.com/ColumPaget/Movgrab"
+license=(GPL3)
+depends=(openssl-1.1)
+source=("movgrab-$pkgver.tar.gz::https://github.com/ColumPaget/Movgrab/archive/refs/tags/$pkgver.tar.gz")
+b2sums=('dcd98949f276bc722417f73ae4ddcd37b55c0ce857fb05bbc8311770c052c3d33f52e799ded59598366f03925ca58e3ea40997699deb2e7bd5ee9f8f37a299ea')
+
+build() {
+  cd "Movgrab-$pkgver"
+  make clean
+  ./configure --prefix=/usr --enable-ssl --enable-largefiles
+  make
+}
+
+package() {
+  cd "Movgrab-$pkgver"
+  install -Dm755 movgrab "$pkgdir/usr/bin/movgrab"
+  install -Dm644 README "$pkgdir/usr/share/movgrab/README"
+  install -d "$pkgdir/usr/share/doc/movgrab"
+  install -Dm644 Docs/* -t "$pkgdir/usr/share/doc/movgrab"
+}

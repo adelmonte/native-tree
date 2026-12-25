@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-retryhttp
+pkgver=1.4.0
+pkgrel=1
+pkgdesc="Retry potentially transient HTTP errors in Python"
+arch=(any)
+url="https://github.com/austind/retryhttp"
+license=(Apache-2.0)
+depends=(
+  python
+  python-httpx
+  python-pydantic
+  python-requests
+  python-tenacity
+  python-types-requests
+)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/austind/retryhttp.git#commit=5b0789f5c4be23f42d876cdebb0d90982efd0572")
+sha256sums=('SKIP')
+
+build() {
+  cd retryhttp
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd retryhttp
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyrogram
+pkgver=2.0.106
+pkgrel=1
+pkgdesc="Elegant, modern and asynchronous Telegram MTProto API framework in Python for users and bots"
+arch=(any)
+url="https://github.com/pyrogram/pyrogram"
+license=(LGPL-3.0-or-later)
+depends=(python python-pyaes python-pysocks)
+makedepends=(python-build python-installer python-wheel python-setuptools)
+checkdepends=(python-pytest python-pytest-asyncio python-pytest-cov)
+optdepends=('python-tgcrypto: faster cryptography')
+options=('!strip')
+source=("pyrogram-$pkgver.tar.gz::https://github.com/pyrogram/pyrogram/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('a7f10140d53707411e464f34dcfa9b646577aa7feb9a842c373b22baf0c184c1')
+
+build() {
+  cd "pyrogram-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "pyrogram-$pkgver"
+  pytest
+}
+
+package() {
+  cd "pyrogram-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-cheroot
+pkgver=11.1.2
+pkgrel=1
+pkgdesc="Highly-optimized, pure-python HTTP server"
+arch=(any)
+url="https://github.com/cherrypy/cheroot"
+license=(BSD-3-Clause)
+depends=(python python-jaraco.functools python-more-itertools)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+optdepends=('python-pyopenssl: for SSL and certificate handling within cheroot')
+source=("https://files.pythonhosted.org/packages/source/c/cheroot/cheroot-$pkgver.tar.gz")
+sha256sums=('bfb70c49663f63b0440f2b54dbc6b0d1650e56dfe4e2641f59b2c6f727b44aca')
+
+build() {
+  cd cheroot-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd cheroot-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/$pkgname"
+}

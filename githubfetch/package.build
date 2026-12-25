@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=githubfetch
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Fetch GitHub profile info by username"
+arch=(x86_64)
+url="https://github.com/desyatkoff/githubfetch"
+license=(GPL-3.0-or-later)
+depends=(gcc-libs glibc openssl)
+makedepends=(rust)
+source=("https://github.com/desyatkoff/githubfetch/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('72f659a79f023214fe1e9405ca35aea40fa8dee019a4790126caf3f2fe30244d')
+
+prepare() {
+  cd "githubfetch-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "githubfetch-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  cd "githubfetch-$pkgver"
+  install -Dm755 target/release/githubfetch "$pkgdir/usr/bin/githubfetch"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/githubfetch/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/githubfetch/README.md"
+}

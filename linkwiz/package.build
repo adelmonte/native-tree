@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=linkwiz
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="A tool that lets users select their preferred browser for opening links."
+arch=(x86_64)
+url="https://github.com/icealtria/linkwiz"
+license=(GPL3)
+depends=(gcc-libs glibc)
+makedepends=(cargo)
+source=(
+  "linkwiz-$pkgver.tar.gz::https://github.com/icealtria/linkwiz/archive/$pkgver.tar.gz"
+  "https://raw.githubusercontent.com/icealtria/linkwiz/main/Linkwiz.desktop"
+)
+sha256sums=(
+  'bffbdb7b64446a6e1ba744180758d2408c2f275214d09ec2894928e740b6daf9'
+  '3532bc9e5e7f7393b38bc539eb7b6451c0c33951aae79906fb6d4926eec1e027'
+)
+
+prepare() {
+  cd "linkwiz-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "linkwiz-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --release --frozen
+}
+
+package() {
+  cd "linkwiz-$pkgver"
+  install -Dm755 target/release/linkwiz-rs "$pkgdir/usr/bin/linkwiz"
+  install -Dm644 Linkwiz.desktop "$pkgdir/usr/share/applications/linkwiz.desktop"
+}

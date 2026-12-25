@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-cachelib
+pkgver=0.17.0
+pkgrel=1
+pkgdesc="A collection of cache libraries in the same API interface. Extracted from werkzeug"
+arch=(any)
+url="https://github.com/pallets/cachelib"
+license=(BSD-3-Clause)
+depends=(python)
+makedepends=(python-build python-flit-core python-installer python-wheel)
+optdepends=(
+  'python-boto3: for S3 backend'
+  'python-pylibmc: for memcached backend'
+  'python-pymongo: for MongoDB backend'
+  'python-redis: for Redis backend'
+)
+source=("https://files.pythonhosted.org/packages/source/c/cachelib/cachelib-$pkgver.tar.gz")
+sha256sums=('f3c7dc8d3c1132ab699681ffdf8a52d341d9425ac1401c538cf0b1d87b1677c8')
+
+build() {
+  cd cachelib-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd cachelib-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

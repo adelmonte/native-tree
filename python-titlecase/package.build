@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-titlecase
+pkgver=2.4.1
+pkgrel=1
+pkgdesc="Library to capitalize strings as specified by the New York Times Manual of Style"
+arch=(any)
+url="https://github.com/ppannuto/python-titlecase"
+license=(MIT)
+depends=(python python-regex)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/t/titlecase/titlecase-$pkgver.tar.gz")
+sha256sums=('7d83a277ccbbda11a2944e78a63e5ccaf3d32f828c594312e4862f9a07f635f5')
+
+build() {
+  cd titlecase-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd titlecase-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

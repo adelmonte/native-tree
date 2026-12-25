@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=ultrapaper
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="GTK4 GUI for hyprpaper (Hyprland wallpaper management)"
+arch=(x86_64)
+url="https://github.com/AhmedAlYousif/ultrapaper"
+license=(MIT)
+depends=(gtk4)
+makedepends=(rust cargo git pkgconf gobject-introspection glib2 cairo pango gdk-pixbuf2)
+optdepends=(
+  'hyprland: provides hyprctl command (required)'
+  'hyprpaper: wallpaper backend (required)'
+)
+options=('!strip')
+source=(
+  "ultrapaper-$pkgver.tar.gz::https://github.com/AhmedAlYousif/ultrapaper/archive/refs/tags/v$pkgver.tar.gz"
+  "ultrapaper.desktop"
+)
+sha256sums=(
+  '6630caaa0c25a1c3338a49a8ce7364c90e8641f4a5841b266867eb889a9e633e'
+  'c3231c3690c1b509ee5b4cd1d83e1dc826ddd115e7b64130ba6cce8c1ffe83b9'
+)
+
+prepare() {
+  cd "ultrapaper-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "ultrapaper-$pkgver"
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd "ultrapaper-$pkgver"
+  install -Dm755 target/release/ultrapaper "$pkgdir/usr/bin/ultrapaper"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ultrapaper/LICENSE"
+  install -Dm644 "$srcdir/ultrapaper.desktop" "$pkgdir/usr/share/applications/ultrapaper.desktop"
+}

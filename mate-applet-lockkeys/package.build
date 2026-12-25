@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=mate-applet-lockkeys
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="A MATE panel applet that shows which of the CapsLock, NumLock and ScrollLock keys are on and which are off."
+arch=(x86_64)
+url="https://github.com/rezso/mate-applet-lockkeys"
+license=(GPL-2.0-or-later)
+depends=(gtk3 mate-panel)
+makedepends=(mate-common perl-xml-parser yelp-tools)
+source=("mate-applet-lockkeys-$pkgver.tar.gz::https://github.com/rezso/mate-applet-lockkeys/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('beb0ee598d7fd623a7e9daee2a10eef5ca40445a47d72b042f4ecc2786b4246e')
+
+prepare() {
+  cd "mate-applet-lockkeys-$pkgver"
+  ./autogen.sh
+}
+
+build() {
+  cd "mate-applet-lockkeys-$pkgver"
+  ./configure --prefix=/usr --libexecdir=/usr/lib/mate-applet-lockkeys
+  make
+}
+
+package() {
+  cd "mate-applet-lockkeys-$pkgver"
+  make DESTDIR="$pkgdir" install
+  rm -f "$pkgdir/usr/share/glib-2.0/schemas/gschemas.compiled"
+}

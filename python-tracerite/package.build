@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-tracerite
+pkgver=2.6.5
+pkgrel=1
+pkgdesc="Pythonic HTML generation/templating (no template files)"
+arch=(any)
+url="https://github.com/sanic-org/tracerite"
+license=(Unlicense)
+depends=(python python-html5tagger)
+makedepends=(git python-build python-installer python-hatchling python-hatch-vcs)
+source=("https://files.pythonhosted.org/packages/source/t/tracerite/tracerite-$pkgver.tar.gz")
+sha256sums=('e9ee648cf556aa7dbf0298c822a58ce33f9658b927db900fab72f1742146b695')
+
+build() {
+  cd tracerite-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd tracerite-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

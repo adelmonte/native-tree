@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgbase=jmol
+pkgname=(jmol
+         jsmol)
+pkgver=16.5.9
+pkgrel=1
+arch=(any)
+url='https://jmol.sourceforge.net'
+license=(LGPL-2.1-only)
+makedepends=( libarchive ) #for bsdunzip
+source=(https://sourceforge.net/projects/jmol/files/Jmol/Version%20${pkgver%.*}/Jmol-$pkgver/Jmol-$pkgver-binary.tar.gz)
+sha256sums=('25c33c3d07ca188ee9c8aee2779e4311506052421f164d754acdc5d162c495b5')
+
+package_jmol() {
+  pkgdesc='A Java 3D viewer for chemical structures'
+  depends=(java-runtime
+           sh)
+
+  cd $pkgbase-$pkgver
+
+  mkdir -p "$pkgdir"/usr/share/$pkgname
+  mkdir -p "$pkgdir"/usr/bin
+
+  cp *.jar "$pkgdir"/usr/share/$pkgname
+  install -Dm755 jmol.sh "$pkgdir"/usr/share/$pkgname
+  ln -s /usr/share/$pkgname/$pkgname.sh "$pkgdir"/usr/bin/$pkgname
+}
+
+package_jsmol() {
+  pkgdesc='A JavaScript 3D viewer for chemical structures'
+  cd $pkgbase-$pkgver
+
+  mkdir -p "$pkgdir"/usr/share
+  bsdunzip jsmol.zip -d "$pkgdir"/usr/share/
+}

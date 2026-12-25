@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=devbox
+pkgver=0.23.2
+pkgrel=1
+pkgdesc="A cli tool to easily create isolated shells and containers"
+arch=(x86_64)
+url="https://github.com/jetpack-io/devbox"
+license=(Apache-2.0)
+depends=(nix)
+makedepends=(go)
+optdepends=('docker: for container support')
+source=("https://github.com/jetpack-io/devbox/archive/$pkgver/devbox-$pkgver.tar.gz")
+sha256sums=('210fc79f992cb14c9ad1f000e997a0fbe64179c438de618cfef1317b37ba330d')
+
+prepare() {
+  cd "devbox-$pkgver"
+  go mod download
+}
+
+build() {
+  cd "devbox-$pkgver"
+  go build -trimpath -buildmode=pie -mod=readonly -modcacherw -ldflags \
+    "-linkmode external -extldflags \"$LDFLAGS\" -X go.jetpack.io/devbox/build.Version=$pkgver" -o \
+    devbox cmd/devbox/main.go
+}
+
+package() {
+  cd "devbox-$pkgver"
+  install -Dm755 devbox -t "$pkgdir/usr/bin/"
+}

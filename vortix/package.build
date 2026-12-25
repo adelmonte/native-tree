@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=vortix
+pkgver=0.4.3
+pkgrel=1
+pkgdesc="A TUI for WireGuard and OpenVPN with real-time telemetry and leak guarding"
+arch=(x86_64)
+url="https://github.com/Harry-kp/vortix"
+license=(MIT)
+depends=(libgcc)
+makedepends=(cargo rust git)
+source=("git+https://github.com/Harry-kp/vortix.git#commit=5345a0700e5286e1feda541d7e1df704813822c1")
+sha256sums=('SKIP')
+
+prepare() {
+  cd $pkgname
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd $pkgname
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd $pkgname
+  cargo test --locked --offline
+}
+
+package() {
+  cd $pkgname
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

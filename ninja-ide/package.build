@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=ninja-ide
+pkgver=2.4
+pkgrel=1
+pkgdesc="Cross-platform IDE focused on Python application development"
+arch=(any)
+url="http://ninja-ide.org"
+license=(GPL3)
+depends=(python-pyqt5 qt5-declarative)
+makedepends=(python-setuptools)
+source=(
+  "https://github.com/ninja-ide/ninja-ide/archive/v$pkgver.zip"
+  "ninja-ide.desktop"
+)
+sha256sums=(
+  'aca3bc5991d97f4bff04f2ba4775d053e9127fed56927dcc949ea3d309bb7cf3'
+  'b136001ce47b57f4602e96f31472f2894256bf9649c54b40b811da936ab1d86b'
+)
+
+prepare() {
+  cd "ninja-ide-$pkgver"
+  sed -r "s/(print) ('.+')\$/\\1\\(\\2\\)/" -i ninja_tests/core/examples/file_for_tests.py
+  sed -e s/_ast.Num/_ast.Constant/ -e '/_ast.Str/ s/^/#/' -i ninja_ide/tools/introspection.py \
+    ninja_ide/tools/completion/analyzer.py
+}
+
+package() {
+  cd "ninja-ide-$pkgver"
+  python setup.py install --root="$pkgdir" -O1
+  install -Dm644 "$srcdir/ninja-ide.desktop" "$pkgdir/usr/share/applications/ninja-ide.desktop"
+  install -Dm644 ninja_ide/img/icon.png "$pkgdir/usr/share/icons/hicolor/128x128/apps/ninja-ide.png"
+  install -Dm644 icon.png "$pkgdir/usr/share/icons/hicolor/256x256/apps/ninja-ide.png"
+}

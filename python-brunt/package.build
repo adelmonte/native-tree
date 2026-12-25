@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-brunt
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="Unofficial Python SDK for Brunt"
+arch=(any)
+url="https://github.com/eavanvalkenburg/brunt-api"
+license=(MIT)
+depends=(python python-aiohttp python-requests)
+makedepends=(python-setuptools python-setuptools-scm python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/b/brunt/brunt-$pkgver.tar.gz")
+sha256sums=('e704627dc7b9c0a50c67ae90f1d320b14f99f2b2fc9bf1ef0461b141dcf1bce9')
+
+build() {
+  cd brunt-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd brunt-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

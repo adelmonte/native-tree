@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-aiospinel
+pkgver=1.3.0
+pkgrel=1
+pkgdesc="Asyncio implementation of the Spinel protocol used to communicate with OpenThread RCPs over a serial connection"
+arch=(any)
+url="https://github.com/home-assistant-libs/aiospinel"
+license=(Apache-2.0)
+depends=(python python-typing_extensions)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/home-assistant-libs/aiospinel.git#commit=a472bcbe7c78fb8b16ae1d012f9623ea78411827")
+sha256sums=('SKIP')
+
+build() {
+  cd aiospinel
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd aiospinel
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

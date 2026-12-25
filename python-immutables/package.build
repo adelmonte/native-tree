@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-immutables
+pkgver=0.21
+pkgrel=1
+pkgdesc="Immutable collections for Python"
+arch=(x86_64)
+url="https://github.com/MagicStack/immutables"
+license=(Apache-2.0 0BSD)
+depends=(glibc python)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/i/immutables/immutables-$pkgver.tar.gz")
+sha256sums=('b55ffaf0449790242feb4c56ab799ea7af92801a0a43f9e2f4f8af2ab24dfc4a')
+
+build() {
+  cd immutables-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd immutables-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE LICENSE-APACHE NOTICE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

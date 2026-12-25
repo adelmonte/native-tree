@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=metrocity
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="Terminal screensaver with animated pixel-art scenes that activate on idle"
+arch=(x86_64)
+url="https://github.com/Itz-Agasta/metrocity"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("metrocity-$pkgver.tar.gz::https://github.com/Itz-Agasta/metrocity/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('be73caeef541e7fcab1fddc9b72154312dc9489a05dd0035edfe08afcd4eeded')
+
+prepare() {
+  cd "metrocity-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "metrocity-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "metrocity-$pkgver"
+  install -Dm755 target/release/metrocity "$pkgdir/usr/bin/metrocity"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/metrocity/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/metrocity/README.md"
+}

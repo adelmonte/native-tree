@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=output-as-format
+pkgver=0.04
+pkgrel=1
+pkgdesc="Take stdin and format it as a GitHub/Slack/Jira-formatted code/quote block"
+arch=(any)
+url="https://github.com/sshaw/output-as-format"
+license=(custom:none)
+depends=(perl)
+makedepends=(perl-extutils-makemaker)
+source=("output-as-format-$pkgver.tar.gz::https://codeload.github.com/sshaw/output-as-format/tar.gz/refs/tags/v$pkgver")
+sha256sums=('67f396972b6ccd69820af4f51e1232673f282f078f19c5113c731d2f304ac38a')
+
+build() {
+  cd "output-as-format-$pkgver"
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+package() {
+  cd "output-as-format-$pkgver"
+  make DESTDIR="$pkgdir" install
+  find "$pkgdir" -name .packlist -delete
+  find "$pkgdir" -name perllocal.pod -delete
+  install -Dm644 Changes "$pkgdir/usr/share/doc/output-as-format/Changes"
+  install -Dm644 README.pod "$pkgdir/usr/share/doc/output-as-format/README.pod"
+}

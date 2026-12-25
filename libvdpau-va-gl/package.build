@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=libvdpau-va-gl
+pkgver=0.4.2
+pkgrel=1
+pkgdesc="VDPAU driver with OpenGL/VAAPI backend"
+arch=(x86_64)
+url="https://github.com/i-rinat/libvdpau-va-gl"
+license=(MIT)
+depends=(libglvnd-glx glibc libgcc libgl libstdc++ libva libx11)
+makedepends=(cmake git ninja)
+source=("git+https://github.com/i-rinat/libvdpau-va-gl.git#commit=1dc6bdb7965dd09d6c706540a438ced442fa3d2c")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S $pkgname \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd $pkgname
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

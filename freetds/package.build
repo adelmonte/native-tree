@@ -8,8 +8,9 @@ url='https://www.freetds.org'
 arch=(x86_64)
 license=(GPL-2.0-only
          LGPL-2.0-only)
+choices=('+kerberos: Kerberos')
 depends=(glibc
-         krb5
+         $(pick kerberos krb5)
          openssl
          readline
          unixodbc)
@@ -25,7 +26,7 @@ build() {
     --prefix=/usr \
     --sysconfdir=/etc/freetds \
     --enable-msdblib \
-    --enable-krb5 \
+    $(pick kerberos --enable-krb5 --disable-krb5) \
     --with-unixodbc=/usr \
     --with-openssl
   sed -i 's/ -shared / -Wl,-O1,--as-needed\0/g' libtool # Avoid overlinking

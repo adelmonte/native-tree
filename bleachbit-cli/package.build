@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=bleachbit-cli
+pkgver=6.0.7
+pkgrel=1
+pkgdesc="Deletes unneeded files to free disk space and maintain privacy. CLI version/no GUI."
+arch=(any)
+url="https://www.bleachbit.org/"
+license=(GPL-3.0-or-later)
+depends=(python-psutil)
+makedepends=(git)
+optdepends=('python-chardet: detect file encoding when rewriting text files')
+provides=('bleachbit=6.0.7')
+conflicts=(bleachbit)
+source=("git+https://github.com/bleachbit/bleachbit.git#tag=v$pkgver?signed")
+sha256sums=('50841e81429d3cdaabc695262a5d45263b863e5cb7d97b65874298190790ebc4')
+validpgpkeys=('A9E582E4054A159315EDC943D6D447B02B4D4C9D')
+
+package() {
+  cd bleachbit
+  make prefix=/usr DESTDIR="$pkgdir" install
+  sed -i 's/if 1/if 0/' "$pkgdir/usr/bin/bleachbit"
+  rm -rf "$pkgdir/usr/share/"{applications,pixmaps}
+  rm -rf "$pkgdir/usr/share/polkit-1"
+}

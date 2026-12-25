@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=sqlite-vector
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="cross-platform, ultra-efficient SQLite extension that brings vector search capabilities to your embedded database."
+arch=(x86_64)
+url="https://github.com/sqliteai/sqlite-vector"
+license=(Elastic-2.0)
+depends=(glibc sqlite3)
+makedepends=(gcc make)
+source=("sqlite-vector-$pkgver.tar.gz::https://github.com/sqliteai/sqlite-vector/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('f752b8571b6e8261d5d2ef40ec2e27bdfcb22b7d03220985e510728e712aedb4')
+
+build() {
+  cd "sqlite-vector-$pkgver"
+  make all
+}
+
+package() {
+  cd "sqlite-vector-$pkgver"
+  install -d "$pkgdir/usr"
+  install -d "$pkgdir/usr/lib"
+  cp ./dist/vector.so "$pkgdir/usr/lib/"
+  install -d "$pkgdir/usr/share"
+  install -d "$pkgdir/usr/share/licenses"
+  install -d "$pkgdir/usr/share/licenses/sqlite-vector"
+  cp ./LICENSE.md "$pkgdir/usr/share/licenses/sqlite-vector"
+  install -d "$pkgdir/usr/share/sqlite-vector"
+  cp ./README.md "$pkgdir/usr/share/sqlite-vector"
+  cp ./QUANTIZATION.md "$pkgdir/usr/share/sqlite-vector"
+}

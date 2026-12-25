@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=rich-tree
+pkgver=1.1.1
+pkgrel=1
+pkgdesc="A better tree command with beautiful icons and colors made in Python"
+arch=(any)
+url="https://github.com/wasi-master/rich-tree"
+license=(MIT)
+depends=(python python-shellingham python-questionary python-rich python-rich-click)
+makedepends=(python-setuptools python-wheel python-build python-installer)
+provides=(rtree)
+source=("https://files.pythonhosted.org/packages/source/r/rich_tree/rich_tree-$pkgver.tar.gz")
+sha256sums=('8528b5352d30dbd2a19941c172704cea5f89dd43af036d7d8300e5afed7e62a8')
+
+prepare() {
+  cd "rich_tree-$pkgver/"
+  rm -rf rich_tree
+  mv -f rtree rich_tree
+  sed -e 's|rtree\.__|rich_tree.__|g' -i pyproject.toml -i rich_tree.egg-info/entry_points.txt
+  sed -e 's|packages = \["rtree"\]|packages = ["rich_tree"]|g' -i pyproject.toml
+  sed -e 's|rtree\._|rich_tree._|g' -i rich_tree/onboarding.py
+  sed -e 's|rtree|rich_tree|g' -i rich_tree.egg-info/top_level.txt
+  sed -e 's|rtree/|rich_tree/|g' -i rich_tree.egg-info/SOURCES.txt
+}
+
+build() {
+  cd "rich_tree-$pkgver/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "rich_tree-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/rich-tree/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/rich-tree/LICENSE"
+}

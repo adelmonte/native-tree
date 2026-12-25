@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=roflcat
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="A faster lolcat, rainbows for your terminal."
+arch=(any)
+url="https://github.com/jameslzhu/roflcat/"
+license=(BSD custom)
+depends=(gcc-libs glibc)
+makedepends=(git cargo)
+source=("roflcat::git+https://github.com/jameslzhu/roflcat#commit=941d21c9be5574942812b4b620c4b5a9ea57437b")
+sha256sums=('SKIP')
+
+prepare() {
+  cd roflcat
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  cd roflcat
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd roflcat
+  install -Dm755 target/release/roflcat -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/roflcat"
+}

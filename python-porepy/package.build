@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=python-porepy
+pkgver=1.14
+pkgrel=1
+pkgdesc="Simulation tool for fractured and deformable porous media"
+arch=(x86_64)
+url="https://github.com/pmgbergen/porepy"
+license=(GPL-3.0-or-later)
+depends=(
+  python-deepdiff
+  gmsh
+  python-matplotlib
+  python-meshio
+  python-networkx
+  python-numba
+  python-scipy
+  python-seaborn
+  python-shapely
+  python-sympy
+  python-typing_extensions
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("porepy-$pkgver.tar.gz::https://github.com/pmgbergen/porepy/archive/v$pkgver.tar.gz")
+sha512sums=('46f24d876deaf060cdf93568f6de7a8389424261120d4e863fa87224233403713ded8806c7757e0c29ca0c7e76407859b3811d774ce989ee6f10dd63043fff99')
+
+build() {
+  cd "porepy-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "porepy-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-porepy"
+}

@@ -1,0 +1,52 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: deepin-passwd-conf
+
+pkgname=deepin-pw-check
+pkgver=6.1.0
+pkgrel=1
+pkgdesc='Tool to verify the validity of the password'
+arch=(x86_64)
+url="https://github.com/linuxdeepin/deepin-pw-check"
+license=('GPL-3.0-or-later')
+depends=('cracklib' 'gtk3' 'iniparser')
+makedepends=('deepin-gettext-tools' 'git' 'go')
+checkdepends=('gtest')
+groups=('deepin')
+source=("git+https://github.com/linuxdeepin/deepin-pw-check.git#tag=$pkgver")
+sha512sums=('54f081e720bb36ff18424c35c9ea017483d9e19ebba0ac88fa0849d4106ed80b7893c87b4db7bfc057c8bf59e3a45253c348e2a01f6249ecc3cc2bfa8949034d')
+
+prepare() {
+  cd deepin-pw-check
+  patch -p1 -i rpm/0001-Mangle-Suit-Cracklib2.9.6.patch
+  sed -i 's|gcc |gcc ${CFLAGS} ${LDFLAGS} |;/export GOPATH/d' Makefile
+}
+
+build() {
+  export CGO_CPPFLAGS="${CPPFLAGS}"
+  export CGO_CFLAGS="${CFLAGS}"
+  export CGO_CXXFLAGS="${CXXFLAGS}"
+  export CGO_LDFLAGS="${LDFLAGS}"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  export GOPATH="${srcdir}/gopath"
+
+  cd deepin-pw-check
+  make
+}
+
+check() {
+  export CGO_CPPFLAGS="${CPPFLAGS}"
+  export CGO_CFLAGS="${CFLAGS}"
+  export CGO_CXXFLAGS="${CXXFLAGS}"
+  export CGO_LDFLAGS="${LDFLAGS}"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  export GOPATH="${srcdir}/gopath"
+  cd deepin-pw-check
+  make test
+}
+
+package() {
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  export GOPATH="${srcdir}/gopath"
+  cd deepin-pw-check
+  make libexecdir=/usr/lib DESTDIR="$pkgdir" PKG_FILE_DIR=/usr/lib/pkgconfig PAM_MODULE_DIR=/usr/lib/security install
+}

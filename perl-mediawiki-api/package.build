@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=perl-mediawiki-api
+pkgver=0.52
+pkgrel=1
+pkgdesc="Perl interface to the MediaWiki API"
+arch=(any)
+url="https://search.cpan.org/dist/MediaWiki-API/"
+license=(GPL3)
+depends=(perl-json-xs perl-json perl-libwww)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/E/EX/EXOBUZZ/MediaWiki-API-$pkgver.tar.gz")
+sha256sums=('2f50a9d85ebf6f12bac9e09f52bcfead2cf419802c15191b172724ee2f49d0c2')
+
+build() {
+  cd MediaWiki-API-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd MediaWiki-API-$pkgver
+  make test
+}
+
+package() {
+  cd MediaWiki-API-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=freebasic-ng
+pkgver=1.27.0
+pkgrel=1
+pkgdesc="FreeBASIC-NG compiler"
+arch=(x86_64)
+url="https://github.com/metaneutrons/freebasic-ng"
+license=(GPL-2.0-or-later LGPL-2.1-or-later)
+depends=(
+  libglvnd-glx
+  gcc
+  binutils
+  ncurses
+  libx11
+  libxext
+  libxpm
+  libxrandr
+  libxrender
+  gpm
+  libffi
+  libglvnd
+)
+makedepends=(ca-certificates cmake ninja python)
+conflicts=(freebasic freebasic-ng-bin)
+options=('!lto' staticlibs)
+source=("freebasic-ng-$pkgver.tar.gz::https://github.com/metaneutrons/freebasic-ng/releases/download/v$pkgver/freebasic-ng-$pkgver-source.tar.gz")
+sha256sums=('f442a1e9df8383cc4a62b6b9cec901be950fc426ac8d1a591a5ba9fcac6bde3f')
+
+build() {
+  cmake -S "freebasic-ng-$pkgver" -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DFB_BUILD_GFXLIB=ON
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build --prefix /usr
+  install -Dm644 "freebasic-ng-$pkgver/LICENSE.md" "$pkgdir/usr/share/licenses/freebasic-ng/LICENSE.md"
+}

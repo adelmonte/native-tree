@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-adaptive
+pkgver=1.6.1
+pkgrel=1
+pkgdesc="Parallel active learning of mathematical functions"
+arch=(x86_64)
+url="https://github.com/python-adaptive/adaptive"
+license=(BSD-3-Clause)
+depends=(
+  python-cloudpickle
+  python-loky
+  python-scipy
+  python-sortedcollections
+  python-versioningit
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("adaptive-$pkgver.tar.gz::https://github.com/python-adaptive/adaptive/archive/v$pkgver.tar.gz")
+sha512sums=('84bb045eff1ce3ab6997f237874d444e877a33141b2cef86fbaa327412f2df91821ae97271434ef6dbd6a53ebfc333569a915e5210051c2163fceec656f509cf')
+
+build() {
+  cd "adaptive-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "adaptive-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-adaptive"
+}

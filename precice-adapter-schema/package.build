@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=precice-adapter-schema
+pkgver=0.4.3
+pkgrel=1
+pkgdesc="Validation utility for preCICE adapter configurations"
+arch=(any)
+url="https://github.com/precice/adapter-schema"
+license=(MIT)
+depends=(python-jsonschema)
+makedepends=(python-build python-installer python-setuptools-git-versioning git)
+source=("git+https://github.com/precice/adapter-schema.git#tag=v$pkgver")
+sha512sums=('1684f7733b549bd07f3ca869a17169834301c7d4c25bcc2c9cace0e8e38e2a67a3a5c6351a55417a450e2acd8015605d3e5a03169c1668ae400507c311418267')
+
+build() {
+  cd adapter-schema
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd adapter-schema
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/precice-adapter-schema"
+}

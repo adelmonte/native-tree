@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyquery
+pkgver=2.1.0
+pkgrel=1
+pkgdesc="A jquery-like library for python."
+arch=(any)
+url="https://github.com/gawel/pyquery/"
+license=(BSD)
+depends=(python-lxml python-cssselect)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+optdepends=('python-webob: query wsgi app')
+source=("https://files.pythonhosted.org/packages/source/p/pyquery/pyquery-$pkgver.tar.gz")
+sha256sums=('75238388750fc6e254b7a52f771027b9beb3a6202b88048bef52a00b0abeadbb')
+
+build() {
+  cd pyquery-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pyquery-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

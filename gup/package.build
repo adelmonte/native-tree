@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=gup
+pkgver=1.12.3
+pkgrel=1
+pkgdesc="Update binaries installed by \"go install\" with goroutines"
+arch=(x86_64)
+url="https://github.com/nao1215/gup"
+license=(Apache-2.0)
+makedepends=(go)
+options=('!lto')
+source=("gup-$pkgver.tar.gz::https://github.com/nao1215/gup/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('23d55d9ea5a76dc49f1e80da460db2ea4091b86fcd70b8b179bda37327dd4d751e0f7aeddcee176be3563630f6ab9fa786fd108cdfdddec64296cfb25725b723')
+
+prepare() {
+  cd "gup-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "gup-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  go build -v -buildmode=pie -mod=readonly -modcacherw -ldflags \
+    -compressdwarf="false     -linkmode external     -X github.com/nao1215/gup/internal/cmdinfo.Version=v$pkgver
+    -extldflags \"$LDFLAGS\"" \
+    -o gup
+  ./gup completion bash > gup.bash
+  ./gup completion zsh > gup.zsh
+  ./gup completion fish > gup.fish
+}
+
+package() {
+  cd "gup-$pkgver"
+  install -Dm755 gup -t "$pkgdir/usr/bin/"
+  install -Dm644 gup.bash "$pkgdir/usr/share/bash-completion/completions/gup"
+  install -Dm644 gup.zsh "$pkgdir/usr/share/zsh/site-functions/_gup"
+  install -Dm644 gup.fish "$pkgdir/usr/share/fish/vendor_completions.d/gup.fish"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/gup/"
+}

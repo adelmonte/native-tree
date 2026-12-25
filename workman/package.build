@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=workman
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Wayland session manager — save and restore open windows (GNOME, Sway)"
+arch=(any)
+url="https://github.com/lumaseg/workman"
+license=(MIT)
+depends=(python)
+makedepends=(python-hatchling python-build python-installer)
+optdepends=(
+  'gnome-shell>=45: for the GNOME backend (also needs the bundled shell extension)'
+  'sway: for the Sway backend (uses swaymsg; no extension needed)'
+)
+source=("workman-$pkgver.tar.gz::https://github.com/lumaseg/workman/archive/v$pkgver.tar.gz")
+sha256sums=('12c2b3e860a42a2d31659831cd5b8ec04f8fbcdc020efd83644cd972864b60ea')
+
+build() {
+  cd "workman-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "workman-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -d "$pkgdir/usr/share/gnome-shell/extensions/workman@workman"
+  install -Dm644 extension/extension.js \
+    "$pkgdir/usr/share/gnome-shell/extensions/workman@workman/extension.js"
+  install -Dm644 extension/metadata.json \
+    "$pkgdir/usr/share/gnome-shell/extensions/workman@workman/metadata.json"
+}

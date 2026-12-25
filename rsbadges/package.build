@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=rsbadges
+pkgver=1.1.5
+pkgrel=1
+pkgdesc="Create code badges from the comfort and safety of Rust"
+arch=(x86_64)
+url="https://gitlab.com/tangram-vision/oss/rsbadges"
+license=(BSD)
+depends=(rustup)
+makedepends=(cargo)
+source=("rsbadges-$pkgver.tar.gz::https://static.crates.io/crates/rsbadges/rsbadges-$pkgver.crate")
+sha256sums=('0c975d5e289ddcab9f80ff13653e1daf01ea23914c035f57ed642495e03d16ce')
+
+prepare() {
+  cd "rsbadges-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "rsbadges-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --offline --release
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "rsbadges-$pkgver"
+  cargo test --offline
+}
+
+package() {
+  cd "rsbadges-$pkgver"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/rsbadges/LICENSE"
+  install -Dm755 target/release/rsbadges -t "$pkgdir/usr/bin/"
+}

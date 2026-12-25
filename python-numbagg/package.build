@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-numbagg
+pkgver=0.9.4
+pkgrel=1
+pkgdesc="Fast N-dimensional aggregation functions with Numba"
+arch=(x86_64)
+url="https://github.com/numbagg/numbagg"
+license=(BSD-3-Clause)
+depends=(python python-numpy python-numba)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/numbagg/numbagg.git#commit=3ae91bc46f0ead2495d6cfa38996004d69006ceb")
+sha256sums=('SKIP')
+
+build() {
+  cd numbagg
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd numbagg
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

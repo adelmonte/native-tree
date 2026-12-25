@@ -9,13 +9,14 @@ arch=(x86_64)
 url='https://gnu.org/software/binutils/'
 license=(GPL-2.0-or-later)
 groups=(risc-v)
+choices=('nls: other languages than English')
 depends=(
   glibc
   libelf
   zlib libz.so
   zstd libzstd.so
 )
-makedepends=(setconf)
+makedepends=(setconf $(pick nls gettext))
 source=("https://ftp.gnu.org/gnu/binutils/binutils-$pkgver.tar.xz")
 sha256sums=('154ab23b60070e8f27013c22977f1129425d67d1e8acd6e13010e617811e4cff')
 b2sums=('329cae8792c500c71d8cce03aab127e8d77f1d409f74872082e64df5163e5c730fe585f8f9c21905cb6227cae18e6675ae4caed653223a26b5d9d4fdb90910ea')
@@ -31,7 +32,7 @@ build() {
   unset CPPFLAGS
   ./configure \
     --disable-gprofng \
-    --disable-nls \
+    $(pick nls --enable-nls --disable-nls) \
     --enable-deterministic-archives \
     --enable-gold \
     --enable-ld=default \

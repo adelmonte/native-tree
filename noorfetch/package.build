@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=noorfetch
+pkgver=3.2.0
+pkgrel=1
+pkgdesc="Minimal and fast system information fetch tool written in Rust"
+arch=(x86_64)
+url="https://codeberg.org/limforge/noorfetch"
+license=(GPL-3.0-or-later)
+depends=(glibc libgcc)
+makedepends=(cargo)
+source=("https://codeberg.org/limforge/noorfetch/archive/$pkgver.tar.gz")
+sha256sums=('6df9e36423679423e64ad51f16b7409b2f26a54a4ccbf4624960dc48d0d24e1b')
+
+prepare() {
+  cd noorfetch
+  cargo fetch --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd noorfetch
+  cargo build --release --frozen
+}
+
+package() {
+  cd noorfetch
+  install -Dm755 target/release/noorfetch "$pkgdir/usr/bin/noorfetch"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/noorfetch/LICENSE"
+}

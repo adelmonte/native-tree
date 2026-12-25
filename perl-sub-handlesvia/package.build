@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=perl-sub-handlesvia
+pkgver=0.053005
+pkgrel=1
+pkgdesc="Perl extension for easily overriding subroutines"
+arch=(any)
+url="https://metacpan.org/release/Sub-HandlesVia"
+license=(PerlArtistic GPL)
+depends=(
+  perl
+  perl-moo
+  perl-mouse
+  perl-exporter-tiny
+  perl-type-tiny
+  perl-class-tiny
+  perl-role-hooks
+)
+checkdepends=(perl-test-requires perl-test-fatal)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/T/TO/TOBYINK/Sub-HandlesVia-$pkgver.tar.gz")
+sha256sums=('dc706e094a378a819f74eb3266ad78dabc16d941c1c5d08702d1e4cf45c9859e')
+
+build() {
+  cd Sub-HandlesVia-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Sub-HandlesVia-$pkgver
+  make test
+}
+
+package() {
+  cd Sub-HandlesVia-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 COPYRIGHT LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

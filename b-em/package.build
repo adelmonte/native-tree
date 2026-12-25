@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=b-em
+pkgver=20260521_05e762b
+pkgrel=1
+pkgdesc="BBC Micro emulator"
+arch=(x86_64)
+url="https://github.com/stardot/b-em"
+license=(GPL-2.0-or-later)
+depends=(allegro alsa-lib gcc-libs glibc jack zlib)
+source=("https://github.com/stardot/b-em/archive/05e762b7b8d2dae59e3d3aa98484e5b8036ed274/b-em-05e762b7b8d2dae59e3d3aa98484e5b8036ed274.tar.gz")
+sha256sums=('dbede8ed4bd01a95d27da468ecaad237b613226767bb619077dbef2e40c1162c')
+
+prepare() {
+  tar -xf b-em-05e762b7b8d2dae59e3d3aa98484e5b8036ed274.tar.gz -C "$srcdir"
+}
+
+build() {
+  cd b-em-05e762b7b8d2dae59e3d3aa98484e5b8036ed274
+  ./autogen.sh
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd b-em-05e762b7b8d2dae59e3d3aa98484e5b8036ed274
+  make install DESTDIR="$pkgdir"
+  install -d "$pkgdir/usr/share/pixmaps"
+  cp icon/b-em.png "$pkgdir/usr/share/pixmaps"
+  install -d "$pkgdir/usr/share/applications"
+  cp ../../B-em.desktop "$pkgdir/usr/share/applications"
+}

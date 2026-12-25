@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-primecountpy
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="Cython interface to the C++ library primecount"
+arch=(x86_64)
+url="https://github.com/dimpase/primecountpy"
+license=(GPL-2.0-or-later)
+depends=(glibc primecount python python-cysignals)
+makedepends=(cython git meson-python python-build python-installer meson)
+source=("https://files.pythonhosted.org/packages/source/p/primecountpy/primecountpy-$pkgver.tar.gz")
+sha256sums=('888706ab65cc089fb983de4639360dddc728baa4d9877a7ad8b116f645650b39')
+
+build() {
+  buildbot-meson primecountpy-$pkgver build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  cd primecountpy-$pkgver
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

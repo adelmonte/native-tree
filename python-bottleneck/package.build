@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-bottleneck
+pkgver=1.6.0
+pkgrel=1
+pkgdesc="Fast NumPy array functions written in Cython"
+arch=(x86_64)
+url="https://github.com/kwgoodman/bottleneck"
+license=(BSD-2-Clause)
+depends=(glibc python python-numpy)
+makedepends=(
+  python-setuptools
+  python-build
+  python-installer
+  python-wheel
+  python-versioneer
+)
+source=("https://files.pythonhosted.org/packages/source/b/Bottleneck/bottleneck-$pkgver.tar.gz")
+sha256sums=('028d46ee4b025ad9ab4d79924113816f825f62b17b87c9e1d0d8ce144a4a0e31')
+
+build() {
+  cd bottleneck-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd bottleneck-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=bp-bin
+pkgver=0.1.5
+pkgrel=1
+pkgdesc="Cross-platform clipboard tool"
+arch=(x86_64)
+url="https://github.com/printfn/bp"
+license=(MIT)
+depends=(glibc)
+makedepends=(help2man)
+provides=(bp)
+conflicts=(bp)
+source=(
+  "LICENSE-$pkgver::https://raw.githubusercontent.com/printfn/bp/v$pkgver/LICENSE"
+  "README-$pkgver.md::https://raw.githubusercontent.com/printfn/bp/v$pkgver/README.md"
+  "https://github.com/printfn/bp/releases/download/v$pkgver/bp-linux-x86_64-gnu.zip"
+)
+sha256sums=(
+  '3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986'
+  '0aa10b228621cade1bfbb3f59ca9ac6dcc7ba9f96f15449e35526b74a2cab7b7'
+  '5c79a97e5e4d89131dd5b4b7aad2263dda1fc16064372885776d3162dccb8a20'
+)
+
+build() {
+  chmod +x bp
+  help2man ./bp --output "MAN-$pkgver.1" --no-info
+  gzip "MAN-$pkgver.1"
+}
+
+package() {
+  install -Dm755 bp "$pkgdir/usr/bin/bp"
+  install -Dm644 "LICENSE-$pkgver" "$pkgdir/usr/share/licenses/bp-bin/LICENSE"
+  install -Dm644 "README-$pkgver.md" "$pkgdir/usr/share/doc/bp-bin/README.md"
+  install -Dm644 "MAN-$pkgver.1.gz" "$pkgdir/usr/share/man/man1/bp.1.gz"
+}

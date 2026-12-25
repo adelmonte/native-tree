@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=libmapper
+pkgver=2.5.2
+pkgrel=1
+pkgdesc="A library for connecting things."
+arch=(x86_64)
+url="http://libmapper.org/"
+license=(LGPL-2.1-only)
+choices=('python: Python in it'
+         'java: Java in it')
+depends=('liblo>=0.34,' 'zlib>=1.3,' 'glibc>=2' $(pick python python-gobject) $(pick java java-environment))
+source=("https://github.com/libmapper/libmapper/releases/download/$pkgver/libmapper-$pkgver.tar.gz")
+sha256sums=('aff1aa623eada922a428b730dacbe9523016600d1db9a9a53212833a6bd31ddc')
+
+build() {
+  cd "libmapper-$pkgver"
+  ./configure --prefix=/usr --disable-tests --disable-audio $(pick python --enable-python --disable-python) $(pick java --enable-java --disable-java) --disable-csharp
+  make
+}
+
+check() {
+  cd "libmapper-$pkgver"
+  make -k check
+}
+
+package() {
+  cd "libmapper-$pkgver"
+  make DESTDIR="$pkgdir/" install
+}

@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyasyncore
+pkgver=1.0.5
+pkgrel=1
+pkgdesc="Make asyncore available for Python 3.12 onwards"
+arch=(any)
+url="https://github.com/simonrob/pyasyncore"
+license=(PSF-2.0)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+provides=(python-asyncore)
+source=("https://files.pythonhosted.org/packages/source/p/pyasyncore/pyasyncore-$pkgver.tar.gz")
+sha256sums=('dd483d5103a6d59b66b86e0ca2334ad43dca732ff23a0ac5d63c88c52510542e')
+
+build() {
+  cd pyasyncore-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pyasyncore-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=idu
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Instant du -sh and a bit more"
+arch=(x86_64)
+url="https://github.com/MkP369/idu"
+license=(MIT)
+depends=(glibc)
+makedepends=(cmake gcc mold)
+options=('!strip')
+source=("idu-$pkgver.tgz::https://github.com/MkP369/idu/archive/v$pkgver.tar.gz")
+sha256sums=('268baf14ae2fa4aba0273e422b40d98c746b124c78572483990e2a2a782c057e')
+
+prepare() {
+  cd "idu-$pkgver"
+  cmake -B build_release -DCMAKE_BUILD_TYPE=Release
+}
+
+build() {
+  cd "idu-$pkgver"
+  cmake --build build_release
+}
+
+package() {
+  cd "idu-$pkgver"
+  install -Dm755 build_release/idu "$pkgdir/usr/bin/idu"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/idu/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/idu/LICENSE"
+}

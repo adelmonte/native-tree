@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=r-gargle
+pkgver=1.7.0
+pkgrel=1
+pkgdesc="Utilities for Working with Google APIs"
+arch=(any)
+url="https://cran.r-project.org/package=gargle"
+license=(MIT)
+depends=(
+  r-cli
+  r-fs
+  r-glue
+  r-httr
+  r-jsonlite
+  r-lifecycle
+  r-openssl
+  r-r6
+  r-rappdirs
+  r-rlang
+  r-withr
+)
+optdepends=(
+  r-aws.ec2metadata
+  r-aws.signature
+  r-covr
+  r-httpuv
+  r-knitr
+  r-rmarkdown
+  r-spelling
+  r-testthat
+)
+source=("https://cran.r-project.org/src/contrib/gargle_$pkgver.tar.gz")
+b2sums=('2c2d3cc9989ee11dc0009cec1479ec31a403dde1d70ddd9a183e36ae65dcfb732479c18b5c44c79e8645ab3b8eb6d59585c378e40cd061f2016c24f510290ff9')
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build gargle
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/gargle "$pkgdir/usr/lib/R/library"
+  install -d "$pkgdir/usr/share/licenses/r-gargle"
+  ln -s /usr/lib/R/library/gargle/LICENSE "$pkgdir/usr/share/licenses/r-gargle"
+}

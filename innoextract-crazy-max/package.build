@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=innoextract-crazy-max
+pkgver=1.13.0
+pkgrel=1
+pkgdesc="A tool to extract installers created by Inno Setup - crazy-max fork"
+arch=(x86_64)
+url="https://github.com/crazy-max/innoextract"
+license=(ZLIB)
+depends=(boost-libs xz)
+makedepends=(boost cmake git)
+provides=(innoextract)
+conflicts=(
+  innoextract
+  innoextract-git
+  innoextract-bin
+  innoextract-crazy-max-git
+  innoextract-crazy-max-bin
+)
+source=("innoextract-$pkgver.tar.gz::https://github.com/crazy-max/innoextract/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('f41b8afcd51d81b2be8cef58004ce88d64337e1092617cfa3f3de350834e0961')
+
+build() {
+  cd "innoextract-$pkgver"
+  cmake . -DCMAKE_INSTALL_PREFIX=/usr
+  make
+}
+
+package() {
+  cd "innoextract-$pkgver"
+  make DESTDIR="$pkgdir/" install
+  install -Dm644 README.md "$pkgdir/usr/share/doc/innoextract/README.md"
+  install -Dm644 CHANGELOG "$pkgdir/usr/share/doc/innoextract/CHANGELOG"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/innoextract/LICENSE"
+}

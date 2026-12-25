@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=agebox
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="Git repository encryption tool"
+arch=(x86_64)
+url="https://github.com/slok/agebox"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(go)
+source=("agebox-$pkgver::https://github.com/slok/agebox/archive/v$pkgver.tar.gz")
+sha256sums=('35284710da7874452f4107ca0dd7c8b0dd1ae337f63ddc0677fb7ce84777f5a9')
+
+prepare() {
+  cd "agebox-$pkgver"
+  mkdir -p build/
+  go mod download -modcacherw
+}
+
+build() {
+  cd "agebox-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o build ./...
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "agebox-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "agebox-$pkgver"
+  install -Dm755 build/agebox "$pkgdir/usr/bin/agebox"
+}

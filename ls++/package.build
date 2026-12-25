@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=ls++
+pkgver=0.36
+pkgrel=1
+epoch=1
+pkgdesc="Colorized LS on steroids"
+arch=(any)
+url="https://github.com/trapd00r/ls--/"
+license=(GPL2)
+depends=(perl perl-term-extendedcolor)
+makedepends=(git)
+backup=(etc/ls++.conf)
+options=('!emptydirs')
+source=("ls++::git+https://github.com/trapd00r/ls--#commit=e17221c78f398fc9180631c684cdefabb45d1595")
+sha512sums=('SKIP')
+
+build() {
+  cd ls++
+  PERL_MM_USE_DEFAULT=1 PERL_AUTOINSTALL=--skipdeps \
+    PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'" \
+    PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'" MODULEBUILDRC=/dev/null perl \
+    Makefile.PL
+  make
+}
+
+package() {
+  cd ls++
+  make PREFIX=/ DESTDIR="$pkgdir" install
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=qwertone
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="Simple music synthesizer app based on usual qwerty-keyboard for input"
+arch=(x86_64)
+url="https://gitlab.com/azymohliad/qwertone"
+license=(GPL-3.0-only)
+depends=(glibc alsa-lib atk gtk3)
+makedepends=(pkgconf git rust)
+source=("git+https://gitlab.com/azymohliad/qwertone.git#commit=004aae8371380c2e3574f4391806fd5fa00425df")
+sha256sums=('SKIP')
+
+prepare() {
+  cd qwertone
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd qwertone
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd qwertone
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=python-aiobotocore
+pkgver=3.9.2
+pkgrel=1
+pkgdesc="asyncio support for botocore library using aiohttp"
+arch=(any)
+url="https://github.com/aio-libs/aiobotocore"
+license=(Apache-2.0)
+depends=(
+  python
+  python-aiohttp
+  python-aioitertools
+  python-botocore
+  python-dateutil
+  python-jmespath
+  python-multidict
+  python-wrapt
+)
+makedepends=(
+  git
+  python-build
+  python-hatch-fancy-pypi-readme
+  python-hatchling
+  python-installer
+  python-wheel
+)
+optdepends=(
+  'python-anyio: for the HTTPX backends'
+  'python-httpx2: for the HTTPX backend'
+  'python-httpx: for the legacy HTTPX backend'
+)
+source=("https://files.pythonhosted.org/packages/source/a/aiobotocore/aiobotocore-$pkgver.tar.gz")
+sha256sums=('8e32238c5bd77717ab1ac90077ff51ab141d025528115ccc7cc9b50b2d176e5f')
+
+build() {
+  cd aiobotocore-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd aiobotocore-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

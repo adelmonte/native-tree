@@ -1,0 +1,69 @@
+# Maintainer: adelmonte
+
+pkgname=pop-bin
+pkgver=8.0.21
+pkgrel=1
+pkgdesc="Low latency videoconferencing & screen sharing with multiplayer drawing & control. Pop is a multiplayer screen sharing app that lets you work together like you’re in the same room."
+arch=(x86_64)
+url="https://pop.com"
+license=(custom)
+depends=(
+  alsa-lib
+  atk
+  at-spi2-atk
+  at-spi2-core
+  cairo
+  dbus
+  desktop-file-utils
+  expat
+  gcc-libs
+  gdk-pixbuf2
+  glib2
+  glibc
+  gtk3
+  hicolor-icon-theme
+  libcups
+  libnotify
+  libutil-linux
+  libx11
+  libxcb
+  libxcomposite
+  libxcursor
+  libxdamage
+  libxext
+  libxfixes
+  libxi
+  libxrandr
+  libxrender
+  libxss
+  libxtst
+  nspr
+  nss
+  pango
+  xpra
+)
+optdepends=(
+  apparmor
+  libgnome-keyring
+  pulseaudio
+  kde-cli-tools
+  trash-cli
+  xdg-utils
+  libappindicator-gtk3
+)
+conflicts=(screen-desktop-bin)
+options=('!emptydirs' '!strip')
+source=("https://download.pop.com/desktop-app/linux/${pkgver}/pop_${pkgver}_amd64.deb")
+sha512sums=('e06e31e1264c4fe2942e41043b36e49498aed2db6c19fc33ef627295d056ff641c72cd7e273bb0234101f55386ad4ed12f971af1a3df3326c8bba4dbc0975efd')
+
+package() {
+  install -d "$pkgdir/opt/pop-bin"
+  tar xf data.tar.xz
+  cp -r usr/lib/pop/* "$pkgdir/opt/pop-bin"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/pop-bin/Pop "$pkgdir/usr/bin/pop"
+  install -Dm644 usr/share/applications/pop.desktop "$pkgdir/usr/share/applications/pop.desktop"
+  install -Dm644 usr/share/pixmaps/pop.png "$pkgdir/usr/share/pixmaps/pop.png"
+  install -Dm644 usr/share/doc/pop/copyright "$pkgdir/usr/share/doc/pop-bin/COPYRIGHT"
+  install -Dm644 usr/lib/pop/LICENSES.chromium.html "$pkgdir/usr/share/licenses/pop-bin/chromium.LICENSE"
+}

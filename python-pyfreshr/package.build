@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyfreshr
+pkgver=1.2.1
+pkgrel=1
+pkgdesc="Async Python client for the Fresh-r / bw-log.com API"
+arch=(any)
+url="https://github.com/SierraNL/pyfreshr"
+license=(MIT)
+depends=(python python-aiohttp)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/SierraNL/pyfreshr.git#commit=3484f8006fe4b7bfa8431905f2ff83558854a966")
+sha256sums=('SKIP')
+
+build() {
+  cd pyfreshr
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pyfreshr
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

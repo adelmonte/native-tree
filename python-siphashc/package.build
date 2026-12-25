@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-siphashc
+pkgver=2.9.1
+pkgrel=1
+pkgdesc="Python module (in c) for siphash-2-4"
+arch=(x86_64)
+url="https://github.com/WeblateOrg/siphashc"
+license=(ISC)
+depends=(python)
+makedepends=(python-build python-setuptools python-installer)
+source=("https://github.com/WeblateOrg/siphashc/releases/download/v$pkgver/siphashc-$pkgver.tar.gz")
+b2sums=('896dfa67d1839a60cd3b79342980b40fb12065abffcbf344f5571479c9a8a6ef3815cd57e41ba73a9057c2a3e24c207757b77665631db69ab435423668469e1b')
+
+build() {
+  cd "siphashc-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "siphashc-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/python-siphashc/LICENSE.md"
+}

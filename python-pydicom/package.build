@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=python-pydicom
+pkgver=3.0.2
+pkgrel=1
+pkgdesc="Pure python package for working with DICOM files"
+arch=(any)
+url="https://pydicom.github.io/pydicom/stable/index.html"
+license=(MIT)
+depends=(python python-setuptools)
+makedepends=(python-wheel python-build python-installer python-flit-core)
+optdepends=(
+  'python-numpy: for working with pixel data'
+  'python-pillow: for working with compressed image data'
+)
+source=("https://files.pythonhosted.org/packages/source/p/pydicom/pydicom-$pkgver.tar.gz")
+sha256sums=('5942bfc2d72c6fa4b3b5b62c527f54b7f2355f21d6f5d296df6bb30188df6a4f')
+
+build() {
+  cd pydicom-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pydicom-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

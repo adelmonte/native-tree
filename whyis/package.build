@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=whyis
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="A simple linux troubleshooting utility."
+arch=(x86_64)
+url="https://github.com/xZepyx/whyis"
+license=(MIT)
+depends=(glibc)
+makedepends=(nim git)
+source=("whyis-$pkgver.tar.gz::https://github.com/xZepyx/whyis/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('b5fcba395c457ab42d0259eb8d9c21be25061d42be493f2303a4818e13aa08c2')
+
+build() {
+  cd "whyis-$pkgver"
+  nim c -d:release -o:whyis whyis.nim
+}
+
+package() {
+  cd "whyis-$pkgver"
+  install -Dm755 whyis "$pkgdir/usr/bin/whyis"
+  install -d "$pkgdir/usr/share/whyis"
+  cp -r collectors rules symptoms.db "$pkgdir/usr/share/whyis/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/whyis/LICENSE"
+}

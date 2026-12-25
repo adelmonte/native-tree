@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=lsport
+pkgver=0.3.1
+pkgrel=1
+pkgdesc="A fast and elegant command-line utility for inspecting and managing TCP ports on macOS and Linux"
+arch=(any)
+url="https://github.com/0xBroom/lsport"
+license=(MIT)
+depends=(python python-rich python-psutil python-typer)
+makedepends=(
+  python-setuptools
+  python-wheel
+  python-build
+  python-installer
+  python-hatchling
+)
+conflicts=(python-lsport)
+source=("https://files.pythonhosted.org/packages/source/l/lsport/lsport-$pkgver.tar.gz")
+sha256sums=('4c7e810549c0ff92f19f1e5fc511435452585858161c383f0e6efc7e0d98757f')
+
+build() {
+  cd "lsport-$pkgver/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "lsport-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/lsport/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/lsport/LICENSE"
+}

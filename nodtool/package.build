@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=nodtool
+pkgver=1.4.4
+pkgrel=1
+pkgdesc="CLI tool for reading GameCube and Wii disc images"
+arch=(x86_64)
+url="https://github.com/encounter/nod"
+license=('MIT OR Apache-2.0')
+depends=(glibc libgcc)
+makedepends=(cargo git)
+source=("nod::git+https://github.com/encounter/nod.git#tag=v$pkgver")
+sha256sums=('77a0b2b28bc69c804875bd035f47c33eb21425c7c175bea88670cc300861e151')
+
+prepare() {
+  export CARGO_TARGET_DIR=target
+  export CFLAGS=' -ffat-lto-objects'
+  cd "$srcdir/nod"
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  export CFLAGS=' -ffat-lto-objects'
+  cd "$srcdir/nod"
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  export CFLAGS=' -ffat-lto-objects'
+  cd "$srcdir/nod"
+  cargo test --frozen --all-features
+}
+
+package() {
+  export CARGO_TARGET_DIR=target
+  export CFLAGS=' -ffat-lto-objects'
+  cd "$srcdir/nod"
+  install -Dm755 target/release/nodtool -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/nodtool"
+  install -Dm644 LICENSE* -t "$pkgdir/usr/share/licenses/nodtool"
+}

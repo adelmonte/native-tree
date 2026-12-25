@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-uasiren
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Implements siren.pp.ua API - public wrapper for api.ukrainealarm.com API that returns info about Ukraine air-raid alarms"
+arch=(any)
+url="https://github.com/PaulAnnekov/uasiren"
+license=(MIT)
+depends=(python python-aiohttp)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/PaulAnnekov/uasiren.git#commit=0642567d346af389b7c8e73aa8a04ccf04bcd505")
+sha256sums=('SKIP')
+
+build() {
+  cd uasiren
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd uasiren
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

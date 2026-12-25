@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=runst
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="A dead simple notification daemon"
+arch=(x86_64)
+url="https://github.com/orhun/runst"
+license=(MIT Apache-2.0)
+depends=(cairo dbus glib2 glibc libgcc libxcb pango zstd)
+makedepends=(cargo rust git)
+source=("git+https://github.com/orhun/runst.git#commit=36e4a3269c6e8e793394d122039cb98b18ccfc73")
+sha256sums=('SKIP')
+
+prepare() {
+  cd $pkgname
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd $pkgname
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd $pkgname
+  cargo test --locked --offline
+}
+
+package() {
+  cd $pkgname
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 LICENSE-APACHE LICENSE-MIT -t "$pkgdir/usr/share/licenses/$pkgname"
+}

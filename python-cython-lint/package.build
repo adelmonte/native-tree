@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-cython-lint
+pkgver=0.22.1
+pkgrel=1
+pkgdesc="A tool to lint Cython files"
+arch=(any)
+url="https://github.com/MarcoGorelli/cython-lint"
+license=(MIT)
+depends=(python cython python-tokenize-rt python-pycodestyle)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-wheel
+  python-setuptools
+  python-hatchling
+)
+source=("https://files.pythonhosted.org/packages/source/c/cython-lint/cython_lint-$pkgver.tar.gz")
+sha256sums=('38f0d186e4077a7baa617a874a45131f093253cf4ca2081525dcb2ee80129f57')
+
+build() {
+  cd cython_lint-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd cython_lint-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

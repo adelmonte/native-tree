@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-poetry-dynamic-versioning
+pkgver=1.10.2
+pkgrel=1
+pkgdesc="Plugin for Poetry to enable dynamic versioning based on VCS tags"
+arch=(any)
+url="https://github.com/mtkennerly/poetry-dynamic-versioning"
+license=(MIT)
+depends=(
+  python
+  python-dunamai
+  python-tomlkit
+  python-jinja
+  python-poetry
+  python-cleo
+  python-poetry-core
+  python-packaging
+)
+makedepends=(git python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/p/poetry-dynamic-versioning/poetry_dynamic_versioning-$pkgver.tar.gz")
+sha256sums=('59ab9a0c05702bfcd42f11f8867a6906f685934cbbe897f6e15fe847ff3bd78e')
+
+build() {
+  cd poetry_dynamic_versioning-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd poetry_dynamic_versioning-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

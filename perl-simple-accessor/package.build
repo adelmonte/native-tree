@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=perl-simple-accessor
+pkgver=1.13
+pkgrel=1
+pkgdesc="very simple, light and powerful accessor (via MetaCPAN distribution)"
+arch=(any)
+url="https://metacpan.org/release/Simple-Accessor"
+license=(GPL PerlArtistic)
+depends=(perl)
+options=('!emptydirs' purge)
+source=("https://cpan.metacpan.org/authors/id/A/AT/ATOOMIC/Simple-Accessor-$pkgver.tar.gz")
+sha256sums=('5af6066c7a9f58ab963e36d12052bcc5b20e80ee32f3899ea882a79192882226')
+
+build() {
+  cd "Simple-Accessor-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  perl Makefile.PL
+  make
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "Simple-Accessor-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_USE_DEFAULT=1
+  cd "Simple-Accessor-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+}

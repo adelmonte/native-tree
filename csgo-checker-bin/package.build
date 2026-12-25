@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=csgo-checker-bin
+pkgver=1.4.4
+pkgrel=1
+pkgdesc="Check CS:GO accounts for bans/cooldowns/wins/ranks (bin)"
+arch=(x86_64)
+url="https://github.com/dumbasPL/csgo-checker"
+license=(GPL3)
+depends=(gtk3 libxss nss)
+provides=(csgo-checker)
+conflicts=(csgo-checker)
+noextract=(csgo-checker-bin-1.4.4.tar.gz)
+source=(
+  "csgo-checker-bin-$pkgver.tar.gz::https://github.com/dumbasPL/csgo-checker/releases/download/v$pkgver/csgo-checker_x64-$pkgver.tar.gz"
+  "https://raw.githubusercontent.com/dumbasPL/csgo-checker/v$pkgver/LICENSE"
+  "https://raw.githubusercontent.com/dumbasPL/csgo-checker/v$pkgver/icons/icon.png"
+  "csgo-checker.desktop"
+)
+sha256sums=(
+  '515daf883e67a79e8f971de2805b244e3ffbea3acc1dd5ff89c175ea25caf84a'
+  '3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986'
+  '9b5ed80bc338cd3e637c4893994fe7ec43278b65ecbdf2099348f767f13abc6b'
+  '68562f7036b490993242049a96071636925243586141e8d41fc50cca0b0c5524'
+)
+
+package() {
+  install -d "$pkgdir/opt/csgo-checker"
+  tar xzf "csgo-checker-bin-$pkgver.tar.gz" -C "$pkgdir/opt/csgo-checker" --strip-components=1
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/csgo-checker/csgo-checker "$pkgdir/usr/bin"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/csgo-checker"
+  install -Dm644 "$srcdir/csgo-checker.desktop" -t "$pkgdir/usr/share/applications/"
+  install -Dm644 icon.png "$pkgdir/usr/share/pixmaps/csgo-checker.png"
+}

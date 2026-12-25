@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-udapi
+pkgver=0.5.2
+pkgrel=1
+pkgdesc="Python framework for processing Universal Dependencies data"
+arch=(any)
+url="https://github.com/udapi/udapi-python"
+license=(GPL-3.0-or-later)
+depends=(python python-colorama python-regex python-termcolor)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("python-udapi-$pkgver.tar.gz::https://github.com/udapi/udapi-python/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('7b8f21bfed3bc62a576838251c210ff9de0623c0c51bcee19a3090579c04e947')
+
+prepare() {
+  cd "udapi-python-$pkgver"
+  sed -i 's/packages = {find = {}}/packages = {find = {include = ["udapi", "udapi.*"]}}/' pyproject.toml
+}
+
+build() {
+  cd "udapi-python-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "udapi-python-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-udapi/LICENSE"
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-aiohttp-oauthlib
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="oauthlib for aiohttp clients"
+arch=(any)
+url="https://git.sr.ht/~whynothugo/aiohttp-oauthlib"
+license=(ISC)
+depends=(python-aiohttp python-oauthlib)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools-scm
+  python-wheel
+  python-setuptools
+)
+source=("https://files.pythonhosted.org/packages/source/a/aiohttp-oauthlib/aiohttp-oauthlib-$pkgver.tar.gz")
+sha256sums=('893cd1a59ddd0c2e4e980e3a544f9710b7c4ffb9e27b4cd038b51fe1d70393b7')
+
+build() {
+  cd aiohttp-oauthlib-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd aiohttp-oauthlib-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENCE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-htmltools
+pkgver=0.7.0
+pkgrel=1
+pkgdesc="Tools for creating, manipulating, and writing HTML from Python"
+arch=(any)
+url="https://github.com/posit-dev/py-htmltools"
+license=(MIT)
+depends=(ipython 'python-packaging>=20.9' python-typing_extensions python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+checkdepends=(python-pytest-xdist 'python-pytest>=6.2.4' 'python-syrupy>=4.6.0')
+source=("python-htmltools-$pkgver.tar.gz::https://github.com/posit-dev/py-htmltools/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('d10efba3976c3154460ebbcf5652c2dc53ca5e9760db923742c7720c70c2aed3d5982d22eeefa97d62da75e405e56e7e60201c92652e49bd68e7eb29ede34c0d')
+
+build() {
+  cd "py-htmltools-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "py-htmltools-$pkgver"
+  pytest
+}
+
+package() {
+  cd "py-htmltools-$pkgver"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-htmltools/LICENSE"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

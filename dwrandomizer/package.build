@@ -1,0 +1,55 @@
+# Maintainer: adelmonte
+
+pkgname=dwrandomizer
+pkgver=3.0.3
+pkgrel=1
+pkgdesc="A Randomizer for Dragon Warrior for NES"
+arch=(x86_64)
+url="http://dwrandomizer.com"
+license=(MIT)
+depends=(electron)
+makedepends=(emscripten ed)
+source=("dwrandomizer-$pkgver.tar.gz::https://github.com/mcgrew/dwrandomizer/archive/$pkgver.tar.gz")
+sha256sums=('99068bc40d3f2cbe2fcb4e098bef0b4e8972b4150ed4aaf0c7a0b277c7d7c024')
+
+prepare() {
+  cd "dwrandomizer-$pkgver"
+  mkdir -p build cli-build
+}
+
+build() {
+  cd "dwrandomizer-$pkgver/build"
+  CFLAGS='-O2 -pipe -fno-stack-protector -fno-plt' LDFLAGS=-Wl,-O1 cmake -DRELEASE=1 \
+    -DCMAKE_TOOLCHAIN_FILE=/usr/lib/emscripten/cmake/Modules/Platform/Emscripten.cmake ..
+  make
+  cd "$srcdir/dwrandomizer-$pkgver/cli-build"
+  cmake -DRELEASE=1 ..
+  make
+}
+
+package() {
+  install -d "$pkgdir/usr/share/dwrandomizer"
+  install -d "$pkgdir/usr/bin/"
+  cd "$srcdir/dwrandomizer-$pkgver/electron"
+  cp -Lr * "$pkgdir/usr/share/dwrandomizer"
+  echo -e '#!/bin/sh\n\nelectron /usr/share/dwrandomizer' > "$pkgdir/usr/bin/dwrandomizer"
+  chmod +x "$pkgdir/usr/bin/dwrandomizer"
+  cd "$srcdir/dwrandomizer-$pkgver/cli-build"
+  mv dwrandomizer dwrandomizer-cli
+  install -Dm755 dwrandomizer-cli -t "$pkgdir/usr/bin/"
+  install -Dm755 "$srcdir/dwrandomizer-$pkgver/LICENSE" -t "$pkgdir/usr/share/licenses/dwrandomizer/"
+  install -Dm755 "$srcdir/dwrandomizer-$pkgver/resources/dwrandomizer.desktop" -t \
+    "$pkgdir/usr/share/applications/"
+  install -Dm755 -T "$srcdir/dwrandomizer-$pkgver/electron/build/icons/icon_512x512.png" \
+    "$pkgdir/usr/share/icons/512x512/dwrandomizer.png"
+  install -Dm755 -T "$srcdir/dwrandomizer-$pkgver/electron/build/icons/icon_256x256.png" \
+    "$pkgdir/usr/share/icons/256x256/dwrandomizer.png"
+  install -Dm755 -T "$srcdir/dwrandomizer-$pkgver/electron/build/icons/icon_128x128.png" \
+    "$pkgdir/usr/share/icons/128x128/dwrandomizer.png"
+  install -Dm755 -T "$srcdir/dwrandomizer-$pkgver/electron/build/icons/icon_64x64.png" \
+    "$pkgdir/usr/share/icons/64x64/dwrandomizer.png"
+  install -Dm755 -T "$srcdir/dwrandomizer-$pkgver/electron/build/icons/icon_32x32.png" \
+    "$pkgdir/usr/share/icons/32x32/dwrandomizer.png"
+  install -Dm755 -T "$srcdir/dwrandomizer-$pkgver/electron/build/icons/icon_16x16.png" \
+    "$pkgdir/usr/share/icons/16x16/dwrandomizer.png"
+}

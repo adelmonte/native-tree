@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=scream_cypher
+pkgver=1.0.2
+pkgrel=1
+pkgdesc="Encrypt and decrypt messages using the scream cypher"
+arch=(x86_64)
+url="https://github.com/icorbrey/scream_cypher"
+license=(MIT Apache-2.0)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("scream_cypher-$pkgver.tar.gz::https://github.com/icorbrey/scream_cypher/archive/v$pkgver.tar.gz")
+sha256sums=('672644e96d61754f869712474f0f42ee44eee1c67d6003dfa6ed67c7a7df17f5')
+
+prepare() {
+  cd "scream_cypher-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "scream_cypher-$pkgver"
+  cargo build --release --frozen
+}
+
+check() {
+  cd "scream_cypher-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "scream_cypher-$pkgver"
+  install -Dm755 target/release/scream "$pkgdir/usr/bin/scream_cypher"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/scream_cypher"
+  install -Dm644 LICENSE-MIT -t "$pkgdir/usr/share/licenses/scream_cypher"
+}

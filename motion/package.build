@@ -7,7 +7,11 @@ pkgdesc="Monitor and record video signals from many types of cameras"
 arch=(x86_64)
 license=('GPL')
 url="https://motion-project.github.io"
-depends=('sqlite' 'ffmpeg' 'libmicrohttpd' 'libwebp' 'mariadb-libs')
+choices=('+webp: WebP pictures'
+         '+ffmpeg: sound and video through FFmpeg'
+         'postgres: PostgreSQL databases'
+         'mysql: MariaDB and MySQL databases')
+depends=('sqlite' $(pick ffmpeg 'ffmpeg') 'libmicrohttpd' $(pick webp 'libwebp') 'mariadb-libs' $(pick postgres postgresql-libs))
 optdepends=('gettext: native language support')
 backup=('etc/motion/motion.conf')
 source=("$pkgname-$pkgver.tar.gz::https://github.com/Motion-Project/motion/archive/release-$pkgver.tar.gz"
@@ -23,11 +27,11 @@ build() {
   cd $pkgname-release-$pkgver
   autoreconf -fi
   ./configure --prefix=/usr \
-    --without-pgsql \
-    --without-mysql \
+    $(pick postgres --with-pgsql --without-pgsql) \
+    $(pick mysql --with-mysql --without-mysql) \
     --sysconfdir=/etc \
-    --with-ffmpeg \
-    --with-webp
+    $(pick ffmpeg --with-ffmpeg --without-ffmpeg) \
+    $(pick webp --with-webp --without-webp)
   make
 }
 

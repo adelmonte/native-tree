@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=narwhal
+pkgver=2.3.0
+pkgrel=1
+pkgdesc="TUI database client with a built-in MCP server"
+arch=(x86_64)
+url="https://github.com/Nonanti/narwhal"
+license=(MIT Apache)
+depends=(gcc-libs)
+makedepends=(cargo cmake clang)
+source=("narwhal-$pkgver.tar.gz::https://github.com/Nonanti/narwhal/archive/v$pkgver.tar.gz")
+sha256sums=('e48071d1b9b5befebbb50a6d29c56817149b0623618ea6e85600b42c948cc4f7')
+
+prepare() {
+  cd "narwhal-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "narwhal-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --bin narwhal
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "narwhal-$pkgver"
+  cargo test --frozen --workspace --release
+}
+
+package() {
+  cd "narwhal-$pkgver"
+  install -Dm755 target/release/narwhal "$pkgdir/usr/bin/narwhal"
+  install -Dm644 LICENSE-MIT "$pkgdir/usr/share/licenses/narwhal/LICENSE-MIT"
+  install -Dm644 LICENSE-APACHE "$pkgdir/usr/share/licenses/narwhal/LICENSE-APACHE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/narwhal/README.md"
+}

@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=tcpstat
+pkgver=1.5
+pkgrel=1
+pkgdesc="Network interface statistics, with output similar to vmstat(8)"
+arch=(x86_64)
+url="https://frenchfries.net/paul/tcpstat"
+license=(BSD)
+depends=(libpcap)
+source=("tcpstat-$pkgver.tar.gz::https://frenchfries.net/paul/tcpstat/tcpstat-$pkgver.tar.gz")
+sha256sums=('46fde9458cc5678264b0c5f2197f84ada9101951197fdeec5f04b0801fcff0ba')
+
+prepare() {
+  cd "tcpstat-$pkgver"
+  ./configure --prefix=/usr --mandir=/usr/share/man/
+}
+
+build() {
+  cd "tcpstat-$pkgver"
+  make CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS"
+}
+
+package() {
+  cd "tcpstat-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/tcpstat/"
+}

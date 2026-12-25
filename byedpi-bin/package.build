@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=byedpi-bin
+pkgver=0.17.3
+pkgrel=1
+pkgdesc="Bypass DPI"
+arch=(x86_64)
+url="https://github.com/hufrea/byedpi"
+license=(MIT)
+provides=(byedpi)
+conflicts=(byedpi)
+backup=(etc/byedpi.conf)
+source=(
+  "byedpi-$pkgver.tar.gz::https://github.com/hufrea/byedpi/archive/v$pkgver/byedpi-bin-$pkgver.tar.gz"
+  "https://github.com/hufrea/byedpi/releases/download/v$pkgver/byedpi-17.3-x86_64.tar.gz"
+)
+b2sums=(
+  '778444e7918d2987b076e6fbb9fe43921e5d7cd837d62acb05e6bd099d63eef0cad5163644016476b2b90422e02c0337d6c0a8c60aa3e502b87115e72b687480'
+  '69cd3e5bdee389d699026b91e8409601647d80e40bb3f2db37504269041c99734b722f13747b6b16519320b7c5829383f47bd9cd3399d8b975c6603ed5791ebc'
+)
+
+prepare() {
+  sed -i 's|ciadpi|/usr/bin/ciadpi|' "byedpi-$pkgver/dist/linux/byedpi.service"
+}
+
+package() {
+  install -Dm755 ciadpi-x86_64 "$pkgdir/usr/bin/ciadpi"
+  cd "byedpi-$pkgver"
+  install -Dm644 dist/linux/byedpi.conf -t "$pkgdir/etc/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/byedpi-bin/"
+}

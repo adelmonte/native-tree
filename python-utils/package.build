@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-utils
+pkgver=4.2.2
+pkgrel=1
+pkgdesc="A module with some convenient utilities not included with the standard Python install"
+arch=(any)
+url="https://github.com/WoLpH/python-utils"
+license=(BSD-3-Clause)
+depends=(python python-typing_extensions)
+makedepends=(git python-build python-installer python-uv-build)
+optdepends=('python-loguru: for logging support')
+source=("https://files.pythonhosted.org/packages/source/p/python-utils/python_utils-$pkgver.tar.gz")
+sha256sums=('6c51c46e600c67ad5f16c4205ba875ced4372e560561c5aa3cf52ff1d4657471')
+
+build() {
+  cd python_utils-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd python_utils-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

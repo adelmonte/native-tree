@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgname=perl-text-layout
+pkgver=0.045
+pkgrel=1
+pkgdesc="Pango style markup formatting"
+arch=(any)
+url="https://metacpan.org/pod/Text::Layout"
+license=(Artistic-2.0)
+depends=(perl-pdf-api2 perl-object-pad)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/J/JV/JV/Text-Layout-$pkgver.tar.gz")
+sha512sums=('f7fc0b01ccd2d6dc856ec7b24a689ffdeb15569fa65feec6ac8af29060d59aa61b65da77046ec91abde982984ac9909f2c5fd5ab650442412f48443e530001b2')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Text-Layout-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Text-Layout-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "Text-Layout-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

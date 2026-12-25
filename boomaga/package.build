@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=boomaga
+pkgver=3.9.3
+pkgrel=1
+pkgdesc="Virtual printer for viewing a document before printing it out using the physical printer"
+arch=(x86_64)
+url="https://www.boomaga.org/"
+license=(GPL-2.0-only LGPL-2.1+)
+depends=(cups glibc hicolor-icon-theme libcups libgcc libstdc++ poppler qt6-base zlib)
+makedepends=(cmake git qt6-tools)
+source=("git+https://github.com/Boomaga/boomaga.git#tag=v$pkgver")
+sha256sums=('556c2afd4cc51ad573afd967f8f9d1cccd3e384573077e2b60bf098eb2b44c61')
+
+build() {
+  export LANG=C.UTF-8
+  export LC_ALL=C.UTF-8
+  export CFLAGS=' -w'
+  export CXXFLAGS=' -w'
+  cmake -B build -S boomaga -Wno-author -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build --parallel
+}
+
+package() {
+  export LANG=C.UTF-8
+  export LC_ALL=C.UTF-8
+  DESTDIR="$pkgdir" cmake --install build
+}

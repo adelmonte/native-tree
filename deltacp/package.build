@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=deltacp
+pkgver=0.2.8
+pkgrel=1
+pkgdesc="A copy tool designed for incremental backup of block devices by utilizing reflink (CoW)"
+arch=(x86_64)
+url="https://codeberg.org/sharow/deltacp"
+license=(MIT)
+depends=(xxhash)
+makedepends=(scdoc)
+optdepends=(
+  'python: for a inspectextents script that provides shared-extent analysis'
+  'thin-provisioning-tools: CBT support (dm-era and thin-provisioning)'
+)
+options=(zipman)
+source=("deltacp-$pkgver.tar.gz::https://codeberg.org/sharow/deltacp/archive/v$pkgver.tar.gz")
+sha256sums=('92d8bb2082f2313174870252ff13377c50b36ed68650258f901b9c961afdcfcf')
+
+build() {
+  cd deltacp
+  make all
+}
+
+package() {
+  cd deltacp
+  install -Dm755 deltacp -t "$pkgdir/usr/bin/"
+  install -Dm755 inspectextents -t "$pkgdir/usr/bin/"
+  install -Dm644 deltacp.1 -t "$pkgdir/usr/share/man/man1/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/deltacp/"
+}

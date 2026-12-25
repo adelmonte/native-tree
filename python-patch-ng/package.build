@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-patch-ng
+pkgver=1.19.1
+pkgrel=1
+pkgdesc="Python library to parse and apply unified diffs (new generation)"
+arch=(any)
+url="https://github.com/conan-io/python-patch-ng/"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/p/patch-ng/patch_ng-$pkgver.tar.gz")
+sha256sums=('036a3cc00134ec53f37e92333958ee75e117f2e62a5ec2b85c7122e5e815c29e')
+
+build() {
+  cd patch_ng-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd patch_ng-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

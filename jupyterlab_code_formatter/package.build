@@ -1,0 +1,57 @@
+# Maintainer: adelmonte
+
+pkgname=jupyterlab_code_formatter
+pkgver=3.1.0
+pkgrel=1
+pkgdesc="A universal code formatter for JupyterLab."
+arch=(any)
+url="https://jupyterlab-code-formatter.readthedocs.io/"
+license=(MIT)
+depends=(
+  python
+  jupyterlab
+  jupyter-lsp
+  python-fqdn
+  python-rfc3986-validator
+  python-rfc3339-validator
+  python-webcolors
+  python-uri-template
+  python-jsonpointer
+  python-isoduration
+  python-types-python-dateutil
+  python-terminado
+  python-debugpy
+)
+makedepends=(
+  python-build
+  python-hatch-jupyter-builder
+  python-hatch-nodejs-version
+  python-installer
+)
+optdepends=(
+  'astyle: formatting of C, C++, C# and Java code'
+  'autopep8: PEP8 compliant formatting of Python code using pycodestyle'
+  'python-black: PEP8 compliant formatting of Python code with Black'
+  'python-isort: sort imports in Python code'
+  'python-ruff: Python formatting using Ruff'
+  'r-formatr: automatic formatting of R code'
+  'r-styler: R code formatting with Styler'
+  'rust: formatting of Rust code'
+  'scalafmt: Scala code formatting'
+  'yapf: Python code formatting'
+)
+source=("https://files.pythonhosted.org/packages/source/j/jupyterlab_code_formatter/jupyterlab_code_formatter-$pkgver.tar.gz")
+sha256sums=('6d28a0f7e1a7013f35e1c7f47c09e21f56a2947e5760a5abbb792696fdb27023')
+
+build() {
+  cd "jupyterlab_code_formatter-$pkgver"
+  python -m build --wheel --no-isolation -x
+}
+
+package() {
+  cd "jupyterlab_code_formatter-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  mv "$pkgdir/usr/etc" "$pkgdir"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/jupyterlab_code_formatter/LICENSE"
+  rm -rf "$pkgdir/usr/lib/python"*/site-packages/jupyterlab_code_formatter/tests
+}

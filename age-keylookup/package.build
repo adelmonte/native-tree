@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=age-keylookup
+pkgver=0.11.0
+pkgrel=1
+pkgdesc="Tool to look up age public keys from a keyserver"
+arch=(x86_64)
+url="https://github.com/FiloSottile/torchwood"
+license=(BSD-3-Clause)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/FiloSottile/torchwood.git#commit=a2a35f70c3c6373d9efaf0811d4e7236c5308979")
+sha256sums=('SKIP')
+
+prepare() {
+  cd torchwood
+  go mod download -modcacherw
+}
+
+build() {
+  cd torchwood
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./cmd/age-keylookup
+}
+
+package() {
+  cd torchwood
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

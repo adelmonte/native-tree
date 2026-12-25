@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=etcher-cli-bin
+pkgver=1.4.9
+pkgrel=1
+pkgdesc="Burn images to SD cards & USB drives, safe & easy"
+arch=(x86_64)
+url="http://www.etcher.io/"
+license=(Apache)
+depends=(gcc-libs)
+provides=(etcher-cli)
+conflicts=(etcher-cli etcher-cli-git)
+options=('!strip')
+noextract=(etcher-cli-bin-1.4.9-x86_64.tar.gz)
+source=("etcher-cli-bin-$pkgver-x86_64.tar.gz::https://github.com/balena-io/etcher/releases/download/v$pkgver/balena-etcher-cli-$pkgver-linux-x64.tar.gz")
+sha256sums=('67d1173fdf7c4c528f4027147463597cffdef9d50ddcf0c74c9651685b1c451e')
+
+prepare() {
+  mkdir -p "etcher-cli-bin-$pkgver-x86_64"
+  bsdtar --strip-components 1 -zxf "etcher-cli-bin-$pkgver-x86_64.tar.gz" -C "etcher-cli-bin-$pkgver-x86_64"
+}
+
+package() {
+  install -d "$pkgdir/opt"
+  cp -ra "etcher-cli-bin-$pkgver-x86_64" "$pkgdir/opt/etcher-cli"
+  install -d "$pkgdir/usr/bin"
+  ln -snf /opt/etcher-cli/balena-etcher "$pkgdir/usr/bin/etcher-cli"
+}

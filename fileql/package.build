@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=fileql
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="An interactive CLI application that implements a custom DSL for querying and manipulating files"
+arch=(x86_64)
+url="https://github.com/bigsparsh/fileql"
+license=(MIT)
+depends=(glibc gcc-libs)
+makedepends=(cargo rust)
+source=("fileql-$pkgver.tar.gz::https://github.com/bigsparsh/fileql/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('dba73c92c580de6f493c8489fd9c0276f7b2c7c9251d720cf0765784719eb785')
+
+prepare() {
+  cd "fileql-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "fileql-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "fileql-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "fileql-$pkgver"
+  install -Dm755 target/release/fileql -t "$pkgdir/usr/bin/"
+}

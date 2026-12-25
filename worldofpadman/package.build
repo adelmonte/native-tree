@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=worldofpadman
+pkgver=1.7.0
+pkgrel=1
+pkgdesc="Cartoon-style multiplayer first-person shooter"
+arch=(x86_64)
+url="https://worldofpadman.net/en/"
+license=(GPL custom)
+depends=(curl libogg libvorbis mesa openal sdl)
+makedepends=(unzip)
+source=(
+  "https://github.com/PadWorld-Entertainment/worldofpadman/releases/download/v$pkgver/wop-$pkgver-unified.zip"
+  "worldofpadman.desktop"
+)
+sha256sums=(
+  '2eb94c0d98dadc70ce0f2e87780280cdbffd4a838b267f523835dc91bed30714'
+  '8d99702ee5255f5ea253aaf12d78f5056e0814bcc727ba2350021fb81fbad60b'
+)
+
+package() {
+  install -Dm755 wop.x86_64 "$pkgdir//usr/share/worldofpadman/wop.bin"
+  install -Dm755 wopded.x86_64 "$pkgdir//usr/share/worldofpadman/wopded.bin"
+  install -Dm755 renderer_opengl2_x86_64.so "$pkgdir//usr/share/worldofpadman/renderer_opengl2_x86_64.so"
+  install -Dm755 renderer_opengl1_x86_64.so "$pkgdir//usr/share/worldofpadman/renderer_opengl1_x86_64.so"
+  printf '%s\n' '#!/bin/bash' 'cd /usr/share/worldofpadman && exec ./wop.bin "$@"' > wop.sh
+  printf '%s\n' '#!/bin/bash' 'cd /usr/share/worldofpadman && exec ./wopded.bin "$@"' > wopded.sh
+  install -Dm755 wop.sh "$pkgdir/usr/bin/wop"
+  install -Dm755 wopded.sh "$pkgdir/usr/bin/wopded"
+  cp --recursive wop "$pkgdir//usr/share/worldofpadman/wop"
+  cp --recursive XTRAS "$pkgdir//usr/share/worldofpadman/XTRAS"
+  install -Dm755 XTRAS/wop.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/wop.svg"
+  install -Dm755 "$srcdir/worldofpadman.desktop" "$pkgdir/usr/share/applications/worldofpadman.desktop"
+}

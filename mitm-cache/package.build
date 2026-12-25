@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=mitm-cache
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="MITM caching proxy for use in nixpkgs"
+arch=(x86_64)
+url="https://github.com/chayleaf/mitm-cache#readme"
+license=(MIT)
+depends=(glibc zstd)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/chayleaf/mitm-cache.git#commit=382b8226927c4f218f0d920e3903c7e68f78cc6a")
+sha256sums=('SKIP')
+
+prepare() {
+  cd mitm-cache
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd mitm-cache
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd mitm-cache
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=python-jose
+pkgver=3.5.0
+pkgrel=1
+pkgdesc="A JOSE implementation in Python"
+arch=(any)
+url="https://github.com/mpdavis/python-jose"
+license=(MIT)
+depends=(python-ecdsa python-pyasn1 python-rsa)
+makedepends=(git python-setuptools python-build python-installer python-wheel)
+optdepends=(
+  'python-cryptography: one option for better performance'
+  'python-pycryptodome: one option for better performance'
+)
+source=("https://files.pythonhosted.org/packages/source/p/python-jose/python_jose-$pkgver.tar.gz")
+sha256sums=('fb4eaa44dbeb1c26dcc69e4bd7ec54a1cb8dd64d3b4d81ef08d90ff453f2b01b')
+
+build() {
+  cd python_jose-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd python_jose-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

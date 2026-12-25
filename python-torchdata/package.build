@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-torchdata
+pkgver=0.11.0
+pkgrel=1
+pkgdesc="Iterative enhancement to the PyTorch torch.utils.data.DataLoader and torch.utils.data.Dataset/IterableDataset"
+arch=(any)
+url="https://github.com/meta-pytorch/data"
+license=(BSD-3-Clause)
+depends=(python python-requests python-urllib3)
+makedepends=(
+  python-cmake
+  python-ninja
+  python-setuptools
+  python-pytorch
+  git
+  python-build
+  python-installer
+)
+source=("git+https://github.com/meta-pytorch/data.git#commit=377e64c1be69a9be6649d14c9e3664070323e464")
+sha256sums=('SKIP')
+
+build() {
+  cd data
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd data
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

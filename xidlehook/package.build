@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=xidlehook
+pkgver=0.10.0
+pkgrel=1
+pkgdesc="xautolock rewrite in Rust, with a few extra features"
+arch=(x86_64)
+url="https://gitlab.com/jD91mZM2/xidlehook"
+license=(MIT)
+depends=(libpulse libxcb)
+makedepends=(rust libx11 python)
+source=("https://gitlab.com/jD91mZM2/xidlehook/-/archive/$pkgver/xidlehook-$pkgver.tar.gz")
+sha256sums=('66751b78c5174c0e430d9becd749771d593f388db348514d8c3256670dc77cd8')
+
+prepare() {
+  cd "xidlehook-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "xidlehook-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  cd "xidlehook-$pkgver"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/xidlehook/LICENSE"
+  install -Dm755 target/release/xidlehook{,-client} -t "$pkgdir/usr/bin"
+}

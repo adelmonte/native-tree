@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=tuxfans
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Fan curve controller for TUXEDO laptops"
+arch=(x86_64)
+url="https://github.com/Okazakee/tuxfans"
+license=(MIT)
+makedepends=(rust)
+source=("tuxfans-$pkgver.tar.gz::https://github.com/Okazakee/tuxfans/archive/v$pkgver.tar.gz")
+sha256sums=('bfaa4adcf32b18628b7055123b0236c81904da03de6f1a036294c805bc3fa4fc')
+
+prepare() {
+  cd "tuxfans-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "tuxfans-$pkgver"
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd "tuxfans-$pkgver"
+  install -Dm755 target/release/tuxfans "$pkgdir/usr/bin/tuxfans"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/tuxfans/LICENSE"
+}

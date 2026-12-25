@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=lethe
+pkgver=1.5.0
+pkgrel=1
+pkgdesc="Tool to wipe drives in a secure way"
+arch=(x86_64)
+url="https://github.com/kostassoid/lethe"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/kostassoid/lethe.git#commit=8b888092ac86e47aeb9e127030d2811dff587928")
+sha256sums=('SKIP')
+
+prepare() {
+  cd lethe
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd lethe
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd lethe
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

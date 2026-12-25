@@ -7,18 +7,22 @@ pkgdesc='Screen saver and locker for the X Window System'
 url='https://www.jwz.org/xscreensaver/'
 arch=(x86_64)
 license=(LicenseRef-XScreenSaver)
+choices=('systemd: report to systemd and its log'
+         '+gtk: a GTK window or theme'
+         '+jpeg: JPEG pictures'
+         '+opengl: draw with OpenGL')
 depends=(
   libglvnd-glx
   at-spi2-core
   gdk-pixbuf2
   glib2
   glibc
-  glu
-  gtk3
+  $(pick opengl glu)
+  $(pick gtk gtk3)
   libcrypt.so
-  libglvnd
-  libjpeg-turbo
-  libjpeg.so
+  $(pick opengl libglvnd)
+  $(pick jpeg libjpeg-turbo)
+  $(pick jpeg libjpeg.so)
   libpam.so
   libx11
   libxcrypt
@@ -36,6 +40,7 @@ depends=(
   wayland
   xdg-utils
   xorg-appres
+  $(pick systemd systemd-libs)
 )
 makedepends=(
   bc
@@ -66,12 +71,12 @@ build() {
     --without-setuid-hacks \
     --with-pam \
     --with-login-manager \
-    --with-gtk \
-    --with-gl \
+    $(pick gtk --with-gtk --without-gtk) \
+    $(pick opengl --with-gl --without-gl) \
     --without-gle \
     --with-pixbuf \
-    --with-jpeg \
-    --without-systemd
+    $(pick jpeg --with-jpeg --without-jpeg) \
+    $(pick systemd --with-systemd --without-systemd)
   make
 }
 

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=newsraft
+pkgver=0.38
+pkgrel=1
+pkgdesc="Feed reader with text-based user interface"
+arch=(x86_64)
+url="https://codeberg.org/newsraft/newsraft"
+license=(ISC)
+depends=(sqlite curl expat gumbo-parser)
+source=("https://codeberg.org/newsraft/newsraft/archive/newsraft-$pkgver.tar.gz")
+sha256sums=('60da202448e104687c429a6d7b227ec7d038f7b906001dda594c78847efcc378')
+
+build() {
+  cd newsraft
+  make
+}
+
+package() {
+  cd newsraft
+  make DESTDIR="$pkgdir" PREFIX=/usr install EXAMPLES_DIR=/usr/share/doc/newsraft/example
+  make DESTDIR="$pkgdir" PREFIX=/usr install-desktop
+  install -Dm644 doc/changes.md "$pkgdir/usr/share/doc/newsraft/changes.md"
+}

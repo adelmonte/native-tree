@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=dataplaneapi-bin
+pkgver=3.2.4
+pkgrel=1
+pkgdesc="HAProxy Data Plane API"
+arch=(x86_64)
+url="https://github.com/haproxytech/dataplaneapi"
+license=(Apache-2.0)
+depends=(haproxy)
+makedepends=(binutils)
+provides=(dataplaneapi)
+source=("dataplaneapi_${pkgver}.deb::https://github.com/haproxytech/dataplaneapi/releases/download/v${pkgver}/dataplaneapi_${pkgver}_linux_amd64.deb")
+sha256sums=('d9543599f3cd0de5b77d49605da894227cea5c40c48746776662fa093e2f98a9')
+
+prepare() {
+  ar x "$srcdir/dataplaneapi_$pkgver.deb"
+  tar xf data.tar.gz
+}
+
+package() {
+  install -d "$pkgdir/etc/haproxy/dataplane"
+  install -Dm644 "$srcdir/etc/dataplaneapi/dataplaneapi.yml" "$pkgdir/etc/dataplaneapi/dataplaneapi.yml"
+  install -Dm644 "$srcdir/etc/logrotate.d/dataplaneapi" "$pkgdir/etc/logrotate.d/dataplaneapi"
+  install -Dm644 "$srcdir/etc/default/dataplaneapi" "$pkgdir/etc/default/dataplaneapi"
+  install -Dm755 "$srcdir/usr/sbin/dataplaneapi" "$pkgdir/usr/bin/dataplaneapi"
+}

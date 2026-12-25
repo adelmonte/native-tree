@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=r-ompbam
+pkgver=1.18.0
+pkgrel=1
+pkgdesc="C++ Library for OpenMP-based multi-threaded sequential profiling of Binary Alignment Map (BAM) files"
+arch=(any)
+url="https://bioconductor.org/packages/ompBAM"
+license=(MIT)
+depends=(r-rcpp)
+optdepends=(
+  r-desc
+  r-devtools
+  r-knitr
+  r-rcppprogress
+  r-rmarkdown
+  r-roxygen2
+  r-testthat
+  r-usethis
+)
+source=("https://bioconductor.org/packages/release/bioc/src/contrib/ompBAM_$pkgver.tar.gz")
+b2sums=('dc7485be8733bbc89795e91e4f31249e3629c29518bffcb1d460c894ec48fc3ab5f5547f585e84e32fc407681fa4f7d6f6437239559e2231be0a9e2443327337')
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build ompBAM
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/ompBAM "$pkgdir/usr/lib/R/library"
+  install -d "$pkgdir/usr/share/licenses/r-ompbam"
+  ln -s /usr/lib/R/library/ompBAM/LICENSE "$pkgdir/usr/share/licenses/r-ompbam"
+}

@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-testscenarios
+pkgver=0.7.0
+pkgrel=1
+pkgdesc="Testscenarios, a pyunit extension for dependency injection"
+arch=(any)
+url="https://github.com/testing-cabal/testscenarios"
+license=(Apache-2.0 BSD-3-Clause)
+depends=(python-testtools)
+makedepends=(
+  git
+  python-build
+  python-hatchling
+  python-hatch-vcs
+  python-installer
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/t/testscenarios/testscenarios-$pkgver.tar.gz")
+sha256sums=('da185ee316d877021beb6395f2d80ced22a99c2876c42d54994e3bad3c3daf4d')
+
+build() {
+  cd testscenarios-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd testscenarios-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}

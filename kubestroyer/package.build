@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=kubestroyer
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Kubernetes exploitation tool"
+arch=(x86_64)
+url="https://github.com/Rolix44/Kubestroyer"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/Rolix44/Kubestroyer.git#commit=74b074ead72462ed92cada902e42fc75c1d3b43a")
+sha256sums=('SKIP')
+
+prepare() {
+  cd Kubestroyer
+  go mod download -modcacherw
+}
+
+build() {
+  cd Kubestroyer
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd Kubestroyer
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

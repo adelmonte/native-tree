@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=cal_nongli
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="Chinese lunar calendar CLI: inspect a day or a month with lunar days, ganzhi, solar terms and traditional festivals"
+arch=(x86_64)
+url="https://crates.io/crates/cal_nongli"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("cal_nongli-$pkgver.tar.gz::https://static.crates.io/crates/cal_nongli/cal_nongli-$pkgver.crate")
+sha256sums=('b42408d19541bcecc8c9841ba266bf6ce9b867bdbd07f6b1e32333197fe89780')
+
+prepare() {
+  cd "cal_nongli-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "cal_nongli-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "cal_nongli-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "cal_nongli-$pkgver"
+  install -Dm755 target/release/date_nongli target/release/cal_nongli -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/cal_nongli/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/cal_nongli/README.md"
+}

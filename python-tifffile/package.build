@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-tifffile
+pkgver=2026.12.12
+pkgrel=1
+pkgdesc="Read and write TIFF files"
+arch=(any)
+url="https://github.com/cgohlke/tifffile"
+license=(BSD-3-Clause)
+depends=(python python-numpy)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=(
+  'python-fsspec: for opening ReferenceFileSystem files'
+  'python-imagecodecs: for encoding or decoding LZW, JPEG, etc. compressed segments'
+  'python-lxml: for validating and printing XML'
+  'python-matplotlib: for plotting'
+  'python-zarr: for opening Zarr stores'
+  'tk: for Tkinter file open dialog'
+)
+source=("https://files.pythonhosted.org/packages/source/t/tifffile/tifffile-$pkgver.tar.gz")
+sha256sums=('6a1aa48dafab2a1308d81a7ae87b4a8ba5a72fea38aa49dfdc7c92a3a6e7c85d')
+
+build() {
+  cd tifffile-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd tifffile-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

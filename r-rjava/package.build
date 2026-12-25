@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=r-rjava
+pkgver=1.0.18
+_pkgver=1.0-18
+pkgrel=1
+pkgdesc="Use Java from R"
+arch=('x86_64')
+url="https://cran.r-project.org/package=rJava"
+license=('LGPL-2.1-only')
+depends=('java-runtime' 'r')
+makedepends=('java-environment' 'patchelf')
+source=("https://cran.r-project.org/src/contrib/rJava_$_pkgver.tar.gz")
+sha256sums=('a4db39f39cdb05dbfa667ea6e4db9fd3402f395d9ec1a50a18d0397927f1f552')
+
+build() {
+  local java=/usr/lib/jvm/default
+  export JAVA_HOME=$java JAR=$java/bin/jar JAVA=$java/bin/java JAVAC=$java/bin/javac
+  export JAVA_CPPFLAGS="-I$java/include -I$java/include/linux"
+  export JAVA_LIBS="-L$java/lib/server -ljvm" JAVA_LD_LIBRARY_PATH=$java/lib/server
+  export LD_LIBRARY_PATH=$java/lib/server
+  mkdir -p build
+  R CMD INSTALL -l build rJava
+  # It has to find Java's library whichever Java is the default.
+  patchelf --set-rpath "$java/lib/server" build/rJava/libs/rJava.so
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/rJava "$pkgdir/usr/lib/R/library/"
+}

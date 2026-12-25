@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-docstring-parser
+pkgver=0.18.0
+pkgrel=1
+pkgdesc="Parse Python docstrings in reST, Google and Numpydoc format"
+arch=(any)
+url="https://github.com/rr-/docstring_parser"
+license=(MIT)
+depends=(python)
+makedepends=(git python-build python-hatchling python-installer)
+source=("https://files.pythonhosted.org/packages/source/d/docstring-parser/docstring_parser-$pkgver.tar.gz")
+sha256sums=('292510982205c12b1248696f44959db3cdd1740237a968ea1e2e7a900eeb2015')
+
+build() {
+  cd docstring_parser-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd docstring_parser-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/$pkgname"
+}

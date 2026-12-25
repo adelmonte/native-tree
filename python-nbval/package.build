@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=python-nbval
+pkgver=0.11.0
+pkgrel=1
+pkgdesc="A py.test plugin to validate Jupyter notebooks"
+arch=(any)
+url="https://github.com/computationalmodelling/nbval"
+license=(BSD-3-Clause)
+depends=(
+  python-pytest
+  python-jupyter_client
+  jupyter-nbformat
+  python-ipykernel
+  python-coverage
+)
+makedepends=(
+  git
+  python-build
+  python-nbdime
+  python-installer
+  python-setuptools
+  python-wheel
+)
+optdepends=('python-nbdime: for --nbdime option')
+source=("https://files.pythonhosted.org/packages/source/n/nbval/nbval-$pkgver.tar.gz")
+sha256sums=('77c95797607b0a968babd2597ee3494102d25c3ad37435debbdac0e46e379094')
+
+build() {
+  cd nbval-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd nbval-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

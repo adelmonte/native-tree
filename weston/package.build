@@ -7,11 +7,12 @@ pkgdesc='Reference implementation of a Wayland compositor'
 arch=(x86_64)
 url='https://wayland.freedesktop.org/'
 license=('MIT')
+choices=('systemd: report to systemd and its log')
 depends=('libglvnd-glx' 'fontconfig' 'glibc' 'wayland' 'libxkbcommon' 'libinput' 'libunwind' 'pixman'
          'libdrm' 'pam' libudev 'cairo' 'libpng' 'libjpeg-turbo' 'libwebp'
          'mesa' 'libegl' 'libevdev' 'libgles' 'glib2' 'pango' 'lcms2' 'mtdev' 'libx11'
          'libxcb' 'dbus' 'libva' 'libxcursor' 'colord' 'seatd' 'libdisplay-info'
-         'gstreamer' 'gst-plugins-base-libs')
+         'gstreamer' 'gst-plugins-base-libs' $(pick systemd systemd-libs))
 makedepends=('wayland-protocols' 'meson' 'ninja' 'freerdp' 'neatvnc' 'libpipewire'
              'xorg-xwayland' 'xcb-util-cursor' 'vulkan-headers' 'vulkan-icd-loader'
              'lua')
@@ -45,7 +46,7 @@ prepare() {
 }
 
 build() {
-  buildbot-meson -D systemd=false $pkgname-$pkgver build \
+  buildbot-meson -D $(pick systemd systemd=true systemd=false) $pkgname-$pkgver build \
     --libexec=lib/weston -D b_lto=false
   ninja -C build
 }

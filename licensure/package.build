@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=licensure
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="A software license header and copyright management tool"
+arch=(x86_64)
+url="https://github.com/chasinglogic/licensure"
+license=(GPL3)
+depends=(gcc-libs openssl)
+makedepends=(git rust)
+source=("licensure::git+https://github.com/chasinglogic/licensure#commit=a6d276022eb0b638316707f1c55edb79cba33082")
+b2sums=('SKIP')
+
+prepare() {
+  cd licensure
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd licensure
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  cd licensure
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd licensure
+  install -Dm755 target/release/licensure -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/licensure"
+}

@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=thokr
+pkgver=0.7.0
+pkgrel=1
+pkgdesc="A sleek typing TUI with visualized results and historical logging"
+arch=(x86_64)
+url="https://github.com/jrnxf/thokr"
+license=(MIT)
+depends=(glibc libgcc)
+makedepends=(cargo)
+source=("https://github.com/jrnxf/thokr/archive/refs/tags/v$pkgver/thokr-$pkgver.tar.gz")
+sha256sums=('3f36640bc08a1e4d5a9ca6aa87c65a1506efb8e59b9fe4ddeead37486b792e50')
+
+prepare() {
+  export CARGO_TARGET_DIR=target
+  cd "$srcdir/thokr-$pkgver"
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  cd "$srcdir/thokr-$pkgver"
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "$srcdir/thokr-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  export CARGO_TARGET_DIR=target
+  cd "$srcdir/thokr-$pkgver"
+  install -Dm755 target/release/thokr "$pkgdir/usr/bin/thokr"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/thokr"
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/thokr"
+}

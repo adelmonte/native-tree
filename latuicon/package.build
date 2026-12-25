@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=latuicon
+pkgver=0.1.8
+pkgrel=1
+pkgdesc="A terminal UI icon picker for emoji, kaomoji, Unicode characters, and Nerd Font glyphs"
+arch=(x86_64)
+url="https://github.com/coko7/latuicon"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("latuicon-$pkgver.tar.gz::https://github.com/coko7/latuicon/archive/v$pkgver.tar.gz")
+sha256sums=('03b94d6773a066fe7e2be776b9bdc5f72f419fe8a2fc9bad9c84f9cd9cef42ef')
+
+prepare() {
+  cd "latuicon-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)" --locked
+}
+
+build() {
+  cd "latuicon-$pkgver"
+  cargo build --release --frozen
+}
+
+check() {
+  cd "latuicon-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "latuicon-$pkgver"
+  install -Dm755 target/release/latuicon "$pkgdir/usr/bin/latuicon"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/latuicon"
+  install -Dm644 LICENSE THIRD_PARTY_LICENSES.md -t "$pkgdir/usr/share/licenses/latuicon"
+}

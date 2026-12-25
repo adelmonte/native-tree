@@ -12,6 +12,7 @@ pkgdesc="Linux application sandboxing and distribution framework (formerly xdg-a
 url="https://flatpak.org"
 arch=(x86_64)
 license=(LGPL-2.1-or-later)
+choices=('systemd: report to systemd and its log')
 depends=(
   appstream
   bash
@@ -38,6 +39,7 @@ depends=(
   xdg-dbus-proxy
   xdg-utils
   zstd
+  $(pick systemd systemd-libs)
 )
 makedepends=(
   docbook-xsl
@@ -83,7 +85,7 @@ build() {
     -D system_dbus_proxy=xdg-dbus-proxy
   )
 
-  buildbot-meson -D systemd=disabled -D malcontent=disabled flatpak build "${meson_options[@]}"
+  buildbot-meson -D $(pick systemd systemd=enabled systemd=disabled) -D malcontent=disabled flatpak build "${meson_options[@]}"
   meson compile -C build
 }
 

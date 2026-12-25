@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=xbgdump
+pkgver=0.1.4
+pkgrel=1
+pkgdesc="CLI tool to dump the X11 background to a file"
+arch=(x86_64)
+url="https://github.com/FallenWarrior2k/xbgdump"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("xbgdump-$pkgver.tar.gz::https://github.com/FallenWarrior2k/xbgdump/archive/refs/tags/$pkgver.tar.gz")
+b2sums=('f3cf4622a9a13daf221e592cf158ab0474ebddf6cdd8cad331db2345fbf70bcc409786c6f753c724f56ae0360c97af6bd235828ea1c2211d07184462b7141190')
+
+prepare() {
+  cd "xbgdump-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "xbgdump-$pkgver"
+  cargo build --release --frozen --all-features --target-dir=target
+}
+
+package() {
+  cd "xbgdump-$pkgver"
+  install -Dm755 target/release/xbgdump -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/xbgdump"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/xbgdump"
+}

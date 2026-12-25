@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=elio-bin
+pkgver=1.16.0
+pkgrel=1
+pkgdesc="Snappy, batteries-included terminal file manager with rich previews, inline images, bulk actions, and trash support (prebuilt binary)"
+arch=(x86_64)
+url="https://github.com/elio-fm/elio"
+license=(MIT)
+depends=(gcc-libs glibc hicolor-icon-theme)
+optdepends=(
+  'poppler: PDF metadata and rendered page previews'
+  'ffmpeg: audio/video metadata, artwork, thumbnails, and ffprobe support'
+  'resvg: SVG rasterization'
+  '7zip: archive and comic archive preview fallback'
+  'libarchive: archive and ISO listing fallback through bsdtar'
+)
+provides=('elio=1.16.0')
+conflicts=(elio)
+source=("elio-$pkgver-x86_64-unknown-linux-gnu.tar.gz::https://github.com/elio-fm/elio/releases/download/v$pkgver/elio-$pkgver-x86_64-unknown-linux-gnu.tar.gz")
+sha256sums=('0aed0d883a7c9cd8e599f6a98f3028c2a884c65aa61b10ee1a5aba3780b87368')
+
+package() {
+  cd "elio-$pkgver-x86_64-unknown-linux-gnu"
+  install -Dm755 elio "$pkgdir/usr/bin/elio"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/elio/README.md"
+  install -Dm644 LICENSE-MIT "$pkgdir/usr/share/licenses/elio-bin/LICENSE"
+  if [[ -f packaging/linux/elio.desktop ]]; then
+    install -Dm644 packaging/linux/elio.desktop "$pkgdir/usr/share/applications/elio.desktop"
+    for size in 48 128 256 512; do
+      install -Dm644 "packaging/linux/icons/hicolor/${size}x$size/apps/elio.png" \
+        "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/elio.png"
+    done
+  fi
+}

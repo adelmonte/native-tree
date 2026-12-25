@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=python-repo-review
+pkgver=1.3.0
+pkgrel=1
+pkgdesc="Framework for checking repository configuration"
+arch=(any)
+url="https://github.com/scientific-python/repo-review"
+license=(BSD-3-Clause)
+depends=(python python-markdown-it-py python-rich python-yaml)
+makedepends=(git python-build python-hatchling python-installer)
+optdepends=(
+  'python-httpx: asynchronous GitHub requests'
+  'python-validate-pyproject: pyproject.toml validation checks'
+)
+source=("https://files.pythonhosted.org/packages/source/r/repo-review/repo_review-$pkgver.tar.gz")
+sha256sums=('46b6b500f8fe867e6c0639a08374b01d984b39f480fa1bc7ea1a67360b933d63')
+
+build() {
+  cd repo_review-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd repo_review-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

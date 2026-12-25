@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=differential
+pkgver=0.14.1
+pkgrel=1
+pkgdesc="Semantic regrouping of large diffs for review"
+arch=(x86_64)
+url="https://github.com/thepartly/differential"
+license=(MIT Apache-2.0)
+depends=(glibc libgcc)
+makedepends=(clang cargo)
+provides=(dfr)
+options=('!lto' '!strip')
+source=("differential-$pkgver.crate::https://crates.io/api/v1/crates/differential/$pkgver/download")
+sha256sums=('8580075f8b7783c4e97e616bbb326db1c02b160436270deab9309536ac51d353')
+
+prepare() {
+  cd "differential-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "differential-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "differential-$pkgver"
+  install -Dm755 target/release/dfr "$pkgdir/usr/bin/dfr"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/differential/README.md"
+}

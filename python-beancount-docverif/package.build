@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-beancount-docverif
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="Document verification plugin for Beancount"
+arch=(any)
+url="https://github.com/siriobalmelli/beancount_docverif"
+license=(MIT)
+depends=(python beancount)
+makedepends=(python-setuptools-scm python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/b/beancount_docverif/beancount_docverif-$pkgver.tar.gz")
+sha256sums=('08506fd4564fe493bed4c3e70fceadb6b3b8db3665bc4d79ef3aa283bb381ce8')
+
+build() {
+  cd beancount_docverif-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd beancount_docverif-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

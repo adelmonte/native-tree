@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=usql
+pkgver=0.21.6
+pkgrel=1
+pkgdesc="A universal command-line interface for SQL databases"
+arch=(x86_64)
+url="https://github.com/xo/usql"
+license=(MIT)
+makedepends=(go)
+source=("usql-$pkgver.tar.gz::https://github.com/xo/usql/archive/v$pkgver.tar.gz")
+sha256sums=('2997ae39ff509694aa7ce8e60dcf6b2ff2c431e0908332a7c28e95db64521c15')
+
+prepare() {
+  cd "usql-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "usql-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  go build \
+    '-tags=most sqlite_app_armor sqlite_fts5 sqlite_introspect sqlite_json1 sqlite_math_functions sqlite_stat4 sqlite_vtable no_adodb' \
+    -trimpath -buildmode=pie -mod=readonly -modcacherw \
+    -ldflags="-linkmode=external
+                  -X github.com/xo/usql/text.CommandName=usql
+                  -X github.com/xo/usql/text.CommandVersion=$pkgver" \
+    -o usql
+}
+
+package() {
+  cd "usql-$pkgver"
+  install -Dm755 usql -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/usql"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/usql"
+  install -d "$pkgdir/usr/share/bash-completion/completions"
+  install -d "$pkgdir/usr/share/zsh/site-functions"
+  install -d "$pkgdir/usr/share/fish/vendor_completions.d"
+  "$pkgdir/usr/bin/usql" --completion-script-bash > "$pkgdir/usr/share/bash-completion/completions/usql"
+  "$pkgdir/usr/bin/usql" --completion-script-zsh > "$pkgdir/usr/share/zsh/site-functions/_usql"
+  "$pkgdir/usr/bin/usql" --completion-script-fish > "$pkgdir/usr/share/fish/vendor_completions.d/usql.fish"
+}

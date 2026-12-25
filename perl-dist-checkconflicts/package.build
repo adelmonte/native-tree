@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=perl-dist-checkconflicts
+pkgver=0.11
+pkgrel=1
+pkgdesc="Declare version conflicts for your dist"
+arch=(any)
+url="https://metacpan.org/release/Dist-CheckConflicts"
+license=(PerlArtistic GPL)
+depends=(perl-list-moreutils perl-exporter)
+makedepends=(perl-extutils-makemaker)
+checkdepends=(perl-test-fatal perl-module-runtime)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/D/DO/DOY/Dist-CheckConflicts-$pkgver.tar.gz")
+sha256sums=('ea844b9686c94d666d9d444321d764490b2cde2f985c4165b4c2c77665caedc4')
+
+build() {
+  cd Dist-CheckConflicts-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Dist-CheckConflicts-$pkgver
+  make test
+}
+
+package() {
+  cd Dist-CheckConflicts-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

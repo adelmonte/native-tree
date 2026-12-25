@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=quien
+pkgver=0.12.0
+pkgrel=1
+pkgdesc="A better whois and domain intelligence toolkit"
+arch=(x86_64)
+url="https://github.com/retlehs/quien"
+license=(MIT)
+makedepends=(go)
+source=("quien-$pkgver.tar.gz::https://github.com/retlehs/quien/archive/v$pkgver.tar.gz")
+sha256sums=('49eef2d196a1b9c1e46c037c8fa300f6ced71c952828761fb4810ad8151e14c2')
+
+prepare() {
+  cd "quien-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "quien-$pkgver"
+  export CGO_ENABLED=0
+  export GOFLAGS='-trimpath -mod=readonly -modcacherw'
+  go build -ldflags="-s -w -X main.version=$pkgver" -o quien
+}
+
+check() {
+  export CGO_ENABLED=0
+  export GOFLAGS='-trimpath -mod=readonly -modcacherw'
+  cd "quien-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "quien-$pkgver"
+  install -Dm755 quien "$pkgdir/usr/bin/quien"
+  install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/quien/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/quien/README.md"
+}

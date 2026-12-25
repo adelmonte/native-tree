@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=libhugetlbfs
+pkgver=2.24
+pkgrel=1
+pkgdesc="A library which provides easy access to huge pages of memory"
+arch=(x86_64)
+url="https://github.com/libhugetlbfs/libhugetlbfs"
+license=(LGPL2.1)
+depends=(perl)
+checkdepends=(python)
+source=("https://github.com/libhugetlbfs/libhugetlbfs/releases/download/$pkgver/libhugetlbfs-$pkgver.tar.gz")
+sha256sums=('d501dfa91c8ead1106967a3d3829f2ba738c3fac0a65cb358ed2ab3870ddc5ef')
+
+prepare() {
+  cd "libhugetlbfs-$pkgver"
+  autoreconf -fiv
+}
+
+build() {
+  cd "libhugetlbfs-$pkgver"
+  ./configure --prefix=/usr
+  sed 's|/lib64/perl5/TLBC|/lib/perl5/TLBC|g;s|/lib/perl5/TLBC|/lib/perl5/vendor_perl/TLBC|g' -i Makefile
+  make BUILDTYPE=NATIVEONLY LIB32= LIB64=lib LIB32=lib LIB64= PREFIX=/usr
+}
+
+check() {
+  cd "libhugetlbfs-$pkgver"
+  make BUILDTYPE=NATIVEONLY LIB32= LIB64=lib LIB32=lib LIB64= check || true
+}
+
+package() {
+  cd "libhugetlbfs-$pkgver"
+  make DESTDIR="$pkgdir" PREFIX=/usr install BUILDTYPE=NATIVEONLY LIB32= LIB64=lib LIB32=lib LIB64=
+}

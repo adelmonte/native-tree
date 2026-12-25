@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=gh-review-conductor
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="GitHub CLI extension to apply PR review comments and suggestions directly to your local code"
+arch=(x86_64)
+url="https://github.com/gh-tui-tools/gh-review-responder"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/gh-tui-tools/gh-review-responder.git#commit=71def68c8d161a3cf467c6d0b0bb5aa646893a1b")
+sha256sums=('SKIP')
+
+prepare() {
+  cd gh-review-responder
+  go mod download -modcacherw
+}
+
+build() {
+  cd gh-review-responder
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X github.com/gh-tui-tools/gh-review-conductor/cmd.version=$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd gh-review-responder
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

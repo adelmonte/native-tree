@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=spyder-notebook
+pkgver=0.7.1
+pkgrel=1
+pkgdesc="Jupyter notebook integration with Spyder"
+arch=(any)
+url="https://docs.spyder-ide.org/current/plugins/notebook.html"
+license=(MIT)
+depends=(
+  python
+  spyder
+  jupyter-nbformat
+  python-pytest
+  python-traitlets
+  jupyter-server
+  python-requests
+  python-qtpy
+  python-jupyter-core
+  python-qdarkstyle
+  python-qstylizer
+  python-psutil
+  python-tornado
+  jupyter-notebook
+  python-jupyter-client
+)
+makedepends=(python-setuptools python-wheel python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/s/spyder_notebook/spyder_notebook-$pkgver.tar.gz")
+sha256sums=('f032c4b9f97d71c55296bba16f4b1e5d994771311d0b9979dac85bd1eb87af5f')
+
+build() {
+  cd "spyder_notebook-$pkgver/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "spyder_notebook-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/spyder-notebook/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/spyder-notebook/README.md"
+}

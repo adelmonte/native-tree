@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-typeguard
+pkgver=4.7.0
+pkgrel=1
+pkgdesc="Run-time type checker for Python"
+arch=(any)
+url="https://github.com/agronholm/typeguard"
+license=(MIT)
+depends=(python-typing_extensions)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools-scm
+  python-wheel
+  python-setuptools
+)
+source=("https://files.pythonhosted.org/packages/source/t/typeguard/typeguard-$pkgver.tar.gz")
+sha256sums=('060e0465dd9e0429301f5f9fa6b39d53de271e9415de85461037b4631a7e6f2c')
+
+build() {
+  cd typeguard-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd typeguard-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

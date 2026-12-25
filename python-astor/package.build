@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-astor
+pkgver=0.8.1
+pkgrel=1
+pkgdesc="Read/rewrite/write Python ASTs"
+arch=(any)
+url="https://astor.rtfd.org/"
+license=(BSD-3-Clause)
+depends=(python)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/a/astor/astor-$pkgver.tar.gz")
+sha256sums=('6a6effda93f4e1ce9f618779b2dd1d9d84f1e32812c23a29b3fff6fd7f63fa5e')
+
+build() {
+  cd astor-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd astor-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=form
+pkgver=5.0.1
+pkgrel=1
+pkgdesc="Symbolic Manipulation System developed at Nikhef."
+arch=(x86_64)
+url="https://www.nikhef.nl/~form/"
+license=(GPL-3.0-or-later)
+depends=('gmp>=4.2' 'zlib>=1.2')
+makedepends=(autoconf automake)
+optdepends=(zstd mpfr flint)
+provides=(tform)
+conflicts=(form-git)
+source=("https://github.com/form-dev/form/releases/download/v$pkgver/form-$pkgver.tar.gz")
+sha256sums=('ce62530a54e5232dfefb6c1ff0e7047372a43941b3c0e0db08b5714fd868722c')
+
+build() {
+  cd "form-$pkgver"
+  autoreconf -i
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd "form-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

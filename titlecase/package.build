@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=titlecase
+pkgver=3.6.0
+pkgrel=1
+pkgdesc="A tool for making text title case"
+arch=(x86_64)
+url="https://github.com/wezm/titlecase"
+license=(MIT)
+makedepends=(rust cargo)
+conflicts=(titlecase-git)
+source=("titlecase-$pkgver.tar.gz::https://github.com/wezm/titlecase/archive/v$pkgver.tar.gz")
+sha256sums=('d73fac5fcba3046cf23afe260bb2c58b4878d5b9d06830c0d8ebe22b01eb8d4f')
+
+prepare() {
+  cd "titlecase-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "titlecase-$pkgver"
+  cargo build --offline --release --locked
+}
+
+package() {
+  install -Dm755 "$srcdir/titlecase-$pkgver/target/release/titlecase" "$pkgdir/usr/bin/titlecase"
+  install -Dm644 "$srcdir/titlecase-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/titlecase"
+}

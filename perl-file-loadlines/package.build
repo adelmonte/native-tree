@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgname=perl-file-loadlines
+pkgver=1.047
+pkgrel=1
+pkgdesc="load the contents of a text file into an array of lines"
+arch=(any)
+url="https://metacpan.org/release/File-LoadLines"
+license=(Artistic-1.0-Perl GPL-1.0-or-later)
+depends=(perl-test-exception)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/J/JV/JV/File-LoadLines-$pkgver.tar.gz")
+sha512sums=('f00feac7faabcd1f220565cc318a30de5cc16187457cb2158629bbe2b7cb478694beb0da6f7041fbb8c4c088230bab70162aada4497abf6816c5f8e715af2c10')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/File-LoadLines-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "File-LoadLines-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "File-LoadLines-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

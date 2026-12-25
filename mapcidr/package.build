@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=mapcidr
+pkgver=1.1.97
+pkgrel=1
+pkgdesc="Utility program to perform multiple operations for a given subnet/CIDR ranges"
+arch=(x86_64)
+url="https://github.com/projectdiscovery/mapcidr"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("mapcidr::git+https://github.com/projectdiscovery/mapcidr.git#tag=v$pkgver")
+b2sums=('912858e92066e4306e02d79395c0c336715a62f28f05bc5493aac9f102c021ca0205e3accc8731d6c120b34a45391885217fe81824811c2de4db435dc9697fb9')
+
+prepare() {
+  cd mapcidr
+  go mod download -modcacherw -x
+  mkdir -p build
+}
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "$srcdir/mapcidr"
+  go build -v -o build/mapcidr ./cmd/mapcidr
+}
+
+package() {
+  cd mapcidr
+  install -Dm755 build/mapcidr "$pkgdir/usr/bin/mapcidr"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/mapcidr/README.md"
+  install -Dm644 LICENSE.MD "$pkgdir/usr/share/licenses/mapcidr/LICENSE.md"
+}

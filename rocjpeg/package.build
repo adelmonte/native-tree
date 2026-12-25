@@ -1,0 +1,57 @@
+# Maintainer: adelmonte
+
+pkgname=rocjpeg
+pkgver=10.2
+pkgrel=1
+pkgdesc='A high-performance jpeg decode library for AMD’s GPUs'
+arch=(x86_64)
+url='https://rocm.docs.amd.com/projects/rocJPEG/en/latest/'
+license=('MIT')
+depends=(
+  'glibc'
+  'hip-runtime-amd'
+  'libdrm'
+  'libgcc'
+  'libstdc++'
+  'libva'
+  'mesa'
+  'rocm-core'
+  'rocprofiler-register'
+)
+makedepends=(
+  'cmake'
+  'rocm-cmake'
+  'rocm-llvm'
+)
+_git='https://github.com/ROCm/rocm-systems'
+source=("$pkgname-$pkgver.tar.gz::$_git/releases/download/therock-$pkgver/$pkgname.tar.gz")
+sha256sums=('4c13aa8167db380b3523f92e5240cbed4011f05f5e166e13bbb9f11b8db3444b')
+
+build() {
+  # -fcf-protection is not supported by HIP, see
+  # https://rocm.docs.amd.com/projects/llvm-project/en/latest/reference/rocmcc.html#support-status-of-other-clang-options
+  local cmake_args=(
+    -Wno-dev
+    -S "$pkgname"
+    -B build
+    -D CMAKE_BUILD_TYPE=None
+    -D CMAKE_C_COMPILER=amdclang
+    -D CMAKE_CXX_COMPILER=amdclang++
+    -D CMAKE_CXX_FLAGS="${CXXFLAGS} -fcf-protection=none"
+    -D CMAKE_INSTALL_PREFIX=/opt/rocm
+    # The find modules search only in TheRock's $ROCM_PATH/lib/rocm_sysdeps
+    -D LIBVA_LIBRARY=/usr/lib/libva.so
+    -D LIBVA_DRM_LIBRARY=/usr/lib/libva-drm.so
+    -D LIBVA_INCLUDE_DIR=/usr/include
+    -D LIBDRM_AMDGPU_LIBRARY=/usr/lib/libdrm_amdgpu.so
+    -D LIBDRM_AMDGPU_INCLUDE_DIR=/usr/include
+  )
+  cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so "${cmake_args[@]}"
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+
+  install -Dm644 "$pkgname/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

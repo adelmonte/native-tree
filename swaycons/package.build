@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=swaycons
+pkgver=0.3.1
+pkgrel=1
+pkgdesc="Window Icons in Sway with Nerd Fonts"
+arch=(x86_64)
+url="https://github.com/allie-wake-up/swaycons"
+license=(MIT)
+depends=(sway ttf-font-nerd gcc-libs glibc)
+makedepends=(cargo)
+source=("swaycons-$pkgver.tar.gz::https://github.com/allie-wake-up/swaycons/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('7693cbd5c06db25de3f67d3782089f9baade4b50d7312ed5cb93171e8f6a22d0')
+
+prepare() {
+  cd "swaycons-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "swaycons-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd "swaycons-$pkgver"
+  install -Dm755 target/release/swaycons -t "$pkgdir/usr/bin/"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/swaycons"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/swaycons"
+}

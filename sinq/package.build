@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=sinq
+pkgver=1.0.0_rc.34
+pkgrel=1
+pkgdesc="A concurrent HTTP functional and integration testing tool."
+arch=(x86_64)
+url="https://github.com/Veitangie/sinq"
+license=(GPL3)
+makedepends=(go go-md2man)
+conflicts=(sinq-bin sinq-git)
+source=("sinq-$pkgver.tar.gz::https://github.com/Veitangie/sinq/archive/refs/tags/v1.0.0-rc.34.tar.gz")
+sha256sums=('1d094fe4d49d8417a2820404e66bc512d0d7ba773f3334433415dc08780b36a3')
+
+prepare() {
+  cd sinq-1.0.0-rc.34
+  go mod download -modcacherw
+}
+
+build() {
+  cd sinq-1.0.0-rc.34
+  export CGO_ENABLED=0
+  go build -trimpath -ldflags="-s -w -X 'main.version=v1.0.0-rc.34'" -o sinq ./cmd/sinq
+  go-md2man -in docs/man.md -out sinq.1
+}
+
+package() {
+  cd sinq-1.0.0-rc.34
+  install -Dm755 sinq "$pkgdir/usr/bin/sinq"
+  install -Dm644 sinq.1 "$pkgdir/usr/share/man/man1/sinq.1"
+  install -Dm644 cmd/sinq/completions/sinq.bash "$pkgdir/usr/share/bash-completion/completions/sinq"
+  install -Dm644 cmd/sinq/completions/_sinq "$pkgdir/usr/share/zsh/site-functions/_sinq"
+  install -Dm644 cmd/sinq/completions/sinq.fish "$pkgdir/usr/share/fish/vendor_completions.d/sinq.fish"
+}

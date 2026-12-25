@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=inframap
+pkgver=0.8.1
+pkgrel=1
+pkgdesc="Read your tfstate or HCL to generate a graph specific for each provider, showing only the resources that are most important/relevant"
+arch=(x86_64)
+url="https://github.com/cycloidio/inframap"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/cycloidio/inframap.git#commit=f02f224cb0d0d8f369f001405fa646c206614b21")
+sha256sums=('SKIP')
+
+prepare() {
+  cd inframap
+  go mod download -modcacherw
+}
+
+build() {
+  cd inframap
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X=github.com/cycloidio/inframap/cmd.Version=$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd inframap
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-btrfs
+pkgver=15
+pkgrel=1
+pkgdesc="Python Btrfs module, with useful scripts to inspect btrfs internals"
+arch=(any)
+url="https://github.com/knorrie/python-btrfs"
+license=(LGPL-3.0-or-later)
+depends=(python)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/b/btrfs/btrfs-$pkgver.tar.gz")
+sha256sums=('1419914ff141dfe9e16fd0477d9548d4bea733ecd77588e8cb7255ce17ada10b')
+
+build() {
+  cd btrfs-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd btrfs-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 COPYING.LESSER -t "$pkgdir/usr/share/licenses/$pkgname"
+}

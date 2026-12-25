@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=stax
+pkgver=0.126.0
+pkgrel=1
+pkgdesc="The fastest stacked-branch workflow for Git"
+arch=(x86_64)
+url="https://github.com/cesarferreira/stax"
+license=(MIT)
+depends=(glibc gcc-libs libgit2)
+makedepends=(rust pkgconf openssl)
+provides=(st)
+source=("stax-$pkgver.crate::https://crates.io/api/v1/crates/stax/$pkgver/download")
+sha256sums=('547b1ae51d820c90a05f2bd3785a737ad46a9a155810006380cd0d5e07d742f0')
+
+prepare() {
+  cd "stax-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "stax-$pkgver"
+  RUSTFLAGS=--remap-path-prefix="$PWD=/build/" cargo build --offline --release --locked
+}
+
+package() {
+  cd "stax-$pkgver"
+  for bin in stax st; do
+    install -Dm755 "target/release/$bin" "$pkgdir/usr/bin/$bin"
+  done
+  install -Dm644 README.md "$pkgdir/usr/share/doc/stax/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/stax/LICENSE"
+}

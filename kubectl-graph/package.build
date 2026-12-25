@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=kubectl-graph
+pkgver=0.7.0
+pkgrel=1
+pkgdesc="Kubectl plugin to visualize Kubernetes resources and relationships"
+arch=(x86_64)
+url="https://github.com/steveteuber/kubectl-graph"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/steveteuber/kubectl-graph.git#commit=13b320e39c0cca2ca29825c0d47a0aa1d0fc5036")
+sha256sums=('SKIP')
+
+prepare() {
+  cd kubectl-graph
+  go mod download -modcacherw
+}
+
+build() {
+  cd kubectl-graph
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd kubectl-graph
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

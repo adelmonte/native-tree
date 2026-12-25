@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-hyperopt
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Distributed Asynchronous Hyperparameter Optimization"
+arch=(x86_64)
+url="http://hyperopt.github.io/hyperopt/"
+license=(BSD-3-Clause)
+depends=(
+  python
+  python-cloudpickle
+  python-networkx
+  python-numpy
+  python-scipy
+  python-tqdm
+)
+makedepends=(python-hatch-vcs python-hatchling python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/h/hyperopt/hyperopt-$pkgver.tar.gz")
+sha256sums=('d79a77522fefec13a258b97a0ccbdf40832b3270de4db08278bb07b9b934eb9a')
+
+build() {
+  cd hyperopt-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd hyperopt-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

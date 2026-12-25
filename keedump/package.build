@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=keedump
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="PoC KeePass master password dumper"
+arch=(x86_64)
+url="https://github.com/ynuwenhof/keedump"
+license=(Apache-2.0 MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/ynuwenhof/keedump.git#commit=afea0d38bd87faee7ce19a64a3140cb8cb0db9d3")
+sha256sums=('SKIP')
+
+prepare() {
+  cd keedump
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd keedump
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd keedump
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

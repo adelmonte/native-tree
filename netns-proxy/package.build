@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=netns-proxy
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="Simple and slim proxy to forward ports from and into linux network namespaces"
+arch=(x86_64)
+url="https://github.com/fooker/netns-proxy"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/fooker/netns-proxy.git#commit=423fba0d2fbfd1aa15c337c83b4e41b0e3b66610")
+sha256sums=('SKIP')
+
+prepare() {
+  cd netns-proxy
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd netns-proxy
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd netns-proxy
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

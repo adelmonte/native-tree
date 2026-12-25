@@ -1,0 +1,65 @@
+# Maintainer: adelmonte
+
+pkgname=clementine
+pkgver=1.4.9
+pkgrel=1
+pkgdesc="A modern music player and library organizer"
+arch=(x86_64)
+url="https://github.com/clementine-player/Clementine"
+license=(GPL-3.0-or-later)
+choices=('mtp: phones and cameras over MTP')
+depends=(
+  libglvnd-glx
+  abseil-cpp
+  alsa-lib
+  chromaprint
+  fftw
+  glib2
+  glibc
+  gst-plugins-base-libs
+  gstreamer
+  hicolor-icon-theme
+  libcdio
+  libgcc
+  libglvnd
+  libpulse
+  libstdc++
+  libx11
+  protobuf
+  libprotobuf.so
+  qt6-base
+  qt6-5compat
+  sqlite
+  taglib
+  zlib
+  $(pick mtp libmtp)
+)
+makedepends=(boost cmake git glu qt6-tools vulkan-headers)
+optdepends=(
+  'gst-plugins-base: "Base" plugin libraries'
+  'gst-plugins-good: "Good" plugin libraries'
+  'gst-plugins-bad: "Bad" plugin libraries'
+  'gst-plugins-ugly: "Ugly" plugin libraries'
+  'gst-libav: FFmpeg plugin'
+  'gvfs: Various devices support'
+)
+source=("git+https://github.com/clementine-player/Clementine.git#tag=$pkgver")
+sha256sums=('9aadaa2fc6de10002ae6b2d91341724dd6a55dceb3d51148c3aaf7a2053e91c2')
+
+build() {
+  export LANG=C.UTF-8
+  export LC_ALL=C.UTF-8
+  export CFLAGS=' -w'
+  export CXXFLAGS=' -w'
+  cmake -B build -S Clementine -Wno-author -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr \
+    -DENABLE_BOX=OFF -DENABLE_DROPBOX=OFF -DENABLE_GOOGLE_DRIVE=OFF -DENABLE_LIBGPOD=OFF \
+    $(pick mtp -DENABLE_LIBMTP=ON -DENABLE_LIBMTP=OFF) -DENABLE_SEAFILE=OFF -DENABLE_SKYDRIVE=OFF -DENABLE_SPARKLE=OFF \
+    -DENABLE_WIIMOTEDEV=OFF -DUSE_SYSTEM_PROJECTM=OFF -DUSE_SYSTEM_TAGLIB=ON
+  cmake --build build
+}
+
+package() {
+  export LANG=C.UTF-8
+  export LC_ALL=C.UTF-8
+  DESTDIR="$pkgdir" cmake --install build
+}

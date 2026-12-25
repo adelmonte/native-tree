@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=python-addict
+pkgver=2.4.0
+pkgrel=1
+pkgdesc="Augments dictionaries with attribute syntax"
+arch=(any)
+url="https://github.com/mewwts/addict"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("python-addict-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/a/addict/addict-$pkgver.tar.gz")
+sha256sums=('b3b2210e0e067a281f5646c8c5db92e99b7231ea8b0eb5f74dbdf9e259d4e494')
+
+build() {
+  cd "addict-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "addict-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/python-addict"
+  install -d "$pkgdir/usr/share/licenses/python-addict/"
+  ln -s \
+    "$(python -c 'import site; print(site.getsitepackages()[0])')/addict-$pkgver.dist-info/LICENSE" \
+    "$pkgdir/usr/share/licenses/python-addict/"
+}

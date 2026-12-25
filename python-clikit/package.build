@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-clikit
+pkgver=0.6.2
+pkgrel=1
+pkgdesc="clikit allows you to create beautiful and testable command-line interfaces"
+arch=(any)
+url="https://github.com/sdispater/clikit"
+license=(MIT)
+depends=(python-crashtest python-pastel python-pylev)
+makedepends=(python-build python-installer python-wheel python-poetry-core)
+source=("https://files.pythonhosted.org/packages/source/c/clikit/clikit-$pkgver.tar.gz")
+sha256sums=('442ee5db9a14120635c5990bcdbfe7c03ada5898291f0c802f77be71569ded59')
+
+build() {
+  cd clikit-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd clikit-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

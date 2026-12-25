@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=tutabridge-bin
+pkgver=0.2.0rc5
+pkgrel=1
+pkgdesc="Local IMAP/SMTP bridge for Tuta encrypted email (prebuilt headless CLI/daemon)"
+arch=(x86_64)
+url="https://github.com/spartanz51/tutabridge"
+license=(GPL-3.0-or-later)
+depends=(gcc-libs dbus)
+optdepends=(
+  'gnome-keyring: persist the Tuta session across reboots (Secret Service)'
+  'kwallet: alternative Secret Service provider'
+)
+provides=(tutabridge)
+conflicts=(tutabridge)
+source=(
+  "tutabridge-$pkgver::https://github.com/spartanz51/tutabridge/releases/download/v0.2.0-rc.5/tutabridge-linux-x86_64"
+  "tutabridge.service::https://raw.githubusercontent.com/spartanz51/tutabridge/v0.2.0-rc.5/packaging/systemd/tutabridge.service"
+  "LICENSE::https://raw.githubusercontent.com/spartanz51/tutabridge/v0.2.0-rc.5/LICENSE"
+)
+sha256sums=(
+  '34ab735ec44d6316ae6558653e96c4993528b39dfbfb5206cc3a1c054e609397'
+  '9c398acf860036a8912a3f0686cfd6dc55cb714fc3ddbff68c21755777cd439f'
+  '947215ddc328843b76022d5b77e1ca3b1152301778d33e24491e5064e92fc6cf'
+)
+
+package() {
+  install -Dm755 "tutabridge-$pkgver" "$pkgdir/usr/bin/tutabridge"
+  install -Dm644 tutabridge.service "$pkgdir/usr/lib/systemd/user/tutabridge.service"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/tutabridge-bin/LICENSE"
+}

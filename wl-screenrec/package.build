@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=wl-screenrec
+pkgver=0.3.3
+pkgrel=1
+pkgdesc="High performance hardware accelerated wlroots screen recorder"
+arch=(x86_64)
+url="https://github.com/russelltg/wl-screenrec"
+license=(APACHE)
+depends=(ffmpeg mesa gcc-libs glibc)
+makedepends=(cargo clang rust vulkan-headers)
+conflicts=(wl-screenrec-git)
+source=("https://github.com/russelltg/wl-screenrec/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('d530b886c297d96a58128da91ec6c29771d38bc5ccff8087e631ca772d21a838')
+
+prepare() {
+  cd "wl-screenrec-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "wl-screenrec-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+  ./target/release/wl-screenrec --generate-completions bash > wl-screenrec.bash
+  ./target/release/wl-screenrec --generate-completions zsh > wl-screenrec.zsh
+  ./target/release/wl-screenrec --generate-completions fish > wl-screenrec.fish
+}
+
+package() {
+  cd "wl-screenrec-$pkgver"
+  install -Dm755 target/release/wl-screenrec "$pkgdir/usr/bin/wl-screenrec"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/wl-screenrec/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/wl-screenrec/LICENSE"
+  install -Dm644 wl-screenrec.bash "$pkgdir/usr/share/bash-completion/completions/wl-screenrec"
+  install -Dm644 wl-screenrec.zsh "$pkgdir/usr/share/zsh/site-functions/_wl-screenrec"
+  install -Dm644 wl-screenrec.fish "$pkgdir/usr/share/fish/vendor_completions.d/wl-screenrec.fish"
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=mergers
+pkgver=0.8.3
+pkgrel=1
+pkgdesc="A visual diff and merge tool written in Rust with GTK4"
+arch=(x86_64)
+url="https://github.com/joske/mergers"
+license=(GPL-2.0-only)
+depends=(gtk4 gtksourceview5)
+makedepends=(rustup rust)
+source=("mergers-$pkgver.tar.gz::https://github.com/joske/mergers/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('c2b07e30146c869c66af25c521877457beb96878dcfda82a2f6ae77ca7f1787f')
+
+prepare() {
+  cd "mergers-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "mergers-$pkgver"
+  cargo build --offline --locked --release
+}
+
+package() {
+  cd "mergers-$pkgver"
+  install -Dm755 target/release/mergers "$pkgdir/usr/bin/mergers"
+  install -Dm644 assets/mergers.desktop "$pkgdir/usr/share/applications/mergers.desktop"
+  install -Dm644 assets/mergers.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/mergers.svg"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=cloudfox
+pkgver=2.0.5
+pkgrel=1
+pkgdesc="Tool for situational awareness of cloud penetration tests"
+arch=(x86_64)
+url="https://github.com/BishopFox/cloudfox"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/BishopFox/cloudfox.git#commit=ba4ff4701a537750f0aa11b1fb0ffa1f545cc000")
+sha256sums=('SKIP')
+
+prepare() {
+  cd cloudfox
+  go mod download -modcacherw
+}
+
+build() {
+  cd cloudfox
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd cloudfox
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

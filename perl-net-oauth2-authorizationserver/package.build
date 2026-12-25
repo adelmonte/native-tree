@@ -1,0 +1,62 @@
+# Maintainer: adelmonte
+
+pkgname=perl-net-oauth2-authorizationserver
+pkgver=0.28
+pkgrel=1
+pkgdesc="Easier implementation of an OAuth2"
+arch=(any)
+url="https://metacpan.org/release/Net-OAuth2-AuthorizationServer"
+license=(PerlArtistic GPL)
+depends=(
+  'perl-crypt-jwt>=0.023'
+  'perl-cryptx>=0.021'
+  'perl-moo>=2.000002'
+  'perl-try-tiny>=0.22'
+  'perl-type-tiny>=0'
+  'perl>=5.10.1'
+)
+checkdepends=('perl-test-exception>=0.32' 'perl-test-most>=0')
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/L/LE/LEEJO/Net-OAuth2-AuthorizationServer-$pkgver.tar.gz")
+sha512sums=('80b24aca6c20b52c0405632359160afc35155547adef7feb98b8bcf9231944a0351082c9f3f75c8d9ff7e3320f39ce1c94e01be3bccef5a972ce091108ca74fb')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Net-OAuth2-AuthorizationServer-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Net-OAuth2-AuthorizationServer-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "Net-OAuth2-AuthorizationServer-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=minerva-fm
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Retro video game music radio for your terminal (SPC, VGM, NSF, SID, MOD, and more)"
+arch=(x86_64)
+url="https://github.com/allthemalware/MiNERVA-FM-Term"
+license=(MIT LGPL-2.1-or-later GPL-2.0-or-later)
+depends=(glibc libgcc libstdc++ alsa-lib libopenmpt libsidplayfp)
+makedepends=(cargo)
+options=('!lto')
+source=("minerva-fm-$pkgver.tar.gz::https://github.com/allthemalware/MiNERVA-FM-Term/archive/v$pkgver.tar.gz")
+sha256sums=('74aed66c640f2edfd3bb984f6d1e4d5635e63cb9f9f4e6c2c1b0e6a4c3a4d08e')
+
+prepare() {
+  cd "MiNERVA-FM-Term-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "MiNERVA-FM-Term-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+  mkdir -p completions
+  for shell in bash zsh fish; do
+    target/release/minerva-fm --completions "$shell" > "completions/minerva-fm.$shell"
+  done
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "MiNERVA-FM-Term-$pkgver"
+  cargo test --frozen --release
+}
+
+package() {
+  cd "MiNERVA-FM-Term-$pkgver"
+  install -Dm755 target/release/minerva-fm "$pkgdir/usr/bin/minerva-fm"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/minerva-fm/LICENSE"
+  install -Dm644 LICENSES/GME-license.txt "$pkgdir/usr/share/licenses/minerva-fm/GME-license.txt"
+  install -Dm644 LICENSES/emu2413-LICENSE.txt "$pkgdir/usr/share/licenses/minerva-fm/emu2413-LICENSE.txt"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/minerva-fm/README.md"
+  install -Dm644 completions/minerva-fm.bash "$pkgdir/usr/share/bash-completion/completions/minerva-fm"
+  install -Dm644 completions/minerva-fm.zsh "$pkgdir/usr/share/zsh/site-functions/_minerva-fm"
+  install -Dm644 completions/minerva-fm.fish "$pkgdir/usr/share/fish/vendor_completions.d/minerva-fm.fish"
+}

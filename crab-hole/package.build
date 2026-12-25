@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=crab-hole
+pkgver=0.1.12
+pkgrel=1
+pkgdesc="Pi-Hole clone written in Rust using Hickory DNS"
+arch=(x86_64)
+url="https://github.com/LuckyTurtleDev/crab-hole"
+license=(AGPL-3.0-or-later)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/LuckyTurtleDev/crab-hole.git#commit=62daeaed8d03eb5163388bbc0020b7df954a06d5")
+sha256sums=('SKIP')
+
+prepare() {
+  cd crab-hole
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd crab-hole
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd crab-hole
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

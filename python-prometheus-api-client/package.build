@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-prometheus-api-client
+pkgver=0.7.2
+pkgrel=1
+pkgdesc="Python client for the Prometheus HTTP API"
+arch=(any)
+url="https://github.com/4n4nd/prometheus-api-client-python"
+license=(MIT)
+depends=(python python-dateparser python-requests)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=(
+  'python-pandas>=1.4: metric objects and DataFrame conversions'
+  'python-numpy: NumPy-formatted aggregation results'
+  'python-matplotlib: metric plotting'
+)
+source=("python-prometheus-api-client-$pkgver.tar.gz::https://github.com/4n4nd/prometheus-api-client-python/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('a295ffaa2177d8b04507ed23efa89970a4b1b6e05dfcc676aff8a95e2a9d06bc')
+
+prepare() {
+  cd "prometheus-api-client-python-$pkgver"
+  sed -i 's/setuptools.find_packages()/setuptools.find_packages(exclude=("tests", "tests.*"))/' setup.py
+}
+
+build() {
+  cd "prometheus-api-client-python-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "prometheus-api-client-python-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-prometheus-api-client/"
+}

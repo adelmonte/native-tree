@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=flatpak-helper
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="CLI wrapper for Flatpak written in Rust"
+arch=(x86_64)
+url="https://github.com/ArisoN-ext/flatpak-helper"
+license=(GPL-3.0-or-later)
+depends=(flatpak glibc libgcc)
+makedepends=(git rust cargo)
+source=("git+https://github.com/ArisoN-ext/flatpak-helper#tag=v$pkgver")
+sha256sums=('c6504b64083e1150d46b27b250bfde2fa43525b25dfd11400aea08935a6ab1a6')
+
+prepare() {
+  cd flatpak-helper
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd flatpak-helper
+  cargo build --frozen --release
+}
+
+package() {
+  cd flatpak-helper
+  install -Dm755 target/release/flatpak-helper -t "$pkgdir/usr/bin/"
+}

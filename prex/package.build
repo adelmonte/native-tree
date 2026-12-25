@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=prex
+pkgver=0.5.5
+pkgrel=1
+pkgdesc="Run Windows executables in Steam Proton prefixes"
+arch=(x86_64)
+url="https://github.com/eyenalxai/prex"
+license=(GPL3)
+depends=(gcc-libs sqlite)
+makedepends=(cargo)
+options=(strip)
+source=("prex-$pkgver.tar.gz::https://github.com/eyenalxai/prex/archive/v$pkgver.tar.gz")
+sha256sums=('a23abb178383c2567d875c72fe01bacb48d0e227a0db4819211df8dd8589e6c6')
+
+prepare() {
+  cd "prex-$pkgver"
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd "prex-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd "prex-$pkgver"
+  install -Dm755 target/release/prex -t "$pkgdir/usr/bin/"
+  install -Dm644 prex.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/prex/"
+}

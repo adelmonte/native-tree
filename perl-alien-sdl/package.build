@@ -1,0 +1,55 @@
+# Maintainer: adelmonte
+
+pkgname=perl-alien-sdl
+pkgver=1.446
+pkgrel=1
+pkgdesc="Find and use the installed SDL library (contains architecture-specific configuration, determined at build time)"
+arch=(x86_64)
+url="https://metacpan.org/dist/Alien-SDL"
+license=('LicenseRef-GPL-1.0-or-later OR Artistic-1.0-Perl')
+depends=(perl perl-capture-tiny perl-file-sharedir sdl)
+makedepends=(
+  perl-archive-extract
+  perl-archive-zip
+  perl-file-which
+  perl-module-build
+  perl-text-diff
+  perl-text-patch
+)
+options=('!emptydirs' purge)
+source=("https://search.cpan.org/CPAN/authors/id/F/FR/FROGGS/Alien-SDL-$pkgver.tar.gz")
+sha512sums=('dfb5f104f449857b9567ca93a0c3b15aed2618e27019569c95c4b7469e1f7d5cc390fe2dda9c6add41e9648c1f6efe053d08a4bd0fcc5bc546a217721bea824c')
+
+prepare() {
+  cd "Alien-SDL-$pkgver"
+  sed -i /^GetOptions/d Build.PL
+}
+
+build() {
+  cd "Alien-SDL-$pkgver"
+  (
+    unset PERL5LIB PERL_MM_OPT PERL_MB_OPT PERL_LOCAL_LIB_ROOT
+    export PERL_MM_USE_DEFAULT=1
+    export MODULEBUILDRC=/dev/null
+    perl Build.PL --with-sdl-config
+    perl Build
+  )
+}
+
+check() {
+  cd "Alien-SDL-$pkgver"
+  (
+    unset PERL5LIB PERL_MM_OPT PERL_MB_OPT PERL_LOCAL_LIB_ROOT
+    export PERL_MM_USE_DEFAULT=1
+    perl Build test
+  )
+}
+
+package() {
+  cd "Alien-SDL-$pkgver"
+  (
+    unset PERL5LIB PERL_MM_OPT PERL_MB_OPT PERL_LOCAL_LIB_ROOT
+    perl Build install installdirs=vendor destdir="$pkgdir"
+  )
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/perl-alien-sdl"
+}

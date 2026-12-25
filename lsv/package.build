@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=lsv
+pkgver=0.1.15
+pkgrel=1
+pkgdesc="Configurable command line file browser with preview and key bindings"
+arch=(x86_64)
+url="https://github.com/SecretDeveloper/lsv"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/SecretDeveloper/lsv.git#commit=7ef936753781c695b47b285f9caefc0172fdb7dd")
+sha256sums=('SKIP')
+
+prepare() {
+  cd lsv
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd lsv
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd lsv
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

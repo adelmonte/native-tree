@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=replibyte
+pkgver=0.10.0
+pkgrel=1
+pkgdesc="Seed your development database with real data"
+arch=(x86_64)
+url="https://github.com/Qovery/replibyte"
+license=(GPL-3.0-only)
+depends=(glibc openssl)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/Qovery/replibyte.git#commit=8a6a5198c5e8cc5d67c435832cdaccaf6eaa88d4")
+sha256sums=('SKIP')
+
+prepare() {
+  cd replibyte
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd replibyte
+  cargo build --release --locked --offline --all-features
+}
+
+package() {
+  cd replibyte
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

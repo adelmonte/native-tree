@@ -7,6 +7,7 @@ pkgrel=1
 arch=(x86_64)
 url='https://www.gnu.org/software/emacs/emacs.html'
 license=(GPL-3.0-or-later)
+choices=('systemd: report to systemd and its log')
 depends=(
   gmp
   gnutls
@@ -15,6 +16,7 @@ depends=(
   libotf
   libpng
   zlib
+  $(pick systemd systemd-libs)
 )
 makedepends=(
   gtk3
@@ -50,7 +52,7 @@ build() {
     --disable-build-details
     --with-cairo
     --with-harfbuzz
-    --without-libsystemd
+    $(pick systemd --with-libsystemd --without-libsystemd)
     --with-modules
     --with-native-compilation=aot
     --with-tree-sitter
@@ -86,7 +88,7 @@ package_emacs() {
     libdbus-1.so
     libfontconfig.so
     libfreetype.so
-    libgdk-3.so
+    gtk3 libgdk-3.so
     libgdk_pixbuf-2.0.so
     libgif.so
     libgio-2.0.so
@@ -118,7 +120,7 @@ package_emacs-nox() {
     libgccjit
     libncursesw.so
     libtree-sitter.so
-    libxml2.so
+    libxml2 libxml2.so
     zlib
   )
   provides=(emacs)
@@ -139,7 +141,7 @@ package_emacs-wayland() {
     libdbus-1.so
     libfontconfig.so
     libfreetype.so
-    libgdk-3.so
+    gtk3 libgdk-3.so
     libgdk_pixbuf-2.0.so
     libgif.so
     libgio-2.0.so

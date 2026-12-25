@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=python-ftputil
+pkgver=5.2.0
+pkgrel=1
+pkgdesc="High-level FTP client library"
+arch=(any)
+url="https://ftputil.sschwarzer.net/"
+license=(BSD)
+depends=(python)
+makedepends=(python-setuptools python-build python-installer python-wheel)
+checkdepends=(python-pytest python-freezegun inetutils)
+source=("python-ftputil-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/f/ftputil/ftputil-$pkgver.tar.gz")
+sha256sums=('d882ba51c5035cf8a8fb33240836075606d7629e456ac4bd0e80c0da381eef6d')
+
+prepare() {
+  sed -i /data_files/d "ftputil-$pkgver/setup.py"
+}
+
+build() {
+  cd "ftputil-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "ftputil-$pkgver"
+  pytest -m 'not slow_test' test --disable-warnings || true
+}
+
+package() {
+  cd "ftputil-$pkgver"
+  PYTHONHASHSEED=0 python -m installer --destdir="$pkgdir/" dist/*.whl
+  install -d "$pkgdir/usr/share/licenses/python-ftputil/"
+  ln -s \
+    "$(python -c 'import site; print(site.getsitepackages()[0])')/ftputil-$pkgver.dist-info/LICENSE" \
+    "$pkgdir/usr/share/licenses/python-ftputil/"
+}

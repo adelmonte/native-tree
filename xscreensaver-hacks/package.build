@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=xscreensaver-hacks
+pkgver=6.15
+pkgrel=1
+pkgdesc="Standalone graphical hacks and screensavers from xscreensaver"
+arch=(x86_64)
+url="https://www.jwz.org/xscreensaver/"
+license=(BSD-2-Clause)
+choices=('gtk: a GTK window or theme'
+         'pam: log in through PAM'
+         '+opengl: draw with OpenGL')
+depends=(libglvnd-glx libxxf86vm mesa libxmu gdk-pixbuf2 gdk-pixbuf-xlib libx11 libxext libxt $(pick opengl glu) $(pick gtk gtk3) $(pick pam pam))
+makedepends=(bc intltool)
+conflicts=(xscreensaver)
+source=("https://www.jwz.org/xscreensaver/xscreensaver-$pkgver.tar.gz")
+sha256sums=('d2e687e56263fbfd8fca1fb9cc7c9331fd4f096ab57d3f7482565fe012c362d3')
+
+build() {
+  cd "xscreensaver-$pkgver"
+  ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --libexecdir=/usr/lib \
+    --with-app-defaults=/usr/lib/X11/app-defaults $(pick pam --with-pam --without-pam) --without-motif $(pick gtk --with-gtk --without-gtk) \
+    $(pick opengl --with-gl --without-gl) --without-gle --with-pixbuf --with-jpeg --disable-locking \
+    --with-hackdir=/usr/lib/xscreensaver --with-configdir=/usr/share/xscreensaver/config || true
+  make -C utils
+  make -C hacks
+  make -C hacks/glx
+}
+
+package() {
+  cd "xscreensaver-$pkgver"
+  make -C hacks DESTDIR="$pkgdir" install
+  make -C hacks/glx DESTDIR="$pkgdir" install
+}

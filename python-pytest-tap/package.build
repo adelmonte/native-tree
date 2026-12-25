@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-tap
+pkgver=3.6
+pkgrel=1
+pkgdesc="Test Anything Protocol (TAP) reporting plugin for pytest."
+arch=(any)
+url="https://github.com/python-tap/pytest-tap"
+license=(BSD)
+depends=(python-pytest python-tappy)
+makedepends=(
+  python-setuptools
+  python-build
+  python-hatchling
+  python-installer
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/p/pytest-tap/pytest_tap-$pkgver.tar.gz")
+sha256sums=('eb511bbeea66c2dbd4449ef35d3a8d5dc44255f85229d78f2abc8c1950eaa327')
+
+build() {
+  cd pytest_tap-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pytest_tap-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

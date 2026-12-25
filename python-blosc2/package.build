@@ -1,0 +1,64 @@
+# Maintainer: adelmonte
+
+pkgname=python-blosc2
+pkgver=4.14.1
+pkgrel=1
+pkgdesc="Wrapper for the blosc2 compressor"
+arch=(x86_64)
+url="https://github.com/Blosc/python-blosc2"
+license=(BSD-3-Clause)
+depends=(
+  blosc2
+  glibc
+  python
+  python-msgpack
+  python-ndindex
+  python-numexpr
+  python-numpy
+  python-httpx
+  python-h2
+  python-pydantic
+  python-rich
+  python-threadpoolctl
+)
+makedepends=(
+  cmake
+  cython
+  git
+  ninja
+  python-build
+  python-installer
+  python-scikit-build-core
+  python-setuptools
+)
+optdepends=(
+  'python-aiohttp: HTTP access through fsspec'
+  'python-fsspec: filesystem URL support'
+  'python-h5py: HDF5 support'
+  'python-numba: Numba integration'
+  'python-pandas: DataFrame conversion'
+  'python-psutil: memory reporting in parquet-to-blosc2'
+  'python-pyarrow: Arrow and Parquet support'
+  'python-pytorch: PyTorch tensor serialization'
+  'python-tensorflow: TensorFlow tensor serialization'
+  'python-textual: b2view terminal viewer'
+  'python-ujson: faster HDF5 index serialization'
+)
+source=("https://files.pythonhosted.org/packages/source/b/blosc2/blosc2-$pkgver.tar.gz")
+sha256sums=('b5adb408854260acf64aca5c351ab1307bcb7c71d112e3049d8541c1e2f9b222')
+
+build() {
+  cmake -B build -S blosc2-$pkgver \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd blosc2-$pkgver
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

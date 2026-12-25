@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-memory-allocator
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="An extension class to allocate memory easily with cython"
+arch=(x86_64)
+url="https://github.com/sagemath/memory_allocator"
+license=(GPL-3.0-or-later)
+depends=(python)
+makedepends=(cython git glibc meson-python python-build python-installer meson)
+source=("https://files.pythonhosted.org/packages/source/m/memory-allocator/memory_allocator-$pkgver.tar.gz")
+sha256sums=('8c1a0432c2689b52bf3f5cb89f3d9da3cfa5fdf4cd50d18c1238740861adb8bc')
+
+build() {
+  buildbot-meson memory_allocator-$pkgver build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  cd memory_allocator-$pkgver
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=pirata
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Search and download torrents via the CLI"
+arch=(x86_64)
+url="https://github.com/cesarferreira/pirata"
+license=(MIT)
+depends=(glibc gcc-libs)
+makedepends=(rust)
+source=("pirata-$pkgver.crate::https://crates.io/api/v1/crates/pirata/$pkgver/download")
+sha256sums=('573f21de040f7ff5a0c9c8f1e3d12b6b2f0000b7b6d6817c60725f1bffe3da72')
+
+prepare() {
+  cd "pirata-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "pirata-$pkgver"
+  RUSTFLAGS=--remap-path-prefix="$PWD=/build/" cargo build --offline --release --locked
+}
+
+package() {
+  cd "pirata-$pkgver"
+  install -Dm755 target/release/pirata "$pkgdir/usr/bin/pirata"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/pirata/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/pirata/LICENSE"
+}

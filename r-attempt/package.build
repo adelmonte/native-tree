@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=r-attempt
+pkgver=0.3.1
+pkgrel=1
+pkgdesc="Tools for Defensive Programming"
+arch=(any)
+url="https://cran.r-project.org/package=attempt"
+license=(MIT)
+depends=(r-rlang)
+optdepends=(r-curl r-knitr r-rmarkdown r-testthat)
+source=("https://cran.r-project.org/src/contrib/attempt_$pkgver.tar.gz")
+b2sums=('ce366713bd58732895e5fa820221587ab88ab815658a8803516a5f836a7698b7fa3c67ee1ebff3b3876684debadff4033def7b9373c312849968c7a19f60a7c9')
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build attempt
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/attempt "$pkgdir/usr/lib/R/library"
+  install -d "$pkgdir/usr/share/licenses/r-attempt"
+  ln -s /usr/lib/R/library/attempt/LICENSE "$pkgdir/usr/share/licenses/r-attempt"
+}

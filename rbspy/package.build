@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=rbspy
+pkgver=0.53.0
+pkgrel=1
+pkgdesc="Sampling profiler for Ruby"
+arch=(x86_64)
+url="https://rbspy.github.io"
+license=(MIT)
+makedepends=(fakeroot cargo)
+source=("https://github.com/rbspy/rbspy/archive/v$pkgver.tar.gz")
+sha256sums=('2357adc3dcbe3a6eb2e0d8929fce8260f27f7840f02fbbaa6cd2db68d96c98dc')
+
+prepare() {
+  cd "rbspy-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "rbspy-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  cd "rbspy-$pkgver"
+  install -Dm755 target/release/rbspy "$pkgdir/usr/bin/rbspy"
+  install -Dm644 License.md "$pkgdir/usr/share/licenses/rbspy/License.md"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/rbspy/README.md"
+  install -Dm644 ARCHITECTURE.md "$pkgdir/usr/share/doc/rbspy/ARCHITECTURE.md"
+  install -Dm644 CODE_OF_CONDUCT.md "$pkgdir/usr/share/doc/rbspy/CODE_OF_CONDUCT.md"
+  install -Dm644 CONTRIBUTORS.md "$pkgdir/usr/share/doc/rbspy/CONTRIBUTORS.md"
+}

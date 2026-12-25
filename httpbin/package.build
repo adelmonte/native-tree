@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=httpbin
+pkgver=0.10.4
+pkgrel=1
+pkgdesc="HTTP Request and Response Service"
+arch=(any)
+url="https://github.com/psf/httpbin"
+license=('MIT OR ISC')
+depends=(
+  python
+  python-flask
+  python-decorator
+  python-brotlicffi
+  python-werkzeug
+  python-greenlet
+)
+makedepends=(git python-setuptools python-build python-installer python-wheel)
+source=("https://files.pythonhosted.org/packages/source/h/httpbin/httpbin-$pkgver.tar.gz")
+sha256sums=('6023a5a2e8fb8e91abdd6d34d1f1f455092f97d567c25600e1b48ee1178aa738')
+
+build() {
+  cd httpbin-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd httpbin-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE LICENSE.ISC LICENSE.MIT -t "$pkgdir/usr/share/licenses/$pkgname"
+}

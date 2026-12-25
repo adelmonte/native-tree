@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-py
+pkgver=1.11.0
+pkgrel=1
+pkgdesc="library with cross-python path, ini-parsing, io, code, log facilities"
+arch=(any)
+url="https://py.readthedocs.io/"
+license=(MIT)
+depends=(python python-apipkg python-iniconfig)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+optdepends=('python-pytest: for py.test module')
+source=("https://files.pythonhosted.org/packages/source/p/py/py-$pkgver.tar.gz")
+sha256sums=('51c75c4126074b472f746a24399ad32f6053d1b34b68d2fa41e558e6f4a98719')
+
+build() {
+  cd py-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd py-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

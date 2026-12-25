@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-fiona
+pkgver=1.10.1
+pkgrel=1
+pkgdesc="Read and write geographic data files"
+arch=(x86_64)
+url="https://github.com/Toblerity/Fiona"
+license=(BSD-3-Clause)
+depends=(gdal python-attrs python-certifi python-click python-cligj)
+makedepends=(git cython python-build python-installer python-setuptools python-wheel)
+optdepends=('python-shapely: fio-calc functionnality' 'python-boto3: s3 support')
+source=("https://files.pythonhosted.org/packages/source/f/fiona/fiona-$pkgver.tar.gz")
+sha256sums=('b00ae357669460c6491caba29c2022ff0acfcbde86a95361ea8ff5cd14a86b68')
+
+build() {
+  cd fiona-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd fiona-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

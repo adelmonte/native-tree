@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=rpg
+pkgver=0.11.0
+pkgrel=1
+pkgdesc="Modern Postgres terminal written in Rust with built-in DBA diagnostics and AI assistant"
+arch=(x86_64)
+url="https://github.com/NikolayS/rpg"
+license=(Apache-2.0)
+depends=(gcc-libs)
+makedepends=(cargo cmake)
+source=("rpg-$pkgver.tar.gz::https://github.com/NikolayS/rpg/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('2bd3d300d14928c0b856a06db1cebe55d73a3cc5fdc58efce281a00819e826bf')
+
+prepare() {
+  cd "rpg-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "rpg-$pkgver"
+  export CARGO_TARGET_DIR=target
+  unset CFLAGS CXXFLAGS LDFLAGS
+  cargo build --frozen --release
+}
+
+package() {
+  cd "rpg-$pkgver"
+  install -Dm755 target/release/rpg "$pkgdir/usr/bin/rpg"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/rpg/LICENSE"
+}

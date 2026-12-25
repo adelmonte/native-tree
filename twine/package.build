@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=twine
+pkgver=7.0.0
+pkgrel=1
+pkgdesc="Collection of utilities for interacting with PyPI"
+arch=(any)
+url="https://github.com/pypa/twine/"
+license=(Apache-2.0)
+depends=(
+  python
+  python-packaging
+  python-readme-renderer
+  python-requests
+  python-requests-toolbelt
+  python-urllib3
+  python-importlib-metadata
+  python-keyring
+  python-rfc3986
+  python-rich
+  python-id
+)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+provides=(python-twine)
+conflicts=(python-twine)
+source=("https://files.pythonhosted.org/packages/source/t/twine/twine-$pkgver.tar.gz")
+sha256sums=('85cdb29c518efef867360ae4acd4b0dfd61c8654a22fca08e6f8539f05022177')
+
+build() {
+  cd twine-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd twine-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

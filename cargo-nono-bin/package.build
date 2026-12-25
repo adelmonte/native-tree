@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-nono-bin
+pkgver=0.1.9
+pkgrel=1
+pkgdesc="A cargo subcommand to detect (possible) no_std compatibility of your crate and dependencies"
+arch=(x86_64)
+url="https://github.com/hobofan/cargo-nono"
+license=(APACHE MIT)
+provides=(cargo-nono)
+conflicts=(cargo-nono)
+noextract=(cargo-nono-bin-0.1.9.tar.gz)
+source=(
+  "cargo-nono-bin-$pkgver.tar.gz::https://github.com/hobofan/cargo-nono/releases/download/$pkgver/cargo-nono-$pkgver-x86_64-unknown-linux-gnu.tar.gz"
+  "cargo-nono-bin-$pkgver-LICENSE-MIT::https://raw.githubusercontent.com/hobofan/cargo-nono/$pkgver/LICENSE-MIT"
+)
+sha256sums=(
+  '83a5985c85a7096afb3db17dce0b8ca0d41d146a26060aeba053900d8ed252be'
+  '563ddd25bbd22b8ecf5b28391050fb0ffc8e71ab82a377346784dea80bbbe327'
+)
+
+prepare() {
+  mkdir -p "cargo-nono-bin-$pkgver"
+  bsdtar -xf "cargo-nono-bin-$pkgver.tar.gz" -C "cargo-nono-bin-$pkgver"
+}
+
+package() {
+  install -Dm644 "cargo-nono-bin-$pkgver-LICENSE-MIT" "$pkgdir/usr/share/licenses/cargo-nono/LICENSE-MIT"
+  cd "cargo-nono-bin-$pkgver"
+  install -Dm755 cargo-nono -t "$pkgdir/usr/bin"
+}

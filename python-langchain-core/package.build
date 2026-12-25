@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=python-langchain-core
+pkgver=1.9.6
+pkgrel=1
+pkgdesc="Building applications with LLMs through composability"
+arch=(any)
+url="https://github.com/langchain-ai/langchain"
+license=(MIT)
+depends=(
+  python
+  python-certifi
+  python-httpx
+  python-jsonpatch
+  python-jsonpointer
+  python-langchain-protocol
+  python-langsmith
+  python-packaging
+  python-pydantic
+  python-tenacity
+  python-typing_extensions
+  python-uuid-utils
+  python-yaml
+)
+makedepends=(git python-build python-hatchling python-installer python-wheel)
+source=("https://files.pythonhosted.org/packages/source/l/langchain-core/langchain_core-$pkgver.tar.gz")
+sha256sums=('da9ae579615a3b4fc03f98d8df7be08d5889efad06a08eb9fc96ab2020fb62ec')
+
+build() {
+  cd langchain_core-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd langchain_core-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

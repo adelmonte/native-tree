@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=python-requests-unixsocket2
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="Use requests to talk HTTP via a UNIX domain socket, fork of requests-unixsocket"
+arch=(any)
+url="https://gitlab.com/thelabnyc/requests-unixsocket2"
+license=(Apache-2.0)
+depends=(python-requests python-urllib3)
+makedepends=(python-build python-hatchling python-installer python-wheel)
+provides=(python-requests-unixsocket)
+conflicts=(python-requests-unixsocket)
+source=("python-requests-unixsocket2-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/r/requests_unixsocket2/requests_unixsocket2-$pkgver.tar.gz")
+b2sums=('b56c1be69a10ea79aa6d6d06dcd3fc885456191dc77d62c709bcddc50f7b0b22fe5773ab175f2694452067f58eba914be817d98dea5dd8d6bafcab58b03e6a55')
+
+build() {
+  cd "requests_unixsocket2-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "requests_unixsocket2-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  rm -r \
+    "$pkgdir$(python -c 'import site; print(site.getsitepackages()[0])')/requests_unixsocket/"{tests,testutils.py}
+}

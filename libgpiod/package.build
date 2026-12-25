@@ -7,8 +7,10 @@ pkgdesc="C library and tools for interacting with the linux GPIO character devic
 url="https://git.kernel.org/pub/scm/libs/libgpiod/libgpiod.git"
 arch=(x86_64)
 license=('LGPL-2.1-or-later' 'GPL-2.0-or-later' 'CC-BY-SA-4.0')
-depends=('python')
-makedepends=('git' 'meson' 'ninja' 'help2man')
+choices=('systemd: report to systemd and its log'
+         'introspection: use from other languages, through GObject introspection')
+depends=('python' $(pick systemd systemd-libs))
+makedepends=('git' 'meson' 'ninja' 'help2man' $(pick introspection gobject-introspection))
 source=("git+$url#tag=v$pkgver")
 sha256sums=('14fc504cd97f82459bde1c87f3b345237a2c0cbfba1ba36cd7b8a4701346e253')
 
@@ -26,8 +28,8 @@ build() {
     -Dbindings-rust=disabled \
     -Dbindings-glib=disabled \
     -Ddbus=disabled \
-    -Dintrospection=disabled \
-    -Dsystemd=disabled
+    $(pick introspection -Dintrospection=enabled -Dintrospection=disabled) \
+    $(pick systemd -Dsystemd=enabled -Dsystemd=disabled)
   meson compile -C build
 }
 

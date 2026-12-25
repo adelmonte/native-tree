@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-daiquiri
+pkgver=3.4.0
+pkgrel=1
+pkgdesc="Library to configure Python logging easily"
+arch=(any)
+url="https://github.com/Mergifyio/daiquiri"
+license=(Apache-2.0)
+depends=(python-json-logger)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/d/daiquiri/daiquiri-$pkgver.tar.gz")
+sha256sums=('ca1d32c2c0a06f3614ff803a87ac1d50d628db34d0bf7ed97df0ca576332054f')
+
+build() {
+  cd daiquiri-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd daiquiri-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

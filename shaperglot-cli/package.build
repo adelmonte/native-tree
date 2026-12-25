@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=shaperglot-cli
+pkgver=1.2.2
+pkgrel=1
+pkgdesc="Test font files for language support"
+arch=(x86_64)
+url="https://github.com/googlefonts/shaperglot"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/googlefonts/shaperglot.git#commit=357b5d978d9b112d6c460b51becd9bfa4b605a63")
+sha256sums=('SKIP')
+
+prepare() {
+  cd shaperglot
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd shaperglot
+  cargo build --release --locked --offline --package=shaperglot-cli
+}
+
+package() {
+  cd shaperglot
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

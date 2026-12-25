@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=rapidquilt
+pkgver=0.6.6
+pkgrel=1
+pkgdesc="This is very specialized reimplementation of quilt & patch in one. It supports only the push command. The goal is to be very fast."
+arch=(x86_64)
+url="https://github.com/openSUSE/rapidquilt"
+license=(MIT)
+makedepends=(rust cargo git)
+source=("rapidquilt-$pkgver.tar.gz::https://github.com/openSUSE/rapidquilt/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('35e2dce9c6d7c2f6360e47e347437644523ba7afb28a769180b73eba76f677a2')
+
+prepare() {
+  cd "rapidquilt-$pkgver"
+  cargo fetch --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "rapidquilt-$pkgver"
+  CARGO_TARGET_DIR=target cargo build --frozen --release
+}
+
+check() {
+  cd "rapidquilt-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "rapidquilt-$pkgver"
+  install -Dm755 target/release/rapidquilt "$pkgdir/usr/bin/rapidquilt"
+}

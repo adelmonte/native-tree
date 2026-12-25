@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=python-xarray-einstats
+pkgver=0.10.0
+pkgrel=1
+pkgdesc="Stats, linear algebra and einops for xarray"
+arch=(any)
+url="https://einstats.python.arviz.org"
+license=(Apache-2.0)
+depends=('python>=3.12' 'python-scipy>=1.13' 'python-xarray>=2024.02.0')
+makedepends=(python-flit-core python-build python-installer)
+optdepends=(python-einops python-numba)
+source=("python-xarray-einstats-$pkgver.tar.gz::https://github.com/arviz-devs/xarray-einstats/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('397691dfab517229b823e2fa34cd218c7466ec9ce397c7982085924ffcca6d06')
+
+build() {
+  cd "xarray-einstats-$pkgver"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd "xarray-einstats-$pkgver"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-xarray-einstats"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/python-xarray-einstats"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=perl-debug-showstuff
+pkgver=1.16
+pkgrel=1
+pkgdesc="Debug::ShowStuff - A collection of handy debugging routines for displaying the values of variables with a minimum of coding."
+arch=(any)
+url="https://metacpan.org/dist/Debug-ShowStuff"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(
+  perl-class-isa
+  perl-devel-stacktrace
+  perl-scalar-list-utils
+  perl-string-util
+  perl-term-readkey
+  perl-text-tabulardisplay
+  perl-tie-ixhash
+  'perl>=5.3.0'
+)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/M/MI/MIKO/Debug-ShowStuff-$pkgver.tar.gz")
+sha256sums=('a4dd5d2cd7db8ea6e4861b193e024b4187a2b0ed2b99d587062dfb11a5cd2cb7')
+
+build() {
+  cd "Debug-ShowStuff-$pkgver"
+  unset PERL_MM_OPT PERL5LIB PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  perl Makefile.PL NO_PACKLIST=1 NO_PERLLOCAL=1
+  make
+}
+
+check() {
+  export PERL_MM_USE_DEFAULT=1
+  cd "Debug-ShowStuff-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  cd "Debug-ShowStuff-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+}

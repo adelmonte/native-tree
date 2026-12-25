@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=prql-bin
+pkgver=0.13.14
+pkgrel=1
+pkgdesc="PRQL is a modern language for transforming data — a simple, powerful, pipelined SQL replacement"
+arch=(x86_64)
+url="https://prql-lang.org"
+license=(Apache-2.0)
+provides=(prql)
+conflicts=(prql)
+source=("https://github.com/PRQL/prql/releases/download/$pkgver/prqlc-$pkgver-x86_64-unknown-linux-musl.tar.gz")
+sha256sums=('3eef70514df6e13cf157225bb549c651ed32de05e5379b43d5d1c4c02248d53b')
+
+package() {
+  install -Dm755 prqlc -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/prql-bin/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/prql-bin/"
+  install -d "$pkgdir/usr/share/bash-completion/completions"
+  ./prqlc shell-completion bash > "$pkgdir/usr/share/bash-completion/completions/prqlc"
+  install -d "$pkgdir/usr/share/elvish/lib/"
+  ./prqlc shell-completion elvish > "$pkgdir/usr/share/elvish/lib/prqlc.elv"
+  install -d "$pkgdir/usr/share/fish/vendor_completions.d/"
+  ./prqlc shell-completion fish > "$pkgdir/usr/share/fish/vendor_completions.d/prqlc.fish"
+  install -d "$pkgdir/usr/share/nushell/vendor/autoload"
+  ./prqlc shell-completion nushell > "$pkgdir/usr/share/nushell/vendor/autoload/prqlc.nu"
+  install -d "$pkgdir/usr/share/zsh/site-functions"
+  ./prqlc shell-completion zsh > "$pkgdir/usr/share/zsh/site-functions/_prql"
+}

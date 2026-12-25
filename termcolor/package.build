@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=termcolor
+pkgver=2.1.0
+pkgrel=1
+pkgdesc="A header-only C++ library for printing colored messages to the terminal"
+arch=(x86_64)
+url="https://github.com/ikalnytskyi/termcolor"
+license=(BSD)
+makedepends=(cmake)
+source=("termcolor-$pkgver.tar.gz::https://github.com/ikalnytskyi/termcolor/archive/v$pkgver.tar.gz")
+sha256sums=('435994c32557674469404cb1527c283fdcf45746f7df75fd2996bb200d6a759f')
+
+prepare() {
+  mkdir -p "termcolor-$pkgver/build"
+}
+
+build() {
+  cd "termcolor-$pkgver/build"
+  cmake -DCMAKE_INSTALL_PREFIX=/usr ..
+  cmake --build .
+}
+
+package() {
+  cd "termcolor-$pkgver"
+  DESTDIR="$pkgdir/" cmake --install build
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/termcolor/LICENSE"
+}

@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=streamlink-twitch-gui-bin
+pkgver=2.5.3
+pkgrel=1
+pkgdesc="A multi platform Twitch.tv browser for Streamlink"
+arch=(x86_64)
+url="https://github.com/streamlink/streamlink-twitch-gui"
+license=(MIT)
+depends=(alsa-lib gtk3 libxss nss streamlink)
+provides=(streamlink-twitch-gui)
+conflicts=(streamlink-twitch-gui)
+options=('!strip')
+source=("https://github.com/streamlink/streamlink-twitch-gui/releases/download/v$pkgver/streamlink-twitch-gui-v$pkgver-linux64.tar.gz")
+sha256sums=('b9ee44863fdd2ce20934956ad0f77a11b03586454fcf99beddc855bc45da1fa5')
+
+package() {
+  cd streamlink-twitch-gui
+  install -d "$pkgdir/opt/streamlink-twitch-gui/" "$pkgdir/usr/bin/" "$pkgdir/usr/share/applications/"
+  install -Dm644 ./LICENSE.txt ./credits.html -t "$pkgdir/usr/share/licenses/streamlink-twitch-gui/"
+  install -Dm644 ./streamlink-twitch-gui.appdata.xml -t "$pkgdir/usr/share/metainfo/"
+  cp -a ./ "$pkgdir/opt/streamlink-twitch-gui/"
+  rm -r \
+    "$pkgdir/opt/streamlink-twitch-gui/"{{add,remove}-menuitem.sh,LICENSE.txt,credits.html,streamlink-twitch-gui.appdata.xml,icons/}
+  printf '%s\n' '		#!/usr/bin/env bash' \
+    '		/opt/streamlink-twitch-gui/streamlink-twitch-gui "$@" --no-version-check' > \
+    "$pkgdir/usr/bin/streamlink-twitch-gui"
+  chmod +x "$pkgdir/usr/bin/streamlink-twitch-gui"
+  for res in 16 32 48 64 128 256; do
+    install -Dm644 "./icons/icon-$res.png" \
+      "$pkgdir/usr/share/icons/hicolor/${res}x$res/apps/streamlink-twitch-gui.png"
+  done
+  printf '%s\n' '		[Desktop Entry]' '		Type=Application' '		Name=Streamlink Twitch GUI' \
+    '		GenericName=Twitch.tv browser for Streamlink' \
+    '		Comment=Browse Twitch.tv and watch streams in your videoplayer of choice' \
+    '		Keywords=streamlink;twitch;streaming;' '		Categories=AudioVideo;Network;' \
+    '		StartupWMClass=streamlink-twitch-gui' '		Exec=/usr/bin/streamlink-twitch-gui' \
+    '		Icon=streamlink-twitch-gui' > \
+    "$pkgdir/usr/share/applications/streamlink-twitch-gui.desktop"
+}

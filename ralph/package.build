@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=ralph
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Autonomous AI agent loop for Claude Code CLI"
+arch=(x86_64)
+url="https://github.com/martinstark/ralph-rs"
+license=(MIT)
+depends=(gcc-libs openssl)
+makedepends=(cargo)
+source=("ralph-$pkgver.tar.gz::https://github.com/martinstark/ralph-rs/archive/v$pkgver.tar.gz")
+sha256sums=('4e23041e5ae488412d18b505dc44cbe181f7bb581c47f55293d68bb0e1b991f1')
+
+prepare() {
+  cd "ralph-rs-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "ralph-rs-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "ralph-rs-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "ralph-rs-$pkgver"
+  install -Dm755 target/release/ralph -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ralph/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ralph/README.md"
+}

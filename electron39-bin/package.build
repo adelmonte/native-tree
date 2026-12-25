@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=electron39-bin
+pkgver=39.8.10
+pkgrel=1
+pkgdesc="Build cross platform desktop apps with web technologies — prebuilt"
+arch=(x86_64)
+url="https://electronjs.org"
+license=(MIT LicenseRef-custom)
+depends=(alsa-lib gtk3 nss)
+optdepends=(
+  'kde-cli-tools: file deletion support (kioclient5)'
+  'pipewire: WebRTC desktop sharing under Wayland'
+  'qt6-base: enable Qt6 with --enable-features=AllowQt'
+  'gtk4: for --gtk-version=4 (GTK4 IME might work better on Wayland)'
+  'trash-cli: file deletion support (trash-put)'
+  'xdg-utils: open URLs with desktop'\''s default (xdg-email, xdg-open)'
+)
+provides=('electron39=39.8.10')
+conflicts=(electron39)
+noextract=(electron39-chromedriver-39.8.10-x86_64.zip electron39-39.8.10-x86_64.zip)
+source=(
+  "electron39-chromedriver-$pkgver-x86_64.zip::https://github.com/electron/electron/releases/download/v$pkgver/chromedriver-v$pkgver-linux-x64.zip"
+  "electron39-$pkgver-x86_64.zip::https://github.com/electron/electron/releases/download/v$pkgver/electron-v$pkgver-linux-x64.zip"
+)
+sha256sums=(
+  '90dc451e7faad8e2efb4aa6a01e74195b607896a29f168f2f60a8eaf92af0e33'
+  '92e8b031fa5327c78a972279fd75fc8503fcd1773401809f4557e4de583eabd1'
+)
+
+prepare() {
+  install -d "$srcdir/electron39"
+  bsdtar -xf "$srcdir/electron39-$pkgver-x86_64.zip" -C "$srcdir/electron39"
+  bsdtar -xf "$srcdir/electron39-chromedriver-$pkgver-x86_64.zip" -C "$srcdir/electron39"
+  rm -rf "$srcdir/electron39/"{gen,chromedriver.debug}
+  chmod u+s "$srcdir/electron39/chrome-sandbox"
+}
+
+package() {
+  install -d "$pkgdir/usr/"{bin,lib}
+  cp -r --no-preserve=ownership --preserve=mode "$srcdir/electron39" "$pkgdir/usr/lib"
+  ln -nfs /usr/lib/electron39/electron "$pkgdir/usr/bin/electron39"
+  rm -rf "$pkgdir/usr/lib/electron39/LICENSE"*
+  install -Dm644 "$srcdir/electron39/LICENSE"* -t "$pkgdir/usr/share/licenses/electron39-bin"
+}

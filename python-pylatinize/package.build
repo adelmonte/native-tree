@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-pylatinize
+pkgver=0.0.1
+pkgrel=1
+pkgdesc="Lightweight Python Unicode Transliteration Library"
+arch=(any)
+url="https://github.com/playfulsparkle/pylatinize"
+license=(BSD3)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("python-pylatinize-$pkgver.tar.gz::https://github.com/playfulsparkle/pylatinize/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('1776cdd3993c1199e80e8a2b6df74fbc10f9d81e46313638893a865af00d0f28')
+
+build() {
+  cd "pylatinize-$pkgver"
+  rm -rf "$srcdir/pylatinize/dist"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "pylatinize-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 {CHANGELOG,README}.md -t "$pkgdir/usr/share/doc/python-pylatinize/"
+}

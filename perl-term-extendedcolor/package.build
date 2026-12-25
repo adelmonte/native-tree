@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-term-extendedcolor
+pkgver=0.504
+pkgrel=1
+pkgdesc="Like Term::ANSIColor, but for the extended colorset"
+arch=(any)
+url="https://search.cpan.org/dist/Term-ExtendedColor"
+license=(PerlArtistic GPL)
+depends=('perl>=5.10.0')
+options=('!emptydirs')
+source=("https://search.cpan.org/CPAN/authors/id/W/WO/WOLDRICH/Term-ExtendedColor-$pkgver.tar.gz")
+b2sums=('9a9995f7ce0d56541fb2128c6cbf36e8b3c22613622eab61c7b6f5259f9ab36bf27471fe9d0a3b39d0f4739fb4434d7ca957442f7bba136c74c021d42ae3a660')
+
+build() {
+  cd "Term-ExtendedColor-$pkgver"
+  PERL_MM_USE_DEFAULT=1 perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd "Term-ExtendedColor-$pkgver"
+  make test
+}
+
+package() {
+  cd "Term-ExtendedColor-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -Dm644 README -t "$pkgdir/usr/share/doc/perl-term-extendedcolor"
+  install -Dm644 examples/* -t "$pkgdir/usr/share/doc/perl-term-extendedcolor/examples"
+}

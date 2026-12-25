@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-regexp_property_values
+pkgver=1.5.2
+pkgrel=1
+pkgdesc="Inspect property values supported by Ruby's regex engine"
+arch=(x86_64)
+url="https://github.com/jaynetics/regexp_property_values"
+license=(MIT)
+depends=(ruby)
+makedepends=(git)
+options=('!emptydirs')
+source=("git+https://github.com/jaynetics/regexp_property_values.git#commit=691cdc9c5d6041b3f3e21c2d05e4d0a3df6ba731")
+sha256sums=('SKIP')
+
+build() {
+  cd regexp_property_values
+  gem build regexp_property_values.gemspec
+}
+
+package() {
+  cd regexp_property_values
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin ./*.gem
+  rm "$pkgdir$gems/cache/"*.gem
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

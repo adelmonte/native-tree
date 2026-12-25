@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=pgcat
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="PostgreSQL pooler with sharding, load balancing and failover support."
+arch=(x86_64)
+url="https://github.com/postgresml/pgcat"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo)
+backup=(etc/pgcat.toml usr/lib/systemd/system/pgcat.service)
+options=('!lto')
+source=("pgcat-$pkgver.tar.gz::https://github.com/postgresml/pgcat/archive/refs/tags/v$pkgver.tar.gz")
+sha512sums=('c8aeeaa0cb9125e8e5cd541421e2478560b740353337d13e5f4b5896ba044b683006272f72a5fb65649f1ef286d1c837103f503b9e1826c35f3dbeeeffa886cd')
+
+prepare() {
+  cd "pgcat-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "pgcat-$pkgver"
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd "pgcat-$pkgver"
+  install -Dm755 target/release/pgcat "$pkgdir/usr/bin/pgcat"
+  install -Dm640 pgcat.minimal.toml "$pkgdir/etc/pgcat.toml"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/pgcat/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/pgcat/LICENSE-MIT"
+  install -Dm644 pgcat.service "$pkgdir/usr/lib/systemd/system/pgcat.service"
+}

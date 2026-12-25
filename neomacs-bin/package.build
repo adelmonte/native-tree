@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=neomacs-bin
+pkgver=0.0.22
+pkgrel=1
+pkgdesc="GPU powered Emacs written in Rust with a modern display engine (prebuilt binary)"
+arch=(x86_64)
+url="https://github.com/eval-exec/neomacs"
+license=(GPL-3.0-or-later)
+depends=(fontconfig freetype2 gcc-libs glib2 ncurses zlib)
+optdepends=(
+  'gstreamer: for video playback support'
+  'gst-plugins-base-libs: for video playback plugins'
+)
+provides=(neomacs)
+conflicts=(neomacs)
+source=("neomacs-bin-$pkgver.tar.gz::https://github.com/eval-exec/neomacs/releases/download/v$pkgver/neomacs-$pkgver-x86_64-unknown-linux-gnu.tar.gz")
+sha256sums=('0dd01b02e059ae2fc480114b6603d4dbde619e2b72acb7dd67dc4fff4b95f6bd')
+
+package() {
+  install -d "$pkgdir/usr/bin"
+  install -Dm755 "$srcdir/neomacs-$pkgver-x86_64-unknown-linux-gnu/bin/neomacs" "$pkgdir/usr/bin/neomacs"
+  if [[ -f "$srcdir/neomacs-$pkgver-x86_64-unknown-linux-gnu/bin/neomacsclient" ]]; then
+    install -Dm755 "$srcdir/neomacs-$pkgver-x86_64-unknown-linux-gnu/bin/neomacsclient" \
+      "$pkgdir/usr/bin/neomacsclient"
+  fi
+  if [[ -d "$srcdir/neomacs-$pkgver-x86_64-unknown-linux-gnu/libexec" ]]; then
+    cp -a "$srcdir/neomacs-$pkgver-x86_64-unknown-linux-gnu/libexec" "$pkgdir/usr/"
+  fi
+  if [[ -d "$srcdir/neomacs-$pkgver-x86_64-unknown-linux-gnu/share" ]]; then
+    cp -a "$srcdir/neomacs-$pkgver-x86_64-unknown-linux-gnu/share" "$pkgdir/usr/"
+  fi
+  install -Dm644 "$srcdir/neomacs-$pkgver-x86_64-unknown-linux-gnu/COPYING" \
+    "$pkgdir/usr/share/licenses/neomacs-bin/LICENSE"
+}

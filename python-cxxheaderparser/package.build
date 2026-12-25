@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-cxxheaderparser
+pkgver=2.2.0
+pkgrel=1
+pkgdesc="Modern C++ header parser"
+arch=(any)
+url="https://github.com/robotpy/cxxheaderparser"
+license=(BSD-3-Clause)
+depends=(python)
+makedepends=(
+  git
+  python-build
+  python-hatchling
+  python-hatch-vcs
+  python-installer
+  python-wheel
+)
+optdepends=('python-pcpp: PCPP-based preprocessing support')
+source=("https://files.pythonhosted.org/packages/source/c/cxxheaderparser/cxxheaderparser-$pkgver.tar.gz")
+sha256sums=('220f9f4efadfbc8ebbbdea82ae0ba0e11d82f118efce3b701f19945a937cb515')
+
+build() {
+  cd cxxheaderparser-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd cxxheaderparser-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

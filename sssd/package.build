@@ -1,0 +1,145 @@
+# Maintainer: adelmonte
+# Needs systemd to be built; whether its project builds without isn't known.
+
+pkgname=sssd
+pkgver=2.13.2
+pkgrel=2
+pkgdesc="System Security Services Daemon"
+arch=(x86_64)
+url="https://github.com/SSSD/sssd"
+license=('GPL-3.0-or-later')
+choices=('selinux: SELinux')
+depends=(
+  'bind'          # for nsupdate
+  'c-ares'
+  'cyrus-sasl-gssapi'
+  'ding-libs'
+  'libnl'
+  'libunistring'
+  'smbclient'     # for libndr-nbt
+  'nfsidmap'
+  'jansson'
+  'jose'
+  'libtevent.so'
+  'libldb.so'
+  'curl'
+  'pcre2'
+  'libfido2'
+  $(pick selinux libselinux)      # for passkeys
+)
+makedepends=(
+  'docbook-xsl'
+  'doxygen'
+  'python'
+  'samba'         # for libndr-nbt headers
+  'systemd'
+  'tevent'
+  'ldb'
+  'bc'
+  'python-setuptools'
+)
+checkdepends=(
+  'check'
+  'cmocka'
+  'libfaketime'
+  'openssh'
+  'softhsm'
+  'valgrind'
+)
+options=('!lto')
+install=sssd.install
+backup=('etc/logrotate.d/sssd')
+source=("https://github.com/SSSD/$pkgname/releases/download/$pkgver/$pkgname-$pkgver.tar.gz"{,.asc}
+        "sssd-perms.tmpfile"
+        'sssd-kcm.toml'
+        'sssd.toml')
+sha512sums=('9fb2a1baa158993345929664bbda7bb67c0f17831e8848ed7b145e4dc7c7b5c5eb786de11cbb97d34494a5195c11ee5a952fdb6fdaa3b5f9a8cc74e66ed57eca'
+            'SKIP'
+            '21646ea5900340c1b0a69c79fc72b0d3e360d56e04dc0daf7947024a420d214a931365e684e8f7cfd37c959327e6909ad4c0d6c3a8186153bca870f508dad486'
+            '069e4cae92f80fad0ef962ed3a554b396b574e60200cfe74db061a6632777a1f85623985e9e32ae4ff2967300b5e45fe53f3556f30724fcf4cab157041c3e99c'
+            '34039a771d48ee1c917b7e80654b2edc4056bedaafd9c32ac343a5a18876ba9ed6c65fc40ff995565bc2106fe1fc42ac0b277c63fb259ca821b152bbef923a89')
+validpgpkeys=('C13CD07FFB2DB1408E457A3CD3D21B2910CF6759')
+
+prepare() {
+  cd "$srcdir/$pkgname-$pkgver"
+  for f in "${source[@]}"; do
+    f=$(basename "$f")
+    if [[ $f == *.patch ]]; then
+      patch -p1 < "$srcdir/$f"
+    fi
+  done
+
+  sed -i 's#/var/run/#/run/#' src/examples/logrotate
+  sed -i 's#^u #u! #' contrib/sssd.sysusers
+
+  # Fix issue with autoconf 2.70+
+  sed '/AM_PROG_CC_C_O/ i AC_PROG_CPP' -i configure.ac
+
+  # dbus policy files in /usr/share/dbus-1
+  sed -i 's/^dbuspolicydir = $(sysconfdir)/dbuspolicydir = $(datadir)/' Makefile.in
+
+  # remove flaky network test
+  sed '/fail_over-tests/d' -i Makefile.am
+  autoreconf -fiv
+}
+
+build() {
+  cd "$srcdir/$pkgname-$pkgver"
+  ./configure \
+    --prefix=/usr                                 \
+    --sbindir=/usr/bin                            \
+    --sysconfdir=/etc                             \
+    --localstatedir=/var                          \
+    --runstatedir=/run                            \
+    --libexecdir=/usr/lib/sssd                    \
+    --datadir=/usr/share                          \
+    --enable-pammoddir=/usr/lib/security          \
+    --enable-pac-responder                        \
+    --with-initscript=systemd                     \
+    --with-os=fedora                              \
+    --without-python2-bindings                    \
+    --with-python3-bindings                       \
+    --with-syslog=journald                        \
+    --with-sssd-user=sssd                         \
+    --with-subid                                  \
+    --with-passkey                                \
+    $(pick selinux --with-selinux --without-selinux)                             \
+    --with-tmpfilesdir=/usr/lib/tmpfiles.d        \
+    --with-systemdunitdir=/usr/lib/systemd/system \
+    --with-ldb-lib-dir=/usr/lib/samba/ldb \
+    ;
+  sed -i '/\<HAVE_KRB5_SET_TRACE_CALLBACK\>/d' config.h
+  make
+}
+
+check() {
+  cd "$srcdir/$pkgname-$pkgver"
+  make check
+}
+
+package() {
+  cd "$srcdir/$pkgname-$pkgver"
+  make -j1 DESTDIR="$pkgdir/" install
+  rm -rf "$pkgdir"/etc/rc.d
+  rm -rf "$pkgdir"/lib
+  rm -rf "$pkgdir"/run
+  rm -f "$pkgdir"/usr/lib/ldb/modules/ldb/memberof.la
+  find "$pkgdir"/usr -depth -type d \
+    -exec rmdir --ignore-fail-on-non-empty {} \;
+
+  install -Dm0644 src/examples/logrotate "$pkgdir"/etc/logrotate.d/sssd
+  install -Dm0644 contrib/sssd.sysusers "$pkgdir"/usr/lib/sysusers.d/sssd.conf
+  install -Dm0644 "$srcdir"/sssd-perms.tmpfile "$pkgdir"/usr/lib/tmpfiles.d/sssd-perms.conf
+
+  setcap cap_dac_read_search,cap_setgid,cap_setuid=p "$pkgdir"/usr/lib/sssd/sssd/krb5_child
+  setcap cap_dac_read_search=p "$pkgdir"/usr/lib/sssd/sssd/ldap_child
+  setcap cap_dac_read_search=p "$pkgdir"/usr/lib/sssd/sssd/sssd_pam
+
+  cd "$srcdir"
+  rm -rf "$pkgdir/etc/systemd" # remove the drop-in
+  rm -rf "$pkgdir/var/run"
+
+  install -Dm644 "$srcdir/sssd-kcm.toml" "$srcdir/sssd.toml" -t "$pkgdir/usr/lib/supervisor/"
+}
+
+# vim: ts=2:sw=2:et:nowrap

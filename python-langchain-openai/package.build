@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-langchain-openai
+pkgver=1.8.11
+pkgrel=1
+pkgdesc="An integration package connecting OpenAI and LangChain"
+arch=(any)
+url="https://github.com/langchain-ai/langchain"
+license=(MIT)
+depends=(
+  python
+  python-certifi
+  python-httpx
+  python-langchain-core
+  python-openai
+  python-pydantic
+  python-tiktoken
+  python-typing_extensions
+)
+makedepends=(git python-build python-hatchling python-installer python-wheel)
+source=("https://files.pythonhosted.org/packages/source/l/langchain-openai/langchain_openai-$pkgver.tar.gz")
+sha256sums=('5d7c6f546685d3c6226d0fee2ed1ee979b9c3562ede93f24d691aa69392e2a9d')
+
+build() {
+  cd langchain_openai-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd langchain_openai-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

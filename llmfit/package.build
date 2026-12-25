@@ -1,0 +1,52 @@
+# Maintainer: adelmonte
+
+pkgname=llmfit
+pkgver=1.1.27
+pkgrel=1
+pkgdesc='CLI tool to tell which LLM models will run best on your hardware'
+arch=(x86_64)
+url="https://github.com/AlexsJones/$pkgname"
+license=(MIT)
+depends=(glibc # libc.so libm.so
+         libgcc)
+makedepends=(cargo
+             git)
+replaces=("$pkgname-bin")
+source=("git+$url.git#tag=v$pkgver")
+sha256sums=('749887832264e80a1b6102eaf78062162d27d4f471d35f94624cd0033a0994c9')
+
+_srcenv() {
+	cd "$pkgname"
+	export CARGO_PROFILE_RELEASE_DEBUG=2
+	export CARGO_PROFILE_RELEASE_STRIP=false
+	export CARGO_PROFILE_RELEASE_LTO=thin
+	export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
+	export CARGO_PROFILE_RELEASE_OPT_LEVEL=3
+	CFLAGS+=' -ffat-lto-objects'
+}
+
+prepare() {
+	_srcenv
+	cargo fetch --locked --target host-tuple
+}
+
+build() {
+	_srcenv
+	cargo build --release --locked
+}
+
+check() {
+	_srcenv
+	local skipped=(
+		# not our circus, not our monkeys
+		diff_named_models_ignore_the_fit_filter
+	)
+	cargo test --release --locked --offline -- ${skipped[@]/#/--skip }
+}
+
+package() {
+	depends+=(libgcc_s.so)
+	cd "$pkgname"
+	install -Dm0755 -t "$pkgdir/usr/bin/" "target/release/$pkgname"
+	install -Dm0644 -t "$pkgdir/usr/share/licenses/$pkgname/" LICENSE
+}

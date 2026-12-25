@@ -1,0 +1,59 @@
+# Maintainer: adelmonte
+
+pkgname=perl-parse-distname
+pkgver=0.05
+pkgrel=1
+pkgdesc="parse a distribution name"
+arch=(any)
+url="https://metacpan.org/release/Parse-Distname"
+license=(Artistic-1.0-Perl GPL-1.0-or-later)
+depends=('perl>=0')
+checkdepends=(
+  'perl-test-differences>=0'
+  'perl-test-useallmodules>=0.17'
+  perl-extutils-makemaker-cpanfile
+)
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/I/IS/ISHIGAKI/Parse-Distname-$pkgver.tar.gz")
+sha512sums=('57896ecf281a321bee0c9ab8b297cb651dae779eb5948ff09bb15e56918049b11902063cf11560ad781f9768f977e0db85a0c59b2e5975cbc5140faf9e5cb498')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Parse-Distname-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Parse-Distname-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "Parse-Distname-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

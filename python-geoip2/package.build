@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-geoip2
+pkgver=5.4.0
+pkgrel=1
+pkgdesc="MaxMind GeoIP2 API"
+arch=(any)
+url="https://github.com/maxmind/GeoIP2-python"
+license=(Apache-2.0)
+depends=(python python-aiohttp python-maxminddb python-requests)
+makedepends=(git python-build python-installer python-uv-build python-wheel)
+source=("https://files.pythonhosted.org/packages/source/g/geoip2/geoip2-$pkgver.tar.gz")
+sha256sums=('1359a2a2e706719b0c8f532c68635f872f3b0a8e076862e518bbfd008e9c76f1')
+
+build() {
+  cd geoip2-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd geoip2-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=python-hunter
+pkgver=3.9.0
+pkgrel=1
+pkgdesc="Hunter is a flexible code tracing toolkit"
+arch=(x86_64)
+url="https://github.com/ionelmc/python-hunter"
+license=(BSD-2-Clause)
+depends=(python-colorama python-cymem python-manhole)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+  cython
+)
+optdepends=('gdb: for remote support')
+source=("https://files.pythonhosted.org/packages/source/h/hunter/hunter-$pkgver.tar.gz")
+sha256sums=('d953a4a8087bb8a6746f06bd6b4dd7c61bc6c60a57012139618fea7aeca2ffe2')
+
+build() {
+  cd hunter-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd hunter-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

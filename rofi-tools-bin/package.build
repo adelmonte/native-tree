@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=rofi-tools-bin
+pkgver=0.4.3
+pkgrel=1
+pkgdesc="Rofi extensions"
+arch=(x86_64)
+url="https://github.com/szaffarano/rofi-tools"
+license=(MIT)
+depends=(rofi wl-clipboard cliphist)
+makedepends=(unzip)
+provides=(rofi-tools)
+source=(
+  "https://github.com/szaffarano/rofi-tools/releases/download/v$pkgver/rofi-tools.zip"
+  "https://github.com/szaffarano/rofi-tools/archive/refs/tags/v$pkgver.zip"
+)
+sha256sums=(
+  '29764b2ef857f895355590aa5133252048ac3dd9892d73053dda697504f397fa'
+  'c3b64cfec144e1498251521525a2e257ab3c176a6f1c0491db513965a6df535f'
+)
+
+prepare() {
+  unzip "$srcdir/rofi-tools.zip" -d "$srcdir/bin"
+  unzip "$srcdir/v$pkgver.zip" "rofi-tools-$pkgver/LICENSE" -d "$srcdir/license"
+}
+
+package() {
+  install -d "$pkgdir/usr/bin"
+  install -Dm755 "$srcdir/bin/rofi-cliphist" "$pkgdir/usr/bin/rofi-cliphist"
+  install -Dm644 "$srcdir/license/LICENSE" "$pkgdir/usr/share/licenses/rofi-tools-bin/LICENSE"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=pamtester
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="Tiny program to test the pluggable authentication modules (PAM) facility"
+arch=(x86_64)
+url="http://pamtester.sourceforge.net/"
+license=(custom)
+depends=(pam)
+source=("https://downloads.sourceforge.net/project/pamtester/pamtester/$pkgver/pamtester-$pkgver.tar.gz")
+sha256sums=('83633d0e8a4f35810456d9d52261c8ae0beb9148276847cae8963505240fb2d5')
+
+prepare() {
+  cd "pamtester-$pkgver"
+  autoreconf -fi
+}
+
+build() {
+  cd "pamtester-$pkgver"
+  ./configure --prefix=/usr --mandir=/usr/share/man
+  make
+}
+
+package() {
+  cd "pamtester-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/pamtester"
+}

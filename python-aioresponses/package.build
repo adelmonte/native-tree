@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-aioresponses
+pkgver=0.7.9
+pkgrel=1
+pkgdesc="A helper to mock/fake web requests in python aiohttp package."
+arch=(any)
+url="https://github.com/pnuckowski/aioresponses"
+license=(MIT)
+depends=(python-aiohttp python-packaging)
+makedepends=(
+  git
+  python-pbr
+  python-setuptools
+  python-build
+  python-installer
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/a/aioresponses/aioresponses-$pkgver.tar.gz")
+sha256sums=('1dcfa28938fc006f046a98383a7c07ac180be7a492c1ed557f5cd7b0805357d3')
+
+build() {
+  cd aioresponses-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd aioresponses-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

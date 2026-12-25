@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=vkmark
+pkgver=2025.01
+pkgrel=1
+epoch=1
+pkgdesc="Vulkan benchmark"
+arch=(x86_64)
+url="https://github.com/vkmark/vkmark"
+license=(LGPL-2.1-only)
+depends=(vulkan-icd-loader assimp)
+makedepends=(
+  vulkan-headers
+  meson
+  ninja
+  wayland-protocols
+  glm
+  xcb-util-wm
+  xorgproto
+  wayland
+  git
+)
+optdepends=('xcb-util-wm: for X11 support' 'wayland: for Wayland support')
+source=("git+https://github.com/vkmark/vkmark.git#commit=2bf2ca7f1623db7ad7840a4dd626444d11830815")
+sha256sums=('SKIP')
+
+build() {
+  buildbot-meson $pkgname build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  cd $pkgname
+  install -Dm644 COPYING-LGPL2.1 -t "$pkgdir/usr/share/licenses/$pkgname"
+}

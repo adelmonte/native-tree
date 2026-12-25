@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=smyx
+pkgver=0.2.7
+pkgrel=1
+pkgdesc="Navidrome player for the terminal. With reactive themes."
+arch=(x86_64)
+url="https://github.com/ayanchavand/Smyx"
+license=(MIT)
+makedepends=(cargo)
+conflicts=(smyx-git smyx-bin)
+options=('!lto')
+source=("smyx-$pkgver.tar.gz::https://github.com/ayanchavand/Smyx/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('3be874394b78e9bd66f65c888322dfcc7645b22396c74b780c7e5e24f7056982')
+
+prepare() {
+  cd "Smyx-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "Smyx-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "Smyx-$pkgver"
+  install -Dm755 target/release/smyx "$pkgdir/usr/bin/smyx"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/smyx/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/smyx/"
+}

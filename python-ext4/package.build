@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-ext4
+pkgver=1.4.1
+pkgrel=1
+pkgdesc="Library for read-only interaction with EXT4 filesystems"
+arch=(any)
+url="https://github.com/Eeems/python-ext4"
+license=(MIT)
+depends=(python python-cachetools python-crcmod)
+makedepends=(git python-build python-installer python-setuptools python-wheel xz)
+source=("https://files.pythonhosted.org/packages/source/e/ext4/ext4-$pkgver.tar.gz")
+sha256sums=('48e92b5afa5d8a43518204a611d2318a301c894212a2c4823c00f49b953636c3')
+
+build() {
+  cd ext4-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd ext4-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

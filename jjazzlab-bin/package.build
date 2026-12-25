@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=jjazzlab-bin
+pkgver=5.2.1
+pkgrel=1
+pkgdesc="A complete and open application dedicated to backing tracks generation."
+arch=(x86_64)
+url="https://www.jjazzlab.org/"
+license=(LGPL-2.1-or-later)
+depends=('java-runtime=25' fluidsynth)
+source=(
+  "https://github.com/jjazzboss/JJazzLab/releases/download/$pkgver/JJazzLab-$pkgver-linux-x64.tar.xz"
+  "jjazzlab.desktop"
+)
+sha256sums=(
+  'bb95ca5f18c9fa175e5a70002fa6c3872ed1aeb88874d63ea7d49cbc92fb298b'
+  '4be349788917fa25955d1d7bad672dce5cce944de07d90e008d68d4c23226c93'
+)
+
+package() {
+  cd "JJazzLab-$pkgver"
+  rm -r jdk
+  sed -i 's/^jdkhome="jdk"$/jdkhome="\/usr\/lib\/jvm\/java-25-openjdk\/"/' etc/jjazzlab.conf
+  install -d "$pkgdir/opt/jjazzlab"
+  cp -rp * "$pkgdir/opt/jjazzlab"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/jjazzlab/bin/jjazzlab "$pkgdir/usr/bin/jjazzlab"
+  install -d "$pkgdir/usr/share/applications"
+  install -Dm755 ../jjazzlab.desktop "$pkgdir/usr/share/applications"
+}

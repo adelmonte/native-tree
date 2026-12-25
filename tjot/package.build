@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=tjot
+pkgver=0.0.9
+pkgrel=1
+pkgdesc="A terminal renderer for the djot markup language."
+arch=(x86_64)
+url="https://hg.sr.ht/~ser/tjot"
+license=(BSD 3-clause)
+depends=(glibc)
+makedepends=(go)
+source=("tjot-$pkgver.tar.gz::https://hg.sr.ht/~ser/tjot/archive/v$pkgver.tar.gz")
+sha256sums=('6cb2b300e47a25c2edafb385cdfee42c683a1f5f0fbe23163f28c73e995724a7')
+
+prepare() {
+  cd "tjot-v$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "tjot-v$pkgver"
+  go build -gcflags all="-trimpath=$PWD" -asmflags all="-trimpath=$PWD" -ldflags \
+    "-X main.Version=v$pkgver -s -w" -buildmode=pie .
+}
+
+package() {
+  cd "tjot-v$pkgver"
+  install -Dm755 tjot "$pkgdir/usr/bin/tjot"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/tjot/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/tjot/README.md"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/tjot/CHANGELOG.md"
+}

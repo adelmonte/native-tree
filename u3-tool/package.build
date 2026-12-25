@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=u3-tool
+pkgver=1.0
+pkgrel=1
+pkgdesc="Tool for controlling the special features of a 'U3 smart drive' USB Flash disk"
+arch=(x86_64)
+url="https://sourceforge.net/projects/u3-tool/"
+license=(GPL-2.0-or-later)
+depends=(glibc)
+makedepends=(pkgconf git autoconf automake libtool)
+source=("git+https://github.com/marcusrugger/u3-tool.git#commit=de3ed41fcb659bc701d2e57203acdff5a2ba0b88")
+sha256sums=('SKIP')
+
+build() {
+  cd u3-tool
+  autoreconf -fi
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd u3-tool
+  make DESTDIR="$pkgdir" install
+}

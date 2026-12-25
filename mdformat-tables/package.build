@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=mdformat-tables
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="An mdformat plugin for rendering tables"
+arch=(any)
+url="https://github.com/hukkin/mdformat-tables"
+license=(MIT)
+depends=(mdformat python-wcwidth)
+makedepends=(
+  git
+  python-build
+  python-flit-core
+  python-installer
+  python-setuptools
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/m/mdformat_tables/mdformat_tables-$pkgver.tar.gz")
+sha256sums=('a57db1ac17c4a125da794ef45539904bb8a9592e80557d525e1f169c96daa2c8')
+
+build() {
+  cd mdformat_tables-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd mdformat_tables-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

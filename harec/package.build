@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=harec
+pkgver=0.26.3
+pkgrel=1
+pkgdesc='The Hare programming language - bootstrapped compiler'
+arch=(x86_64)
+url='https://harelang.org'
+license=(GPL-3.0-only)
+depends=(glibc qbe)
+makedepends=(git)
+source=("$pkgname::git+https://git.sr.ht/~sircmpwn/harec#tag=$pkgver")
+sha512sums=('ecbbbd936cf9efef93536dbaccb9ce2fa7f3a34eed86f838bd675cad808dbe092bc482288705fce0714e0508b74f7d3172039d3ba6891654821125a6d668fd11')
+b2sums=('28751015e47bfc9799ec1c2ee88cce4bfa7a2cc60aea882d93cb118c39eff38e498cccd94c4ae0f0f7ecb2f4f0166cab25dd021b0ce3b6ef1bb0aac40451c1f8')
+
+prepare() {
+  cd "$pkgname"
+
+  # configure prefix directory & architecture
+  sed \
+    -e 's:/usr/local:/usr:' \
+    -e "s/^ARCH = .*/ARCH = $CARCH/" \
+    configs/linux.mk > config.mk
+}
+
+build() {
+  cd "$pkgname"
+
+  make
+}
+
+check() {
+  cd "$pkgname"
+
+  make check
+}
+
+package() {
+  cd "$pkgname"
+
+  make DESTDIR="$pkgdir" install
+}

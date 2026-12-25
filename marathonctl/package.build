@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=marathonctl
+pkgver=0.0.7
+pkgrel=1
+pkgdesc="CLI tool for Marathon"
+arch=(x86_64)
+url="https://github.com/shoenig/marathonctl"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/shoenig/marathonctl.git#commit=3dd213fa43d10d709611b93b312fad5c68199c6f")
+sha256sums=('SKIP')
+
+prepare() {
+  cd marathonctl
+  go mod download -modcacherw
+}
+
+build() {
+  cd marathonctl
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd marathonctl
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-doit
+pkgver=0.37.0
+pkgrel=1
+pkgdesc="A task management and automation tool"
+arch=(any)
+url="https://pydoit.org/"
+license=(MIT)
+depends=(ipython python python-cloudpickle)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=('python-toml: for TOML support' 'python-setuptools: for plugin support')
+source=("https://files.pythonhosted.org/packages/source/d/doit/doit-$pkgver.tar.gz")
+sha256sums=('d3c72e0e46a8fa1ddabea8f830762402dee090caf33c30c2295ac7010db8f09c')
+
+build() {
+  cd doit-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd doit-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

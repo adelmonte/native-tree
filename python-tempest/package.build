@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=python-tempest
+pkgver=48.0.0
+pkgrel=1
+pkgdesc="OpenStack Integration Testing"
+arch=(any)
+url="https://docs.openstack.org/tempest/latest/"
+license=(Apache-2.0)
+depends=(
+  python-pbr
+  python-cliff
+  python-jsonschema
+  python-testtools
+  python-paramiko
+  python-cryptography
+  python-netaddr
+  python-oslo-concurrency
+  python-oslo-config
+  python-oslo-log
+  python-stestr
+  python-oslo-serialization
+  python-oslo-utils
+  python-fixtures
+  python-yaml
+  python-subunit
+  python-stevedore
+  python-prettytable
+  python-urllib3
+  python-debtcollector
+  python-defusedxml
+  python-fasteners
+  python-testscenarios
+)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/t/tempest/tempest-$pkgver.tar.gz")
+sha256sums=('0ac09686bbd4cbc421391db365d5eb11d1e5a04d47393f8fcc3ace91ca570cfa')
+
+build() {
+  cd tempest-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd tempest-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

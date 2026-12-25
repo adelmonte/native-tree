@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-tty-which
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="Cross-platform implementation of Unix 'which' command"
+arch=(any)
+url="https://github.com/piotrmurach/tty-which"
+license=(MIT)
+depends=(ruby)
+makedepends=(rubygems ruby-rdoc)
+options=('!emptydirs')
+source=("https://github.com/piotrmurach/tty-which/archive/v$pkgver.tar.gz")
+sha256sums=('e7116a505846f42ee25b8f755260b227f4e8b09a628c3ca8e5cabb05459adf14')
+
+build() {
+  cd "tty-which-$pkgver"
+  gem build tty-which.gemspec
+}
+
+package() {
+  cd "tty-which-$pkgver"
+  gem install --local --ignore-dependencies --no-user-install -i "$pkgdir/$(gem env gemdir)" -n \
+    "$pkgdir/usr/bin" "tty-which-$pkgver.gem"
+  rm -rf "$pkgdir/$(gem env gemdir)/cache"
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/ruby-tty-which/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ruby-tty-which/README.md"
+}

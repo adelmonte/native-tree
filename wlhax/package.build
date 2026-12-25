@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=wlhax
+pkgver=0.0.1.20240318
+pkgrel=1
+pkgdesc="Wayland proxy that monitors and displays various application state in a TUI"
+arch=(x86_64)
+url="https://git.sr.ht/~kennylevinsen/wlhax"
+license=(MIT)
+depends=(wayland)
+makedepends=(go git)
+source=("git+https://git.sr.ht/~kennylevinsen/wlhax#commit=10b42941847f11a43dceaf8bf449301056c71f3b")
+sha256sums=('SKIP')
+
+prepare() {
+  cd wlhax
+  go mod download -modcacherw
+}
+
+build() {
+  cd wlhax
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o wlhax
+}
+
+package() {
+  cd wlhax
+  install -Dm755 wlhax "$pkgdir/usr/bin/wlhax"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/wlhax/README.md"
+}

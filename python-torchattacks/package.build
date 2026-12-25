@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=python-torchattacks
+pkgver=3.5.1
+pkgrel=1
+pkgdesc="PyTorch implementation of adversarial attacks"
+arch=(any)
+url="https://github.com/Harry24k/adversarial-attacks-pytorch"
+license=(MIT)
+depends=(
+  python
+  python-pytorch
+  python-torchvision
+  python-scipy
+  python-tqdm
+  python-requests
+  python-numpy
+  python-setuptools
+  python-pillow
+  python-jinja
+)
+makedepends=(python-build python-installer python-wheel python-sphinx)
+source=("python-torchattacks-$pkgver.tar.gz::https://github.com/Harry24k/adversarial-attacks-pytorch/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('95cfce9631048d6b781bb273e129af706e22262cdf071bbd6d52256d62f96191')
+
+build() {
+  cd "adversarial-attacks-pytorch-$pkgver"
+  python -m build --wheel --no-isolation
+  cd docs
+  make man
+}
+
+package() {
+  cd "adversarial-attacks-pytorch-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-torchattacks"
+  gzip -n docs/_build/man/torchattacks.1
+  install -Dm644 docs/_build/man/torchattacks.1.gz "$pkgdir/usr/share/man/man1/torchattacks.1.gz"
+}

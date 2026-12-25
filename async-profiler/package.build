@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=async-profiler
+pkgver=4.6
+pkgrel=1
+pkgdesc="Sampling CPU and HEAP profiler for Java featuring AsyncGetCallTrace + perf_events"
+arch=(x86_64)
+url="https://github.com/async-profiler/async-profiler"
+license=(Apache)
+depends=(java-environment)
+source=("async-profiler-$pkgver.tar.gz::https://github.com/async-profiler/async-profiler/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('f1c8d0a1afac4330d1b4d1bc911874516bc06109d1f5c87d2ff699d9ef4b39cb')
+
+build() {
+  cd "async-profiler-$pkgver"
+  make all
+}
+
+package() {
+  cd "async-profiler-$pkgver"
+  install -d "$pkgdir/opt/async-profiler/lib"
+  install -Dm755 build/lib/libasyncProfiler.so "$pkgdir/opt/async-profiler/lib"
+  install -d "$pkgdir/opt/async-profiler/jar"
+  install -Dm644 build/jar/async-profiler.jar build/jar/jfr-converter.jar -t "$pkgdir/opt/async-profiler/jar"
+  install -d "$pkgdir/opt/async-profiler/bin"
+  install -Dm755 build/bin/asprof "$pkgdir/opt/async-profiler/bin"
+  install -Dm755 build/bin/jfrconv "$pkgdir/opt/async-profiler/bin"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/async-profiler/bin/asprof "$pkgdir/usr/bin/asprof"
+  ln -s /opt/async-profiler/bin/jfrconv "$pkgdir/usr/bin/jfrconv"
+}

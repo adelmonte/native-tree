@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-v5
+pkgver=0.12.1
+pkgrel=1
+pkgdesc="Cargo tool for working with VEX V5 Rust projects"
+arch=(x86_64)
+url="https://github.com/vexide/cargo-v5"
+license=(MIT)
+depends=(glibc dbus libudev openssl oniguruma)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/vexide/cargo-v5.git#commit=ef20b73886fbc159e49e1ec83bb5ff69d4e72346")
+sha256sums=('SKIP')
+
+prepare() {
+  cd cargo-v5
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd cargo-v5
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd cargo-v5
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

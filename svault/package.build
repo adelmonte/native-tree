@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=svault
+pkgver=1.0.0
+pkgrel=1
+epoch=1
+pkgdesc="Local encrypted secret vault for developers"
+arch=(x86_64)
+url="https://github.com/dafagareth/svault"
+license=(MIT)
+makedepends=(go)
+source=("svault-$pkgver.tar.gz::https://github.com/dafagareth/svault/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('0f5f26c9edc0a6f7288c5597c67a36711297e607897a4ba1e4f4017a9e0773d5')
+
+prepare() {
+  cd "svault-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "svault-$pkgver"
+  export CGO_ENABLED=0
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  go build -ldflags "-X 'svault/cmd.version=$pkgver' -s -w" -o svault .
+}
+
+check() {
+  export CGO_ENABLED=0
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  cd "svault-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "svault-$pkgver"
+  install -Dm755 svault "$pkgdir/usr/bin/svault"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/svault/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/svault/README.md"
+}

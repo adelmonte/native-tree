@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-smbprotocol
+pkgver=1.17.0
+pkgrel=1
+pkgdesc="SMBv2 and v3 client"
+arch=(any)
+url="https://github.com/jborean93/smbprotocol"
+license=(MIT)
+depends=(python-cryptography python-pyspnego)
+makedepends=(git python-setuptools python-build python-installer python-wheel)
+optdepends=('python-gssapi: Kerberos support')
+source=("https://files.pythonhosted.org/packages/source/s/smbprotocol/smbprotocol-$pkgver.tar.gz")
+sha256sums=('bcc27edfff7d727a7eb30424138766e1ee216ae2ffc1af03dab0448f29c4731c')
+
+build() {
+  cd smbprotocol-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd smbprotocol-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

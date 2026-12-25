@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=claude-commander
+pkgver=0.40.0
+pkgrel=1
+pkgdesc="A high-performance terminal UI for managing Claude coding sessions"
+arch=(x86_64)
+url="https://github.com/sizeak/claude-commander"
+license=(MIT)
+depends=(tmux git pipewire alsa-lib)
+makedepends=(cargo clang)
+options=('!lto')
+source=("claude-commander-$pkgver.tar.gz::https://github.com/sizeak/claude-commander/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('a7fe386bbccda908eca161ec1036350a71d0663e90d3c79963cdff88c646a9d5')
+
+prepare() {
+  cd "claude-commander-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "claude-commander-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "claude-commander-$pkgver"
+  install -Dm755 target/release/claude-commander -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/claude-commander/"
+}

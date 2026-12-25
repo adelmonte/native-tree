@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=cavestory
+pkgver=1.1
+pkgrel=1
+pkgdesc="Cave Story powered by the nxengine-evo."
+arch=(x86_64)
+url="https://gitlab.com/linuxbombay/cavestory"
+license=(GPL)
+depends=(nxengine-evo-bin wget unzip zenity)
+source=(
+  "https://gitlab.com/linuxbombay/cavestory/-/archive/$pkgver/cavestory-$pkgver.tar.bz2"
+  "https://www.cavestory.org/downloads/cavestoryen.zip"
+)
+sha256sums=(
+  'ec99e93bd461d3a77721ed4fe2260f0fece578fbcc3447cb16aa3213c552fd30'
+  'aa87fa30bee9b4980640c7e104791354e0f1f6411ee0d45a70af70046aa0685f'
+)
+
+package() {
+  install -d "$pkgdir/usr/bin"
+  install -dm775 "$pkgdir/usr/share/games/CaveStory"
+  install -d "$pkgdir/usr/share/pixmaps"
+  cp "$srcdir/cavestory-$pkgver/cavestory" "$pkgdir/usr/bin"
+  cp -rf "$srcdir/cavestory-$pkgver/"* "$pkgdir/usr/share/games/CaveStory"
+  cp -rf "$srcdir/CaveStory/"* "$pkgdir/usr/share/games/CaveStory"
+  cp "$srcdir/cavestory-$pkgver/cavestory.png" "$pkgdir/usr/share/pixmaps"
+  install -Dm644 "$srcdir/cavestory-$pkgver/cavestory.desktop" \
+    "$pkgdir/usr/share/applications/cavestory.desktop"
+  sed -i s%/usr/share%/opt% "$pkgdir/usr/share/applications/cavestory.desktop"
+}

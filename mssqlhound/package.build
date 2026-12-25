@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=mssqlhound
+pkgver=2.0.4
+pkgrel=1
+pkgdesc="Go collector for adding MSSQL attack paths to BloodHound with OpenGraph"
+arch=(x86_64)
+url="https://github.com/SpecterOps/MSSQLHound"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/SpecterOps/MSSQLHound.git#commit=92efaeb892cd3e43dbdd5b4308dbf55383db1453")
+sha256sums=('SKIP')
+
+prepare() {
+  cd MSSQLHound
+  go mod download -modcacherw
+}
+
+build() {
+  cd MSSQLHound
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd MSSQLHound
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=r-s7
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="An Object Oriented System Meant to Become a Successor to S3 and S4"
+arch=(x86_64)
+url="https://cran.r-project.org/package=S7"
+license=(MIT)
+depends=(r)
+checkdepends=(r-bench r-covr r-knitr r-rmarkdown r-tibble r-testthat)
+optdepends=(r-bench r-covr r-knitr r-rmarkdown r-tibble)
+source=("https://cran.r-project.org/src/contrib/S7_$pkgver.tar.gz")
+b2sums=('fd4cc4a91cc528ca12e9da053138c2fe925a82c535e79f4aaa761e574f867aaca4e53533eaf9f5c869473f9cac9a69a1e9c52a15e2cf8b2f3f1077fba071bf0e')
+
+build() {
+  mkdir -p "$srcdir/build/"
+  R CMD INSTALL "S7_$pkgver.tar.gz" -l "$srcdir/build/"
+}
+
+check() {
+  export R_LIBS=build/
+  R CMD check --no-manual S7
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership "$srcdir/build/S7" "$pkgdir/usr/lib/R/library"
+  if [[ -f S7/LICENSE ]]; then
+    install -Dm644 S7/LICENSE "$pkgdir/usr/share/licenses/r-s7/LICENSE"
+  fi
+}

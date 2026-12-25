@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=python-syrupy
+pkgver=7.0.4
+pkgrel=1
+pkgdesc="Pytest Snapshot Test Utility"
+arch=(any)
+url="https://github.com/syrupy-project/syrupy"
+license=(MIT)
+depends=(python-pytest)
+makedepends=(git python-build python-hatchling python-installer)
+optdepends=(
+  'python-attrs: attrs serializer plugin'
+  'python-pydantic: Pydantic serializer plugin'
+)
+source=("https://files.pythonhosted.org/packages/source/s/syrupy/syrupy-$pkgver.tar.gz")
+sha256sums=('c800567e58860075a8b1da7743f5eb2f711edb3cf55895207cb897c3948b792a')
+
+build() {
+  cd syrupy-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd syrupy-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

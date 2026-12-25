@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=python-minilzo
+pkgver=1.2
+pkgrel=1
+pkgdesc="A python module to handle lzo file compression"
+arch=(x86_64)
+url="https://github.com/Myldero/python-minilzo"
+license=(GPL-2.0-or-later)
+depends=(glibc python)
+makedepends=(python-build python-setuptools python-installer)
+source=("https://files.pythonhosted.org/packages/source/m/minilzo/minilzo-$pkgver.tar.gz")
+sha256sums=('4cdcc0dc3e8558a29d8a6fed5c66a1ae3c8014e12d0a27554890c4248f76b141')
+
+build() {
+  cd "minilzo-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "minilzo-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README "$pkgdir/usr/share/doc/python-minilzo/README"
+  install -d "$pkgdir/usr/share/licenses/python-minilzo"
+  ln -sf \
+    "$(python -c 'import site; print(site.getsitepackages()[0])')/minilzo-$pkgver.dist-info/licenses/COPYING" \
+    "$pkgdir/usr/share/licenses/python-minilzo/COPYING"
+}

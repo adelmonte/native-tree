@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=cfonts
+pkgver=1.3.0rust
+pkgrel=1
+pkgdesc="Sexy ANSI fonts for the console"
+arch=(x86_64)
+url="https://github.com/dominikwilkowski/cfonts"
+license=(GPL-3.0-or-later)
+makedepends=(rust git)
+source=("https://github.com/dominikwilkowski/cfonts/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('e9d4a5946242a42f34114cf3f0af077a89bf528adca64170749b4a4f9e2966a3')
+
+prepare() {
+  cd "cfonts-$pkgver/rust"
+  make
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "cfonts-$pkgver/rust"
+  cargo build --offline --release
+}
+
+package() {
+  install -Dm644 "$srcdir/cfonts-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/cfonts/LICENSE"
+  install -Dm755 "$srcdir/cfonts-$pkgver/rust/target/release/cfonts" "$pkgdir/usr/bin/cfonts"
+}

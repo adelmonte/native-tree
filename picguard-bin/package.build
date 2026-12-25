@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=picguard-bin
+pkgver=5.7.2
+pkgrel=1
+pkgdesc="Your pictures, your signature"
+arch=(x86_64)
+url="https://github.com/picguard/picguard"
+license=(GPL-3.0-only)
+depends=(fuse2 xdg-user-dirs libayatana-appindicator)
+provides=(picguard)
+conflicts=(picguard)
+source=("https://github.com/picguard/picguard/releases/download/v$pkgver.481/picguard-$pkgver.481-linux-amd64.deb")
+sha256sums=('e8c041ae9a2d5b634ddfcbb3449c0ecadb52de250261e2ec94248b5523a4e345')
+
+prepare() {
+  tar -xf data.tar.zst
+}
+
+build() {
+  sed -i -E /^Version=/d "$srcdir/usr/share/applications/picguard.desktop"
+}
+
+package() {
+  install -Dm644 "$srcdir/usr/share/applications/picguard.desktop" \
+    "$pkgdir/usr/share/applications/picguard.desktop"
+  install -dm644 "$pkgdir/usr/share/icons/"
+  cp -a "$srcdir/usr/share/icons" "$pkgdir/usr/share"
+  for res in 128x128 256x256; do
+    mv "$pkgdir/usr/share/icons/hicolor/$res/apps/picguard.png" \
+      "$pkgdir/usr/share/icons/hicolor/$res/apps/picguard.png"
+  done
+  install -d "$pkgdir/opt/picguard/"
+  cp -a "$srcdir/opt/picguard/." "$pkgdir/opt/picguard"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/picguard/picguard "$pkgdir/usr/bin/picguard"
+}

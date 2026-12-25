@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=disko-cli
+pkgver=0.8.1
+pkgrel=1
+pkgdesc="Disk usage TUI that shows what is full and what is using it"
+arch=(x86_64)
+url="https://github.com/cesarferreira/disko"
+license=(MIT)
+depends=(glibc gcc-libs libgit2)
+makedepends=(rust pkgconf openssl)
+provides=(disko)
+conflicts=(disko)
+source=("disko-$pkgver.crate::https://crates.io/api/v1/crates/disko-cli/$pkgver/download")
+sha256sums=('6d3f119fba21fee335fe4ca476ea163461a98e9e9ab21560fc8a178bff8ad502')
+
+prepare() {
+  cd "disko-cli-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "disko-cli-$pkgver"
+  RUSTFLAGS=--remap-path-prefix="$PWD=/build/" cargo build --offline --release --locked
+}
+
+package() {
+  cd "disko-cli-$pkgver"
+  install -Dm755 target/release/disko "$pkgdir/usr/bin/disko"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/disko-cli/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/disko-cli/LICENSE"
+}

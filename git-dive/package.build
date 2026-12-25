@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=git-dive
+pkgver=0.1.6
+pkgrel=1
+pkgdesc="Dive into a file's history to find root cause"
+arch=(x86_64)
+url="https://github.com/gitext-rs/git-dive"
+license=(Apache-2.0 MIT)
+depends=(glibc libgit2 oniguruma zlib)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/gitext-rs/git-dive.git#commit=7e79ba8d0dd0bc9b95a90519b246dfed91becae5")
+sha256sums=('SKIP')
+
+prepare() {
+  cd git-dive
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd git-dive
+  cargo build --release --locked --offline --no-default-features
+}
+
+package() {
+  cd git-dive
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

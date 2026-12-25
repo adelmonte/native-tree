@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-pymysql
+pkgver=1.2.4
+pkgrel=1
+pkgdesc="Pure Python MySQL Client"
+arch=(any)
+url="https://github.com/PyMySQL/PyMySQL/"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=(
+  'mariadb: for using a local MariaDB instance'
+  'python-cryptography: for RSA cryptography'
+  'python-pynacl: for ed25519 cryptography'
+)
+source=("https://files.pythonhosted.org/packages/source/p/PyMySQL/pymysql-$pkgver.tar.gz")
+sha256sums=('491558165b8e11f3644c5f9cfb30cc9c9111ffd54e53d3aa91b9a0a20be2294f')
+
+build() {
+  cd pymysql-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pymysql-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

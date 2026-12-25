@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=needle-cli
+pkgver=0.15.0
+pkgrel=1
+pkgdesc="TUI that highlights the GitHub PRs that need you"
+arch=(x86_64)
+url="https://github.com/cesarferreira/needle"
+license=(MIT)
+depends=(glibc gcc-libs)
+makedepends=(rust)
+provides=(needle)
+conflicts=(needle)
+source=("needle-$pkgver.crate::https://crates.io/api/v1/crates/needle-cli/$pkgver/download")
+sha256sums=('883e5b2f22e6e1c6efbe4d915bdb18ae5dc6c6e04c318ab048ca535af593f2fe')
+
+prepare() {
+  cd "needle-cli-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "needle-cli-$pkgver"
+  RUSTFLAGS=--remap-path-prefix="$PWD=/build/" cargo build --offline --release --locked
+}
+
+package() {
+  cd "needle-cli-$pkgver"
+  install -Dm755 target/release/needle "$pkgdir/usr/bin/needle"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/needle-cli/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/needle-cli/LICENSE"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=devilspie2
+pkgver=0.45
+pkgrel=1
+pkgdesc="A window matching utility, allowing the user to perform scripted actions on windows as they are created."
+arch=(x86_64)
+url="https://www.nongnu.org/devilspie2/"
+license=(GPL-3.0-or-later)
+depends=('lua>=5.1' gtk3 libwnck3)
+source=(
+  "https://download.savannah.nongnu.org/releases/devilspie2/devilspie2_$pkgver-src.tar.gz"
+  "https://download.savannah.nongnu.org/releases/devilspie2/devilspie2_$pkgver-src.tar.gz.asc"
+)
+sha256sums=('6cc55a68ccfd8bb5620f4cd7c9913ef29aba8a9e96648497c5b448fdb97cb034' 'SKIP')
+validpgpkeys=('A523530DD1E9FDDFAD3D5FCAA9B57A926EF302F5')
+
+build() {
+  cd "devilspie2-$pkgver"
+  make
+}
+
+package() {
+  cd "devilspie2-$pkgver"
+  make DESTDIR="$pkgdir/" PREFIX=/usr install
+  install -d "$pkgdir/usr/share/doc"
+  cp -Rp doc/ "$pkgdir/usr/share/doc/devilspie2"
+  install -Dm644 README "$pkgdir/usr/share/doc/devilspie2/README"
+}

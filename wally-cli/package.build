@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=wally-cli
+pkgver=2.0.1
+pkgrel=1
+pkgdesc="Tool to flash firmware to mechanical keyboards"
+arch=(x86_64)
+url="https://ergodox-ez.com/pages/wally-planck"
+license=(MIT)
+depends=(glibc libusb)
+makedepends=(pkgconf git go)
+source=("git+https://github.com/zsa/wally-cli.git#commit=53d9020158a10ad0ffb6bc89136476f5f3a8e72b")
+sha256sums=('SKIP')
+
+prepare() {
+  cd wally-cli
+  go mod download -modcacherw
+}
+
+build() {
+  cd wally-cli
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ .
+}
+
+package() {
+  cd wally-cli
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

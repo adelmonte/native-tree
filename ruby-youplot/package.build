@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-youplot
+pkgver=0.4.6
+pkgrel=1
+pkgdesc="A command line tool that draws plots on the terminal."
+arch=(any)
+url="https://github.com/red-data-tools/YouPlot"
+license=(MIT)
+depends=(ruby ruby-unicode_plot)
+makedepends=(git)
+options=('!emptydirs')
+source=("git+https://github.com/red-data-tools/YouPlot#tag=v$pkgver")
+sha256sums=('abbdbe467b10c92efc30cc5aa693efe3e3a0208029a8eec64db95faac0067634')
+
+build() {
+  cd YouPlot
+  gem build youplot.gemspec
+  gem install --local --verbose --ignore-dependencies --build-root tmp_install "youplot-$pkgver.gem"
+  rm --recursive "tmp_install/$(gem env gemdir)/cache/" \
+    "tmp_install/$(gem env gemdir)/gems/youplot-$pkgver/vendor/" \
+    "tmp_install/$(gem env gemdir)/doc/youplot-$pkgver/ri/ext/"
+  find "tmp_install/$(gem env gemdir)/gems/" -type f \( -iname '*.o' -o -iname '*.c' -o -iname \
+    '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
+  find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
+    gem_make.out \) -delete
+}
+
+package() {
+  cd YouPlot
+  cp --archive tmp_install/* "$pkgdir"
+  install -Dm644 LICENSE.txt --target-directory -t "$pkgdir/usr/share/licenses/ruby-youplot"
+  install -Dm644 *.md --target-directory -t "$pkgdir/usr/share/doc/ruby-youplot"
+}

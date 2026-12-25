@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=termdown
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="Countdown timer and stopwatch in your terminal"
+arch=(any)
+url="https://github.com/trehn/termdown"
+license=(GPL-3.0-only)
+depends=(python-art python-dateutil python-pillow)
+makedepends=(git python-build python-hatchling python-installer)
+optdepends=('espeak-ng: for spoken countdown')
+source=("https://files.pythonhosted.org/packages/source/t/termdown/termdown-$pkgver.tar.gz")
+sha256sums=('88e93e7670063d375d8ca17d9be374c0fcc634f122a2fa7e5cc66dd601a4884e')
+
+build() {
+  cd termdown-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd termdown-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

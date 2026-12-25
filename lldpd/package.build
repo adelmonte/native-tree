@@ -7,8 +7,11 @@ pkgdesc='802.1ab implementation (LLDP) to help you locate neighbors'
 arch=(x86_64)
 url='https://vincentbernat.github.io/lldpd/'
 license=('custom:ISC' 'GPL')
+choices=('seccomp: limit its own system calls'
+         '+snmp: SNMP'
+         '+xml: XML through libxml2')
 depends=('glibc' 'libevent' 'libbsd' 'zlib' 'openssl' 'pciutils' 'perl'
-         'libxml2' 'net-snmp' 'jansson')
+         $(pick xml 'libxml2') $(pick snmp 'net-snmp') 'jansson' $(pick seccomp libseccomp))
 makedepends=('git')
 backup=('etc/lldpd.conf')
 validpgpkeys=('AEF2348766F371C689A7360095A42FE8353525F9') # Vincent Bernat
@@ -43,9 +46,9 @@ build() {
     --with-privsep-group=lldpd \
     --with-privsep-user=lldpd \
     --with-readline \
-    --with-snmp \
-    --with-xml \
-    --without-seccomp
+    $(pick snmp --with-snmp --without-snmp) \
+    $(pick xml --with-xml --without-xml) \
+    $(pick seccomp --with-seccomp --without-seccomp)
   make
 }
 

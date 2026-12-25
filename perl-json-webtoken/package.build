@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=perl-json-webtoken
+pkgver=0.10
+pkgrel=1
+pkgdesc="Perl/CPAN module JSON WebToken"
+arch=(any)
+url="https://metacpan.org/release/JSON-WebToken"
+license=(GPL)
+depends=(perl-json)
+makedepends=(perl-module-build perl-module-runtime)
+checkdepends=(perl-test-mock-guard perl-test-requires)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/X/XA/XAICRON/JSON-WebToken-$pkgver.tar.gz")
+sha256sums=('77c182a98528f1714d82afc548d5b3b4dc93e67069128bb9b9413f24cf07248b')
+
+build() {
+  cd JSON-WebToken-$pkgver
+  perl Build.PL installdirs=vendor
+  ./Build
+}
+
+check() {
+  cd JSON-WebToken-$pkgver
+  ./Build test
+}
+
+package() {
+  cd JSON-WebToken-$pkgver
+  ./Build install destdir="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

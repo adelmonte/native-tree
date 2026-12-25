@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=flow-control
+pkgver=0.7.2
+pkgrel=1
+pkgdesc="a programmer's text editor"
+arch=(x86_64)
+url="https://github.com/neurocyte/flow"
+license=(MIT)
+makedepends=('zig>=0.15.0' 'zig<0.16.0')
+optdepends=('ripgrep: project-wide search')
+source=("https://github.com/neurocyte/flow/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('f56313fd00a36ab04ee9a9ddb200aebf195df3882947a698c1d1760d4bbd1d4a')
+
+build() {
+  cd "flow-$pkgver"
+  zig build -Doptimize=ReleaseFast
+}
+
+package() {
+  cd "flow-$pkgver"
+  install -Dm755 zig-out/bin/flow "$pkgdir/usr/bin/flow"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/flow-control/LICENSE"
+  install -Dm644 contrib/flow-control.desktop "$pkgdir/usr/share/applications/flow-control.desktop"
+  install -Dm644 contrib/icons/192x192/flow-control.png "$pkgdir/usr/share/pixmaps/flow-control.png"
+}

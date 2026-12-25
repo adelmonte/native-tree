@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=restorecond
+pkgver=3.11
+pkgrel=1
+pkgdesc="SELinux restorecon daemon"
+arch=(x86_64)
+url="https://github.com/SELinuxProject/selinux/wiki"
+license=(GPL2)
+depends=(dbus-glib 'libselinux>=2.7')
+makedepends=(pkgconf)
+conflicts=('policycoreutils<2.7')
+source=(
+  "https://github.com/SELinuxProject/selinux/releases/download/$pkgver/restorecond-$pkgver.tar.gz"
+  "https://github.com/SELinuxProject/selinux/releases/download/$pkgver/restorecond-$pkgver.tar.gz.asc"
+)
+sha256sums=('f40ce5246d42746b22dbe363c43c6ebd28d051b568e4c06d2dec1c4b8a87a5ca' 'SKIP')
+validpgpkeys=(
+  '63191CE94183098689CAB8DB7EF137EC935B0EAF'
+  '68D21823342A13683AEB3E4EFB4C685B5DC1C13E'
+)
+
+build() {
+  cd "restorecond-$pkgver"
+  make
+}
+
+package() {
+  cd "restorecond-$pkgver"
+  make DESTDIR="$pkgdir" SBINDIR=/usr/bin install
+  rm -rf "$pkgdir/etc/rc.d"
+}

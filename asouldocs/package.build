@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=asouldocs
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Web server for multi-language, real-time synchronization and searchable documentation"
+arch=(x86_64)
+url="https://asouldocs.dev/"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/asoul-sig/asouldocs.git#commit=dcc5fe4d276dd537d15a50aa20c422f482823b20")
+sha256sums=('SKIP')
+
+prepare() {
+  cd asouldocs
+  go mod download -modcacherw
+}
+
+build() {
+  cd asouldocs
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd asouldocs
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

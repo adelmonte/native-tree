@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-valgrind
+pkgver=2.3.1
+pkgrel=1
+pkgdesc="A cargo subcommand, that runs valgrind and collects its output in a helpful manner"
+arch=(x86_64)
+url="https://github.com/jfrimmel/cargo-valgrind"
+license=(MIT Apache)
+depends=(cargo valgrind)
+makedepends=(rust)
+source=("https://github.com/jfrimmel/cargo-valgrind/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('88f2e73b621910e81b4fa20a3c6a3c96e0a0fcb2b308a979ec847dc993c05e14')
+
+prepare() {
+  cd "cargo-valgrind-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "cargo-valgrind-$pkgver"
+  cargo build --frozen --release
+}
+
+package() {
+  cd "cargo-valgrind-$pkgver"
+  install -Dm755 target/release/cargo-valgrind "$pkgdir/usr/bin/cargo-valgrind"
+  install -Dm644 LICENSE-MIT "$pkgdir/usr/share/licenses/cargo-valgrind/LICENSE"
+}

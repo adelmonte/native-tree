@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-llvmlite
+pkgver=0.50.0
+pkgrel=1
+pkgdesc="A lightweight LLVM Python binding for writing JIT compilers"
+arch=(x86_64)
+url="https://github.com/numba/llvmlite"
+license=('BSD-2-Clause AND Apache-2.0 WITH LLVM-exception')
+depends=(glibc libgcc libstdc++ llvm22-libs python)
+makedepends=(
+  cmake
+  git
+  llvm22
+  python-build
+  python-installer
+  python-setuptools-scm
+  python-wheel
+  python-setuptools
+)
+source=("https://files.pythonhosted.org/packages/source/l/llvmlite/llvmlite-$pkgver.tar.gz")
+sha256sums=('f2a2cd6ec9ffcc1b7147dea0d7a49efebf17a2b434e0c2844fe175999d571eb4')
+
+build() {
+  cd llvmlite-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd llvmlite-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE LICENSE.thirdparty -t "$pkgdir/usr/share/licenses/$pkgname"
+}

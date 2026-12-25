@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=nym
+pkgver=2026.9.venaco
+pkgrel=1
+pkgdesc="Mixnet providing IP-level privacy"
+arch=(x86_64)
+url="https://nymtech.net"
+license=(Apache-2.0)
+depends=(glibc openssl zstd sqlite)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/nymtech/nym.git#commit=f84de25302e886d4bd97a898885c569724c002a7")
+sha256sums=('SKIP')
+
+prepare() {
+  cd nym
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd nym
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd nym
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

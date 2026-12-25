@@ -8,6 +8,7 @@ pkgdesc="The GNOME Session Handler"
 url="https://gitlab.gnome.org/GNOME/gnome-session"
 arch=(x86_64)
 license=(GPL-2.0-or-later)
+choices=('+man: its manual pages')
 depends=(
   dconf
   glib2
@@ -19,13 +20,13 @@ depends=(
   xdg-desktop-portal-gnome
 )
 makedepends=(
-  docbook-xsl
+  $(pick man docbook-xsl)
   git
   glib2-devel
-  libxslt
+  $(pick man libxslt)
   meson
   systemd
-  xmlto
+  $(pick man xmlto)
 )
 optdepends=('gnome-keyring: Secrets service backend')
 conflicts=(gnome-mimeapps)
@@ -42,7 +43,7 @@ prepare() {
 build() {
   local meson_options=(
     -D docbook=true
-    -D man=true
+    -D $(pick man man=true man=false)
   )
 
   buildbot-meson $pkgname build "${meson_options[@]}"

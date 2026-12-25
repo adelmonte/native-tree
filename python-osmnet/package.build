@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=python-osmnet
+pkgver=0.2
+pkgrel=1
+pkgdesc="Tools for the extraction of OpenStreetMap street network data"
+arch=(any)
+url="http://udst.github.io/osmnet/"
+license=(AGPL-3.0-only)
+depends=(
+  python
+  python-geopandas
+  python-numpy
+  python-pandas
+  python-requests
+  python-shapely
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+checkdepends=(python-pytest python-pytest-cov)
+source=("osmnet-$pkgver.tar.gz::https://github.com/UDST/osmnet/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('30bb6297ae5645b4fe6d82fc3eae2bdf80e2007d328e217ce044bb6ea699c0a05a65acab31086eb04bf914d6fd4dcfc2ff6e0aec5f10b7eaa5ac25668820da78')
+
+build() {
+  cd "osmnet-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "osmnet-$pkgver"
+  python -m pytest -k 'not test_make_osm_query' 'and not test_node_pairs_one_way' \
+    'and not test_node_pairs_two_way' 'and not test_parse_network_osm_query' \
+    'and not test_intersection_nodes2'
+}
+
+package() {
+  cd "osmnet-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

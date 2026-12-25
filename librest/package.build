@@ -12,6 +12,7 @@ pkgdesc="Library for accessing RESTful web services"
 url="https://gitlab.gnome.org/GNOME/librest"
 arch=(x86_64)
 license=(LGPL-2.1-or-later)
+choices=('+vala: use from Vala')
 depends=(
   glib2
   glibc
@@ -29,7 +30,7 @@ makedepends=(
   gtksourceview5
   libadwaita
   meson
-  vala
+  $(pick vala vala)
 )
 source=(
   "git+https://gitlab.gnome.org/GNOME/librest.git#tag=$pkgver"
@@ -42,7 +43,7 @@ prepare() {
 
 build() {
   local meson_options=(
-    -D vapi=true
+    -D $(pick vala vapi=true vapi=false)
   )
 
   buildbot-meson librest build "${meson_options[@]}"
@@ -68,7 +69,7 @@ package_librest() {
     libg{lib,object,io}-2.0.so
     libjson-glib-1.0.so
     libsoup-3.0.so
-    libxml2.so
+    libxml2 libxml2.so
   )
   provides+=(librest{,-extras}-1.0.so)
 

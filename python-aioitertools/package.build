@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-aioitertools
+pkgver=0.13.0
+pkgrel=1
+pkgdesc="Implementation of itertools, builtins, and more for AsyncIO and mixed-type iterables"
+arch=(any)
+url="https://github.com/omnilib/aioitertools"
+license=(MIT)
+depends=(python)
+makedepends=(git python-build python-flit-core python-installer)
+source=("https://files.pythonhosted.org/packages/source/a/aioitertools/aioitertools-$pkgver.tar.gz")
+sha256sums=('620bd241acc0bbb9ec819f1ab215866871b4bbd1f73836a55f799200ee86950c')
+
+build() {
+  cd aioitertools-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd aioitertools-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

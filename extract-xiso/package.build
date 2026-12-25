@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=extract-xiso
+pkgver=202609111233
+pkgrel=1
+pkgdesc="Xbox ISO Creation/Extraction utility"
+arch=(x86_64)
+url="https://github.com/XboxDev/extract-xiso"
+license=(BSD-4-Clause)
+makedepends=(cmake)
+source=("https://github.com/XboxDev/extract-xiso/archive/build-$pkgver.tar.gz")
+sha256sums=('c8e7754673542bb2130c52adabd5aa8724bd285aafabdce16854b8a2c80ea0ec')
+
+prepare() {
+  cd "extract-xiso-build-$pkgver"
+  mkdir -p build
+  cd build
+  cmake .. -DCMAKE_BUILD_TYPE=Release -D CMAKE_POLICY_VERSION_MINIMUM=3.5
+}
+
+build() {
+  cd "extract-xiso-build-$pkgver/build"
+  make
+}
+
+package() {
+  cd "extract-xiso-build-$pkgver"
+  install -Dm644 LICENSE.TXT -t "$pkgdir/usr/share/licenses/extract-xiso"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/extract-xiso"
+  install -Dm755 build/extract-xiso -t "$pkgdir/usr/bin"
+}

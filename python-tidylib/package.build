@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-tidylib
+pkgver=0.3.2
+pkgrel=1
+pkgdesc="Python bindings for Tidy HTML parser/cleaner."
+arch=(any)
+url="https://github.com/countergram/pytidylib"
+license=(MIT)
+depends=(tidyhtml python)
+makedepends=(python-setuptools python-build python-installer python-wheel)
+provides=(python-pytidylib)
+source=("python-tidylib-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/p/pytidylib/pytidylib-$pkgver.tar.gz")
+sha256sums=('22b1c8d75970d8064ff999c2369e98af1d0685417eda4c829a5c9f56764b0af3')
+
+build() {
+  cd "pytidylib-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+check() {
+  cd "pytidylib-$pkgver"
+  python -m unittest discover
+}
+
+package() {
+  export PYTHONHASHSEED=0
+  cd "pytidylib-$pkgver"
+  python -m installer --destdir="$pkgdir/" dist/*.whl
+  install -d "$pkgdir/usr/share/licenses/python-tidylib/"
+  ln -s \
+    "$(python -c 'import site; print(site.getsitepackages()[0])')/pytidylib-$pkgver.dist-info/LICENSE" \
+    "$pkgdir/usr/share/licenses/python-tidylib/"
+}

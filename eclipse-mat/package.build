@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=eclipse-mat
+pkgver=1.17.0
+pkgrel=1
+pkgdesc="Eclipse Memory Analyzer Tool (MAT), a toolkit for analyzing Java heap dumps."
+arch=(x86_64)
+url="http://www.eclipse.org/mat"
+license=(EPL)
+depends=('java-runtime>=17')
+source=("eclipse-mat-$pkgver-x86_64.zip::https://www.eclipse.org/downloads/download.php?file=/mat/$pkgver/rcp/MemoryAnalyzer-$pkgver.20260601-linux.gtk.x86_64.zip&r=1")
+sha512sums=('a4127c587d425cbe7167873fdc1337950ee7c01bf15dd429b6ad3f26e8ba3bbd0aee9a693aff60f25d6068c9e817b1de617ac94c85ece15a48fda17c1b9b12cd')
+
+build() {
+  printf '%s\n' '[Desktop Entry]' Version="$pkgver" Encoding=UTF-8 'Name=Eclipse MAT' \
+    'Comment=Eclipse Memory Analyzer Tool (MAT), a toolkit for analyzing Java heap dumps.' \
+    Exec=/usr/bin/eclipse-mat Terminal=false Type=Application 'Categories=Development;' > \
+    "$srcdir/eclipse-mat.desktop"
+}
+
+package() {
+  install -d "$pkgdir/opt/eclipse-mat"
+  cp -a "$srcdir/mat/"* "$pkgdir/opt/eclipse-mat"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/eclipse-mat/MemoryAnalyzer "$pkgdir/usr/bin/eclipse-mat"
+  install -d "$pkgdir/etc"
+  ln -s /opt/eclipse-mat/MemoryAnalyzer.ini "$pkgdir/etc/eclipse-mat.ini"
+  install -d "$pkgdir/usr/share/licenses/eclipse-mat"
+  ln -s /opt/eclipse-mat/epl-v10.html "$pkgdir/usr/share/licenses/eclipse-mat/"
+  ln -s /opt/eclipse-mat/notice.html "$pkgdir/usr/share/licenses/eclipse-mat/"
+  install -Dm644 "$srcdir/eclipse-mat.desktop" "$pkgdir/usr/share/applications/eclipse-mat.desktop"
+}

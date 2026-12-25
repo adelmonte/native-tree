@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: unified-hifi-control
+
+pkgname=unified-hifi-control-bin
+_pkgname=unified-hifi-control
+pkgver=4.1.2
+pkgrel=1
+pkgdesc="Hi-fi control bridge for Roon, LMS, HQPlayer, and hardware surfaces"
+arch=(x86_64)
+url="https://github.com/open-horizon-labs/unified-hifi-control"
+license=('PolyForm-Noncommercial-1.0.0')
+options=('!debug' '!strip')
+depends=('libvips')
+provides=("${_pkgname}")
+conflicts=("${_pkgname}")
+install="${_pkgname}.install"
+
+# Architecture-specific binaries (renamed to 'binary' for $CARCH-agnostic reference)
+source_x86_64=("binary::${url}/releases/download/v${pkgver}/unified-hifi-linux-x64")
+
+# Common files (no separate web assets - embedded in binary)
+source=(
+        "LICENSE.upstream::https://raw.githubusercontent.com/open-horizon-labs/unified-hifi-control/v${pkgver}/LICENSE")
+
+# Updated automatically by the release workflow.
+sha256sums=(
+            'ffcca38841adb694b6f380647e15f17c446a4d1656fed51a1e2041d064c94cc8')
+sha256sums_x86_64=('a168dee9a3476ac07f57c068c870f4274c75ddcfb00a23241bff5a1e59f3b1a7')
+
+package() {
+    cd "${srcdir}"
+
+    # Install binary (includes embedded web assets)
+    install -Dm755 binary "${pkgdir}/usr/bin/${_pkgname}"
+
+    # Install license
+    install -Dm644 LICENSE.upstream "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

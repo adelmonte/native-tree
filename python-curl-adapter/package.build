@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-curl-adapter
+pkgver=1.2.3
+pkgrel=1
+pkgdesc="A curl HTTP adapter switch for requests library — make browser-like requests with custom TLS fingerprints"
+arch=(any)
+url="https://github.com/el1s7/curl-adapter"
+license=(MIT)
+depends=(
+  python
+  python-brotli
+  python-curl_cffi
+  python-eventlet
+  python-pycurl
+  python-requests
+  python-urllib3
+)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+optdepends=('python-gevent: gevent support')
+source=("https://files.pythonhosted.org/packages/source/c/curl-adapter/curl_adapter-$pkgver.tar.gz")
+sha256sums=('08e6509df49f6d5b75b88893990c5df8730ed507adabe100d20d1e5243f025de')
+
+build() {
+  cd curl_adapter-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd curl_adapter-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

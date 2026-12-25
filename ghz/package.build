@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=ghz
+pkgver=0.121.0
+pkgrel=1
+pkgdesc="Simple gRPC benchmarking and load testing tool"
+arch=(x86_64)
+url="https://ghz.sh"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/bojand/ghz.git#commit=b7ca8f5fad40d3da97092a8886e4a4f636712069")
+sha256sums=('SKIP')
+
+prepare() {
+  cd ghz
+  go mod download -modcacherw
+}
+
+build() {
+  cd ghz
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X=main.version=$pkgver" -o bin.out/ ./cmd/ghz ./cmd/ghz-web
+}
+
+package() {
+  cd ghz
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

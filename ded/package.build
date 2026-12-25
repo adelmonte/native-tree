@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=ded
+pkgver=20261207
+pkgrel=1
+pkgdesc="directory editor, file manager similar to Emacs dired"
+arch=(x86_64)
+url="https://invisible-island.net/ded/ded.html"
+license=(custom:BSD)
+depends=(ncurses)
+makedepends=(ed)
+source=(
+  "https://invisible-island.net/archives/ded/ded-$pkgver.tgz"
+  "https://invisible-island.net/archives/ded/td_lib-$pkgver.tgz"
+)
+sha256sums=(
+  '79403f5359f3cf7b3ae44495258b5dba985067139d8bf704254bf04bf4e5ec67'
+  '16df6910a1205c56ae5f8cbd2a940bf5bc8306d553627d2d5ff7f24fad419d0d'
+)
+
+build() {
+  cd "td_lib-$pkgver"
+  ./configure --prefix=/usr
+  make
+  cd "$srcdir/ded-$pkgver"
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd "ded-$pkgver"
+  make DESTDIR="$pkgdir/" install
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/ded/LICENSE"
+}

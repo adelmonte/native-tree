@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=vit
+pkgver=2.3.5
+pkgrel=1
+pkgdesc="Terminal interface for Taskwarrior with Vim key bindings and colorization"
+arch=(any)
+url="https://github.com/vit-project/vit"
+license=(MIT)
+depends=(task python python-urwid python-tasklib)
+makedepends=(python-setuptools python-build python-installer python-wheel)
+source=("https://files.pythonhosted.org/packages/source/v/vit/vit-$pkgver.tar.gz")
+sha256sums=('f0994d3097af290478b08abb11e6de6ef8461d5fc317bd95fd4a729a9dd57d1e')
+
+build() {
+  cd vit-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd vit-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

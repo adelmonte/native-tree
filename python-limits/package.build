@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-limits
+pkgver=5.8.0
+pkgrel=1
+pkgdesc="utilities to implement rate limiting"
+arch=(any)
+url="https://github.com/alisaifee/limits/"
+license=(MIT)
+depends=(python-deprecated python-typing_extensions python-packaging)
+makedepends=(
+  python-hatchling
+  python-hatch-vcs
+  python-build
+  python-installer
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/l/limits/limits-$pkgver.tar.gz")
+sha256sums=('c9e0d74aed837e8f6f50d1fcebcf5fd8130957287206bc3799adaee5092655da')
+
+build() {
+  cd "limits-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "limits-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/python-limits/LICENSE"
+}

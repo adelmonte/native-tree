@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=iwmenu
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Launcher-driven Wi-Fi manager for Linux"
+arch=(x86_64)
+url="https://github.com/e-tho/iwmenu"
+license=(GPL-3.0-or-later)
+depends=(iwd dbus)
+makedepends=(cargo)
+optdepends=(
+  'rofi: launcher for options navigation via stdin'
+  'fuzzel: launcher for options navigation via stdin'
+  'walker: launcher for options navigation via stdin'
+  'nerd-fonts: for font-based icons (default mode)'
+)
+conflicts=(iwmenu-git iwmenu-bin)
+source=("iwmenu-$pkgver.tar.gz::https://github.com/e-tho/iwmenu/archive/v$pkgver.tar.gz")
+sha256sums=('feb608a42bf7cdc77babade9610d577d7e86e17e06f9426759a3457c0ca106b0')
+
+prepare() {
+  cd "iwmenu-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "iwmenu-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "iwmenu-$pkgver"
+  install -Dm755 target/release/iwmenu -t "$pkgdir/usr/bin"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=ni-daqmx-base-bin
+pkgver=15.0.0
+pkgrel=1
+pkgdesc="a subset of NI-DAQmx functionality for your data acquisition system"
+arch=(x86_64)
+url="https://www.ni.com/en-gb/support/downloads/drivers/download.ni-daqmx-base.html#326057"
+license=(custom)
+options=('!strip')
+source=("ni-daqmx-base-bin-$pkgver.iso::https://download.ni.com/support/softlib/multifunction_daq/nidaqmxbase/15.0/linux/nidaqmxbase-$pkgver.iso")
+sha256sums=('594b1c07093be56fdfec783b224bd5db2c5509b95e0d30475dd5342b6efb97fa')
+
+prepare() {
+  rm -f *.i386.rpm
+  rm *.iso
+}
+
+package() {
+  install -d "$pkgdir/opt/ni-daqmx-base-bin"
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/ni-daqmx-base-bin"
+  for rpmf in *.rpm; do
+    mv "$rpmf" "$rpmf-ext"
+    install -d "$pkgdir/opt/ni-daqmx-base-bin/$rpmf"
+    pushd "$pkgdir/opt/ni-daqmx-base-bin/$rpmf" > /dev/null
+    bsdtar -xvf "$srcdir/$rpmf-ext"
+    popd > /dev/null
+    rm -f "$rpmf-ext"
+  done
+  cp -a * "$pkgdir/opt/ni-daqmx-base-bin"
+}

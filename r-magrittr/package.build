@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=r-magrittr
+pkgver=2.0.5
+pkgrel=1
+pkgdesc="A Forward-Pipe Operator for R"
+arch=(x86_64)
+url="https://cran.r-project.org/package=magrittr"
+license=(MIT)
+depends=('r>=3.4.0')
+optdepends=(r-covr r-knitr r-rlang r-rmarkdown r-testthat)
+source=("https://cran.r-project.org/src/contrib/magrittr_$pkgver.tar.gz")
+b2sums=('74d89eb51fe582997b68094ce982c658f00618e1024b1755d4a091306458ebf7ad941a103f3fa8e3d2b071718f92e6c2d7fdb1f49361c76777826a0b9fddc8a2')
+
+build() {
+  mkdir -p "$srcdir/build/"
+  R CMD INSTALL "magrittr_$pkgver.tar.gz" -l "$srcdir/build/"
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership "$srcdir/build/magrittr" "$pkgdir/usr/lib/R/library"
+  if [[ -f magrittr/LICENSE ]]; then
+    install -Dm644 magrittr/LICENSE "$pkgdir/usr/share/licenses/r-magrittr/LICENSE"
+  fi
+}

@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=ocaml-macaddr
+pkgver=5.6.1
+pkgrel=1
+pkgdesc="Library for manipulation of MAC address representations"
+arch=(x86_64)
+url="https://github.com/mirage/ocaml-ipaddr"
+license=(ISC)
+depends=(ocaml)
+makedepends=(dune)
+checkdepends=(ocaml-ounit ocaml-ppx_sexp_conv)
+options=('!strip')
+source=("ocaml-macaddr-$pkgver.tbz::https://github.com/mirage/ocaml-ipaddr/releases/download/v$pkgver/ipaddr-$pkgver.tbz")
+sha256sums=('1e617df8abd45843c823e9be75267d27426cb578661cf25622d50b25ae14a319')
+
+build() {
+  cd "ipaddr-$pkgver"
+  dune build --verbose -p macaddr
+}
+
+check() {
+  cd "ipaddr-$pkgver"
+  dune runtest --verbose
+}
+
+package() {
+  cd "ipaddr-$pkgver"
+  DESTDIR="$pkgdir" dune install --prefix /usr --libdir /usr/lib/ocaml --docdir /usr/share/doc -p macaddr
+  mv "$pkgdir/usr/share/doc/macaddr" "$pkgdir/usr/share/doc/ocaml-macaddr"
+  install -d "$pkgdir/usr/share/licenses/ocaml-macaddr"
+  mv "$pkgdir/usr/share/doc/ocaml-macaddr/LICENSE.md" "$pkgdir/usr/share/licenses/ocaml-macaddr"
+}

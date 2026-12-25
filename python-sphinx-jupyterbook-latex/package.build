@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-sphinx-jupyterbook-latex
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Latex specific features for jupyter book"
+arch=(any)
+url="https://github.com/executablebooks/sphinx-jupyterbook-latex"
+license=(BSD-3-Clause)
+depends=(python-sphinx python-packaging)
+makedepends=(python-build python-flit-core python-installer python-wheel)
+source=("sphinx-jupyterbook-latex-$pkgver.tar.gz::https://github.com/executablebooks/sphinx-jupyterbook-latex/archive/v$pkgver.tar.gz")
+sha512sums=('c88b6fe9c2386d931a2dfdad7bb4cd33d82894086b39ed6e578ec329b127892e8cfa0f107b1531c3aea541da0c244c55de81428e81e7e08554a30b77ac773378')
+
+build() {
+  cd "sphinx-jupyterbook-latex-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "sphinx-jupyterbook-latex-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-sphinx-jupyterbook-latex"
+}

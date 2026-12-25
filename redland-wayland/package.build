@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=redland-wayland
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Wayland screen color temperature adjuster with automatic day/night cycle support"
+arch=(x86_64)
+url="https://github.com/domenkozar/redland"
+license=(Apache-2.0)
+depends=(glibc wayland)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/domenkozar/redland.git#commit=78f0422281bf65e6549919f838c98c32667f5aee")
+sha256sums=('SKIP')
+
+prepare() {
+  cd redland
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd redland
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd redland
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

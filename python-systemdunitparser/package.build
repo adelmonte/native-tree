@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=python-systemdunitparser
+pkgver=0.4
+pkgrel=1
+pkgdesc="Parser for systemd unit files"
+arch=(any)
+url="https://github.com/sgallagher/systemdunitparser"
+license=(GPL-3.0-or-later)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+provides=('python-systemdunitparser=0.4')
+source=("https://github.com/sgallagher/systemdunitparser/archive/$pkgver.tar.gz")
+sha512sums=('c4939d27eb8b9a8700e32efa2e2718a028a095c166f0702622b255b55b5643118e29746aa91e08f0fc2666e99c371d9612a464e7b2ce6ee2ce4573fbf79b5858')
+
+build() {
+  cd "systemdunitparser-$pkgver"
+  python -m build --wheel --no-isolation -x
+}
+
+package() {
+  cd "systemdunitparser-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-systemdunitparser/LICENSE"
+}

@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=silk-guardian-dkms
+pkgver=v1.0.1
+pkgrel=1
+pkgdesc="kill switch for unknown usb devices (DKMS)"
+arch=(x86_64)
+url="https://github.com/kmille/silk-guardian"
+license=(MIT)
+depends=(python-jinja python-yaml python-pyusb dkms linux-headers)
+makedepends=(git)
+conflicts=(lkrg-dkms lkrg-dkms-git)
+source=("https://github.com/kmille/silk-guardian/archive/$pkgver.tar.gz")
+sha256sums=('a9124217797029974231ee3f248972d9bd8e80413fa39e4a1b8fad7c2121ba69')
+
+prepare() {
+  sed -e "s/@PKGVER@/$pkgver/" -i "$srcdir/silk-guardian-1.0.1/dkms.conf"
+}
+
+package() {
+  install -d "$pkgdir/usr/src/silk-guardian-$pkgver/"
+  cp -r "$srcdir/silk-guardian-1.0.1/"* "$pkgdir/usr/src/silk-guardian-$pkgver/"
+  find "$pkgdir/usr/src/silk-guardian-$pkgver/" -type f -exec chmod 644 {} \;
+  find "$pkgdir/usr/src/silk-guardian-$pkgver/" -type d -exec chmod 755 {} \;
+  chmod 0755 "$pkgdir/usr/src/silk-guardian-$pkgver/silk-helper.py"
+  install -Dm644 /dev/null "$pkgdir/usr/lib/modules-load.d/silk-guardian.conf"
+  printf silk > "$pkgdir/usr/lib/modules-load.d/silk-guardian.conf"
+}

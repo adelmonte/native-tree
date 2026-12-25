@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=ia64-linux-gnu-binutils
+pkgver=2.42
+pkgrel=1
+pkgdesc="GNU binutils for IA64 (Itanium)"
+arch=(x86_64)
+url="https://www.gnu.org/software/binutils/"
+license=(GPL)
+choices=('nls: other languages than English')
+depends=(libelf zlib)
+makedepends=(setconf $(pick nls gettext))
+source=(
+  "https://ftp.gnu.org/gnu/binutils/binutils-$pkgver.tar.xz"
+  "https://ftp.gnu.org/gnu/binutils/binutils-$pkgver.tar.xz.sig"
+)
+sha256sums=('f6e4d41fd5fc778b06b7891457b3620da5ecea1006c6a4a41ae998109f85a800' 'SKIP')
+validpgpkeys=('3A24BC1E8FB409FA9F14371813FCEF89DD9E3C4F')
+
+build() {
+  cd "binutils-$pkgver"
+  unset CPPFLAGS
+  ./configure $(pick nls --enable-nls --disable-nls) --enable-deterministic-archives --enable-gold --enable-ld=default \
+    --disable-multilib --enable-plugins --prefix=/usr --target=ia64-linux-gnu --with-gnu-as \
+    --with-gnu-ld --with-sysroot=/usr/ia64-linux-gnu --with-system-zlib
+  make -O
+}
+
+check() {
+  make -O -C "binutils-$pkgver" LDFLAGS= -k check || true
+}
+
+package() {
+  make -C "binutils-$pkgver" DESTDIR="$pkgdir" install
+  rm -r "$pkgdir/usr/share/info"
+  rm "$pkgdir/usr/lib/bfd-plugins/libdep.so"
+  rm -rf "$pkgdir/usr/share/"{gdb,man}
+}

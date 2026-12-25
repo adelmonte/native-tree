@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=egglog
+pkgver=3.0.0
+pkgrel=1
+pkgdesc="Fixpoint reasoning system that unifies Datalog and equality saturation"
+arch=(x86_64)
+url="https://github.com/egraphs-good/egglog"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/egraphs-good/egglog.git#commit=8879605cafad303db25787406163a7e5bc845f5d")
+sha256sums=('SKIP')
+
+prepare() {
+  cd egglog
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd egglog
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd egglog
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

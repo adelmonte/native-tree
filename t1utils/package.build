@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=t1utils
+pkgver=1.42
+pkgrel=1
+pkgdesc="Utilities for manupulating Adobe Type 1 font software"
+arch=(x86_64)
+url="https://github.com/kohler/t1utils"
+license=(custom)
+depends=(glibc)
+source=("https://github.com/kohler/t1utils/archive/v$pkgver/t1utils-v$pkgver.tar.gz")
+b2sums=('5aabd8a559c79b8c4ee0711ce679dc8a6a091a7606261da7533b16b65295c0c12c0c77ac8f921a36a608e91584f90722c439127feeecde2480e6304428e7e6c0')
+
+build() {
+  cd t1utils-$pkgver
+  autoreconf -fi
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd t1utils-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

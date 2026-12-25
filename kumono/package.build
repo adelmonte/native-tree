@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=kumono
+pkgver=0.77.0
+pkgrel=1
+pkgdesc="Media ripper for coomer and kemono"
+arch=(any)
+url="https://github.com/APT37/kumono"
+license=(MIT-0)
+makedepends=(git cargo)
+conflicts=(kumono-bin kumono-git)
+options=('!lto')
+source=("kumono-$pkgver.tar.gz::https://github.com/APT37/kumono/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('5b4cdf4dacb6d0145c4a21046dadbcbe77de7ae0a4527ce8c316cf7e6be9f524')
+
+prepare() {
+  cd "kumono-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "kumono-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --offline --release
+}
+
+package() {
+  cd "kumono-$pkgver"
+  install -Dm755 target/release/kumono -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/kumono"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/kumono"
+}

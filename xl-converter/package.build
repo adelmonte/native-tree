@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=xl-converter
+pkgver=1.3.0
+pkgrel=1
+pkgdesc="Easy-to-use image converter for modern formats (JPEG XL, AVIF, JPEGLI, WebP)"
+arch=(any)
+url="https://github.com/JacobDev1/xl-converter"
+license=(GPL-3.0-only)
+depends=(
+  python
+  pyside6
+  python-send2trash
+  python-requests
+  python-psutil
+  libjxl
+  libavif
+  imagemagick
+  oxipng
+  perl-image-exiftool
+)
+optdepends=('jpegli-tools-git: cjpegli for JPEGLI JPEG encoding (app default)')
+source=("xl-converter-$pkgver.tar.gz::https://github.com/JacobDev1/xl-converter/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('b04e14dcd4d53ba6c433a12c4095233b34370436341280acd5b4be8df3af8ca7')
+
+package() {
+  cd "xl-converter-$pkgver"
+  install -d "$pkgdir/opt/xl-converter"
+  cp -r . "$pkgdir/opt/xl-converter/"
+  install -d "$pkgdir/usr/bin"
+  printf '%s\n' '#!/bin/sh' 'exec python /opt/xl-converter/main.py "$@"' > "$pkgdir/usr/bin/xl-converter"
+  chmod +x "$pkgdir/usr/bin/xl-converter"
+  install -d "$pkgdir/opt/xl-converter/bin/linux/imagemagick"
+  for t in cjxl djxl jxlinfo cjpegli avifenc avifdec oxipng jpegtran; do
+    ln -s "/usr/bin/$t" "$pkgdir/opt/xl-converter/bin/linux/$t"
+  done
+  ln -s /usr/bin/magick "$pkgdir/opt/xl-converter/bin/linux/imagemagick/magick"
+  install -Dm644 assets/icons/logo.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/xl-converter.svg"
+  install -d "$pkgdir/usr/share/applications"
+  printf '%s\n' '[Desktop Entry]' 'Name=XL Converter' 'Comment=Image converter for modern formats' \
+    Exec=xl-converter Icon=xl-converter Terminal=false Type=Application 'Categories=Graphics;' > \
+    "$pkgdir/usr/share/applications/xl-converter.desktop"
+}

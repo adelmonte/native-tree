@@ -7,7 +7,8 @@ pkgdesc="A program that allows you to encrypt arbitrary TCP connections inside S
 arch=(x86_64)
 url="https://www.stunnel.org/"
 license=('GPL-2.0-or-later')
-depends=('openssl' 'perl' 'libnsl')
+choices=('systemd: report to systemd and its log')
+depends=('openssl' 'perl' 'libnsl' $(pick systemd systemd-libs))
 makedepends=()
 source=(
   "https://www.stunnel.org/downloads/archive/5.x/$pkgname-$pkgver.tar.gz"{,.asc}
@@ -45,7 +46,7 @@ prepare() {
 build() {
   cd "$pkgname-$pkgver"
 
-  ./configure --disable-systemd \
+  ./configure $(pick systemd --enable-systemd --disable-systemd) \
     --prefix=/usr \
     --sysconfdir=/etc \
     --localstatedir=/var \

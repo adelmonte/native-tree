@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=exportarr
+pkgver=2.3.0
+pkgrel=1
+pkgdesc="AIO Prometheus Exporter for Sonarr, Radarr or Lidarr"
+arch=(x86_64)
+url="https://github.com/onedr0p/exportarr"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/onedr0p/exportarr.git#commit=367f6031dfefeba87b88be55f5780267cb143975")
+sha256sums=('SKIP')
+
+prepare() {
+  cd exportarr
+  go mod download -modcacherw
+}
+
+build() {
+  cd exportarr
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./cmd/exportarr
+}
+
+package() {
+  cd exportarr
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

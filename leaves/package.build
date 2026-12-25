@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=leaves
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="A text-mode disk usage visualization utility."
+arch=(x86_64)
+url="https://github.com/patonw/leaves"
+license=(MPL-2.0)
+makedepends=(cargo)
+conflicts=(leaves-git leaves-bin)
+source=("leaves-$pkgver.tar.gz::https://github.com/patonw/leaves/archive/refs/tags/v$pkgver-cross.tar.gz")
+sha256sums=('ffdfce45bc37b774ca183a36952f0cebad4e2dc1afc4188b663691493889c7bc')
+
+prepare() {
+  cd "leaves-$pkgver-cross"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "leaves-$pkgver-cross"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "leaves-$pkgver-cross"
+  install -Dm755 target/release/leaves "$pkgdir/usr/bin/leaves"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/leaves/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/leaves/"
+}

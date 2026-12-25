@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=redis-viewer-bin
+pkgver=3.4.1
+pkgrel=1
+pkgdesc="A Redis visualization client tool that pursues ultimate performance, minimalist layout, efficient interaction, cross platform, and supports deserialization of Java bytecode."
+arch=(x86_64)
+url="https://redisviewer.com"
+license=(LicenseRef-custom)
+depends=(gtk3 gdk-pixbuf2 webkit2gtk-4.1)
+provides=('redis-viewer=3.4.1')
+conflicts=(redis-viewer)
+options=('!strip')
+source=("redis-viewer-${pkgver}-x86_64.tar.gz::https://github.com/redisviewer/RedisViewer/releases/download/v${pkgver}/RedisViewer_${pkgver}_linux_amd64_bin.tar.gz")
+sha256sums=('164ee70447b77eb52dadbb91d2b72b9f64b0026ce9a8e07499917141ebde735e')
+
+prepare() {
+  sed -i -e \
+    '
+        s/Icon=com.redisviewer.RedisViewer/Icon=redis-viewer/g
+        s/Exec=redisviewer/Exec=redis-viewer/g
+    ' \
+    "$srcdir/com.redisviewer.RedisViewer.desktop"
+}
+
+package() {
+  install -Dm755 "$srcdir/redisviewer" "$pkgdir/usr/bin/redis-viewer"
+  install -Dm644 "$srcdir/com.redisviewer.RedisViewer.desktop" \
+    "$pkgdir/usr/share/applications/redis-viewer.desktop"
+  install -Dm644 "$srcdir/com.redisviewer.RedisViewer.png" "$pkgdir/usr/share/pixmaps/redis-viewer.png"
+  install -Dm644 "$srcdir/README.md" -t "$pkgdir/usr/share/doc/redis-viewer"
+}

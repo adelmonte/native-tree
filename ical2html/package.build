@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=ical2html
+pkgver=3.0
+pkgrel=1
+pkgdesc="Utilities to filter, merge, and generate HTML from ical files"
+arch=(x86_64)
+url="https://www.w3.org/Tools/Ical2html"
+license=(custom)
+depends=(libical)
+source=("https://www.w3.org/Tools/Ical2html/ical2html-$pkgver.tar.gz")
+sha256sums=('d50844d38726a2184f819dc8f23cf6f19ed99d22641f668f9d1b1ee7fa517840')
+
+build() {
+  cd "ical2html-$pkgver"
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd "ical2html-$pkgver"
+  make DESTDIR="$pkgdir/" install
+  install -d "$pkgdir/usr/share/ical2html/"
+  mv "$pkgdir/usr/share/calendar.css" "$pkgdir/usr/share/ical2html/calendar.css"
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/ical2html/COPYING"
+}

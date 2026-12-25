@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=asm6
+pkgver=1.6
+pkgrel=1
+pkgdesc="A 6502 assembler"
+arch=(x86_64)
+url="https://3dscapture.com/NES/"
+license=(custom:asm6)
+source=("https://3dscapture.com/NES/asm6.zip")
+sha512sums=('1cd32d8e4f2e58a1263c77d5a38bfb069e2ed087cf5186dee2d4e6c9796c9cf93905a7ab5d834ff7d03b935f805e7e854d1069c5d1b6a22ee36138bda754c6ea')
+
+prepare() {
+  sed -n '/^This is free software./,/any fashion.$/p' README.TXT > LICENSE
+  rm -f asm6.exe
+}
+
+build() {
+  gcc "$CFLAGS" "$LDFLAGS" -oasm6 asm6.c
+}
+
+package() {
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/asm6/"
+  install -Dm644 README.TXT -t "$pkgdir/usr/share/doc/asm6/"
+  install -Dm755 asm6 -t "$pkgdir/usr/bin/"
+}

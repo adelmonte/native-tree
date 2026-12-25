@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=mruby
+pkgver=3.3.0
+pkgrel=1
+pkgdesc="An interpreter for the Ruby programming language with the intention of being lightweight and easily embeddable"
+arch=(x86_64)
+url="https://github.com/mruby/mruby"
+license=(MIT)
+depends=(readline)
+makedepends=(bison ruby ruby-rake git)
+options=('!emptydirs')
+source=("git+https://github.com/mruby/mruby.git#commit=32279e4128527bab4c961854b9cce727a060abea")
+sha256sums=('SKIP')
+
+build() {
+  cd $pkgname
+  gem build mruby-source.gemspec
+}
+
+package() {
+  cd $pkgname
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin ./*.gem
+  rm "$pkgdir$gems/cache/"*.gem
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

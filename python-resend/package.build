@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-resend
+pkgver=2.49.1
+pkgrel=1
+pkgdesc="Resend's Python SDK"
+arch=(any)
+url="https://github.com/resend/resend-python"
+license=(MIT)
+depends=('python>=3.6' python-typing_extensions python-requests)
+makedepends=(python-build python-setuptools python-installer python-wheel)
+optdepends=('python-httpx: async support')
+source=("https://github.com/resend/resend-python/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('6538d7640f7ddad91aaced2dffabf67a25314209583d4274627564d4f0824a4c90bb1dc0d657d0bc2aff29b63bcc0db207f8c41cfb6ac1b0a2dcc5e6c11009fe')
+
+build() {
+  cd "resend-python-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "resend-python-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/python-resend/LICENSE.md"
+}

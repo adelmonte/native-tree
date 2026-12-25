@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=varunastra
+pkgver=1.1
+pkgrel=1
+pkgdesc="Tool to enhance the security of Docker environments"
+arch=(x86_64)
+url="https://github.com/redhuntlabs/Varunastra"
+license=(GPL-3.0-only)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/redhuntlabs/Varunastra.git#commit=bfeba61f8ae1b8df72764aaf6fcbd4879b36fb30")
+sha256sums=('SKIP')
+
+prepare() {
+  cd Varunastra
+  go mod download -modcacherw
+}
+
+build() {
+  cd Varunastra
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd Varunastra
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

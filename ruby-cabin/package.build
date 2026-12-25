@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-cabin
+pkgver=0.9.1
+pkgrel=1
+pkgdesc="Experiments in structured and contextual logging"
+arch=(any)
+url="https://github.com/jordansissel/ruby-cabin"
+license=(Apache-2.0)
+depends=(ruby)
+makedepends=(rubygems)
+options=('!emptydirs')
+noextract=(cabin-0.9.1.gem)
+source=("https://rubygems.org/downloads/cabin-$pkgver.gem")
+sha256sums=('dcc9385af8039ba8fb6e33f0a9036e9e9fedec71c842343ce8e6101776e0322d')
+
+package() {
+  gem install --local --ignore-dependencies --no-user-install -i "$pkgdir/$(gem env gemdir)" -n \
+    "$pkgdir/usr/bin" "cabin-$pkgver.gem"
+  find "$pkgdir" -type f -name '*.gem' -delete
+  install -Dm644 "$pkgdir/$(gem env gemdir)/gems/cabin-$pkgver/LICENSE" \
+    "$pkgdir/usr/share/licenses/ruby-cabin/LICENSE"
+  cd "$pkgdir/$(gem env gemdir)"
+  rm -rf cache "gems/cabin-$pkgver/"{ext,lib/*/*.so} extensions/*/*"/cabin-$pkgver/"{mkmf.log,gem_make.out}
+}

@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=termux-elf-cleaner
+pkgver=3.0.1
+pkgrel=1
+pkgdesc="Utility to remove unused ELF sections causing warnings"
+arch=(x86_64)
+url="https://github.com/termux/termux-elf-cleaner"
+license=(GPL-3.0-or-later)
+depends=(glibc libgcc libstdc++)
+makedepends=('cmake>=3.25' git)
+source=("termux-elf-cleaner::git+https://github.com/termux/termux-elf-cleaner.git#tag=v$pkgver?signed")
+sha256sums=('182e1988326907c62b9b5d765d9303882e15fea5eaa940157f8e4c83c8f9ba5a')
+validpgpkeys=('2C7F29AE97891F6419A9E2CDB0076E490B71616B')
+
+build() {
+  cmake -B termux-elf-cleaner/build -S termux-elf-cleaner -G 'Unix Makefiles' -W no-dev -D \
+    CMAKE_BUILD_TYPE:STRING=None -D CMAKE_INSTALL_PREFIX:PATH=/usr
+  cmake --build termux-elf-cleaner/build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install termux-elf-cleaner/build
+  cd termux-elf-cleaner
+  install -Dm644 README.md "$pkgdir/usr/share/doc/termux-elf-cleaner/README.md"
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/termux-elf-cleaner/COPYING"
+}

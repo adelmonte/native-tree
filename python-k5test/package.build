@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-k5test
+pkgver=0.10.4
+pkgrel=1
+pkgdesc="Library for setting up self-contained Kerberos 5 environments"
+arch=(any)
+url="https://github.com/pythongssapi/k5test"
+license=(custom)
+depends=(python krb5)
+makedepends=(python-setuptools python-build python-installer python-wheel)
+source=("https://files.pythonhosted.org/packages/source/k/k5test/k5test-$pkgver.tar.gz")
+sha256sums=('e152491e6602f6a93b3d533d387bd4590f2476093b6842170ff0b93de64bef30')
+
+build() {
+  cd k5test-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd k5test-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

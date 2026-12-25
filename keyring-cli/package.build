@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=keyring-cli
+pkgver=1.0.2
+pkgrel=1
+pkgdesc="A very basic cli keyring tool to use accross various OS."
+arch=(x86_64)
+url="https://github.com/vbouchaud/keyring"
+license=(MPL2)
+makedepends=(go)
+source=("keyring-$pkgver.tar.gz::https://github.com/vbouchaud/keyring/archive/v$pkgver.tar.gz")
+sha256sums=('6ff9af7f95b3d583e1bb247b9b1fed25b7e68548301764dce6fc4e9a16418ef7')
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export CGO_ENABLED=1
+  cd "$srcdir/keyring-$pkgver"
+  make VERSION="v$pkgver" keyring
+}
+
+package() {
+  install -Dm755 "$srcdir/keyring-$pkgver/keyring" "$pkgdir/usr/bin/kc"
+}

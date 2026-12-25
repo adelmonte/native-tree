@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=ic-keysmith
+pkgver=1.6.2
+pkgrel=1
+pkgdesc="Hierarchical Deterministic Key Derivation for the Internet Computer"
+arch=(x86_64)
+url="https://github.com/dfinity/keysmith"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/dfinity/keysmith.git#commit=9241ee306640c5e679b95294c0109cd368b9755c")
+sha256sums=('SKIP')
+
+prepare() {
+  cd keysmith
+  go mod download -modcacherw
+}
+
+build() {
+  cd keysmith
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd keysmith
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

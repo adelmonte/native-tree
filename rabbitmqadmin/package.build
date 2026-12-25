@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=rabbitmqadmin
+pkgver=2.35.0
+pkgrel=1
+epoch=1
+pkgdesc="A command line tool for RabbitMQ that uses the HTTP API"
+arch=(x86_64)
+url="https://github.com/rabbitmq/rabbitmqadmin-ng"
+license=('Apache-2.0 OR MIT')
+depends=(glibc libgcc)
+makedepends=(cargo git rust)
+source=("git+https://github.com/rabbitmq/rabbitmqadmin-ng.git#commit=e4fea8b29f9c1fee4a5cfa1c5a9238caf40fe143")
+sha256sums=('SKIP')
+
+prepare() {
+  cd rabbitmqadmin-ng
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd rabbitmqadmin-ng
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd rabbitmqadmin-ng
+  cargo test --locked --offline
+}
+
+package() {
+  cd rabbitmqadmin-ng
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 LICENSE-APACHE LICENSE-MIT -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=notionsafe
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="A cross-platform desktop app to backup Notion workspaces locally."
+arch=(any)
+url="https://github.com/KanishkMishra143/NotionSafe"
+license=(MIT)
+depends=(
+  python-gobject
+  python-gitpython
+  python-keyring
+  python-pyyaml
+  python-requests
+  python-psutil
+  python-rich
+  python-sqlalchemy
+  git
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("notionsafe-$pkgver.tar.gz::https://github.com/KanishkMishra143/notionsafe/releases/download/v$pkgver/notionsafe-$pkgver.tar.gz")
+sha256sums=('41620c06ef5714c4a287e0f09ae9c144f69c11c01e7a210a51b124c81d828081')
+
+build() {
+  cd "notionsafe-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "notionsafe-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 notionsafe.desktop "$pkgdir/usr/share/applications/notionsafe.desktop"
+  install -Dm644 assets/logo.png "$pkgdir/usr/share/icons/hicolor/scalable/apps/notionsafe.png"
+}

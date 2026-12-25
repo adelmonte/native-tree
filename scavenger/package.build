@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=scavenger
+pkgver=145.4
+pkgrel=1
+pkgdesc="2D arcade/thinking game like Lode Runner (SDL version)"
+arch=(x86_64)
+url="http://www.linuxmotors.com/scavenger/"
+license=(GPL)
+depends=(sdl)
+source=(
+  "http://downloads.sourceforge.net/sdlscavenger/sdlscav-${pkgver}_2015_01_05.tgz"
+  "scavenger-fs.desktop"
+  "scavenger.desktop"
+)
+sha256sums=(
+  '28337a4e43756048a6d53994fcdcba6af4c9a68568d734ea774189713c4d67fe'
+  '23c3c1e06da7f1b248db5317bff4e0a33f72f2ef62bea308d02d47f5873ea55e'
+  '6e5dc415fc7265b22a1142416703818a1edd70c5d8ad51bf92270194fa3872b1'
+)
+
+prepare() {
+  cd sdlscav-145
+  sed "s|-O2|$CFLAGS|" -i Makefile
+  sed /HOME/d -i Makefile
+  sed 's|/usr/local/games|/usr/share|' -i names.h
+}
+
+build() {
+  make -C sdlscav-145
+}
+
+package() {
+  cd sdlscav-145
+  install -d "$pkgdir/usr/share/scavenger/rc"
+  install -Dm644 data/*rc -t "$pkgdir/usr/share/scavenger/rc"
+  install -Dm644 data/*.{lbm,scl,wav} -t "$pkgdir/usr/share/scavenger"
+  install -Dm755 sdlscav "$pkgdir/usr/bin/scavenger"
+  install -Dm644 data/scav.png "$pkgdir/usr/share/pixmaps/scavenger.png"
+  install -Dm644 ../scavenger.desktop "$pkgdir/usr/share/applications/scavenger.desktop"
+}

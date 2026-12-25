@@ -1,0 +1,57 @@
+# Maintainer: adelmonte
+
+pkgname=python-google-genai
+pkgver=3.12.0
+pkgrel=1
+pkgdesc="Google Gen AI Python SDK"
+arch=(any)
+url="https://github.com/googleapis/python-genai"
+license=(Apache-2.0)
+depends=(
+  python
+  python-anyio
+  python-distro
+  python-google-auth
+  python-httpx2
+  python-pydantic
+  python-requests
+  python-sniffio
+  python-tenacity
+  python-typing_extensions
+  python-websockets
+)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-packaging
+  python-pkginfo
+  python-setuptools
+  python-wheel
+  twine
+)
+optdepends=(
+  'python-aiohttp: asynchronous HTTP transport'
+  'python-httpx: alternative HTTP transport'
+  'python-mcp: automatic function calling with MCP tools'
+  'python-pillow: image inputs'
+  'python-protobuf: local token counting'
+  'python-pyopenssl: asynchronous mutual TLS authentication'
+  'python-pytorch: Gemma 4 local token counting'
+  'python-sentencepiece: local token counting'
+  'python-torchvision: Gemma 4 local token counting'
+  'python-transformers: Gemma 4 local token counting'
+)
+source=("https://files.pythonhosted.org/packages/source/g/google-genai/google_genai-$pkgver.tar.gz")
+sha256sums=('e233c0abebb06674a3f6f93ba1c98c6886f98b515e68b254a3f5a7d71962dd78')
+
+build() {
+  cd google_genai-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd google_genai-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

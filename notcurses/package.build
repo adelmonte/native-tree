@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=notcurses
+pkgver=3.0.18
+pkgrel=1
+pkgdesc="Blingful TUI/character graphics library"
+arch=(x86_64)
+url="https://nick-black.com/dankwiki/index.php/Notcurses"
+license=(Apache)
+depends=(libgcc libstdc++ glibc ffmpeg gpm libdeflate libunistring ncurses python-cffi)
+makedepends=(
+  cmake
+  doctest
+  ninja
+  pandoc
+  python-build
+  python-installer
+  python-pypandoc
+  python-setuptools
+  python-wheel
+  readline
+  zlib
+)
+source=("https://files.pythonhosted.org/packages/source/n/notcurses/notcurses-$pkgver.tar.gz")
+sha256sums=('c1820b92376c5b6d0bce9fe4a595574269a9765c4705bd303d8c0b1916674a45')
+
+build() {
+  cd notcurses-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd notcurses-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

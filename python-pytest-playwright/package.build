@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-playwright
+pkgver=0.10.0
+pkgrel=1
+pkgdesc="Pytest plugin to write end-to-end browser tests with Playwright"
+arch=(any)
+url="https://github.com/microsoft/playwright-pytest"
+license=(Apache-2.0)
+depends=(python python-pytest python-slugify)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools-scm
+  python-wheel
+  python-setuptools
+)
+source=("https://files.pythonhosted.org/packages/source/p/pytest-playwright/pytest_playwright-$pkgver.tar.gz")
+sha256sums=('47baf574dfb120bb53675d05c9784f8bf94e04c6dd7477dc56159ce732191952')
+
+build() {
+  cd pytest_playwright-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pytest_playwright-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

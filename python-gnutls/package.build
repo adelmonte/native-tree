@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=python-gnutls
+pkgver=3.1.10
+pkgrel=1
+pkgdesc="GnuTLS bindings for Python"
+arch=(x86_64)
+url="https://github.com/AGProjects/python3-gnutls"
+license=(LGPL-2.1+)
+depends=(python python-twisted gnutls)
+makedepends=(python-build python-installer python-wheel)
+provides=(python3-gnutls)
+conflicts=(python3-gnutls)
+source=("python-gnutls-$pkgver.tar.gz::https://github.com/AGProjects/python3-gnutls/archive/release-$pkgver.tar.gz")
+sha512sums=('15e1d9a73b5c80bf5b978a9eb463c751a259ee712dee7e7cb88cb6a8cb133c5d1b62f5f96a0c4520ddd24a64a3a144ce353d45cd451311f36ad9365033ddde20')
+
+build() {
+  cd "python3-gnutls-release-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "python3-gnutls-release-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-gnutls/LICENSE"
+}

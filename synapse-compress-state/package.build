@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=synapse-compress-state
+pkgver=0.1.4
+pkgrel=1
+pkgdesc="A tool to compress some state in a Synapse instance's database"
+arch=(x86_64)
+url="https://github.com/matrix-org/rust-synapse-compress-state"
+license=(Apache)
+makedepends=(rust python)
+source=("synapse-compress-state-$pkgver::https://github.com/matrix-org/rust-synapse-compress-state/archive/v$pkgver.tar.gz")
+sha256sums=('a746e3ec531a370d140a1c3b03d28db107df484d507345db664d0b77256bbebb')
+
+prepare() {
+  cd "rust-synapse-compress-state-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "rust-synapse-compress-state-$pkgver"
+  cargo build --offline --release --locked
+  export CARGO_TARGET_DIR=target
+  cargo build --workspace --frozen --release --all-features
+}
+
+package() {
+  cd "rust-synapse-compress-state-$pkgver"
+  install -Dm755 target/release/synapse_compress_state -t "$pkgdir/usr/bin/"
+  install -Dm755 target/release/synapse_auto_compressor -t "$pkgdir/usr/bin/"
+}

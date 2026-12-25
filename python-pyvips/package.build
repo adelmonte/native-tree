@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyvips
+pkgver=3.1.1
+pkgrel=1
+pkgdesc="Python binding for libvips using cffi"
+arch=(x86_64)
+url="https://github.com/libvips/pyvips"
+license=(MIT)
+depends=(glib2 glibc libvips python-cffi python-numpy python-pkgconfig)
+makedepends=(
+  imagemagick
+  libheif
+  libjxl
+  openslide
+  poppler-glib
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/p/pyvips/pyvips-$pkgver.tar.gz")
+sha256sums=('84fe744d023b1084ac2516bb17064cacd41c7f8aabf8e524dd383534941b9301')
+
+build() {
+  cd pyvips-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pyvips-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

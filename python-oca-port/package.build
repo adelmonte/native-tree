@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-oca-port
+pkgver=0.25
+pkgrel=1
+pkgdesc="Tool helping to port an addon or missing commits of an addon from one branch to another"
+arch=(any)
+url="https://github.com/OCA/oca-port"
+license=(LGPL-3.0-or-later)
+depends=(
+  python
+  python-click
+  python-giturlparse
+  python-gitpython
+  python-requests
+  git-filter-repo
+)
+makedepends=(python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/OCA/oca-port.git#commit=f31c3442a4a2182c3b37d4bb2a31dc026feb7059")
+sha256sums=('SKIP')
+
+build() {
+  cd oca-port
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd oca-port
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

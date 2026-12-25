@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=beangulp
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Importers framework for Beancount"
+arch=(any)
+url="https://github.com/beancount/beangulp"
+license=(GPL)
+depends=(
+  python
+  'beancount>=3'
+  python-beautifulsoup4
+  python-chardet
+  python-click
+  python-lxml
+  python-magic
+)
+makedepends=(python-build python-installer python-wheel python-setuptools)
+source=("https://files.pythonhosted.org/packages/source/b/beangulp/beangulp-$pkgver.tar.gz")
+b2sums=('4dadb2a9d289cc282c353dba413a77cdd5f99cb8e8d869238e8a78b22e59d031c8db890f440fc8d06092a7aae0441d3564bf5427084a97c6a9c550ebe4d580c3')
+
+build() {
+  cd "beangulp-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "beangulp-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  rm -r "$pkgdir/usr/lib/python3."*/site-packages/{examples,tools}
+}

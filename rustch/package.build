@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=rustch
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="A lightning-fast Rust-based system information tool"
+arch=(x86_64)
+url="https://github.com/crabbydev/rustch"
+license=(MIT)
+makedepends=(rust cargo)
+source=("rustch-$pkgver.tar.gz::https://github.com/crabbydev/rustch/archive/v$pkgver.tar.gz")
+sha256sums=('714de47f72a59b7756700f83e72c6b1c1257729707a6611817d4a1ff84f4a0f8')
+
+prepare() {
+  cd "rustch-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "rustch-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "rustch-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "rustch-$pkgver"
+  install -Dm755 target/release/rustch -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/rustch/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/rustch/README.md"
+}

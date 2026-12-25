@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=dye-bin
+pkgver=0.4.2
+pkgrel=1
+pkgdesc="CLI tool to easily color text in your shell"
+arch=(x86_64)
+url="https://github.com/kurtbuilds/dye"
+license=(MIT)
+makedepends=(help2man)
+provides=(dye)
+conflicts=(dye)
+source=(
+  "LICENSE-$pkgver::https://raw.githubusercontent.com/kurtbuilds/dye/v$pkgver/LICENSE.md"
+  "README-$pkgver::https://raw.githubusercontent.com/kurtbuilds/dye/v$pkgver/README.md"
+  "dye-x86_64-$pkgver.tar.gz::https://github.com/kurtbuilds/dye/releases/download/v$pkgver/dye-v$pkgver-x86_64-unknown-linux-musl.tar.gz"
+)
+sha256sums=(
+  '0fba33e712b47fff4ac42c8ffe9862a045b62b496c3843b781cda79d1714aa51'
+  'f3da2e0307b0742a8d3949bd282cd73c80cf6eace75d4b19efe221f92472ce9d'
+  'a10bd11271150b3621baf3deacf901669b9abe5ce0b579b0cf2f9f4c83f36c2c'
+)
+
+build() {
+  help2man ./dye --output "MAN-$pkgver.1" --no-info
+  gzip "MAN-$pkgver.1"
+}
+
+package() {
+  install -Dm755 dye "$pkgdir/usr/bin/dye"
+  install -Dm644 "LICENSE-$pkgver" "$pkgdir/usr/share/licenses/dye-bin/LICENSE"
+  install -Dm644 "README-$pkgver" "$pkgdir/usr/share/doc/dye-bin/README.md"
+  install -Dm644 "MAN-$pkgver.1.gz" "$pkgdir/usr/share/man/man1/dye.1.gz"
+}

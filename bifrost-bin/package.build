@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgname=bifrost-bin
+pkgver=2.1.4
+pkgrel=1
+pkgdesc="Samsung Firmware Downloader"
+arch=(x86_64)
+url="https://github.com/zacharee/Bifrost"
+license=(MIT)
+depends=(
+  libglvnd-glx
+  glibc
+  gcc-libs
+  zlib
+  libglvnd
+  libxi
+  hicolor-icon-theme
+  libxtst
+  libx11
+  libxrender
+  libxext
+  alsa-lib
+  fontconfig
+  freetype2
+)
+provides=(bifrost)
+conflicts=(bifrost)
+source=(
+  "https://raw.githubusercontent.com/zacharee/Bifrost/refs/tags/$pkgver/LICENSE.txt"
+  "https://raw.githubusercontent.com/zacharee/Bifrost/refs/tags/$pkgver/Bifrost.png"
+  "https://raw.githubusercontent.com/zacharee/Bifrost/refs/tags/$pkgver/icon_rounded.svg"
+  "https://github.com/zacharee/Bifrost/releases/download/$pkgver/bifrost-$pkgver-linux-amd64.tar.gz"
+  "bifrost.desktop"
+)
+sha256sums=(
+  '778075b8a5fb9c5bc6ea65da17ad6adb0b5c69bbebf52a965d285487dafcd316'
+  '8b1803cc34aef2900b66398285f6a9a73ef7d90f098483c2e5dab5334dff905a'
+  '1fcfd1fd596d8880d66fcbd80645114f60160bafb29139d58901121cd81d9952'
+  'c57fe8355b6e6d851900c7fb1487634eed062976c32dc1fe96c2c968765f3905'
+  '8525a66e16863f945239581e9ef0ad9fde24040b92d3fa25d3514b4001d8d0a0'
+)
+
+package() {
+  install -Dm644 "$srcdir/LICENSE.txt" "$pkgdir/usr/share/licenses/bifrost-bin/LICENSE"
+  install -Dm644 "$srcdir/Bifrost.png" "$pkgdir/usr/share/icons/hicolor/1024x1024/apps/bifrost.png"
+  install -Dm644 "$srcdir/icon_rounded.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/bifrost.svg"
+  install -Dm644 "$srcdir/bifrost.desktop" "$pkgdir/usr/share/applications/bifrost.desktop"
+  cd "$srcdir/bifrost-$pkgver"
+  install -Dm755 bin/bifrost "$pkgdir/usr/lib/bifrost/bin/bifrost"
+  cp -r lib "$pkgdir/usr/lib/bifrost/"
+  cp -r share "$pkgdir/usr/lib/bifrost/"
+  install -d "$pkgdir/usr/bin/"
+  ln -s /usr/lib/bifrost/bin/bifrost "$pkgdir/usr/bin/bifrost"
+}

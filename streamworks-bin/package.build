@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=streamworks-bin
+pkgver=1.27.0
+pkgrel=1
+pkgdesc="Streaming Hub local-first para desktop, web e operações"
+arch=(x86_64)
+url="https://github.com/bernardopg/streamworks"
+license=(MIT)
+depends=(alsa-lib fuse2 glibc gtk3 hicolor-icon-theme mesa nss zlib)
+optdepends=(
+  'ffmpeg: transcode e compatibilidade de codecs'
+  'mpv: reprodução externa e fallback de diagnóstico'
+  'tor: validação de listas por proxy Tor'
+)
+provides=('streamworks=1.27.0' 'streamworks-hub=1.27.0')
+conflicts=(streamworks streamworks-hub)
+options=('!strip')
+source=(
+  "streamworks-$pkgver.AppImage::https://github.com/bernardopg/streamworks/releases/download/v$pkgver/StreamWorks-Hub-$pkgver-x86_64.AppImage"
+  "streamworks-$pkgver.AppImage.asc::https://github.com/bernardopg/streamworks/releases/download/v$pkgver/StreamWorks-Hub-$pkgver-x86_64.AppImage.asc"
+  "streamworks.desktop"
+)
+sha256sums=(
+  '594fbd5a42530aa199de4ee145a289ca31e06f9f2d066eca5dd472078b38c1bd'
+  'SKIP'
+  '08194946448a4a5a49d0044ccdb2e2ecdd1c01b74b617fc6c8562791bf9574d1'
+)
+validpgpkeys=('BAA02ADB0110F341143B612200142FAC7F3B52D9')
+
+package() {
+  install -Dm755 "$srcdir/streamworks-$pkgver.AppImage" "$pkgdir/usr/lib/streamworks/StreamWorks-Hub.AppImage"
+  install -Dm644 "$srcdir/streamworks.desktop" "$pkgdir/usr/share/applications/streamworks.desktop"
+  for _size in 16 22 24 32 48 64 72 96 128 192 256 512; do
+    install -Dm644 "$srcdir/streamworks-$_size.png" \
+      "$pkgdir/usr/share/icons/hicolor/${_size}x$_size/apps/streamworks.png"
+  done
+  install -d "$pkgdir/usr/bin"
+  ln -s /usr/lib/streamworks/StreamWorks-Hub.AppImage "$pkgdir/usr/bin/streamworks-hub"
+  ln -s /usr/lib/streamworks/StreamWorks-Hub.AppImage "$pkgdir/usr/bin/streamworks"
+}

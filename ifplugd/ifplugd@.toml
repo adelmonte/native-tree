@@ -1,0 +1,8 @@
+description = "Acts when the cable of {arg} is plugged in or out, as /etc/ifplugd says"
+run = ["bash", "-c", '''
+. /etc/ifplugd/ifplugd.conf
+args=ARGS_$1
+exec ifplugd -n -i "$1" ${!args:-$ARGS}
+''', "ifplugd", "{arg}"]
+needs = ["early"]
+wants = ["udev-settle"]

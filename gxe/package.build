@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=gxe
+pkgver=1.30
+pkgrel=1
+pkgdesc="Hybrid Editor XE, for working on both main-frame (SPF editor) and PC."
+arch=(x86_64)
+url="https://github.com/sakachin2/XE"
+license=(GPL)
+depends=(ncurses)
+source=("https://github.com/sakachin2/XE/raw/7359b1e8dca5e657aa7d577da58ada55746f2164/gxe-$pkgver.tar.gz")
+sha256sums=('5ed97844b23b4409dfe909bbe4bc3077978d510d7749917123edd20d235159ee')
+
+build() {
+  cd "gxe-$pkgver"
+  autoreconf -i -v
+  ./configure --prefix=/usr --enable-gxe=no --enable-libgnome2=no --enable-ncursesw=no
+  make
+}
+
+check() {
+  cd "gxe-$pkgver"
+  make -k check
+}
+
+package() {
+  cd "gxe-$pkgver"
+  install -d "$pkgdir/usr/bin"
+  make DESTDIR="$pkgdir" prefix=/usr install
+  install -d "$pkgdir/usr/share/doc/gxe/"{en,ja}
+  install -Dm644 "$srcdir/gxe-$pkgver/doc/en/"* -t "$pkgdir/usr/share/doc/gxe/en/"
+  install -Dm644 "$srcdir/gxe-$pkgver/doc/ja/"* -t "$pkgdir/usr/share/doc/gxe/ja/"
+}

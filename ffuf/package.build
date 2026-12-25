@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=ffuf
+pkgver=2.1.0
+pkgrel=1
+pkgdesc="Fast web fuzzer written in Go"
+arch=(x86_64)
+url="https://github.com/ffuf/ffuf"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+source=("ffuf-$pkgver.tar.gz::https://github.com/ffuf/ffuf/archive/v$pkgver.tar.gz")
+sha256sums=('52d3daf5b97528a74b7b3305decd4bb01a553a8f18d39fc107ebc15dc3113de7')
+
+prepare() {
+  cd "ffuf-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "ffuf-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  go build -trimpath -buildmode=pie -mod=readonly -modcacherw -ldflags \
+    '-linkmode=external
+            -X github.com/ffuf/ffuf/v2/pkg/ffuf.VERSION_APPENDIX= ' -o \
+    ffuf
+}
+
+package() {
+  cd "ffuf-$pkgver"
+  install -Dm755 ffuf -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/ffuf"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/ffuf"
+}

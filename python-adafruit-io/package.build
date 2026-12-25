@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-adafruit-io
+pkgver=3.0.0
+pkgrel=1
+pkgdesc="Module for interacting with Adafruit IO"
+arch=(any)
+url="https://github.com/adafruit/Adafruit_IO_Python"
+license=(MIT)
+depends=(python python-paho-mqtt python-requests)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/adafruit/Adafruit_IO_Python.git#commit=6a63861e374f7670785acd17a97a3bd2b07d4b9d")
+sha256sums=('SKIP')
+
+build() {
+  cd Adafruit_IO_Python
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd Adafruit_IO_Python
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

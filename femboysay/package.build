@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=femboysay
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Cowsay boring? Try out this alternative"
+arch=(x86_64)
+url="https://github.com/rokybeast/femboysay"
+license=(WTFPL)
+depends=(glibc)
+makedepends=(go)
+source=("femboysay-$pkgver.tar.gz::https://github.com/rokybeast/femboysay/archive/v$pkgver.tar.gz")
+sha256sums=('81a67f65113f77f3193f727ddc3c55a581357a0c27b7fe650b6f317a88503296')
+
+prepare() {
+  cd "femboysay-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "femboysay-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o femboysay main.go
+}
+
+package() {
+  cd "femboysay-$pkgver"
+  install -Dm755 femboysay "$pkgdir/usr/bin/femboysay"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/femboysay/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/femboysay/README.md"
+}

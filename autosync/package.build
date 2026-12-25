@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=autosync
+pkgver=1.0.2
+pkgrel=1
+pkgdesc="A robust, multi-directional sync orchestrator using rclone bisync with auto-healing."
+arch=(x86_64)
+url="https://gitlab.com/alukhia/autosync"
+license=(GPL3)
+depends=(rclone)
+makedepends=(cargo)
+source=("autosync-$pkgver.tar.gz::https://gitlab.com/alukhia/autosync/-/archive/v$pkgver/autosync-v$pkgver.tar.gz")
+sha256sums=('42e31e2e4e46f03b9c5d16bb6bdecb33a451f9ffe2a1526e365dfa51875c1114')
+
+prepare() {
+  cd "autosync-v$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "autosync-v$pkgver"
+  cargo build --offline --release --locked --all-features --target-dir=target
+}
+
+package() {
+  cd "autosync-v$pkgver"
+  install -Dm755 target/release/autosync "$pkgdir/usr/bin/autosync"
+}

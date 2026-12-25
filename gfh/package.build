@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=gfh
+pkgver=0.0.4
+pkgrel=1
+pkgdesc="Git FIDO Helper - Sign your Git commits with multiple resident SSH keys"
+arch=(x86_64)
+url="https://github.com/Ovyerus/gfh"
+license=(MIT)
+depends=(pcsclite ccid)
+makedepends=(rust cargo git openssl)
+source=("gfh-$pkgver.tar.gz::https://static.crates.io/crates/gfh/gfh-$pkgver.crate")
+sha256sums=('4cd9d0e9ababcd925a2e865b1106e86cc4303296ba4733d335b097cef7755a24')
+
+prepare() {
+  cd "gfh-$pkgver"
+  cargo fetch --locked
+}
+
+build() {
+  cd "gfh-$pkgver"
+  cargo build --offline --release --locked
+}
+
+check() {
+  cd "gfh-$pkgver"
+  cargo test --offline --release --locked
+}
+
+package() {
+  cd "gfh-$pkgver"
+  install -Dm755 target/release/gfh "$pkgdir/usr/bin/gfh"
+  install -Dm755 target/release/gfh-keygen "$pkgdir/usr/bin/gfh-keygen"
+}

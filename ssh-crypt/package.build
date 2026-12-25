@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=ssh-crypt
+pkgver=1.1.12
+pkgrel=1
+pkgdesc="A tool to encrypt/decrypt data using your ssh key from ssh-agent"
+arch=(any)
+url="https://github.com/Sets88/ssh-crypt"
+license=(BSD-3-Clause)
+depends=(python python-cryptography python-paramiko)
+makedepends=(
+  python-setuptools
+  python-wheel
+  python-build
+  python-installer
+  python-hatchling
+)
+conflicts=(python-ssh-crypt)
+source=("https://files.pythonhosted.org/packages/source/s/ssh_crypt/ssh_crypt-$pkgver.tar.gz")
+sha256sums=('c6af598c2e6c9d0183a7c71658dc7c8e9d513be9d3d7a27b829ff4c4debacf88')
+
+build() {
+  cd "ssh_crypt-$pkgver/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "ssh_crypt-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ssh-crypt/README.md"
+  install -Dm644 license.txt "$pkgdir/usr/share/licenses/ssh-crypt/LICENSE"
+}

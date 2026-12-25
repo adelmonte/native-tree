@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=flux-build
+pkgver=3.1.3
+pkgrel=1
+pkgdesc="Build and test kustomize overlays with Flux HelmRelease templating"
+arch=(x86_64)
+url="https://github.com/DoodleScheduling/flux-build"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/DoodleScheduling/flux-build.git#commit=c793a50695fdec8f26c0e617e6bac43204579e9d")
+sha256sums=('SKIP')
+
+prepare() {
+  cd flux-build
+  go mod download -modcacherw
+}
+
+build() {
+  cd flux-build
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd flux-build
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

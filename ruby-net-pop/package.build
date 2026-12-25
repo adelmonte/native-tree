@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-net-pop
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="Ruby client library for POP3"
+arch=(any)
+url="https://github.com/ruby/net-pop"
+license=(RUBY BSD-2-CLAUSE)
+depends=(ruby)
+options=('!emptydirs')
+source=("https://github.com/ruby/net-pop/archive/v$pkgver/ruby-net-pop-$pkgver.tar.gz")
+b2sums=('6d5082f135804a72f2b09f9107601f0dd6b42f33a9d46cd36eec1759b3376f82564e305596cfd519ae64a8c820fcbf57ab9ff29cc16ab9298b9ce069a1405b60')
+
+build() {
+  cd net-pop-$pkgver
+  gem build net-pop.gemspec
+}
+
+package() {
+  cd net-pop-$pkgver
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin ./*.gem
+  rm "$pkgdir$gems/cache/"*.gem
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

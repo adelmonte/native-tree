@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=ctris
+pkgver=0.42.1
+pkgrel=1
+pkgdesc="A colorized, small and flexible Tetris(TM)-clone for the console written in C, using the ncurses-library."
+arch=(x86_64)
+url="https://github.com/dominikhackl/ctris"
+license=(GPL)
+depends=(ncurses)
+source=("https://github.com/dominikhackl/ctris/archive/v$pkgver.tar.gz")
+sha256sums=('c5fe3e70b76129ea83cac85a3c5dbc084066a62d7ef4edcc73c545ee89222ed8')
+
+prepare() {
+  cd "ctris-$pkgver"
+  sed -i '11s/^/extern /' brick.h
+  sed -i '47s/^/extern /;48s/^/extern /' ctris.h
+}
+
+build() {
+  cd "ctris-$pkgver"
+  make
+}
+
+package() {
+  cd "ctris-$pkgver"
+  make BINDIR="$pkgdir/usr/bin/" DESTDIR="$pkgdir" install
+}

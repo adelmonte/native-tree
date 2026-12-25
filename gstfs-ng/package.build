@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=gstfs-ng
+pkgver=1.1.1
+pkgrel=1
+pkgdesc="A FUSE-based file system for dynamic gstreamer-based transcoding"
+arch=(x86_64)
+url="https://github.com/rtyle/gstfs-ng"
+license=(LGPL-3.0-or-later LGPL-2.0-or-later)
+depends=(fuse boost-libs gstreamer)
+makedepends=(boost)
+source=("gstfs-ng-$pkgver.tar.gz::https://github.com/rtyle/gstfs-ng/archive/$pkgver.tar.gz")
+sha256sums=('413ed75b91307a6480449f627f6f4057390391a5aa05b5d69f6326b80789b017')
+
+build() {
+  cd "gstfs-ng-$pkgver"
+  make
+}
+
+package() {
+  cd "gstfs-ng-$pkgver"
+  install -Dm755 gstfs-ng.8 "$pkgdir/usr/share/man/man8/gstfs-ng.8"
+  install -Dm755 gstfs-ng.monitor "$pkgdir/usr/bin/gstfs-ng.monitor"
+  install -Dm755 gstfs-ng "$pkgdir/usr/bin/gstfs-ng"
+  ln -s /usr/bin/gstfs-ng "$pkgdir/usr/bin/mount.gstfs-ng"
+  install -Dm755 README -t "$pkgdir/usr/share/doc/gstfs-ng"
+  install -Dm755 COPYING -t "$pkgdir/usr/share/licenses/gstfs-ng"
+}

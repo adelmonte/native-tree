@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=ocaml-parmap
+pkgver=1.2.5
+pkgrel=1
+pkgdesc="Minimalistic library allowing for multicore architectures"
+arch=(x86_64)
+url="https://rdicosmo.github.io/parmap"
+license=(LGPL-2.1-or-later)
+depends=(glibc ocaml)
+makedepends=(dune)
+options=('!strip')
+source=("ocaml-parmap-$pkgver.tar.gz::https://github.com/rdicosmo/parmap/archive/refs/tags/$pkgver.tar.gz")
+b2sums=('6e6c5c7dcfd1e7af4b921bc8795b2a23f0fd5e01f6ce91665bbbc5e1f9e19f0b7eaee0361b3450d4a9823744c97c6f6ef28f8c8f1f65fad80f2a0a30dc07b740')
+
+build() {
+  cd "parmap-$pkgver"
+  dune build -p parmap
+}
+
+check() {
+  cd "parmap-$pkgver"
+  dune test
+}
+
+package() {
+  cd "parmap-$pkgver"
+  DESTDIR="$pkgdir" dune install --prefix /usr --libdir /usr/lib/ocaml --docdir /usr/share/doc
+  install -d "$pkgdir/usr/share/licenses/ocaml-parmap/"
+  mv "$pkgdir/usr/share/doc/parmap/LICENSE" "$pkgdir/usr/share/licenses/ocaml-parmap/"
+}

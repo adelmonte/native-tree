@@ -1,0 +1,75 @@
+# Maintainer: adelmonte
+
+pkgbase=zfs-utils
+pkgname=('zfs-utils' 'zfs-dkms')
+pkgver=2.4.5
+pkgrel=1
+pkgdesc="ZFS: a file system and volume manager with checksums, snapshots and encryption"
+arch=('x86_64')
+url="https://openzfs.org/"
+license=('CDDL-1.0')
+choices=('systemd: units and a generator for systemd'
+         'pam: open encrypted home datasets at login')
+depends=('glibc')
+makedepends=('curl' 'gettext' 'libtirpc' 'libudev' 'openssl' 'python' 'util-linux-libs' 'zlib' $(pick systemd systemd-libs) $(pick pam pam))
+source=("https://github.com/openzfs/zfs/releases/download/zfs-$pkgver/zfs-$pkgver.tar.gz"{,.asc}
+        'zfs-import.toml'
+        'zfs-mount.toml'
+        'zfs-share.toml'
+        'zfs-zed.toml')
+sha256sums=('d67b9492c4457e0825fe9265e5a5fd4d7563b0d0a75ca91e5bcf9674f1d3dfec'
+            'SKIP'
+            '595016b54182aea5add43de2bb313d240ba43bde4570eb1e39aecf694b042838'
+            '7fc11ca971c50a76599a1c4cecdb5ca7351469ed99ddd9a97e5e0f9952abecf2'
+            '6cd710fc9a7b7c34b76bf1f42a8e77bf5ce31e56730e4c77d80761187e8c84db'
+            '1edb67e96ae0d17c86e4b2138d5bbe6982521089f2d3cb1734e9f944ebef91e9')
+validpgpkeys=('4F3BA9AB6D1F8D683DC2DFB56AD860EED4598027'
+              'C33DF142657ED1F7C328A2960AB9E991C6AF658B')
+
+build() {
+  cd "zfs-$pkgver"
+  # The kernel modules are built by dkms, for each kernel there is.
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --sbindir=/usr/bin \
+    --with-mounthelperdir=/usr/bin \
+    --with-udevdir=/usr/lib/udev \
+    --with-zfsexecdir=/usr/lib/zfs \
+    --libexecdir=/usr/lib \
+    --with-config=user \
+    --with-python=3 \
+    --disable-pyzfs \
+    --disable-static \
+    $(pick systemd --enable-systemd --disable-systemd) \
+    $(pick pam --enable-pam --disable-pam)
+  make
+}
+
+package_zfs-utils() {
+  depends=('glibc' 'libtirpc' 'libudev' 'openssl' 'util-linux-libs' 'zlib' $(pick systemd systemd-libs) $(pick pam pam))
+  optdepends=('zfs-dkms: the kernel modules'
+              'curl: keys for encrypted datasets from an address'
+              'python: arcstat, arc_summary and dbufstat')
+  backup=('etc/default/zfs' 'etc/zfs/zed.d/zed.rc')
+  cd "zfs-$pkgver"
+  make DESTDIR="$pkgdir" install
+  # Its scripts for System V's init, its test suite, and hooks for initramfs
+  # builders that aren't in use here.
+  rm -rf "$pkgdir"/etc/init.d "$pkgdir"/usr/share/zfs/{zfs-tests,test-runner,runfiles} "$pkgdir"/usr/share/initramfs-tools
+  install -Dm644 "$srcdir"/zfs-{import,mount,share,zed}.toml -t "$pkgdir/usr/lib/supervisor/"
+  install -Dm644 COPYRIGHT LICENSE NOTICE -t "$pkgdir/usr/share/licenses/$pkgname/"
+}
+
+package_zfs-dkms() {
+  pkgdesc="ZFS's kernel modules, built by dkms for each kernel"
+  depends=("zfs-utils=$pkgver" 'dkms')
+  cd "zfs-$pkgver"
+  local to="$pkgdir/usr/src/zfs-$pkgver"
+  install -d "$to"
+  # From the release as it came: what was built above is for the tools.
+  bsdtar -xf "$srcdir/zfs-$pkgver.tar.gz" --strip-components 1 -C "$to"
+  scripts/dkms.mkconf -n zfs -v "$pkgver" -c /etc/default/zfs -f "$to/dkms.conf"
+  chmod -R g-w,o-w "$to"
+  install -Dm644 COPYRIGHT LICENSE NOTICE -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

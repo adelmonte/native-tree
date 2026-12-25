@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-sparse
+pkgver=0.17.0
+pkgrel=1
+pkgdesc="Sparse n-dimensional arrays for the PyData ecosystem"
+arch=(any)
+url="https://sparse.pydata.org"
+license=(BSD-3-clause)
+depends=('python>=3.8' 'python-numpy>=1.17' 'python-scipy>=0.19' 'python-numba>=0.49')
+makedepends=(python-setuptools python-setuptools-scm python-build python-installer)
+source=("python-sparse-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/s/sparse/sparse-$pkgver.tar.gz")
+sha256sums=('6b1ad51a810c5be40b6f95e28513ec810fe1c785923bd83b2e4839a751df4bf7')
+
+build() {
+  cd "sparse-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "sparse-$pkgver"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-sparse/LICENSE"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=port-checker
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Application to check if a TCP port works with a Golang HTTP server"
+arch=(x86_64)
+url="https://github.com/qdm12/port-checker/"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/qdm12/port-checker/#tag=v$pkgver")
+sha256sums=('f02f8bde0552986eecb9091a88ab7c945d05869e6b461b41da6e2a6769470c19')
+
+prepare() {
+  cd port-checker
+  go mod download -modcacherw
+}
+
+build() {
+  cd port-checker
+  go build
+}
+
+package() {
+  cd port-checker
+  install -Dm755 port-checker -t "$pkgdir/usr/bin/"
+  install -Dm644 -T LICENSE "$pkgdir/usr/share/licenses/port-checker/LICENSE"
+}

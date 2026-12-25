@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=nothing-less
+pkgver=2.2.0
+pkgrel=1
+pkgdesc="A TUI paging application with enhanced support for tabular data and real-time streaming"
+arch=(any)
+url="https://github.com/mpryor/nothing-less"
+license=(MIT)
+depends=(python python-textual python-packaging python-rich python-pyperclip)
+makedepends=(
+  python-setuptools
+  python-wheel
+  python-build
+  python-installer
+  python-poetry
+  python-hatchling
+)
+provides=(nless)
+source=("nothing-less-$pkgver.tar.gz::https://github.com/mpryor/nothing-less/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('052d28e0fa5c7fc7c6164b5801e5498f047881a06fb3c246dab805485a52d014')
+
+build() {
+  cd "nothing-less-$pkgver/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "nothing-less-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/nothing-less/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/nothing-less/LICENSE"
+}

@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=hcxtools
+pkgver=8.0.0
+pkgrel=1
+pkgdesc='Portable solution for capturing wlan traffic and conversion to hashcat and John the Ripper formats'
+url='https://github.com/ZerBea/hcxtools'
+arch=(x86_64)
+license=('MIT')
+depends=(
+  'curl' 'libcurl.so'
+  'glibc'
+  'openssl'
+  'zlib'
+)
+source=(
+  "${url}/archive/${pkgver}/${pkgname}-${pkgver}.tar.gz"
+  "${url}/releases/download/${pkgver}/${pkgname}-${pkgver}.tar.gz.asc"
+)
+sha512sums=('418f74c5e9c24329138781a75d861f9737d963fc1934cdb9a201d07cdfbfb58f0743072ab779e7ab318f712c08613fb9789cf0d2a2a685a93b852dabacaac1fa'
+            'SKIP')
+validpgpkeys=('5920CE1C567948AFD2C0A9B7375516A45DB88630') # ZeroBeat
+
+build() {
+  cd ${pkgname}-${pkgver}
+  CFLAGS+=" $LDFLAGS" \
+  make PRODUCTION=1
+}
+
+package() {
+  cd ${pkgname}-${pkgver}
+  make DESTDIR="${pkgdir}" PREFIX=/usr PRODUCTION=1 install
+  install -vDm 644 README.md changelog -t "${pkgdir}/usr/share/doc/${pkgname}"
+  install -vDm 644 license.txt -t "${pkgdir}/usr/share/licenses/${pkgname}"
+}
+
+# vim: ts=2 sw=2 et:

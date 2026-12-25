@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=jrsonnet
+pkgver=0.5.0.pre98
+pkgrel=1
+pkgdesc="Purely-functional configuration language that helps you define JSON data"
+arch=(x86_64)
+url="https://github.com/deltarocks/jrsonnet"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/deltarocks/jrsonnet.git#commit=495217f8bcfb912445c517988f486cc4a81a73f4")
+sha256sums=('SKIP')
+
+prepare() {
+  cd jrsonnet
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd jrsonnet
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd jrsonnet
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

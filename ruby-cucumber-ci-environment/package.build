@@ -1,0 +1,21 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-cucumber-ci-environment
+pkgver=15.1.0
+pkgrel=1
+pkgdesc="Detect CI Environment from environment variables"
+arch=(any)
+url="https://github.com/cucumber/ci-environment"
+license=(MIT)
+depends=(ruby)
+makedepends=(git ruby-bundler ruby-rake ruby-rspec)
+options=('!emptydirs')
+source=("https://rubygems.org/downloads/cucumber-ci-environment-$pkgver.gem")
+sha256sums=('9565a2a35421e5558dfc06e6ccd96b004076cb52ce8b7a761fac4ae58f169c3a')
+
+package() {
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin "$srcdir/cucumber-ci-environment-$pkgver.gem"
+  rm "$pkgdir$gems/cache/"*.gem
+}

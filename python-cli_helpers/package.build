@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-cli_helpers
+pkgver=2.15.7
+pkgrel=1
+pkgdesc="Python helpers for common CLI tasks"
+arch=(any)
+url="https://github.com/dbcli/cli_helpers"
+license=(BSD-3-Clause)
+depends=(python python-tabulate python-configobj python-wcwidth)
+makedepends=(git python-build python-installer python-wheel python-setuptools)
+optdepends=('python-pygments: for styles extras')
+source=("https://files.pythonhosted.org/packages/source/c/cli-helpers/cli_helpers-$pkgver.tar.gz")
+sha256sums=('bd86ef652b370c5b994f5c037f7bb69d96f1115cdb4e951e9290d67b8b203ff7')
+
+build() {
+  cd cli_helpers-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd cli_helpers-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

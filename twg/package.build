@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=twg
+pkgver=0.4.8
+pkgrel=1
+pkgdesc="twitter client for CLI"
+arch=(x86_64)
+url="https://github.com/syui/twg"
+license=(MIT)
+makedepends=(go)
+options=('!emptydirs' '!strip')
+source=("twg-$pkgver.tar.gz::https://github.com/syui/twg/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('5f60a8685c671d1cd0bb1996d56e7ec5f63c8c56dcb91cf6541fe709711d04eb')
+
+prepare() {
+  cd "twg-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "twg-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  export CKEY=putconsumerkeyhere
+  export CSKEY=putsecretkeyhere
+  go mod tidy
+  go build -ldflags \
+    "-linkmode external -extldflags \"$LDFLAGS\" -X github.com/syui/twg/oauth.ckey=putconsumerkeyhere -X github.com/syui/twg/oauth.cskey=putsecretkeyhere"
+}
+
+package() {
+  cd "twg-$pkgver"
+  install -Dm755 twg "$pkgdir/usr/bin/twg"
+}

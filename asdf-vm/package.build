@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgname=asdf-vm
+pkgver=0.20.2
+pkgrel=1
+pkgdesc="Extendable version manager with support for Ruby, Node.js, Elixir, Erlang & more"
+arch=(x86_64)
+url="https://asdf-vm.com"
+license=(MIT)
+makedepends=(go)
+optdepends=(
+  autoconf
+  automake
+  'bash-completion: For completions to work in Bash'
+  libffi
+  libtool
+  libxslt
+  libyaml
+  ncurses
+  openssl
+  readline
+  unixodbc
+  'unzip: Needed by some plugins, like Elixir'
+)
+source=("asdf-vm-$pkgver.tar.gz::https://github.com/asdf-vm/asdf/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('29f5b702f532f345270e2f7bb8b01ea07dbc6892e34ec8c97a180002794684e3')
+
+prepare() {
+  cd "asdf-$pkgver"
+  go mod download -modcacherw
+  mkdir -p build/
+}
+
+build() {
+  cd "asdf-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -ldflags="-s -X main.version=$pkgver-arch" -o build ./cmd/asdf
+}
+
+package() {
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "asdf-$pkgver"
+  install -Dm755 build/asdf "$pkgdir/usr/bin/asdf"
+  install -d "$pkgdir/usr/share/doc/asdf-vm"
+  find . -path ./.github -prune -o -name '*.md' -exec cp --parents '{}' "$pkgdir/usr/share/doc/asdf-vm" \;
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/asdf-vm/"
+  install -Dm644 internal/completions/asdf.bash "$pkgdir/usr/share/bash-completion/completions/asdf"
+  install -Dm644 internal/completions/asdf.fish "$pkgdir/usr/share/fish/vendor_completions.d/asdf.fish"
+  install -Dm644 internal/completions/asdf.zsh "$pkgdir/usr/share/zsh/site-functions/_asdf"
+}

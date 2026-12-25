@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-text-template
+pkgver=1.61
+pkgrel=1
+pkgdesc="Expand template text with embedded perl"
+arch=(any)
+url="https://search.cpan.org/dist/Text-Template"
+license=(PerlArtistic GPL)
+depends=(perl)
+checkdepends=(perl-test-warnings perl-test-more-utf8)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/M/MS/MSCHOUT/Text-Template-$pkgver.tar.gz")
+sha256sums=('a295ea7d1ef241ae2640c1f7864b628f8e6f99ec14fb1da781b2f5f2168dcf09')
+
+build() {
+  cd Text-Template-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Text-Template-$pkgver
+  make test
+}
+
+package() {
+  cd Text-Template-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

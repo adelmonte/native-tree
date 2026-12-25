@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=quickshell-share-picker
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="Quickshell screencast source picker for xdg-desktop-portal-hyprland"
+arch=(any)
+url="https://github.com/sam-saffron-jarvis/quickshell-share-picker"
+license=(MIT)
+depends=(coreutils python quickshell slurp xdg-desktop-portal-hyprland)
+checkdepends=(shellcheck qt6-declarative)
+source=("quickshell-share-picker-$pkgver.tar.gz::https://github.com/sam-saffron-jarvis/quickshell-share-picker/releases/download/v$pkgver/quickshell-share-picker-$pkgver.tar.gz")
+sha256sums=('7f9acbd0902d9548c374ddfbd4a1d1cc74ad644c818552a09cbe71c058e2af2d')
+
+check() {
+  cd "quickshell-share-picker-$pkgver"
+  make check QMLLINT=/usr/lib/qt6/bin/qmllint REQUIRE_QMLLINT=1 REQUIRE_QS=1 REQUIRE_SHELLCHECK=1
+}
+
+package() {
+  cd "quickshell-share-picker-$pkgver"
+  make DESTDIR="$pkgdir" PREFIX=/usr install
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/quickshell-share-picker/LICENSE"
+  install -Dm644 NOTICE "$pkgdir/usr/share/licenses/quickshell-share-picker/NOTICE"
+}

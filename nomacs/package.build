@@ -1,0 +1,55 @@
+# Maintainer: adelmonte
+
+pkgname=nomacs
+pkgver=3.23.5
+pkgrel=1
+epoch=1
+pkgdesc="A Qt image viewer"
+arch=(x86_64)
+url="https://github.com/nomacs/nomacs"
+license=(GPL-3.0-only)
+choices=('+nls: other languages than English')
+depends=(
+  libglvnd-glx
+  exiv2
+  glibc
+  hicolor-icon-theme
+  libgcc
+  libglvnd
+  libraw
+  libstdc++
+  libtiff
+  libxcb
+  opencv
+  qt6-base
+  qt6-svg
+  quazip-qt6
+)
+makedepends=(cmake git gtest ninja python $(pick nls qt6-tools) vulkan-headers)
+optdepends=(
+  'kimageformats: support QOI (Quite OK Image Format)'
+  'qt6-imageformats: support additional image formats'
+)
+source=("git+https://github.com/nomacs/nomacs.git#tag=$pkgver")
+b2sums=('d25c76787756c554ea2be9a5896b129f5e13df9604910067abc48c2d4af5841b0b8a0b4906d5a15fab52cfd6f89cbc65db3a24f8a155a0b0ba1a525abc93db16')
+
+build() {
+  export LANG=C.UTF-8
+  export LC_ALL=C.UTF-8
+  cmake -B build -S nomacs/ImageLounge -Wno-author -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr -DQT_VERSION_MAJOR=6 -DENABLE_QUAZIP=ON $(pick nls -DENABLE_TRANSLATIONS=ON -DENABLE_TRANSLATIONS=OFF) \
+    -GNinja
+  cmake --build build
+}
+
+check() {
+  export LANG=C.UTF-8
+  export LC_ALL=C.UTF-8
+  ninja -C build check
+}
+
+package() {
+  export LANG=C.UTF-8
+  export LC_ALL=C.UTF-8
+  DESTDIR="$pkgdir" cmake --install build
+}

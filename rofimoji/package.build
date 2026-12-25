@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=rofimoji
+pkgver=6.8.0
+pkgrel=1
+pkgdesc="Emoji, unicode and general character picker for rofi and rofi-likes"
+arch=(any)
+url="https://github.com/fdw/rofimoji"
+license=(MIT)
+depends=(python-configargparse)
+makedepends=(git python-build python-hatchling python-installer)
+optdepends=(
+  'emoji-font: for the emojis character file'
+  'nerd-fonts: for the nerd_font character file'
+  'otf-font-awesome: for the fontawesome6 character file'
+  'woff2-font-awesome: for the fontawesome6 character file'
+  'bemenu: for a generic selector'
+  'rofi: for one of the X.Org selectors'
+  'fuzzel: for one of the Wayland selectors'
+  'hpyrlauncher: for one of the Wayland selectors'
+  'tofi: for one of the Wayland selectors'
+  'wmenu: for one of the Wayland selectors'
+  'wofi: for one of the Wayland selectors'
+  'wl-clipboard: for the Wayland clipboarder'
+  'wl-ime-type: for one of the Wayland typers'
+  'wtype: for one of the Wayland typers'
+  'ydotool: for one of the Wayland typers'
+)
+source=("https://files.pythonhosted.org/packages/source/r/rofimoji/rofimoji-$pkgver.tar.gz")
+sha256sums=('145817d3a2517954def2f9ec8091f9dd4e1db92cf5c4c963e417848b42b0f50f')
+
+build() {
+  cd rofimoji-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd rofimoji-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 src/picker/docs/rofimoji.1 "$pkgdir"/usr/share/man/man1/rofimoji.1
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

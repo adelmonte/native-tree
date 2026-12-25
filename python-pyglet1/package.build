@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyglet1
+pkgver=1.5.30
+pkgrel=2
+pkgdesc="A cross-platform windowing and multimedia library for Python -- Version 1"
+arch=(any)
+url="https://github.com/pyglet/pyglet"
+license=(BSD-3-Clause)
+depends=(python glu)
+makedepends=(
+  python-build
+  python-flit-core
+  python-installer
+  python-gobject
+  python-pillow
+  python-setuptools
+  gstreamer
+)
+optdepends=('ffmpeg: provides audio&video support' 'openal: live audio')
+provides=('python-pyglet=1.5.30')
+conflicts=(python-pyglet python-pyglet-git)
+source=("pyglet-$pkgver.zip::https://github.com/pyglet/pyglet/archive/refs/tags/v$pkgver.zip")
+sha256sums=('14dc58ce38343a8cd950dbaab7628e7736b0692d7b15dd2f25e35af1d6f08f88')
+
+build() {
+  cd "pyglet-$pkgver"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd "pyglet-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-pyglet1/LICENSE"
+}

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=fsel
+pkgver=3.3.1
+pkgrel=1
+pkgdesc="Fast TUI app launcher and fuzzy finder for GNU/Linux and *BSD"
+arch=(x86_64)
+url="https://github.com/Mjoyufull/fsel"
+license=(BSD-2-Clause)
+depends=(glibc libgcc)
+makedepends=(rust)
+source=("fsel-$pkgver.tgz::https://github.com/Mjoyufull/fsel/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('adc5a9d10fb46602bc07b35883517af868e1ddf9f467ebc0feed924022ca12a0')
+
+prepare() {
+  cd "fsel-$pkgver/"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "fsel-$pkgver/"
+  export CARGO_TARGET_DIR=target
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd "fsel-$pkgver/"
+  install -Dm755 target/release/fsel "$pkgdir/usr/bin/fsel"
+  install -Dm644 USAGE.md "$pkgdir/usr/share/doc/fsel/USAGE.md"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/fsel/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/fsel/LICENSE"
+}

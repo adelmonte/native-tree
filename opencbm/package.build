@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=opencbm
+pkgver=0.4.99.104
+pkgrel=1
+pkgdesc="OpenCBM allows access to Commodore (C64) floppy drives 1540, 1541, 1570, 1571, 1581"
+arch=(x86_64)
+url="https://github.com/OpenCBM/OpenCBM"
+license=(GPL-2.0-only)
+depends=(libusb ncurses)
+makedepends=(git cc65)
+backup=(etc/opencbm.conf)
+source=("opencbm.src.tgz::https://github.com/OpenCBM/OpenCBM/archive/v$pkgver.tar.gz")
+sha256sums=('5499cd1143b4a246d6d7e93b94efbdf31fda0269d939d227ee5bcc0406b5056a')
+
+prepare() {
+  cd "OpenCBM-$pkgver"
+  sed -i '\!-rm -f Makefile!d' opencbm/sys/linux/LINUX/Makefile
+}
+
+build() {
+  cd "OpenCBM-$pkgver"
+  export CC65_HOME=/usr/share/cc65
+  make -s -w -f LINUX/Makefile opencbm plugin-xum1541 plugin-xu1541
+}
+
+package() {
+  export CC65_HOME=/usr/share/cc65
+  cd "OpenCBM-$pkgver"
+  install -d "$pkgdir/etc/udev/rules.d"
+  make -s -w -f LINUX/Makefile PREFIX=/usr MANDIR=/usr/share/man/man1 INFODIR=/usr/share/info \
+    DESTDIR="$pkgdir/" install install-plugin-xum1541 install-plugin-xu1541
+  mv "$pkgdir/etc/opencbm.conf" "$pkgdir/etc/opencbm.conf.sample"
+  rm -f "$pkgdir/etc/ld.so.conf"
+  find "$pkgdir" -type d -empty -delete
+}

@@ -7,8 +7,9 @@ pkgdesc="A window switcher, application launcher and dmenu replacement"
 url="https://davatorium.github.io/rofi"
 arch=(x86_64)
 license=('MIT')
+choices=('x11: run on an X server too')
 depends=('bash' 'cairo' 'gdk-pixbuf2' 'glib2' 'glibc' 'hicolor-icon-theme' 'libxkbcommon'
-         'pango' 'wayland')
+         'pango' 'wayland' $(pick x11 'libxcb libxkbcommon-x11 startup-notification xcb-imdkit xcb-util xcb-util-cursor xcb-util-keysyms xcb-util-wm'))
 makedepends=('check' 'git' 'meson' 'wayland-protocols')
 provides=('rofi-wayland')
 replaces=('rofi-wayland')
@@ -33,7 +34,7 @@ prepare() {
 }
 
 build() {
-	buildbot-meson -D xcb=disabled "${pkgname}" build
+	buildbot-meson $(pick x11 '' '-D xcb=disabled') "${pkgname}" build
 	meson compile -C build
 }
 

@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=perl-ppi
+pkgver=1.296
+pkgrel=1
+pkgdesc="Parse, Analyze and Manipulate Perl (without perl)"
+arch=(any)
+url="https://metacpan.org/release/PPI"
+license=(Artistic-1.0-Perl GPL-1.0-or-later)
+depends=(perl-clone perl-params-someutil perl-task-weaken perl-safe-isa perl-yaml-pp)
+makedepends=(
+  perl-class-inspector
+  perl-test-nowarnings
+  perl-test-object
+  perl-test-subcalls
+)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/M/MI/MITHALDU/PPI-$pkgver.tar.gz")
+sha256sums=('b64258b8e47b728a530bf76c32e2ecd1ee42212642562f61fa853c63111a43f8')
+
+build() {
+  cd PPI-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd PPI-$pkgver
+  make test
+}
+
+package() {
+  cd PPI-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

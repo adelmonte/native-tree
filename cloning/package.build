@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=cloning
+pkgver=2.0.0
+pkgrel=1
+epoch=1
+pkgdesc="A rust program to clone directory content"
+arch=(any)
+url="https://github.com/otechdo/cloning"
+license=(GPL3)
+depends=(rustup)
+makedepends=(cargo)
+source=("cloning-$pkgver.tar.gz::https://static.crates.io/crates/cloning/cloning-$pkgver.crate")
+sha256sums=('f15d612b9b1a8a61993b474de9e07b6ad9964fda2f5748a845f10d053f795297')
+
+prepare() {
+  cd "cloning-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "cloning-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --offline --release
+}
+
+package() {
+  cd "cloning-$pkgver"
+  install -Dm755 target/release/cloning -t "$pkgdir/usr/bin/"
+}

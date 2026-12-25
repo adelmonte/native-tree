@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=python-etils
+pkgver=1.15.0
+pkgrel=1
+pkgdesc="Collection of common python utils"
+arch=(any)
+url="https://github.com/google/etils"
+license=(Apache-2.0)
+depends=(python)
+makedepends=(python-build python-installer python-flit-core python-wheel)
+optdepends=(
+  'python-numpy: for etils.array_types, etils.ecolab, etils.enp'
+  'ipython: for etils.ecolab'
+  'python-importlib_resources: for epath'
+  'python-zipp: for etils.epath'
+  'python-typing_extensions: for etils.epy'
+  'python-absl: for etils.etqdm'
+  'python-tqdm: for etils.etqdm'
+  'python-dm-tree: for etils.etree.tree'
+  'python-jax: for etils.etree.jax'
+  'python-tensorflow: for etils.etree.nest'
+)
+source=("etils-$pkgver.tar.gz::https://github.com/google/etils/archive/v$pkgver.tar.gz")
+sha512sums=('d47fe3abaeee2d15db4183843b7adad5e48c7b69e6da357cd95ca3834d73781c665c535abdc1ffd0f5105a6872acb0f22f40717919568b1fd29f221950863383')
+
+build() {
+  cd "etils-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "etils-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-etils"
+}

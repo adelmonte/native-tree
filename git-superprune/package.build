@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=git-superprune
+pkgver=0.1.9
+pkgrel=1
+pkgdesc="a git command to prune remote branches that have already been merged"
+arch=(x86_64)
+url="https://github.com/graysonarts/git-superprune"
+license=(MIT)
+depends=(gcc-libs glibc)
+makedepends=(cargo git)
+options=('!lto')
+source=("https://github.com/graysonarts/git-superprune/archive/v$pkgver/git-superprune-$pkgver.tar.gz")
+sha256sums=('339edeee02690c6665b392527d2419193eb6fe08279482212468ab9c8add5883')
+
+prepare() {
+  cd "git-superprune-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "git-superprune-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export LIBGIT2_SYS_USE_PKG_CONFIG=1
+  cargo build --frozen --release
+}
+
+package() {
+  cd "git-superprune-$pkgver"
+  install -Dm755 target/release/git-superprune -t "$pkgdir/usr/bin/"
+}

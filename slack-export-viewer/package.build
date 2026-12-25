@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=slack-export-viewer
+pkgver=4.0.4
+pkgrel=1
+pkgdesc="A Slack Export archive viewer"
+arch=(any)
+url="https://github.com/hfaran/slack-export-viewer"
+license=(MIT)
+depends=(
+  python-click
+  python-emoji
+  python-flask
+  python-frozen-flask
+  python-markdown2
+  python-werkzeug
+)
+makedepends=(python-build python-installer python-poetry-core)
+optdepends=('python-frozen-flask: support static HTML output')
+source=("slack-export-viewer-$pkgver.tar.gz::https://github.com/hfaran/slack-export-viewer/archive/refs/tags/$pkgver.tar.gz")
+b2sums=('16556b6cbb74aff2d0c72e092658521367ee7587ef78244ec8f06eca1e44725841e9a29dd63e8797e58e87a49e97b0bb421efab21041cc348b6c338e535bf029')
+
+build() {
+  cd "slack-export-viewer-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "slack-export-viewer-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/slack-export-viewer/LICENSE"
+}

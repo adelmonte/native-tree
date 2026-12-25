@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=i386-elf-binutils
+pkgver=2.47
+pkgrel=1
+pkgdesc="GNU binutils for the i386- toolchain"
+arch=(x86_64)
+url="https://www.gnu.org/software/binutils"
+license=(GPL)
+choices=('nls: other languages than English')
+depends=(xz)
+makedepends=(gcc $(pick nls gettext))
+checkdepends=(dejagnu)
+source=("http://ftpmirror.gnu.org/binutils/binutils-$pkgver.tar.xz")
+sha512sums=('3126a1064374d8da40d4d70630c204ed1e75d542c447d53fca9778c7ceff095c28e9b445e15a313fef9729082d7966471ee6b5b715d479aa6d568528743e1d98')
+
+build() {
+  mkdir -p "i386-binutils-$pkgver-build"
+  cd "i386-binutils-$pkgver-build"
+  ../binutils-2.47/configure --prefix=/usr --target=i386-elf $(pick nls --enable-nls --disable-nls) --disable-werror \
+    --disable-multilib --enable-interwork
+  make
+}
+
+check() {
+  cd "i386-binutils-$pkgver-build"
+  make -k LDFLAGS= check
+}
+
+package() {
+  cd "i386-binutils-$pkgver-build"
+  make install DESTDIR="$pkgdir"
+  rm -rf "$pkgdir/usr/share/info"
+  rm -rf "$pkgdir/usr/lib/bfd-plugins"
+}

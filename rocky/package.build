@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=rocky
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="C++ SDK for rendering maps and globes"
+arch=(x86_64)
+url="https://github.com/pelicanmapping/rocky"
+license=(MIT)
+depends=(fmt gdal glibc libgcc libstdc++ proj spdlog sqlite zlib)
+makedepends=('cmake>=3.21' entt glm nlohmann-json)
+provides=(librocky.so)
+source=("https://github.com/pelicanmapping/rocky/archive/refs/tags/v$pkgver/rocky-$pkgver.tar.gz")
+b2sums=('a196a12057078a1b9703d3f2393fd55caf0a81d5c918fec456c23cd887ff8d84511d943f89c72dfeb7a3356dce868c8ef428c3d6b922d781ba359ba8981091d4')
+
+prepare() {
+  cd "rocky-$pkgver"
+  sed -e '/add_subdirectory(tests)/d' -i src/CMakeLists.txt
+}
+
+build() {
+  cmake -B "rocky-$pkgver/build" -S "rocky-$pkgver" -G 'Unix Makefiles' -W no-dev -D \
+    CMAKE_BUILD_TYPE:STRING=None -D CMAKE_INSTALL_PREFIX:PATH=/usr -D ROCKY_RENDERER_VSG:BOOL=OFF \
+    -D ROCKY_MAX_NUMBER_OF_VIEWS=4
+  cmake --build "rocky-$pkgver/build"
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install "rocky-$pkgver/build"
+  cd "rocky-$pkgver"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/rocky/README.md"
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/rocky/LICENSE"
+}

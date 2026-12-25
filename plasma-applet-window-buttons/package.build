@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=plasma-applet-window-buttons
+pkgver=0.14.0
+pkgrel=1
+pkgdesc="Plasma applet in order to show window buttons in your panels"
+arch=(x86_64)
+url="https://github.com/moodyhunter/applet-window-buttons6"
+license=(GPL-2.0-or-later LGPL-2.1-or-later)
+depends=(
+  glibc
+  kcolorscheme
+  kconfig
+  kcoreaddons
+  kdecoration
+  ki18n
+  kirigami
+  kitemmodels
+  ksvg
+  libplasma
+  libstdc++
+  plasma-workspace
+  qt6-base
+  qt6-declarative
+)
+makedepends=(extra-cmake-modules git cmake)
+conflicts=(plasma5-applets-window-buttons)
+source=("git+https://github.com/moodyhunter/applet-window-buttons6.git#commit=3cb84ca914bb7c414fc745c6153a1b22c166ae26")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S applet-window-buttons6 \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd applet-window-buttons6
+  install -Dm644 COPYING COPYING.LIB LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

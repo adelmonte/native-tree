@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-safetensors
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="Simple, safe way to store and distribute tensors"
+arch=(x86_64)
+url="https://github.com/huggingface/safetensors"
+license=(Apache-2.0)
+depends=(glibc libgcc python python-numpy)
+makedepends=(maturin python-installer python-build)
+optdepends=(
+  'python-jax: usage with jax'
+  'python-tensorflow: usage with tensorflow'
+  'python-pytorch: usage with pytorch'
+)
+source=("https://files.pythonhosted.org/packages/source/s/safetensors/safetensors-$pkgver.tar.gz")
+sha256sums=('fabaf3e0f18a6618d9b36560682562157f77c2b71fcffc7b432be2baed9d753d')
+
+build() {
+  cd safetensors-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd safetensors-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

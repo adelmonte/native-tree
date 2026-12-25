@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=hexerator
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Versatile GUI hex editor focused on binary file exploration and aiding pattern recognition"
+arch=(x86_64)
+url="https://github.com/crumblingstatue/hexerator"
+license=(MIT APACHE)
+depends=(libglvnd-glx freetype2 gcc-libs glibc libglvnd libx11 libxcursor libxrandr systemd-libs glu)
+makedepends=(rustup cmake rust)
+options=('!lto')
+source=("hexerator-$pkgver.tar.gz::https://github.com/crumblingstatue/hexerator/archive/v$pkgver.tar.gz")
+sha512sums=('9054582a1ad682be09fa612da43ddf156bb69e3ca166b9d8f47d13eb1ded763c1e57cbb19de28512c516c24ef6315ef0e28683a49a2f23223f95e9744c3f22cb')
+
+prepare() {
+  cd "hexerator-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "hexerator-$pkgver"
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd "hexerator-$pkgver"
+  install -Dm644 LICENSE-APACHE "$pkgdir/usr/share/licenses/hexerator/LICENSE-APACHE"
+  install -Dm644 LICENSE-MIT "$pkgdir/usr/share/licenses/hexerator/LICENSE-MIT"
+  install -Dm755 target/release/hexerator "$pkgdir/usr/bin/hexerator"
+}

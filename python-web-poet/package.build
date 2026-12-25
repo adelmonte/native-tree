@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=python-web-poet
+pkgver=0.25.0
+pkgrel=1
+pkgdesc="Page Object pattern for web scraping"
+arch=(any)
+url="https://github.com/scrapinghub/web-poet"
+license=(BSD-3-Clause)
+depends=(
+  python
+  python-andi
+  python-async-lru
+  python-attrs
+  python-dateutil
+  python-frostwork
+  python-itemadapter
+  python-multidict
+  python-packaging
+  python-parsel
+  python-time-machine
+  python-url-matcher
+  python-w3lib
+)
+makedepends=(git python-build python-hatchling python-installer)
+optdepends=(
+  'python-aiohttp: HTTP support for the standalone framework'
+  'python-playwright: browser support for the standalone framework'
+  'python-pytest: page object testing plugin'
+)
+source=("https://files.pythonhosted.org/packages/source/w/web-poet/web_poet-$pkgver.tar.gz")
+sha256sums=('f7970fa07926506574aae657e91a40f1907b1376435a5fb17c69c5655c2f8ba5')
+
+build() {
+  cd web_poet-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd web_poet-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

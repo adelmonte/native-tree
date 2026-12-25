@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=perl-test-dir
+pkgver=1.16
+pkgrel=1
+pkgdesc="test directory attributes"
+arch=(any)
+url="https://metacpan.org/dist/Test-Dir"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(perl-test-simple)
+makedepends=(perl-extutils-makemaker)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/M/MT/MTHURN/Test-Dir-$pkgver.tar.gz")
+sha256sums=('7332b323913eb6a2684d094755196304b2f8606f70eaab913654ca91f273eac2')
+
+build() {
+  cd "Test-Dir-$pkgver"
+  unset PERL_MM_OPT PERL5LIB PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  perl Makefile.PL NO_PACKLIST=1 NO_PERLLOCAL=1
+  make
+}
+
+check() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "Test-Dir-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "Test-Dir-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+}

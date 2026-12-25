@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=sidekick
+pkgver=0.6.6
+pkgrel=1
+pkgdesc="Command-line tool designed to simplify the process of deploying and managing applications on a VPS"
+arch=(x86_64)
+url="https://github.com/MightyMoud/sidekick"
+license=(GPL-3.0-only)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/MightyMoud/sidekick.git#commit=1858c7dcd6ccb3167976e45413e2b95ca72803df")
+sha256sums=('SKIP')
+
+prepare() {
+  cd sidekick
+  go mod download -modcacherw
+}
+
+build() {
+  cd sidekick
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X github.com/mightymoud/sidekick/cmd.version=$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd sidekick
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

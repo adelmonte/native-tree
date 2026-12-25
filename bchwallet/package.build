@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=bchwallet
+pkgver=0.13.2
+pkgrel=1
+pkgdesc="bchwallet is a daemon handling bitcoin cash wallet functionality for a single user."
+arch=(x86_64)
+url="http://github.com/gcash/bchwallet"
+license=(MIT)
+makedepends=(go git)
+options=('!emptydirs' '!strip')
+source=("https://github.com/gcash/bchwallet/archive/v$pkgver.tar.gz")
+sha256sums=('6325d1073dddca61d3245cd10a137acd1b032e493d6cf3dc92e9c0e4a1e534a9')
+
+build() {
+  mkdir -p "$srcdir/go/src/github.com/gcash"
+  export GOBIN="$srcdir/go/bin"
+  mv "bchwallet-$pkgver" "$srcdir/go/src/github.com/gcash/bchwallet"
+  cd "$srcdir/go/src/github.com/gcash/bchwallet"
+  make
+}
+
+package() {
+  cd go/src/github.com/gcash/bchwallet
+  install -Dm775 bchwallet "$pkgdir/usr/bin/bchwallet"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/bchwallet/LICENSE"
+}

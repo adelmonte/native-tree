@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=selinux-refpolicy
+pkgver=20260922
+pkgrel=1
+pkgdesc="SELinux's reference policy"
+arch=('any')
+url="https://github.com/SELinuxProject/refpolicy"
+license=('GPL-2.0-only')
+choices=('systemd: rules for systemd as the init')
+depends=('policycoreutils')
+makedepends=('checkpolicy' 'm4' 'python' 'semodule-utils')
+install=selinux-refpolicy.install
+backup=('etc/selinux/config')
+source=("https://github.com/SELinuxProject/refpolicy/releases/download/RELEASE_2_$pkgver/refpolicy-2.$pkgver.tar.bz2"
+        'config')
+sha256sums=('9dc3a67226219299cd036b3fe3a5148d08af0fc8af784c7f3e490957264b26b6'
+            '7e28e7eae6a67565e9843209a370ef079e0e3e37ce46497441f14b99cf493564')
+
+build() {
+  cd refpolicy
+  local settings=(NAME=refpolicy TYPE=mcs MONOLITHIC=n UNK_PERMS=allow SYSTEMD=$(pick systemd y n))
+  make "${settings[@]}" conf
+  make "${settings[@]}"
+}
+
+package() {
+  cd refpolicy
+  local settings=(NAME=refpolicy TYPE=mcs MONOLITHIC=n UNK_PERMS=allow SYSTEMD=$(pick systemd y n) DESTDIR="$pkgdir")
+  make "${settings[@]}" install
+  make "${settings[@]}" install-headers
+  install -Dm644 "$srcdir/config" -t "$pkgdir/etc/selinux/"
+}

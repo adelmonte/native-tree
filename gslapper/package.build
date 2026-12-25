@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=gslapper
+pkgver=1.6.0
+pkgrel=1
+pkgdesc="Modern mpvpaper replacement - Wayland wallpaper utility with video/image support and instant switching via RAM cache"
+arch=(x86_64)
+url="https://github.com/Nomadcxx/gSlapper"
+license=(GPL-3.0-only)
+depends=(
+  gstreamer
+  gst-plugins-base
+  gst-plugins-good
+  gst-plugins-bad
+  wayland
+  systemd-libs
+)
+makedepends=(meson ninja wayland-protocols)
+optdepends=(
+  'gst-plugins-ugly: additional codec support'
+  'gst-libav: FFmpeg-based codec support'
+)
+source=("gslapper-$pkgver.tar.gz::https://github.com/Nomadcxx/gSlapper/archive/v$pkgver.tar.gz")
+sha256sums=('dec2321847c857f98c305423e6fb876d34eb5684ecafc1891c1d7da739c17c38')
+
+build() {
+  cd "gSlapper-$pkgver"
+  meson setup build --prefix=/usr --buildtype=release
+  ninja -C build
+}
+
+package() {
+  cd "gSlapper-$pkgver"
+  DESTDIR="$pkgdir" ninja -C build install
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/gslapper/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/gslapper/README.md"
+  install -Dm644 gslapper.service "$pkgdir/usr/lib/systemd/user/gslapper.service"
+  install -Dm644 gslapper@.service "$pkgdir/usr/lib/systemd/user/gslapper@.service"
+}

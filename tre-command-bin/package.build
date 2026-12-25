@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=tre-command-bin
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Tree command, improved."
+arch=(x86_64)
+url="https://github.com/dduan/tre"
+license=(MIT)
+depends=(glibc)
+makedepends=(help2man)
+provides=(tre)
+conflicts=(tre-command)
+source=(
+  "LICENSE-$pkgver::https://raw.githubusercontent.com/dduan/tre/v$pkgver/LICENSE.md"
+  "README-$pkgver.md::https://raw.githubusercontent.com/dduan/tre/v$pkgver/README.md"
+  "CHANGELOG-$pkgver.md::https://raw.githubusercontent.com/dduan/tre/v$pkgver/CHANGELOG.md"
+  "https://github.com/dduan/tre/releases/download/v$pkgver/tre-v$pkgver-x86_64-unknown-linux-musl.tar.gz"
+)
+sha256sums=(
+  'ebad6b24258198516794d838ac82db718e9466c1c73f408ab42038daf3cc7b58'
+  '46123f59ab74e57f0c235f37a8ba81a5de054c7b4cc0942cbccb3022343e99f7'
+  'a75df6375e94f00941b64889bb4037778e908b2f8af6ce7d622f366c5f7963dc'
+  '47b6b20db6cba7114628c024d00ca842ea9ea9eeb1678facd2468fe60b266bac'
+)
+
+build() {
+  help2man ./tre --output "MAN-$pkgver.1" --no-info
+}
+
+package() {
+  install -Dm755 tre "$pkgdir/usr/bin/tre"
+  install -Dm644 "LICENSE-$pkgver" "$pkgdir/usr/share/licenses/tre-command-bin/LICENSE"
+  install -Dm644 "README-$pkgver.md" "$pkgdir/usr/share/doc/tre-command-bin/README.md"
+  install -Dm644 "CHANGELOG-$pkgver.md" "$pkgdir/usr/share/doc/tre-command-bin/CHANGELOG.md"
+  install -Dm644 "MAN-$pkgver.1" "$pkgdir/usr/share/man/man1/tre.1"
+  gzip "$pkgdir/usr/share/man/man1/tre.1"
+}

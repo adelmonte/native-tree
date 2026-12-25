@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=tcping-rs
+pkgver=1.2.27
+pkgrel=1
+pkgdesc="TCP Ping (tcping) Utility for Port Reachability"
+arch=(x86_64)
+url="https://github.com/oksyd/tcping-rs"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/oksyd/tcping-rs.git#commit=713cfeb1ff7bbd47be722569691a1571c7aee104")
+sha256sums=('SKIP')
+
+prepare() {
+  cd tcping-rs
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd tcping-rs
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd tcping-rs
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

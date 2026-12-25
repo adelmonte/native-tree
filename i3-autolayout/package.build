@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=i3-autolayout
+pkgver=0.2.3
+pkgrel=1
+pkgdesc="Service to automatically managing i3 window manager layout"
+arch=(x86_64)
+url="https://github.com/BiagioFesta/i3-autolayout"
+license=(Apache MIT)
+makedepends=(cargo)
+source=("i3-autolayout-$pkgver.tar.gz::https://github.com/BiagioFesta/i3-autolayout/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('14697ac8f89cc96a084f03e42427c53b5f7ce6d33fd1849ccd64de6fa1065af3')
+
+prepare() {
+  cd "i3-autolayout-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "i3-autolayout-$pkgver"
+  CARGO_INCREMENTAL=0 cargo build --release --locked --offline
+}
+
+package() {
+  cd "i3-autolayout-$pkgver"
+  install -Dm755 target/release/i3-autolayout "$pkgdir/usr/bin/i3-autolayout"
+}

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-pylxd
+pkgver=2.4.3
+pkgrel=1
+pkgdesc="A library for interacting with the LXD REST API"
+arch=(any)
+url="https://pylxd.readthedocs.io/en/latest"
+license=(Apache-2.0)
+depends=(
+  python
+  python-cryptography
+  python-dateutil
+  python-requests
+  python-requests-toolbelt
+  python-ws4py
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=('lxd: to use a local LXD server')
+source=("https://files.pythonhosted.org/packages/source/p/pylxd/pylxd-$pkgver.tar.gz")
+sha256sums=('74070a3a0b206cf95fb09f9f51473bef482eea072daf5c5eb8131a572d2ba31e')
+
+build() {
+  cd pylxd-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pylxd-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

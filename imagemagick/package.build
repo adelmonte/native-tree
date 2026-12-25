@@ -8,9 +8,17 @@ pkgdesc='An image viewing/manipulation program'
 url='https://www.imagemagick.org/'
 arch=(x86_64)
 license=(ImageMagick)
+choices=('djvu: DjVu files'
+         'exr: OpenEXR pictures'
+         '+fftw: spectra through FFTW'
+         'heif: HEIF pictures'
+         'opencl: compute with OpenCL'
+         'raw: photos as the camera took them'
+         '+svg: SVG pictures'
+         '+webp: WebP pictures')
 depends=(bzip2
          cairo
-         fftw
+         $(pick fftw fftw)
          fontconfig
          freetype2
          glib2
@@ -25,7 +33,12 @@ depends=(bzip2
          libstdc++
          libgomp
          xz
-         zlib)
+         zlib
+         $(pick djvu djvulibre)
+         $(pick exr openexr)
+         $(pick heif libheif)
+         $(pick opencl 'ocl-icd opencl-headers')
+         $(pick raw libraw))
 optdepends=('ghostscript: PS/PDF support'
             'jbigkit: JBIG support'
             'libheif: HEIF support'
@@ -50,8 +63,8 @@ makedepends=(patchelf
              jbigkit
                           libjpeg-turbo
              libjxl
-                          librsvg
-             libwebp
+                          $(pick svg librsvg)
+             $(pick webp libwebp)
              libzip
                                                     openjpeg2)
 bootstrap_without=(libjxl)
@@ -73,22 +86,22 @@ build() {
     XPSDelegate=/usr/bin/gxps \
     PCLDelegate=/usr/bin/gpcl6 \
     --enable-hdri \
-    --disable-opencl \
+    $(pick opencl --enable-opencl --disable-opencl) \
     --without-gslib \
-    --without-djvu \
-    --without-heic \
-    --without-raw \
-    --with-fftw \
+    $(pick djvu --with-djvu --without-djvu) \
+    $(pick heif --with-heic --without-heic) \
+    $(pick raw --with-raw --without-raw) \
+    $(pick fftw --with-fftw --without-fftw) \
     $( ((BOOTSTRAP)) && echo --without-jxl || echo --with-jxl ) \
     --with-lqr \
     --with-modules \
-    --without-openexr \
+    $(pick exr --with-openexr --without-openexr) \
     --with-openjp2 \
     --with-perl \
     --with-perl-options='INSTALLDIRS=vendor INSTALL_BASE=' \
-    --with-rsvg \
+    $(pick svg --with-rsvg --without-rsvg) \
     --without-uhdr \
-    --with-webp \
+    $(pick webp --with-webp --without-webp) \
     --without-wmf \
     --with-xml \
     --without-autotrace \

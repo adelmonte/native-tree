@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=zenith-bar
+pkgver=2.6.1
+pkgrel=1
+pkgdesc="The lightest beautiful status bar for Wayland: GTK4 glass themes at zero idle CPU, for Hyprland, Sway, niri and river"
+arch=(x86_64)
+url="https://github.com/CPT-Dawn/Zenith"
+license=(MIT)
+depends=(libgcc glib2 glibc graphene 'gtk4>=1:4.22' gtk4-layer-shell libsoup3 pango)
+makedepends=(cargo)
+optdepends=(
+  'ttf-inter: the recommended UI font'
+  'hoarder: clipboard history for the clipboard module'
+)
+options=('!lto')
+source=("zenith-bar-$pkgver.tar.gz::https://github.com/CPT-Dawn/Zenith/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('9ecc55c27875654dc7c4f8ee982d38b77bb6bff7187bca22671503435cd820ab')
+
+prepare() {
+  cd "Zenith-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "Zenith-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  cd "Zenith-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo test --frozen --release
+}
+
+package() {
+  cd "Zenith-$pkgver"
+  install -Dm755 target/release/zenith-bar "$pkgdir/usr/bin/zenith-bar"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/zenith-bar/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/zenith-bar/README.md"
+}

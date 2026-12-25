@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-sh
+pkgver=2.4.0
+pkgrel=1
+pkgdesc="Subprocess interface that allows you to call any program as if it were a function"
+arch=(any)
+url="https://github.com/amoffat/sh"
+license=(MIT)
+depends=(python)
+makedepends=(git python-build python-hatchling python-installer python-wheel)
+source=("https://files.pythonhosted.org/packages/source/s/sh/sh-$pkgver.tar.gz")
+sha256sums=('a250aef68509ed93419c9a1d90b0647cd5cbe26107ba94d3717ef5b6d595ffd9')
+
+build() {
+  cd sh-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd sh-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

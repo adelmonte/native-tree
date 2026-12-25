@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=python-minecraft-launcher-lib
+pkgver=8.0
+pkgrel=1
+pkgdesc="A Python library for creating a custom minecraft launcher"
+arch=(any)
+url="https://codeberg.org/JakobDev/minecraft-launcher-lib"
+license=(BSD)
+depends=(python python-requests)
+makedepends=(
+  python-setuptools
+  python-build
+  python-installer
+  python-wheel
+  python-sphinx
+  python-sphinx_rtd_theme
+  make
+)
+source=("python-minecraft-launcher-lib-$pkgver.tar.gz::https://codeberg.org/JakobDev/minecraft-launcher-lib/archive/$pkgver.tar.gz")
+sha256sums=('ff6b5abf8f73168b7bef0bc19ba1125e76a8cc55d66ded712ae834f717e9b61b')
+
+build() {
+  cd minecraft-launcher-lib
+  python -m build --wheel --no-isolation
+  cd doc
+  make man html
+}
+
+package() {
+  cd minecraft-launcher-lib
+  python -m installer --destdir "$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-minecraft-launcher-lib"
+  install -Dm644 doc/_build/man/minecraft-launcher-lib.1 -t "$pkgdir/usr/share/man/man1"
+  install -d "$pkgdir/usr/share/doc/python-minecraft-launcher-lib"
+  cp -r doc/_build/html/* "$pkgdir/usr/share/doc/python-minecraft-launcher-lib"
+}

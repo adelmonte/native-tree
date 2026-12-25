@@ -7,6 +7,7 @@ pkgdesc="Fast and secure tunneling daemon"
 arch=(x86_64)
 url="https://github.com/neocturne/fastd"
 license=('BSD-2-Clause AND BSD-3-Clause AND LGPL-2.1-or-later')
+choices=('systemd: report to systemd and its log')
 depends=(
   'glibc'
   'json-c' 'libjson-c.so'
@@ -14,7 +15,7 @@ depends=(
   'libmnl'
   'libsodium' 'libsodium.so'
   'libuecc>=6'
-  'openssl' 'libcrypto.so'
+  'openssl' 'libcrypto.so' $(pick systemd systemd-libs)
 )
 makedepends=('meson')
 checkdepends=('cmocka')
@@ -26,7 +27,7 @@ sha512sums=('2b35be0fc93be993c4d685c138b2e45aea6d2540a0de35e9da835e4cf8abfcc73dc
 build() {
   buildbot-meson $pkgname-$pkgver build \
     -D b_lto=true \
-    -D systemd=disabled \
+    -D $(pick systemd systemd=enabled systemd=disabled) \
     -D build_tests=true
   meson compile -C build
 }

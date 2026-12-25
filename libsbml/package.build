@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=libsbml
+pkgver=5.22.0
+pkgrel=1
+pkgdesc="XML-based description language for computational models in systems biology"
+arch=(x86_64)
+url="https://github.com/sbmlteam/libsbml"
+license=(LGPL-2.1-or-later Zlib)
+choices=('+python: Python in it')
+depends=(bzip2 libgcc libstdc++ libxml2 zlib)
+makedepends=(cmake $(pick python swig) python)
+optdepends=('python: Python bindings')
+options=('!libtool')
+source=("libsbml-$pkgver.tar.gz::https://github.com/sbmlteam/libsbml/archive/v$pkgver.tar.gz")
+sha256sums=('6e873d9455ebb922e81e12ad7f16bd7f21a01851e973c5ee8118cc62842a6869')
+
+build() {
+  cmake -S "libsbml-$pkgver" -B "build-$pkgver" -DCMAKE_INSTALL_PREFIX:PATH=/usr \
+    -DCMAKE_INSTALL_LIBDIR:PATH=lib -DWITH_LIBXML=ON -DWITH_EXPAT=OFF -DWITH_BZIP2=ON \
+    -DWITH_ZLIB=ON $(pick python -DWITH_PYTHON=ON -DWITH_PYTHON=OFF) -DENABLE_LAYOUT=ON -DENABLE_RENDER=ON -DENABLE_QUAL=ON \
+    -DENABLE_MULTI=ON -DENABLE_COMP=ON -DENABLE_FBC=ON -DENABLE_GROUPS=ON
+  cmake --build "build-$pkgver"
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install "build-$pkgver"
+  rm "$pkgdir/usr/share/cmake/Modules/Find"{ZLIB,LIBXML,BZ2}.cmake
+  install -Dm644 "libsbml-$pkgver/src/sbml/compress/00README.txt" \
+    "$pkgdir/usr/share/licenses/libsbml/minizip.LICENSE"
+}

@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=linear-cli-schpet
+pkgver=4.3.1
+pkgrel=1
+pkgdesc="Linear without leaving the command line: list, start, and create PRs for linear issues. Agent friendly. (Built from source)"
+arch=(x86_64)
+url="https://github.com/schpet/linear-cli"
+license=(ISC)
+depends=(glibc gcc-libs)
+makedepends=(cargo)
+provides=('linear-cli=4.3.1')
+conflicts=(linear-cli linear-cli-schpet-bin)
+options=('!lto')
+source=("linear-cli-schpet-$pkgver-b9d37373f0b909bb062603955a1775d0034fb192.tar.gz::https://github.com/schpet/linear-cli/archive/b9d37373f0b909bb062603955a1775d0034fb192.tar.gz")
+sha256sums=('5e0458527dee8be34ee1cb9fa272454cefb2adfbd87f3dbab9f32fd6d76851c5')
+
+prepare() {
+  cd linear-cli-b9d37373f0b909bb062603955a1775d0034fb192
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd linear-cli-b9d37373f0b909bb062603955a1775d0034fb192
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd linear-cli-b9d37373f0b909bb062603955a1775d0034fb192
+  install -Dm755 target/release/linear -t "$pkgdir/usr/bin/"
+  install -d "$pkgdir/usr/share/bash-completion/completions"
+  install -d "$pkgdir/usr/share/fish/vendor_completions.d"
+  install -d "$pkgdir/usr/share/zsh/site-functions"
+  target/release/linear completions bash > "$pkgdir/usr/share/bash-completion/completions/linear"
+  target/release/linear completions fish > "$pkgdir/usr/share/fish/vendor_completions.d/linear.fish"
+  target/release/linear completions zsh > "$pkgdir/usr/share/zsh/site-functions/_linear"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/linear-cli-schpet/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/linear-cli-schpet/"
+}

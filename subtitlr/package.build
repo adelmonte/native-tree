@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=subtitlr
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="This application, a subtitle generator for YouTube, utilizes OpenAI's Whisper API"
+arch=(x86_64)
+url="https://github.com/yoanbernabeu/Subtitlr/"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/yoanbernabeu/Subtitlr.git#commit=aae062f66c813b5cef251a611170bf9227df7a83")
+sha256sums=('SKIP')
+
+prepare() {
+  cd Subtitlr
+  go mod download -modcacherw
+}
+
+build() {
+  cd Subtitlr
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd Subtitlr
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

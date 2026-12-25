@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=kpt-bin
+pkgver=1.1.1
+pkgrel=1
+pkgdesc="Automate Kubernetes Configuration Editing"
+arch=(x86_64)
+url="https://kpt.dev/"
+license=(Apache-2.0)
+depends=(diffutils docker git kubectl)
+provides=('kpt=1.1.1')
+conflicts=(kpt)
+source=("kpt-$pkgver-x86_64.tar.gz::https://github.com/kptdev/kpt/releases/download/cli%2Fv$pkgver/kpt_linux_amd64-$pkgver.tar.gz")
+sha256sums=('f84f0248a8fd190d85e1a7b00faf1837cf7cebfad89e24a3f325832cc61e5fb3')
+
+package() {
+  install -Dm755 "$srcdir/kpt" -t "$pkgdir/usr/bin"
+  "$srcdir/kpt" completion bash > "$srcdir/kpt.bash"
+  install -Dm644 "$srcdir/kpt.bash" "$pkgdir/usr/share/bash-completion/completions/kpt"
+  if [[ -f /usr/bin/fish ]]; then
+    "$srcdir/kpt" completion fish > "$srcdir/kpt.fish"
+    install -Dm644 "$srcdir/kpt.fish" -t "$pkgdir/usr/share/fish/vendor_completions.d"
+  fi
+  if [[ -f /usr/bin/zsh ]]; then
+    "$srcdir/kpt" completion zsh > "$srcdir/kpt.zsh"
+    install -Dm644 "$srcdir/kpt.zsh" -t "$pkgdir/usr/share/zsh/site-functions"
+  fi
+  install -Dm644 "$srcdir/LICENSES.txt" -t "$pkgdir/usr/share/licenses/kpt-bin"
+}

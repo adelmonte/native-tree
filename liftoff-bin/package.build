@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=liftoff-bin
+pkgver=0.10.10
+pkgrel=1
+pkgdesc="A mobile and desktop lemmy client written in flutter"
+arch=(x86_64)
+url="https://github.com/liftoff-app/liftoff"
+license=(GPL2)
+provides=(liftoff)
+conflicts=(liftoff)
+source=(
+  "liftoff-bin-$pkgver.tar.gz::https://github.com/liftoff-app/liftoff/releases/download/v$pkgver/liftoff-v$pkgver-x86_64-linux.tar.gz"
+  "liftoff-bin-$pkgver.svg::https://github.com/liftoff-app/liftoff/raw/v$pkgver/assets/app_icon.svg"
+  "liftoff.desktop"
+)
+sha256sums=(
+  '875be506ee2f283d1ecbd0115d1a9f90ccb497bd0f225e5b9c7af5fb67cf06e8'
+  '4295302ec05ff67bb0ed808c1d0b316402010218e064957d655a1274a83cf80c'
+  '930a365a43afed19a6f212a0c036e580596ce072d8a56504d295503672cb4eb3'
+)
+
+package() {
+  install -Dm644 "liftoff-bin-$pkgver.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/liftoff.svg"
+  install -Dm644 liftoff.desktop -t "$pkgdir/usr/share/applications"
+  install -d "$pkgdir/opt/liftoff"
+  install -d "$pkgdir/usr/bin"
+  cp -ar --no-preserve=ownership data "$pkgdir/opt/liftoff/data"
+  cp -ar --no-preserve=ownership lib "$pkgdir/opt/liftoff/lib"
+  cp -a --no-preserve=ownership Liftoff "$pkgdir/opt/liftoff/Liftoff"
+  ln -s /opt/liftoff/Liftoff -t "$pkgdir/usr/bin"
+}

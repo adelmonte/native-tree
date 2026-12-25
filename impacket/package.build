@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=impacket
+pkgver=0.13.1
+pkgrel=1
+pkgdesc="Collection of classes for working with network protocols"
+arch=(any)
+url="https://github.com/CoreSecurity/impacket"
+license=(Apache-2.0)
+depends=(
+  python
+  python-charset-normalizer
+  python-dnspython
+  python-flask
+  python-ldap3
+  python-ldapdomaindump
+  python-pcapy
+  python-pyasn1
+  python-pyasn1-modules
+  python-pycryptodomex
+  python-pyopenssl
+  python-six
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/i/impacket/impacket-$pkgver.tar.gz")
+sha256sums=('ed91c802b6beff6546afd2262942bc1a188b4671fb91ec751d46a1d66d28c2cf')
+
+build() {
+  cd impacket-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd impacket-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

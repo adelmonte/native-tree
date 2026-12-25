@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=libnsfb
+pkgver=0.2.2
+pkgrel=1
+pkgdesc="Framebuffer abstraction library"
+arch=(any)
+url="https://www.netsurf-browser.org/projects/libnsfb/"
+license=(MIT)
+depends=(glibc)
+makedepends=(netsurf-buildsystem)
+source=("https://source.netsurf-browser.org/libnsfb.git/snapshot/libnsfb-release/$pkgver.tar.bz2")
+sha256sums=('bd4a2370d82f057f2465def204f2a6451ba993ad367325939f6f261a2c920943')
+
+build() {
+  make -C "libnsfb-release/$pkgver" PREFIX=/usr COMPONENT_TYPE=lib-shared
+}
+
+check() {
+  make -C "libnsfb-release/$pkgver" PREFIX=/usr COMPONENT_TYPE=lib-shared test
+}
+
+package() {
+  install -Dm644 --target-directory "$pkgdir/usr/share/licenses/libnsfb" -t "libnsfb-release/$pkgver/COPYING"
+  install -Dm644 --target-directory "$pkgdir/usr/share/doc/libnsfb" -t \
+    "libnsfb-release/$pkgver/"{README,usage}
+  make -C "libnsfb-release/$pkgver" PREFIX=/usr COMPONENT_TYPE=lib-shared DESTDIR="$pkgdir" install
+}

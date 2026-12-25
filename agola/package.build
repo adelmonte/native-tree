@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=agola
+pkgver=0.11.0
+pkgrel=1
+pkgdesc="CI/CD Redefined"
+arch=(x86_64)
+url="https://agola.io"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/agola-io/agola.git#commit=a5ca7877e3b77d38c6fd24a0f16d7267fc2dea12")
+sha256sums=('SKIP')
+
+prepare() {
+  cd agola
+  go mod download -modcacherw
+}
+
+build() {
+  cd agola
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X agola.io/agola/cmd.Version=$pkgver" -tags sqlite_unlock_notify -o bin.out/ ./...
+}
+
+package() {
+  cd agola
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

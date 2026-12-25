@@ -1,0 +1,52 @@
+# Maintainer: adelmonte
+
+pkgname=trios-bin
+pkgver=1.7.0
+pkgrel=1
+pkgdesc="Starsector mod manager & toolkit."
+arch=(x86_64)
+url="https://github.com/wispborne/TriOS"
+license=(LicenseRef-TriOS-Community-License-1.0)
+depends=(
+  at-spi2-core
+  cairo
+  curl
+  fontconfig
+  gdk-pixbuf2
+  glib2
+  glibc
+  gtk3
+  harfbuzz
+  hicolor-icon-theme
+  libepoxy
+  libgcc
+  libstdc++
+  pango
+  zlib
+)
+optdepends=(starsector)
+source=(
+  "trios-bin-$pkgver.zip::https://github.com/wispborne/TriOS/releases/download/$pkgver/TriOS-Linux.zip"
+  "trios-bin-$pkgver-LICENSE.txt::https://raw.githubusercontent.com/wispborne/TriOS/refs/tags/$pkgver/LICENSE.txt"
+  "trios.desktop"
+)
+sha256sums=(
+  '0d4a9fcf8fca93fef7b24bf20bedf36a29d17ee2eb41fa9115174b46de25fb74'
+  '45e3bf8ce58e4cd361fca407b750c2921ea2414be46c50c730934af030aa217f'
+  'ff5fb62545782c686baf7498da121e76c38e3133cb2ba88e320fb9fc083c20f6'
+)
+
+package() {
+  install -Dm644 "$srcdir/trios-bin-$pkgver-LICENSE.txt" "$pkgdir/usr/share/licenses/trios-bin/LICENSE.txt"
+  install -Dm644 "$srcdir/trios.desktop" "$pkgdir/usr/share/applications/trios.desktop"
+  install -Dm644 "$srcdir/TriOS/data/flutter_assets/assets/images/telos_faction_crest.png" \
+    "$pkgdir/usr/share/icons/hicolor/128x128/apps/trios.png"
+  install -Dm644 "$srcdir/TriOS/data/flutter_assets/assets/images/telos_faction_crest.svg" \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/trios.svg"
+  install -Dm755 "$srcdir/TriOS/TriOS" "$pkgdir/opt/trios-bin/TriOS"
+  cp -r "$srcdir/TriOS/data" "$pkgdir/opt/trios-bin/"
+  cp -r "$srcdir/TriOS/lib" "$pkgdir/opt/trios-bin/"
+  chmod 755 "$pkgdir/opt/trios-bin/data/flutter_assets/assets/linux/7zip/x64/7zzs"
+  install -d "$pkgdir/usr/bin/"
+  ln -s /opt/trios-bin/TriOS "$pkgdir/usr/bin/TriOS"
+}

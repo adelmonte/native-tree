@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=samconf
+pkgver=0.75.14
+pkgrel=1
+pkgdesc="A c library to manage confiugrations form differnt verified sources"
+arch=(x86_64)
+url="https://github.com/Elektrobit/samconf"
+license=(MIT)
+depends=(glibc bash json-c safu openssl)
+makedepends=(cmake git)
+source=("samconf-$pkgver.tar.gz::https://github.com/Elektrobit/samconf/archive/refs/tags/samconf-$pkgver.tar.gz")
+sha256sums=('d341234514dd3f43daa3b39f5a23a1299e3830e9eaa3ed01e366cb390ef6b20a')
+
+build() {
+  cd "samconf-samconf-$pkgver"
+  cmake -B build -DCMAKE_BUILD_TYPE=Release -DUNIT_TESTS=off -DINSTALL_UNIT_TESTS=off \
+    -DSAMCONF_MOCK_LIBRARY=off -DSAMCONF_DEMOS=off -DCMAKE_INSTALL_PREFIX=/usr .
+  make -C build
+}
+
+package() {
+  cd "samconf-samconf-$pkgver"
+  make -C build DESTDIR="$pkgdir/" install
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/samconf/LICENSE"
+}

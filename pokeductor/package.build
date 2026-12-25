@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=pokeductor
+pkgver=0.7.1
+pkgrel=1
+pkgdesc="A terminal Pokedex and evolution analyzer with sprite rendering, built with Rust"
+arch=(x86_64)
+url="https://github.com/Huseynteymurzade28/pokeductor"
+license=(MIT)
+depends=(gcc-libs glibc)
+makedepends=(cargo)
+options=('!lto')
+source=("pokeductor-$pkgver.tar.gz::https://static.crates.io/crates/pokeductor/pokeductor-$pkgver.crate")
+sha256sums=('f796d903327a8d8b4e8de881eabab0d23bcebe4356418525736e48729b42092c')
+
+prepare() {
+  cd "pokeductor-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "pokeductor-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+  mkdir -p target/extras
+  target/release/pokeductor --completions bash > target/extras/pokeductor.bash
+  target/release/pokeductor --completions zsh > target/extras/_pokeductor
+  target/release/pokeductor --completions fish > target/extras/pokeductor.fish
+  target/release/pokeductor --man > target/extras/pokeductor.1
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "pokeductor-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "pokeductor-$pkgver"
+  install -Dm755 target/release/pokeductor "$pkgdir/usr/bin/pokeductor"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/pokeductor/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/pokeductor/README.md"
+  install -Dm644 target/extras/pokeductor.bash "$pkgdir/usr/share/bash-completion/completions/pokeductor"
+  install -Dm644 target/extras/_pokeductor "$pkgdir/usr/share/zsh/site-functions/_pokeductor"
+  install -Dm644 target/extras/pokeductor.fish "$pkgdir/usr/share/fish/vendor_completions.d/pokeductor.fish"
+  install -Dm644 target/extras/pokeductor.1 "$pkgdir/usr/share/man/man1/pokeductor.1"
+}

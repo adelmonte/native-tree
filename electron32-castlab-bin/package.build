@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=electron32-castlab-bin
+pkgver=32.3.3+wvcus
+pkgrel=1
+pkgdesc="Electron for Content Security (ECS) is a fork of Electron created by castLabs to facilitate the use of Google's Widevine Content Decryption Module (CDM) for DRM-enabled playback within Electron"
+arch=(x86_64)
+url="https://github.com/castlabs/electron-releases"
+license=(MIT)
+depends=(alsa-lib gtk3 nss)
+optdepends=(
+  'kde-cli-tools: file deletion support (kioclient5)'
+  'pipewire: WebRTC desktop sharing under Wayland'
+  'qt6-base: enable Qt6 with --enable-features=AllowQt'
+  'gtk4: for --gtk-version=4 (GTK4 IME might work better on Wayland)'
+  'trash-cli: file deletion support (trash-put)'
+  'xdg-utils: open URLs with desktop'\''s default (xdg-email, xdg-open)'
+)
+provides=('electron32-castlab=32.3.3+wvcus')
+conflicts=(electron32-castlab)
+options=('!strip')
+noextract=(electron32-castlab-32.3.3+wvcus.zip)
+source=("electron32-castlab-$pkgver.zip::https://github.com/castlabs/electron-releases/releases/download/v$pkgver/electron-v$pkgver-linux-x64.zip")
+sha256sums=('6f23517a723df97910107f78163e92396792f4b724e73255d362ab2212d692ec')
+
+prepare() {
+  install -d "$srcdir/electron32-castlab"
+  bsdtar -xf "electron32-castlab-$pkgver.zip" -C "$srcdir/electron32-castlab"
+  chmod u+s "$srcdir/electron32-castlab/chrome-sandbox"
+}
+
+package() {
+  install -d "$pkgdir/usr/"{bin,lib}
+  cp -r --no-preserve=ownership --preserve=mode "$srcdir/electron32-castlab" "$pkgdir/usr/lib"
+  ln -nfs /usr/lib/electron32-castlab/electron "$pkgdir/usr/bin/electron32-castlab"
+  install -Dm644 "$srcdir/electron32-castlab/LICENSE"* -t "$pkgdir/usr/share/licenses/electron32-castlab-bin"
+}

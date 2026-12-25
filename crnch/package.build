@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=crnch
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="Blazing-fast Rust CLI tool for intelligent PNG/JPG/PDF compression to target sizes"
+arch=(x86_64)
+url="https://github.com/KartikHalkunde/crnch"
+license=(MIT)
+depends=(ghostscript imagemagick pngquant jpegoptim oxipng)
+makedepends=(cargo git)
+source=("crnch-$pkgver.tar.gz::https://github.com/KartikHalkunde/crnch/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('3877842f38346d0355a576867630e1c466b9a5d2efa6f41a48d2473c685cdb76')
+
+prepare() {
+  cd "crnch-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "crnch-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --offline --release --locked
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "crnch-$pkgver"
+  cargo test --offline --release --locked
+}
+
+package() {
+  cd "crnch-$pkgver"
+  install -Dm755 target/release/crnch "$pkgdir/usr/bin/crnch"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/crnch/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/crnch/README.md"
+}

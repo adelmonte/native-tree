@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-selinux
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Pure-python selinux shim module for use in virtualenvs"
+arch=(any)
+url="https://github.com/pycontribs/selinux"
+license=(MIT)
+depends=(python python-distro)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/s/selinux/selinux-$pkgver.tar.gz")
+sha256sums=('2a88b337ac46ad0f06f557b2806c3df62421972f766673dd8bf26732fb75a9ea')
+
+build() {
+  cd selinux-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd selinux-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

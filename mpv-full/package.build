@@ -1,0 +1,142 @@
+# Maintainer: adelmonte
+
+pkgname=mpv-full
+pkgver=0.42.0
+pkgrel=1
+pkgdesc="A free, open source, and cross-platform media player (with all possible libs)"
+arch=(x86_64)
+url="https://mpv.io/"
+license=(GPL-2.0-or-later)
+choices=('+x11: run on an X server'
+         '+wayland: run as a Wayland client'
+         '+pulse: sound through PulseAudio'
+         '+pipewire: sound and video through PipeWire'
+         '+jack: sound through JACK'
+         '+alsa: sound through ALSA'
+         '+sndio: sound through sndio'
+         '+openal: sound through OpenAL'
+         '+vaapi: video decoding on the GPU through VA-API'
+         '+vdpau: video decoding on the GPU through VDPAU'
+         '+vulkan: draw with Vulkan'
+         '+archive: read archives'
+         '+jpeg: JPEG pictures'
+         '+lcms: colour profiles'
+         '+cdda: audio CDs'
+         '+bluray: Blu-ray discs'
+         '+dvd: DVDs'
+         '+caca: pictures as coloured text'
+         '+sixel: pictures in a terminal as Sixels'
+         '+opengl: draw with OpenGL')
+depends=(
+  libglvnd-glx
+  $(pick alsa alsa-lib)
+  ffmpeg
+  glibc
+  hicolor-icon-theme
+  $(pick jack jack)
+  $(pick lcms lcms2)
+  $(pick archive libarchive)
+  libass
+  $(pick bluray libbluray)
+  $(pick caca libcaca)
+  $(pick cdda libcdio)
+  $(pick cdda libcdio-paranoia)
+  libdisplay-info
+  libdrm
+  $(pick dvd libdvdnav)
+  $(pick dvd libdvdread)
+  $(pick opengl libgl)
+  $(pick jpeg libjpeg-turbo)
+  $(pick pipewire libpipewire)
+  libplacebo
+  $(pick pulse libpulse)
+  $(pick sixel libsixel)
+  $(pick vaapi libva)
+  $(pick vdpau libvdpau)
+  $(pick x11 libx11)
+  $(pick x11 libxext)
+  $(pick x11 libxfixes)
+  libxkbcommon
+  libxpresent
+  $(pick x11 libxrandr)
+  libxss
+  libxv
+  lua52
+  mesa
+  mujs
+  $(pick openal openal)
+  rubberband
+  sdl2
+  sh
+  $(pick sndio sndio)
+  uchardet
+  vapoursynth
+  $(pick vulkan vulkan-icd-loader)
+  $(pick wayland wayland)
+  zimg
+  zlib
+)
+makedepends=(
+  ffnvcodec-headers
+  ladspa
+  meson
+  python-docutils
+  $(pick vulkan vulkan-headers)
+  $(pick wayland wayland-protocols)
+  python-pyqt6
+  python-pyqtgraph
+)
+optdepends=(
+  'nvidia-utils: for hardware accelerated video decoding with CUDA'
+  'python: for stats-conv and umpv scripts'
+  'python-pyqt6: for stats-conv script'
+  'python-pyqtgraph: for stats-conv script'
+  'youtube-dl: for video-sharing websites playback'
+  'yt-dlp: for video-sharing websites playback'
+)
+provides=(mpv)
+conflicts=(mpv)
+options=('!emptydirs')
+source=("https://github.com/mpv-player/mpv/archive/v$pkgver/mpv-$pkgver.tar.gz")
+sha256sums=('bcfebbfa2b65a6d88dc97ea18117831072373e38b5785a2afb874ed4df5070dd')
+
+build() {
+  buildbot-meson "mpv-$pkgver" build -Dgpl=true -Dcplayer=true -Dlibmpv=true -Dbuild-date=false \
+    -Dtests=true -Dfuzzers=false $(pick cdda -Dcdda=enabled -Dcdda=disabled) -Dcplugins=enabled -Ddvbin=enabled -Ddvda=enabled \
+    $(pick dvd -Ddvdnav=enabled -Ddvdnav=disabled) -Diconv=enabled -Djavascript=enabled $(pick lcms -Dlcms2=enabled -Dlcms2=disabled) $(pick archive -Dlibarchive=enabled -Dlibarchive=disabled) \
+    -Dlibavdevice=enabled $(pick bluray -Dlibbluray=enabled -Dlibbluray=disabled) -Dlua=auto -Dpthread-debug=disabled \
+    -Drubberband=enabled -Dsdl2-gamepad=enabled -Dsubrandr=disabled -Duchardet=enabled \
+    -Duwp=disabled -Dvapoursynth=enabled -Dvector=enabled -Dwin32-threads=disabled \
+    -Dx11-clipboard=enabled -Dzimg=enabled -Dzlib=enabled $(pick alsa -Dalsa=enabled -Dalsa=disabled) -Daudiounit=disabled \
+    -Dcoreaudio=disabled -Davfoundation=disabled $(pick jack -Djack=enabled -Djack=disabled) $(pick openal -Dopenal=enabled -Dopenal=disabled) \
+    -Daudiotrack=disabled -Daaudio=disabled -Dopensles=disabled -Doss-audio=disabled \
+    $(pick pipewire -Dpipewire=enabled -Dpipewire=disabled) $(pick pulse -Dpulse=enabled -Dpulse=disabled) -Dsdl2-audio=enabled $(pick sndio -Dsndio=enabled -Dsndio=disabled) -Dwasapi=disabled \
+    -Damf=disabled $(pick caca -Dcaca=enabled -Dcaca=disabled) -Dcocoa=disabled -Dd3d11=disabled -Ddirect3d=disabled \
+    -Ddmabuf-wayland=enabled -Ddrm=enabled -Degl=enabled -Degl-android=disabled \
+    -Degl-angle=disabled -Degl-angle-lib=disabled -Degl-angle-win32=disabled -Degl-drm=enabled \
+    -Degl-wayland=enabled -Degl-x11=enabled -Dgbm=enabled $(pick opengl -Dgl=enabled -Dgl=disabled) -Dgl-cocoa=disabled \
+    -Dgl-dxinterop=disabled -Dgl-win32=disabled -Dgl-x11=enabled $(pick jpeg -Djpeg=enabled -Djpeg=disabled) \
+    -Dsdl2-video=enabled -Dshaderc=disabled $(pick sixel -Dsixel=enabled -Dsixel=disabled) -Dspirv-cross=disabled \
+    -Dplain-gl=enabled $(pick vdpau -Dvdpau=enabled -Dvdpau=disabled) -Dvdpau-gl-x11=enabled $(pick vaapi -Dvaapi=enabled -Dvaapi=disabled) -Dvaapi-drm=enabled \
+    -Dvaapi-wayland=enabled -Dvaapi-win32=disabled -Dvaapi-x11=enabled $(pick vulkan -Dvulkan=enabled -Dvulkan=disabled) \
+    $(pick wayland -Dwayland=enabled -Dwayland=disabled) $(pick x11 -Dx11=enabled -Dx11=disabled) -Dxv=enabled -Dandroid-media-ndk=disabled \
+    -Dcuda-hwaccel=enabled -Dcuda-interop=enabled -Dd3d-hwaccel=disabled -Dd3d9-hwaccel=disabled \
+    -Dgl-dxinterop-d3d9=disabled -Dios-gl=disabled -Dvideotoolbox-gl=disabled \
+    -Dvideotoolbox-pl=disabled -Dmacos-10-15-4-features=disabled -Dmacos-11-features=disabled \
+    -Dmacos-11-3-features=disabled -Dmacos-12-features=disabled -Dmacos-cocoa-cb=disabled \
+    -Dmacos-media-player=disabled -Dmacos-touchbar=disabled -Dswift-build=disabled \
+    -Dswift-flags=disabled -Dhtml-build=disabled -Dmanpage-build=enabled -Dpdf-build=disabled
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  install -Dm644 "mpv-$pkgver/DOCS/"{encoding.rst,tech-overview.txt} -t "$pkgdir/usr/share/doc/mpv"
+  install -Dm644 "mpv-$pkgver/TOOLS/"{umpv,mpv_identify.sh,stats-conv.py,idet.sh,lua/*} -t \
+    "$pkgdir/usr/share/mpv/scripts"
+  sed -i -e /Requires.private/d -e /Libs.private/d "$pkgdir/usr/lib/pkgconfig/mpv.pc"
+}

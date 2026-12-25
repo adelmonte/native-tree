@@ -1,0 +1,22 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-liquid
+pkgver=5.14.1
+pkgrel=1
+pkgdesc="Liquid markup language. Safe, customer facing template language for flexible web apps"
+arch=(any)
+url="https://shopify.github.io/liquid/"
+license=(MIT)
+depends=(ruby ruby-base64 ruby-bigdecimal ruby-lru_redux ruby-strscan)
+makedepends=(ruby-rdoc)
+optdepends=('ruby-liquid-c: native renderer extension')
+options=('!emptydirs')
+source=("https://rubygems.org/downloads/liquid-$pkgver.gem")
+sha256sums=('b75119f149a67a667593587119cd6ec19926a198ef714bd49d859768d505d42c')
+
+package() {
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin "$srcdir/liquid-$pkgver.gem"
+  rm "$pkgdir$gems/cache/"*.gem
+}

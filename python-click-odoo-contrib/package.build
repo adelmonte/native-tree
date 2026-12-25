@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-click-odoo-contrib
+pkgver=1.24
+pkgrel=1
+pkgdesc="Collection of community-maintained scripts for Odoo maintenance"
+arch=(any)
+url="https://github.com/acsone/click-odoo-contrib"
+license=(LGPL-3.0-only)
+depends=(python python-click-odoo python-manifestoo-core)
+makedepends=(python-setuptools-scm python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/c/click_odoo_contrib/click_odoo_contrib-$pkgver.tar.gz")
+sha256sums=('7ce04c43cb4b75ac28cf04a9d3683936702a29c8aee93b9326b9f8b4569c5fbb')
+
+build() {
+  cd click_odoo_contrib-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd click_odoo_contrib-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

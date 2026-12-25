@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-aiohttp
+pkgver=1.1.1
+pkgrel=1
+pkgdesc="pytest plugin for aiohttp support"
+arch=(any)
+url="https://github.com/aio-libs/pytest-aiohttp"
+license=(Apache-2.0)
+depends=(python python-pytest python-aiohttp)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/p/pytest-aiohttp/pytest_aiohttp-$pkgver.tar.gz")
+sha256sums=('3aa9c9fe26e543eaccc7eb0add381c685ba3ed3e2fed0af74540f63bcd31458d')
+
+build() {
+  cd pytest_aiohttp-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pytest_aiohttp-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

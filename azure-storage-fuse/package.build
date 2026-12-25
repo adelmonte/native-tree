@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=azure-storage-fuse
+pkgver=2.5.0
+pkgrel=1
+pkgdesc="A virtual file system adapter for Azure Blob storage (blobfuse2)"
+arch=(x86_64)
+url="https://github.com/Azure/azure-storage-fuse"
+license=(MIT)
+depends=(fuse2 fuse3 glibc)
+makedepends=(go)
+provides=(blobfuse2)
+source=("azure-storage-fuse-$pkgver.tar.gz::https://github.com/Azure/azure-storage-fuse/archive/refs/tags/blobfuse2-$pkgver.tar.gz")
+sha256sums=('743be5de2ca9821299e8653202035347cd1b7c2d00244184a1b5e86b4634f93d')
+
+prepare() {
+  cd "azure-storage-fuse-blobfuse2-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "azure-storage-fuse-blobfuse2-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  go build -o blobfuse2 -tags=fuse3 -buildmode=pie -trimpath -mod=readonly -modcacherw -ldflags \
+    "-s -w -linkmode=external -extldflags \"$LDFLAGS\" -X main.version=$pkgver"
+}
+
+package() {
+  cd "azure-storage-fuse-blobfuse2-$pkgver"
+  install -d "$pkgdir/usr/share/doc/azure-storage-fuse"
+  install -Dm755 blobfuse2 "$pkgdir/usr/bin/blobfuse2"
+  install -Dm644 README.md doc/*.md -t "$pkgdir/usr/share/doc/azure-storage-fuse/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/azure-storage-fuse/LICENSE"
+  install -d "$srcdir/completions"
+  "$pkgdir/usr/bin/blobfuse2" completion bash > "$srcdir/completions/blobfuse2"
+  "$pkgdir/usr/bin/blobfuse2" completion fish > "$srcdir/completions/blobfuse2.fish"
+  "$pkgdir/usr/bin/blobfuse2" completion zsh > "$srcdir/completions/_blobfuse2"
+  install -Dm644 "$srcdir/completions/blobfuse2" -t "$pkgdir/usr/share/bash-completion/completions/"
+  install -Dm644 "$srcdir/completions/blobfuse2.fish" -t "$pkgdir/usr/share/fish/vendor_completions.d/"
+  install -Dm644 "$srcdir/completions/_blobfuse2" -t "$pkgdir/usr/share/zsh/site-functions/"
+}

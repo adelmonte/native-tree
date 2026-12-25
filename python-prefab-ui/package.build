@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-prefab-ui
+pkgver=0.22.0
+pkgrel=1
+pkgdesc="Python framework for building generative user interfaces"
+arch=(any)
+url="https://github.com/PrefectHQ/prefab"
+license=(Apache-2.0)
+depends=(python python-cyclopts python-pydantic python-rich python-typing_extensions)
+makedepends=(
+  git
+  python-build
+  python-hatchling
+  python-installer
+  python-uv-dynamic-versioning
+)
+optdepends=('deno: sandbox execution of generated Python code')
+source=("https://files.pythonhosted.org/packages/source/p/prefab-ui/prefab_ui-$pkgver.tar.gz")
+sha256sums=('d8a2e8331f167155f4f3d7edd111458c80bd7393e7afdd056b122203fafa8ffe')
+
+build() {
+  cd prefab_ui-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd prefab_ui-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

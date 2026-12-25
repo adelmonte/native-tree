@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytorch-torchac
+pkgver=0.9.3
+pkgrel=1
+pkgdesc="Fast Entropy Coding in PyTorch"
+arch=(x86_64)
+url="https://github.com/fab-jul/torchac"
+license=(GPL3)
+depends=(python-pytorch)
+makedepends=(python-setuptools)
+source=("https://github.com/fab-jul/torchac/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('2f3d11583430a82f71b1b507734f5f841bb51d08e0d7d9d9eaf0b122c82ea905')
+
+prepare() {
+  cd "torchac-$pkgver"
+  echo "{\"version\": \"$pkgver\", \"used\": false}" > bin/version.json
+}
+
+build() {
+  cd "torchac-$pkgver"
+  COMPILE_CUDA=auto python setup.py build
+}
+
+package() {
+  cd "torchac-$pkgver"
+  python setup.py install --root="$pkgdir/" --optimize=1 --skip-build
+  install -d "$pkgdir/$(python -c 'import site; print(site.getsitepackages()[0])')/torchac/backend/"
+  cp "$srcdir/torchac-$pkgver/torchac/backend/torchac_backend.cpp" \
+    "$pkgdir/$(python -c 'import site; print(site.getsitepackages()[0])')/torchac/backend/"
+}

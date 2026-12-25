@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=sft
+pkgver=1.0.2
+pkgrel=1
+pkgdesc="A library for computing the fast Fourier transform (FFT)"
+arch=(x86_64)
+url="https://github.com/ISF-H-BRS/SFT"
+license=(LGPL3)
+depends=(gcc-libs)
+makedepends=(cmake)
+source=("SFT-$pkgver.tar.gz::https://github.com/ISF-H-BRS/SFT/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('3c0bf62fb1d63297d80ed2361b34e75fef1e207e76db42960fa34f1ed404880a')
+
+build() {
+  cd "SFT-$pkgver"
+  if [[ -d build ]]; then
+    rm -rf build
+  fi
+  rm -rf include/sft/gsl
+  mkdir -p build
+  cd build
+  cmake .. -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
+  make
+}
+
+package() {
+  cd "SFT-$pkgver/build"
+  make install DESTDIR="$pkgdir"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-database-knotinfo
+pkgver=2026.12.16
+pkgrel=1
+pkgdesc="Snapshot of the complete content of the KnotInfo and LinkInfo databases for Python"
+arch=(any)
+url="https://github.com/soehms/database_knotinfo"
+license=(GPL-3.0-only)
+depends=(python)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools-scm
+  python-wheel
+  python-setuptools
+)
+source=("https://files.pythonhosted.org/packages/source/d/database-knotinfo/database_knotinfo-$pkgver.tar.gz")
+sha256sums=('1c01c79be4874961bbb0eb939b1fa9e930c772d91e5168006e8709a6bc0a846a')
+
+build() {
+  cd database_knotinfo-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd database_knotinfo-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

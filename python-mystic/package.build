@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-mystic
+pkgver=0.4.5
+pkgrel=1
+pkgdesc="highly-constrained non-convex optimization and uncertainty quantification"
+arch=(any)
+url="https://github.com/uqfoundation/mystic"
+license=(BSD-3-Clause)
+depends=(python-numpy python-sympy python-klepto)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=(
+  'python-scipy: for SciPy optimization'
+  'python-pathos: for for parallel computing'
+  'python-pyina: for for parallel computing'
+  'python-matplotlib: for Matplotlib rendering'
+)
+source=("mystic-$pkgver.tar.gz::https://github.com/uqfoundation/mystic/archive/$pkgver.tar.gz")
+sha512sums=('cf75a3adf1bf1bd3be60cf159f510724d1c290ae9421d97003ea9fd21fad4c6bedfca72510c33966b1fbc26061b64c5e5814497c1e2b0398b5586b181ae6853c')
+
+build() {
+  cd "mystic-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "mystic-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-mystic"
+}

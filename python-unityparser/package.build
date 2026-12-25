@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-unityparser
+pkgver=3.0.1
+pkgrel=1
+pkgdesc="A python library to parse and dump Unity YAML files"
+arch=(any)
+url="https://github.com/socialpoint-labs/unity-yaml-parser"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-pytest python-installer python-setuptools python-wheel)
+source=("python-unityparser-$pkgver.tar.gz::https://github.com/socialpoint-labs/unity-yaml-parser/archive/refs/tags/v$pkgver/unityparser-$pkgver.tar.gz")
+sha256sums=('d10828fd322692794f5049d85cdb41bbe8a2d186db101ca4abe79411c46dfd61')
+
+build() {
+  cd "unity-yaml-parser-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "unity-yaml-parser-$pkgver"
+  pytest
+}
+
+package() {
+  cd "unity-yaml-parser-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-unityparser/LICENSE"
+}

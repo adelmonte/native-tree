@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=yew-fmt
+pkgver=0.6.3
+pkgrel=1
+pkgdesc="Code formatter for the Yew framework"
+arch=(x86_64)
+url="https://github.com/its-the-shrimp/yew-fmt"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/its-the-shrimp/yew-fmt.git#commit=2bb4d5b592a4a7c19e19aa2c597f83721a476a03")
+sha256sums=('SKIP')
+
+prepare() {
+  cd yew-fmt
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd yew-fmt
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd yew-fmt
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

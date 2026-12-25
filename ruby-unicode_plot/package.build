@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-unicode_plot
+pkgver=0.0.5
+pkgrel=1
+pkgdesc="UnicodePlot provides the feature to make charts with Unicode characters."
+arch=(any)
+url="https://github.com/red-data-tools/unicode_plot.rb"
+license=(MIT)
+depends=(ruby ruby-enumerable-statistics)
+makedepends=(git)
+options=('!emptydirs')
+source=("git+https://github.com/red-data-tools/unicode_plot.rb#tag=v$pkgver")
+sha256sums=('56a24858a091cc32ba2cd23f4b2f8307530736574a41a148935ea64c9faa4424')
+
+build() {
+  cd unicode_plot.rb
+  gem build unicode_plot.gemspec
+  gem install --local --verbose --ignore-dependencies --build-root tmp_install "unicode_plot-$pkgver.gem"
+  rm --recursive "tmp_install/$(gem env gemdir)/cache/" \
+    "tmp_install/$(gem env gemdir)/gems/unicode_plot-$pkgver/vendor/" \
+    "tmp_install/$(gem env gemdir)/doc/unicode_plot-$pkgver/ri/ext/"
+  find "tmp_install/$(gem env gemdir)/gems/" -type f \( -iname '*.o' -o -iname '*.c' -o -iname \
+    '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
+  find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
+    gem_make.out \) -delete
+}
+
+package() {
+  cd unicode_plot.rb
+  cp --archive tmp_install/* "$pkgdir"
+  install -Dm644 LICENSE.txt --target-directory -t "$pkgdir/usr/share/licenses/ruby-unicode_plot"
+  install -Dm644 *.md --target-directory -t "$pkgdir/usr/share/doc/ruby-unicode_plot"
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-typeshed_client
+pkgver=2.15.0
+pkgrel=1
+pkgdesc="Retrieve information from typeshed and other typing stubs"
+arch=(any)
+url="https://github.com/JelleZijlstra/typeshed_client"
+license=(MIT)
+depends=(python python-typing_extensions)
+makedepends=(python-build python-installer python-setuptools)
+source=("typeshed_client-$pkgver.tar.gz::https://github.com/JelleZijlstra/typeshed_client/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('684b55ffce7eaefaaaa43ad78807ec701676019b38117d92c2521ae4ff5dfea7487be04f664d4ac62d3a6c64eb997166b4c2bb3900c667a17991d3631d0ffec9')
+
+build() {
+  cd "typeshed_client-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "typeshed_client-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-typeshed_client/LICENSE"
+}

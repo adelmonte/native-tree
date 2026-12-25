@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=r-callr
+pkgver=3.8.0
+pkgrel=1
+pkgdesc="Call R from R"
+arch=(any)
+url="https://cran.r-project.org/package=callr"
+license=(MIT)
+depends=(r-otel r-processx r-r6)
+optdepends=(
+  r-asciicast
+  r-carrier
+  r-cli
+  r-otelsdk
+  r-ps
+  r-rprojroot
+  r-spelling
+  r-testthat
+  r-withr
+)
+source=("https://cran.r-project.org/src/contrib/callr_$pkgver.tar.gz")
+b2sums=('9ce38597c78c65300c867cc1c6f09fa7c6da344d247497f1e1e4a6ee98e1cd85c1953e7b6ca0f8c0bb6712d5c58f2aa0b30021b760c2c60090928b1a8604b5ca')
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build callr
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/callr "$pkgdir/usr/lib/R/library"
+  install -d "$pkgdir/usr/share/licenses/r-callr"
+  ln -s /usr/lib/R/library/callr/LICENSE "$pkgdir/usr/share/licenses/r-callr"
+}

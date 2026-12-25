@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+# Written without the patches others build it with: a build that fails may want one.
+
+pkgname=ddclient
+pkgver=4.0.0
+pkgrel=2
+pkgdesc="Update dynamic DNS entries for accounts on many dynamic DNS services"
+arch=(any)
+url="https://github.com/ddclient/ddclient"
+license=(GPL2)
+depends=(curl perl-digest-sha1 net-tools)
+makedepends=(git)
+optdepends=('smtp-forwarder: email support requires sendmail binary')
+backup=(etc/ddclient/ddclient.conf)
+source=("git+https://github.com/ddclient/ddclient.git?signed#tag=v$pkgver"
+        'ddclient.toml')
+sha256sums=('c8c665aa6d587b4a7987fd557a6a22c12ab0d892ad8f01c316af5f5fab0ec8dc'
+            '214ef25246d86d878acd1b34165a82ca47761d7823fbb292289d0cd9f3770559')
+validpgpkeys=(
+  '53B26AEDC08246715E15504B236B6291555E8401'
+  '61EEC1A7BEF093E5F6455CCDE3015D57145B85BE'
+  'D852004BCC1AEC6F2449631D394799890605C42A'
+)
+
+build() {
+  cd $pkgname
+  autoreconf -fi
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd $pkgname
+  make DESTDIR="$pkgdir" install
+  install -Dm644 COPYING COPYRIGHT -t "$pkgdir/usr/share/licenses/$pkgname"
+
+  install -Dm644 "$srcdir/ddclient.toml" -t "$pkgdir/usr/lib/supervisor/"
+}

@@ -1,0 +1,63 @@
+# Maintainer: adelmonte
+
+pkgname=mdcat-bin
+pkgver=2.21.0
+pkgrel=1
+pkgdesc="Fancy 'cat' for Markdown"
+arch=(x86_64)
+url="https://github.com/BIRSAx2/mdcat"
+license=(MPL-2.0)
+depends=(glibc libgcc openssl zlib fzf)
+provides=(mdcat mdless mdpick)
+conflicts=(mdcat)
+options=('!strip')
+source=("mdcat-x86_64-$pkgver.tgz::https://github.com/BIRSAx2/mdcat/releases/download/mdcat-$pkgver/mdcat-$pkgver-x86_64-unknown-linux-gnu.tar.gz")
+sha256sums=('3f103cad7a9e022cca4a5f5e3426f5ac3ceccf8347d13fe674cce3379ffa2a07')
+
+prepare() {
+  cd "mdcat-$pkgver-x86_64-unknown-linux-gnu/"
+  for alias in mdless mdpick; do
+    ln -sf ./mdcat "./$alias"
+  done
+  mkdir -p manpages
+  mv ./mdcat.1 manpages/
+  for alias in mdless mdpick; do
+    ln -rsf ./manpages/mdcat.1 "./manpages/$alias.1"
+  done
+}
+
+build() {
+  cd "mdcat-$pkgver-x86_64-unknown-linux-gnu/"
+  mkdir -p completions
+  ./mdcat --completions zsh > completions/mdcat.zsh
+  ./mdcat --completions bash > completions/mdcat.bash
+  ./mdcat --completions fish > completions/mdcat.fish
+  for alias in mdless mdpick; do
+    "./$alias" --completions zsh > "completions/$alias.zsh"
+    "./$alias" --completions bash > "completions/$alias.bash"
+    "./$alias" --completions fish > "completions/$alias.fish"
+  done
+}
+
+package() {
+  cd "mdcat-$pkgver-x86_64-unknown-linux-gnu/"
+  install -Dm755 mdcat "$pkgdir/usr/bin/mdcat"
+  for alias in mdless mdpick; do
+    cp -P "$alias" "$pkgdir/usr/bin/$alias"
+  done
+  install -Dm644 completions/mdcat.zsh "$pkgdir/usr/share/zsh/site-functions/_mdcat"
+  install -Dm644 completions/mdcat.bash "$pkgdir/usr/share/bash-completion/completions/mdcat"
+  install -Dm644 completions/mdcat.fish "$pkgdir/usr/share/fish/vendor_completions.d/mdcat.fish"
+  for alias in mdless mdpick; do
+    install -Dm644 "completions/$alias.zsh" "$pkgdir/usr/share/zsh/site-functions/_$alias"
+    install -Dm644 "completions/$alias.bash" "$pkgdir/usr/share/bash-completion/completions/$alias"
+    install -Dm644 "completions/$alias.fish" "$pkgdir/usr/share/fish/vendor_completions.d/$alias.fish"
+  done
+  install -Dm644 manpages/mdcat.1 "$pkgdir/usr/share/man/man1/mdcat.1"
+  for alias in mdless mdpick; do
+    cp -P "manpages/$alias.1" "$pkgdir/usr/share/man/man1/$alias.1"
+  done
+  install -Dm644 README.md "$pkgdir/usr/share/doc/mdcat-bin/README.md"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/mdcat-bin/CHANGELOG.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/mdcat-bin/LICENSE"
+}

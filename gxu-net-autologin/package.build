@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=gxu-net-autologin
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Automatic campus network authentication at Guangxi University"
+arch=(x86_64)
+url="https://github.com/Chocola-X/GXU-Net-AutoLogin"
+license=(AGPL-3.0-only)
+depends=(glibc)
+makedepends=(go)
+source=("gxu-net-autologin-$pkgver.tar.gz::https://github.com/Chocola-X/GXU-Net-AutoLogin/archive/v$pkgver.tar.gz")
+sha256sums=('38adfc35c93366c0abba22ebcefb8af225b20334c8f6679f993fee06e54b2f6f')
+
+prepare() {
+  cd "GXU-Net-AutoLogin-$pkgver/"
+  sed -i '/configFileName =/s|config.txt|/etc/gxu-net-autologin/config.txt|' main.go
+  mkdir -p build
+  go mod download -modcacherw
+}
+
+build() {
+  cd "GXU-Net-AutoLogin-$pkgver/"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o build main.go
+}
+
+package() {
+  cd "GXU-Net-AutoLogin-$pkgver/"
+  install -Dm755 build/main "$pkgdir/usr/bin/gxu-net-autologin"
+  install -Dm755 config.txt -t "$pkgdir/etc/gxu-net-autologin/"
+}

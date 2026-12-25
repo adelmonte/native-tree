@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=python-pymssql
+pkgver=2.4.8
+pkgrel=1
+pkgdesc="DB-API (PEP-249) interface to Microsoft SQL Server"
+arch=(x86_64)
+url="https://github.com/pymssql/pymssql"
+license=(LGPL-2.1-or-later)
+depends=(freetds glibc)
+makedepends=(
+  cython
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-tomli
+  python-wheel
+)
+source=("pymssql-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/p/pymssql/pymssql-$pkgver.tar.gz")
+sha512sums=('c4dc73fabd2e18a739fb3da0422b0fc0becaa6e6459f55af8a926350e38e0f7947d7761fd7fee6ce09646f660f3dd4c1ce6f6d10d0e8e685451a3df640486eee')
+
+prepare() {
+  cd "pymssql-$pkgver"
+  sed -i 's/^license.*$/license-files = [ "LICENSE" ]/' pyproject.toml
+}
+
+build() {
+  cd "pymssql-$pkgver"
+  python -m build --wheel --no-isolation -x
+}
+
+package() {
+  cd "pymssql-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

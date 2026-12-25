@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=erg
+pkgver=0.6.53
+pkgrel=1
+pkgdesc="Statically typed language that builds upon the Python ecosystem"
+arch=(x86_64)
+url="https://github.com/erg-lang/erg"
+license=(MIT Apache)
+depends=(python)
+makedepends=(cargo git)
+source=("erg-$pkgver.tar.gz::https://github.com/erg-lang/erg/archive/v$pkgver.tar.gz")
+sha256sums=('1e9c462f255b2438392267281d27fe576f4aeebbe8dd7233b618550709ae1db6')
+
+prepare() {
+  cd "erg-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  cd "erg-$pkgver"
+  cargo build --release --frozen
+}
+
+package() {
+  cd "erg-$pkgver"
+  install -Dm755 target/release/erg -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE-{MIT,APACHE} -t "$pkgdir/usr/share/licenses/erg/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/erg/"
+}

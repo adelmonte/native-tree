@@ -8,12 +8,14 @@ pkgdesc="Simplified data exchange library for HPC simulations"
 arch=(x86_64)
 url="https://github.com/LLNL/conduit"
 license=(BSD-3-Clause)
+choices=('+mpi: compute on several machines with MPI'
+         'doc: its documentation')
 depends=(
   glibc
   libgcc
   libgfortran
   libstdc++
-  openmpi
+  $(pick mpi openmpi)
   python
 )
 makedepends=(
@@ -24,6 +26,7 @@ makedepends=(
   python-build
   python-installer
   python-setuptools
+  $(pick doc gtk-doc)
 )
 source=(
   # NOTE: the -src-with-blt tarball is used as it contains sources of git
@@ -51,9 +54,9 @@ build() {
     -D PYTHON_MODULE_INSTALL_PREFIX="$site_packages"
     -D ENABLE_TESTS=OFF
     -D ENABLE_EXAMPLES=OFF
-    -D ENABLE_DOCS=OFF
+    -D $(pick doc ENABLE_DOCS=ON ENABLE_DOCS=OFF)
     -D ENABLE_RELAY_WEBSERVER=OFF
-    -D ENABLE_MPI=ON
+    -D $(pick mpi ENABLE_MPI=ON ENABLE_MPI=OFF)
     -D ENABLE_PYTHON=ON
     -D ENABLE_FORTRAN=ON
   )

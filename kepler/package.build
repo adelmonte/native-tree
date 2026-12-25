@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=kepler
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="NIST-based CVE lookup store and API powered by Rust"
+arch=(x86_64)
+url="https://github.com/Exein-io/kepler"
+license=(Apache-2.0)
+depends=(glibc postgresql-libs openssl zstd)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/Exein-io/kepler.git#commit=ab6e3c5d4fcaf7a024a1ab39a45da1c9cc8e635f")
+sha256sums=('SKIP')
+
+prepare() {
+  cd kepler
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd kepler
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd kepler
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

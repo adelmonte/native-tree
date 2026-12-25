@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=rns-proxy
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="SOCKS5 tunnels over the Reticulum Network Stack"
+arch=(x86_64)
+url="https://github.com/mytecor/rns-proxy"
+license=(MIT)
+depends=(glibc bzip2)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/mytecor/rns-proxy.git#commit=0d1bc887bba6ae824159088cb32ee2093cc5984d")
+sha256sums=('SKIP')
+
+prepare() {
+  cd rns-proxy
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd rns-proxy
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd rns-proxy
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

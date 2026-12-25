@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=intermodal
+pkgver=0.1.16
+pkgrel=1
+pkgdesc="User-friendly and featureful CLI BitTorrent metainfo utility, written in Rust"
+arch=(x86_64)
+url="https://github.com/casey/intermodal"
+license=(custom:CC0)
+makedepends=(cargo help2man libgit2 libssh2)
+conflicts=(intermodal-bin)
+options=('!lto')
+source=("intermodal-$pkgver.tar.gz::https://github.com/casey/intermodal/archive/v$pkgver.tar.gz")
+sha256sums=('3a072929379ddba929d85a579888ac51cf22e44897b7dc84af7612f49d3874d7')
+
+prepare() {
+  cd "intermodal-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "intermodal-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --release --frozen
+  cargo run --offline --package gen -- --bin target/release/imdl completion-scripts
+  cargo run --offline --package gen -- --bin target/release/imdl man
+  cargo run --offline --package gen -- --bin target/release/imdl book
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "intermodal-$pkgver"
+  cargo test --frozen --all
+}
+
+package() {
+  cd "intermodal-$pkgver"
+  install -Dm755 target/release/imdl "$pkgdir/usr/bin/imdl"
+  install -Dm644 target/gen/completions/_imdl "$pkgdir/usr/share/zsh/site-functions/_imdl"
+  install -Dm644 target/gen/completions/imdl.bash "$pkgdir/usr/share/bash-completion/completions/imdl"
+  install -Dm644 target/gen/completions/imdl.fish "$pkgdir/usr/share/fish/vendor_completions.d/imdl.fish"
+  install -Dm644 target/gen/man/*.1 -t "$pkgdir/usr/share/man/man1/"
+  pushd book/src > /dev/null
+  find . -name '*.md' -exec install -Dm 644 {} "$pkgdir/usr/share/doc/intermodal/book/{}" \;
+  popd > /dev/null
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/intermodal"
+}

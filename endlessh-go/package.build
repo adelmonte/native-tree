@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=endlessh-go
+pkgver=2026.0328.0
+pkgrel=1
+pkgdesc="Implementation of endlessh exporting Prometheus metrics"
+arch=(x86_64)
+url="https://github.com/shizunge/endlessh-go"
+license=(GPL-3.0-or-later)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/shizunge/endlessh-go.git#commit=f0045d32fccc89e7fefcc71f6b6f47b4f3cba5f8")
+sha256sums=('SKIP')
+
+prepare() {
+  cd endlessh-go
+  go mod download -modcacherw
+}
+
+build() {
+  cd endlessh-go
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd endlessh-go
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

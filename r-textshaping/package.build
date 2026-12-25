@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=r-textshaping
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="Bindings to the 'HarfBuzz' and 'Fribidi' Libraries for Text Shaping"
+arch=(x86_64)
+url="https://cran.r-project.org/package=textshaping"
+license=(MIT)
+depends=(freetype2 fribidi harfbuzz r-lifecycle r-stringi r-systemfonts)
+makedepends=(r-cpp11)
+optdepends=(r-covr r-knitr r-rmarkdown r-testthat)
+source=("https://cran.r-project.org/src/contrib/textshaping_$pkgver.tar.gz")
+b2sums=('6703925b9f26814eda7508b7187d3597a97e3e67ce3b3ad889f63240ef70c3659783ed07669cd66e36721a350aaf1eaeaa7bb9d5bd1a8a8688db9f611b4c1291')
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build textshaping
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/textshaping "$pkgdir/usr/lib/R/library"
+  install -d "$pkgdir/usr/share/licenses/r-textshaping"
+  ln -s /usr/lib/R/library/textshaping/LICENSE "$pkgdir/usr/share/licenses/r-textshaping"
+}

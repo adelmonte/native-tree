@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=core-to-core-latency
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Measure cross-CPU message send latency"
+arch=(x86_64)
+url="https://github.com/nviennot/core-to-core-latency"
+license=(mit)
+makedepends=(cargo)
+source=("https://github.com/nviennot/core-to-core-latency/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('b6bdd1b6e403228d7c232174a21fd4e0b2be5bc707d9490f04ac6baf1321aaee')
+
+prepare() {
+  cd "core-to-core-latency-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "core-to-core-latency-$pkgver"
+  cargo build --offline --locked --release --target-dir target
+}
+
+package() {
+  cd "core-to-core-latency-$pkgver"
+  install -Dm755 target/release/core-to-core-latency "$pkgdir/usr/bin/core-to-core-latency"
+}

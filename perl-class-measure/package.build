@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=perl-class-measure
+pkgver=0.10
+pkgrel=1
+pkgdesc="Calculate, create, compare, and convert units of measurement. (via MetaCPAN distribution)"
+arch=(any)
+url="https://metacpan.org/release/Class-Measure"
+license=(GPL PerlArtistic)
+depends=(perl perl-carp perl-sub-exporter)
+makedepends=(perl-module-build)
+checkdepends=(perl-test2-suite)
+options=('!emptydirs' purge)
+source=("https://cpan.metacpan.org/authors/id/B/BL/BLUEFEET/Class-Measure-$pkgver.tar.gz")
+sha256sums=('c0b79eb09a66cc41fb83aadbd24874372b465a74407b96e0722994eefbfd24ca')
+
+build() {
+  cd "Class-Measure-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_MB_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  export MODULEBUILDRC=/dev/null
+  perl Build.PL
+  ./Build
+}
+
+check() {
+  export MODULEBUILDRC=/dev/null
+  cd "Class-Measure-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_MB_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  ./Build test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  cd "Class-Measure-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_MB_OPT PERL_LOCAL_LIB_ROOT
+  ./Build install --installdirs=vendor --destdir="$pkgdir"
+}

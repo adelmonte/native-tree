@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=grisbi
+pkgver=3.92.2
+pkgrel=1
+pkgdesc="Shared files for the finance management program Grisbi."
+arch=(x86_64)
+url="https://www.grisbi.org"
+license=(GPL-2.0-or-later)
+depends=(gtk3 openssl goffice libofx)
+makedepends=(imagemagick libgsf meson)
+conflicts=(grisbi-git)
+options=('!libtool')
+source=("https://github.com/grisbi/grisbi/archive/refs/tags/upstream_version_3_92_2.tar.gz")
+sha256sums=('d81e53534da00733e63e7d75880d9478807dc2a792750bff27b2544ccd15d72b')
+
+prepare() {
+  cd grisbi-upstream_version_3_92_2
+  cd pixmaps
+  convert -size 48x48 -background none grisbi.svg grisbi.png
+}
+
+build() {
+  cd grisbi-upstream_version_3_92_2
+  rm -rf build
+  meson setup build --prefix=/usr
+  meson compile -C build
+}
+
+package() {
+  cd grisbi-upstream_version_3_92_2
+  DESTDIR="$pkgdir" meson install -C build
+  install -Dm644 "$srcdir/grisbi-upstream_version_3_92_2/pixmaps/grisbi.png" \
+    "$pkgdir/usr/share/pixmaps/grisbi/grisbi.png"
+}

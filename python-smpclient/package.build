@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-smpclient
+pkgver=7.5.0
+pkgrel=1
+pkgdesc="Simple Management Protocol (SMP) client for remotely managing MCU firmware"
+arch=(any)
+url="https://github.com/intercreate/smpclient"
+license=(Apache-2.0)
+depends=(
+  python
+  python-intelhex
+  python-pydantic
+  python-pydantic-core
+  python-smp
+  python-typing_extensions
+)
+makedepends=(git python-build python-hatch-vcs python-hatchling python-installer)
+optdepends=('python-bleak: Bluetooth LE transport' 'python-pyserial: serial transport')
+source=("https://files.pythonhosted.org/packages/source/s/smpclient/smpclient-$pkgver.tar.gz")
+sha256sums=('2c4bd68ffd454be858c556cc293db5cca00af386799132b63928b43d9a43f311')
+
+build() {
+  cd smpclient-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd smpclient-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

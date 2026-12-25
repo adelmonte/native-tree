@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-debugpy
+pkgver=1.8.23
+pkgrel=1
+pkgdesc="An implementation of the Debug Adapter Protocol for Python"
+arch=(x86_64)
+url="https://aka.ms/debugpy"
+license=(MIT)
+depends=(glibc libgcc libstdc++ python)
+makedepends=(cython git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/d/debugpy/debugpy-$pkgver.tar.gz")
+sha256sums=('d4c40b0cb666e65218873ffaafa355fe03fd7f23f4aba1b2e79f4c5086c99c8c')
+
+build() {
+  cd debugpy-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd debugpy-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

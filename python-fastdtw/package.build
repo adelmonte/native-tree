@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-fastdtw
+pkgver=0.3.4
+pkgrel=1
+pkgdesc="Python implementation of FastDTW"
+arch=(x86_64)
+url="https://github.com/slaypni/fastdtw"
+license=(MIT)
+depends=(gcc-libs python-numpy)
+makedepends=(cython python-build python-installer python-setuptools python-wheel)
+source=("python-fastdtw-$pkgver.tar.gz::https://github.com/slaypni/fastdtw/archive/v$pkgver.tar.gz")
+b2sums=('e3a1e630b615c1e074eb7cfa85d3b3173af3a8cde84a29a4454839a42a349212b638709c2af47aec48cdb3fb52c26282bbdf7c5b0f01de17bdd1c660f66c06b8')
+
+build() {
+  cd "fastdtw-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "fastdtw-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-fastdtw/LICENSE"
+  install -Dm644 README.rst "$pkgdir/usr/share/doc/python-fastdtw/README"
+}

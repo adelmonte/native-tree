@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=xpadneo-dkms
+pkgver=0.10.5
+pkgrel=1
+pkgdesc="Advanced Linux Driver for Xbox One Wireless Gamepad"
+arch=(any)
+url="https://github.com/atar-axis/xpadneo"
+license=('GPL-2.0-only AND GPL-3.0-or-later')
+depends=(dkms bluez bluez-utils)
+source=("xpadneo-v$pkgver.tar.gz::https://github.com/atar-axis/xpadneo/archive/v$pkgver.tar.gz")
+b2sums=('b980c98a92c64dafd459ac98783d2cc2bf4a4af2fef6e72dc89adac0bf304c1c6a1449a40639b4dc75d0ae4733d4d98f6a28d70d992d07053514a04862ddcb25')
+
+build() {
+  cd "xpadneo-$pkgver"
+  make VERSION="v$pkgver" VERSION
+  make build
+}
+
+package() {
+  cd "xpadneo-$pkgver"
+  make PREFIX="$pkgdir" ETC_PREFIX=/usr/lib install
+  install -Dm644 LICENSE.md LICENSES/*.txt -t "$pkgdir/usr/share/licenses/xpadneo-dkms/"
+  install -Dm644 hid-xpadneo/{Makefile,dkms.conf} -t "$pkgdir/usr/src/hid-xpadneo-v$pkgver"
+  install -Dm755 hid-xpadneo/dkms.post_{install,remove} -t "$pkgdir/usr/src/hid-xpadneo-v$pkgver"
+  cd hid-xpadneo
+  find src/ -type f -not -name '.*' -not -name AGENTS.md -exec install -vD -m644 {} -T \
+    "$pkgdir/usr/src/hid-xpadneo-v$pkgver/{}" \;
+}

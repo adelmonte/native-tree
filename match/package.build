@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=match
+pkgver=1.1
+pkgrel=1
+pkgdesc="A powerful tool for syntax analysis, the main idea of pattern matching comes from the SNOBOL4 language."
+arch=(x86_64)
+url="http://www.dmitry-kazakov.de/match/match.htm"
+license=(GPLv3)
+options=('!strip')
+source=("http://www.dmitry-kazakov.de/match/match_1_1.tgz")
+sha256sums=('9661b18833f6f5c617a0cd99417bcb63cd110822d93da39e651cb12f77620d55')
+
+prepare() {
+  sed -i '/SILENCE/d;' gcc.mak
+  sed -i 's/-c/-c $(CPPFLAGS) $(CFLAGS)/g' gcc.mak
+}
+
+build() {
+  gcc -fpic -shared match.c -o libmatch.so
+  CFLAGS='-fcommon -fpermissive' make -f gcc.mak
+}
+
+package() {
+  install -d "$pkgdir/usr/"{bin,include,share/match,lib}/
+  cp -a match "$pkgdir/usr/bin"
+  cp libmatch.so "$pkgdir/usr/lib/"
+  cp match.h pattern.h patran.h "$pkgdir/usr/include/"
+  cp match.htm *gif *jpg "$pkgdir/usr/share/match/"
+}

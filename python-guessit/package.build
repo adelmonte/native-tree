@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-guessit
+pkgver=4.5.5
+pkgrel=1
+pkgdesc="A Python module that extracts as much information as possible from a video filename"
+arch=(any)
+url="https://github.com/guessit-io/guessit"
+license=(LGPL-3.0-or-later)
+depends=(python python-dateutil python-babelfish python-rebulk)
+makedepends=(git python-build python-installer python-hatchling)
+source=("https://files.pythonhosted.org/packages/source/g/guessit/guessit-$pkgver.tar.gz")
+sha256sums=('fe1d6a3881d1b5f4bc3b451257fcc7b405fa5af94785f7696b544e360c79368b')
+
+build() {
+  cd guessit-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd guessit-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

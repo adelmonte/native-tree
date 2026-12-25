@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=noip
+pkgver=3.3.0
+pkgrel=1
+pkgdesc="Dynamic DNS daemon for no-ip accounts"
+arch=(x86_64)
+url="http://noip.com/download?page=linux"
+license=(GPL-2.0-or-later)
+depends=(glibc)
+makedepends=(rust)
+source=("https://dmej8g5cpdyqd.cloudfront.net/downloads/noip-duc_$pkgver.tar.gz")
+sha256sums=('7b9d16bf4745e3ff33a7fcf65e9f71e1861621b01c43c53c397a0d004ff50030')
+
+prepare() {
+  cd noip-duc_$pkgver
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd noip-duc_$pkgver
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd noip-duc_$pkgver
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

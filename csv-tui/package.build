@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=csv-tui
+pkgver=1.2
+pkgrel=1
+pkgdesc="Terminal based csv editor which is designed to be memory efficient but still useful"
+arch=(x86_64)
+url="https://github.com/nathangavin/csv-tui"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/nathangavin/csv-tui.git#commit=0c77c57199f65104f999abb669a8e4faf4a478d6")
+sha256sums=('SKIP')
+
+prepare() {
+  cd csv-tui
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd csv-tui
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd csv-tui
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

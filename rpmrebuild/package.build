@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=rpmrebuild
+pkgver=2.21.1
+pkgrel=1
+pkgdesc="A tool to build an RPM file from an existing package that has already been installed."
+arch=(any)
+url="https://sourceforge.net/projects/rpmrebuild"
+license=(GPL-2.0-or-later)
+depends=(bash rpm-tools)
+makedepends=(tar)
+noextract=(rpmrebuild-2.21.tar.gz)
+source=(
+  "https://sourceforge.net/projects/rpmrebuild/files/rpmrebuild/2.21/rpmrebuild-2.21.tar.gz"
+  "https://sourceforge.net/projects/rpmrebuild/files/rpmrebuild/2.21/rpmrebuild-2.21.tar.gz.sig"
+)
+sha256sums=('e7e94ce068878cdb8041602dc41f03e6271835df0b125066cb6fed8c367dfee4' 'SKIP')
+validpgpkeys=('F80D3B85029F2DACC6A8469A364644463D1079A1')
+
+prepare() {
+  mkdir -p "rpmrebuild-$pkgver"
+  tar -xf rpmrebuild-2.21.tar.gz -C "rpmrebuild-$pkgver"
+}
+
+build() {
+  cd "rpmrebuild-$pkgver"
+  make
+}
+
+package() {
+  cd "rpmrebuild-$pkgver"
+  make DESTDIR="$pkgdir/" install
+}

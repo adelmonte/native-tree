@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-rspec-block_is_expected
+pkgver=1.0.6
+pkgrel=1
+pkgdesc="Simplify testing of blocks in RSpec"
+arch=(any)
+url="https://github.com/pboling/rspec-block_is_expected"
+license=(MIT)
+depends=(ruby)
+makedepends=(rubygems ruby-rdoc)
+options=('!emptydirs')
+source=("https://github.com/pboling/rspec-block_is_expected/archive/6201dd6150a21b047dada6d14997a9d91444a998/rspec-block_is_expected-$pkgver.tar.gz")
+sha256sums=('69e21aa3a6fb0e193fb6376a822c8ac23ed4edcdd9c275b19d1ef97e665c7749')
+
+prepare() {
+  cd rspec-block_is_expected-6201dd6150a21b047dada6d14997a9d91444a998
+  sed -i 's|~>|>=|g' rspec-block_is_expected.gemspec
+  sed -i 's|~>|>=|g' Gemfile
+  rm Gemfile.lock
+  sed -i /appraisal/d rspec-block_is_expected.gemspec
+  sed -i /kettle-soup-cover/d Gemfile
+  sed -i /rubocop/d Gemfile
+  sed -i /reek/d Gemfile
+  sed -i /yard/d Gemfile
+  sed -i /cert_chain/d rspec-block_is_expected.gemspec
+  sed -i /signing_key/d rspec-block_is_expected.gemspec
+}
+
+build() {
+  cd rspec-block_is_expected-6201dd6150a21b047dada6d14997a9d91444a998
+  gem build rspec-block_is_expected.gemspec
+  gem install --local --verbose --ignore-dependencies --no-user-install --install-dir \
+    "tmp_install/$(gem env gemdir)" --bindir tmp_install/usr/bin \
+    "rspec-block_is_expected-$pkgver.gem"
+  rm --recursive "tmp_install/$(gem env gemdir)/cache/" \
+    "tmp_install/$(gem env gemdir)/gems/rspec-block_is_expected-$pkgver/vendor/" \
+    "tmp_install/$(gem env gemdir)/doc/rspec-block_is_expected-$pkgver/ri/ext/"
+  find "tmp_install/$(gem env gemdir)/gems/" -type f \( -iname '*.o' -o -iname '*.c' -o -iname \
+    '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
+  find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
+    gem_make.out \) -delete
+}
+
+package() {
+  cd rspec-block_is_expected-6201dd6150a21b047dada6d14997a9d91444a998
+  cp --archive tmp_install/* "$pkgdir"
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/ruby-rspec-block_is_expected/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ruby-rspec-block_is_expected/README.md"
+}

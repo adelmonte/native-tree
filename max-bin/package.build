@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=max-bin
+pkgver=26.45.1.86694
+pkgrel=1
+pkgdesc="MAX messenger."
+arch=(x86_64)
+url="https://max.ru"
+license=(custom:max)
+depends=(
+  libglvnd-glx
+  ca-certificates
+  glib2
+  libxcb
+  libxinerama
+  libxcomposite
+  libxss
+  xcb-util-wm
+  xcb-util-cursor
+  xcb-util-keysyms
+  libxkbcommon
+  libva
+  libxaw
+  libvdpau
+  libnotify
+  gsettings-desktop-schemas
+  libxres
+  libglvnd
+)
+optdepends=(
+  'gnome-keyring: Fixses startup in Gmome. Store passwords and encryption keys.'
+  hicolor-icon-theme
+)
+provides=(max)
+conflicts=(max)
+options=('!strip')
+source=("https://download.max.ru/linux/rpm/el/9/x86_64/MAX-$pkgver.rpm")
+sha256sums=('d8aaa8a05996c88253c2c6c59c535d9d66ab5fb58170fc73792330842854748f')
+
+package() {
+  cp -a "$srcdir/usr/" "$pkgdir/usr/"
+  install -d "$pkgdir/usr/bin/"
+  ln -sf /usr/share/max/bin/max "$pkgdir/usr/bin/max"
+  mv "$pkgdir/usr/share/max/bin/max-service/lib64/libsystemd.so.0" \
+    "$pkgdir/usr/share/max/bin/max-service/lib64/libsystemd.so.0.bak"
+  mv "$pkgdir/usr/share/max/bin/max-service/lib64/libpcre2-8.so.0" \
+    "$pkgdir/usr/share/max/bin/max-service/lib64/libpcre2-8.so.0.bak"
+}

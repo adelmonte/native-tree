@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=rpacket
+pkgver=0.1.5
+pkgrel=1
+pkgdesc="Low-level OpenPGP packet operations based on rPGP"
+arch=(x86_64)
+url="https://codeberg.org/heiko/rpacket"
+license=('Apache-2.0 OR MIT')
+depends=(libgcc glibc)
+makedepends=(rust git)
+source=("git+https://codeberg.org/heiko/rpacket.git#commit=4747d4494c54d062c5032fa13132ff17647e09da")
+sha256sums=('SKIP')
+
+prepare() {
+  cd $pkgname
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd $pkgname
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd $pkgname
+  cargo test --locked --offline
+}
+
+package() {
+  cd $pkgname
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

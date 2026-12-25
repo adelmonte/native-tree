@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=cocom
+pkgver=2.1.0
+pkgrel=1
+pkgdesc="NTP client"
+arch=(x86_64)
+url="https://github.com/LamdaLamdaLamda/cocom"
+license=(GPL-3.0-only)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/LamdaLamdaLamda/cocom.git#commit=6557a22f4bd04fd332c9f450018a2b70e4fef0bb")
+sha256sums=('SKIP')
+
+prepare() {
+  cd cocom
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd cocom
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd cocom
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

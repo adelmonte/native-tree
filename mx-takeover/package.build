@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=mx-takeover
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="Tool to work with DNS MX records"
+arch=(x86_64)
+url="https://github.com/musana/mx-takeover"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/musana/mx-takeover.git#commit=5511ba298e6fe6f959aa38dbd1e6391d9698e1dd")
+sha256sums=('SKIP')
+
+prepare() {
+  cd mx-takeover
+  go mod download -modcacherw
+}
+
+build() {
+  cd mx-takeover
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd mx-takeover
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

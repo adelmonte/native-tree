@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=fontfor
+pkgver=0.4.3
+pkgrel=1
+pkgdesc="Find fonts which can show a specified character and preview them in browser"
+arch=(x86_64)
+url="https://github.com/7sDream/fontfor"
+license=(GPL-3.0-or-later)
+depends=(glibc expat fontconfig freetype2)
+makedepends=(cmake pkgconf git rust)
+source=("git+https://github.com/7sDream/fontfor.git#commit=54819ee67e62225bf1abe33aa30d845f669b9131")
+sha256sums=('SKIP')
+
+prepare() {
+  cd fontfor
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd fontfor
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd fontfor
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

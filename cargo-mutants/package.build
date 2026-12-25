@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-mutants
+pkgver=27.1.0
+pkgrel=1
+pkgdesc="Mutation testing for Rust"
+arch=(x86_64)
+url="https://github.com/sourcefrog/cargo-mutants"
+license=(MIT)
+depends=(cargo gcc-libs glibc)
+makedepends=(rust)
+source=("https://github.com/sourcefrog/cargo-mutants/archive/v$pkgver/cargo-mutants-$pkgver.tar.gz")
+sha256sums=('e57d8c31a8edee7d9265949aef896768729c824626897938e98a5d162a82bda0')
+
+prepare() {
+  cd "cargo-mutants-$pkgver"
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd "cargo-mutants-$pkgver"
+  cargo build --frozen --release
+}
+
+package() {
+  cd "cargo-mutants-$pkgver"
+  install -Dm755 target/release/cargo-mutants -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/cargo-mutants/"
+}

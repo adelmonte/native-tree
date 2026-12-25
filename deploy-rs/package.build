@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=deploy-rs
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Multi-profile Nix-flake deploy tool"
+arch=(x86_64)
+url="https://github.com/serokell/deploy-rs"
+license=(MPL-2.0)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/serokell/deploy-rs.git#commit=26e0f241b1b7c6b1717fc7babc4852192886bbc0")
+sha256sums=('SKIP')
+
+prepare() {
+  cd deploy-rs
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd deploy-rs
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd deploy-rs
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

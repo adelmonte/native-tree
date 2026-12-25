@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=kls
+pkgver=1.1.1
+pkgrel=1
+pkgdesc="A security-focused directory listing tool"
+arch=(x86_64)
+url="https://github.com/NobelC/kls"
+license=(MIT)
+depends=(gcc-libs glibc)
+makedepends=(cmake)
+source=("kls-$pkgver.tar.gz::https://github.com/NobelC/kls/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('290a1fbdc21e1711215e6d5468fb072ea0965fce4ff314b761e369e9aecfd9c6')
+
+build() {
+  cd "kls-$pkgver"
+  cmake -B build -DCMAKE_BUILD_TYPE=Release -DENABLE_SANITIZERS=OFF -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+package() {
+  cd "kls-$pkgver"
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/kls/LICENSE"
+}

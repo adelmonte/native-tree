@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=awsume
+pkgver=4.5.5
+pkgrel=1
+pkgdesc="A convenient way to manage AWS session tokens and assume role credentials"
+arch=(any)
+url="https://awsu.me/"
+license=(MIT)
+depends=(
+  python-argcomplete
+  python-boto3
+  python-colorama
+  python-coverage
+  python-pluggy
+  python-psutil
+  python-xmltodict
+  python-yaml
+)
+makedepends=(python-setuptools python-pytest)
+optdepends=('python-levenshtein: Fuzzy support' 'python-xmltodict: SAML support')
+source=("awsume-$pkgver.tar.gz::https://github.com/trek10inc/awsume/archive/$pkgver.tar.gz")
+sha256sums=('33946d1dbd62394024b1d11c09aeb1eb566981b99e0d8eed5255b948e74ccebc')
+
+build() {
+  cd "awsume-$pkgver"
+  python setup.py build
+}
+
+package() {
+  cd "awsume-$pkgver"
+  python setup.py install --root="$pkgdir/" --optimize=1 --skip-build
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/awsume/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/awsume/"
+  rm -f "$pkgdir/usr/bin/awsume.bat"
+  rm -f "$pkgdir/usr/bin/awsume.ps1"
+}

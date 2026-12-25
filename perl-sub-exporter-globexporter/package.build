@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=perl-sub-exporter-globexporter
+pkgver=0.006
+pkgrel=1
+pkgdesc="Export shared globs with Sub::Exporter collectors."
+arch=(any)
+url="https://metacpan.org/release/Sub-Exporter-GlobExporter"
+license=(PerlArtistic GPL)
+depends=(perl-sub-exporter)
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/R/RJ/RJBS/Sub-Exporter-GlobExporter-$pkgver.tar.gz")
+sha256sums=('de743f08026701c2a6a222a8b41c4cdc254b1a4afe7ef98987cd3aba4ce52696')
+
+build() {
+  (
+    cd "Sub-Exporter-GlobExporter-$pkgver"
+    unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+    export PERL_MM_USE_DEFAULT=1
+    export PERL_AUTOINSTALL=--skipdeps
+    perl Makefile.PL INSTALLDIRS=vendor
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  (
+    cd "Sub-Exporter-GlobExporter-$pkgver"
+    unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+    export PERL_MM_USE_DEFAULT=1
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_USE_DEFAULT=1
+  (
+    cd "Sub-Exporter-GlobExporter-$pkgver"
+    unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+    make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+    find "$pkgdir" -name .packlist -delete
+    find "$pkgdir" -name perllocal.pod -delete
+    find "$pkgdir" -type d -empty -delete
+  )
+}

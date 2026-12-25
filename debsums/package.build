@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=debsums
+pkgver=3.0.2.4
+pkgrel=1
+pkgdesc=".deb package installation, upgrading, and removal testing tool"
+arch=(any)
+url="https://debsums.debian.org/"
+license=(GPL-2.0-or-later)
+depends=(dpkg perl-file-fnmatch)
+makedepends=(po4a)
+checkdepends=(perl-test-command-simple)
+source=("https://deb.debian.org/debian/pool/main/d/debsums/debsums_$pkgver.tar.xz")
+sha256sums=('ed960631eea07c494f802120d1810e5aaa92dc8a17517d9451d7314521c37495')
+
+check() {
+  cd debsums
+  make -k test
+}
+
+package() {
+  cd debsums
+  make DESTDIR="$pkgdir/" prefix=/usr install
+  install -Dm755 debsums "$pkgdir/usr/bin/debsums"
+  install -Dm755 rdebsums "$pkgdir/usr/bin/rdebsums"
+  install -Dm644 man/debsums.1 "$pkgdir/usr/share/man/man1/debsums.1"
+  install -Dm644 man/rdebsums.1 "$pkgdir/usr/share/man/man1/rdebsums.1"
+  for lang in de es pt pt_BR ro ru sv; do
+    install -Dm644 "man/$lang/debsums.$lang.1" "$pkgdir/usr/share/man/$lang/man1/debsums.1"
+  done
+  gzip debian/changelog
+  install -d "$pkgdir/usr/share/doc/debsums/"
+  install -Dm644 README debian/changelog.gz debian/copyright -t "$pkgdir/usr/share/doc/debsums/"
+  install -Dm644 debian/debsums.bash-completion "$pkgdir/usr/share/bash-completion/completions/debsums"
+  install -Dm644 debian/debsums.lintian-overrides "$pkgdir/usr/share/lintian/overrides/debsums"
+}

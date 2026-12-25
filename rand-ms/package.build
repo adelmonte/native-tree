@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=rand-ms
+pkgver=0.2.2
+pkgrel=1
+pkgdesc="A small Rust CLI tool for randomly selecting items from a Bandcamp-style wishlist within a monthly budget"
+arch=(x86_64)
+url="https://gitlab.com/kaizarzycki/rand-ms"
+license=(MIT)
+makedepends=(cargo)
+source=("https://gitlab.com/kaizarzycki/rand-ms/-/archive/v$pkgver/rand-ms-v$pkgver.tar.gz")
+sha256sums=('e86ac66b1a71aa3e7548b87cd358c92d1e226871f25b6984cd3925405e22fa43')
+
+prepare() {
+  cd "rand-ms-v$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "rand-ms-v$pkgver"
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd "rand-ms-v$pkgver"
+  install -Dm755 target/release/rand-ms "$pkgdir/usr/bin/rand-ms"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/rand-ms/README.md"
+}

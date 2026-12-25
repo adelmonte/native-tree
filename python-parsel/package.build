@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-parsel
+pkgver=1.12.1
+pkgrel=1
+pkgdesc="Library to extract data from HTML and XML using XPath and CSS selectors"
+arch=(any)
+url="https://github.com/scrapy/parsel"
+license=(BSD-3-Clause)
+depends=(python-cssselect python-jmespath python-lxml python-w3lib)
+makedepends=(git python-build python-hatchling python-installer)
+source=("https://files.pythonhosted.org/packages/source/p/parsel/parsel-$pkgver.tar.gz")
+sha256sums=('f526df846f3a91e13f5499156ea3e755114834cd126b62cd1d784ef558f3a713')
+
+build() {
+  cd parsel-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd parsel-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

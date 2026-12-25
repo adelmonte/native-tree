@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=neocmakelsp
+pkgver=0.12.1
+pkgrel=1
+pkgdesc="CMake LSP implementation based on Tower and Tree-sitter"
+arch=(x86_64)
+url="https://github.com/neocmakelsp/neocmakelsp"
+license=(MIT)
+depends=(cmake)
+makedepends=(ninja meson rust python)
+options=('!lto')
+source=("neocmakelsp-v$pkgver.tar.gz::https://github.com/neocmakelsp/neocmakelsp/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('165b1891e330ef17d6e31d1c03c445ff087ad781da49f97d2e669b220e51d760')
+
+build() {
+  cd "neocmakelsp-$pkgver"
+  meson setup -Dprefix=/usr/ -Dbuildtype=release build
+  ninja -C build
+}
+
+package() {
+  cd "neocmakelsp-$pkgver"
+  DESTDIR="$pkgdir" ninja -C build install
+}

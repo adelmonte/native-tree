@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=clickr
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="Fast, lightweight autoclicker for Linux Wayland with TUI interface"
+arch=(x86_64)
+url="https://github.com/Wavefire5201/clickr"
+license=(MIT)
+depends=(glibc gcc-libs)
+makedepends=(rust)
+optdepends=(
+  'dunst: desktop notifications'
+  'mako: desktop notifications'
+  'swaync: desktop notifications'
+  'libnotify: desktop notifications'
+)
+conflicts=(clickr-git)
+source=("clickr-$pkgver.tar.gz::https://github.com/Wavefire5201/clickr/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('cd1b7a0aebc499acca597d564c6f5760166cdc91dadf3b579b2af9739c089376')
+
+prepare() {
+  cd "clickr-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "clickr-$pkgver"
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd "clickr-$pkgver"
+  install -Dm755 target/release/clickr "$pkgdir/usr/bin/clickr"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/clickr/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/clickr/LICENSE"
+}

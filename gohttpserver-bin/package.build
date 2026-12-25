@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=gohttpserver-bin
+pkgver=1.3.0
+pkgrel=1
+pkgdesc="An HTTP Static File Server, write with golang+vue"
+arch=(x86_64)
+url="https://github.com/codeskyblue/gohttpserver"
+license=(MIT)
+provides=(gohttpserver)
+options=('!strip' emptydirs)
+source=("https://github.com/codeskyblue/gohttpserver/releases/download/${pkgver}/gohttpserver_${pkgver}_linux_amd64.tar.gz")
+sha256sums=('9e38d701573217b12952d61effda0ad07768a2f076c172f1240f2727fc398855')
+
+prepare() {
+  if [[ -d "$srcdir/build" ]]; then
+    rm -rf "$srcdir/build"
+  fi
+  mkdir -p "$srcdir/build"
+  tar -xvf "$srcdir/gohttpserver_${pkgver}_linux_"*.tar.gz -C "$srcdir/build"
+}
+
+package() {
+  cd build/
+  install -Dm755 gohttpserver -t "$pkgdir/usr/bin/"
+}

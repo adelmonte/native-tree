@@ -7,6 +7,7 @@ pkgdesc="Software which renders realistic skies in real time with OpenGL"
 arch=(x86_64)
 url="https://stellarium.org"
 license=(GPL-2.0-or-later)
+choices=('+qt: a Qt window')
 depends=(
   exiv2
   libgcc
@@ -15,13 +16,13 @@ depends=(
   libindi
   md4c
   nlopt
-  qt6-base
+  $(pick qt qt6-base)
   qt6-charts
   qt6-declarative
   qt6-multimedia
   qt6-positioning
   qt6-serialport
-  qt6-svg
+  $(pick qt qt6-svg)
   qt6-webengine
   qxlsx
   zlib
@@ -31,7 +32,7 @@ makedepends=(
   cmake
   git
   mesa
-  qt6-tools
+  $(pick qt qt6-tools)
   vulkan-headers
 )
 optdepends=(
@@ -61,7 +62,7 @@ build() {
     -D CMAKE_CXX_EXTENSIONS=Yes
     -D CPM_LOCAL_PACKAGES_ONLY=ON
     -D ENABLE_LTO=1
-    -D ENABLE_QT6=1
+    -D $(pick qt ENABLE_QT6=1 ENABLE_QT6=0)
   )
   cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so "${cmake_options[@]}"
   cmake --build build --target all

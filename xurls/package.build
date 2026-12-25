@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=xurls
+pkgver=2.6.0
+pkgrel=1
+pkgdesc="Extract urls from plain text"
+arch=(x86_64)
+url="https://github.com/mvdan/xurls"
+license=(BSD-3-Clause)
+makedepends=(go)
+source=("xurls-$pkgver.tar.gz::https://github.com/mvdan/xurls/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('476d92a0416fee965f928180a950691b85dbb8d11efc3dc7f795ecc106c76075')
+
+prepare() {
+  cd "xurls-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "xurls-$pkgver"
+  CGO_ENABLED=0 go build -buildvcs=false -trimpath -mod=readonly -modcacherw ./cmd/xurls
+}
+
+package() {
+  cd "xurls-$pkgver"
+  install -Dm755 xurls -t "$pkgdir/usr/bin"
+}

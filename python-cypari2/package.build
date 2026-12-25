@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-cypari2
+pkgver=2.2.9
+pkgrel=1
+pkgdesc="Cython bindings for PARI"
+arch=(x86_64)
+url="https://www.sagemath.org"
+license=(GPL-2.0-or-later)
+depends=(glibc pari python python-cysignals)
+makedepends=(cython git meson-python python-build python-installer meson)
+source=("https://files.pythonhosted.org/packages/source/c/cypari2/cypari2-$pkgver.tar.gz")
+sha256sums=('92f5af711fc070fec84fde8a425167005a83e0ea07686c36c4d2ac8cafe089cf')
+
+build() {
+  buildbot-meson cypari2-$pkgver build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  cd cypari2-$pkgver
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: lemurs
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=lemurs
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="A customizable TUI display/login manager written in Rust"
+arch=(x86_64)
+url="https://github.com/coastalwhite/lemurs"
+license=('Apache-2.0 OR MIT')
+depends=(systemd pam)
+makedepends=(cargo rust)
+backup=(etc/lemurs/config.toml)
+source=("lemurs-$pkgver.tar.gz::https://github.com/coastalwhite/lemurs/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('05641ea9f0b8fa459c737adccd2f4714fd29e69e07a213c117b35013837bfe3a')
+
+prepare() {
+  cd lemurs-$pkgver
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd lemurs-$pkgver
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd lemurs-$pkgver
+  cargo test --locked --offline
+}
+
+package() {
+  cd lemurs-$pkgver
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 LICENSE-APACHE LICENSE-MIT -t "$pkgdir/usr/share/licenses/$pkgname"
+}

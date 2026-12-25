@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-aws-xray-sdk
+pkgver=2.15.0
+pkgrel=1
+pkgdesc="AWS X-Ray SDK for Python"
+arch=(any)
+url="https://github.com/aws/aws-xray-sdk-python"
+license=(Apache-2.0)
+depends=(python python-botocore python-wrapt)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/a/aws-xray-sdk/aws_xray_sdk-$pkgver.tar.gz")
+sha256sums=('794381b96e835314345068ae1dd3b9120bd8b4e21295066c37e8814dbb341365')
+
+build() {
+  cd aws-xray-sdk-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd aws-xray-sdk-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE NOTICE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

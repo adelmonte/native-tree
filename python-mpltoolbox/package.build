@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-mpltoolbox
+pkgver=26.2.0
+pkgrel=1
+pkgdesc="Interactive tools for Matplotlib"
+arch=(any)
+url="https://scipp.github.io/mpltoolbox/"
+license=(BSD-3-Clause)
+depends=(python python-matplotlib)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/scipp/mpltoolbox.git#commit=d764bc6c2595d5ebe241e77adf7d57233bdab76c")
+sha256sums=('SKIP')
+
+build() {
+  cd mpltoolbox
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd mpltoolbox
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

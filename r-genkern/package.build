@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=r-genkern
+pkgver=1.2.60
+pkgrel=1
+pkgdesc="Functions for generating and manipulating binned kernel density estimates"
+arch=(x86_64)
+url="https://cran.r-project.org/package=GenKern"
+license=(GPL)
+depends=(r)
+source=("https://cran.r-project.org/src/contrib/Archive/GenKern/GenKern_1.2-60.tar.gz")
+sha256sums=('cc74225fe6a092b4b98bebcc42b5ce5632dd492cc2368b4e8087fed87c6a158b')
+
+prepare() {
+  cd GenKern
+  sed -i src/getlims.c -e 's|getlims(|double getlims(|g'
+  cd "$srcdir"
+  tar -czf GenKern-1.2-60.tar.gz GenKern
+}
+
+build() {
+  R CMD INSTALL GenKern-1.2-60.tar.gz -l "$srcdir"
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership GenKern "$pkgdir/usr/lib/R/library"
+}

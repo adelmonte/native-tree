@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=gradient
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="CLI tool for playing with color gradients"
+arch=(x86_64)
+url="https://github.com/mazznoer/gradient-rs"
+license=('Apache-2.0 OR MIT')
+depends=(glibc libgcc libgcc_s.so)
+makedepends=(cargo)
+source=("gradient-$pkgver.tar.gz::https://github.com/mazznoer/gradient-rs/archive/v$pkgver.tar.gz")
+sha256sums=('8cae074f146a9f9eba09aa8755527d1f4d3a8c6907b0e9a396b5ca2155074eeb')
+
+prepare() {
+  cd "gradient-rs-$pkgver"
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  cd "gradient-rs-$pkgver"
+  cargo build --release --frozen --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "gradient-rs-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "gradient-rs-$pkgver"
+  install -Dm755 target/release/gradient -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE-{APACHE,MIT} -t "$pkgdir/usr/share/licenses/gradient/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/gradient/"
+}

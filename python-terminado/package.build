@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-terminado
+pkgver=0.19.0
+pkgrel=1
+pkgdesc="Terminals served to term.js using Tornado websockets"
+arch=(any)
+url="https://github.com/takluyver/terminado"
+license=(BSD-3-Clause)
+depends=(python python-ptyprocess python-tornado)
+makedepends=(git python-build python-hatchling python-installer)
+source=("https://files.pythonhosted.org/packages/source/t/terminado/terminado-$pkgver.tar.gz")
+sha256sums=('735bfd8122589505f79e3a4f4145b980bbcc2217fe8355afb07f157507e549a4')
+
+build() {
+  cd terminado-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd terminado-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

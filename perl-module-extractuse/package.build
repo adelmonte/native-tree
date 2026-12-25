@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=perl-module-extractuse
+pkgver=0.345
+pkgrel=1
+pkgdesc="Find out what modules are used"
+arch=(any)
+url="https://metacpan.org/release/Module-ExtractUse"
+license=(PerlArtistic GPL)
+depends=(
+  'perl-module-build>=0.28'
+  'perl-parse-recdescent>=1.967009'
+  'perl-pod-strip>=0'
+  'perl>=5.008'
+)
+checkdepends=('perl-test-deep>=0' 'perl-test-nowarnings>=0')
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/D/DO/DOMM/Module-ExtractUse-$pkgver.tar.gz")
+sha512sums=('c821a9c3fb0b22d77aef07e3990c457d1979a243533e67eb924d50145baff96d8beefcd6d103fd6ddcb451559cb8002ab60e2889e74703b6ff15434d089f7f9b')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Module-ExtractUse-$pkgver"
+    perl Build.PL
+    perl Build
+  )
+}
+
+check() {
+  cd "Module-ExtractUse-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    perl Build test
+  )
+}
+
+package() {
+  cd "Module-ExtractUse-$pkgver"
+  perl Build install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=etr-terminal-bin
+pkgver=0.13.8
+pkgrel=1
+pkgdesc="Reconnecting remote shell over QUIC — a Rust implementation of Eternal Terminal (et)"
+arch=(x86_64)
+url="https://github.com/l1a/etr"
+license=(GPL-3.0-only)
+depends=(glibc libutempter openssh)
+conflicts=(etr etr-bin)
+source=(
+  "etr-extras-$pkgver.tar.gz::https://github.com/l1a/etr/releases/download/v$pkgver/etr-extras.tar.gz"
+  "etr-$pkgver-linux-x86_64::https://github.com/l1a/etr/releases/download/v$pkgver/etr-linux-x86_64"
+  "etrs-$pkgver-linux-x86_64::https://github.com/l1a/etr/releases/download/v$pkgver/etrs-linux-x86_64"
+)
+sha256sums=(
+  '003fa43a4f9f2a77c6abb601ba938450166b3519c3484508abaa5458149fb0fb'
+  '8ac1040fb7aa33af1a124a7a753bad2bfe73c61bf7083b8cbcb748a418956938'
+  '07ba944baaa6fa4401cadfb8e1aaee2fb106a4c1625f94e3320cbda2c777a86f'
+)
+
+package() {
+  install -Dm755 "$srcdir/etr-$pkgver-linux-x86_64" "$pkgdir/usr/bin/etr"
+  install -Dm755 "$srcdir/etrs-$pkgver-linux-x86_64" "$pkgdir/usr/bin/etrs"
+  install -Dm644 "$srcdir/man/etr.1" "$pkgdir/usr/share/man/man1/etr.1"
+  install -Dm644 "$srcdir/man/etrs.1" "$pkgdir/usr/share/man/man1/etrs.1"
+  install -Dm644 "$srcdir/completions/bash/etr" "$pkgdir/usr/share/bash-completion/completions/etr"
+  install -Dm644 "$srcdir/completions/bash/etrs" "$pkgdir/usr/share/bash-completion/completions/etrs"
+  install -Dm644 "$srcdir/completions/zsh/_etr" "$pkgdir/usr/share/zsh/site-functions/_etr"
+  install -Dm644 "$srcdir/completions/zsh/_etrs" "$pkgdir/usr/share/zsh/site-functions/_etrs"
+  install -Dm644 "$srcdir/completions/fish/etr.fish" "$pkgdir/usr/share/fish/vendor_completions.d/etr.fish"
+  install -Dm644 "$srcdir/completions/fish/etrs.fish" "$pkgdir/usr/share/fish/vendor_completions.d/etrs.fish"
+  install -Dm644 "$srcdir/completions/nushell/50etr-completions.nu" \
+    "$pkgdir/usr/share/nushell/vendor/autoload/50etr-completions.nu"
+  install -Dm644 "$srcdir/completions/nushell/50etrs-completions.nu" \
+    "$pkgdir/usr/share/nushell/vendor/autoload/50etrs-completions.nu"
+}

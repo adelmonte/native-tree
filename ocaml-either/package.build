@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=ocaml-either
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Compatibility Either module"
+arch=(x86_64)
+url="https://github.com/mirage/either"
+license=(MIT)
+depends=(ocaml)
+makedepends=('dune>=2.0')
+options=('!strip')
+source=("https://github.com/mirage/either/releases/download/$pkgver/either-$pkgver.tbz")
+sha512sums=('147854c09f897dd028b18a9f19acea8666107aaa7b1aab3c92f568af531364f57298edcaf3897d74246d3857d52e9bfb7ad0fc39220d988d9f14694ca1d5e9ed')
+
+build() {
+  cd "either-$pkgver"
+  dune build -p either
+}
+
+package() {
+  cd "either-$pkgver"
+  DESTDIR="$pkgdir" dune install either --prefix /usr --libdir /usr/lib/ocaml --docdir /usr/share/doc
+  install -d "$pkgdir/usr/share/licenses/ocaml-either/"
+  ln -s /usr/share/doc/either/LICENSE.md -t "$pkgdir/usr/share/licenses/ocaml-either/"
+}

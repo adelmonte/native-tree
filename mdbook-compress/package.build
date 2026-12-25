@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=mdbook-compress
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="An mdBook single PDF generator using pure Rust and some Node.js"
+arch=(any)
+url="https://github.com/RosiePuddles/mdbook-compress"
+license=(MLP-2.0)
+makedepends=(cargo)
+optdepends=('mdbook: Create book from markdown files, like Gitbook but implemented in Rust')
+source=("mdbook-compress-$pkgver.tar.gz::https://static.crates.io/crates/mdbook-compress/mdbook-compress-$pkgver.crate")
+sha256sums=('28b232b5b37a408c2282fa253ff4e707c00ca33b88cc95a7b22a38f3b7c89587')
+
+prepare() {
+  cd "mdbook-compress-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  cd "$srcdir/mdbook-compress-$pkgver/"
+  cargo build --offline --release
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "$srcdir/mdbook-compress-$pkgver/"
+  cargo test --offline --release
+}
+
+package() {
+  export CARGO_TARGET_DIR=target
+  cd "mdbook-compress-$pkgver"
+  cargo install --offline --no-track --root "$pkgdir/usr/" --path .
+}

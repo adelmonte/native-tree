@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=gitscover
+pkgver=1.2.6
+pkgrel=1
+pkgdesc="Discover new GitHub repositories"
+arch=(x86_64)
+url="https://github.com/linuxhubit/gitscover"
+license=(GPL3)
+depends=(granite)
+makedepends=(meson vala libsoup)
+source=("gitscover-$pkgver.tar.gz::https://github.com/linuxhubit/gitscover/archive/$pkgver.tar.gz")
+sha256sums=('1d6b2f1196c036bed0e64527c34828b37c132553a0993a5ae6d0c942de5b0954')
+
+build() {
+  buildbot-meson "gitscover-$pkgver" build
+  meson compile -C build
+}
+
+package() {
+  DESTDIR="$pkgdir" meson install -C build
+  install -Dm644 "gitscover-$pkgver/README.md" -t "$pkgdir/usr/share/doc/gitscover"
+}

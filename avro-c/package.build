@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=avro-c
+pkgver=1.12.0
+pkgrel=1
+pkgdesc="C bindings for Avro data serialization framework"
+arch=(x86_64)
+url="https://github.com/apache/avro"
+license=(Apache)
+depends=(jansson snappy xz zlib)
+makedepends=(cmake)
+optdepends=(
+  'asciidoc: build with documentation'
+  'source-highlight: add syntax highlighting to documentation'
+)
+source=("avro-c-$pkgver.tar.gz::https://github.com/apache/avro/archive/refs/tags/release-$pkgver.tar.gz")
+sha256sums=('51832f9c2e81fa95addb74be627dac27b4883ec2c8627ec8471d99cfea787555')
+
+build() {
+  cd "avro-release-$pkgver/lang/c"
+  mkdir -p build
+  cd build
+  export CFLAGS=" $CPPFLAGS"
+  export CXXFLAGS=" $CPPFLAGS"
+  cmake .. -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr -DTHREADSAFE=true -Wno-dev
+  make
+}
+
+package() {
+  cd "avro-release-$pkgver/lang/c"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/avro-c"
+  make DESTDIR="$pkgdir" install -C build/
+}

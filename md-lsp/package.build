@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=md-lsp
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="Language server implementation for markdown files made in Rust"
+arch=(x86_64)
+url="https://github.com/matkrin/md-lsp"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/matkrin/md-lsp.git#commit=e9a21b4e5f5ce1b0b347518f282ce5288e8c944c")
+sha256sums=('SKIP')
+
+prepare() {
+  cd md-lsp
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd md-lsp
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd md-lsp
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

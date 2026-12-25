@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-xvfbwrapper
+pkgver=0.2.39
+pkgrel=1
+pkgdesc="Manage headless displays with Xvfb (X virtual framebuffer)"
+arch=(any)
+url="https://github.com/cgoldberg/xvfbwrapper"
+license=(MIT)
+depends=(python python-psutil xorg-server-xvfb)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+checkdepends=(python-pytest)
+source=("python-xvfbwrapper-$pkgver.tar.gz::https://github.com/cgoldberg/xvfbwrapper/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('ea4a6396555ada3a6257fe230a6890e852b43736e1759ed9a2e648173a8afd33')
+
+build() {
+  cd "xvfbwrapper-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "xvfbwrapper-$pkgver"
+  pytest
+}
+
+package() {
+  cd "xvfbwrapper-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/python-xvfbwrapper/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-xvfbwrapper/LICENSE"
+}

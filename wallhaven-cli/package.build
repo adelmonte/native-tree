@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=wallhaven-cli
+pkgver=2.0.6
+pkgrel=1
+pkgdesc="Search and download wallpapers from wallhaven."
+arch=(x86_64)
+url="https://github.com/r3tr0ananas/wallhaven-cli"
+license=(MIT)
+makedepends=(go chafa fzf)
+optdepends=(kitty)
+source=("wallhaven-cli-$pkgver.tar.gz::https://github.com/r3tr0ananas/wallhaven-cli/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('c042ce2773eb49f4cbac875172e5365873c66a8a81e80844c6691bd77a07ac50')
+
+prepare() {
+  cd "wallhaven-cli-$pkgver"
+  mkdir -p build/
+  go mod download -modcacherw
+}
+
+build() {
+  cd "wallhaven-cli-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o build ./wallhaven/...
+}
+
+package() {
+  cd "wallhaven-cli-$pkgver"
+  install -Dm755 build/wallhaven "$pkgdir/usr/bin/wallhaven"
+}

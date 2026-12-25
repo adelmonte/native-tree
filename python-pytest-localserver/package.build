@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-localserver
+pkgver=0.10.0.post0
+pkgrel=1
+pkgdesc="py.test plugin to test server connections locally"
+arch=(any)
+url="https://github.com/pytest-dev/pytest-localserver"
+license=(MIT)
+depends=(python-pytest python-werkzeug)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+  python-setuptools-scm
+)
+optdepends=('python-aiosmtpd: for smtp')
+source=("https://files.pythonhosted.org/packages/source/p/pytest-localserver/pytest_localserver-$pkgver.tar.gz")
+sha256sums=('06c21a66609d862b42bd9cb816334820e696ea8f77cacddfe159127d48649851')
+
+build() {
+  cd pytest_localserver-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pytest_localserver-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

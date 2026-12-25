@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-pwdlib
+pkgver=0.4.2
+pkgrel=1
+pkgdesc="Modern password hashing for Python"
+arch=(any)
+url="https://frankie567.github.io/pwdlib"
+license=(MIT)
+depends=(python)
+makedepends=(
+  git
+  python-build
+  python-hatchling
+  python-hatch-regex-commit
+  python-installer
+)
+optdepends=(
+  'python-argon2-cffi: for argon2 support'
+  'python-bcrypt: for bcrypt support'
+)
+source=("https://files.pythonhosted.org/packages/source/p/pwdlib/pwdlib-$pkgver.tar.gz")
+sha256sums=('8f74cfd9c602982a9a05240c5b6484e384d732a891fd3c44befba2be9c4a4748')
+
+build() {
+  cd pwdlib-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pwdlib-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

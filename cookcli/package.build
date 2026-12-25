@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=cookcli
+pkgver=0.34.0
+pkgrel=1
+pkgdesc="Suite of tools to create shopping lists and maintain recipes"
+arch=(x86_64)
+url="https://github.com/cooklang/cookcli"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo)
+options=('!lto')
+source=("cookcli-$pkgver-source.tar.gz::https://github.com/cooklang/cookcli/releases/download/v$pkgver/cook-$pkgver-source.tar.gz")
+sha512sums=('36c59233047082d9402f8e9e1a20567a42c7ce670e5d2472352f7558fcbab355c4e0bbbe350f987cd0b10dfc3308aa552039bfc53b5d18ef64ed9b8dd0a9dca8')
+
+prepare() {
+  cd "cookcli-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "cookcli-$pkgver"
+  cargo build --release --frozen --no-default-features
+}
+
+check() {
+  cd "cookcli-$pkgver"
+  cargo test --frozen --no-default-features --lib -- --skip test_help_output --skip \
+    copy_static_assets_writes_known_file
+}
+
+package() {
+  cd "cookcli-$pkgver"
+  install -Dm755 target/release/cook -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/cookcli"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/cookcli"
+}

@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=browserpass-chrome
+pkgver=3.10.2
+pkgrel=1
+pkgdesc="Chrome extension for Browserpass, browser extension for zx2c4's pass (password manager)"
+arch=(any)
+url="https://github.com/browserpass/browserpass-extension"
+license=(ISC)
+depends=(browserpass)
+noextract=(browserpass-chrome-3.10.2.crx)
+source=(
+  "browserpass-chrome-$pkgver.crx::https://github.com/browserpass/browserpass-extension/releases/download/$pkgver/browserpass-github-$pkgver.crx"
+  "browserpass-chrome-$pkgver.crx.asc::https://github.com/browserpass/browserpass-extension/releases/download/$pkgver/browserpass-github-$pkgver.crx.asc"
+  "browserpass-chrome-$pkgver-LICENSE::https://raw.githubusercontent.com/browserpass/browserpass-extension/master/LICENSE"
+)
+b2sums=(
+  'ba38d8dfdb90a700cb0116f2343e59506834c8f0008e37863f671b2271c125d9b68897ed30ce1a25f86e02d6d01e3aa2eba33735f40656159d22c369b3f57844'
+  'SKIP'
+  '9e54d91167393d3f3159c3598aa729434c1e7d8ef39083aa40ba6241c9b4b560c64bac1af43efa7be2dac72d8c35413b057b9f67eb41934e10bd8c733437e407'
+)
+validpgpkeys=('56C3E775E72B0C8B1C0C1BD0B5DB77409B11B601')
+
+prepare() {
+  printf '%s\n' '{' \
+    "    \"external_crx\": \"/usr/lib/browserpass-chrome/browserpass-chrome-$pkgver.crx\"," \
+    "    \"external_version\": \"$pkgver\"" '}' > pjmbgaakjkbhpopmakjoedenlfdmcdgm.json
+}
+
+package() {
+  install -Dm644 pjmbgaakjkbhpopmakjoedenlfdmcdgm.json -t "$pkgdir/opt/google/chrome/extensions/"
+  install -Dm644 "browserpass-chrome-$pkgver.crx" -t "$pkgdir/usr/lib/browserpass-chrome/"
+  install -d "$pkgdir/etc/opt/chrome/native-messaging-hosts/"
+  ln -sf /usr/lib/browserpass/hosts/chromium/com.github.browserpass.native.json \
+    "$pkgdir/etc/opt/chrome/native-messaging-hosts/"
+  install -Dm644 "browserpass-chrome-$pkgver-LICENSE" "$pkgdir/usr/share/licenses/browserpass-chrome/LICENSE"
+}

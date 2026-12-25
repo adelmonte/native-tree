@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=canvas-downloader-bin
+pkgver=0.4.2
+pkgrel=1
+pkgdesc="Download and organize all your course materials from Canvas LMS 📚"
+arch=(x86_64)
+url="https://github.com/aik2mlj/canvas-downloader"
+license=(GPL-3.0-or-later)
+depends=(gcc-libs openssl)
+optdepends=(
+  'bash-completion: bash completions'
+  'zsh: zsh completions'
+  'fish: fish completions'
+)
+provides=(canvas-downloader)
+conflicts=(canvas-downloader)
+source=("https://github.com/aik2mlj/canvas-downloader/releases/download/v$pkgver/canvas-downloader-v$pkgver-x86_64-unknown-linux-gnu.tar.gz")
+sha256sums=('4d180283cca3c5c03486f388836449bae36450e0446fac39daca63576fb14214')
+
+package() {
+  install -Dm755 canvas-downloader "$pkgdir/usr/bin/canvas-downloader"
+  install -d "$pkgdir/usr/share/bash-completion/completions" \
+    "$pkgdir/usr/share/zsh/site-functions" "$pkgdir/usr/share/fish/vendor_completions.d"
+  "$pkgdir/usr/bin/canvas-downloader" completions bash > \
+    "$pkgdir/usr/share/bash-completion/completions/canvas-downloader"
+  "$pkgdir/usr/bin/canvas-downloader" completions zsh > \
+    "$pkgdir/usr/share/zsh/site-functions/_canvas-downloader"
+  "$pkgdir/usr/bin/canvas-downloader" completions fish > \
+    "$pkgdir/usr/share/fish/vendor_completions.d/canvas-downloader.fish"
+}

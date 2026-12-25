@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=python-scikit-rf
+pkgver=2.3.0
+pkgrel=1
+pkgdesc="Scikit-rf (aka skrf) is a python package for RF/Microwave engineering"
+arch=(any)
+url="https://github.com/scikit-rf/scikit-rf"
+license=(BSD-3-Clause)
+depends=(
+  python
+  python-numpy
+  python-scipy
+  python-pandas
+  python-typing_extensions
+  python-matplotlib
+  python-networkx
+)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+optdepends=(
+  'python-openpyxl: for Excel read/write support'
+  'python-pyvisa: for VISA (instrument control) support'
+  'python-pyvisa-py: for VISA support, alternative backend'
+  'python-bokeh: for running examples in the notebook'
+)
+source=("python-scikit-rf::git+https://github.com/scikit-rf/scikit-rf#tag=v$pkgver")
+b2sums=('ded299627f1e3fda2db4bb0f90a3133b83ecda37388c5228d04d0c2955f7696f399d19dd517d61b730a9f60af35126f86dcdf657be3c94959b6e56797ffa4258')
+
+prepare() {
+  cd python-scikit-rf
+  sed -E -i '/^addopts/ s/--cov=skrf\s*//g' pyproject.toml
+}
+
+build() {
+  cd python-scikit-rf
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd python-scikit-rf
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/python-scikit-rf/LICENSE"
+}

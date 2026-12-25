@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-wtforms
+pkgver=3.2.2
+pkgrel=1
+pkgdesc="Flexible forms validation and rendering library for python web development"
+arch=(any)
+url="https://wtforms.readthedocs.io/"
+license=(BSD-3-Clause)
+depends=(python python-markupsafe)
+makedepends=(
+  python-babel
+  python-build
+  python-hatchling
+  python-installer
+  python-setuptools
+)
+optdepends=('python-email-validator: Email validation')
+source=("https://files.pythonhosted.org/packages/source/w/WTForms/wtforms-$pkgver.tar.gz")
+sha256sums=('7b00c73f8670f35d4edb0293dcd81b980528bee72fd662b182aaba27ae570b93')
+
+build() {
+  cd wtforms-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd wtforms-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.rst -t "$pkgdir/usr/share/licenses/$pkgname"
+}

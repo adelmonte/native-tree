@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=mediafire_rs
+pkgver=0.2.3
+pkgrel=1
+pkgdesc="Bulk MediaFire downloader"
+arch=(x86_64)
+url="https://github.com/NicKoehler/mediafire_rs"
+license=(MIT)
+depends=(glibc openssl)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/NicKoehler/mediafire_rs.git#commit=6e2973f4933c4823d310eeda5524bdc67f1734fa")
+sha256sums=('SKIP')
+
+prepare() {
+  cd mediafire_rs
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd mediafire_rs
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd mediafire_rs
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

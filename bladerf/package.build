@@ -9,6 +9,7 @@ pkgdesc="Driver, userspace, FPGA & firmware for the bladeRF SDR"
 arch=(x86_64)
 url="https://github.com/Nuand/bladeRF"
 license=('MIT AND LGPL-2.1-only AND GPL-2.0-only')
+choices=('+doc: its documentation')
 depends=(
   'curl'
   'glibc'
@@ -18,7 +19,7 @@ depends=(
 )
 makedepends=(
   'cmake'
-  'doxygen'
+  $(pick doc 'doxygen')
   'git'
   'help2man'
 )
@@ -63,7 +64,7 @@ build() {
     -DCMAKE_BUILD_TYPE=None \
     -DCMAKE_INSTALL_PREFIX=/usr \
     -Wno-dev \
-    -DBUILD_DOCUMENTATION=ON \
+    $(pick doc -DBUILD_DOCUMENTATION=ON -DBUILD_DOCUMENTATION=OFF) \
     -DUDEV_RULES_PATH=/usr/lib/udev/rules.d
   cmake --build build
 }

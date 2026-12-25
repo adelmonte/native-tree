@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=kalker
+pkgver=2.2.3
+pkgrel=1
+pkgdesc="A calculator program that supports user-defined variables, functions, derivation, and integration."
+arch=(x86_64)
+url="https://github.com/PaddiM8/kalker"
+license=(MIT)
+depends=(gcc-libs mpfr gmp libmpc glibc)
+makedepends=(cargo)
+source=("kalker-$pkgver.tar.gz::https://github.com/PaddiM8/kalker/archive/v$pkgver.tar.gz")
+b2sums=('809819116aa65cad991f3bb183a14d06ec7352989b20fed7a1273a5e601cf3a2841418515b775af02aa5e20306bd371326396efd9f8d5290466d36e95fdfcdf9')
+
+prepare() {
+  cd "kalker-$pkgver"
+  cargo fetch --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "kalker-$pkgver"
+  cargo build --offline --release --features use-system-libs
+}
+
+package() {
+  cd "kalker-$pkgver"
+  install -Dm755 target/release/kalker "$pkgdir/usr/bin/kalker"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/kalker/LICENSE"
+}

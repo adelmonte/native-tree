@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-siosocks
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Sans-I/O SOCKS proxy client and server with multiple I/O backends"
+arch=(any)
+url="https://github.com/pohmelie/siosocks"
+license=(MIT)
+depends=(python)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+optdepends=('python-trio: Trio backend')
+source=("https://files.pythonhosted.org/packages/source/s/siosocks/siosocks-$pkgver.tar.gz")
+sha256sums=('ba36bbf6f5a13d83a1853501221f97a52e069eb609cb4fd7a435d74239f21d63')
+
+build() {
+  cd siosocks-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd siosocks-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 license.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

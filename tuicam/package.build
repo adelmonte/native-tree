@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=tuicam
+pkgver=0.0.3
+pkgrel=1
+pkgdesc="A terminal based ASCII camera"
+arch=(x86_64)
+url="https://github.com/hlsxx/tuicam"
+license=(MIT)
+depends=(gcc-libs opencv)
+makedepends=(cargo clang)
+options=('!lto')
+source=("tuicam-$pkgver.tar.gz::https://github.com/hlsxx/tuicam/archive/v$pkgver.tar.gz")
+sha256sums=('3cdb38616a6576d23896ba19c82d0ca8cb90e52c0bee9c70ad5729f74ebc081c')
+
+prepare() {
+  cd "tuicam-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "tuicam-$pkgver"
+  cargo build --release --frozen
+}
+
+check() {
+  cd "tuicam-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "tuicam-$pkgver"
+  install -Dm755 target/release/tuicam "$pkgdir/usr/bin/tuicam"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/tuicam"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/tuicam"
+}

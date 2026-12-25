@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=bin2c
+pkgver=0.15.0
+pkgrel=1
+pkgdesc="bin2c Conversion Tool."
+arch=(x86_64)
+url="https://github.com/AraHaan/bin2c"
+license=(MIT)
+depends=(glibc gcc-libs hicolor-icon-theme)
+makedepends=(gcc)
+source=("bin2c-$pkgver.tar.gz::https://github.com/AraHaan/bin2c/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('cbee93038219e6ef80341af411b578211d362362115da55bc82eed128115c64b')
+
+build() {
+  cd "bin2c-$pkgver"
+  g++ -std=c++17 bin2c.cpp -lstdc++fs -o bin2c
+}
+
+package() {
+  cd "bin2c-$pkgver"
+  install -Dm755 bin2c -t "$pkgdir/usr/bin"
+  for _icon in 16 24 32; do
+    install -Dm644 "icons/linux/bin2c-icon-${_icon}x$_icon.png" \
+      "$pkgdir/usr/share/icons/hicolor/${_icon}x$_icon/apps/bin2c-icon.png"
+  done
+  install -Dm644 icons/linux/bin2c.desktop "$pkgdir/usr/share/applications/bin2c.desktop"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/bin2c/"
+}

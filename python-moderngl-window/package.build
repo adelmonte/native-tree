@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-moderngl-window
+pkgver=3.1.1
+pkgrel=1
+pkgdesc="A utility library for ModernGL making window creation and resource loading simple."
+arch=(any)
+url="https://github.com/moderngl/moderngl-window"
+license=(MIT)
+depends=(
+  python-moderngl
+  python-numpy
+  python-pillow
+  python-pyglet
+  python-pyglm
+  python-pyrr
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://github.com/moderngl/moderngl-window/archive/refs/tags/$pkgver.tar.gz")
+sha512sums=('16835aafd0f93094fb47b81001f2e5ab838dfd37b4c009b461c92ab6aeb93beabdbbedc3f0712766320cefa167578ea5f8c16b2d2d768f0f89358cc87000f3d6')
+
+build() {
+  cd "moderngl-window-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "moderngl-window-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-moderngl-window/LICENSE"
+}

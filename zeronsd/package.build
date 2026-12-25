@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=zeronsd
+pkgver=0.5.2
+pkgrel=1
+pkgdesc="Unicast DNS resolver for ZeroTier networks"
+arch=(any)
+url="https://github.com/zerotier/zeronsd"
+license=(BSD-3-Clause)
+depends=(zerotier-one)
+makedepends=(rustup git rust)
+source=("zeronsd-$pkgver.tar.gz::https://github.com/zerotier/zeronsd/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('e0334a519f24e1380d4f94c7bd0a860f232c77e1f0c06236b4f0bf39000ec55d')
+
+prepare() {
+  cd "zeronsd-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "zeronsd-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --offline --release --locked --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "zeronsd-$pkgver"
+  cargo test --offline --release --locked --lib
+}
+
+package() {
+  cd "zeronsd-$pkgver"
+  install -Dm755 target/release/zeronsd -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/zeronsd/LICENSE"
+}

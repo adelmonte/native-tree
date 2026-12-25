@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=essh
+pkgver=0.4.2
+pkgrel=1
+pkgdesc="Enhanced SSH client with TUI — manage connections, keys, and sessions"
+arch=(x86_64)
+url="https://github.com/matthart1983/essh"
+license=(MIT)
+depends=(glibc libgcc openssh)
+makedepends=(rust cargo nasm)
+options=('!lto' '!strip')
+source=("essh-$pkgver.crate::https://crates.io/api/v1/crates/essh/$pkgver/download")
+sha256sums=('65d37095f2b91b705c8b2526353113fca9ebae1d946bf377148fc1a545151d35')
+
+prepare() {
+  cd "essh-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "essh-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "essh-$pkgver"
+  install -Dm755 target/release/essh "$pkgdir/usr/bin/essh"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/essh/"
+  install -Dm644 SPEC.md -t "$pkgdir/usr/share/doc/essh/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/essh/"
+}

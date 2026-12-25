@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=python-audio-hotplug
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="Cross-platform audio device hotplug detection with debouncing"
+arch=(any)
+url="https://github.com/LedFx/audio-hotplug"
+license=(MIT)
+depends=(python python-pyudev python-typing_extensions)
+makedepends=(python-build python-installer python-wheel python-uv-build)
+checkdepends=(python-pytest python-pytest-asyncio)
+source=("python-audio-hotplug-$pkgver.tar.gz::https://github.com/LedFx/audio-hotplug/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('c6c97bf207e3070ef9f085a8743c89a50448acd3d3e93255972e0d012b397f3e')
+
+prepare() {
+  cd "audio-hotplug-$pkgver"
+  sed -i 's/"uv_build>=[^"]*"/"uv_build"/' pyproject.toml
+}
+
+build() {
+  cd "audio-hotplug-$pkgver"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+check() {
+  cd "audio-hotplug-$pkgver"
+  PYTHONPATH="$PWD/src" python -m pytest
+}
+
+package() {
+  cd "audio-hotplug-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-audio-hotplug/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/python-audio-hotplug/README.md"
+}

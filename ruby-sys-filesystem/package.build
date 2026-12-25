@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-sys-filesystem
+pkgver=1.5.0
+pkgrel=1
+pkgdesc="An interface for getting file system information."
+arch=(any)
+url="https://github.com/djberg96/sys-filesystem"
+license=(Apache-2.0)
+depends=(ruby-ffi)
+makedepends=(ruby-mkmf-lite ruby)
+options=('!emptydirs')
+source=("https://github.com/djberg96/sys-filesystem/archive/sys-filesystem-$pkgver.tar.gz")
+sha256sums=('1ce10bb6dd0d214587b46d08c8f639df936ac589203229676ff46435c7feea70')
+
+build() {
+  cd sys-filesystem-sys-filesystem-$pkgver
+  gem build sys-filesystem.gemspec
+}
+
+package() {
+  cd sys-filesystem-sys-filesystem-$pkgver
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin ./*.gem
+  rm "$pkgdir$gems/cache/"*.gem
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

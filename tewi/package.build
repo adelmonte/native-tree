@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=tewi
+pkgver=6.0.0
+pkgrel=1
+pkgdesc="Text-based interface for BitTorrent clients (Transmission, qBittorrent, Deluge, rTorrent)"
+arch=(any)
+url="https://github.com/anlar/tewi"
+license=(GPL-3.0-or-later)
+depends=(
+  python
+  python-pyperclip
+  python-rich
+  python-textual
+  python-platformdirs
+  python-requests
+  python-qbittorrent-api
+  python-transmission-rpc
+  python-shtab
+)
+makedepends=(python-setuptools python-wheel python-build python-installer)
+optdepends=('python-debugpy: remote debugging with --debug')
+source=("https://files.pythonhosted.org/packages/source/t/tewi_torrent/tewi_torrent-$pkgver.tar.gz")
+sha256sums=('08b2287291fd2983dee15a68adff41aaee2461d8841e06056dc8acd36db7491e')
+
+build() {
+  cd "tewi_torrent-$pkgver/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "tewi_torrent-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/tewi/README.md"
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/tewi/LICENSE"
+}

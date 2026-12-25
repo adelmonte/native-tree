@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=bluealsa
+pkgver=4.3.1
+pkgrel=1
+pkgdesc="Bluetooth audio ALSA backend"
+arch=(x86_64)
+url="https://github.com/Arkq/bluez-alsa"
+license=(MIT)
+choices=('systemd: report to systemd and its log'
+         '+man: its manual pages')
+depends=(alsa-lib bluez-libs glib2 libfdk-aac sbc $(pick systemd systemd-libs))
+makedepends=($(pick man python-docutils) python-packaging)
+optdepends=(
+  'lame: build with mp3 support'
+  'libbsd: build with hcitop tool'
+  'libopenaptx-git: build with libopenaptx for apt-X'
+  'mpg123: build with mpg123 decoding support'
+  'ncurses: build with hcitop tool'
+  'readline: build with bluealsa-rfcomm tool'
+  'spandsp: build mSBC codec support'
+)
+source=("https://github.com/Arkq/bluez-alsa/archive/refs/tags/v$pkgver.tar.gz")
+sha512sums=('db9ac0ce58c03062d65eab2a0ccaed3ddd23de6eda3572ac0d038557c6bb7f243a3551eebae70593c519bc4db070923b9997a6cc4e6546000a2279c56fe1f2e5')
+
+build() {
+  cd "bluez-alsa-$pkgver"
+  autoreconf --install
+  ./configure --prefix=/usr --sysconfdir=/etc --enable-aac --enable-cli --enable-debug \
+    $(pick man --enable-manpages --disable-manpages) --enable-ofono $(pick systemd --enable-systemd --disable-systemd) --enable-upower
+  make
+}
+
+package() {
+  cd "bluez-alsa-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/bluealsa/LICENSE"
+}

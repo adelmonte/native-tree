@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=perl-perl-minimumversion
+pkgver=1.44
+pkgrel=1
+pkgdesc="Find a minimum required version of perl for Perl code"
+arch=(any)
+url="https://metacpan.org/release/Perl-MinimumVersion"
+license=(PerlArtistic)
+depends=(
+  perl-file-find-rule
+  perl-file-find-rule-perl
+  perl-ppi
+  perl-ppix-regexp
+  perl-params-util
+  perl-ppix-utils
+)
+makedepends=(perl-test-script)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/D/DB/DBOOK/Perl-MinimumVersion-$pkgver.tar.gz")
+sha256sums=('ffa9c8a2f099660a81361eb8bac56a335793b3e160fa5b1d97078b83142ce8cb')
+
+build() {
+  cd Perl-MinimumVersion-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Perl-MinimumVersion-$pkgver
+  make test
+}
+
+package() {
+  cd Perl-MinimumVersion-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

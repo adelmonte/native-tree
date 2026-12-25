@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=python-pymongo
+pkgver=4.18.2
+pkgrel=1
+pkgdesc="The official MongoDB Python driver"
+arch=(x86_64)
+url="https://github.com/mongodb/mongo-python-driver"
+license=(Apache-2.0)
+depends=(glibc python python-dnspython)
+makedepends=(
+  python-build
+  python-hatch-requirements-txt
+  python-hatchling
+  python-installer
+  python-setuptools
+  python-wheel
+)
+optdepends=(
+  'python-cryptography: for [ocsp]'
+  'python-pyopenssl: for [ocsp]'
+  'python-requests: for [ocsp]'
+  'python-service-identity: for [ocsp]'
+  'python-pykerberos: for [gssapi]'
+  'python-snappy: for [snappy]'
+)
+source=("https://files.pythonhosted.org/packages/source/p/pymongo/pymongo-$pkgver.tar.gz")
+sha256sums=('1bd4321cc63c06954953eae9eb8fb5d9075296b96c0e3ed34ccb91a0dcce31a5')
+
+build() {
+  cd pymongo-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pymongo-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

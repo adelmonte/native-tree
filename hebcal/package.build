@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=hebcal
+pkgver=5.19.0
+pkgrel=1
+pkgdesc="A perpetual Jewish calendar"
+arch=(any)
+url="https://github.com/hebcal/hebcal"
+license=(GPL-2.0-or-later)
+makedepends=('go>=2:1.18' make)
+source=("https://github.com/hebcal/hebcal/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('9e87a0a81c3a55a3153d83da7a72b9c9fadd11654aef7bab0f3b608cd07e096d')
+
+build() {
+  cd "hebcal-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  make all
+}
+
+package() {
+  cd "hebcal-$pkgver"
+  install -Dm755 hebcal -t "$pkgdir/usr/bin"
+  install -Dm644 NEWS.md -t "$pkgdir/usr/share/doc/hebcal"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/hebcal"
+  install -Dm644 hebcal.1 -t "$pkgdir/usr/share/man/man1"
+}

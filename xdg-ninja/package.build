@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=xdg-ninja
+pkgver=0.2.0.2
+pkgrel=1
+pkgdesc="A shell script which checks your \$HOME for unwanted files and directories"
+arch=(any)
+url="https://github.com/b3nj5m1n/xdg-ninja"
+license=(MIT)
+depends=(jq)
+optdepends=('glow: for rendering markdown in the terminal')
+options=('!strip')
+source=("https://github.com/b3nj5m1n/xdg-ninja/archive/v$pkgver/xdg-ninja-$pkgver.tar.gz")
+sha256sums=('6adfe289821b6b5e3778130e0d1fd1851398e3bce51ddeed6c73e3eddcb806c6')
+
+prepare() {
+  cd "xdg-ninja-$pkgver"
+  sed -i Makefile -e s/LICENSE//
+}
+
+package() {
+  cd "xdg-ninja-$pkgver"
+  DESTDIR="$pkgdir" PREFIX=/usr make install
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/xdg-ninja"
+}

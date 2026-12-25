@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=speedtest-go
+pkgver=1.8.3
+pkgrel=1
+pkgdesc="CLI and Go API to Test Internet Speed using speedtest.net"
+arch=(x86_64)
+url="https://github.com/showwin/speedtest-go"
+license=(MIT)
+makedepends=(go)
+source=("https://github.com/showwin/speedtest-go/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('48d01137468da9d419a3940a652803dafd8a6820abcd985b85c9d0c86b417ba3')
+
+prepare() {
+  cd "speedtest-go-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "speedtest-go-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "speedtest-go-$pkgver"
+  go test ./speedtest
+}
+
+package() {
+  cd "speedtest-go-$pkgver"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/speedtest-go/LICENSE"
+  install -Dm755 speedtest-go "$pkgdir/usr/bin/speedtest-go"
+}

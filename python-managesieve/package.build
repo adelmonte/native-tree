@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-managesieve
+pkgver=0.8.1
+pkgrel=1
+pkgdesc="A managesieve client for remotely managing sieve scripts"
+arch=(any)
+url="https://gitlab.com/htgoebel/managesieve"
+license=(GPL-3.0-only PSF-2.0)
+depends=(python)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+  python-sphinx
+  python-sphinx_rtd_theme
+)
+source=("https://files.pythonhosted.org/packages/source/m/managesieve/managesieve-$pkgver.tar.gz")
+sha256sums=('2d5c1ed0f9fa60f200ba821ac5731fbc26ce7d2e0d023a3392b74c3590eafae5')
+
+build() {
+  cd managesieve-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd managesieve-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

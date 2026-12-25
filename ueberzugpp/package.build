@@ -1,0 +1,58 @@
+# Maintainer: adelmonte
+
+pkgname=ueberzugpp
+pkgver=2.9.10
+pkgrel=1
+pkgdesc="Command line utility which allows to display images in the terminal, written in C++"
+arch=(x86_64)
+url="https://github.com/jstkdng/ueberzugpp"
+license=(GPL-3.0-or-later)
+depends=(
+  libglvnd-glx
+  opencv
+  libvips
+  glib2
+  libxcb
+  xcb-util-image
+  libsixel
+  openssl
+  spdlog
+  libglvnd
+  fmt
+  chafa
+  wayland
+  onetbb
+  glibc
+  libgcc
+  libstdc++
+  xcb-util-errors
+)
+makedepends=(
+  cmake
+  cli11
+  nlohmann-json
+  wayland-protocols
+  extra-cmake-modules
+  range-v3
+  git
+)
+provides=(ueberzug)
+conflicts=(ueberzug)
+source=("git+https://github.com/jstkdng/ueberzugpp.git#commit=9eedfdc355653fd80beed0ae1413b6a4dff38309")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S $pkgname \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd $pkgname
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

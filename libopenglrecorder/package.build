@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=libopenglrecorder
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="A library allowing optional async readback OpenGL frame buffer with optional audio recording"
+arch=(x86_64)
+url="https://github.com/Benau/libopenglrecorder"
+license=(BSD-3-Clause)
+depends=(libjpeg-turbo libpulse libvpx openh264)
+makedepends=(git cmake ninja)
+source=("libopenglrecorder::git+https://github.com/Benau/libopenglrecorder.git#commit=c1b81ce26e62fae1aaa086b5cd337cb12361ea3d")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S libopenglrecorder -G Ninja -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DBUILD_WITH_VPX=ON -DBUILD_WITH_H264=ON \
+    -DBUILD_RECORDER_WITH_SOUND=ON -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 libopenglrecorder/LICENSE -t "$pkgdir/usr/share/licenses/libopenglrecorder/"
+}

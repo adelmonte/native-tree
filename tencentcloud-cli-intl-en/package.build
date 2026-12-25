@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=tencentcloud-cli-intl-en
+pkgver=3.1.114.1
+pkgrel=1
+pkgdesc="Tencent Cloud API 3.0 Command Line Interface"
+arch=(any)
+url="https://github.com/TencentCloud/tencentcloud-cli-intl-en"
+license=(Apache-2.0)
+depends=(tencentcloud-sdk-python python python-six python-jmespath)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+  python-hatchling
+)
+conflicts=(tencentcloud-cli)
+source=("tencentcloud-cli-intl-en-$pkgver.tar.gz::https://github.com/TencentCloud/tencentcloud-cli-intl-en/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('4ceb2163e0a1e562a24a7527530a09a671cdd9544a1d7b66b2a54a683daa47bc')
+
+build() {
+  cd "tencentcloud-cli-intl-en-$pkgver"
+  python -m build --wheel --no-isolation
+  printf '%s\n' '#!/bin/bash' "complete -C 'tccli_completer' tccli" > completion.bash
+}
+
+package() {
+  cd "tencentcloud-cli-intl-en-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/tencentcloud-cli-intl-en/LICENSE"
+  install -Dm644 completion.bash "$pkgdir/usr/share/bash-completion/completions/tccli"
+}

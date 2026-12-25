@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=perl-alien-sqlite
+pkgver=1.10
+pkgrel=1
+pkgdesc="Compile the Sqlite library"
+arch=(any)
+url="https://metacpan.org/dist/Alien-sqlite"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(perl perl-alien-build perl-file-find-rule perl-pkgconfig perl-sort-versions)
+checkdepends=(perl-ffi-checklib)
+options=('!emptydirs')
+source=("perl-alien-sqlite-$pkgver.tar.gz::https://cpan.metacpan.org/authors/id/S/SL/SLAFFAN/Alien-sqlite-$pkgver.tar.gz")
+sha256sums=('227b04224a02ffa8f1323a7a6472af0a90a7b70e336b279f6c7c2793dfa507f6')
+
+build() {
+  cd "Alien-sqlite-$pkgver"
+  unset PERL_MM_OPT PERL5LIB PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  perl Makefile.PL NO_PACKLIST=1 NO_PERLLOCAL=1
+  make
+}
+
+check() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "Alien-sqlite-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "Alien-sqlite-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+}

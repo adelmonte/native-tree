@@ -1,0 +1,55 @@
+# Maintainer: adelmonte
+
+pkgname=perl-nvidia-ml-pl
+pkgver=4.304.2
+pkgrel=1
+pkgdesc="Perl bindings to the NVIDIA Management Library NVML"
+arch=(x86_64)
+url="https://metacpan.org/release/nvidia-ml-pl"
+license=(PerlArtistic GPL)
+depends=('perl>=5.32' 'nvidia-utils>=430.34')
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/N/NV/NVBINDING/nvidia-ml-pl-$pkgver.tar.gz")
+sha512sums=('41a6f2198d37b829361adb7ca568dd0b023cb56e78b1f1c88a9ed72b2119d607e7495153663aa620ab6889635830722634b6ea1549f852f99e8f0e9ebf497e01')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/nvidia-ml"
+    sed -i 's+#undef bool+/*#undef bool*/+g' nvml_wrap.c
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd nvidia-ml
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd nvidia-ml
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

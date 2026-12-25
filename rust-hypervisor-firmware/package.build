@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=rust-hypervisor-firmware
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="Rust Hypervisor Firmware"
+arch=(x86_64)
+url="https://github.com/cloud-hypervisor/rust-hypervisor-firmware"
+license=(Apache:2.0)
+makedepends=(rust)
+source=("rust-hypervisor-firmware-$pkgver.tar.gz::https://github.com/cloud-hypervisor/rust-hypervisor-firmware/archive/$pkgver.tar.gz")
+sha512sums=('367c01cae3e93c19b869c9b2af67d23d1d74601741472531f3e77428eb609da805f59512a7e2270b0944e8d39a9ff15f6ab9364a61f5d371153d16e52e48f4d5')
+
+prepare() {
+  cd "rust-hypervisor-firmware-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "rust-hypervisor-firmware-$pkgver"
+  cargo build --offline --locked --release --target x86_64-unknown-none.json -Zbuild-std=core \
+    -Zbuild-std-features=compiler-builtins-mem
+}
+
+package() {
+  install -Dm755 \
+    "$srcdir/rust-hypervisor-firmware-$pkgver/target/x86_64-unknown-none/release/hypervisor-fw" -t \
+    "$pkgdir/usr/lib/rust-hypervisor-firmware/"
+}

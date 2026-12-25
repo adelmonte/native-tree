@@ -11,6 +11,8 @@ license=(
   GPL-2.0-or-later
   LGPL-2.1-or-later
 )
+choices=('systemd: report to systemd and its log'
+         'selinux: SELinux')
 depends=(
   dconf
   gcr
@@ -21,6 +23,8 @@ depends=(
   libgcc
   libgcrypt
   pam
+  $(pick systemd systemd-libs)
+  $(pick selinux libselinux)
 )
 makedepends=(
   docbook-xsl
@@ -51,10 +55,10 @@ prepare() {
 
 build() {
   local meson_options=(
-    -D selinux=disabled
+    -D $(pick selinux selinux=enabled selinux=disabled)
   )
 
-  buildbot-meson -D systemd=disabled $pkgname build "${meson_options[@]}"
+  buildbot-meson -D $(pick systemd systemd=enabled systemd=disabled) $pkgname build "${meson_options[@]}"
   meson compile -C build
 }
 

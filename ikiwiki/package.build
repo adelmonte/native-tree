@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=ikiwiki
+pkgver=3.20260201
+pkgrel=1
+pkgdesc="Wiki compiler"
+arch=(any)
+url="https://ikiwiki.info"
+license=(GPL-2.0-or-later)
+depends=(
+  perl-yaml
+  perl-text-markdown
+  perl-cgi-session
+  perl-cgi-formbuilder
+  perl-timedate
+  perl-html-parser
+  perl-html-scrubber
+  perl-mail-sendmail
+  perl-time-duration
+  perl-uri
+  perl-html-template
+  perl-locale-gettext
+  perl-rpc-xml
+  perl-yaml-libyaml
+)
+backup=(etc/ikiwiki/wikilist)
+source=("http://deb.debian.org/debian/pool/main/i/ikiwiki/ikiwiki_$pkgver.orig.tar.xz")
+sha256sums=('494f8b05cf2e24db8de01b1a00234bd94ec2ecb384221307d91edfd498e9f08e')
+
+build() {
+  cd "ikiwiki-$pkgver"
+  sed -i -e s/sbin/bin/g Makefile.PL
+  perl Makefile.PL PREFIX=/usr INSTALL_BASE= INSTALLDIRS=vendor
+  make PREFIX=/usr
+}
+
+package() {
+  cd "ikiwiki-$pkgver"
+  make install DESTDIR="$pkgdir"
+  find "$pkgdir" -name .packlist -or -name '*.pod' -exec rm '{}' +
+}

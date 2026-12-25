@@ -7,6 +7,7 @@ pkgdesc='Portable Hardware Locality is a portable abstraction of hierarchical ar
 url='https://www.open-mpi.org/projects/hwloc/'
 arch=(x86_64)
 license=('BSD-3-Clause')
+choices=('x11: run on an X server too')
 depends=(
   'glibc'
   'libpciaccess'
@@ -17,6 +18,7 @@ makedepends=(
   'cairo'
   'libxml2'
   libudev
+  $(pick x11 libx11)
 )
 optdepends=(
   'cairo: PDF, Postscript, and PNG export support'
@@ -29,7 +31,7 @@ b2sums=('3af45e8e894feeebfc6457e8da2107c3ee9791d6ad268a78d708e63aebd1a9832a6f9dd
 
 build() {
   cd ${pkgname}-${pkgver}
-  ./configure --without-x \
+  ./configure $(pick x11 '' --without-x) \
     --prefix=/usr \
     --sbindir=/usr/bin \
     --enable-plugins \

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=talos-pilot
+pkgver=0.1.11
+pkgrel=1
+pkgdesc="Talos TUI for real-time node monitoring, log streaming, etcd health, and diagnostics"
+arch=(x86_64)
+url="https://github.com/Handfish/talos-pilot"
+license=(MIT)
+depends=(glibc)
+makedepends=(protobuf git rust)
+source=("git+https://github.com/Handfish/talos-pilot.git#commit=85a2b555d5722cc3bff669afe08d969bb58d0d20")
+sha256sums=('SKIP')
+
+prepare() {
+  cd talos-pilot
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd talos-pilot
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd talos-pilot
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

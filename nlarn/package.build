@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=nlarn
+pkgver=0.8.1
+pkgrel=1
+pkgdesc="A remake of the roguelike game Larn"
+arch=(x86_64)
+url="https://nlarn.github.io"
+license=(GPL-3.0-only)
+depends=(glib2 glibc libgcc ncurses zlib)
+makedepends=(gcc gettext make)
+source=("nlarn-$pkgver.tar.gz::https://github.com/nlarn/nlarn/releases/download/NLarn-$pkgver/nlarn-$pkgver.tar.gz")
+sha256sums=('cee43fe70b8c76546acaa0240f73ee914a3fbf1734780da80a8fa4f334121740')
+
+build() {
+  cd "nlarn-$pkgver"
+  make config=release
+}
+
+package() {
+  cd "nlarn-$pkgver"
+  install -Dm755 nlarn "$pkgdir/usr/bin/nlarn"
+  install -Dm755 lib/fortune* lib/maze lib/nlarn.hlp* lib/nlarn.msg* -t "$pkgdir/usr/share/nlarn"
+  install -Dm755 README.md Changelog.md lib/maze_doc.txt -t "$pkgdir/usr/share/doc/nlarn"
+  install -Dm755 LICENSE "$pkgdir/usr/share/licenses/nlarn/LICENSE"
+}

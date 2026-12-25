@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=mle
+pkgver=1.8.1
+pkgrel=1
+pkgdesc="Flexible terminal-based text editor"
+arch=(x86_64)
+url="https://github.com/adsr/mle"
+license=(Apache)
+depends=(pcre2 lua54)
+makedepends=(uthash)
+conflicts=(mle-git)
+source=("mle-$pkgver.tar.gz::https://github.com/adsr/mle/archive/v$pkgver.tar.gz")
+b2sums=('7248ab752fc5eeff9df09bedb79958123593798f7ba64f7615f481270f3d27f1de563587ae716849ba0e86e7937eb8a7fc9fecde0f104db1360141ba9e25afd9')
+
+build() {
+  cd "mle-$pkgver"
+  make prefix=/usr
+}
+
+check() {
+  cd "mle-$pkgver"
+  make test
+}
+
+package() {
+  cd "mle-$pkgver"
+  make prefix=/usr DESTDIR="$pkgdir" install
+  install -Dm644 mle.1 "$pkgdir/usr/share/man/man1/mle.1"
+}

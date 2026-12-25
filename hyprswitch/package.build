@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=hyprswitch
+pkgver=6.1.1
+pkgrel=1
+pkgdesc="A CLI/GUI that allows switching between windows in Hyprland"
+arch=(any)
+url="https://github.com/egnrse/hyprswitch/"
+license=(MIT)
+depends=(hyprland gtk4-layer-shell gtk4)
+makedepends=(cargo)
+backup=(etc/default/hyprswitch)
+source=("hyprswitch-$pkgver.tar.gz::https://github.com/egnrse/hyprswitch/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('1b69eb62de6664a238334497a2c388ef293b7910600cb4ac34f95c57fdf0b936')
+
+prepare() {
+  cd "hyprswitch-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  cd "hyprswitch-$pkgver"
+  cargo build --frozen --release
+}
+
+package() {
+  export CARGO_TARGET_DIR=target
+  cd "hyprswitch-$pkgver"
+  install -Dm755 ./target/release/hyprswitch -t "$pkgdir/usr/bin/"
+  install -Dm644 ./assets/hyprswitch-args "$pkgdir/etc/default/hyprswitch"
+}

@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=python-fakeredis
+pkgver=2.41.0
+pkgrel=1
+pkgdesc="Fake implementation of redis API (redis-py) for testing purposes"
+arch=(any)
+url="https://github.com/dsoftwareinc/fakeredis-py"
+license=(BSD-3-Clause)
+depends=(python-redis python-sortedcontainers)
+makedepends=(
+  python-build
+  python-installer
+  python-wheel
+  python-hatchling
+  python-lupa
+  python-packaging
+)
+optdepends=(
+  'python-packaging: for aioredis support'
+  'python-lupa: for lua scripting support'
+)
+source=("https://files.pythonhosted.org/packages/source/f/fakeredis/fakeredis-$pkgver.tar.gz")
+sha256sums=('a10d97197e6c6e9e98affc10abba9fb0efa9bc5671bbc425dca7f47063c2c577')
+
+build() {
+  cd fakeredis-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd fakeredis-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

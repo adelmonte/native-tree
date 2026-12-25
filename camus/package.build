@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=camus
+pkgver=1.0.2
+pkgrel=1
+pkgdesc="A scalable program for inferring level-1 phylogenetic networks"
+arch=(x86_64)
+url="https://github.com/jsdoublel/camus"
+license=(MIT)
+makedepends=('go>=1.25')
+source=("camus-$pkgver.tar.gz::https://github.com/jsdoublel/camus/archive/v$pkgver.tar.gz")
+sha256sums=('e9b2913a621dccb9f68269bce136c52f58175f39f5879d4eab0f93fc873a1b56')
+
+prepare() {
+  cd "camus-$pkgver"
+  GOPATH="$srcdir/gopath" GOFLAGS=-modcacherw go mod download
+}
+
+build() {
+  cd "camus-$pkgver"
+  export CGO_ENABLED=0
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  go build -ldflags="-X main.Version=v$pkgver" -o camus .
+}
+
+package() {
+  cd "camus-$pkgver"
+  install -Dm755 camus "$pkgdir/usr/bin/camus"
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/camus/LICENSE.txt"
+}

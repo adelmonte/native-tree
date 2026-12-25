@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=libtrash
+pkgver=3.9
+pkgrel=1
+pkgdesc="A shared, preloaded library that implements a trash can under Linux"
+arch=(x86_64)
+url="http://pages.stern.nyu.edu/~marriaga/software/libtrash/"
+license=(GPL-2.0-or-later)
+depends=(glibc)
+makedepends=(autoconf)
+source=("libtrash-$pkgver.tar.gz::https://github.com/pete4abw/libtrash/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('85e8c0299d85c993ec8b5048c33d87b097cb2005dce9364c019fb6759ede0088')
+
+prepare() {
+  cd "libtrash-$pkgver"
+  NOCONFIGURE=1 ./autogen.sh
+}
+
+build() {
+  cd "libtrash-$pkgver"
+  ./configure --prefix=/usr --sysconfdir=/etc --disable-static --enable-shared
+  make
+}
+
+package() {
+  cd "libtrash-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=aws-rotate-key
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="Easily rotate your AWS access key. 🔑"
+arch=(x86_64)
+url="https://github.com/stefansundin/aws-rotate-key"
+license=(MIT)
+makedepends=(go)
+source=("https://github.com/stefansundin/aws-rotate-key/archive/v$pkgver.tar.gz")
+sha256sums=('91568ad7aeb849454ac066c44303e2b97e158dc094a90af43c8c9b3dc5cc4ed7')
+
+prepare() {
+  cd "aws-rotate-key-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "aws-rotate-key-$pkgver"
+  go build '-ldflags=-s -w' -trimpath
+}
+
+package() {
+  cd "aws-rotate-key-$pkgver"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/aws-rotate-key/LICENSE"
+  install -Dm755 aws-rotate-key "$pkgdir/usr/bin/aws-rotate-key"
+}

@@ -1,0 +1,165 @@
+# Maintainer: adelmonte
+
+pkgname=jellyfin-ffmpeg
+epoch=1
+pkgver=8.1.3p2
+pkgrel=1
+pkgdesc='Jellyfin fork of ffmpeg'
+arch=(x86_64)
+url='https://github.com/jellyfin/jellyfin-ffmpeg'
+license=(GPL-3.0-only)
+choices=('x11: run on an X server'
+         '+vaapi: video decoding on the GPU through VA-API'
+         '+vulkan: draw with Vulkan'
+         '+opencl: compute with OpenCL'
+         '+cuda: compute with CUDA on Nvidia GPUs'
+         'doc: its documentation'
+         '+webp: WebP pictures'
+         '+vorbis: Vorbis sound'
+         '+opus: Opus sound'
+         '+mp3: MP3 sound'
+         '+bluray: Blu-ray discs'
+         '+x264: write H.264 video'
+         '+x265: write H.265 video'
+         'sdl: SDL')
+depends=(
+  glibc
+  alsa-lib
+  bzip2
+  fontconfig
+  fribidi
+  gmp
+  gnutls
+  $(pick mp3 lame)
+  libass.so
+  $(pick bluray libbluray.so)
+  chromaprint libchromaprint.so
+  libdav1d.so
+  libdrm
+  libfreetype.so
+  libgcc_s.so
+  libopenmpt.so
+  libplacebo.so
+  libtheora
+  $(pick vaapi libva.so)
+  $(pick vaapi libva-drm.so)
+  libvdpau
+  libvorbis libvorbisenc.so
+  $(pick vorbis libvorbis.so)
+  libvpx libvpx.so
+  $(pick webp libwebp)
+  libx11
+  $(pick x264 libx264.so)
+  $(pick x265 libx265.so)
+  libxext
+  libxml2
+  libzimg.so
+  $(pick opencl ocl-icd)
+  onevpl
+  $(pick opus opus)
+  $(pick vulkan shaderc)
+  sndio
+  srt
+  svt-av1
+  $(pick vulkan vulkan-icd-loader)
+  xz
+  zlib
+  zvbi
+  $(pick sdl sdl2)
+)
+makedepends=(
+  git
+  nasm
+  clang
+  $(pick cuda ffnvcodec-headers)
+  amf-headers
+  $(pick opencl opencl-headers)
+  $(pick vulkan vulkan-headers)
+  $(pick doc gtk-doc)
+)
+optdepends=(
+  'intel-media-driver: for Intel VAAPI support (Broadwell and newer)'
+  'intel-media-sdk: for Intel Quick Sync Video'
+  'onevpl-intel-gpu: for Intel Quick Sync Video (Alder Lake and newer)'
+  'intel-compute-runtime: for Intel OpenCL runtime based tonemapping'
+  'libva-intel-driver: for Intel legacy VAAPI support (Comet Lake and older)'
+  'libva-mesa-driver: for AMD VAAPI support'
+  'nvidia-utils: for Nvidia NVDEC/NVENC support'
+  'opencl-amd: for AMD OpenCL runtime based Tonemapping'
+  'vulkan-radeon: for AMD RADV Vulkan support'
+  'vulkan-intel: for Intel ANV Vulkan support'
+)
+options=(!lto)
+source=("$pkgname::git+$url#tag=v${pkgver/p/-}")
+sha512sums=('0e5fca81cfbfea2440c72719e8155e50fb4aa6b9aae0dc334c5cdd0cbe693b8cfbb9ab94f6f8f156acd819c88daecec774cfa0d87b8ad928823b44a4370bf9af')
+b2sums=('9d6b289e25bfae5e16ad6fe4929c781edca01be77420461af1a20f23ce0c6f00ddab252aa14b1c43c327b0f87cf6354a76278976bc290ce263fd5f50497a42c5')
+
+prepare() {
+  cd "$pkgname"
+
+  # apply jellyfin patches to ffmpeg
+  for i in debian/patches/*.patch; do
+    patch -p1 -i "$i"
+  done
+}
+
+build() {
+  cd "$pkgname"
+
+  ./configure \
+    --prefix="/usr/lib/jellyfin-ffmpeg" \
+    --target-os=linux \
+    --extra-version=Jellyfin \
+    $(pick doc --enable-doc --disable-doc) \
+    --disable-ffplay \
+    --disable-shared \
+    --disable-libxcb \
+    $(pick sdl --enable-sdl2 --disable-sdl2) \
+    $(pick x11 --enable-xlib --disable-xlib) \
+    --enable-gpl \
+    --enable-version3 \
+    --enable-static \
+    --enable-gmp \
+    --enable-gnutls \
+    --enable-chromaprint \
+    --enable-libfontconfig \
+    --enable-libass \
+    $(pick bluray --enable-libbluray --disable-libbluray) \
+    --enable-libdrm \
+    --enable-libfreetype \
+    --enable-libfribidi \
+    $(pick mp3 --enable-libmp3lame --disable-libmp3lame) \
+    $(pick opus --enable-libopus --disable-libopus) \
+    --enable-libopenmpt \
+    --enable-libtheora \
+    $(pick vorbis --enable-libvorbis --disable-libvorbis) \
+    --enable-libdav1d \
+    --enable-libsvtav1 \
+    $(pick webp --enable-libwebp --disable-libwebp) \
+    --enable-libvpx \
+    $(pick x264 --enable-libx264 --disable-libx264) \
+    $(pick x265 --enable-libx265 --disable-libx265) \
+    --enable-libzvbi \
+    --enable-libzimg \
+    --enable-libshaderc \
+    --enable-libplacebo \
+    $(pick vulkan --enable-vulkan --disable-vulkan) \
+    $(pick opencl --enable-opencl --disable-opencl) \
+    $(pick vaapi --enable-vaapi --disable-vaapi) \
+    --enable-amf \
+    --enable-libvpl \
+    --enable-ffnvcodec \
+    $(pick cuda --enable-cuda --disable-cuda) \
+    --enable-cuda-llvm \
+    $(pick cuda --enable-cuvid --disable-cuvid) \
+    $(pick cuda --enable-nvdec --disable-nvdec) \
+    $(pick cuda --enable-nvenc --disable-nvenc)
+
+  make
+}
+
+package() {
+  cd "$pkgname"
+
+  install -vDm755 -t "$pkgdir/usr/lib/$pkgname" ff{mpeg,probe}
+}

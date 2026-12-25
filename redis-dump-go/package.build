@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=redis-dump-go
+pkgver=0.8.2
+pkgrel=1
+pkgdesc="Dump Redis keys to a file in RESP format using multiple connections"
+arch=(x86_64)
+url="https://github.com/yannh/redis-dump-go"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/yannh/redis-dump-go.git#commit=6070ce3843652bd7597305d79e3b1d1cc21a8fb7")
+sha256sums=('SKIP')
+
+build() {
+  cd redis-dump-go
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=vendor -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd redis-dump-go
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=chuncord
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="CLI tool for uploading large files to Discord in parts using webhooks"
+arch=(x86_64)
+url="https://git.lemonsh.moe/lemon/chuncord"
+license=(custom:EUPLv1.2)
+makedepends=(cargo)
+source=("chuncord-$pkgver.tar.gz::https://git.lemonsh.moe/lemon/chuncord/archive/$pkgver.tar.gz")
+sha256sums=('2866a4f1557ed36ec618cdb25e0def81441969cb6464b7ae1e0f44880e76e192')
+
+prepare() {
+  cd chuncord
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  cd chuncord
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  install -Dm644 chuncord/LICENSE -t "$pkgdir/usr/share/licenses/chuncord/"
+  install -Dm755 chuncord/target/release/chuncord "$pkgdir/usr/bin/chuncord"
+}

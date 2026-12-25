@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=mdwatch
+pkgver=0.2.10
+pkgrel=1
+pkgdesc="A simple CLI tool to live-preview Markdown files in your browser"
+arch=(x86_64)
+url="https://github.com/vimlinuz/mdwatch"
+license=(MIT)
+depends=(libgcc)
+makedepends=(cargo)
+provides=('mdwatch=0.2.10')
+source=("mdwatch-$pkgver.zip::https://github.com/vimlinuz/mdwatch/archive/refs/tags/v$pkgver.zip")
+sha256sums=('17f1d1a2bca12444ce4c28f70ba77b6df7247003de30091cdc0570c83257fb21')
+
+prepare() {
+  cd "mdwatch-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "mdwatch-$pkgver"
+  cargo build --frozen --release
+}
+
+check() {
+  cd "mdwatch-$pkgver"
+  cargo test --frozen --release
+}
+
+package() {
+  cd "mdwatch-$pkgver"
+  install -Dm755 target/release/mdwatch "$pkgdir/usr/bin/mdwatch"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/mdwatch/LICENSE"
+}

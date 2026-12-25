@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=plann
+pkgver=1.1.1
+pkgrel=1
+pkgdesc="plann is a caldav client for calendar and task management"
+arch=(any)
+url="https://github.com/tobixen/plann"
+license=(GPL)
+depends=(
+  python
+  python-caldav
+  python-click
+  python-yaml
+  python-sortedcontainers
+  python-dateparser
+  python-icalendar
+)
+makedepends=(
+  python-build
+  python-installer
+  python-pytest
+  python-hatchling
+  python-hatch-vcs
+  python-wheel
+  xandikos
+)
+source=("https://github.com/tobixen/plann/archive/v$pkgver.tar.gz")
+sha256sums=('4413966bbfc269f8aa966d3b0894647e152da5b8124a07ad21fb08714508e7ff')
+
+build() {
+  cd "plann-$pkgver"
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  cd "plann-$pkgver"
+  pytest --ignore=tests/test_functional.py
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  cd "plann-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

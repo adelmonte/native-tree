@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=umbriel-vram-booster
+pkgver=0.4.4
+pkgrel=1
+pkgdesc="Dynamic VRAM prioritization for the Umbriel compositor via Linux dmem cgroups"
+arch=(x86_64)
+url="https://github.com/sachesi/umbriel-vram-booster"
+license=(GPL-3.0-or-later)
+depends=(dmemcg-booster libgcc glibc)
+makedepends=(cargo)
+optdepends=('umbriel-git: the compositor it works with')
+source=("umbriel-vram-booster-$pkgver.tar.gz::https://github.com/sachesi/umbriel-vram-booster/archive/v$pkgver/umbriel-vram-booster-$pkgver.tar.gz")
+sha256sums=('f7147f99056ef73b0bf3bb30eb6f0ea989d96a708dab4cf8f24a86ba81581a9d')
+
+prepare() {
+  cd "umbriel-vram-booster-$pkgver/daemon"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "umbriel-vram-booster-$pkgver/daemon"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  cd "umbriel-vram-booster-$pkgver/daemon"
+  export CARGO_TARGET_DIR=target
+  cargo test --frozen
+}
+
+package() {
+  cd "umbriel-vram-booster-$pkgver"
+  install -Dm755 daemon/target/release/umbriel-vram-booster -t "$pkgdir/usr/lib/umbriel-vram-booster"
+  install -Dm755 daemon/target/release/umbriel-vram-boosterctl -t "$pkgdir/usr/bin"
+}

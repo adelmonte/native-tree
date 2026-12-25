@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=re-intentbuilderc
+pkgver=1.0.2
+pkgrel=1
+pkgdesc="Open reimplementation of Apple's intentbuilderc"
+arch=(x86_64)
+url="https://codeberg.org/viraptor/re-intentbuilderc"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://codeberg.org/viraptor/re-intentbuilderc.git#commit=a653e687feab28534643dde771d358fe8ce13ddc")
+sha256sums=('SKIP')
+
+prepare() {
+  cd re-intentbuilderc
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd re-intentbuilderc
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd re-intentbuilderc
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

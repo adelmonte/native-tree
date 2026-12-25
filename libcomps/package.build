@@ -1,0 +1,56 @@
+# Maintainer: adelmonte
+
+pkgbase=libcomps
+pkgname=(
+  libcomps
+)
+pkgver=0.1.25
+pkgrel=1
+pkgdesc="Comps XML file manipulation library"
+arch=(x86_64)
+url="https://github.com/rpm-software-management/$pkgbase"
+license=('GPL-2.0-or-later')
+depends=('expat' 'glibc' 'libxml2' 'zlib')
+makedepends=('cmake' 'python' 'python-setuptools' 'python-sphinx')
+checkdepends=('check')
+source=(
+  "$url/archive/$pkgver/$pkgbase-$pkgver.tar.gz"
+)
+sha256sums=('64f9e7825d3f560d382869fdc46f9bfb033f2e765597db0df4d79fcc374ed10d')
+
+prepare() {
+  cd "$pkgbase-$pkgver"
+}
+
+build() {
+  cd "$pkgbase-$pkgver"
+
+  cmake -B build -S libcomps \
+        -DCMAKE_BUILD_TYPE=None \
+        -DCMAKE_C_FLAGS_RELEASE='-DNDEBUG' \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_INSTALL_LIBDIR=lib \
+        -DENABLE_DOCS=OFF \
+        -Wno-dev
+
+  make -C build
+
+  make -C build pydocs
+}
+
+check() {
+  cd "$pkgbase-$pkgver"
+
+  make -C build test
+  make -C build pytest
+}
+
+package_libcomps() {
+  optdepends=('python: for python bindings')
+
+  cd "$pkgbase-$pkgver"
+
+  make -C build DESTDIR="$pkgdir/" install
+
+  install -Dp -m644 README.md  "$pkgdir/usr/share/doc/$pkgbase/README.md"
+}

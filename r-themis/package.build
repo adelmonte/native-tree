@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgname=r-themis
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="Extra Recipes Steps for Dealing with Unbalanced Data"
+arch=(any)
+url="https://cran.r-project.org/package=themis"
+license=(MIT)
+depends=(
+  r-cli
+  r-dplyr
+  r-generics
+  r-glue
+  r-gower
+  r-hardhat
+  r-lifecycle
+  r-purrr
+  r-rann
+  r-recipes
+  r-rlang
+  r-rose
+  r-tibble
+  r-vctrs
+  r-withr
+)
+optdepends=(r-covr r-dials r-ggplot2 r-kernlab r-modeldata r-philentropy r-testthat)
+source=(
+  "https://cran.r-project.org/src/contrib/themis_$pkgver.tar.gz"
+  "themis-update-snapshots-1.patch::https://github.com/tidymodels/themis/commit/c9bdc843f3c299e668f1b41dee1d1f11deceb4ba.patch"
+  "themis-update-snapshots-2.patch::https://github.com/tidymodels/themis/pull/147.patch"
+)
+b2sums=(
+  '529596c3a0af4eb748abfee63c2b4a0e10378b3fa5738023adba5b25b372a17a1e09ecf15800986b6fe04aabc00b1105b360db1ec0dc28529880ca74601086c8'
+  '533298a04a60962952db9ed1e4df10d1c0e047d2ae9b67a8461aeca83c424e4c0c4ef39c3b4eb5af1da59e3e3bdf6ec90ebfce4e271ad48908498b26cd3756db'
+  'ca1ae6a57fc679538fe04462e6ae4bd748b24c868150bea955109d633410e76b7714b3db06b28515c214f63506f42c4c242ee7224e82b67c78b759ceacee5c06'
+)
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build themis
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/themis "$pkgdir/usr/lib/R/library"
+  install -d "$pkgdir/usr/share/licenses/r-themis"
+  ln -s /usr/lib/R/library/themis/LICENSE "$pkgdir/usr/share/licenses/r-themis"
+}

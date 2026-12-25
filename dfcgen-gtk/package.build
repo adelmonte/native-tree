@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=dfcgen-gtk
+pkgver=0.6
+pkgrel=1
+pkgdesc="A free tool for the design of time-discrete (digital) filters/systems."
+arch=(x86_64)
+url="http://dfcgen.rho62.de/"
+license=(GPLv2)
+depends=(gtk3 gsl)
+source=("http://www.dfcgen.de/dfcgen-gtk/dfcgen-gtk-0.5.tar.gz")
+sha512sums=('5d1f807a8894d6fc8acab40e0132281d4b961dd3403fbdcda4f9a3cd0130ae0289b897d29d3a231bf1cfa21039d2b842a6389feaece4996aae7470f8ce923929')
+
+build() {
+  cd "dfcgen-gtk-$pkgver"
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd "dfcgen-gtk-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -d "$pkgdir/usr/share/applications"
+  install -d "$pkgdir/usr/share/icons/hicolor/64x64/apps"
+  install -Dm644 "$srcdir/dfcgen-gtk-$pkgver/dist/debian/dfcgen-gtk.desktop" "$pkgdir/usr/share/applications"
+  install -Dm644 "$srcdir/dfcgen-gtk-$pkgver/dist/debian/dfcgen-gtk.png" \
+    "$pkgdir/usr/share/icons/hicolor/64x64/apps"
+}

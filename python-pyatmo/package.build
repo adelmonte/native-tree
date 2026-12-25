@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyatmo
+pkgver=9.9.1
+pkgrel=1
+pkgdesc="Simple API to access Netatmo weather station data"
+arch=(any)
+url="https://github.com/jabesq-org/pyatmo"
+license=(MIT)
+depends=(
+  python
+  python-aiohttp
+  python-oauthlib
+  python-requests
+  python-requests-oauthlib
+  python-tenacity
+)
+makedepends=(python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/jabesq-org/pyatmo.git#commit=2a8070466eb127c4c9f4e710848b9497f5998dd7")
+sha256sums=('SKIP')
+
+build() {
+  cd pyatmo
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pyatmo
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

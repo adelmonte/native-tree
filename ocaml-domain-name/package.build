@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=ocaml-domain-name
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="RFC 1035 Internet domain names"
+arch=(x86_64)
+url="https://github.com/hannesm/domain-name"
+license=(ISC)
+depends=(ocaml)
+makedepends=(dune)
+checkdepends=(ocaml-alcotest)
+options=('!strip')
+source=("ocaml-domain-name-$pkgver.tbz::https://github.com/hannesm/domain-name/releases/download/v$pkgver/domain-name-$pkgver.tbz")
+sha256sums=('9ec7ae2c22772c150b84cfa3f21d9bf25fae14a796f31e20df52d86f46499d89')
+
+build() {
+  cd "domain-name-$pkgver"
+  dune build --verbose -p domain-name
+}
+
+check() {
+  cd "domain-name-$pkgver"
+  dune runtest --verbose
+}
+
+package() {
+  cd "domain-name-$pkgver"
+  DESTDIR="$pkgdir" dune install --prefix /usr --libdir /usr/lib/ocaml --docdir /usr/share/doc
+  mv "$pkgdir/usr/share/doc/domain-name" "$pkgdir/usr/share/doc/ocaml-domain-name"
+  install -d "$pkgdir/usr/share/licenses/ocaml-domain-name"
+  mv "$pkgdir/usr/share/doc/ocaml-domain-name/LICENSE.md" "$pkgdir/usr/share/licenses/ocaml-domain-name"
+}

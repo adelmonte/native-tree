@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=broom
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Interactive CLI tool for managing local git branches"
+arch=(x86_64)
+url="https://github.com/a-camarillo/broom"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/a-camarillo/broom.git#commit=cab84d2a088eec34dabdf95eda4f628f03951492")
+sha256sums=('SKIP')
+
+prepare() {
+  cd broom
+  go mod download -modcacherw
+}
+
+build() {
+  cd broom
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd broom
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

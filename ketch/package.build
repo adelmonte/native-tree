@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=ketch
+pkgver=0.14.0.r1.obscura.1
+pkgrel=1
+pkgdesc="Fast, stateless CLI for web search, code search, library docs, and scraping"
+arch=(x86_64)
+url="https://github.com/Algorant/ketch"
+license=(MIT)
+makedepends=(go)
+optdepends=(
+  'obscura-browser-bin: lightweight rendered-page fallback for JavaScript pages and suitable HTTP 403 responses'
+  'chromium: optional full browser renderer for layout-dependent pages'
+  'github-cli: GitHub code search authentication via gh auth token'
+)
+source=("ketch-$pkgver.tar.gz::https://github.com/Algorant/ketch/archive/refs/tags/v0.14.0-obscura.1.tar.gz")
+sha256sums=('4ae9674b262534e3349c0c198fb23d526a9c415cea8ac804e0efe86604b87fb4')
+
+prepare() {
+  cd ketch-0.14.0-obscura.1
+  go mod download -modcacherw
+}
+
+build() {
+  cd ketch-0.14.0-obscura.1
+  export CGO_ENABLED=1
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  go build -ldflags \
+    "-linkmode external -extldflags '$LDFLAGS' -X github.com/1broseidon/ketch/cmd.version=v0.14.0-obscura.1" \
+    -o ketch .
+}
+
+check() {
+  export CGO_ENABLED=1
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  cd ketch-0.14.0-obscura.1
+  go test ./...
+}
+
+package() {
+  cd ketch-0.14.0-obscura.1
+  install -Dm755 ketch "$pkgdir/usr/bin/ketch"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ketch/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ketch/README.md"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/ketch/CHANGELOG.md"
+}

@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=python-gflanguages
+pkgver=0.7.12
+pkgrel=1
+epoch=1
+pkgdesc="API for evaluating language support in the Google Fonts collection"
+arch=(any)
+url="https://github.com/googlefonts/gflanguages"
+license=(Apache-2.0)
+depends=(python python-gfmetadata)
+makedepends=(python-build python-installer python-wheel python-setuptools-scm)
+checkdepends=(
+  python-filelock
+  python-pytest
+  python-regex
+  python-uharfbuzz
+  python-youseedee
+)
+source=("https://files.pythonhosted.org/packages/source/g/gflanguages/gflanguages-$pkgver.tar.gz")
+sha256sums=('de7f40e4e6ce453b9745b6ad2a166c59cb37ec86fd78f130847e31e716a289ad')
+
+build() {
+  cd "gflanguages-$pkgver"
+  python -m build -wn
+}
+
+check() {
+  cd "gflanguages-$pkgver"
+  PYTHONPATH=Lib pytest
+}
+
+package() {
+  cd "gflanguages-$pkgver"
+  python -m installer -d "$pkgdir" dist/*.whl
+}

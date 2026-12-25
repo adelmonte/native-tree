@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-rerunfailures
+pkgver=16.7
+pkgrel=1
+pkgdesc="A plugin for py.test that re-runs failed tests to eliminate intermittent failures"
+arch=(any)
+url="https://github.com/pytest-dev/pytest-rerunfailures/"
+license=(MPL-2.0)
+depends=(python python-packaging python-pytest)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=('python-pytest-xdist: for recovering from crashes')
+source=("https://files.pythonhosted.org/packages/source/p/pytest-rerunfailures/pytest_rerunfailures-$pkgver.tar.gz")
+sha256sums=('6956ddfb65ca1d07e7e3d99e2c5359d82300f4cb062e6049563bd2c106f72d5c')
+
+build() {
+  cd pytest_rerunfailures-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pytest_rerunfailures-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

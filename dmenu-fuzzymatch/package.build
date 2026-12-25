@@ -1,0 +1,51 @@
+# Maintainer: adelmonte
+
+pkgname=dmenu-fuzzymatch
+pkgver=5.3
+pkgrel=1
+pkgdesc="Generic menu for X with fuzzymatch patch"
+arch=(x86_64)
+url="https://tools.suckless.org/dmenu/"
+license=(MIT)
+depends=(
+  sh
+  glibc
+  coreutils
+  libx11
+  libxinerama
+  libxft
+  freetype2
+  fontconfig
+  libfontconfig.so
+)
+makedepends=(git)
+provides=(dmenu)
+conflicts=(dmenu)
+source=(
+  "git+https://git.suckless.org/dmenu#tag=$pkgver"
+  "https://tools.suckless.org/dmenu/patches/fuzzymatch/dmenu-fuzzymatch-$pkgver.diff"
+)
+b2sums=(
+  '6da7112a8975c152038f7694f1a658674f92c2d5a9340f97e8b64430a2fce612c87effd361078b66ce77510d6bb6478c47ea3b1d6ee0adfafa1e8c0d62f1adb5'
+  'c9f36a394d240c6f193bdbb3574f6c84025cf5a8f57f6cbc909b9909837e360e9275da55cbdab61d8afea90355702c5e984e946268c7b5dc260f6d1aad373ab5'
+)
+
+prepare() {
+  cd dmenu
+  echo "CPPFLAGS+=$CPPFLAGS" >> config.mk
+  echo "CFLAGS+=$CFLAGS" >> config.mk
+  echo "LDFLAGS+=$LDFLAGS" >> config.mk
+  cp "$srcdir/dmenu-fuzzymatch-$pkgver.diff" .
+  git apply "dmenu-fuzzymatch-$pkgver.diff"
+}
+
+build() {
+  cd dmenu
+  make X11INC=/usr/include/X11 X11LIB=/usr/lib/X11 FREETYPEINC=/usr/include/freetype2
+}
+
+package() {
+  cd dmenu
+  make PREFIX=/usr DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/dmenu-fuzzymatch"
+}

@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgname=perl-config-ini-reader-ordered
+pkgver=0.022
+pkgrel=1
+pkgdesc=".ini-file parser that returns sections in order"
+arch=(any)
+url="https://metacpan.org/release/Config-INI-Reader-Ordered"
+license=(PerlArtistic GPL)
+depends=('perl-config-ini>=0' 'perl>=5.012')
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/R/RJ/RJBS/Config-INI-Reader-Ordered-$pkgver.tar.gz")
+sha512sums=('027e66e76ab4b7857b8aa85de740f614a56a958262de664c2dd8d58890f839799d5433c6699eeb38eb4f72d0111d0df55df05201e3a360a4775ddd0bf4d3a1d7')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Config-INI-Reader-Ordered-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Config-INI-Reader-Ordered-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "Config-INI-Reader-Ordered-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

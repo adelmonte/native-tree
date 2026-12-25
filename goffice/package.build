@@ -7,6 +7,8 @@ pkgdesc='A GLib/GTK set of document-centric objects and utilities library'
 arch=(x86_64)
 url='https://gitlab.gnome.org/GNOME/goffice'
 license=('GPL-2.0-only OR GPL-3.0-only')
+choices=('+doc: its documentation'
+         '+introspection: use from other languages, through GObject introspection')
 depends=(
   at-spi2-core
   cairo
@@ -25,8 +27,8 @@ depends=(
 makedepends=(
   git
   glib2-devel
-  gobject-introspection
-  gtk-doc
+  $(pick introspection gobject-introspection)
+  $(pick doc gtk-doc)
   intltool
 )
 source=("git+https://gitlab.gnome.org/GNOME/goffice.git#tag=GOFFICE_${pkgver//./_}")
@@ -43,8 +45,8 @@ build() {
     --prefix=/usr \
     --sysconfdir=/etc \
     --localstatedir=/var \
-    --enable-introspection \
-    --enable-gtk-doc
+    $(pick introspection --enable-introspection --disable-introspection) \
+    $(pick doc --enable-gtk-doc --disable-gtk-doc)
   sed -i -e 's/ -shared / -Wl,-O1,--as-needed\0/g' libtool
   make
 }

@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=ramalama
+pkgver=0.26.0
+pkgrel=1
+pkgdesc="Simple local AI using OCI containers"
+arch=(any)
+url="https://github.com/containers/ramalama"
+license=(MIT)
+depends=(python-argcomplete python-jsonschema python-jinja python-yaml)
+makedepends=(python-build python-installer python-wheel python-setuptools)
+source=("https://files.pythonhosted.org/packages/source/r/ramalama/ramalama-$pkgver.tar.gz")
+sha256sums=('616a33f35fbd9bb731ffb82fff25ac055c91f1c665f688d19536ce58b1b8a3a4')
+
+build() {
+  cd ramalama-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd ramalama-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 completions/bash-completion/completions/ramalama "$pkgdir"/usr/share/bash-completion/completions/ramalama
+  install -Dm644 completions/fish/vendor_completions.d/ramalama.fish "$pkgdir"/usr/share/fish/vendor_completions.d/ramalama.fish
+  install -Dm644 completions/zsh/site-functions/_ramalama "$pkgdir"/usr/share/zsh/site-functions/_ramalama
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

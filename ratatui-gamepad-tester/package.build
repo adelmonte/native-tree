@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=ratatui-gamepad-tester
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="TUI app for visualizing gamepad input"
+arch=(x86_64)
+url="https://github.com/sermuns/ratatui-gamepad-tester"
+license=(GPL-3.0)
+makedepends=(cargo)
+conflicts=(ratatui-gamepad-tester-git ratatui-gamepad-tester-bin)
+source=("ratatui-gamepad-tester-$pkgver.tar.gz::https://github.com/sermuns/ratatui-gamepad-tester/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('5c6c904be06a74d46f91997bbac65207d7177a5683495e27035f5a387899aa9b')
+
+prepare() {
+  cd "ratatui-gamepad-tester-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "ratatui-gamepad-tester-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "ratatui-gamepad-tester-$pkgver"
+  install -Dm755 target/release/ratatui-gamepad-tester "$pkgdir/usr/bin/ratatui-gamepad-tester"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/ratatui-gamepad-tester/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/ratatui-gamepad-tester/"
+}

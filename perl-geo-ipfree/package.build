@@ -1,0 +1,59 @@
+# Maintainer: adelmonte
+
+pkgname=perl-geo-ipfree
+pkgver=1.160000
+pkgrel=1
+pkgdesc="Geo::IPfree - Look up the country of an IPv4 address"
+arch=(any)
+url="https://metacpan.org/release/Geo-IPfree"
+license=(PerlArtistic GPL)
+depends=('perl>=5.008')
+checkdepends=(
+  'perl-test2-plugin-nowarnings>=0'
+  'perl-test2-suite>=0'
+  'perl-test2-tools-explain>=0'
+)
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/A/AT/ATOOMIC/Geo-IPfree-$pkgver.tar.gz")
+sha512sums=('7193d9c1895f99d41b4d15c1f11e8deeb729f4143eeb1a0b7aa8a2fe8e92e281c2208a5756f7d3da14983fd27fb9631e4cf897a967f04285e7b7394ca26d4945')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Geo-IPfree-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Geo-IPfree-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "Geo-IPfree-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

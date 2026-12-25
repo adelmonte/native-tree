@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=oxideclaw-bin
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Single-binary coding agent: zero-setup codebase index, cost-aware model routing, worktree agents, auto-fix loop, voice cloning. Claude, Ollama, OpenAI-compatible."
+arch=(x86_64)
+url="https://github.com/ForkedInTime/OxideClaw"
+license=(Apache-2.0)
+optdepends=(
+  'ollama: run local models offline'
+  'bubblewrap: sandboxed shell execution'
+  'firejail: alternative sandbox backend'
+)
+provides=(oxideclaw)
+conflicts=(oxideclaw)
+options=('!strip')
+noextract=(oxideclaw-0.4.0-x86_64)
+source=("oxideclaw-$pkgver-x86_64::https://github.com/ForkedInTime/OxideClaw/releases/download/v$pkgver/oxideclaw-linux-x64")
+sha256sums=('b6cb388873f0b83ffa405cab7c14a36647c9488eb3009f8ab55e7ce346f87bd8')
+
+package() {
+  install -Dm755 "$srcdir/oxideclaw-$pkgver-x86_64" "$pkgdir/usr/bin/oxideclaw"
+  install -d "$pkgdir/usr/share/bash-completion/completions" \
+    "$pkgdir/usr/share/zsh/site-functions" "$pkgdir/usr/share/fish/vendor_completions.d"
+  "$pkgdir/usr/bin/oxideclaw" completions bash > "$pkgdir/usr/share/bash-completion/completions/oxideclaw"
+  "$pkgdir/usr/bin/oxideclaw" completions zsh > "$pkgdir/usr/share/zsh/site-functions/_oxideclaw"
+  "$pkgdir/usr/bin/oxideclaw" completions fish > "$pkgdir/usr/share/fish/vendor_completions.d/oxideclaw.fish"
+}

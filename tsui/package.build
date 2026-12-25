@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=tsui
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="An (experimental) elegant TUI for configuring tailscale"
+arch=(x86_64)
+url="https://github.com/neuralink/tsui"
+license=(MIT)
+depends=(glibc libx11)
+makedepends=(go)
+source=("tsui-$pkgver.tar.gz::https://github.com/neuralink/tsui/archive/v$pkgver.tar.gz")
+sha256sums=('1ae87ad281587efbf80ef0bf9cc0b519dd4f08465cb378e34e97230f2f3526f0')
+
+prepare() {
+  cd "tsui-$pkgver"
+  mkdir -p build
+  go mod download -modcacherw
+}
+
+build() {
+  cd "tsui-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o build .
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  cd "tsui-$pkgver"
+  export GOFLAGS='-mod=readonly -modcacherw'
+  go test ./...
+}
+
+package() {
+  cd "tsui-$pkgver"
+  install -Dm755 build/tsui "$pkgdir/usr/bin/tsui"
+  install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/tsui/LICENSE.md"
+}

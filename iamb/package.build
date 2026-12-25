@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=iamb
+pkgver=0.13.1
+pkgrel=1
+pkgdesc="A Matrix client for Vim addicts"
+arch=(x86_64)
+url="https://github.com/ulyssa/iamb"
+license=(Apache-2.0)
+depends=(gcc-libs)
+makedepends=(cargo)
+options=('!lto')
+source=("iamb-$pkgver.tar.gz::https://github.com/ulyssa/iamb/archive/v$pkgver.tar.gz")
+sha512sums=('d6f6f26c947cf0b903d0f3182533133e1e2a6f13298f6316983f54a7e5523191f015da93dce075982951acada18b8695b9e2033cced3273465a12b4efc0de457')
+
+prepare() {
+  cd "iamb-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "iamb-$pkgver"
+  VERGEN_GIT_SHA='native' cargo build --release --frozen
+}
+
+check() {
+  cd "iamb-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "iamb-$pkgver"
+  install -Dm755 target/release/iamb -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/iamb"
+}

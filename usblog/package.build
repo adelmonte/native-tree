@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=usblog
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="USB event collection and diff tool for Linux"
+arch=(x86_64)
+url="https://github.com/inradii/usblog"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/inradii/usblog.git#commit=ebb49481f8e8b23550e09bd560264f1997a175d9")
+sha256sums=('SKIP')
+
+prepare() {
+  cd usblog
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd usblog
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd usblog
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

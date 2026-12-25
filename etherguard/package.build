@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=etherguard
+pkgver=0.3.5.f5
+pkgrel=1
+pkgdesc="Layer 2 version of WireGuard with Floyd Warshall implementation in Go"
+arch=(x86_64)
+url="https://github.com/KusakabeShi/EtherGuard-VPN"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/KusakabeShi/EtherGuard-VPN.git#commit=f622f2a15b91fc54286f3d1f95d59adebab1a4f7")
+sha256sums=('SKIP')
+
+prepare() {
+  cd EtherGuard-VPN
+  go mod download -modcacherw
+}
+
+build() {
+  cd EtherGuard-VPN
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd EtherGuard-VPN
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

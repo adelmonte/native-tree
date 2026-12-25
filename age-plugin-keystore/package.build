@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=age-plugin-keystore
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="org.freedesktop.secrets plugin for age"
+arch=(x86_64)
+url="https://github.com/arouene/age-plugin-keystore"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+optdepends=('age: for use with age' 'rage-encryption: for use with rage')
+source=("age-plugin-keystore-$pkgver.tar.gz::https://github.com/arouene/age-plugin-keystore/archive/v$pkgver.tar.gz")
+sha256sums=('eaba6ecc71e5c94bf9c9e77718da94c07c532c9812abeba2a6b2cece5dc57d65')
+
+prepare() {
+  cd "age-plugin-keystore-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "age-plugin-keystore-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o age-plugin-keystore .
+}
+
+package() {
+  cd "age-plugin-keystore-$pkgver"
+  install -Dm755 age-plugin-keystore -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/age-plugin-keystore"
+}

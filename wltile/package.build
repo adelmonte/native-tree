@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=wltile
+pkgver=1.4.0
+pkgrel=1
+pkgdesc="A CLI tool that manages outputs/displays for wlroots based compositors"
+arch=(x86_64)
+url="https://github.com/kdehairy/wltile"
+license=(GPL3)
+makedepends=(git cargo)
+source=("v$pkgver.tar.gz::https://github.com/kdehairy/wltile/archive/v$pkgver.tar.gz")
+sha256sums=('417a4af9629cdaa6939fb80ccc9cf8ad4fa7703725ca77d5229115b3cb4d9ae9')
+
+prepare() {
+  cd "wltile-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  cd "$srcdir/wltile-$pkgver"
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd "wltile-$pkgver"
+  install -Dm755 target/release/wltile -t "$pkgdir/usr/bin"
+}

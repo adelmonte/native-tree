@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=scipopt-soplex
+pkgver=8.1.0
+pkgrel=1
+pkgdesc="Sequential object-oriented simPlex"
+arch=(x86_64)
+url="https://soplex.zib.de/"
+license=(Apache-2.0)
+depends=(glibc boost gmp mpfr zlib)
+makedepends=(cmake git)
+source=("git+https://github.com/scipopt/soplex.git#commit=a00610534e044f35aa298059eb963312336c4c9c")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S soplex \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

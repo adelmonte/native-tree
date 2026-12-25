@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=rustdress
+pkgver=0.6.3
+pkgrel=1
+pkgdesc="Self-hosted Lightning Address Server"
+arch=(x86_64)
+url="https://github.com/niteshbalusu11/rustdress"
+license=(MIT)
+depends=(glibc openssl)
+makedepends=(cmake pkgconf git rust)
+source=("git+https://github.com/niteshbalusu11/rustdress.git#commit=9d9ba7b9693dcc68c198b789625bd55e7df191b8")
+sha256sums=('SKIP')
+
+prepare() {
+  cd rustdress
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd rustdress
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd rustdress
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

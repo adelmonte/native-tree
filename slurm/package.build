@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=slurm
+pkgver=0.4.4
+pkgrel=1
+pkgdesc="yet another network load monitor"
+arch=(x86_64)
+url="https://github.com/mattthias/slurm"
+license=(GPL-2.0-or-later)
+depends=(ncurses)
+makedepends=(meson)
+conflicts=(slurm-llnl)
+source=("slurm-$pkgver.tar.gz::https://github.com/mattthias/slurm/archive/upstream/$pkgver.tar.gz")
+sha256sums=('2f846c9aa16f86cc0d3832c5cd1122b9d322a189f9e6acf8e9646dee12f9ac02')
+
+build() {
+  export CFLAGS='-march=x86-64 -mtune=generic -O2 -pipe -fno-plt            -Wp,-D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security            -fstack-clash-protection -fcf-protection'
+  buildbot-meson "slurm-upstream-$pkgver" build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

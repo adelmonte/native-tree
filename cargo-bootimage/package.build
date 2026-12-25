@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-bootimage
+pkgver=0.10.3
+pkgrel=1
+pkgdesc="Creates a bootable disk image from a Rust OS kernel"
+arch=(x86_64)
+url="https://github.com/rust-osdev/bootimage"
+license=(Apache-2.0 MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/rust-osdev/bootimage.git#commit=5139e867e0e8a0b4b6ba15b97e2998f6395d950e")
+sha256sums=('SKIP')
+
+prepare() {
+  cd bootimage
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd bootimage
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd bootimage
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

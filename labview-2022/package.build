@@ -1,0 +1,68 @@
+# Maintainer: adelmonte
+
+pkgname=labview-2022
+pkgver=1
+pkgrel=1
+pkgdesc="A system-design platform and development environment for a visual programming language from National Instruments."
+arch=(x86_64)
+url="https://download.ni.com/support/softlib/labview/labview_development_system/2022%20Q3/Patches/f1/Linux/lv2022Q3_f1Patch_full-linux-mac.iso"
+license=(custom:LabVIEW-2022)
+depends=(xdg-utils hicolor-icon-theme desktop-file-utils shared-mime-info)
+makedepends=(sed libarchive)
+options=('!strip')
+source=("https://download.ni.com/support/softlib/labview/labview_development_system/2022%20Q3/Patches/f1/Linux/lv2022Q3_f1Patch_full-linux-mac.iso")
+sha256sums=('b50bf77d0e8f9242766c2166da865925ad99d8da14b5d55f6032dc5e10ff69ed')
+
+prepare() {
+  chmod -R +w "$srcdir"
+  cd "$srcdir/LabVIEW/Linux"
+  bsdtar -xf LabVIEW2022Q3-Full.iso -C "$srcdir"
+  cd "$srcdir/rpm"
+  for f in "$srcdir/rpm/"*.rpm; do
+    bsdtar -xf "$f" -C "$srcdir"
+  done
+  cd "$srcdir/LabVIEW Add-ons/Control Design and Simulation/"
+  bsdtar -xf 'CD&Sim2022Q3.iso'
+  chmod -R +w ./*
+  bsdtar -xf ./Linux/lvsupport2022-cdsim-22.3.0-f0.tar.gz
+  for f in ./rpms/*.rpm; do
+    bsdtar -xf "$f" -C "$srcdir"
+  done
+  cd "$srcdir/LabVIEW Add-ons/MathScript RT"
+  bsdtar -xf MathScript2022Q3.iso
+  chmod -R +w ./*
+  bsdtar -xf ./Linux/lvsupport2022-mathscriptrt-22.3.0-f0.tar.gz
+  for f in ./rpms/*.rpm; do
+    bsdtar -xf "$f" -C "$srcdir"
+  done
+}
+
+package() {
+  install -d "$pkgdir/opt"
+  install -d "$pkgdir/etc"
+  install -d "$pkgdir/var"
+  install -d "$pkgdir/usr"
+  cp -rp "$srcdir/opt" "$pkgdir"
+  cp -rp "$srcdir/etc" "$pkgdir"
+  cp -rp "$srcdir/var" "$pkgdir"
+  cp -rp "$srcdir/usr" "$pkgdir"
+  mv "$pkgdir/usr/sbin/"* "$pkgdir/usr/bin/"
+  mv "$pkgdir/usr/lib64/"* "$pkgdir/usr/lib/"
+  rmdir "$pkgdir/usr/sbin"
+  rmdir "$pkgdir/usr/lib64"
+  install -d "$pkgdir/usr/share/licenses/LabVIEW-2022"
+  cp "$srcdir/LICENSE.txt" "$pkgdir/usr/share/licenses/LabVIEW-2022/LICENSE.txt"
+  cp "$srcdir/PATENTS.txt" "$pkgdir/usr/share/licenses/LabVIEW-2022/PATENTS.txt"
+  install -d "$pkgdir/usr/share/applications"
+  sed 's,Exec.*,Exec=/usr/local/natinst/LabVIEW-2022-64/labviewprofull -launch %F,' \
+    "$pkgdir/usr/local/natinst/LabVIEW-2022-64/etc/desktop/apps/natinst-labview64-2022.desktop" > \
+    "$pkgdir/usr/share/applications/natinst-labview-2022.desktop"
+  install -d "$pkgdir/usr/share/mime/packages"
+  cp "$pkgdir/usr/local/natinst/LabVIEW-2022-64/etc/desktop/mime/labview.xml" \
+    "$pkgdir/usr/share/mime/packages"
+  install -d "$pkgdir/usr/local/bin"
+  ln -s /usr/local/natinst/LabVIEW-2022-64/labviewprofull "$pkgdir/usr/local/bin/labview"
+  chmod -R +w "$srcdir/utils"
+  chmod -R +w "$srcdir/rpm"
+  chmod -R +w "$srcdir/deb"
+}

@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=invidtui
+pkgver=0.4.6
+pkgrel=1
+pkgdesc="TUI-based Invidious client"
+arch=(x86_64)
+url="https://github.com/darkhz/invidtui"
+license=(MIT)
+depends=(mpv ffmpeg)
+makedepends=(go)
+optdepends=(
+  'mpv-mpris: MPRIS support'
+  'yt-dlp: YouTube downloader backend'
+  'youtube-dl: YouTube downloader backend'
+)
+source=("invidtui-$pkgver.tar.gz::https://github.com/darkhz/invidtui/archive/v$pkgver.tar.gz")
+sha256sums=('e74bc9e0cebb56094b45454bab2ae34762b116f6618b02bc7c711d94fbac8d0b')
+
+prepare() {
+  cd "invidtui-$pkgver"
+  mkdir -p build
+  go mod download -modcacherw
+}
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  cd "invidtui-$pkgver"
+  go build -o build -buildmode=pie -trimpath -mod=readonly -modcacherw -ldflags \
+    -linkmode="external -X=github.com/darkhz/invidtui/cmd.Version=$pkgver -extldflags \"$LDFLAGS\""
+}
+
+package() {
+  cd "invidtui-$pkgver"
+  install -Dm755 build/invidtui -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/invidtui/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/invidtui/"
+}

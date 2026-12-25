@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=aio-coding-hub-bin
+pkgver=0.60.28
+pkgrel=1
+pkgdesc="一个All In One的本地AI工具, 支持Win/Mac/Linux"
+arch=(x86_64)
+url="https://github.com/dyndynjyxa/aio-coding-hub"
+license=(MIT)
+depends=(
+  glibc
+  libgcc
+  glib2
+  libsoup3
+  cairo
+  webkit2gtk-4.1
+  gtk3
+  gdk-pixbuf2
+  hicolor-icon-theme
+)
+provides=(aio-coding-hub)
+conflicts=(aio-coding-hub)
+options=('!strip')
+noextract=(aio-coding-hub-0.60.28-linux-amd64.deb)
+source=(
+  "aio-coding-hub-$pkgver-linux-amd64.deb::https://github.com/dyndynjyxa/aio-coding-hub/releases/download/aio-coding-hub-v$pkgver/aio-coding-hub-linux-amd64.deb"
+  "LICENSE::https://raw.githubusercontent.com/dyndynjyxa/aio-coding-hub/aio-coding-hub-v$pkgver/LICENSE"
+)
+sha256sums=(
+  '0c38e62fba5244cb738fdd03baf46798307eb845ab9ff8cd7ab6d8633fe44ca2'
+  '90da602b3e6d5f01c42a2bf635376f3d874abc524d10651f27cb278d9a04aa73'
+)
+
+package() {
+  rm -rf "$srcdir/deb"
+  install -d "$srcdir/deb"
+  bsdtar --no-same-owner -xf "$srcdir/aio-coding-hub-$pkgver-linux-amd64.deb" -C "$srcdir/deb"
+  bsdtar --no-same-owner -xf "$srcdir/deb/data.tar."* -C "$pkgdir"
+  install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/aio-coding-hub-bin/LICENSE"
+  rm -rf "$pkgdir/usr/share/lintian"
+  rm -rf "$pkgdir/DEBIAN"
+  rm -rf "$pkgdir/usr/share/doc/aio-coding-hub"
+}

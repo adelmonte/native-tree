@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=fzf-make
+pkgver=0.76.0
+pkgrel=1
+pkgdesc="A command line tool that executes make target using fuzzy finder with preview window"
+arch=(x86_64)
+url="https://github.com/kyu08/fzf-make"
+license=(MIT)
+depends=(gcc-libs oniguruma)
+makedepends=(cargo)
+options=('!lto')
+source=("fzf-make-$pkgver.tar.gz::https://github.com/kyu08/fzf-make/archive/v$pkgver.tar.gz")
+sha256sums=('9183f49fe2026477288630a06b50a899a00d5a2786d45e2d4860e9f3e3ac79d4')
+
+prepare() {
+  cd "fzf-make-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "fzf-make-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export RUSTONIG_DYNAMIC_LIBONIG=1
+  cargo build --release --frozen
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  export RUSTONIG_DYNAMIC_LIBONIG=1
+  cd "fzf-make-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "fzf-make-$pkgver"
+  install -Dm755 target/release/fzf-make -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/fzf-make"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/fzf-make"
+}

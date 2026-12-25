@@ -1,0 +1,55 @@
+# Maintainer: adelmonte
+
+pkgname=perl-bytes-random-secure-tiny
+pkgver=1.011
+pkgrel=1
+pkgdesc="Bytes::Random::Secure::Tiny - a tiny Perl extension to generate cryptographically-secure random bytes."
+arch=(any)
+url="https://metacpan.org/release/Bytes-Random-Secure-Tiny"
+license=(PerlArtistic GPL)
+depends=('perl>=5.8.0')
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/D/DA/DAVIDO/Bytes-Random-Secure-Tiny-$pkgver.tar.gz")
+sha512sums=('b04b765af3d4ecd337571b53ff02d9efc54a08a598ece5df82357c8e364fbeff0f2a97561916a0e362f5e89e83939cdd10c3a3b3288e2952324fa57490d640be')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Bytes-Random-Secure-Tiny-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Bytes-Random-Secure-Tiny-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "Bytes-Random-Secure-Tiny-$pkgver"
+  make install
+  rm -r "$pkgdir/usr/lib"
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

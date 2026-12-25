@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=openviking-cli
+pkgver=0.5.8
+pkgrel=1
+pkgdesc="Rust CLI client for OpenViking"
+arch=(x86_64)
+url="https://github.com/volcengine/OpenViking"
+license=(AGPL-3.0-or-later)
+depends=(bzip2 glibc libgcc xz)
+makedepends=(cargo)
+conflicts=(ov)
+source=("openviking-cli-$pkgver.tar.gz::https://github.com/volcengine/OpenViking/archive/refs/tags/cli@$pkgver.tar.gz")
+sha256sums=('cf2655eb74857f86df369c1c5f1bfebb562a4a378df407db93cbe7640079abc6')
+
+prepare() {
+  cd "OpenViking-cli-$pkgver"
+  sed -i "s|version = \"0.0.0\"|version = \"$pkgver\"|g" crates/ov_cli/Cargo.toml
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "OpenViking-cli-$pkgver"
+  cargo build --release --frozen --all-features
+}
+
+package() {
+  cd "OpenViking-cli-$pkgver"
+  install -Dm755 target/release/ov "$pkgdir/usr/bin/ov"
+  install -Dm644 README*.md -t "$pkgdir/usr/share/doc/openviking-cli"
+  find docs -not -path '*/.vitepress' -not -path '*/.vitepress/*' -type f -name '*.md' -exec \
+    install -Dm644 {} "$pkgdir/usr/share/doc/openviking-cli/{}" \;
+}

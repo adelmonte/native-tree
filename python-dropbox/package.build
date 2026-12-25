@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-dropbox
+pkgver=12.2.5
+pkgrel=1
+pkgdesc="Python SDK for Dropbox Core APIs"
+arch=(any)
+url="https://github.com/dropbox/dropbox-sdk-python"
+license=(MIT)
+depends=(python python-requests python-stone python-urllib3)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/d/dropbox/dropbox-$pkgver.tar.gz")
+sha256sums=('3b7e15a86b7d2e4457acb6b8a9e3dfb82ab4b74415070c058abb60a720238019')
+
+build() {
+  cd dropbox-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd dropbox-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

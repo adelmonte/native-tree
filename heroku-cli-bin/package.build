@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=heroku-cli-bin
+pkgver=11.14.0
+pkgrel=1
+pkgdesc="CLI to Manage Heroku apps with forced auto-update removed. Packaged before release to save time and bandwidth."
+arch=(any)
+url="https://devcenter.heroku.com/articles/heroku-cli"
+license=(custom ISC)
+depends=(nodejs)
+optdepends=('git: Deploying to Heroku')
+provides=(heroku heroku-cli)
+conflicts=(heroku-cli heroku-client-standalone heroku-toolbelt ruby-heroku)
+options=('!strip')
+source=("https://github.com/ChloeColman/heroku-cli-bin/raw/3af2af0507e3fe11efbfc0cfa66a13a6f2ef3de0/heroku-cli-bin-v$pkgver-1.tar.xz")
+sha512sums=('45e2243add858c717b26c2b0d4bdbec201c979742d94dad7dd472144b793376787695c7744fb97e1b0e38438b0efdd8727c5503a962223ef8df191478596a153')
+
+package() {
+  install -d "$pkgdir/usr/lib/heroku"
+  install -d "$pkgdir/usr/bin"
+  install -d "$pkgdir/usr/share/licenses/heroku-cli-bin"
+  cp -a "$srcdir/heroku" "$pkgdir/usr/lib"
+  install -Dm644 "$srcdir/heroku/autocomplete-scripts/bash/heroku.bash" \
+    "$pkgdir/usr/share/bash-completion/completions/heroku"
+  install -Dm644 "$srcdir/heroku/autocomplete-scripts/zsh/_heroku" \
+    "$pkgdir/usr/share/zsh/site-functions/_heroku"
+  ln -sf ../../../lib/heroku/LICENSE "$pkgdir/usr/share/licenses/heroku-cli-bin"
+  ln -sf ../../lib/heroku/bin/run "$pkgdir/usr/bin/heroku"
+  find "$pkgdir" -type d -empty -delete
+}

@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=python-ml-dtypes
+pkgver=0.7.0
+pkgrel=1
+pkgdesc="A stand-alone implementation of several NumPy dtype extensions used in ML"
+arch=(x86_64)
+url="https://github.com/jax-ml/ml_dtypes"
+license=(Apache-2.0 MPL-2.0)
+depends=(libgcc libstdc++ glibc python-numpy)
+makedepends=(
+  python-absl
+  python-build
+  python-installer
+  python-pytest
+  git
+  python-scikit-build-core
+  cmake
+)
+source=("https://files.pythonhosted.org/packages/source/m/ml-dtypes/ml_dtypes-$pkgver.tar.gz")
+sha256sums=('67fd890fb09d1e068cfe1b4dc8e204430ae7632102b4a4f854b093b6f02b3950')
+
+build() {
+  cmake -B build -S ml_dtypes-$pkgver \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd ml_dtypes-$pkgver
+  install -Dm644 LICENSE LICENSE.eigen -t "$pkgdir/usr/share/licenses/$pkgname"
+}

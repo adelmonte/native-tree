@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=mdbook-bib
+pkgver=0.5.3
+pkgrel=1
+pkgdesc="mdBook plugin for creating a bibliography & citations in your books"
+arch=(x86_64)
+url="https://github.com/francisco-perez-sorrosal/mdbook-bib"
+license=(MPL-2.0)
+depends=(glibc openssl)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/francisco-perez-sorrosal/mdbook-bib.git#commit=bd92b4bb8c9286d4e605c8539c3424b04936957c")
+sha256sums=('SKIP')
+
+prepare() {
+  cd mdbook-bib
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd mdbook-bib
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd mdbook-bib
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

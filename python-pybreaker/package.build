@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-pybreaker
+pkgver=1.4.1
+pkgrel=1
+pkgdesc="Python implementation of the Circuit Breaker pattern"
+arch=(any)
+url="https://github.com/danielfm/pybreaker"
+license=(BSD-3-Clause)
+depends=(python)
+makedepends=(git python-build python-flit-core python-installer)
+optdepends=('python-tornado: tornado support' 'python-redis: redis support')
+source=("https://files.pythonhosted.org/packages/source/p/pybreaker/pybreaker-$pkgver.tar.gz")
+sha256sums=('8df2d245c73ba40c8242c56ffb4f12138fbadc23e296224740c2028ea9dc1178')
+
+build() {
+  cd pybreaker-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pybreaker-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

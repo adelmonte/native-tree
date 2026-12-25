@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-ruby-vips
+pkgver=2.2.3
+pkgrel=1
+pkgdesc="Ruby extension for the vips image processing library."
+arch=(any)
+url="https://github.com/libvips/ruby-vips"
+license=(MIT)
+depends=(ruby libvips ruby-ffi)
+options=('!emptydirs')
+noextract=(ruby-vips-2.2.3.gem)
+source=("https://rubygems.org/downloads/ruby-vips-$pkgver.gem")
+b2sums=('50725e52c5d57794509704bfcbf065092d85bf5dfb0d2069ffb38a238358630a1d68cde2a2a3dd011b178f76de3c3a1b7553e24bd5e8092b2b4dc68270ddb20c')
+
+package() {
+  gem install --local --ignore-dependencies --no-user-install --no-document -i \
+    "$pkgdir/$(gem env gemdir)" -n "$pkgdir/usr/bin" "ruby-vips-$pkgver.gem"
+  rm "$pkgdir/$(gem env gemdir)/cache/ruby-vips-$pkgver.gem"
+  find "$pkgdir/$(gem env gemdir)/extensions/" -name *.so -delete
+  rm -r "$pkgdir/$(gem env gemdir)/gems/ruby-vips-$pkgver/example"
+  install -Dm644 "$pkgdir/$(gem env gemdir)/gems/ruby-vips-$pkgver/LICENSE.txt" \
+    "$pkgdir/usr/share/licenses/ruby-ruby-vips/LICENSE"
+}

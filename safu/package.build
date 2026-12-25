@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=safu
+pkgver=0.64.4
+pkgrel=1
+pkgdesc="C to library to reduce boiler plate code when use standard c-libs"
+arch=(x86_64)
+url="https://github.com/Elektrobit/safu"
+license=(MIT)
+depends=(glibc json-c)
+makedepends=(cmake git)
+source=("safu-$pkgver.tar.gz::https://github.com/Elektrobit/safu/archive/refs/tags/safu-$pkgver.tar.gz")
+sha256sums=('2d7ca2881ea1e22c65763fa1ac149920fd15ce7f86c9de023d77fa9b27f20242')
+
+build() {
+  cd "safu-safu-$pkgver"
+  cmake -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DSAFU_BUILD_DEFAULTS=off .
+  make -C build
+}
+
+package() {
+  cd "safu-safu-$pkgver"
+  make -C build DESTDIR="$pkgdir/" install
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/safu/LICENSE"
+}

@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=totray
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="AutoRun and Tray Manager for Hyprland."
+arch=(x86_64)
+url="https://github.com/Agzes/ToTray"
+license=(MIT ISC)
+depends=(gcc-libs glibc hicolor-icon-theme libxkbcommon dbus)
+makedepends=(cargo pkgconf)
+optdepends=(
+  'zenity: file picker for config export/import'
+  'kdialog: file picker for config export/import on KDE'
+)
+options=('!lto')
+source=("totray-$pkgver.tar.gz::https://github.com/Agzes/ToTray/archive/refs/tags/v.$pkgver.tar.gz")
+sha256sums=('fc349d5cb85a9a775b9f14602565770d4cadba251aa546a2bc1f06d96e9e82ac')
+
+prepare() {
+  cd "ToTray-v.$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "ToTray-v.$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "ToTray-v.$pkgver"
+  cargo test --frozen --release
+}
+
+package() {
+  cd "ToTray-v.$pkgver"
+  install -Dm755 target/release/totray "$pkgdir/usr/bin/totray"
+  install -Dm644 totray.desktop "$pkgdir/usr/share/applications/totray.desktop"
+  install -Dm644 assets/logo.png "$pkgdir/usr/share/icons/hicolor/256x256/apps/totray.png"
+  install -Dm644 assets/logo.png "$pkgdir/usr/share/pixmaps/totray.png"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/totray/LICENSE"
+  install -Dm644 assets/icons/LUCIDE_LICENSE "$pkgdir/usr/share/licenses/totray/LUCIDE_LICENSE"
+}

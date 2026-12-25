@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=rtt-rstudio-technician
+pkgver=5.5.191869
+pkgrel=1
+pkgdesc="R-Studio Technician is a powerful cost-effective undelete and data recovery software utility (non-free)."
+arch=(x86_64)
+url="https://www.r-studio.com/Data_Recovery_Technician.shtml"
+license=(custom)
+depends=(xdg-utils polkit hicolor-icon-theme gcc-libs glibc alsa-lib freetype2)
+provides=(r-studio-technician-for-linux-bin)
+conflicts=(r-studio-technician-for-linux-bin)
+source=(
+  "rtt-rstudio-technician-eula.html::https://www.r-studio.com/includes/eula/PopupEulaDRST.shtml?R-STUDIO%20Technician"
+  "RStudioTech5_x64-$pkgver.rpm::https://www.r-studio.com/downloads/RStudioTech5_x64.rpm"
+)
+sha512sums=(
+  'c996b2f7828872092c7d2e3fe3237f3d33c63982fcd4e4bf3d3cfe478b62ac0559c5e233872ce3b5988fc9bcb91dbf21e1b45e009399540cea3320e9c6367cf5'
+  '507c1eb24e5e9b4f6e8563f969169fedf71707a348851314df30acfa8cdf7fd4b1335207ff7feb7d189759eca27eda91e2945562384933647c5b5b1303fcb1b1'
+)
+
+package() {
+  rm -rf "$srcdir/usr/share"
+  cp -ra "$srcdir/usr" "$pkgdir"
+  install -Dm644 "$srcdir/usr/local/R-Studio-Technician/share/rtt-rstudio-tech.desktop" \
+    "$pkgdir/usr/share/applications/rtt-rstudio-technician.desktop"
+  install -Dm644 "$srcdir/usr/local/R-Studio-Technician/share/com.r-tt.pkexec.rstudio-tech.policy" \
+    "$pkgdir/usr/share/polkit-1/actions/com.r-tt.pkexec.rstudio-tech.policy"
+  for i in 16 24 32 48 64 256; do
+    install -Dm644 "$pkgdir/usr/local/R-Studio-Technician/share/logo_$i.png" \
+      "$pkgdir/usr/share/icons/hicolor/${i}x$i/apps/rtt-rstudio-technician.png"
+    install -Dm644 "$pkgdir/usr/local/R-Studio-Technician/share/logo_$i.png" \
+      "$pkgdir/usr/share/icons/hicolor/${i}x$i/apps/rtt-rstudio-tech.png"
+  done
+  install -Dm644 "$srcdir/rtt-rstudio-technician-eula.html" \
+    "$pkgdir/usr/share/licenses/rtt-rstudio-technician/rtt-rstudio-technician-eula.html"
+}

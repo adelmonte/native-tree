@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=bfy
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="simple interpreter and REPL for the brainfuck language"
+arch=(x86_64)
+url="https://github.com/0x61nas/bfy"
+license=(MIT)
+makedepends=(cargo)
+source=("bfy-$pkgver.tar.gz::https://static.crates.io/crates/bfy/bfy-$pkgver.crate")
+sha256sums=('82412e7da16ccad263786df57e6c627f83d6cf81ec41857082d553d6631370ab')
+
+prepare() {
+  cd "bfy-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "bfy-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "bfy-$pkgver"
+  install -Dm755 target/release/bfy -t "$pkgdir/usr/bin/"
+}

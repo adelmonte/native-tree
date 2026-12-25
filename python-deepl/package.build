@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-deepl
+pkgver=1.31.0
+pkgrel=1
+pkgdesc="Python library for the DeepL API"
+arch=(any)
+url="https://github.com/deeplcom/deepl-python"
+license=(MIT)
+depends=(python-requests)
+makedepends=(git python-build python-installer python-wheel python-poetry-core)
+optdepends=('python-keyring: for support storing API Key')
+source=("git+https://github.com/deeplcom/deepl-python.git?signed#tag=v$pkgver")
+sha256sums=('b03601a0cf3b65c3742568b9f9271b0adc8581c8974c97a0636d73948c6f64f5')
+validpgpkeys=(
+  'D84A62C6CA4D3E3D6656083438FCACAAFD2C06B8'
+  'DBDC63E97C526204335805941FA7A782EC90634E'
+  '352C00301BFFB7346807D3F48D109F2777EDE78F'
+  '320B842A5BBF81C5C08AC880EBA3EA088712B620'
+  '8081F8A3C01CD680B2AF98B564AB78B6A11D8222'
+  '8FE39865F20E9B0DADEF7B00B7F1A94E099738CD'
+  '7E7DC2C6F2E67A2C5E7B418606C6A25989EC87F1'
+)
+
+build() {
+  cd deepl-python
+  python -m build -wn
+}
+
+package() {
+  cd deepl-python
+  python -m installer -d "$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-deepl/"
+}

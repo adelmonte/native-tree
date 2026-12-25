@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=phraze
+pkgver=0.3.28
+pkgrel=1
+pkgdesc="Generate random passphrases"
+arch=(x86_64)
+url="https://github.com/sts10/phraze"
+license=(MPL-2.0)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/sts10/phraze.git#commit=698917673237d15396daac225416b871cca82f12")
+sha256sums=('SKIP')
+
+prepare() {
+  cd phraze
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd phraze
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd phraze
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

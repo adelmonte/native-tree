@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=serverhub-bin
+pkgver=0.0.49
+pkgrel=1
+pkgdesc="A TUI server monitoring and management dashboard for Linux. Real-time metrics, logs, and remote control from your terminal"
+arch=(x86_64)
+url="https://github.com/nickprotop/ServerHub"
+license=(MIT)
+depends=(glibc libgcc libstdc++ bash)
+provides=(serverhub)
+conflicts=(serverhub)
+options=('!strip')
+source=(
+  "WIDGETS-$pkgver.tgz::https://github.com/nickprotop/ServerHub/releases/download/v$pkgver/widgets.tar.gz"
+  "README-$pkgver.md::https://raw.githubusercontent.com/nickprotop/ServerHub/v$pkgver/README.md"
+  "LICENSE-$pkgver::https://raw.githubusercontent.com/nickprotop/ServerHub/v$pkgver/LICENSE"
+  "serverhub-x86_64-$pkgver::https://github.com/nickprotop/ServerHub/releases/download/v$pkgver/serverhub-linux-x64"
+)
+sha256sums=(
+  'f1ae73346671816069834cf6503741249b8ba7d4d59ddc5bb2f478ba2908ba4e'
+  '48c9224eaad0665d4e645c25e8f571c31706eab1009ad7a6d388a1ed7cd30e87'
+  '2c10c21061c318db599bce29e1a1ed265f1e91bb7a84c6a852e39b359b24539f'
+  '55f2240f37221876675f0237c4c5c74a2e06f46888d377e1ffb943d0687fa60f'
+)
+
+package() {
+  install -Dm755 "serverhub-x86_64-$pkgver" "$pkgdir/usr/bin/serverhub"
+  for widget in *.sh; do
+    install -Dm755 "$widget" -t "$pkgdir/usr/share/serverhub/widgets/"
+  done
+  install -Dm644 "README-$pkgver.md" "$pkgdir/usr/share/doc/serverhub-bin/README.md"
+  install -Dm644 "LICENSE-$pkgver" "$pkgdir/usr/share/licenses/serverhub-bin/LICENSE"
+}

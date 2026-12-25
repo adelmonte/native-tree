@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-micawber
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="A small library for extracting rich content from urls"
+arch=(any)
+url="https://github.com/coleifer/micawber"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=(
+  'python-beautifulsoup4: for text parser'
+  'python-django: django support'
+  'python-flask: flask support'
+  'python-redis: redis caching support'
+)
+source=("https://files.pythonhosted.org/packages/source/m/micawber/micawber-$pkgver.tar.gz")
+sha256sums=('deedaa9117c56c7d80030ac5566fdc5b52b3eb6a9faf2baa69408896d9090d28')
+
+build() {
+  cd micawber-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd micawber-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

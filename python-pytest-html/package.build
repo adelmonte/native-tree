@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-html
+pkgver=4.2.0
+pkgrel=1
+pkgdesc="Plugin for generating HTML reports for pytest results"
+arch=(any)
+url="https://github.com/pytest-dev/pytest-html"
+license=(MPL-2.0)
+depends=(python python-jinja python-pytest python-pytest-metadata)
+makedepends=(
+  npm
+  python-build
+  python-hatch-vcs
+  python-hatchling
+  python-installer
+  python-wheel
+)
+optdepends=('python-ansi2html: for converting ansi')
+source=("pytest-html-$pkgver.tar.gz::https://github.com/pytest-dev/pytest-html/archive/refs/tags/$pkgver.tar.gz")
+b2sums=('d44cebd7c8a9c320063701bd37193149f0c903c42266af8172cab42f140e42188a37367ec802aac1e2cb025a05661777480cff59d944df1fda4c350f4a8c4518')
+
+build() {
+  cd "pytest-html-$pkgver"
+  SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver" python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "pytest-html-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.rst -t "$pkgdir/usr/share/doc/python-pytest-html/"
+}

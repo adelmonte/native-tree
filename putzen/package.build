@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=putzen
+pkgver=3.3.4
+pkgrel=1
+pkgdesc="It helps keeping your disk clean of build and dependency artifacts safely."
+arch=(x86_64)
+url="https://github.com/sassman/putzen-rs"
+license=(GPL-3.0-or-later)
+depends=(glibc libgcc)
+makedepends=(cargo)
+options=('!lto')
+source=("putzen-$pkgver.tgz::https://github.com/sassman/putzen-rs/archive/v$pkgver.tar.gz")
+sha256sums=('144a056594ba1fb6b22f45d8dd7f2adb03a1394d74df57a0e45168a7b49d2b72')
+
+prepare() {
+  cd "putzen-rs-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "putzen-rs-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  cd "putzen-rs-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo test --frozen --release
+}
+
+package() {
+  cd "putzen-rs-$pkgver"
+  install -Dm755 target/release/putzen "$pkgdir/usr/bin/putzen"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/putzen/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/putzen/LICENSE"
+}

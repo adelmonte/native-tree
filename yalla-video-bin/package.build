@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=yalla-video-bin
+pkgver=1.1.2
+pkgrel=1
+pkgdesc="Fast desktop video downloader for YouTube and 1000+ sites"
+arch=(x86_64)
+url="https://github.com/monzer15/yalla-video-releases"
+license=(MIT)
+depends=(gtk3 libnotify libxtst nss libxss libappindicator-gtk3)
+provides=(yalla-video)
+conflicts=(yalla-video)
+options=('!strip')
+source=("yalla-video-${pkgver}.deb::https://github.com/monzer15/yalla-video-releases/releases/download/v${pkgver}/yalla-video_${pkgver}_amd64.deb")
+sha256sums=('da612fe24a3506ea9dbb7c4ac73bf176e1d8513b4605874ee096cb8fd2b7c4c2')
+
+package() {
+  bsdtar -xf "yalla-video-$pkgver.deb" data.tar.xz
+  bsdtar -xf data.tar.xz -C "$pkgdir"
+  rm -f data.tar.xz
+  rm -rf "$pkgdir/usr/share/doc"
+  install -d "$pkgdir/usr/bin"
+  ln -sf '/opt/Yalla Video/yalla-video' "$pkgdir/usr/bin/yalla-video"
+  chmod 4755 "$pkgdir/opt/Yalla Video/chrome-sandbox"
+}

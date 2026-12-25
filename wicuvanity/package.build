@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=wicuvanity
+pkgver=1.2
+pkgrel=1
+pkgdesc="Generate wireguard vanity keys on your Nvidia GPU"
+arch=(x86_64)
+url="https://git.sr.ht/~shtrophic/wicuvanity"
+license=(MIT)
+depends=(cuda)
+makedepends=(meson cmake cxxopts)
+source=(
+  "wicuvanity-$pkgver.tar.gz::https://git.sr.ht/~shtrophic/wicuvanity/archive/$pkgver.tar.gz"
+  "wicuvanity-$pkgver.tar.gz.asc::https://git.sr.ht/~shtrophic/wicuvanity/archive/$pkgver.tar.gz.asc"
+)
+sha256sums=('88dc3bdef3459a647eb9bed97d29fcecad8300771882c1f818924a7e05be46ef' 'SKIP')
+validpgpkeys=('10F1CC925057D456798EBF9C1B3EB6FE2D338B4A')
+
+build() {
+  buildbot-meson "wicuvanity-$pkgver" builddir -Db_pie=false
+  meson compile -C builddir
+}
+
+package() {
+  meson install -C builddir --destdir "$pkgdir"
+  install -Dm644 "wicuvanity-$pkgver/LICENSE" -t "$pkgdir/usr/share/licenses/wicuvanity"
+  install -Dm644 "wicuvanity-$pkgver/README.md" -t "$pkgdir/usr/share/doc/wicuvanity"
+}

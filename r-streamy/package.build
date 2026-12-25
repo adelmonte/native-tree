@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=r-streamy
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="Inline Streaming of LLM Responses in RStudio"
+arch=(any)
+url="https://cran.r-project.org/package=streamy"
+license=(MIT)
+depends=(r 'r-cli>=3.6.3' 'r-coro>=1.1.0' r-rlang 'r-rstudioapi>=0.17.1' r-withr)
+source=("https://cran.r-project.org/src/contrib/streamy_$pkgver.tar.gz")
+b2sums=('37de88d5d3d102269acf460695579cc5894418f812c3acc917d24c02cb616329eb3dbf895bcbb9d98ae270f6a076513c027e08f66b4743fdb967244995a63d04')
+
+build() {
+  mkdir -p "$srcdir/build/"
+  R CMD INSTALL "streamy_$pkgver.tar.gz" -l "$srcdir/build/"
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership "$srcdir/build/streamy" "$pkgdir/usr/lib/R/library"
+  if [[ -f "$srcdir/build/streamy/LICENSE" ]]; then
+    install -Dm644 "$srcdir/build/streamy/LICENSE" "$pkgdir/usr/share/licenses/r-streamy/LICENSE"
+  fi
+}

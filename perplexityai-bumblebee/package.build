@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=perplexityai-bumblebee
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="Read-only inventory collector for package, extension, and developer-tool metadata on developer endpoints, built for fast supply-chain exposure checks"
+arch=(x86_64)
+url="https://github.com/perplexityai/bumblebee"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(go)
+source=("perplexityai-bumblebee-$pkgver.tar.gz::https://github.com/perplexityai/bumblebee/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('c1ff867255c686497b4432a7b74c9be126d35a6c0daf0984b2d9da66423e611f')
+
+prepare() {
+  cd "bumblebee-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "bumblebee-$pkgver"
+  export CGO_ENABLED=0
+  go build -trimpath -ldflags "-s -w -X main.Version=v$pkgver" -o bumblebee ./cmd/bumblebee
+}
+
+check() {
+  export CGO_ENABLED=0
+  cd "bumblebee-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "bumblebee-$pkgver"
+  install -Dm755 bumblebee "$pkgdir/usr/bin/bumblebee"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/perplexityai-bumblebee/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/perplexityai-bumblebee/README.md"
+  install -Dm644 SECURITY.md "$pkgdir/usr/share/doc/perplexityai-bumblebee/SECURITY.md"
+  cp -r docs "$pkgdir/usr/share/doc/perplexityai-bumblebee/docs"
+  cp -r threat_intel "$pkgdir/usr/share/doc/perplexityai-bumblebee/threat_intel"
+}

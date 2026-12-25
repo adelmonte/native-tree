@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=bunnyfetch
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Tiny system info fetch utility"
+arch=(x86_64)
+url="https://github.com/sammy-ette/bunnyfetch"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/sammy-ette/bunnyfetch.git#commit=4acf55bc2adcc1e2b20da6a9727ae242d2f080f3")
+sha256sums=('SKIP')
+
+prepare() {
+  cd bunnyfetch
+  go mod download -modcacherw
+}
+
+build() {
+  cd bunnyfetch
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd bunnyfetch
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

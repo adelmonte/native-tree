@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=hheretic
+pkgver=0.2.4
+pkgrel=1
+pkgdesc="A Linux port of Raven Game's old shooter, Heretic (aka Hacked Heretic)"
+arch=(x86_64)
+url="http://hhexen.sourceforge.net/hheretic.html"
+license=(GPL2)
+depends=(sdl_mixer glu)
+optdepends=(
+  'timidity++: for midi music support'
+  'heretic1-wad: data files from shareware version'
+)
+source=("http://downloads.sourceforge.net/hhexen/hheretic-$pkgver.tar.gz")
+sha256sums=('12572a41280953b606310647320471e132faefacb76f5645c8d6aab1b79cb2c1')
+
+build() {
+  cd "hheretic-$pkgver"
+  ./configure --prefix=/usr --with-audio=sdlmixer --with-datapath=/usr/share/games/heretic/
+  make
+}
+
+package() {
+  cd "hheretic-$pkgver"
+  install -Dm755 hheretic-gl "$pkgdir/usr/bin/hheretic"
+  install -Dm644 README "$pkgdir/usr/share/docs/hheretic/README"
+}

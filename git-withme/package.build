@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=git-withme
+pkgver=26.3.0
+pkgrel=1
+pkgdesc="Encrypted, peer-to-peer Git for two+ people"
+arch=(any)
+url="https://pypi.org/project/git-withme"
+license=(MIT)
+depends=(fowl magic-wormhole python python-click python-humanize python-rich)
+makedepends=(python-build python-installer python-wheel python-hatchling)
+checkdepends=(python-pytest)
+source=("https://files.pythonhosted.org/packages/source/g/git-withme/git_withme-$pkgver.tar.gz")
+sha256sums=('face0ee0adb9a87f6af096c23a3476a4bbda49e32ac41d406b702951d7b31425')
+
+build() {
+  cd "git_withme-$pkgver"
+  python -m build -wn
+}
+
+check() {
+  cd "git_withme-$pkgver"
+  pytest
+}
+
+package() {
+  cd "git_withme-$pkgver"
+  python -m installer -d "$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/git-withme/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/git-withme/"
+}

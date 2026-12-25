@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=stillmusic
+pkgver=0.3.0beta2
+pkgrel=1
+pkgdesc="Minimal black and white CLI music player powered by MPV"
+arch=(x86_64)
+url="https://github.com/horizzon3507/stillmusic"
+license=(Apache-2.0)
+depends=(mpv libgcc glibc sqlite)
+makedepends=(cargo pkgconf)
+optdepends=(
+  'cava: spectrum bars'
+  'yt-dlp: download music and videos'
+  'ffmpeg: extract and convert downloaded audio'
+  'tar: export and import backups'
+)
+conflicts=(stillmusic-bin optionmusic optmusic)
+options=('!lto')
+source=("stillmusic-0.3.0-beta.2.tar.gz::https://github.com/horizzon3507/stillmusic/archive/refs/tags/v0.3.0-beta.2.tar.gz")
+sha256sums=('920ac16fe99d8556f7583cbe1529caccbb13aace4db9e8cc47487498679a3bbe')
+
+prepare() {
+  cd stillmusic-0.3.0-beta.2
+  export CARGO_TARGET_DIR="$srcdir/target"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd stillmusic-0.3.0-beta.2
+  export CARGO_TARGET_DIR="$srcdir/target"
+  cargo build --frozen --release --bins
+}
+
+package() {
+  cd stillmusic-0.3.0-beta.2
+  install -Dm755 "$srcdir/target/release/still" "$pkgdir/usr/bin/still"
+  install -Dm755 "$srcdir/target/release/msc" "$pkgdir/usr/bin/msc"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/stillmusic/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/stillmusic/README.md"
+}

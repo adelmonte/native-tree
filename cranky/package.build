@@ -1,0 +1,51 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=cranky
+pkgver=0.21.0
+pkgrel=1
+pkgdesc="A minimalist, performant, and modular bar for Hyprland"
+arch=(x86_64)
+url="https://github.com/jaoppb/cranky"
+license=(MIT)
+depends=(glibc libgcc libxkbcommon fontconfig dbus)
+makedepends=(cargo pkgconf)
+checkdepends=(ttf-dejavu)
+optdepends=(
+  'uwsm: for systemd session management'
+  'pulse-native-provider: volume state for the audio signal'
+)
+options=('!lto')
+source=("cranky-$pkgver.tar.gz::https://github.com/jaoppb/cranky/archive/v$pkgver.tar.gz")
+sha256sums=('ea49ff0269e5fbd6e930e2fb5278bde44b1a8adb4f2292c7dbe83d03e9a24844')
+
+prepare() {
+  cd "cranky-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "cranky-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export RUSTFLAGS="$RUSTFLAGS --cap-lints warn"
+  export CARGO_PROFILE_RELEASE_STRIP=none
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_PROFILE_RELEASE_STRIP=none
+  cd "cranky-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export RUSTFLAGS="$RUSTFLAGS --cap-lints warn"
+  cargo test --frozen --workspace --lib --bins
+}
+
+package() {
+  cd "cranky-$pkgver"
+  install -Dm755 target/release/cranky "$pkgdir/usr/bin/cranky"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/cranky/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/cranky/LICENSE"
+  install -Dm644 contrib/systemd/cranky.service "$pkgdir/usr/lib/systemd/user/cranky.service"
+  install -Dm644 contrib/systemd/cranky-uwsm.service "$pkgdir/usr/lib/systemd/user/cranky-uwsm.service"
+}

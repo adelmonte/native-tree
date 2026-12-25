@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-diff-cover
+pkgver=10.6.0
+pkgrel=1
+pkgdesc="Automatically find diff lines that need test coverage"
+arch=(any)
+url="https://github.com/Bachmann1234/diff_cover"
+license=(Apache-2.0)
+depends=(python python-chardet python-jinja python-pluggy python-pygments)
+makedepends=(python-build python-hatchling python-installer python-wheel)
+optdepends=('python-tomli: for TOML support')
+source=("https://files.pythonhosted.org/packages/source/d/diff_cover/diff_cover-$pkgver.tar.gz")
+sha256sums=('8d1194dfb537f70480ac97c9c45dd40721cf4c326c9903fbe997db67a4db6195')
+
+build() {
+  cd diff_cover-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd diff_cover-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE NOTICE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

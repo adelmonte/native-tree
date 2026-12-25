@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=stil
+pkgver=0.4.3
+pkgrel=1
+pkgdesc="generate STatic site from Index Listing of directory"
+arch=(x86_64)
+url="https://github.com/sermuns/stil"
+license=(WTFPL)
+makedepends=(cargo)
+source=("https://github.com/sermuns/stil/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('34184ba92d9f5aeeb8a6b8fa52af583038213993df07894d0e92ed329c2c8cca')
+
+prepare() {
+  cd "stil-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "stil-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  cd "stil-$pkgver"
+  install -Dm755 target/release/stil "$pkgdir/usr/bin/stil"
+}

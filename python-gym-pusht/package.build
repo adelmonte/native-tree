@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=python-gym-pusht
+pkgver=0.1.8
+pkgrel=1
+pkgdesc="A gymnasium environment for PushT"
+arch=(any)
+url="https://github.com/huggingface/gym-pusht"
+license=(Apache-2.0)
+depends=(
+  python
+  python-gymnasium
+  python-opencv
+  python-pygame
+  python-pymunk
+  python-shapely
+  python-scikit-image
+)
+makedepends=(python-build python-installer python-wheel python-poetry-core)
+optdepends=(
+  'python-pre-commit: for the dev extra'
+  'python-debugpy: for the dev extra'
+  'python-pytest: for the test extra'
+  'python-pytest-cov: for the test extra'
+)
+source=("python-gym-pusht-$pkgver.tar.gz::https://github.com/huggingface/gym-pusht/archive/e49cf07fd32ad6e69443af2921dd8343b0f9ad7d.tar.gz")
+sha256sums=('41c35e99a8673ee12407840e4e89f2916a91805bcfc65a6245fd721625eca138')
+
+prepare() {
+  cd gym-pusht-e49cf07fd32ad6e69443af2921dd8343b0f9ad7d
+  sed -i \
+    's/self\.collision_handeler = self\.space\.add_collision_handler(0, 0)/self.space.on_collision(0, 0, post_solve=self._handle_collision)/' \
+    gym_pusht/envs/pusht.py
+  sed -i '/self\.collision_handeler\.post_solve = self\._handle_collision/d' gym_pusht/envs/pusht.py
+  sed -i 's/np\.row_stack(/np.vstack(/g' gym_pusht/envs/pusht.py
+}
+
+build() {
+  cd gym-pusht-e49cf07fd32ad6e69443af2921dd8343b0f9ad7d
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd gym-pusht-e49cf07fd32ad6e69443af2921dd8343b0f9ad7d
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-gym-pusht/LICENSE"
+}

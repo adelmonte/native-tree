@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=lrclibfetch
+pkgver=1.0.2
+pkgrel=1
+pkgdesc="A cli for LRCLIB."
+arch=(x86_64)
+url="https://github.com/Aethar01/lrclibfetch"
+license=(MIT)
+makedepends=(cargo)
+options=('!lto')
+source=("lrclibfetch-v$pkgver.tar.gz::https://github.com/Aethar01/lrclibfetch/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('1d6a91af6f4bce73daa1b40ce13d430a43dd29bf781f1498597ea281b39f2d00')
+
+prepare() {
+  cd "lrclibfetch-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "lrclibfetch-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd "lrclibfetch-$pkgver"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/lrclibfetch/LICENSE"
+  install -Dm755 target/release/lrclibfetch "$pkgdir/usr/bin/lrclibfetch"
+}

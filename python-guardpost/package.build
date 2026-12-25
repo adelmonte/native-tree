@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-guardpost
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="Framework to handle authentication and authorization."
+arch=(any)
+url="https://pypi.org/project/guardpost"
+license=(MIT)
+depends=(python python-cryptography python-pyjwt python-rodi)
+makedepends=(
+  python-hatchling
+  python-typing_extensions
+  python-build
+  python-installer
+  python-wheel
+  python-setuptools
+)
+options=('!strip')
+source=("guardpost-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/g/guardpost/guardpost-$pkgver.tar.gz")
+sha256sums=('17f200cca570484e18e23a2aadcc9b6ded31c51672b52999f278901d4f6fe56c')
+
+build() {
+  cd "guardpost-$pkgver"
+  rm -rf LICENSE
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "guardpost-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

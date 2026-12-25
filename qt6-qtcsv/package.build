@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=qt6-qtcsv
+pkgver=1.7
+pkgrel=1
+pkgdesc="Library for reading and writing csv-files in Qt."
+arch=(x86_64)
+url="https://github.com/iamantony/qtcsv"
+license=(MIT)
+depends=(gcc-libs glibc qt6-base)
+makedepends=(cmake ninja)
+provides=(qtcsv)
+conflicts=(qt5-qtcsv qtcsv)
+source=("qt6-qtcsv-$pkgver.tar.gz::https://github.com/iamantony/qtcsv/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('7f8acb68fc1888573e263d020f4153494cdf2bd3610ada3605baa88bb8b6ccf5')
+
+build() {
+  cd "qtcsv-$pkgver"
+  cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_INSTALL_LIBEXECDIR=lib -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -Wno-dev -B build -G Ninja
+  ninja -C build
+}
+
+package() {
+  DESTDIR="$pkgdir" ninja -C "$srcdir/qtcsv-$pkgver/build" install
+}

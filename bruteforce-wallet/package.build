@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=bruteforce-wallet
+pkgver=1.5.4
+pkgrel=1
+pkgdesc="Try to find password of encrypted cryptocurrency wallet"
+arch=(x86_64)
+url="https://github.com/glv2/bruteforce-wallet"
+license=(GPL-3.0-or-later)
+depends=(glibc openssl db)
+makedepends=(git autoconf automake libtool)
+source=("git+https://github.com/glv2/bruteforce-wallet.git#commit=648d7d7eaf78349f87dca89b85b8c02f6479092b")
+sha256sums=('SKIP')
+
+build() {
+  cd bruteforce-wallet
+  autoreconf -fi
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd bruteforce-wallet
+  make DESTDIR="$pkgdir" install
+}

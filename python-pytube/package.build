@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytube
+pkgver=15.1.0
+pkgrel=1
+pkgdesc="A lightweight, dependency-free Python library (and command-line utility) for downloading YouTube Videos"
+arch=(any)
+url="https://github.com/pytube/pytube"
+license=(Unlicense)
+depends=(python)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+optdepends=('ffmpeg: merge separate video and audio streams')
+source=("https://files.pythonhosted.org/packages/source/p/pytube/pytube-$pkgver.tar.gz")
+sha256sums=('a28f04a85d2f78c691ac47afbe58f1aa5595ae8f0d69b0ba9f62d7578d2d8096')
+
+build() {
+  cd pytube-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pytube-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

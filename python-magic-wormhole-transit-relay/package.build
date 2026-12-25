@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-magic-wormhole-transit-relay
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="transit Relay server for Magic-Wormhole"
+arch=(any)
+url="https://github.com/magic-wormhole/magic-wormhole-transit-relay"
+license=(MIT)
+depends=(python-autobahn python-twisted)
+makedepends=(
+  python-build
+  python-installer
+  python-wheel
+  python-setuptools
+  python-versioneer
+)
+source=("https://files.pythonhosted.org/packages/source/m/magic-wormhole-transit-relay/magic_wormhole_transit_relay-$pkgver.tar.gz")
+sha256sums=('a2c2e777cafcd843a2f22f0a4b3c3bd3cae85cc2303fead1646d1763ad6d1a4a')
+
+build() {
+  cd magic_wormhole_transit_relay-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd magic_wormhole_transit_relay-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=nautilus-folder-icons
+pkgver=3.0.1
+pkgrel=1
+pkgdesc="Nautilus extension that makes changing folders icons easy!"
+arch=(any)
+url="https://github.com/bilelmoussaoui/nautilus-folder-icons"
+license=(GPL-3.0-or-later)
+depends=(gtk3 python-nautilus)
+makedepends=(git meson)
+checkdepends=(appstream-glib libcanberra)
+conflicts=(nautilus-ext-git nautilus-compare)
+source=("git+https://github.com/bilelmoussaoui/nautilus-folder-icons.git#commit=b0ae536292177cbdb8c26d8fdb4981959aee3ab4")
+sha256sums=('9038c7eb21c03ddaf86049e9a100b8ec8fbfd5b5cf169efe9fdae7333775439c')
+
+prepare() {
+  cd nautilus-folder-icons
+  sed -e 3d -i data/meson.build
+}
+
+build() {
+  buildbot-meson build nautilus-folder-icons -Dfile_manager=nautilus
+  meson compile -C build
+}
+
+check() {
+  export NO_AT_BRIDGE=1
+  meson test -C build --no-rebuild --print-errorlogs || true
+}
+
+package() {
+  export NO_AT_BRIDGE=1
+  meson install -C build --no-rebuild --destdir "$pkgdir"
+}

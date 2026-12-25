@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=cloudquery-cli
+pkgver=6.52.1
+pkgrel=1
+pkgdesc="The open source high performance ELT framework powered by Apache Arrow"
+arch=(x86_64)
+url="https://github.com/cloudquery/cloudquery"
+license=(MPL-2.0)
+makedepends=('go>=1.21')
+options=('!lto')
+source=("cloudquery-cli-$pkgver.tar.gz::https://github.com/cloudquery/cloudquery/archive/refs/tags/cli-v$pkgver.zip")
+sha256sums=('fc10301de91d6ee0cc9945f0c434c648abf7212afd4478f8436e80b33e4fb8ea')
+
+prepare() {
+  go mod download -modcacherw
+}
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "$srcdir/cloudquery-cli-v$pkgver/cli"
+  make gen
+  go build
+}
+
+package() {
+  install -d "$pkgdir/usr/bin"
+  install -Dm755 "$srcdir/cloudquery-cli-v$pkgver/cli/cli" "$pkgdir/usr/bin/cloudquery"
+}

@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=yamagi-quake2
+pkgver=8.80
+pkgrel=1
+pkgdesc="Enhanced Quake II engine optimized for modern systems"
+arch=(x86_64)
+url="https://www.yamagi.org/quake2/"
+license=(Info-ZIP GPL-2.0-only)
+depends=(glibc libglvnd sdl3)
+makedepends=(openal mesa curl)
+optdepends=(
+  'curl: http download support'
+  'openal: alternative audio backend'
+  'quake2-data: game files'
+  'quake2-demo: shareware data files'
+)
+source=(
+  "quake2-$pkgver.tar.xz::https://deponie.yamagi.org/quake2/quake2-$pkgver.tar.xz"
+  "yamagi-quake2.desktop"
+)
+b2sums=(
+  '03ece2a18c7295eb2a8495ead50469c83226ae621f8f033a98c739817019e524ce0c6263d28859108c8c8146af9db1f7e16c4e5948b0884a6bbad7975eac8300'
+  'bfd3220b0bf1a59cac844940d6d7953f5e0de03e5444d8e3c1e2f6260882cc46409c40ec2d1e54fd62a1163c8f287d7394419566952711df2c31a9ddcb385000'
+)
+
+build() {
+  make -C "quake2-$pkgver" WITH_RPATH=no WITH_SYSTEMWIDE=yes
+}
+
+package() {
+  cd "quake2-$pkgver"
+  install -Dm755 release/{quake2,q2ded} -t "$pkgdir/usr/lib/yamagi-quake2"
+  install -Dm644 release/*.so -t "$pkgdir/usr/lib/yamagi-quake2"
+  install -d "$pkgdir/usr/bin"
+  ln -s /usr/lib/yamagi-quake2/quake2 "$pkgdir/usr/bin/yamagi-quake2"
+  ln -s /usr/lib/yamagi-quake2/q2ded "$pkgdir/usr/bin/yamagi-q2ded"
+  install -Dm644 release/baseq2/game.so -t "$pkgdir/usr/lib/yamagi-quake2/baseq2"
+  install -d "$pkgdir/usr/share/games/quake2"
+  echo 'You can put Quake 2 game files here.' > "$pkgdir/usr/share/games/quake2/README"
+  install -Dm644 stuff/yq2.cfg doc/*.md -t "$pkgdir/usr/share/doc/yamagi-quake2"
+  install -Dm644 ../yamagi-quake2.desktop -t "$pkgdir/usr/share/applications"
+  install -Dm644 stuff/icon/Quake2.png "$pkgdir/usr/share/pixmaps/yamagi-quake2.png"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/yamagi-quake2/LICENSE"
+}

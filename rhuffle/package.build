@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=rhuffle
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Line shuffler for huge text file which does not fit in memory"
+arch=(x86_64)
+url="https://github.com/ctylim/rhuffle"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/ctylim/rhuffle.git#commit=ab4015ffb8fb1440d573a31b9a081889387549dd")
+sha256sums=('SKIP')
+
+prepare() {
+  cd rhuffle
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd rhuffle
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd rhuffle
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

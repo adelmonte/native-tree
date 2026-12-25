@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=mmtc
+pkgver=0.3.2
+pkgrel=1
+pkgdesc="A mpd terminal client"
+arch=(x86_64)
+url="https://github.com/figsoda/mmtc"
+license=(MPL-2.0)
+depends=(glibc gcc-libs mpd)
+makedepends=(rust make gcc)
+source=("mmtc-$pkgver.tar.gz::https://github.com/figsoda/mmtc/archive/v$pkgver.tar.gz")
+sha256sums=('558e8778d299ed8c760617c3050228c2d638950a86db014a1a597751c1101870')
+
+prepare() {
+  cd "mmtc-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "mmtc-$pkgver"
+  GEN_ARTIFACTS=artifacts cargo build --offline --release --locked --all-features --target-dir=target
+}
+
+package() {
+  cd "mmtc-$pkgver"
+  install -Dm755 target/release/mmtc -t "$pkgdir/usr/bin"
+  install -d "$pkgdir/usr/share/zsh/functions/Completion/Linux/"
+  install -Dm644 artifacts/_mmtc -t "$pkgdir/usr/share/zsh/functions/Completion/Linux/"
+  install -d "$pkgdir/usr/share/fish/completions/"
+  install -Dm644 artifacts/mmtc.fish -t "$pkgdir/usr/share/fish/completions/"
+  install -d "$pkgdir/usr/share/bash-completion/completions/"
+  install -Dm644 artifacts/mmtc.bash -t "$pkgdir/usr/share/bash-completion/completions/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/mmtc/LICENSE"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-ladybug-core
+pkgver=0.45.8
+pkgrel=1
+pkgdesc="Python library to load, analyze and modify EnergyPlus Weather files (epw)"
+arch=(any)
+url="https://github.com/ladybug-tools/ladybug"
+license=(AGPL-3.0-only)
+depends=(python python-ladybug-geometry python-click)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools-scm
+  python-setuptools
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/l/ladybug-core/ladybug_core-$pkgver.tar.gz")
+sha256sums=('9882a745057e360c95243da6f8c5c5a7a0a460f862ef53124242ec4f4ab1f0e5')
+
+build() {
+  cd ladybug_core-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd ladybug_core-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

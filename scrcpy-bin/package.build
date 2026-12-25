@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=scrcpy-bin
+pkgver=5.2
+pkgrel=1
+pkgdesc="Display and control your Android device"
+arch=(x86_64)
+url="https://github.com/Genymobile/scrcpy"
+license=(Apache-2.0)
+depends=(glibc libcap systemd-libs android-tools)
+optdepends=('libusb: USB connection support')
+provides=(scrcpy)
+conflicts=(scrcpy)
+source=(
+  "https://github.com/Genymobile/scrcpy/releases/download/v$pkgver/scrcpy-linux-x86_64-v$pkgver.tar.gz"
+  "scrcpy.desktop"
+)
+sha256sums=(
+  'b5a13b73dd82d39dd2816b68e28c2f1ef8944d116b29b21b7f0ffd4cda174a9d'
+  'faf5138d5f5b3c3f86f2d0ad88dd71d396ed879afa3f72e2779102e50118e6b8'
+)
+
+package() {
+  cd "scrcpy-linux-x86_64-v$pkgver"
+  install -d "$pkgdir/opt/scrcpy"
+  install -Dm755 scrcpy adb -t "$pkgdir/opt/scrcpy/"
+  install -Dm644 scrcpy-server scrcpy.png disconnected.png -t "$pkgdir/opt/scrcpy/"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/scrcpy/scrcpy "$pkgdir/usr/bin/scrcpy"
+  install -Dm644 scrcpy.1 -t "$pkgdir/usr/share/man/man1/"
+  install -Dm644 "$srcdir/scrcpy.desktop" -t "$pkgdir/usr/share/applications/"
+}

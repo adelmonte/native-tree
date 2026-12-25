@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=kwin-canvas-passthrough
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Pass-through plugin for kwin-canvas: clicks, drags, the wheel and keys reach the real windows while the canvas is open"
+arch=(x86_64)
+url="https://github.com/aaronsb/kwin-canvas"
+license=(GPL-2.0-or-later)
+depends=(kwin kwin-canvas)
+makedepends=(cmake extra-cmake-modules kcoreaddons)
+source=("kwin-canvas-$pkgver.tar.gz::https://github.com/aaronsb/kwin-canvas/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('975325cf834fe5cc87964b718b8532996e746ec38afb212a8b8b5fb722f7e4b3')
+
+build() {
+  cd "kwin-canvas-$pkgver"
+  cmake -S plugin -B build/plugin -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build/plugin
+}
+
+package() {
+  cd "kwin-canvas-$pkgver"
+  DESTDIR="$pkgdir" cmake --install build/plugin
+  install -Dm644 LICENSES/GPL-2.0-or-later.txt "$pkgdir/usr/share/licenses/kwin-canvas-passthrough/LICENSE"
+}

@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=speedynote-bin
+pkgver=1.1.4
+pkgrel=1
+pkgdesc="A simple note app with good performance and PDF import support"
+arch=(x86_64)
+url="https://github.com/alpha-liu-01/SpeedyNote"
+license=(MIT)
+depends=(qt6-base qt6-multimedia poppler-qt6 sdl2-compat glibc gcc-libs)
+provides=(speedynote)
+conflicts=(speedynote speedynote-git)
+source=(
+  "speedynote-bin-$pkgver.deb::https://github.com/alpha-liu-01/SpeedyNote/releases/download/v$pkgver/speedynote_$pkgver-1_amd64.deb"
+  "LICENSE-$pkgver::https://raw.githubusercontent.com/alpha-liu-01/SpeedyNote/v$pkgver/LICENSE"
+)
+sha256sums=(
+  '324d0092214d4131ac1e8af5df106e10b5418d21a9647cbbf58277a127e9f353'
+  'b3fac2b0946e0676aaef25f841b1be51df3331289301520e9a0bf23da9f93f01'
+)
+
+prepare() {
+  mkdir -p "speedynote-bin-$pkgver"
+  bsdtar -xf data.tar.zst -C "speedynote-bin-$pkgver"
+}
+
+package() {
+  cd "speedynote-bin-$pkgver"
+  install -Dm755 usr/bin/speedynote "$pkgdir/usr/bin/speedynote"
+  install -Dm644 usr/share/applications/speedynote.desktop "$pkgdir/usr/share/applications/speedynote.desktop"
+  install -Dm644 usr/share/pixmaps/speedynote.png "$pkgdir/usr/share/pixmaps/speedynote.png"
+  install -Dm644 usr/share/doc/speedynote/README.md "$pkgdir/usr/share/doc/speedynote/README.md"
+  install -Dm644 "$srcdir/LICENSE-$pkgver" "$pkgdir/usr/share/licenses/speedynote-bin/LICENSE"
+}

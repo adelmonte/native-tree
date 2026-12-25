@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyodbc
+pkgver=5.5.0
+pkgrel=1
+pkgdesc="ODBC module for Python"
+arch=(x86_64)
+url="https://github.com/mkleehammer/pyodbc"
+license=(MIT)
+depends=(python unixodbc)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://github.com/mkleehammer/pyodbc/archive/$pkgver/python-pyodbc-$pkgver.tar.gz")
+sha512sums=('448eed6ced5fe90bba33ad6358d224e854dca94e2747432c52718651011be68e2e68a0dd6325a20220ff9d08994143a2d5eb7657e3cc53d907855a07ec20afb7')
+
+prepare() {
+  echo "Version: $pkgver.0" > "pyodbc-$pkgver/PKG-INFO"
+}
+
+build() {
+  cd "pyodbc-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "pyodbc-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/python-pyodbc"
+  rm "$pkgdir$(python -c 'import site; print(site.getsitepackages()[0])')/pyodbc.pyi"
+}

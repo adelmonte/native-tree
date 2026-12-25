@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=hts-engine
+pkgver=1.10
+pkgrel=1
+pkgdesc="Engine to synthesize speech waveform from HMMs trained by hts."
+arch=(x86_64)
+url="https://hts-engine.sourceforge.net/"
+license=(BSD)
+depends=(glibc)
+options=(staticlibs)
+source=("https://downloads.sourceforge.net/hts-engine/hts_engine_API-$pkgver.tar.gz")
+sha256sums=('e2132be5860d8fb4a460be766454cfd7c3e21cf67b509c48e1804feab14968f7')
+
+build() {
+  cd "hts_engine_API-$pkgver"
+  CFLAGS=' -ffat-lto-objects' ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd "hts_engine_API-$pkgver"
+  make DESTDIR="$pkgdir" prefix=/usr install
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/hts-engine/COPYING"
+}

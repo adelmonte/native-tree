@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=jk2mv
+pkgver=1.4.1
+pkgrel=1
+pkgdesc="Modification for Jedi Knight II: Jedi Outcast."
+arch=(x86_64)
+url="https://jk2mv.org"
+license=(GPL)
+depends=(hicolor-icon-theme libgl libjpeg libpng minizip openal sdl2 zlib)
+makedepends=(cmake yasm)
+source=("jk2mv-$pkgver.tar.gz::https://github.com/mvdevs/jk2mv/archive/$pkgver.tar.gz")
+b2sums=('135363e50e4a062ebf7cb6516acd84c37eb70ff6d24c2ba6ea8ad9053bf42ca93951984c6180dbd8bbc7f69fc40275f47da41f27a6f90fe7f5dd65110b61a62b')
+
+build() {
+  cd "jk2mv-$pkgver"
+  cd build
+  cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so -G 'Unix Makefiles' -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release \
+    -DUseInternalPNG=OFF -DUseInternalJPEG=OFF -DUseInternalZLIB=OFF -DBuildPortableVersion=OFF ..
+  make
+}
+
+package() {
+  cd "jk2mv-$pkgver/build/"
+  make DESTDIR="$pkgdir" install
+}

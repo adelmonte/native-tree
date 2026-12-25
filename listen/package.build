@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=listen
+pkgver=2.1.0
+pkgrel=1
+pkgdesc="Minimal audio transcription tool - 100% on-premise"
+arch=(x86_64)
+url="https://github.com/gmoqa/listen"
+license=(MIT)
+depends=(gcc-libs glibc)
+makedepends=(rust cargo cmake)
+source=("listen-$pkgver.tar.gz::https://github.com/gmoqa/listen/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('6ad2e157e09be3b9cac4beffe120bcea12beb71b326d44384c4d07a4c5cfbff9')
+
+prepare() {
+  cd "listen-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "listen-$pkgver"
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd "listen-$pkgver"
+  install -Dm755 target/release/listen "$pkgdir/usr/bin/listen"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/listen/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/listen/LICENSE"
+}

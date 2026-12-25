@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=vanish
+pkgver=0.9.4
+pkgrel=1
+pkgdesc="Modern safe file deletion tool with recovery - Never lose files again! Beautiful TUI, pattern restore, themes."
+arch=(x86_64)
+url="https://github.com/nurysso/vanish"
+license=(GPL3)
+makedepends=(go)
+source=("vanish-$pkgver.tar.gz::https://github.com/nurysso/vanish/archive/v$pkgver.tar.gz")
+sha256sums=('37099ffb3fa07f893b261af4c84a7f2c562a02a4775ad9a24a78845faf9d6166')
+
+prepare() {
+  cd "vanish-$pkgver"
+  go mod download
+}
+
+build() {
+  cd "vanish-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  go build -trimpath -ldflags=-linkmode=external -o vx .
+}
+
+package() {
+  cd "vanish-$pkgver"
+  install -Dm755 vx "$pkgdir/usr/bin/vx"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/vanish/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/vanish/README.md"
+}

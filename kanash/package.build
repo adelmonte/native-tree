@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=kanash
+pkgver=0.1.6
+pkgrel=1
+pkgdesc="Learn Kana in the terminal"
+arch=(x86_64)
+url="https://github.com/benoitlx/kanash"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("kanash-$pkgver.tar.gz::https://github.com/benoitlx/kanash/archive/kanash-v$pkgver.tar.gz")
+sha256sums=('38dcd5c060c01189ab7f4158757cf16c643488a86b1724b72b3e96be4605e178')
+
+prepare() {
+  mv "kanash-kanash-v$pkgver" "kanash-$pkgver"
+  cd "kanash-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "kanash-$pkgver"
+  cargo build --release --frozen -p kanash
+}
+
+check() {
+  cd "kanash-$pkgver"
+  cargo test --frozen -p kanash
+}
+
+package() {
+  cd "kanash-$pkgver"
+  install -Dm755 target/release/kanash "$pkgdir/usr/bin/kanash"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/kanash"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/kanash"
+}

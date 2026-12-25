@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=colo
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="Displays colors in various color spaces"
+arch=(x86_64)
+url="https://aloso.github.io/colo"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/Aloso/colo.git#commit=4b3c39822f3a721d97dc2729318b432a2535beba")
+sha256sums=('SKIP')
+
+prepare() {
+  cd colo
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd colo
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd colo
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

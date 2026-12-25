@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=sdl2-gamepad-mapper
+pkgver=0.0.9
+pkgrel=1
+pkgdesc="Generate SDL2 Controller mapping strings"
+arch=(x86_64)
+url="https://gitlab.com/ryochan7/sdl2-gamepad-mapper"
+license=(GPL-3.0-only)
+depends=(sdl2 qt6-base qt6-declarative hicolor-icon-theme libstdc++ libgcc glibc)
+makedepends=(git cmake ninja vulkan-headers)
+source=("git+https://gitlab.com/ryochan7/sdl2-gamepad-mapper.git#tag=v$pkgver")
+sha256sums=('cdf0fbec951f369ebd1c64d34ccd3f907da54924b59acb6fc9cf9a37dbd0e16b')
+
+build() {
+  cmake -B build -S sdl2-gamepad-mapper -G Ninja -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd "$srcdir/sdl2-gamepad-mapper"
+  install -Dm644 sdl2-gamepad-mapper.desktop "$pkgdir/usr/share/applications/sdl2-gamepad-mapper.desktop"
+  install -Dm644 sdl2-gamepad-mapper.png \
+    "$pkgdir/usr/share/icons/hicolor/512x512/apps/sdl2-gamepad-mapper.png"
+}

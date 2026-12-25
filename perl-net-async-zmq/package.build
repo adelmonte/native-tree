@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=perl-net-async-zmq
+pkgver=0.002
+pkgrel=1
+pkgdesc="IO::Async support for ZeroMQ"
+arch=(any)
+url="https://metacpan.org/release/Net-Async-ZMQ"
+license=(GPL-1.0-or-later Artistic-1.0-Perl)
+depends=(perl-io-async perl-module-load perl-package-stash perl-base perl-if)
+options=('!emptydirs' purge)
+source=("https://cpan.metacpan.org/authors/id/Z/ZM/ZMUGHAL/Net-Async-ZMQ-$pkgver.tar.gz")
+sha256sums=('10a853b1fa8d2a193222fb25c34739836f60721c3f8f80aac45e0f75425593c1')
+
+build() {
+  cd "Net-Async-ZMQ-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  perl Makefile.PL
+  make
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "Net-Async-ZMQ-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_USE_DEFAULT=1
+  cd "Net-Async-ZMQ-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+}

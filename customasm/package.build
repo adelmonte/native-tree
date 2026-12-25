@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=customasm
+pkgver=0.14.2
+pkgrel=1
+pkgdesc="An assembler for custom, user-defined instruction sets"
+arch=(x86_64)
+url="https://github.com/hlorenzi/customasm"
+license=(Apache-2.0)
+depends=(glibc libgcc)
+makedepends=(cargo)
+source=("customasm-$pkgver.tar.gz::https://static.crates.io/crates/customasm/customasm-$pkgver.crate")
+sha256sums=('45c0b354ec4af9c136ad37bdb122ecde26c04bf14ecc3956555692428f46a83d')
+
+prepare() {
+  cd "customasm-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "customasm-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "customasm-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "customasm-$pkgver"
+  install -Dm755 target/release/customasm -t "$pkgdir/usr/bin/"
+}

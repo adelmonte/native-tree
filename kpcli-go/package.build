@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=kpcli-go
+pkgver=1.0.32
+pkgrel=1
+pkgdesc="create, list and diff entries between keepass databases"
+arch=(x86_64)
+url="https://github.com/robertranjan/kpcli"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+source=("kpcli-go-$pkgver.tar.gz::https://github.com/robertranjan/kpcli/archive/v$pkgver.tar.gz")
+sha256sums=('4b6a9e26625074931c94a948858f15c5aa6d347e1e3f8a2a2a54f575afad2887')
+
+prepare() {
+  cd "kpcli-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "kpcli-$pkgver"
+  sed -e "s:^\\(var Version string = \\).*:\\1\"$pkgver\":" -i version/version.go
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS=-trimpath
+  go build -v
+}
+
+package() {
+  cd "kpcli-$pkgver"
+  install -Dm755 kpcli "$pkgdir/usr/bin/kpcli-go"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/kpcli-go/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/kpcli-go/LICENSE"
+}

@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=rtpengine-kernel-dkms
+pkgver=26.3.1.8
+pkgrel=1
+pkgdesc="Kernel module for Sipwise rtpengine media proxy (DKMS)"
+arch=(any)
+url="https://github.com/sipwise/rtpengine"
+license=(GPL-3.0-or-later)
+depends=(dkms)
+provides=('rtpengine-kernel-module=26.3.1.8')
+conflicts=(rtpengine-kernel-module)
+source=("rtpengine-kernel-dkms-$pkgver.tar.gz::https://github.com/sipwise/rtpengine/archive/refs/tags/mr$pkgver.tar.gz")
+sha256sums=('8fbf66ee9a394f3d73a1a2e00a1ad01012df5077d225454be55496ae73195bf6')
+
+prepare() {
+  cd "rtpengine-mr$pkgver"
+  sed -i 's|if command -v dpkg-parsechangelog >/dev/null; then|if false; then|' \
+    kernel-module/gen-rtpengine-kmod-flags
+  sed -i 's|if \[ -f "${M}/../debian/changelog" \]; then|if false; then|' \
+    kernel-module/gen-rtpengine-kmod-flags
+  sed -i \
+    "s|if \\[ -z \"\${RTPENGINE_VERSION}\" \\]; then|RTPENGINE_VERSION=\"$pkgver-arch\"\\nif false; then|" \
+    kernel-module/gen-rtpengine-kmod-flags
+  sed -e "s|#MODULE_VERSION#|$pkgver|" -e 's|ngcp-rtpengine|rtpengine|g' -e /^CLEAN=/d \
+    debian/ngcp-rtpengine-kernel-dkms.dkms > dkms.conf
+}
+
+package() {
+  cd "rtpengine-mr$pkgver"
+  install -d "$pkgdir/usr/src/rtpengine-$pkgver"
+  install -Dm644 dkms.conf "$pkgdir/usr/src/rtpengine-$pkgver/dkms.conf"
+  install -Dm644 kernel-module/Makefile "$pkgdir/usr/src/rtpengine-$pkgver/Makefile"
+  install -Dm644 kernel-module/*.{inc,c,h} -t "$pkgdir/usr/src/rtpengine-$pkgver/"
+  install -Dm755 kernel-module/gen-rtpengine-kmod-flags \
+    "$pkgdir/usr/src/rtpengine-$pkgver/gen-rtpengine-kmod-flags"
+  install -Dm644 kernel-module/nft_rtpengine.modules.load.d \
+    "$pkgdir/usr/lib/modules-load.d/rtpengine-kernel-dkms.conf"
+}

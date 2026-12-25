@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=mchprs
+pkgver=0.5.3
+pkgrel=1
+pkgdesc="Multithreaded Minecraft server built for redstone"
+arch=(x86_64)
+url="https://github.com/MCHPR/MCHPRS"
+license=(MIT)
+depends=(glibc openssl sqlite zlib)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/MCHPR/MCHPRS.git#commit=c49d040ed0653906b6f605797d4b7027840e439b")
+sha256sums=('SKIP')
+
+prepare() {
+  cd MCHPRS
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd MCHPRS
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd MCHPRS
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

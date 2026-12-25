@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=split-watch-bin
+pkgver=0.1.6
+pkgrel=1
+pkgdesc="A lightweight terminal dashboard for periodically running shell commands in multiple panes"
+arch=(x86_64)
+url="https://github.com/It-is-Sean/SplitWatch"
+license=(MIT)
+depends=(glibc libgcc)
+provides=(swatch)
+conflicts=(split-watch)
+options=('!strip')
+source=(
+  "logs-$pkgver.toml::https://raw.githubusercontent.com/It-is-Sean/SplitWatch/v$pkgver/examples/logs.toml"
+  "gpu-dev-$pkgver.toml::https://raw.githubusercontent.com/It-is-Sean/SplitWatch/v$pkgver/examples/gpu-dev.toml"
+  "train-debug-$pkgver.toml::https://raw.githubusercontent.com/It-is-Sean/SplitWatch/v$pkgver/examples/train-debug.toml"
+  "custom-theme-$pkgver.toml::https://raw.githubusercontent.com/It-is-Sean/SplitWatch/v$pkgver/examples/custom-theme.toml"
+  "swatch-x86_64-$pkgver.tgz::https://github.com/It-is-Sean/SplitWatch/releases/download/v$pkgver/swatch-v$pkgver-x86_64-unknown-linux-gnu.tar.gz"
+)
+sha256sums=(
+  '50dbbcff818725cd93290d55bd8ad144e75fea56688981c130604b9f2bacdae4'
+  '8fbaa623364a9697fa5d1e6f4881f6bfe41a0b87f24354672711761c282926ae'
+  'fb3188e98db51a654ae3d6723e99201776e5dec38d1aaf32ce8504df99259cd2'
+  'b163c364cff4bf51df0ee7932c1958ca20fcdb5103ca0fcfd0925872391b09ba'
+  'b3a5b2ba608c626ff9a25027f2f480113be4710668e9089f6562a3fcc804f06b'
+)
+
+package() {
+  cd "swatch-v$pkgver-x86_64-unknown-linux-gnu/"
+  install -Dm755 swatch "$pkgdir/usr/bin/swatch"
+  install -Dm644 "../logs-$pkgver.toml" "$pkgdir/usr/share/doc/split-watch-bin/presets/logs.toml"
+  install -Dm644 "../gpu-dev-$pkgver.toml" "$pkgdir/usr/share/doc/split-watch-bin/presets/gpu-dev.toml"
+  install -Dm644 "../train-debug-$pkgver.toml" \
+    "$pkgdir/usr/share/doc/split-watch-bin/presets/train-debug.toml"
+  install -Dm644 "../custom-theme-$pkgver.toml" \
+    "$pkgdir/usr/share/doc/split-watch-bin/themes/custom-theme.toml"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/split-watch-bin/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/split-watch-bin/LICENSE"
+}

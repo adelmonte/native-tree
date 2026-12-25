@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-human-readable
+pkgver=2.0.3
+pkgrel=1
+pkgdesc="Library to make data intended for machines, readable to humans"
+arch=(any)
+url="https://github.com/staticdev/human-readable"
+license=(MIT)
+depends=(python)
+makedepends=(python-hatchling python-hatch-vcs python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/h/human_readable/human_readable-$pkgver.tar.gz")
+sha256sums=('3f811fd56ee8669572cb2ec9f852b53ee0700748e53c3695731ffd9ab4fc524b')
+
+build() {
+  cd human_readable-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd human_readable-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

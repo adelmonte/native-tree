@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=volatility3
+pkgver=2.28.2
+pkgrel=1
+pkgdesc="Advanced memory forensics framework"
+arch=(any)
+url="https://github.com/volatilityfoundation/volatility3"
+license=(LicenseRef-VolatilityFoundation)
+depends=(python python-pefile)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=(
+  'python-capstone: disassembly support'
+  'python-pillow: screenshot and image support'
+  'python-pycryptodome: cryptographic operations'
+  'python-yara: YARA scanning support'
+  'snappy: AVML compressed memory dump support'
+)
+provides=(volatility)
+source=("https://files.pythonhosted.org/packages/source/v/volatility3/volatility3-$pkgver.tar.gz")
+sha256sums=('3c54d44100e4a0f222f2e47e4fb2266669d354a55782844ddbfd3f5d9856706e')
+
+build() {
+  cd volatility3-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd volatility3-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

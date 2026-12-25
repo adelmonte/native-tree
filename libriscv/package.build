@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=libriscv
+pkgver=1.21
+pkgrel=1
+pkgdesc="RISC-V userspace emulator library"
+arch=(x86_64)
+url="https://libriscv.no/"
+license=(BSD-3-Clause)
+makedepends=(cmake)
+optdepends=(
+  'riscv64-linux-gnu-gcc: compiling softwares for risc-v architecture'
+  'clang: compiling softwares for various architectures including risc-v'
+  'riscv64-linux-gnu-gdb: gnu debugger risc-v version'
+)
+source=("libriscv-$pkgver.tar.gz::https://github.com/libriscv/libriscv/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('9d011df483a5a78190d667e59ee4f321669f88c93d31968ef4ef9e90d4b05895')
+
+build() {
+  cmake -B build -S "libriscv-$pkgver" -DCMAKE_INSTALL_PREFIX=/usr -DRISCV_BINARY_TRANSLATION=ON
+  make -C build
+  cmake -B build-cli -S "libriscv-$pkgver/emulator" -DCMAKE_INSTALL_PREFIX=/usr -DRISCV_BINARY_TRANSLATION=ON
+  make -C build-cli
+}
+
+package() {
+  make -C build DESTDIR="$pkgdir/" install
+  install -Dm755 build-cli/rvlinux "$pkgdir/usr/bin/rvlinux"
+}

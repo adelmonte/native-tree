@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=ksmbd-tools
+pkgver=3.5.7
+pkgrel=1
+pkgdesc="Userspace tools for the ksmbd kernel SMB server"
+arch=(x86_64)
+url="https://github.com/cifsd-team/ksmbd-tools"
+license=(GPL-2.0-or-later)
+depends=(libnl glib2 glibc gcc-libs)
+makedepends=(meson ninja)
+provides=(samba)
+source=("ksmbd-tools-$pkgver.tar.gz::https://github.com/cifsd-team/ksmbd-tools/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('43f18da02499f3dd2c021255b95aa127e83254997502fcdcccb34053461effd1')
+
+build() {
+  cd "ksmbd-tools-$pkgver"
+  buildbot-meson build --prefix=/usr --sbindir=/usr/bin --libexecdir=/usr/lib/ksmbd-tools \
+    --sysconfdir=/etc -Drundir=/run
+  meson compile -C build
+}
+
+package() {
+  DESTDIR="$pkgdir" ninja -C "ksmbd-tools-$pkgver/build" install
+}

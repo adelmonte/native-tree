@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-sphinx-autorun
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="Sphinx extension to execute the code output it into a document."
+arch=(any)
+url="https://github.com/WhyNotHugo/sphinx-autorun"
+license=(BSD)
+depends=(python)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools-scm
+  python-setuptools
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/s/sphinx-autorun/sphinx_autorun-$pkgver.tar.gz")
+sha256sums=('250682bf16eef2bfad0cc9d9e142b464b9441433e8e4faebb9de8f952ebba791')
+
+build() {
+  cd sphinx_autorun-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd sphinx_autorun-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENCE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

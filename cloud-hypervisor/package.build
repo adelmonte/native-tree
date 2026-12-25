@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=cloud-hypervisor
+pkgver=55.0
+pkgrel=1
+pkgdesc="A Virtual Machine Monitor for modern Cloud workloads"
+arch=(x86_64)
+url="https://github.com/cloud-hypervisor/cloud-hypervisor"
+license=(Apache-2.0)
+depends=(glibc libgcc)
+makedepends=(rust)
+optdepends=('virtiofsd: rust implementation of virtiofsd')
+options=('!lto')
+source=("https://github.com/cloud-hypervisor/cloud-hypervisor/archive/v$pkgver/cloud-hypervisor-$pkgver.tar.gz")
+b2sums=('00307d6bc0ae9667f32bca03deb1c748e6b2cf6e13622edc9831d451eedce8609c5c4399815c09ae6515267806a5dcde7aa57c23f6c8399e5ae8af44ac601b5a')
+
+prepare() {
+  cd "cloud-hypervisor-$pkgver"
+  cargo fetch --locked
+}
+
+build() {
+  cd "cloud-hypervisor-$pkgver"
+  cargo build --offline --release --locked --features fw_cfg
+}
+
+package() {
+  install -Dm755 "$srcdir/cloud-hypervisor-$pkgver/target/release/ch-remote" \
+    "$srcdir/cloud-hypervisor-$pkgver/target/release/cloud-hypervisor" -t "$pkgdir/usr/bin"
+}

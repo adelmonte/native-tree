@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=proxify
+pkgver=0.0.18
+pkgrel=1
+pkgdesc="Swiss Army knife Proxy tool for HTTP/HTTPS traffic capture, manipulation and replay"
+arch=(x86_64)
+url="https://github.com/projectdiscovery/proxify"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("proxify::git+https://github.com/projectdiscovery/proxify.git#tag=v$pkgver")
+b2sums=('2c36b4b9c3d262911c23b8e9b557df95b2af5a12667b080ff21e8d587d5f8a2f69d9ef88913145f990e8ad90812af739067c4a02f308a652f6e4fff69449be6d')
+
+prepare() {
+  cd proxify
+  go mod download -modcacherw -x
+}
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "$srcdir/proxify"
+  go build -v -o build/proxify ./cmd/proxify
+}
+
+package() {
+  cd proxify
+  install -Dm755 build/proxify "$pkgdir/usr/bin/proxify"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/proxify/README.md"
+  install -Dm644 LICENSE.MD "$pkgdir/usr/share/licenses/proxify/LICENSE.md"
+}

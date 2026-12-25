@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-xml-atom
+pkgver=0.43
+pkgrel=1
+pkgdesc="Atom feed and API implementation"
+arch=(any)
+url="https://search.cpan.org/dist/XML-Atom"
+license=(GPL PerlArtistic)
+depends=(perl-class-data-inheritable perl-uri 'perl-xml-libxml>=1.64' perl-xml-xpath)
+makedepends=(perl-module-build-tiny)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/M/MI/MIYAGAWA/XML-Atom-$pkgver.tar.gz")
+sha256sums=('4e593896a6f6e7cf2a796895108db567653589ffabf929a1e458a7bf6dbb0b2d')
+
+build() {
+  cd XML-Atom-$pkgver
+  perl Build.PL installdirs=vendor
+  ./Build
+}
+
+check() {
+  cd XML-Atom-$pkgver
+  ./Build test
+}
+
+package() {
+  cd XML-Atom-$pkgver
+  ./Build install destdir="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

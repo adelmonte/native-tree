@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=meka
+pkgver=0.67.0
+pkgrel=1
+pkgdesc="A general-purpose AI agent harness"
+arch=(x86_64)
+url="https://docs.meka.so"
+license=(MIT)
+depends=(glibc libgcc sqlite)
+makedepends=(cargo)
+optdepends=('bubblewrap: sandbox support')
+provides=(agsh)
+source=("meka-$pkgver.tar.gz::https://github.com/k4yt3x/meka/archive/$pkgver.tar.gz")
+sha256sums=('91c4ed0098f4a525064ed539b2f422653463c4c3b8cbd924b77356080e1e6ad4')
+
+prepare() {
+  cd "meka-$pkgver/"
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd "meka-$pkgver/"
+  export CARGO_TARGET_DIR=target
+  export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
+  export CFLAGS=' -ffat-lto-objects'
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  export CFLAGS=' -ffat-lto-objects'
+  cd "meka-$pkgver/"
+  export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
+  cargo test --frozen --all-features -- --skip idempotency_does_not_cache_server_errors
+}
+
+package() {
+  cd "meka-$pkgver/"
+  install -Dm755 target/release/meka -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/meka/"
+  install -Dm644 {README,CHANGELOG}.md -t "$pkgdir/usr/share/doc/meka/"
+}

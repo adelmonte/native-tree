@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=lux-dl-bin
+pkgver=0.24.1
+pkgrel=1
+pkgdesc="Fast and simple video download library and CLI tool written in Go"
+arch=(x86_64)
+url="https://github.com/iawia002/lux"
+license=(MIT)
+depends=(ffmpeg)
+provides=(lux-dl)
+conflicts=(lux-dl lux-go annie lux)
+noextract=(lux-dl-bin-0.24.1-x86_64.tar.gz)
+source=(
+  "lux-dl-bin-$pkgver-LICENSE::https://raw.githubusercontent.com/iawia002/lux/v$pkgver/LICENSE"
+  "lux-dl-bin-${pkgver}-x86_64.tar.gz::https://github.com/iawia002/lux/releases/download/v${pkgver}/lux_${pkgver}_Linux_x86_64.tar.gz"
+)
+sha256sums=(
+  '84167971d27937f2786018fb023ef08bcd310ca37c0983d7385cfb64cfe4fc8c'
+  '9cb35bb2d6414be130e91e25962bbfdaa1905ddeba40467aa552ad2e04372ee4'
+)
+
+prepare() {
+  mkdir -p "lux-dl-bin-$pkgver-x86_64"
+  bsdtar -xf "lux-dl-bin-$pkgver-x86_64.tar.gz" -C "lux-dl-bin-$pkgver-x86_64"
+}
+
+package() {
+  install -Dm644 "lux-dl-bin-$pkgver-LICENSE" "$pkgdir/usr/share/licenses/lux-dl/LICENSE"
+  cd "lux-dl-bin-$pkgver-x86_64"
+  install -Dm755 lux -t "$pkgdir/usr/bin"
+}

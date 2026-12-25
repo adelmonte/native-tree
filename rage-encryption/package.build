@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=rage-encryption
+pkgver=0.13.0
+pkgrel=1
+pkgdesc="Rust implementation of the age encryption tool"
+arch=(x86_64)
+url="https://github.com/str4d/rage"
+license=(Apache-2.0 MIT)
+depends=(bzip2 fuse3 glibc libgcc)
+makedepends=(cargo rust git)
+provides=('rust-rage=0.13.0')
+conflicts=(rage)
+source=("git+https://github.com/str4d/rage.git#commit=be76859e15521b697a69a22db6dd6253027a9fc0")
+sha256sums=('SKIP')
+
+prepare() {
+  cd rage
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd rage
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd rage
+  cargo test --locked --offline
+}
+
+package() {
+  cd rage
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 LICENSE-APACHE LICENSE-MIT -t "$pkgdir/usr/share/licenses/$pkgname"
+}

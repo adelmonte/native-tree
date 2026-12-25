@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-amshan
+pkgver=2.4.0
+pkgrel=1
+pkgdesc="Decode smart power meter data stream of Cosem HDLC frames used by MBUS"
+arch=(any)
+url="https://github.com/toreamun/amshan"
+license=(MIT)
+depends=(python python-construct)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/toreamun/amshan.git#commit=adc9c56c18b880a7cbb914693436e1b56d7d5346")
+sha256sums=('SKIP')
+
+build() {
+  cd amshan
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd amshan
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

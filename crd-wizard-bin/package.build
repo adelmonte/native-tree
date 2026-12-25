@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=crd-wizard-bin
+pkgver=0.2.2
+pkgrel=1
+pkgdesc="CR(D) Wizard is a web and tui based dashboard [for viewing CRDs]"
+arch=(x86_64)
+url="https://github.com/pehlicd/crd-wizard"
+license=(GPL-3.0-only)
+provides=(crd-wizard)
+conflicts=(crd-wizard crd-wizard-git)
+source=("crd-wizard-${pkgver}-x86_64.tar.gz::https://github.com/pehlicd/crd-wizard/releases/download/v${pkgver}/crd-wizard_v${pkgver}_linux_amd64.tar.gz")
+sha512sums=('4c39457495127b59cd1a56712e3ed3dfad3820580b0b22303013e7401425f33ecc0f6ab1bb3de4cf4cd4b672b4af5498cb4f1b936d19832a451dc9b978e11357')
+
+package() {
+  install -Dm755 "$srcdir/crd-wizard" "$pkgdir/usr/bin/crd-wizard"
+  "$pkgdir/usr/bin/crd-wizard" completion zsh > "$srcdir/zsh_crd-wizard"
+  "$pkgdir/usr/bin/crd-wizard" completion fish > "$srcdir/fish_crd-wizard"
+  "$pkgdir/usr/bin/crd-wizard" completion bash > "$srcdir/bash_crd-wizard"
+  install -Dm644 "$srcdir/zsh_crd-wizard" "$pkgdir/usr/share/zsh/site-functions/_crd-wizard"
+  install -Dm644 "$srcdir/fish_crd-wizard" "$pkgdir/usr/share/fish/completions/crd-wizard.fish"
+  install -Dm644 "$srcdir/bash_crd-wizard" "$pkgdir/usr/share/bash-completion/completions/crd-wizard"
+}

@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=libva-nvidia-driver
+pkgver=0.0.19
+pkgrel=1
+pkgdesc="VA-API implementation that uses NVDEC as a backend"
+arch=(x86_64)
+url="https://github.com/elFarto/nvidia-vaapi-driver/"
+license=(MIT)
+depends=(glibc gst-plugins-bad-libs libegl)
+makedepends=(ffnvcodec-headers libva meson git)
+conflicts=(libva-vdpau-driver)
+source=("git+https://github.com/elFarto/nvidia-vaapi-driver.git#commit=c599fb8790d0bdaadf4f695bd52be6ce61962af9")
+sha256sums=('SKIP')
+
+build() {
+  buildbot-meson nvidia-vaapi-driver build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  cd nvidia-vaapi-driver
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}

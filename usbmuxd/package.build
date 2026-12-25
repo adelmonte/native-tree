@@ -7,7 +7,8 @@ pkgdesc="USB Multiplex Daemon"
 url="https://marcansoft.com/blog/iphonelinux/usbmuxd/"
 arch=(x86_64)
 license=('GPL2' 'GPL3')
-depends=('libimobiledevice' 'libusb' 'libplist')
+choices=('systemd: report to systemd and its log')
+depends=('libimobiledevice' 'libusb' 'libplist' $(pick systemd systemd-libs))
 makedepends=('git')
 _commit=79c8b38d1488a6b07e1e68f39d8caec3f1a45622  # tags/1.1.1
 source=(
@@ -40,7 +41,7 @@ check() {
 
 build() {
   cd $pkgname
-  ./configure --without-systemd --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin
+  ./configure $(pick systemd --with-systemd --without-systemd) --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin
   make
 }
 

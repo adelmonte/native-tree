@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=hyprpilot-bin
+pkgver=4.12.0
+pkgrel=1
+pkgdesc="Config-driven CLI launcher that execs the vendor's native agent CLI (prebuilt binary)"
+arch=(x86_64)
+url="https://github.com/hyprpilot/hyprpilot"
+license=(MIT)
+provides=(hyprpilot)
+conflicts=(hyprpilot-git)
+source=("hyprpilot-bin-$pkgver.tar.zst::https://github.com/hyprpilot/hyprpilot/releases/download/v$pkgver/hyprpilot-v$pkgver-x86_64-unknown-linux-gnu.tar.zst")
+b2sums=('54af6525c8f918eb58f7fb699495249e3ceafe9ef20448adacf911d161592de814942b665348bc314b951d5e20313ee58cbc530da45b4914dd92605722a70e22')
+
+package() {
+  cd hyprpilot
+  install -Dm755 hyprpilot "$pkgdir/usr/bin/hyprpilot"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/hyprpilot-bin/LICENSE"
+  install -Dm644 hyprpilot.desktop "$pkgdir/usr/share/applications/hyprpilot.desktop"
+  for size in 16 32 48 64 128 256 512; do
+    install -Dm644 "icons/${size}x$size.png" \
+      "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/hyprpilot.png"
+  done
+  install -Dm644 config.example.toml "$pkgdir/usr/share/doc/hyprpilot-bin/config.example.toml"
+}

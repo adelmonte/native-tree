@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=git-instafix
+pkgver=0.2.7
+pkgrel=1
+pkgdesc="Quickly fix up an old commit using your currently-staged changes"
+arch=(x86_64)
+url="https://github.com/quodlibetor/git-instafix"
+license=(MIT Apache-2.0)
+depends=(glibc libgit2 oniguruma)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/quodlibetor/git-instafix.git#commit=b9b27e0b5f0eed13f444a39f4aed406b627fb4eb")
+sha256sums=('SKIP')
+
+prepare() {
+  cd git-instafix
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd git-instafix
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd git-instafix
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

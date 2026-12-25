@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=gh-heat
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="A terminal GitHub contribution heatmap generator written in Rust"
+arch=(x86_64)
+url="https://github.com/ahacad/gh-heat"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(rust cargo git)
+source=("gh-heat-$pkgver.tar.gz::https://github.com/ahacad/gh-heat/archive/v$pkgver.tar.gz")
+sha256sums=('c69cd94e9c3b6a1eb2fbe7fcab0cee4f2da9728bb95d6950b291822a98f6bce2')
+
+prepare() {
+  cd "gh-heat-$pkgver"
+  cargo fetch --locked
+}
+
+build() {
+  cd "gh-heat-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --offline --release --locked
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "gh-heat-$pkgver"
+  cargo test --offline --release --locked
+}
+
+package() {
+  cd "gh-heat-$pkgver"
+  install -Dm755 target/release/gh-heat "$pkgdir/usr/bin/gh-heat"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/gh-heat/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/gh-heat/README.md"
+}

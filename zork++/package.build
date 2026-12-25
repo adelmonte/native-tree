@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=zork++
+pkgver=0.11.2
+pkgrel=1
+pkgdesc="A project manager and build system for modern C++"
+arch=(x86_64)
+url="https://github.com/zerodaycode/Zork"
+license=(MIT)
+depends=(glibc libgcc)
+makedepends=(cargo)
+source=("https://github.com/zerodaycode/Zork/archive/refs/tags/v$pkgver/Zork-$pkgver.tar.gz")
+sha256sums=('dc0ded28fe7fd5c09f3059309c0f4f7e39b64010eb7742cf539670e57f7c389f')
+
+prepare() {
+  export CARGO_TARGET_DIR=target
+  cd "$srcdir/Zork-$pkgver/zork++"
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  cd "$srcdir/Zork-$pkgver/zork++"
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "$srcdir/Zork-$pkgver/zork++"
+  cargo test --frozen --all-features -- --skip test_clang_full_process
+}
+
+package() {
+  cd "Zork-$pkgver"
+  install -Dm644 CHANGELOG.md README.md -t "$pkgdir/usr/share/doc/zork++"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/zork++"
+  cd zork++
+  install -Dm755 target/release/zork "$pkgdir/usr/bin/zork++"
+}

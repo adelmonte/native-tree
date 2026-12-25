@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-gruut-ipa
+pkgver=0.13.0
+pkgrel=1
+pkgdesc="Library for manipulating pronunciations using the International Phonetic Alphabet (IPA)"
+arch=(any)
+url="https://github.com/rhasspy/gruut-ipa"
+license=(MIT)
+depends=(python python-scikit-learn)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("gruut-ipa-$pkgver.tar.gz::https://github.com/rhasspy/gruut-ipa/archive/v$pkgver.tar.gz")
+sha256sums=('635e04bce1a4017d0e80b11504c8ac8d045a332c76ff2835c2343c87b8d943a0')
+
+build() {
+  cd "gruut-ipa-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "gruut-ipa-$pkgver"
+  python -m unittest discover -s tests
+}
+
+package() {
+  cd "gruut-ipa-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-gruut-ipa"
+}

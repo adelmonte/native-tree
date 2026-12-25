@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-anyconfig-configobj-backend
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Backend module for python-anyconfig to load and dump ConfigObj data"
+arch=(any)
+url="https://github.com/ssato/python-anyconfig-configobj-backend"
+license=(MIT)
+depends=(python-anyconfig python-configobj)
+makedepends=(python-setuptools python-build python-installer python-wheel)
+source=("https://files.pythonhosted.org/packages/source/a/anyconfig-configobj-backend/anyconfig-configobj-backend-$pkgver.tar.gz")
+sha256sums=('15bbad830cee6cacfe8236aba21bc39fbe96a140f410d4d8d5b06d65e2c0f8ae')
+
+prepare() {
+  cd "anyconfig-configobj-backend-$pkgver"
+  sed -i -e 1,3d -e '/License ::/d' setup.cfg
+}
+
+build() {
+  cd "anyconfig-configobj-backend-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "anyconfig-configobj-backend-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE* -t "$pkgdir/usr/share/licenses/python-anyconfig-configobj-backend"
+}

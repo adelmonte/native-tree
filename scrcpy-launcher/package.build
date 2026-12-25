@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=scrcpy-launcher
+pkgver=3.3.1
+pkgrel=1
+pkgdesc="A simple launcher for scrcpy, built with NW.js."
+arch=(x86_64)
+url="https://github.com/velade/scrcpy-launcher"
+license=(MIT)
+depends=(gtk3 nss alsa-lib libxtst libxss scrcpy android-tools)
+source=(
+  "scrcpy-launcher-v$pkgver-Scrcpy_Launcher_Linux64.tar.gz::https://github.com/velade/scrcpy-launcher/releases/download/$pkgver/Scrcpy_Launcher_Linux64.tar.gz"
+  "LICENSE::https://raw.githubusercontent.com/velade/scrcpy-launcher/$pkgver/LICENSE"
+  "scrcpy-launcher.desktop"
+)
+sha256sums=(
+  '62778fe298a1fafd49c585fda14b3ab392d6aa0ac363a0578cf3d5d6eb635a05'
+  'a6f3cabbef34490c82cf1eaaadfe3591c5dc8f3924c11c9da74609b660c7c72d'
+  'c230e0a6da79f10a2dd3f943474acb24beb1ed68608019697bcec036dd9521fe'
+)
+
+prepare() {
+  mkdir -p "$srcdir/app_extracted_contents"
+  mv "$srcdir/app" "$srcdir/lib" "$srcdir/locales" "$srcdir/swiftshader" "$srcdir/node_modules" \
+    "$srcdir/chrome_crashpad_handler" "$srcdir/credits.html" "$srcdir/icudtl.dat" \
+    "$srcdir/nw_100_percent.pak" "$srcdir/nw_200_percent.pak" "$srcdir/package.json" \
+    "$srcdir/resources.pak" "$srcdir/Scrcpy_logo.png" "$srcdir/ScrcpyLauncher" \
+    "$srcdir/v8_context_snapshot.bin" "$srcdir/app_extracted_contents/"
+  rm "$srcdir/app_extracted_contents/app/tmp/wallpaper.webp"
+}
+
+package() {
+  install -d "$pkgdir/opt/scrcpy-launcher"
+  cp -R "$srcdir/app_extracted_contents/"* "$pkgdir/opt/scrcpy-launcher/"
+  find "$pkgdir/opt/scrcpy-launcher" -type d -exec chmod 755 {} +
+  find "$pkgdir/opt/scrcpy-launcher" -type f -exec chmod 644 {} +
+  chmod -c 777 "$pkgdir/opt/scrcpy-launcher/app/tmp/"
+  chmod +x "$pkgdir/opt/scrcpy-launcher/ScrcpyLauncher"
+  chmod +x "$pkgdir/opt/scrcpy-launcher/chrome_crashpad_handler"
+  install -Dm644 "$srcdir/scrcpy-launcher.desktop" "$pkgdir/usr/share/applications/scrcpy-launcher.desktop"
+  install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/scrcpy-launcher/LICENSE"
+}

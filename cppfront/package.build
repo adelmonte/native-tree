@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=cppfront
+pkgver=0.8.1
+pkgrel=1
+pkgdesc="Experimental C++ Syntax 2->Syntax 1 compiler"
+arch=(x86_64)
+url="https://github.com/hsutter/cppfront"
+license=('Apache-2.0 WITH LLVM-exception')
+makedepends=(gcc git)
+conflicts=(cppfront-git)
+source=("cppfront-$pkgver.tar.gz::https://github.com/hsutter/cppfront/archive/v$pkgver.tar.gz")
+sha256sums=('aff7c8106c1022d74dcd2e66452f8e7cbafeeecb61679f7116a383a1100cc4b5')
+
+build() {
+  pushd "cppfront-$pkgver" > /dev/null
+  g++ "$CXXFLAGS" -std=c++20 source/cppfront.cpp -o cppfront
+  popd > /dev/null
+}
+
+package() {
+  pushd "cppfront-$pkgver" > /dev/null
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/cppfront/LICENSE"
+  install -d "$pkgdir/usr/share/cppfront/"
+  install -Dm755 cppfront -t "$pkgdir/usr/share/cppfront/"
+  install -d "$pkgdir/usr/share/cppfront"
+  install -d "$pkgdir/usr/bin/"
+  ln -sf /usr/share/cppfront/cppfront "$pkgdir/usr/bin"
+  find include/* -exec install -Dm644 '{}' -t "$pkgdir/usr/include/" \;
+  popd > /dev/null
+}

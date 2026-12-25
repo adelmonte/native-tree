@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=r-wk
+pkgver=0.9.5
+pkgrel=1
+pkgdesc="Lightweight Well-Known Geometry Parsing"
+arch=(x86_64)
+url="https://cran.r-project.org/package=wk"
+license=(MIT)
+depends=('r>=2.10' r-cpp11)
+optdepends=(r-readr r-sf r-tibble 'r-vctrs>=0.3.0')
+source=("https://cran.r-project.org/src/contrib/wk_$pkgver.tar.gz")
+b2sums=('1e033f89bb9e03a4b8c730ae21155299b262247a98c19323d5d8fa36204e52d1ce1e409f1fc4966b0d8b6093ed3ef1ec24a2736655c79e7efc5a7f50b6c29613')
+
+build() {
+  mkdir -p "$srcdir/build/"
+  R CMD INSTALL "wk_$pkgver.tar.gz" -l "$srcdir/build/"
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership "$srcdir/build/wk" "$pkgdir/usr/lib/R/library"
+  if [[ -f wk/LICENSE ]]; then
+    install -Dm644 wk/LICENSE "$pkgdir/usr/share/licenses/r-wk/LICENSE"
+  fi
+}

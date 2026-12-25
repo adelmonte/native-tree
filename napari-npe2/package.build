@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=napari-npe2
+pkgver=0.7.7
+pkgrel=1
+pkgdesc="napari plugin refactor."
+arch=(any)
+url="https://github.com/napari/npe2"
+license=(BSD)
+depends=(
+  python
+  python-appdirs
+  python-magicgui
+  python-psygnal
+  python-pydantic
+  python-pyyaml
+  python-rich
+  python-tomli-w
+  python-typer
+)
+makedepends=(python-build python-installer python-setuptools-scm)
+source=("https://files.pythonhosted.org/packages/source/n/npe2/npe2-$pkgver.tar.gz")
+sha256sums=('8e5e3ef3b2ea020c9b8bb31c589148f0fd486779a939b52e4f3c7fea422a9136')
+
+build() {
+  cd "npe2-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "npe2-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/napari-npe2"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/napari-npe2"
+}

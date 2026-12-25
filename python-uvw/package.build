@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-uvw
+pkgver=0.7.0
+pkgrel=1
+pkgdesc="Universal VTK Writer for Numpy Arrays"
+arch=(x86_64)
+url="https://github.com/prs513rosewood/uvw"
+license=(MIT)
+depends=(python-numpy)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=('python-mpi4py: for activate parallel capabilities')
+source=("uvw-$pkgver.tar.gz::https://github.com/prs513rosewood/uvw/archive/v$pkgver.tar.gz")
+sha512sums=('5a36e46065f66b51bee21f76eeed903ec5e07a04c7ffffc6ce65c5566bc5fef80cda2c6e6e73ef12c6b824b587264717049454343315a7f9f44ba560f720028b')
+
+build() {
+  cd "uvw-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "uvw-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/python-uvw"
+}

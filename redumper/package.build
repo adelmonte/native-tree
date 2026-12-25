@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=redumper
+pkgver=789
+pkgrel=1
+pkgdesc="Low level CD dumper utility"
+arch=(x86_64)
+url="https://github.com/superg/redumper"
+license=(GPL-3.0-only)
+depends=(libc++ libc++abi)
+makedepends=(base-devel cmake ninja llvm clang lld git)
+source=("redumper-$pkgver.tar.gz::https://github.com/superg/redumper/archive/refs/tags/b$pkgver.tar.gz")
+sha256sums=('19cf89d1f3985c71cdf0d56ea5792c1f1261449bbea00a46ce411164b1199f57')
+
+build() {
+  CC=clang CXX=clang++ LDFLAGS=-fuse-ld=lld cmake -G Ninja -S "redumper-b$pkgver" -B redumper-dist \
+    -DCMAKE_BUILD_TYPE=None -DREDUMPER_VERSION_BUILD="$pkgver" -DREDUMPER_LINKER_FLAGS=
+  ninja -C redumper-dist -v
+}
+
+package() {
+  install -d "$pkgdir/usr/bin"
+  install -Dm755 redumper-dist/redumper -t "$pkgdir/usr/bin"
+  install -d "$pkgdir/usr/share/doc/redumper"
+  install -Dm644 "redumper-b$pkgver/README.md" -t "$pkgdir/usr/share/doc/redumper"
+  install -d "$pkgdir/usr/share/licenses/redumper"
+  install -Dm644 "redumper-b$pkgver/LICENSE" -t "$pkgdir/usr/share/licenses/redumper"
+}

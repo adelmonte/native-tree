@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=asphyxia
+pkgver=0.11.1
+pkgrel=1
+pkgdesc="Parallel network scanner"
+arch=(x86_64)
+url="https://github.com/jtprogru/asphyxia"
+license=(MIT)
+depends=(glibc libpcap)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/jtprogru/asphyxia.git#commit=8cc9473e192f87410078985529a582f329a12a55")
+sha256sums=('SKIP')
+
+prepare() {
+  cd asphyxia
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd asphyxia
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd asphyxia
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

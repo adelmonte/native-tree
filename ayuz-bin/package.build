@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=ayuz-bin
+pkgver=1.1.10
+pkgrel=1
+pkgdesc="The unofficial MyAsus alternative for Linux"
+arch=(x86_64)
+url="https://github.com/Traciges/Ayuz"
+license=(GPL-3.0-or-later)
+depends=(gtk4 gtk4-layer-shell libadwaita)
+optdepends=(
+  'libkscreen: OLED flicker-free dimming'
+  'qt6-tools: KWin and KDE integration'
+  'kconfig: OLED Pixel Refresh in KDE'
+  'iio-sensor-proxy: Ambient light sensor for auto backlight'
+  'swayidle: Keyboard backlight idle timer'
+  'asusctl: Battery care, fan profiles, FN key mod'
+  'supergfxctl: GPU mode switching'
+  'wireplumber: Volume control & boost'
+  'easyeffects: Audio sound profiles'
+  'brightnessctl: Smart Gestures'
+  'playerctl: Media playback control'
+  'glib2: Touchpad toggle on GNOME'
+)
+provides=(ayuz)
+conflicts=(ayuz)
+source=("ayuz-$pkgver.deb::https://github.com/Traciges/Ayuz/releases/download/v$pkgver/ayuz_$pkgver-1_amd64.deb")
+sha256sums=('83cd7667761437bccad8e8590d4cb2109c9cea72e6be0c2daa5f86968434799b')
+
+prepare() {
+  bsdtar -xf "ayuz-$pkgver.deb"
+}
+
+package() {
+  bsdtar -xf data.tar.xz -C "$pkgdir"
+  install -Dm644 "$pkgdir/usr/share/doc/ayuz/copyright" "$pkgdir/usr/share/licenses/ayuz/LICENSE"
+  rm -rf "$pkgdir/usr/share/doc"
+}

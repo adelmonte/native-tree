@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=git-metrics
+pkgver=0.2.7
+pkgrel=1
+pkgdesc="A git extension to be able to track metrics about your project"
+arch=(x86_64)
+url="https://github.com/jdrouet/git-metrics"
+license=(MIT)
+depends=(gcc-libs git openssl zlib)
+makedepends=(cargo)
+options=('!lto')
+source=("git-metrics-$pkgver.tar.gz::https://github.com/jdrouet/git-metrics/archive/v$pkgver.tar.gz")
+sha256sums=('f7f22b4d9c8902b9ff87925e27e97105e648d26578d57667a24122967e0e0eab')
+
+prepare() {
+  cd "git-metrics-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "git-metrics-$pkgver"
+  cargo build --release --frozen
+}
+
+package() {
+  cd "git-metrics-$pkgver"
+  install -Dm755 target/release/git-metrics "$pkgdir/usr/bin/git-metrics"
+  install -Dm644 readme.md -t "$pkgdir/usr/share/doc/git-metrics"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/git-metrics"
+}

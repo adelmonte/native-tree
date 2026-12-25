@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=odilia
+pkgver=0.1.4
+pkgrel=1
+pkgdesc="Building a better screen reader for the Linux desktop, one step at a time."
+arch=(x86_64)
+url="https://odilia.app/"
+license=(GPL3)
+depends=(clang speech-dispatcher cargo at-spi2-core at-spi2-atk)
+makedepends=(rust)
+source=("odilia-$pkgver.tar.gz::https://github.com/odilia-app/odilia/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('4a35c7c949e8da919403d3e8a095ca44036e222af9d8d9ebcf5b28bb586f298e')
+
+prepare() {
+  cd "odilia-$pkgver"
+  cargo fetch
+}
+
+build() {
+  cd "odilia-$pkgver"
+  cargo build --offline --release --all-features
+}
+
+package() {
+  cd "odilia-$pkgver"
+  install -Dm755 target/release/odilia -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/odilia"
+  install -Dm644 odilia/config.toml -t "$pkgdir/etc/odilia"
+}

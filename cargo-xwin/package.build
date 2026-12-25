@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-xwin
+pkgver=0.25.0
+pkgrel=1
+pkgdesc="Cross compile Cargo project to Windows MSVC target with ease"
+arch=(x86_64)
+url="https://github.com/rust-cross/cargo-xwin"
+license=(MIT)
+depends=(libgcc)
+makedepends=(cargo)
+source=("cargo-xwin-$pkgver.tar.gz::https://static.crates.io/crates/cargo-xwin/cargo-xwin-$pkgver.crate")
+b2sums=('9d9eabad015db33743819efa3c1a72007cf60526c58518f577a9329c77458179c77fcf9efc03f2ed17f4c62b6747cfa043225ec9f3ed3be4c3daee9d1269ba20')
+
+prepare() {
+  cd "cargo-xwin-$pkgver"
+  cargo fetch --locked
+}
+
+build() {
+  cd "cargo-xwin-$pkgver"
+  CFLAGS=' -fno-lto' CXXFLAGS=' -fno-lto' cargo build --release --frozen
+}
+
+package() {
+  cd "cargo-xwin-$pkgver"
+  install -Dm755 target/release/cargo-xwin -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/cargo-xwin/"
+}

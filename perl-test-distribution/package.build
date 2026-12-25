@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=perl-test-distribution
+pkgver=2.00
+pkgrel=1
+pkgdesc="Perl/CPAN Module Test::Distribution: perform tests on all modules of a distribution"
+arch=(any)
+url="https://metacpan.org/dist/Test-Distribution"
+license=(PerlArtistic GPL)
+depends=(
+  'perl-file-find-rule>=0.03'
+  'perl-pod-coverage>=0.17'
+  'perl-test-pod>=0.95'
+  perl-test-pod-coverage
+)
+makedepends=(perl-module-build)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/S/SR/SRSHAH/Test-Distribution-$pkgver.tar.gz")
+sha512sums=('74ad4bb228d6727f1c966e2b3311914de15ef6d191717b6c9e7fa7ab9286de737aefc889c1c3f1d587582f234e0da55e980cd7eabb7edce4bd13ff79f4333638')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Test-Distribution-$pkgver"
+    perl Build.PL
+    perl Build
+  )
+}
+
+check() {
+  cd "Test-Distribution-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    perl Build test
+  )
+}
+
+package() {
+  cd "Test-Distribution-$pkgver"
+  perl Build install
+  find "$pkgdir" \( -name .packlist -o -name perllocal.pod \) -delete
+}

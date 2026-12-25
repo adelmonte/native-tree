@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=kangaroo
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="Pollard's Kangaroo ECDLP solver for secp256k1 using Vulkan/Metal/DX12 compute"
+arch=(x86_64)
+url="https://github.com/oritwoen/kangaroo"
+license=(MIT)
+depends=(gcc-libs glibc vulkan-icd-loader)
+makedepends=(git rust vulkan-headers)
+optdepends=('vulkan-validation-layers: for debugging')
+source=("git+https://github.com/oritwoen/kangaroo.git#commit=1aa234bd26c66316fa88a70607e7f3ba6ee12cbd")
+sha256sums=('SKIP')
+
+prepare() {
+  cd kangaroo
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd kangaroo
+  export CFLAGS=' -ffat-lto-objects'
+  cargo build --release --locked --offline --all-features
+}
+
+check() {
+  export CFLAGS=' -ffat-lto-objects'
+  cd kangaroo
+  cargo test --locked --offline --all-features
+}
+
+package() {
+  cd kangaroo
+  install -Dm755 target/release/kangaroo "$pkgdir/usr/bin/kangaroo"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/kangaroo/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/kangaroo/README.md"
+}

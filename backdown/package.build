@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=backdown
+pkgver=1.1.2
+pkgrel=1
+pkgdesc="File deduplicator"
+arch=(x86_64)
+url="https://github.com/Canop/backdown"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/Canop/backdown.git#commit=3b8702894a144e27dacd0806fcdbaebf260a0c71")
+sha256sums=('SKIP')
+
+prepare() {
+  cd backdown
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd backdown
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd backdown
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

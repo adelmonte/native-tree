@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=xtuner
+pkgver=1.0
+pkgrel=1
+pkgdesc="An instrument tuner for JACK with NSM support"
+arch=(x86_64)
+url="https://github.com/brummer10/XTuner"
+license=(GPL2)
+depends=(
+  gcc-libs
+  cairo
+  libfftw3f.so
+  libjack.so
+  liblo.so
+  libsigc-2.0.so
+  libzita-resampler.so
+)
+makedepends=(fftw jack liblo libsigc++ zita-resampler)
+optdepends=('new-session-manager: for NSM support')
+source=("https://github.com/brummer10/XTuner/releases/download/v$pkgver/XTuner_$pkgver.tar.gz")
+sha256sums=('9da772b5dab2e5e87be79c2558b29174fed6228cb28ae961b5f62b41a75f7185')
+
+build() {
+  cd "XTuner_$pkgver"
+  LDFLAGS="$LDFLAGS -z noexecstack" make
+}
+
+package() {
+  cd "XTuner_$pkgver"
+  make DESTDIR="$pkgdir" PREFIX=/usr install
+}

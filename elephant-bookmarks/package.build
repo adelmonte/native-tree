@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=elephant-bookmarks
+pkgver=2.14.3
+pkgrel=1
+pkgdesc="bookmarks provider for elephant"
+arch=(x86_64)
+url="https://github.com/abenz1267/elephant"
+license=(GPL)
+depends=(sqlite3 jq)
+makedepends=(go)
+source=("https://github.com/abenz1267/elephant/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('9201a52063f45d918a6362b08730f439d0e922445b86fb5dc9cc742e9a50046d')
+
+prepare() {
+  cd "elephant-$pkgver/internal/providers/bookmarks"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "elephant-$pkgver/internal/providers/bookmarks"
+  go build -buildvcs=false -buildmode=plugin -trimpath
+}
+
+package() {
+  cd "elephant-$pkgver/internal/providers/bookmarks"
+  install -Dm755 bookmarks.so -t "$pkgdir/etc/xdg/elephant/providers"
+  cd ../../../
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/elephant-bookmarks"
+}

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-scooby
+pkgver=0.12.1
+pkgrel=1
+pkgdesc="Great Dane turned Python environment detective"
+arch=(any)
+url="https://github.com/banesullivan/scooby"
+license=(MIT)
+depends=(python python-psutil)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/s/scooby/scooby-$pkgver.tar.gz")
+sha256sums=('c4e403160b809c57bbb457d11d6cd31bd2ac8c40929febe2ac08ac865e251fb3')
+
+build() {
+  cd scooby-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd scooby-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

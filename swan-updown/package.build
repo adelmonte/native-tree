@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=swan-updown
+pkgver=0.3.1
+pkgrel=1
+pkgdesc="swan-updown helps create XFRM interfaces on demand"
+arch=(x86_64)
+url="https://github.com/6-6-6/swan-updown"
+license=(MIT)
+makedepends=(cargo)
+source=("https://github.com/6-6-6/swan-updown/archive/refs/tags/v$pkgver.tar.gz")
+sha512sums=('edfe6518a8f6274fab145aae2ab1be35d649595713299f099472218f0282f57b01886e8a31a93df91d9f6b72be877a04851975e49d15e47fa59bc6a0c36b39b0')
+
+prepare() {
+  cd "swan-updown-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "swan-updown-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  cd "swan-updown-$pkgver"
+  install -Dm755 target/release/swan-updown "$pkgdir/usr/bin/swan-updown"
+}

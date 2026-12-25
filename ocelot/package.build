@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=ocelot
+pkgver=0.5.5
+pkgrel=1
+pkgdesc="Process supervisor and init system written in Rust Programming Language"
+arch=(x86_64)
+url="https://github.com/xrelkd/ocelot"
+license=(GPL-3.0-only)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/xrelkd/ocelot.git#commit=ad51bc3cf9936a6b3f715455195f0f525571d8d0")
+sha256sums=('SKIP')
+
+prepare() {
+  cd ocelot
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd ocelot
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd ocelot
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

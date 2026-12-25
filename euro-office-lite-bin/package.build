@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=euro-office-lite-bin
+pkgver=0.18.15
+pkgrel=1
+pkgdesc="Lightweight desktop office suite built on Tauri v2 and Euro-Office editors. No cloud, no telemetry."
+arch=(x86_64)
+url="https://github.com/delmarguillen/euro-office-lite"
+license=(MIT)
+depends=(cairo dbus glib2 glibc gdk-pixbuf2 gtk3 libgcc libsoup3 webkit2gtk-4.1)
+provides=(euro-office-lite)
+conflicts=(euro-office-lite)
+options=('!emptydirs' '!strip')
+source=(
+  "euro-office-lite-bin-$pkgver.deb::https://github.com/delmarguillen/euro-office-lite/releases/download/v$pkgver-alpha/Euro-Office-Lite_$pkgver-alpha_amd64.deb"
+  "LICENSE::https://raw.githubusercontent.com/delmarguillen/euro-office-lite/refs/heads/main/LICENSE"
+)
+b2sums=(
+  'df50b0b01cdcda96a89c6abb62f353b72247a18730b5793e4135a4ab15a9574354630750ab07aadc9a3055b1514ecf3150e3d4c130ccd8dea7dc039ee68f4fb4'
+  '25ff89b638fae6a63641f5196157086bdcb76c6f1d4c49470551a3cfd131951d2b7c40c48a9380fa4569b725e43e57e85d48df4a56abf9a119ddcd1b11d2a897'
+)
+
+prepare() {
+  bsdtar -xf "$srcdir/data.tar.xz" -C "$srcdir/"
+}
+
+package() {
+  cp -r "$srcdir/usr" "$pkgdir/"
+  install -d "$pkgdir/usr/bin"
+  install -d "$pkgdir/usr/lib"
+  install -d "$pkgdir/usr/share"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/euro-office-lite/LICENSE"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=lazymc
+pkgver=0.2.11
+pkgrel=1
+pkgdesc="Remote wake-up daemon for minecraft servers"
+arch=(x86_64)
+url="https://github.com/timvisee/lazymc"
+license=(GPL-3.0-only)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/timvisee/lazymc.git#commit=d058164aa6012b216eaae28e5581a6130dfeb7e6")
+sha256sums=('SKIP')
+
+prepare() {
+  cd lazymc
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd lazymc
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd lazymc
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

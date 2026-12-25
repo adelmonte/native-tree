@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=actool
+pkgver=2.2.4
+pkgrel=1
+pkgdesc="Apple's actool reimplementation"
+arch=(x86_64)
+url="https://github.com/viraptor/actool"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/viraptor/actool.git#commit=e7a65f308dea3aa25cf885d2ae33a0caec4448bb")
+sha256sums=('SKIP')
+
+prepare() {
+  cd actool
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd actool
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd actool
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

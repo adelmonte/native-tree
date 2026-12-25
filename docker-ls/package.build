@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=docker-ls
+pkgver=0.5.1
+pkgrel=1
+pkgdesc="Tools for browsing and manipulating docker registries"
+arch=(x86_64)
+url="https://github.com/mayflower/docker-ls"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/mayflower/docker-ls.git#commit=ae0856513066feff2ee6269efa5d665145709d2e")
+sha256sums=('SKIP')
+
+prepare() {
+  cd docker-ls
+  go mod download -modcacherw
+}
+
+build() {
+  cd docker-ls
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd docker-ls
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

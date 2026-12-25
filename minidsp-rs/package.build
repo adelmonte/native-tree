@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=minidsp-rs
+pkgver=0.1.12
+pkgrel=1
+pkgdesc="Alternative control software for certain MiniDSP products"
+arch=(x86_64)
+url="https://github.com/mrene/minidsp-rs"
+license=(APACHE)
+depends=(gcc-libs libusb)
+makedepends=(git clang cmake rust)
+options=('!lto')
+source=("minidsp_$pkgver.tar.gz::https://github.com/mrene/minidsp-rs/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('2ab458800db532e3e3d28255ff58e6a6f3a985778970bc07ca172611b775dd18')
+
+prepare() {
+  cd "minidsp-rs-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "minidsp-rs-$pkgver"
+  cargo build --offline --release --bin minidsp
+}
+
+check() {
+  cd "minidsp-rs-$pkgver"
+  cargo test --offline --release --bin minidsp
+}
+
+package() {
+  cd "minidsp-rs-$pkgver"
+  install -Dm755 target/release/minidsp -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/minidsp-rs/LICENSE"
+}

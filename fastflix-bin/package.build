@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=fastflix-bin
+pkgver=6.3.3
+pkgrel=1
+pkgdesc="Simple and friendly GUI for encoding videos"
+arch=(x86_64)
+url="https://github.com/cdgriffith/FastFlix"
+license=(MIT)
+depends=(glibc zlib ffmpeg)
+makedepends=(icoutils)
+optdepends=(
+  'nvenc: hardware accelerated encoding on NVIDIA cards'
+  'hdr10plus-tool: HDR10+ in HEVC files'
+  'x265: encoding to H265/HEVC'
+  'x264: encoding to H264/AVC'
+  'libwebp: encoding to WebP'
+  'rav1e: encoding to AV1'
+)
+provides=(FastFlix)
+conflicts=(FastFlix)
+source=(
+  "README-$pkgver.md::https://raw.githubusercontent.com/cdgriffith/FastFlix/$pkgver/README.md"
+  "FastFlix-$pkgver.ico::https://raw.githubusercontent.com/cdgriffith/FastFlix/$pkgver/fastflix/data/icon.ico"
+  "https://github.com/cdgriffith/FastFlix/releases/download/${pkgver}/FastFlix_${pkgver}_ubuntu-24.04_x86_64.zip"
+  "FastFlix.desktop"
+)
+sha256sums=(
+  '7d572c20dd0090b8f9c235a3c96c015a149e0e5455e817af352331bc74ea7fb7'
+  'ec9dbf695018bd84490fb27b39d1cc04d5339b91863595e78306164ec5688880'
+  'ae7c2942c752052708799e0dab98e3fbca9b32bbe2ef2b41c739aedf4b947eab'
+  'b35563410a8c0fe0d19c7a76361610e00485180270ac23bf10d0838059781594'
+)
+
+build() {
+  icotool --extract --index=1 -o "FastFlix-$pkgver.png" "FastFlix-$pkgver.ico"
+}
+
+package() {
+  install -Dm755 FastFlix "$pkgdir/usr/bin/FastFlix"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/fastflix-bin/LICENSE"
+  install -Dm644 "FastFlix-$pkgver.png" "$pkgdir/usr/share/icons/hicolor/256x256/apps/FastFlix.png"
+  install -Dm644 "$srcdir/FastFlix.desktop" "$pkgdir/usr/share/applications/FastFlix.desktop"
+}

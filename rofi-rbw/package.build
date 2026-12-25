@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=rofi-rbw
+pkgver=1.7.0
+pkgrel=1
+pkgdesc="Rofi (and dmenu-like) frontend for Bitwarden"
+arch=(any)
+url="https://github.com/fdw/rofi-rbw"
+license=(MIT)
+depends=(python-configargparse rbw)
+makedepends=(git python-build python-hatchling python-installer)
+optdepends=(
+  'rofi: for the X.Org selector'
+  'fuzzel: for one of the Wayland selectors'
+  'wofi: for one of the Wayland selectors'
+  'wl-clipboard: for the Wayland clipboarder'
+  'wtype: for a Wayland typer'
+  'ydotool: for a generic typer'
+)
+source=("https://files.pythonhosted.org/packages/source/r/rofi-rbw/rofi_rbw-$pkgver.tar.gz")
+sha256sums=('8907980538abbd985efe05c2d55d56c314a86fa0beceb115213c3725cdb51fd7')
+
+build() {
+  cd rofi_rbw-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd rofi_rbw-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 docs/rofi-rbw.1 "$pkgdir"/usr/share/man/man1/rofi-rbw.1
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

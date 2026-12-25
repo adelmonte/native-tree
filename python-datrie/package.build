@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-datrie
+pkgver=0.8.3
+pkgrel=1
+pkgdesc="Fast, efficiently stored Trie for Python. Uses libdatrie"
+arch=(x86_64)
+url="https://github.com/pytries/datrie"
+license=(LGPL-2.0-only)
+depends=(libdatrie glibc)
+makedepends=(python-build python-wheel python-installer python-setuptools cython)
+source=("https://files.pythonhosted.org/packages/source/d/datrie/datrie-$pkgver.tar.gz")
+sha256sums=('ea021ad4c8a8bf14e08a71c7872a622aa399a510f981296825091c7ca0436e80')
+
+build() {
+  cd datrie-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd datrie-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}

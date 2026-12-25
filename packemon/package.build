@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=packemon
+pkgver=1.8.34
+pkgrel=1
+pkgdesc="A TUI tool for sending packets of arbitrary input and monitoring packets on any network interfaces."
+arch=(x86_64)
+url="https://github.com/ddddddO/packemon"
+license=(BSD-2-Clause)
+depends=(glibc)
+makedepends=(go)
+options=(buildflags strip)
+source=("https://github.com/ddddddO/packemon/archive/refs/tags/v$pkgver/packemon-$pkgver.tar.gz")
+sha256sums=('9db81c0b39784293d225393f9a67cc77faf8bb6f2449f721ce365f8437f98eaa')
+
+prepare() {
+  cd "packemon-$pkgver"
+  mkdir -p build
+  go mod download -modcacherw
+}
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export CGO_ENABLED=2
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "packemon-$pkgver"
+  go build -o build/packemon
+}
+
+package() {
+  cd "packemon-$pkgver"
+  install -Dm755 build/packemon "$pkgdir/usr/bin/packemon"
+  install -Dm655 LICENSE "$pkgdir/usr/share/licenses/packemon/LICENSE"
+}

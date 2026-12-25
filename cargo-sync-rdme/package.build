@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-sync-rdme
+pkgver=0.8.9
+pkgrel=1
+pkgdesc="Cargo subcommand to synchronize README with crate documentation"
+arch=(x86_64)
+url="https://github.com/gifnksm/cargo-sync-rdme"
+license=(MIT Apache-2.0)
+depends=(libgit2 cargo)
+makedepends=(rust)
+conflicts=(cargo-sync-rdme-bin)
+options=('!lto')
+source=("cargo-sync-rdme-$pkgver.tar.gz::https://github.com/gifnksm/cargo-sync-rdme/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('d7dab64253260aee3794bb23931a90d4b0fda33f61f9536bf07053fc78dac86b')
+
+prepare() {
+  cd "cargo-sync-rdme-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "cargo-sync-rdme-$pkgver"
+  cargo build --offline --release
+  mkdir -p target/dist/man
+  CARGO_SYNC_RDME_GENERATE_MAN_TO=target/dist/man cargo run --offline --release
+  mkdir -p target/dist/completion
+  CARGO_SYNC_RDME_COMPLETE=bash cargo run --offline --release > target/dist/completion/cargo-sync-rdme.bash
+  CARGO_SYNC_RDME_COMPLETE=fish cargo run --offline --release > target/dist/completion/cargo-sync-rdme.fish
+  CARGO_SYNC_RDME_COMPLETE=zsh cargo run --offline --release > target/dist/completion/_cargo-sync-rdme
+  CARGO_SYNC_RDME_COMPLETE=nushell cargo run --offline --release > \
+    target/dist/completion/cargo-sync-rdme-completions.nu
+}
+
+package() {
+  cd "cargo-sync-rdme-$pkgver"
+  install -Dm755 target/release/cargo-sync-rdme -t "$pkgdir/usr/bin/"
+  install -Dm644 target/dist/man/cargo-sync-rdme.1 -t "$pkgdir/usr/share/man/man1/"
+  install -Dm644 target/dist/completion/_cargo-sync-rdme -t "$pkgdir/usr/share/zsh/site-functions/"
+  install -Dm644 target/dist/completion/cargo-sync-rdme.bash -t \
+    "$pkgdir/usr/share/bash-completion/completions/"
+  install -Dm644 target/dist/completion/cargo-sync-rdme.fish -t "$pkgdir/usr/share/fish/vendor_completions.d/"
+  install -Dm644 LICENSE-* -t "$pkgdir/usr/share/licenses/cargo-sync-rdme"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/cargo-sync-rdme"
+}

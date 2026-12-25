@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=python-uharfbuzz
+pkgver=0.57.0
+pkgrel=1
+pkgdesc="Streamlined Cython bindings for the harfbuzz shaping engine"
+arch=(x86_64)
+url="https://github.com/harfbuzz/"
+license=(Apache-2.0)
+depends=(python glibc harfbuzz)
+makedepends=(
+  cython
+  python-build
+  python-installer
+  python-wheel
+  python-pkgconfig
+  python-setuptools-scm
+  python-scikit-build
+  python-setuptools
+)
+source=("https://files.pythonhosted.org/packages/source/u/uharfbuzz/uharfbuzz-$pkgver.tar.gz")
+sha256sums=('55136df18a9dd09fec36d1ceb77965f3108de6d86c338b3825feedb0730d84b7')
+
+build() {
+  cd uharfbuzz-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd uharfbuzz-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=nm-file-secret-agent
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="NetworkManager secret agent that responds with the content of preconfigured files"
+arch=(x86_64)
+url="https://codeberg.org/lilly/nm-file-secret-agent"
+license=(MIT)
+depends=(glibc dbus)
+makedepends=(pkgconf git rust)
+source=("git+https://codeberg.org/lilly/nm-file-secret-agent.git#commit=e35abf8e4eed1e0dfecbeaf7b3fce9b72f88c527")
+sha256sums=('SKIP')
+
+prepare() {
+  cd nm-file-secret-agent
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd nm-file-secret-agent
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd nm-file-secret-agent
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

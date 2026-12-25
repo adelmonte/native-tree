@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-stumpy
+pkgver=1.14.1
+pkgrel=1
+pkgdesc="Library that can be used for a variety of time series data mining tasks"
+arch=(x86_64)
+url="https://github.com/stumpy-dev/stumpy"
+license=(BSD-3-Clause)
+depends=(python python-numba python-numpy python-scipy)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/stumpy-dev/stumpy.git#commit=f7af69ab873b4e3c9b9a7cec17bcc75092821c7d")
+sha256sums=('SKIP')
+
+build() {
+  cd stumpy
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd stumpy
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

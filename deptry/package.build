@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=deptry
+pkgver=0.25.1
+pkgrel=1
+pkgdesc="Find unused, missing and transitive dependencies in a Python project"
+arch=(x86_64)
+url="https://deptry.com"
+license=(MIT)
+depends=(
+  glibc
+  libgcc
+  python
+  python-click
+  python-packaging
+  python-requirements-parser
+  python-tomli
+)
+makedepends=(git python-build python-installer python-maturin python-wheel rust)
+source=("git+https://github.com/osprey-oss/deptry.git#tag=$pkgver")
+sha256sums=('9c6d03c7bdcee9ca5fd101c6d9e7b2104196a190df288ebfb0f4bc5f3cd1761e')
+
+prepare() {
+  cd deptry
+  sed -i "s|^version = \".*\"|version = \"$pkgver\"|" pyproject.toml
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd deptry
+  export CARGO_TARGET_DIR=target
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  export CARGO_TARGET_DIR=target
+  cd deptry
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/deptry"
+}

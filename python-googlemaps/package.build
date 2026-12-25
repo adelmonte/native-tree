@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-googlemaps
+pkgver=4.10.0
+pkgrel=1
+pkgdesc="Python client library for Google Maps Platform"
+arch=(any)
+url="https://github.com/googlemaps/google-maps-services-python"
+license=(Apache)
+depends=(python-requests)
+makedepends=(python-setuptools python-build python-installer python-wheel)
+checkdepends=(python-pytest python-responses)
+source=("python-googlemaps-$pkgver.tar.gz::https://github.com/googlemaps/google-maps-services-python/archive/v$pkgver.tar.gz")
+sha256sums=('cc07f739731ba4e0a4586543ad14470695addff8f30840748b9c3b89e393aa36')
+
+build() {
+  cd "google-maps-services-python-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "google-maps-services-python-$pkgver"
+  pytest -x -c /dev/null
+}
+
+package() {
+  export PYTHONHASHSEED=0
+  cd "google-maps-services-python-$pkgver"
+  python -m installer --destdir="$pkgdir/" dist/*.whl
+}

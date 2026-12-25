@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=python-plotnine
+pkgver=0.15.9
+pkgrel=1
+pkgdesc="A grammar of graphics for python"
+arch=(any)
+url="https://github.com/has2k1/plotnine"
+license=(MIT)
+depends=(
+  python
+  python-matplotlib
+  python-pandas
+  python-mizani
+  python-numpy
+  python-scipy
+  python-statsmodels
+)
+makedepends=(
+  python-build
+  python-installer
+  python-wheel
+  python-setuptools
+  python-setuptools-scm
+)
+optdepends=(
+  'python-adjusttext: Library to avoid/minimize text overlaps in plots'
+  'python-geopandas: Geospatial data support'
+  'python-scikit-learn: gaussian process smoothing, kernel density implementation'
+  'python-scikit-misc: loess smoothing'
+  'python-shapely: Manipulation and analysis of geometric objects in the Cartesian plane'
+)
+source=("https://files.pythonhosted.org/packages/source/p/plotnine/plotnine-$pkgver.tar.gz")
+sha256sums=('1e128aea448944e26130ec595b36fb3f8711215cc0a1b8d75612e4887566e0d2')
+
+build() {
+  cd "plotnine-$pkgver"
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  cd "plotnine-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-plotnine/"
+}

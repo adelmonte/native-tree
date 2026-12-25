@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=ginkgo
+pkgver=2.36.0
+pkgrel=1
+pkgdesc="Modern Testing Framework for Go"
+arch=(x86_64)
+url="https://onsi.github.io/ginkgo/"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/onsi/ginkgo.git#commit=791e0e3f2be3909869d826e8d230d2991f4889eb")
+sha256sums=('SKIP')
+
+prepare() {
+  cd ginkgo
+  go mod download -modcacherw
+}
+
+build() {
+  cd ginkgo
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd ginkgo
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

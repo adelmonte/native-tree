@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-cmasher
+pkgver=1.9.4
+pkgrel=1
+pkgdesc="Scientific colormaps for making accessible, informative and cmashing plots"
+arch=(any)
+url="https://github.com/1313e/CMasher"
+license=(BSD-3-Clause)
+depends=(python-colorspacious python-matplotlib)
+makedepends=(python-build python-installer python-hatchling python-wheel)
+source=("CMasher-$pkgver.tar.gz::https://github.com/1313e/CMasher/archive/v$pkgver.tar.gz")
+sha512sums=('6b026edfabb71960afb405d84cd88ee8f1def0fc0c9069977cd5444242d3b606806bdacabac3400e45697fdd86ee4ac3f7bb626d60dc2a979cdee5ee8a79d88b')
+
+build() {
+  cd "CMasher-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "CMasher-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-cmasher"
+}

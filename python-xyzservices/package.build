@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-xyzservices
+pkgver=2026.9.1
+pkgrel=1
+pkgdesc="Provides a repository of available XYZ services offering raster basemap tiles"
+arch=(any)
+url="https://github.com/geopandas/xyzservices"
+license=(BSD-3-Clause)
+depends=(python)
+makedepends=(python-setuptools-scm python-wheel python-build python-installer)
+source=("python-xyzservices-$pkgver.tar.gz::https://github.com/geopandas/xyzservices/releases/download/$pkgver/xyzservices-$pkgver.tar.gz")
+b2sums=('fcd8e368ea3492ac7108f98a1e77f65abd7087f5723f8aa14cf189bcf556e25cf150346b26d37fbfacd348082538cc56793d58efe14dbea92d88869cc2586c1e')
+
+build() {
+  cd "xyzservices-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "xyzservices-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-xyzservices/LICENSE"
+}

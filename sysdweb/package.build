@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=sysdweb
+pkgver=1.1.7
+pkgrel=1
+pkgdesc="Control systemd services through Web or REST API"
+arch=(any)
+url="https://github.com/ogarcia/sysdweb"
+license=(GPL-3.0-or-later)
+depends=(python-bottle python-dbus python-pam python-systemd)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+backup=(etc/sysdweb.conf)
+source=("sysdweb-$pkgver.tar.gz::https://github.com/ogarcia/sysdweb/archive/$pkgver.tar.gz")
+sha256sums=('1cec7d8cd9237a4ea8555446ad9a3a784c380b2b5779e8018d4af221efb42572')
+
+build() {
+  cd "sysdweb-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "sysdweb-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 sysdweb.conf "$pkgdir/etc/sysdweb.conf"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/sysdweb/README.md"
+  install -Dm644 systemd/sysdweb-system.service "$pkgdir/usr/lib/systemd/system/sysdweb.service"
+  install -Dm644 systemd/sysdweb-user.service "$pkgdir/usr/lib/systemd/user/sysdweb.service"
+}

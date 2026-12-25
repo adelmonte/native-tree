@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=metadata
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Qt 6 metadata editor with MP3, Office and OpenDocument support"
+arch=(x86_64)
+url="https://github.com/yousefvand/metadata"
+license=(MIT)
+depends=(qt6-base libzip taglib perl-image-exiftool qpdf hicolor-icon-theme)
+makedepends=(cmake ninja pkgconf)
+optdepends=('dolphin: Show metadata context-menu integration')
+source=("metadata-$pkgver.tar.gz::https://github.com/yousefvand/metadata/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('5d3cac8e98ba6d7d3b2f3abce51af875644407200ae4ea77db65a6b56a6d579b')
+
+prepare() {
+  cd "metadata-$pkgver"
+  sed -i 's/^Icon=document-properties$/Icon=io.github.yousefvand.metadata/' \
+    integration/dolphin/metadata-show.desktop
+}
+
+build() {
+  cmake -S "metadata-$pkgver" -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr -DINSTALL_DOLPHIN_SERVICE_MENU=ON
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 "metadata-$pkgver/resources/io.github.yousefvand.metadata.svg" \
+    "$pkgdir/usr/share/icons/hicolor/scalable/actions/io.github.yousefvand.metadata.svg"
+}

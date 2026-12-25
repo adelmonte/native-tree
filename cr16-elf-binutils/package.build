@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=cr16-elf-binutils
+pkgver=2.42
+pkgrel=1
+pkgdesc="A set of programs to assemble and manipulate binary and object files for the cr16 (bare-metal) target"
+arch=(x86_64)
+url="https://www.gnu.org/software/binutils/"
+license=(GPL)
+choices=('nls: other languages than English')
+depends=(zlib)
+makedepends=($(pick nls gettext))
+source=(
+  "https://ftp.gnu.org/gnu/binutils/binutils-$pkgver.tar.bz2"
+  "https://ftp.gnu.org/gnu/binutils/binutils-$pkgver.tar.bz2.sig"
+)
+sha512sums=(
+  'd2c6d264bbeaaaf2aad1fa3fc417c1841a5dd4a299fa47c47d15adb821c22dae733e58f19ebcfea3b0c5890ba56e4a5f92ab55128a572d585bcd5172b63f456c'
+  'SKIP'
+)
+validpgpkeys=(
+  'EAF1C276A747E9ED86210CBAC3126D3B4AE55E93'
+  '3A24BC1E8FB409FA9F14371813FCEF89DD9E3C4F'
+)
+
+build() {
+  cd "binutils-$pkgver"
+  ./configure --target=cr16-elf --with-sysroot=/usr/cr16-elf --prefix=/usr --enable-multilib \
+    $(pick nls --enable-nls --disable-nls) --enable-ld=default --enable-gold --enable-plugins \
+    --enable-deterministic-archives
+  make
+}
+
+check() {
+  cd "binutils-$pkgver"
+  make LDFLAGS= -k check || true
+}
+
+package() {
+  cd "binutils-$pkgver"
+  make DESTDIR="$pkgdir" install
+  rm "$pkgdir/usr/share/man/man1/cr16-elf-"{dlltool,windres,windmc}*
+  rm "$pkgdir/usr/lib/bfd-plugins/libdep.so"
+  rm -r "$pkgdir/usr/share/info"
+}

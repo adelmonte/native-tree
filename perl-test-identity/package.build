@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=perl-test-identity
+pkgver=0.01
+pkgrel=1
+pkgdesc="assert the referential identity of a reference"
+arch=(any)
+url="https://metacpan.org/release/PEVANS/Test-Identity-0.01"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(perl perl-scalar-list-utils)
+makedepends=('perl-module-build>=0.36' perl-test-simple)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/P/PE/PEVANS/Test-Identity-$pkgver.tar.gz")
+sha256sums=('2f0205009aed152668182aafa16357ab1f47b4cbc001e89871b67387ef8e5f23')
+
+build() {
+  cd "Test-Identity-$pkgver"
+  unset PERL_MB_OPT PERL5LIB PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  export MODULEBUILDRC=/dev/null
+  perl Build.PL --create_packlist=0
+  ./Build
+}
+
+check() {
+  export PERL_MM_USE_DEFAULT=1
+  export MODULEBUILDRC=/dev/null
+  cd "Test-Identity-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  ./Build test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export MODULEBUILDRC=/dev/null
+  cd "Test-Identity-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  ./Build install --installdirs=vendor --destdir="$pkgdir"
+}

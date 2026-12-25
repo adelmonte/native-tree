@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-blender
+pkgver=3.0.8
+pkgrel=1
+pkgdesc="Blender Pytest plugin."
+arch=(any)
+url="https://github.com/mondeja/pytest-blender"
+license=(BSD-3-Clause)
+depends=(python-pytest)
+makedepends=(python-build python-installer python-wheel python-setuptools)
+checkdepends=(blender python-pytest-cov)
+optdepends=('blender: headless Blender execution')
+source=(
+  "https://files.pythonhosted.org/packages/source/p/pytest-blender/pytest_blender-$pkgver.tar.gz"
+  "pytest-blender-tests-$pkgver.tar.gz::https://github.com/mondeja/pytest-blender/archive/refs/tags/v$pkgver.tar.gz"
+)
+sha256sums=(
+  '1d2592c6b8a7666225905e90d944c3efcf102a3e816eb0d44429112928287cc3'
+  '939e6601b560ea3b75ab0b397004329b9625ab3a332efab40868496e143fb4ae'
+)
+
+prepare() {
+  cd "pytest_blender-$pkgver"
+  cp -a "$srcdir/pytest-blender-$pkgver/tests/." tests/
+}
+
+build() {
+  cd "pytest_blender-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "pytest_blender-$pkgver"
+  export PYTHONUSERBASE="$srcdir/test-install/usr"
+  rm -rf "$srcdir/test-install"
+  python -m installer --destdir="$srcdir/test-install" dist/*.whl
+  pytest tests/ --deselect \
+    tests/test_options/test_blender_template_option.py::test_blender_template_cli_option \
+    --deselect \
+    tests/test_options/test_blender_template_option.py::test_blender_template_inicfg_option \
+    --deselect tests/test_functionality_fixtures.py::test_install_addons_from_dir_invalid_addon
+}
+
+package() {
+  export PYTHONUSERBASE="$srcdir/test-install/usr"
+  cd "pytest_blender-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

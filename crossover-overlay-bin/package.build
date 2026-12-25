@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgname=crossover-overlay-bin
+pkgver=3.4.13
+pkgrel=1
+pkgdesc="🎯 A Crosshair Overlay for any screen (binary release, system Electron)"
+arch=(x86_64)
+url="https://github.com/lacymorrow/crossover"
+license=(CC-BY-SA-4.0)
+depends=(
+  at-spi2-core
+  electron
+  gtk3
+  libnotify
+  libsecret
+  libxss
+  libxtst
+  nss
+  util-linux-libs
+  xdg-utils
+)
+optdepends=(libappindicator-gtk3)
+provides=(crossover-overlay)
+conflicts=(crossover-overlay)
+source=("https://github.com/lacymorrow/crossover/releases/download/v$pkgver/CrossOver-$pkgver-amd64.deb")
+sha256sums=('fc5516a7d56bd1153500024b85becc6608a9b3e09b6c9c3f342a7b67ec3b59f2')
+
+prepare() {
+  tar -xf data.tar.xz
+  echo -e \
+    '#!/bin/sh\nexport ELECTRON_IS_DEV=0\ncd /usr/lib/crossoverlay\nexec electron /usr/lib/crossoverlay/app.asar $@' \
+    > crossoverlay
+  mv usr/share/applications/crossover.desktop crossoverlay.desktop
+  chmod 644 crossoverlay.desktop
+  sed -i -E 's|Exec=/opt/CrossOver/crossover %U|Exec=crossoverlay|g' crossoverlay.desktop
+  sed -i -E 's|Icon=crossover|Icon=crossoverlay|g' crossoverlay.desktop
+  cd opt/CrossOver/resources
+  rm app-update.yml package-type
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/crossoverlay"
+  install -Dm644 crossoverlay.desktop -t "$pkgdir/usr/share/applications"
+  install -Dm644 usr/share/icons/hicolor/0x0/apps/crossover.png "$pkgdir/usr/share/pixmaps/crossoverlay.png"
+  install -Dm644 usr/share/doc/crossover/changelog.gz "$pkgdir/usr/share/doc/crossover/crossoverlay"
+  install -Dm755 crossoverlay -t "$pkgdir/usr/bin"
+  ln -s crossoverlay "$pkgdir/usr/bin/crossover-overlay"
+  mv opt/CrossOver/resources/* "$pkgdir/usr/lib/crossoverlay"
+}

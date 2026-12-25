@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=openrdate
+pkgver=1.11
+pkgrel=1
+pkgdesc="Set the system's date from a remote host"
+arch=(x86_64)
+url="https://github.com/resurrecting-open-source-projects/openrdate"
+license=(BSD)
+depends=(libbsd)
+makedepends=(autoconf automake)
+conflicts=(rdate)
+source=("openrdate-$pkgver.tar.gz::https://github.com/resurrecting-open-source-projects/openrdate/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('931c4ad143421e516bfd8c964a6e125ec193d5f1e524262a8a6a011181df4721')
+
+build() {
+  cd "openrdate-$pkgver"
+  ./autogen.sh
+  ./configure --prefix=/usr --mandir=/usr/share/man
+  make
+}
+
+package() {
+  cd "openrdate-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/openrdate"
+  install -Dm644 README.md ChangeLog HISTORY -t "$pkgdir/usr/share/doc/openrdate"
+}

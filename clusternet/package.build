@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=clusternet
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="CNCF Sandbox Project for managing your Kubernetes clusters"
+arch=(x86_64)
+url="https://github.com/clusternet/clusternet"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/clusternet/clusternet.git#commit=e8b5a0c622e417960db3a6b9bfa057ca46488159")
+sha256sums=('SKIP')
+
+prepare() {
+  cd clusternet
+  go mod download -modcacherw
+}
+
+build() {
+  cd clusternet
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./cmd/clusternet-agent ./cmd/clusternet-controller-manager ./cmd/clusternet-scheduler
+}
+
+package() {
+  cd clusternet
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

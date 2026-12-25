@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-elastic-apm
+pkgver=6.26.3
+pkgrel=1
+pkgdesc="Python agent for the Elastic APM"
+arch=(any)
+url="https://github.com/elastic/apm-agent-python"
+license=(BSD-3-Clause)
+depends=(
+  python
+  python-aiohttp
+  python-blinker
+  python-certifi
+  python-sanic
+  python-starlette
+  python-tornado
+  python-urllib3
+  python-wrapt
+)
+makedepends=(python-setuptools git python-build python-installer)
+source=("git+https://github.com/elastic/apm-agent-python.git#commit=f7e5033e9263f05795ee7da7d6d53d015c36879a")
+sha256sums=('SKIP')
+
+build() {
+  cd apm-agent-python
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd apm-agent-python
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

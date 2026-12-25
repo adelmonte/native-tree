@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=octomap
+pkgver=2.0.1
+pkgrel=1
+pkgdesc="Efficient probabilistic 3D mapping framework based on octrees"
+arch=(x86_64)
+url="https://octomap.github.io/"
+license=(BSD-3-Clause)
+makedepends=(cmake)
+conflicts=(octomap-git)
+source=("octomap-$pkgver.tar.gz::https://github.com/OctoMap/octomap/archive/v$pkgver.tar.gz")
+sha256sums=('b3bbadf9ee9f05792d08f626dd0e784489fdad662eb2fbf311683241706bf60f')
+
+build() {
+  cmake -B "build-$pkgver" -S "octomap-$pkgver/octomap" -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_SHARED_LIBS=ON
+  cmake --build "build-$pkgver"
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install "build-$pkgver"
+  install -Dm644 "octomap-$pkgver/octomap/LICENSE.txt" "$pkgdir/usr/share/licenses/octomap/LICENSE"
+}

@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=doomsday
+pkgver=2.3.1
+pkgrel=1
+pkgdesc="An advanced Doom engine that supports DOOM, Heretic and Hexen."
+arch=(x86_64)
+url="http://dengine.net/"
+license=(GPL2)
+depends=(
+  hicolor-icon-theme
+  qt5-x11extras
+  sdl2_mixer
+  fluidsynth
+  openal
+  libxrandr
+  minizip
+)
+makedepends=(imagemagick cmake xorg-server-devel python)
+optdepends=(
+  'doom1-wad: Doom shareware,'
+  'heretic1-wad: Heretic shareware,'
+  'hexen1-wad: Hexen shareware'
+  soundfont-fluid
+)
+conflicts=(doomsday-bin)
+source=("http://files.dengine.net/archive/doomsday-$pkgver.tar.gz")
+sha256sums=('feffcb792cf0f4e17f5bf9532f29e5963d6dd8b2872fc9bae10f53044548da04')
+
+build() {
+  cd "doomsday-$pkgver/doomsday"
+  mkdir -p build
+  cd build
+  cmake .. -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib
+  make
+}
+
+package() {
+  cd "doomsday-$pkgver/doomsday/build"
+  make install DESTDIR="$pkgdir"
+  rm -r "$pkgdir/usr/include/assimp"
+  install -d "$pkgdir/etc/doomsday"
+  echo 'iwaddir: /usr/share/games/doom' > "$pkgdir/etc/doomsday/paths"
+}

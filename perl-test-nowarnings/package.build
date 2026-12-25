@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=perl-test-nowarnings
+pkgver=1.06
+pkgrel=1
+pkgdesc="Make sure you didn't emit any warnings while testing"
+arch=(any)
+url="https://search.cpan.org/dist/Test-NoWarnings"
+license=(GPL PerlArtistic)
+depends=(perl-test-simple)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/H/HA/HAARG/Test-NoWarnings-$pkgver.tar.gz")
+sha256sums=('c2dc51143b7eb63231210e27df20d2c8393772e0a333547ec8b7a205ed62f737')
+
+build() {
+  cd Test-NoWarnings-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Test-NoWarnings-$pkgver
+  make test
+}
+
+package() {
+  cd Test-NoWarnings-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

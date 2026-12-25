@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=clusterlint
+pkgver=0.16.0
+pkgrel=1
+pkgdesc="Best practices checker for Kubernetes clusters"
+arch=(x86_64)
+url="https://github.com/digitalocean/clusterlint"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/digitalocean/clusterlint.git#commit=120f44519cfffed956ef0265be3fa7f923c411aa")
+sha256sums=('SKIP')
+
+build() {
+  cd clusterlint
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=vendor -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X main.Version=$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd clusterlint
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

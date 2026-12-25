@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=musl-fts
+pkgver=1.2.7
+pkgrel=1
+pkgdesc="Implementation of fts(3) for musl-libc"
+arch=(x86_64)
+url="https://github.com/void-linux/musl-fts"
+license=(BSD-3-Clause)
+depends=(glibc)
+makedepends=(pkgconf git autoconf automake libtool)
+source=("git+https://github.com/void-linux/musl-fts.git#commit=0bde52df588e8969879a2cae51c3a4774ec62472")
+sha256sums=('SKIP')
+
+build() {
+  cd musl-fts
+  autoreconf -fi
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd musl-fts
+  make DESTDIR="$pkgdir" install
+}

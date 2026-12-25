@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=mcstrans
+pkgver=3.11
+pkgrel=1
+pkgdesc="SELinux MCS translation daemon"
+arch=(x86_64)
+url="https://github.com/SELinuxProject/selinux/wiki"
+license=(GPL2)
+depends=(libcap 'libselinux>=3.11' pcre2)
+source=(
+  "https://github.com/SELinuxProject/selinux/releases/download/$pkgver/mcstrans-$pkgver.tar.gz"
+  "https://github.com/SELinuxProject/selinux/releases/download/$pkgver/mcstrans-$pkgver.tar.gz.asc"
+)
+sha256sums=('b7561929e50ec668b88b55377e64d0f71726a048236de2708a935f6c73962a7a' 'SKIP')
+validpgpkeys=(
+  '63191CE94183098689CAB8DB7EF137EC935B0EAF'
+  '68D21823342A13683AEB3E4EFB4C685B5DC1C13E'
+)
+
+build() {
+  cd "mcstrans-$pkgver"
+  make
+}
+
+package() {
+  cd "mcstrans-$pkgver"
+  make DESTDIR="$pkgdir" SBINDIR=/usr/bin install
+  rm -rf "$pkgdir/etc/rc.d"
+  rmdir "$pkgdir/etc"
+}

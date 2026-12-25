@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgname=python-distributed
+pkgver=2026.11.0
+pkgrel=1
+pkgdesc="Distributed task scheduler for Dask"
+arch=(any)
+url="https://distributed.dask.org/"
+license=(BSD-3-Clause)
+depends=(
+  python
+  python-click
+  python-cloudpickle
+  python-dask
+  python-jinja
+  python-locket
+  python-msgpack
+  python-packaging
+  python-psutil
+  python-sortedcontainers
+  python-tblib
+  python-toolz
+  python-tornado
+  python-urllib3
+  python-yaml
+  python-zict
+)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/d/distributed/distributed-$pkgver.tar.gz")
+sha256sums=('dd8579b110e4ad96347a3370aa4dcc253250e4887b49d09cdbff1c4f588a7589')
+
+build() {
+  cd distributed-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd distributed-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

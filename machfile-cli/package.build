@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=machfile-cli
+pkgver=0.2.4
+pkgrel=1
+pkgdesc="Modern task runner written in rust"
+arch=(x86_64)
+url="https://github.com/machfile/machfile"
+license=(MIT)
+depends=(glibc libgcc)
+makedepends=(cargo)
+source=("https://github.com/machfile/machfile/archive/refs/tags/machfile-cli-v$pkgver.tar.gz")
+b2sums=('53db2f5299480403629b5e81890fbede6ddc4dd2c245d44c3818f50ed77f153eab879a1cd8efb5d854de5a5fd358cd5b2b37b043fb8bdedde1e6471c0e77bcdc')
+
+prepare() {
+  cd "machfile-machfile-cli-v$pkgver"
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd "machfile-machfile-cli-v$pkgver"
+  cargo build --frozen --release
+}
+
+check() {
+  cd "machfile-machfile-cli-v$pkgver"
+  cargo test --frozen --workspace
+}
+
+package() {
+  cd "machfile-machfile-cli-v$pkgver"
+  install -Dm755 target/release/mach -t "$pkgdir/usr/bin/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/machfile-cli"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/machfile-cli"
+}

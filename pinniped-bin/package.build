@@ -1,0 +1,20 @@
+# Maintainer: adelmonte
+
+pkgname=pinniped-bin
+pkgver=0.48.0
+pkgrel=1
+pkgdesc="Pinniped provides identity services for Kubernetes clusters"
+arch=(x86_64)
+url="https://github.com/vmware-tanzu/pinniped"
+license=(Apache-2.0)
+conflicts=(pinniped pinniped-git)
+source=("pinniped-$pkgver::https://github.com/vmware-tanzu/pinniped/releases/download/v$pkgver/pinniped-cli-linux-amd64")
+sha512sums=('18402dd1259bb14930b1bc478d744e9a8bb178924583ea25f12dcaba5b29fbfa0148df8b660f615ec8afa61e81b31fe951e22b26786430d682a6b7f84df69c6d')
+
+package() {
+  install -Dm755 "$srcdir/pinniped-$pkgver" "$pkgdir/usr/bin/pinniped"
+  "$pkgdir/usr/bin/pinniped" completion zsh > "$srcdir/zsh_pinniped"
+  "$pkgdir/usr/bin/pinniped" completion bash > "$srcdir/bash_pinniped"
+  install -Dm644 "$srcdir/zsh_pinniped" "$pkgdir/usr/share/zsh/site-functions/_pinniped"
+  install -Dm644 "$srcdir/bash_pinniped" "$pkgdir/usr/share/bash-completion/completions/pinniped"
+}

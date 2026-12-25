@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=trivia-quiz
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="Respond to endless questions"
+arch=(x86_64)
+url="https://github.com/Nokse22/trivia-quiz"
+license=(GPL-3.0-or-later)
+depends=(libadwaita python-gobject python-requests)
+makedepends=(git meson)
+checkdepends=(appstream-glib)
+source=("git+https://github.com/Nokse22/trivia-quiz.git#commit=192ca631bdfdf1519565c2c8a6587e24c6f4b1da")
+sha256sums=('SKIP')
+
+build() {
+  buildbot-meson trivia-quiz build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --no-rebuild --print-errorlogs
+}
+
+package() {
+  meson install -C build --no-rebuild --destdir "$pkgdir"
+  chmod +x "$pkgdir/usr/bin/trivia-quiz"
+}

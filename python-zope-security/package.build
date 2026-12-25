@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-zope-security
+pkgver=8.5
+pkgrel=1
+pkgdesc="Zope Security Framework"
+arch=(x86_64)
+url="https://github.com/zopefoundation/zope.security"
+license=(ZPL-2.1)
+depends=(
+  glibc
+  python
+  python-zope-component
+  python-zope-i18nmessageid
+  python-zope-interface
+  python-zope-location
+  python-zope-proxy
+  python-zope-schema
+)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+optdepends=('python-zope-configuration: for ZCML support')
+source=("https://files.pythonhosted.org/packages/source/z/zope.security/zope_security-$pkgver.tar.gz")
+sha256sums=('24f851caf94a63d957f3fb9be092f0510c0c839cb387e5825c099fbe925502ca')
+
+build() {
+  cd zope_security-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd zope_security-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 COPYRIGHT.txt LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

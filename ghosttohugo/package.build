@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=ghosttohugo
+pkgver=0.5.3
+pkgrel=1
+pkgdesc="Convert Ghost export to Hugo posts"
+arch=(x86_64)
+url="https://github.com/jbarone/ghostToHugo"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/jbarone/ghostToHugo.git#commit=602c939d703a457c7c6d5ce8a623c331e013addb")
+sha256sums=('SKIP')
+
+prepare() {
+  cd ghostToHugo
+  go mod download -modcacherw
+}
+
+build() {
+  cd ghostToHugo
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd ghostToHugo
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

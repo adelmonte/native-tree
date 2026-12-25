@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=maildir-rank-addr
+pkgver=1.4.1
+pkgrel=1
+pkgdesc="Generates a ranked addressbook from your locally available email"
+arch=(x86_64)
+url="https://github.com/ferdinandyb/maildir-rank-addr"
+license=(MIT)
+makedepends=(go)
+source=("maildir-rank-addr-$pkgver.tar.gz::https://github.com/ferdinandyb/maildir-rank-addr/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('5536cbfd0dd1f686dbe0bcf6a45d3c62659e5d7172b5df8ca3d257a6bf66b6cd')
+
+prepare() {
+  cd "maildir-rank-addr-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "maildir-rank-addr-$pkgver"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build .
+}
+
+check() {
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "maildir-rank-addr-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "maildir-rank-addr-$pkgver"
+  install -Dm755 maildir-rank-addr -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/maildir-rank-addr"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/maildir-rank-addr"
+}

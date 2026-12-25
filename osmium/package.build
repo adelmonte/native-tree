@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=osmium
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="A globally distributed community messaging and voice/video platform"
+arch=(x86_64)
+url="https://osmium.chat/"
+license=(custom)
+depends=(alsa-lib gtk3 libnotify libxss nspr nss)
+optdepends=('libpulse: Pulseaudio support' 'xdg-utils: Open files')
+options=('!strip')
+source=("https://updater.osmium.chat/Osmium-$pkgver-x64.tar.gz")
+sha512sums=('fa863ea04308e0f3b3fbabff9a09b779b6cb3a095d3efd014387a2b257f73ada48e3dca3b00862a23eed19adc2932fab2212ab3d8fd54afd1efa782e3546ae88')
+
+prepare() {
+  cd "Osmium-$pkgver-x64"
+  sed -i -e \
+    's|Exec=.*|Exec=/usr/bin/osmium --enable-features=UseOzonePlatform --ozone-platform-hint=auto %U|' \
+    chat.osmium.Osmium.desktop
+  echo Path=/usr/bin >> chat.osmium.Osmium.desktop
+}
+
+package() {
+  cd "Osmium-$pkgver-x64"
+  install -d "$pkgdir/opt/osmium"
+  cp -a . "$pkgdir/opt/osmium"
+  chmod 755 "$pkgdir/opt/osmium/osmium"
+  chmod u+s "$pkgdir/opt/osmium/chrome-sandbox"
+  install -d "$pkgdir/usr/"{bin,share/{pixmaps,applications}}
+  ln -s /opt/osmium/osmium "$pkgdir/usr/bin/osmium"
+  ln -s /opt/osmium/chat.osmium.Osmium.desktop "$pkgdir/usr/share/applications/osmium.desktop"
+  ln -s /opt/osmium/resources/assets/icon-1024.png "$pkgdir/usr/share/pixmaps/osmium.png"
+  install -Dm644 LICENSE.electron.txt "$pkgdir/usr/share/licenses/osmium/LICENSE.electron.txt"
+  install -Dm644 LICENSES.chromium.html "$pkgdir/usr/share/licenses/osmium/LICENSES.chromium.html"
+}

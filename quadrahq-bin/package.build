@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=quadrahq-bin
+pkgver=0.55.1
+pkgrel=1
+pkgdesc="Play macOS Roblox on Linux via Rosemary."
+arch=(x86_64)
+url="https://quadrahq.org"
+license=(MIT)
+depends=(cairo gtk4 glib2 pango libadwaita shared-mime-info)
+optdepends=(
+  'mangohud: performance overlay'
+  'vulkan-driver: Vulkan driver for the Vulkan renderer'
+  'pipewire-audio: for Pipewire audio playback'
+)
+provides=(quadrahq ciderhq macoblox)
+conflicts=(quadra)
+source=("quadrahq-bin-$pkgver.tar.gz::https://github.com/QuadraHQ/Quadra/releases/download/v$pkgver/Quadra-v$pkgver-x86_64.tar.gz")
+sha512sums=('329400e9bd53b27e57fdaac616cd7c6f6f6d0f66cda921ddc83588c74f614b7fb1b128408a0d6b8b18584845a8c81655372bd5881d982a0c87a7e31910a648d1')
+
+package() {
+  cd Quadra-x86_64/
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/Quadra/LICENSE"
+  install -Dm755 bin/quadra "$pkgdir/usr/bin/quadra"
+  cd share/
+  install -Dm644 applications/org.quadrahq.Quadra.desktop \
+    "$pkgdir/usr/share/applications/org.quadrahq.Quadra.desktop"
+  cd icons/hicolor
+  for size in 16x16 24x24 32x32 48x48 64x64 128x128 256x256 512x512; do
+    install -Dm644 "$size/apps/org.quadrahq.Quadra.png" \
+      "$pkgdir/usr/share/icons/hicolor/$size/apps/org.quadrahq.Quadra.png"
+  done
+}

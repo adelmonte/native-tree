@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-dissect-database
+pkgver=1.1
+pkgrel=1
+pkgdesc="Dissect module implementing a parser for various database formats"
+arch=(any)
+url="https://github.com/fox-it/dissect.database"
+license=(Apache-2.0)
+depends=(python python-dissect.cstruct python-dissect.util)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/fox-it/dissect.database.git#commit=542289301b3f754c40dceddaed26d4bd33043f6f")
+sha256sums=('SKIP')
+
+build() {
+  cd dissect.database
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd dissect.database
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

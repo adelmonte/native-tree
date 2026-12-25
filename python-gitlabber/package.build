@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=python-gitlabber
+pkgver=2.2.0
+pkgrel=1
+pkgdesc="Clones or pulls entire groups tree from GitLab"
+arch=(any)
+url="https://github.com/ezbz/gitlabber"
+license=(MIT)
+depends=(
+  python-setuptools
+  python-anytree
+  python-gitpython
+  python-gitlab
+  python-globre
+  python-pyyaml
+  python-rich
+  python-typer
+  python-pydantic
+  python-pydantic-settings
+)
+makedepends=(git python-build python-installer python-wheel)
+optdepends=('python-keyring: Store GitLab tokens securely using your OS keyring')
+source=("https://files.pythonhosted.org/packages/source/g/gitlabber/gitlabber-$pkgver.tar.gz")
+sha256sums=('17e31f7ccd8c792b28c5dd9f3bb1917170de46c680cd70b9e0d67d2311416c9c')
+
+build() {
+  cd gitlabber-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd gitlabber-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

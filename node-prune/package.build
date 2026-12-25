@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=node-prune
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="Remove unnecessary files from node_modules"
+arch=(x86_64)
+url="https://github.com/tj/node-prune"
+license=(MIT)
+makedepends=(go)
+source=("https://github.com/tj/node-prune/archive/v$pkgver/node-prune-$pkgver.tar.gz")
+sha256sums=('9f1ad75fc637b4a77b7082ed090b99e5da860afffc096e4d2b90961b4a7caec3')
+
+prepare() {
+  cd "node-prune-$pkgver"
+  sed -i -e '/"images",/d' internal/prune/prune.go
+  go mod download -modcacherw
+}
+
+build() {
+  cd "node-prune-$pkgver"
+  go build -trimpath -buildmode=pie -mod=readonly -modcacherw -ldflags "-extldflags \"$LDFLAGS\"" .
+}
+
+package() {
+  cd "node-prune-$pkgver"
+  install -Dm755 node-prune -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/node-prune/"
+  install -Dm644 {History,Readme}.md -t "$pkgdir/usr/share/doc/node-prune/"
+}

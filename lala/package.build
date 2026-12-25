@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=lala
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="A modern, lightweight text editor with GUI and CLI support for Markdown, HTML, Mermaid, and LaTeX"
+arch=(x86_64)
+url="https://github.com/clearclown/lala"
+license=(MIT Apache-2.0)
+makedepends=(rust cargo)
+source=("lala-$pkgver.tar.gz::https://github.com/clearclown/lala/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('3e0891cce56f4b884b14b1ad2242b3849f256957e0849d94d48de636e567cca0')
+
+prepare() {
+  cd "lala-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "lala-$pkgver"
+  cargo build --offline --release --locked
+}
+
+check() {
+  cd "lala-$pkgver"
+  cargo test --offline --release --locked
+}
+
+package() {
+  cd "lala-$pkgver"
+  install -Dm755 target/release/lala "$pkgdir/usr/bin/lala"
+  install -Dm644 LICENSE-MIT "$pkgdir/usr/share/licenses/lala/LICENSE-MIT"
+  install -Dm644 LICENSE-APACHE "$pkgdir/usr/share/licenses/lala/LICENSE-APACHE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/lala/README.md"
+}

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-environ-config
+pkgver=26.1.0
+pkgrel=1
+pkgdesc="Python Application Configuration With Environment Variables"
+arch=(any)
+url="https://github.com/hynek/environ-config"
+license=(Apache-2.0)
+depends=(python python-attrs python-importlib-metadata)
+makedepends=(
+  python-hatchling
+  python-hatch-vcs
+  python-hatch-fancy-pypi-readme
+  git
+  python-build
+  python-installer
+)
+source=("git+https://github.com/hynek/environ-config.git#commit=708821ae3be5d2af03cc44952d59ca1ac26e661a")
+sha256sums=('SKIP')
+
+build() {
+  cd environ-config
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd environ-config
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

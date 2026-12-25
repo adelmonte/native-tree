@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=r-s2
+pkgver=1.1.13
+pkgrel=1
+pkgdesc="Spherical Geometry Operators Using the S2 Geometry Library"
+arch=(x86_64)
+url="https://cran.r-project.org/package=s2"
+license=(Apache)
+depends=('openssl>=1.0.1' 'r>=3.0.0' r-rcpp 'r-wk>=0.6.0')
+makedepends=(cmake)
+optdepends=(r-bit64 'r-testthat>=3.0.0' r-vctrs)
+source=("https://cloud.r-project.org/src/contrib/s2_$pkgver.tar.gz")
+b2sums=('40666e6358670a44bed724ee91483ae093d0dd93f3a37ae322f43d496d301795231b7a4570e8abd3f73aa52c83ca3f7cd5c81dd68e6760d2bacb9b3527765636')
+
+build() {
+  mkdir -p "$srcdir/build/"
+  R CMD INSTALL "s2_$pkgver.tar.gz" -l "$srcdir/build/"
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership "$srcdir/build/s2" "$pkgdir/usr/lib/R/library"
+  if [[ -f s2/LICENSE ]]; then
+    install -Dm644 s2/LICENSE "$pkgdir/usr/share/licenses/r-s2/LICENSE"
+  fi
+}

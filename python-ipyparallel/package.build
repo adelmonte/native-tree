@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=python-ipyparallel
+pkgver=9.2.0
+pkgrel=1
+pkgdesc="Interactive Parallel Computing in Python"
+arch=(any)
+url="https://pypi.org/project/ipyparallel/"
+license=(BSD-3-Clause)
+depends=(
+  ipython
+  python
+  python-dateutil
+  python-decorator
+  python-ipykernel
+  python-jupyter-client
+  python-psutil
+  python-pyzmq
+  python-tornado
+  python-tqdm
+  python-traitlets
+)
+makedepends=(git python-build python-hatchling python-installer)
+optdepends=('openmpi: to use the MPI Launchers in ipcluster command')
+source=("https://files.pythonhosted.org/packages/source/i/ipyparallel/ipyparallel-$pkgver.tar.gz")
+sha256sums=('2b31bb4e94708e7ffb4ee6501d7f5f664df7e1c4c572e91e9e0d12484c6a6910')
+
+build() {
+  cd ipyparallel-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd ipyparallel-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 COPYING.md -t "$pkgdir/usr/share/licenses/$pkgname"
+}

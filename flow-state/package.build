@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=flow-state
+pkgver=1.0.6
+pkgrel=1
+pkgdesc="Terminal-based habit tracker designed for neurodivergent users"
+arch=(x86_64)
+url="https://github.com/Stan-breaks/flow_state"
+license=(GPL-3.0-or-later)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/Stan-breaks/flow_state.git#commit=ea0481da7e8bf8fc4eac1f57df9fd981c99a1461")
+sha256sums=('SKIP')
+
+prepare() {
+  cd flow_state
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd flow_state
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd flow_state
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

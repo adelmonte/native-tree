@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=perl-fcgi-procmanager
+pkgver=0.28
+pkgrel=1
+pkgdesc="A perl-based FastCGI process manager"
+arch=(any)
+url="https://metacpan.org/dist/FCGI-ProcManager"
+license=(LGPL-2.1-or-later)
+depends=(perl)
+makedepends=(perl-extutils-makemaker)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/A/AR/ARODLAND/FCGI-ProcManager-$pkgver.tar.gz")
+sha256sums=('e1c958c042427a175e051e0008f2025e8ec80613d3c7750597bf8e529b04420e')
+
+build() {
+  cd "FCGI-ProcManager-$pkgver"
+  unset PERL_MM_OPT PERL5LIB PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  perl Makefile.PL NO_PACKLIST=1 NO_PERLLOCAL=1
+  make
+}
+
+check() {
+  export PERL_MM_USE_DEFAULT=1
+  cd "FCGI-ProcManager-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  cd "FCGI-ProcManager-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+}

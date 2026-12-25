@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-rawkit
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="ctypes based libraw bindings"
+arch=(any)
+url="https://rawkit.readthedocs.io/"
+license=(MIT)
+depends=(libraw python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/r/rawkit/rawkit-$pkgver.tar.gz")
+sha256sums=('da1c07b4099b26837f2a4fa01970702e8d127a20636a5f70f1c14470f2cd306f')
+
+build() {
+  cd rawkit-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd rawkit-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

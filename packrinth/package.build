@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=packrinth
+pkgver=0.8.3
+pkgrel=1
+pkgdesc="CLI tool for creating and maintaining your own Minecraft modpack."
+arch=(x86_64)
+url="https://packrinth.thijzert.nl"
+license=(MIT)
+makedepends=(cargo)
+options=('!lto')
+source=("packrinth-$pkgver.tar.gz::https://static.crates.io/crates/packrinth/packrinth-$pkgver.crate")
+sha256sums=('486ef5984b595b0c4ccfa0c84476cf7f4e1c9c9edb59bad3c8d0da8227e5ebbd')
+
+prepare() {
+  cd "packrinth-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "packrinth-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --offline --locked --release
+}
+
+package() {
+  cd "packrinth-$pkgver"
+  install -Dm755 target/release/packrinth "$pkgdir/usr/bin/packrinth"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/packrinth/README.md"
+  find site -type f -exec install -Dm644 '{}' "$pkgdir/usr/share/doc/packrinth/{}" \;
+}

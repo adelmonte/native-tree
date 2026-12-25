@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=kaf-bin
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Kafka CLI, terminal UI and MCP server, inspired by kubectl and docker"
+arch=(x86_64)
+url="https://github.com/birdayz/kaf"
+license=(Apache-2.0)
+provides=(kaf)
+conflicts=(kaf kaf-git)
+options=('!strip')
+source=("kaf-${pkgver}-linux-amd64.tar.gz::https://github.com/birdayz/kaf/releases/download/v${pkgver}/kaf_v${pkgver}_linux_amd64.tar.gz")
+sha256sums=('4a8dbd7a9273920f69bca3d48260f62c205ca5e1a7aae355fc7b2237e9cc0ef7')
+
+package() {
+  install -Dm755 kaf "$pkgdir/usr/bin/kaf"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/kaf-bin/LICENSE"
+  for page in man/*.1; do
+    install -Dm644 "$page" "$pkgdir/usr/share/man/man1/$(basename "$page")"
+  done
+  install -Dm644 completions/kaf.bash "$pkgdir/usr/share/bash-completion/completions/kaf"
+  install -Dm644 completions/_kaf "$pkgdir/usr/share/zsh/site-functions/_kaf"
+  install -Dm644 completions/kaf.fish "$pkgdir/usr/share/fish/vendor_completions.d/kaf.fish"
+  ln -s kaf "$pkgdir/usr/bin/kubectl-kaf"
+}

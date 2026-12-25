@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=xre
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="Fast regex extraction tool with pattern matching, replacement, and configurable sorting"
+arch=(x86_64)
+url="https://github.com/wfxr/xre"
+license=(Apache-2.0 MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/wfxr/xre.git#commit=c701d5e19d4e1f6e29f7ddb578528e885e1f4579")
+sha256sums=('SKIP')
+
+prepare() {
+  cd xre
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd xre
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd xre
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

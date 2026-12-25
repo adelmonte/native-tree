@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=vulnx
+pkgver=2.1.0
+pkgrel=1
+pkgdesc="Modern CLI for exploring vulnerability data with powerful search, filtering, and analysis capabilities"
+arch=(x86_64)
+url="https://github.com/projectdiscovery/vulnx"
+license=(MIT)
+makedepends=(go)
+source=("vulnx-$pkgver.tar.gz::https://github.com/projectdiscovery/vulnx/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('10255d08ee85fec2eac021508734302648fbdf375152689356367947dc366ab1')
+
+prepare() {
+  cd "vulnx-$pkgver"
+  mkdir -p build/
+  go mod download -modcacherw
+}
+
+build() {
+  cd "vulnx-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o build ./cmd/...
+}
+
+package() {
+  cd "vulnx-$pkgver"
+  install -Dm755 build/vulnx "$pkgdir/usr/bin/vulnx"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/vulnx/LICENSE"
+}

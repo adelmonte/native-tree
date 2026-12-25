@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=linuxquota
+pkgver=4.11
+pkgrel=1
+pkgdesc="Tools to manage kernel-level quotas in Linux"
+arch=(x86_64)
+url="https://sourceforge.net/projects/linuxquota/"
+license=(GPL-2.0-or-later)
+depends=(glibc e2fsprogs openldap)
+makedepends=(pkgconf)
+source=("https://downloads.sourceforge.net/linuxquota/quota-$pkgver.tar.gz")
+sha256sums=('0a51b8f920254d8e83c34a4c3082b7d241f5d6fd65188afadf29859d5223ef78')
+
+build() {
+  cd quota-$pkgver
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd quota-$pkgver
+  make DESTDIR="$pkgdir" install
+}

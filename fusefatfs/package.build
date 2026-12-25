@@ -1,0 +1,22 @@
+# Maintainer: adelmonte
+
+pkgname=fusefatfs
+pkgver=0.3
+pkgrel=1
+pkgdesc="FUSE/VUOS module for FAT (12/16/32/exFAT)"
+arch=(x86_64)
+url="https://github.com/virtualsquare/fusefatfs"
+license=(GPL-2.0-only)
+depends=(fuse3)
+makedepends=('cmake>=3.12.0')
+source=("https://github.com/virtualsquare/fusefatfs/archive/refs/tags/$pkgver.tar.gz")
+b2sums=('b46570eaf913a69642203d039ae23f1c215c097ae4973eeaf45427a376971ba0651fbba7ba1e4f9078ed541f4913c2faee6db148f961b18c6ff68fe4675be056')
+
+build() {
+  cmake -DCMAKE_INSTALL_PREFIX=/usr -S "fusefatfs-$pkgver" -B "fusefatfs-$pkgver/build"
+  make -C "fusefatfs-$pkgver/build"
+}
+
+package() {
+  make DESTDIR="$pkgdir" -C "fusefatfs-$pkgver/build" install
+}

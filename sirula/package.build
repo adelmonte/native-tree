@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=sirula
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="An app launcher for wayland"
+arch=(x86_64)
+url="https://github.com/DorianRudolph/sirula"
+license=(GPL-3.0-or-later)
+depends=(gtk-layer-shell)
+makedepends=(cargo)
+source=("sirula-$pkgver.tar.gz::https://github.com/DorianRudolph/sirula/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('f6ccebf26a01bcc1b8472f9695186a599274c1d10026a1d8638b6966733434e5')
+
+prepare() {
+  cd "sirula-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "sirula-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd "sirula-$pkgver"
+  install -Dm755 target/release/sirula -t "$pkgdir/usr/bin"
+}

@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=tsm
+pkgver=0.6.6
+pkgrel=1
+pkgdesc="Terminal Session Manager"
+arch=(x86_64)
+url="https://github.com/adibhanna/tsm"
+license=(MIT)
+depends=(glibc ghostty)
+makedepends=(pkgconf go zig patchelf)
+options=('!strip')
+source=("tsm-$pkgver.tgz::https://github.com/adibhanna/tsm/archive/v$pkgver.tar.gz")
+sha256sums=('f95f27c7cdfb1af1c8be5799d1e86cc4e918f3851bf624327aa5514d21fd5fed')
+
+prepare() {
+  cd "tsm-$pkgver/"
+  sed -i -e 's/git init/git -c init.defaultBranch=main init/g' Makefile
+}
+
+build() {
+  cd "tsm-$pkgver/"
+  make setup
+  make build
+}
+
+check() {
+  cd "tsm-$pkgver/"
+  make test
+}
+
+package() {
+  cd "tsm-$pkgver/"
+  make install PREFIX="$pkgdir/usr/"
+  patchelf --set-rpath /usr/lib/tsm "$pkgdir/usr/bin/tsm"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/tsm/"
+  install -Dm644 docs/CLI.md -t "$pkgdir/usr/share/doc/tsm/"
+  install -Dm644 docs/ARCHITECTURE.md -t "$pkgdir/usr/share/doc/tsm/"
+  install -Dm644 docs/COMPATIBILITY.md -t "$pkgdir/usr/share/doc/tsm/"
+  install -Dm644 docs/KNOWN_LIMITATIONS.md -t "$pkgdir/usr/share/doc/tsm/"
+  install -Dm644 config/tsm/config.toml "$pkgdir/usr/share/doc/tsm/config.example.toml"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/tsm/"
+}

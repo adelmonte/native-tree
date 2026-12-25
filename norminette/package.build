@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=norminette
+pkgver=3.3.55
+pkgrel=1
+pkgdesc="C linter for 42 Network"
+arch=(x86_64)
+url="https://github.com/42School/norminette"
+license=(MIT)
+depends=('python>=3.8' python-setuptools)
+conflicts=(norminette-git)
+source=("norminette-$pkgver.tar.gz::https://github.com/42School/norminette/archive/refs/tags/$pkgver.tar.gz")
+b2sums=('68278d0efbf76c0164f13f22185a3a5c9bd695779cd571bb2a1fa99f2932a6020f21d9f776659e5e124cffa90bf1c7624b3f03129c51fb2a4a114157e4abbf0d')
+
+build() {
+  cd "norminette-$pkgver"
+  python setup.py build
+}
+
+package() {
+  cd "norminette-$pkgver"
+  python setup.py install --root="$pkgdir" --optimize=1 --skip-build
+  install -d "$pkgdir/usr/share/licenses/norminette"
+  install -Dm644 "$srcdir/norminette-$pkgver/LICENSE" -t "$pkgdir/usr/share/licenses/norminette/"
+}

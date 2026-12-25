@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyrdfa3
+pkgver=3.6.5
+pkgrel=1
+pkgdesc="Python distiller/parser library"
+arch=(any)
+url="https://github.com/prrvchr/pyrdfa3"
+license=(custom)
+depends=(python python-rdflib python-html5lib python-requests)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=(
+  "https://github.com/prrvchr/pyrdfa3/releases/download/v$pkgver/pyrdfa3-$pkgver.tar.gz"
+  "python-pyrdfa3.license::https://github.com/prrvchr/pyrdfa3/raw/master/LICENSE"
+)
+sha256sums=(
+  '8d336179b30b3ee6d0ffb683d65aedd266191ad6bbcdb3e209ea6a9f6df680e2'
+  '18e8c2a924d44bdfdce3055db70bd4de7fad7f1d60df29458755a64bcb04766f'
+)
+
+build() {
+  cd "pyrdfa3-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  install -Dm644 python-pyrdfa3.license "$pkgdir/usr/share/licenses/python-pyrdfa3/LICENSE"
+  cd "pyrdfa3-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

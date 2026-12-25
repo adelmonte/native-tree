@@ -10,6 +10,9 @@ license=(
   GPL-2.0-or-later
   GPL-3.0-or-later
 )
+choices=('avahi: find things on the local network'
+         '+usb: USB devices'
+         '+snmp: SNMP')
 depends=(
   glib2
   glibc
@@ -17,12 +20,13 @@ depends=(
   libmodbus
   libstdc++
   libtool
-  libusb
+  $(pick usb libusb)
   neon
-  net-snmp
+  $(pick snmp net-snmp)
   openssl
   sh
   libudev
+  $(pick avahi avahi)
 )
 makedepends=(
   asciidoc
@@ -108,9 +112,9 @@ build() {
     --with-neon \
     --with-openssl \
     --with-serial \
-    --with-snmp \
-    --with-usb \
-    --without-avahi \
+    $(pick snmp --with-snmp --without-snmp) \
+    $(pick usb --with-usb --without-usb) \
+    $(pick avahi --with-avahi --without-avahi) \
     --without-ipmi \
     --without-freeipmi \
     --without-powerman \

@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=python-funk
+pkgver=0.5.0.r12.gc9415c2
+pkgrel=1
+pkgdesc="A mocking framework for Python, influenced by JMock"
+arch=(any)
+url="https://github.com/mwilliamson/funk"
+license=(BSD-2-Clause)
+depends=(python python-precisely)
+makedepends=(python-build python-installer python-setuptools)
+checkdepends=(python-pytest)
+source=("python-funk-c9415c2.tar.gz::https://github.com/mwilliamson/funk/archive/c9415c25c2f70310550d7db65f3f563481d0cdc5.tar.gz")
+b2sums=('5ac9925b53eb6f0701359f1c057eff7bd0dbd5f668062bed7545028734414568a2471793a87a5214a25f8c6373d3b6a01af6bb5c2553d0fa2689c3b8ff744176')
+
+prepare() {
+  cd funk-c9415c25c2f70310550d7db65f3f563481d0cdc5
+  rm setup.cfg
+}
+
+build() {
+  cd funk-c9415c25c2f70310550d7db65f3f563481d0cdc5
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd funk-c9415c25c2f70310550d7db65f3f563481d0cdc5
+  python -m pytest test/
+}
+
+package() {
+  cd funk-c9415c25c2f70310550d7db65f3f563481d0cdc5
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-funk/"
+}

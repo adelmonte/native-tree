@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=thefuck
+pkgver=3.32
+pkgrel=1
+pkgdesc="Magnificent app which corrects your previous console command"
+arch=(any)
+url="https://github.com/nvbn/thefuck"
+license=(MIT)
+depends=(python python-colorama python-decorator python-psutil python-pyte)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/t/thefuck/thefuck-$pkgver.tar.gz")
+sha256sums=('976740b9aa536726fa23cadc9a10bf457e92e335901c61fcff9152c84485ac3d')
+
+build() {
+  cd thefuck-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd thefuck-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/$pkgname"
+}

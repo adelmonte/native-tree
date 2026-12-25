@@ -1,0 +1,22 @@
+# Maintainer: adelmonte
+
+pkgname=fnm-bin
+pkgver=1.39.0
+pkgrel=1
+pkgdesc="Fast and simple Node.js version manager, built in Rust"
+arch=(x86_64)
+url="https://github.com/Schniz/fnm"
+license=(GPL3)
+provides=(fnm)
+conflicts=(fnm-git fnm)
+source=("fnm-$pkgver-x86_64.zip::https://github.com/Schniz/fnm/releases/download/v$pkgver/fnm-linux.zip")
+sha256sums=('7807664f39d39fc518da1c35ba0181e4b3267603c4b1dedeb4b5fc6ae440a224')
+
+package() {
+  install -Dm755 fnm "$pkgdir/usr/bin/fnm"
+  install -d "$pkgdir/usr/share/bash-completion/completions" \
+    "$pkgdir/usr/share/fish/vendor_completions.d" "$pkgdir/usr/share/zsh/site-functions"
+  "$pkgdir/usr/bin/fnm" completions --shell bash > "$pkgdir/usr/share/bash-completion/completions/fnm"
+  "$pkgdir/usr/bin/fnm" completions --shell fish > "$pkgdir/usr/share/fish/vendor_completions.d/fnm.fish"
+  "$pkgdir/usr/bin/fnm" completions --shell zsh > "$pkgdir/usr/share/zsh/site-functions/_fnm"
+}

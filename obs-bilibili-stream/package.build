@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=obs-bilibili-stream
+pkgver=2.0.12
+pkgrel=1
+pkgdesc="Bilibili stream plugin for OBS Studio (Scan QR code to login, update room info, and get RTMP info)"
+arch=(x86_64)
+url="https://github.com/Zarosmm/obs-bilibili-stream"
+license=(GPL2)
+choices=('+qt: a Qt window')
+depends=(obs-studio curl $(pick qt qt6-base))
+makedepends=(cmake ninja)
+conflicts=(obs-bilibili-stream-bin)
+source=("obs-bilibili-stream-$pkgver.tar.gz::https://github.com/Zarosmm/obs-bilibili-stream/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('005fdac6c148e63010f718e88206034f84407875fc3469ac4ab85da755c619bc')
+
+build() {
+  cmake -B build -S "obs-bilibili-stream-$pkgver" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib $(pick qt -DENABLE_QT=ON -DENABLE_QT=OFF) -DENABLE_FRONTEND_API=ON
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  rm -rf "$pkgdir/usr/obs-plugins"
+}

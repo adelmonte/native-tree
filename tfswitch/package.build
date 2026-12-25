@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=tfswitch
+pkgver=1.22.0
+pkgrel=1
+pkgdesc="A command line tool to switch between different versions of terraform."
+arch=(x86_64)
+url="https://github.com/warrensbox/terraform-switcher"
+license=(MIT)
+makedepends=(go)
+source=("https://github.com/warrensbox/terraform-switcher/archive/v$pkgver.tar.gz")
+sha256sums=('1d3dad0361b2b824a56f11956f9f7c8791aecaa8123285b70a8af9533e74f297')
+
+prepare() {
+  cd "terraform-switcher-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "terraform-switcher-$pkgver"
+  go build -trimpath -ldflags "-s -w -X main.version=v$pkgver" -o tfswitch .
+}
+
+check() {
+  cd "terraform-switcher-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "terraform-switcher-$pkgver"
+  install -Dm755 tfswitch "$pkgdir/usr/bin/tfswitch"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/tfswitch/LICENSE"
+}

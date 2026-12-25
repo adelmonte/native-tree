@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=jqfmt
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Like gofmt, but for jq"
+arch=(x86_64)
+url="https://github.com/noperator/jqfmt"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/noperator/jqfmt.git#commit=74b59e03caff3ac5a8c061088d2c228a5c27b171")
+sha256sums=('SKIP')
+
+prepare() {
+  cd jqfmt
+  go mod download -modcacherw
+}
+
+build() {
+  cd jqfmt
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd jqfmt
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

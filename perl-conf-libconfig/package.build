@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=perl-conf-libconfig
+pkgver=1.1.2
+pkgrel=1
+pkgdesc="Conf::Libconfig Perl extension for libconfig"
+arch=(any)
+url="https://metacpan.org/release/Conf-Libconfig"
+license=(BSD)
+depends=(perl libconfig)
+makedepends=(
+  perl-test-pod
+  perl-test-pod-coverage
+  perl-test-deep
+  perl-test-warn
+  perl-test-exception
+)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/C/CN/CNANGEL/Conf-Libconfig-$pkgver.tar.gz")
+sha256sums=('facea236b634412e3029243567fb83aacecc9c6f27eb98855e6ad92e3be53d42')
+
+build() {
+  cd "Conf-Libconfig-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_MB_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  perl Makefile.PL
+  make
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "Conf-Libconfig-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_MB_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_USE_DEFAULT=1
+  cd "Conf-Libconfig-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_MB_OPT PERL_LOCAL_LIB_ROOT
+  make pure_install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+  find "$pkgdir" -name .packlist -delete
+}

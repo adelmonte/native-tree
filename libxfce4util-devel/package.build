@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=libxfce4util-devel
+pkgver=4.21.2
+pkgrel=1
+pkgdesc="Basic utility non-GUI functions for Xfce (development release)"
+arch=(x86_64)
+url="https://docs.xfce.org/xfce/libxfce4util/start"
+license=(GPL-2.0-or-later)
+choices=('+doc: its documentation'
+         '+vala: use from Vala')
+depends=(glib2)
+makedepends=($(pick doc gtk-doc) gobject-introspection meson $(pick vala vala) xfce4-dev-tools)
+provides=('libxfce4util=4.21.2')
+conflicts=(libxfce4util)
+source=("https://archive.xfce.org/src/xfce/libxfce4util/4.21/libxfce4util-$pkgver.tar.xz")
+sha256sums=('e90eac6ae3def53947917bd31a404fbeb3287375259a824a4927c175d7858895')
+
+build() {
+  buildbot-meson "libxfce4util-$pkgver" build -D $(pick doc gtk-doc=true gtk-doc=false) -D $(pick vala vala=enabled vala=disabled)
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

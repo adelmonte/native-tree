@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-devolo-home-control-api
+pkgver=0.19.1
+pkgrel=1
+pkgdesc="Python library to work with devolo Home Control"
+arch=(any)
+url="https://github.com/2Fake/devolo_home_control_api"
+license=(GPL-3.0-only)
+depends=(python python-dateutil python-requests python-zeroconf python-websocket-client)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/2Fake/devolo_home_control_api.git#commit=57b6824d750784ca232cfadd4df4290474d63202")
+sha256sums=('SKIP')
+
+build() {
+  cd devolo_home_control_api
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd devolo_home_control_api
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

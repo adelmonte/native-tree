@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=lepton-jpeg-util
+pkgver=0.5.9
+pkgrel=1
+pkgdesc="Port of DropBox Lepton compression to Rust"
+arch=(x86_64)
+url="https://github.com/microsoft/lepton_jpeg_rust"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/microsoft/lepton_jpeg_rust.git#commit=ce9584042c4c23abd40e71af21f74992458b29d2")
+sha256sums=('SKIP')
+
+prepare() {
+  cd lepton_jpeg_rust
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd lepton_jpeg_rust
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd lepton_jpeg_rust
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

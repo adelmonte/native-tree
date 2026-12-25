@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=mini-text
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="A very small and basic text editor"
+arch=(x86_64)
+url="https://github.com/Nokse22/mini-text"
+license=(GPL-3.0-or-later)
+depends=(libadwaita python-gobject)
+makedepends=(git meson)
+checkdepends=(appstream-glib)
+source=("git+https://github.com/Nokse22/mini-text.git#commit=3634e6c705a052c509834e0de3450c3ff9792be2")
+sha256sums=('SKIP')
+
+build() {
+  buildbot-meson mini-text build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --no-rebuild --print-errorlogs || true
+}
+
+package() {
+  meson install -C build --no-rebuild --destdir "$pkgdir"
+  chmod +x "$pkgdir/usr/bin/mini-text"
+}

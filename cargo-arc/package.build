@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-arc
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="Generate a collapsible arc diagram of your Cargo workspace as SVG"
+arch=(x86_64)
+url="https://github.com/seflue/cargo-arc"
+license=(Apache-2.0 MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/seflue/cargo-arc.git#commit=6a7188a69f1860c71659e188ea501d293009b46c")
+sha256sums=('SKIP')
+
+prepare() {
+  cd cargo-arc
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd cargo-arc
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd cargo-arc
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

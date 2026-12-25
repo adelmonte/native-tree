@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-cut-cross-entropy
+pkgver=25.7.2
+pkgrel=1
+pkgdesc="Memory-efficient cross-entropy loss implementation using Cut Cross-Entropy (CCE)"
+arch=(any)
+url="https://github.com/apple-aiml-research/ml-cross-entropy"
+license=(AML)
+depends=(python python-pytorch python-triton)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/apple-aiml-research/ml-cross-entropy.git#commit=b19a424ed30a05b8261cfa84d83b2601a9454c67")
+sha256sums=('SKIP')
+
+build() {
+  cd ml-cross-entropy
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd ml-cross-entropy
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

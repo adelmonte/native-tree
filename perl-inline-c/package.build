@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-inline-c
+pkgver=0.82
+pkgrel=1
+pkgdesc="C Language Support for Inline"
+arch=(any)
+url="https://metacpan.org/release/Inline-C"
+license=(PerlArtistic)
+depends=(perl-inline perl-parse-recdescent perl-pegex)
+makedepends=(perl-file-copy-recursive perl-test-warn)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/E/ET/ETJ/Inline-C-$pkgver.tar.gz")
+sha256sums=('10fbcf1e158d1c8d77e1dd934e379165b126a45c13645ad0be9dc07d151dd0cc')
+
+build() {
+  cd Inline-C-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Inline-C-$pkgver
+  make test
+}
+
+package() {
+  cd Inline-C-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

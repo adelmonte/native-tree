@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+# Written without the patches others build it with: a build that fails may want one.
+
+pkgname=ifplugd
+pkgver=0.28
+pkgrel=2
+pkgdesc="A daemon which brings up/down network interfaces upon cable insertion/removal."
+arch=(x86_64)
+url="http://0pointer.de/lennart/projects/ifplugd"
+license=(GPL2)
+depends=(libdaemon bash)
+backup=(etc/ifplugd/ifplugd.conf)
+options=('!emptydirs' '!makeflags')
+source=("http://0pointer.de/lennart/projects/ifplugd/ifplugd-$pkgver.tar.gz"
+        'ifplugd@.toml')
+sha256sums=('474754ac4ab32d738cbf2a4a3e87ee0a2c71b9048a38bdcd7df1e4f9fd6541f0'
+            '7629092ca5d3526488459e4698287766377f62204b87b038b7fa55d169167566')
+
+build() {
+  cd ifplugd-$pkgver
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd ifplugd-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+
+  install -Dm644 "$srcdir/ifplugd@.toml" -t "$pkgdir/usr/lib/supervisor/"
+}

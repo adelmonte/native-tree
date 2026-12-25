@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-rspec_junit_formatter
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="RSpec results that your continuous integration service can read"
+arch=(any)
+url="https://github.com/sj26/rspec_junit_formatter"
+license=(MIT)
+depends=(ruby ruby-rspec-core)
+makedepends=(rubygems ruby-rdoc)
+options=('!emptydirs')
+source=("https://github.com/sj26/rspec_junit_formatter/archive/v$pkgver/rspec_junit_formatter-$pkgver.tar.gz")
+sha256sums=('05ec70950f8dc3282c1fa49b8c0f828f10fd9280509e142dd1ffd720ccbd79ce')
+
+prepare() {
+  cd "rspec_junit_formatter-$pkgver"
+  sed -i 's|~>|>=|g' rspec_junit_formatter.gemspec
+  sed -i 's|~>|>=|g' Gemfile
+  sed -i /appraisal/d rspec_junit_formatter.gemspec
+  sed -i /appraisal/d Rakefile
+}
+
+build() {
+  cd "rspec_junit_formatter-$pkgver"
+  gem build rspec_junit_formatter.gemspec
+  gem install --local --verbose --ignore-dependencies --no-user-install --install-dir \
+    "tmp_install/$(gem env gemdir)" --bindir tmp_install/usr/bin \
+    "rspec_junit_formatter-$pkgver.gem"
+  rm --recursive "tmp_install/$(gem env gemdir)/cache/" \
+    "tmp_install/$(gem env gemdir)/gems/rspec_junit_formatter-$pkgver/vendor/" \
+    "tmp_install/$(gem env gemdir)/doc/rspec_junit_formatter-$pkgver/ri/ext/"
+  find "tmp_install/$(gem env gemdir)/gems/" -type f \( -iname '*.o' -o -iname '*.c' -o -iname \
+    '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
+  find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
+    gem_make.out \) -delete
+}
+
+package() {
+  cd "rspec_junit_formatter-$pkgver"
+  cp --archive tmp_install/* "$pkgdir"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ruby-rspec_junit_formatter/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ruby-rspec_junit_formatter/README.md"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/ruby-rspec_junit_formatter/CHANGELOG.md"
+}

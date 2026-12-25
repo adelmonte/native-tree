@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=untitled-open
+pkgver=3.0.0.0
+pkgrel=1
+pkgdesc="Cross-platform C/C++ library for opening links and file pickers natively"
+arch=(x86_64)
+url="https://github.com/MadLadSquad/UntitledOpen"
+license=(MIT)
+depends=(gcc-libs glibc pkgconf dbus xdg-desktop-portal)
+makedepends=(cmake make)
+provides=(libUntitledOpen.so)
+source=("https://github.com/MadLadSquad/UntitledOpen/releases/download/v$pkgver/untitled-open-$pkgver.tar.xz")
+sha256sums=('659967ae05ab3d95e43ab0eba32aa7f1807a7fabc51e5ea185313743754d4681')
+
+build() {
+  cd "untitled-open-$pkgver"
+  sed -i s/lib64/lib/g CMakeLists.txt
+  mkdir -p build
+  cd build
+  cmake .. '-GUnix Makefiles' -DCMAKE_BUILD_TYPE=RELEASE -DUIMGUI_INSTALL=ON -DCMAKE_INSTALL_PREFIX=/usr/
+  make
+}
+
+package() {
+  cd "untitled-open-$pkgver/build"
+  cmake --install . --prefix="$pkgdir/usr/"
+}

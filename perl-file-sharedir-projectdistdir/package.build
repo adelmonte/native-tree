@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=perl-file-sharedir-projectdistdir
+pkgver=1.000009
+pkgrel=1
+pkgdesc="Simple set-and-forget using of a '/share' directory in your projects root"
+arch=(any)
+url="https://metacpan.org/release/File-ShareDir-ProjectDistDir"
+license=(PerlArtistic)
+depends=(
+  perl-file-sharedir
+  perl-path-finddev
+  perl-path-isdev
+  perl-path-tiny
+  perl-sub-exporter
+)
+makedepends=(perl-class-tiny)
+checkdepends=(perl-capture-tiny)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/K/KE/KENTNL/File-ShareDir-ProjectDistDir-$pkgver.tar.gz")
+sha256sums=('3d09756ea828e96bae5a3a435dce07387dc0223895af7861f6a5e75bdf42e8db')
+
+build() {
+  cd File-ShareDir-ProjectDistDir-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd File-ShareDir-ProjectDistDir-$pkgver
+  make test
+}
+
+package() {
+  cd File-ShareDir-ProjectDistDir-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

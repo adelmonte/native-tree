@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-langgraph-prebuilt
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="Library with high-level APIs for creating and executing LangGraph agents and tools"
+arch=(any)
+url="https://github.com/langchain-ai/langgraph/tree/main/libs/prebuilt"
+license=(MIT)
+depends=(
+  python
+  python-langchain-core
+  python-langgraph-checkpoint
+  python-pydantic
+  python-typing_extensions
+)
+makedepends=(git python-build python-hatchling python-installer python-wheel)
+source=("https://files.pythonhosted.org/packages/source/l/langgraph-prebuilt/langgraph_prebuilt-$pkgver.tar.gz")
+sha256sums=('be81b0cc2784ab3d67be52e3c1d63bcaceaff96d8545f67891b80ed4e90cf601')
+
+build() {
+  cd langgraph_prebuilt-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd langgraph_prebuilt-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

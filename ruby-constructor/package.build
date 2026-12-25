@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-constructor
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="Declarative named-argument object initialization"
+arch=(any)
+url="https://github.com/atomicobject/constructor/"
+license=(MIT)
+depends=(ruby)
+makedepends=(ruby-rdoc)
+options=('!emptydirs')
+noextract=(constructor-2.0.0.gem)
+source=("https://rubygems.org/downloads/constructor-$pkgver.gem")
+sha256sums=('3e2184496074926f5afa396f5d4377dce99a26f3a5763afe6c256e3611b8150b')
+
+package() {
+  gem install --local --ignore-dependencies --no-user-install -i "$pkgdir/$(gem env gemdir)" -n \
+    "$pkgdir/usr/bin" "constructor-$pkgver.gem"
+  rm "$pkgdir/$(gem env gemdir)/cache/constructor-$pkgver.gem"
+  install -d "$pkgdir/usr/share/licenses/ruby-constructor"
+  sed -n '/==[[:space:]]LICENSE:/,$p' \
+    "$pkgdir/$(gem env gemdir)/gems/constructor-$pkgver/README.rdoc" > \
+    "$pkgdir/usr/share/licenses/ruby-constructor/LICENSE"
+}

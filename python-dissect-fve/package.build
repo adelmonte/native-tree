@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-dissect-fve
+pkgver=4.6
+pkgrel=1
+pkgdesc="Dissect module implementing parsers for full volume encryption implementations"
+arch=(any)
+url="https://github.com/fox-it/dissect.fve"
+license=(AGPL-3.0-only)
+depends=(
+  python
+  python-argon2-cffi
+  python-dissect.cstruct
+  python-dissect.util
+  python-pycryptodome
+)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/fox-it/dissect.fve.git#commit=c03d2dc5ece7a53cb6ef76c3567d63e6c9ab12ee")
+sha256sums=('SKIP')
+
+build() {
+  cd dissect.fve
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd dissect.fve
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgname=perl-tenjin
+pkgver=1.000001
+pkgrel=1
+pkgdesc="Fast templating engine with support for embedded Perl."
+arch=(any)
+url="http://search.cpan.org/dist/Tenjin"
+license=(MIT)
+depends=(perl-html-parser perl-try-tiny)
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/I/ID/IDOPEREL/Tenjin-$pkgver.tar.gz")
+sha256sums=('314a41ec9ca15fa6ea3ed36e3ed8264869f96d0d255dafbfdb224aea93f8a1e6')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Tenjin-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Tenjin-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "Tenjin-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

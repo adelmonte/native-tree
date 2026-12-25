@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-mysqlclient
+pkgver=2.3.2
+pkgrel=1
+pkgdesc="Fork of MySQL-python with support for Python 3"
+arch=(x86_64)
+url="https://github.com/PyMySQL/mysqlclient-python"
+license=(GPL-2.0-or-later)
+depends=(python mariadb-libs)
+makedepends=(mariadb python-setuptools python-installer python-wheel python-build)
+source=("https://files.pythonhosted.org/packages/source/m/mysqlclient/mysqlclient-$pkgver.tar.gz")
+sha256sums=('d8921cc2e8aa0e7f7c1c0b69b17e3a6f370dae235c7e7716938959dac84de4eb')
+
+build() {
+  cd mysqlclient-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd mysqlclient-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

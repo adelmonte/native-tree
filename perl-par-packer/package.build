@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=perl-par-packer
+pkgver=1.064
+pkgrel=1
+pkgdesc="PAR Packager"
+arch=(x86_64)
+url="https://metacpan.org/release/PAR-Packer"
+license=(GPL)
+depends=(
+  perl-archive-zip
+  perl-getopt-argvfile
+  perl-ipc-run3
+  perl-module-scandeps
+  perl-par
+  perl-par-dist
+  'perl=5.44.0'
+)
+makedepends=(perl)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/R/RS/RSCHUPP/PAR-Packer-$pkgver.tar.gz")
+sha256sums=('0fc063e448e34f7cb5c69c6be5b2258f7150187b33140dedabd53a2c34ca3cba')
+
+build() {
+  cd PAR-Packer-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd PAR-Packer-$pkgver
+  make test
+}
+
+package() {
+  cd PAR-Packer-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

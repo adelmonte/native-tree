@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-a2wsgi
+pkgver=1.10.11
+pkgrel=1
+pkgdesc="Converts WSGI apps to ASGI apps or the other way around"
+arch=(any)
+url="https://github.com/abersheeran/a2wsgi"
+license=(Apache-2.0)
+depends=(python)
+makedepends=(python-build python-installer python-wheel python-pdm-backend)
+source=("https://files.pythonhosted.org/packages/source/a/a2wsgi/a2wsgi-$pkgver.tar.gz")
+sha256sums=('a0e9a63d8120138cdaf63548a6cb4ea477d82bd8037a37ebf7f69448f5946653')
+
+build() {
+  cd a2wsgi-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd a2wsgi-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=blunderdb-bin
+pkgver=0.68.0
+pkgrel=1
+pkgdesc="Backgammon blunder analysis tool (precompiled, webkit2gtk-4.1)"
+arch=(x86_64)
+url="https://github.com/kevung/blunderDB"
+license=(MIT)
+depends=(webkit2gtk-4.1 gtk3 gst-plugins-good)
+optdepends=(
+  'gst-plugins-bad: décodage H.264/HEVC des vidéos de match'
+  'gst-libav: décodage H.264/AAC des vidéos de match'
+)
+provides=(blunderdb)
+conflicts=(blunderdb)
+options=('!strip')
+source=("blunderdb-$pkgver-x86_64.tar.gz::https://github.com/kevung/blunderDB/releases/download/$pkgver/blunderDB-linux-webkit2gtk-4.1-$pkgver.tar.gz")
+sha256sums=('eca2da40c1e28fac876ea9e8850a60df4385aab6feb8888e48e5d198599b8877')
+
+package() {
+  install -Dm755 "blunderDB-linux-webkit2gtk-4.1-$pkgver/blunderDB" "$pkgdir/usr/bin/blunderDB"
+  ln -s blunderDB "$pkgdir/usr/bin/blunderdb"
+  install -d "$pkgdir/usr/share/bash-completion/completions" \
+    "$pkgdir/usr/share/zsh/site-functions" "$pkgdir/usr/share/fish/vendor_completions.d"
+  "blunderDB-linux-webkit2gtk-4.1-$pkgver/blunderDB" completion bash > \
+    "$pkgdir/usr/share/bash-completion/completions/blunderdb"
+  "blunderDB-linux-webkit2gtk-4.1-$pkgver/blunderDB" completion zsh > \
+    "$pkgdir/usr/share/zsh/site-functions/_blunderdb"
+  "blunderDB-linux-webkit2gtk-4.1-$pkgver/blunderDB" completion fish > \
+    "$pkgdir/usr/share/fish/vendor_completions.d/blunderdb.fish"
+  install -Dm644 "blunderDB-linux-webkit2gtk-4.1-$pkgver/blunderdb.desktop" \
+    "$pkgdir/usr/share/applications/blunderdb.desktop"
+  install -Dm644 "blunderDB-linux-webkit2gtk-4.1-$pkgver/blunderdb-256.png" \
+    "$pkgdir/usr/share/icons/hicolor/256x256/apps/blunderdb.png"
+  install -Dm644 "blunderDB-linux-webkit2gtk-4.1-$pkgver/io.github.kevung.blunderDB.metainfo.xml" \
+    "$pkgdir/usr/share/metainfo/io.github.kevung.blunderDB.metainfo.xml"
+  install -Dm644 "blunderDB-linux-webkit2gtk-4.1-$pkgver/LICENSE" \
+    "$pkgdir/usr/share/licenses/blunderdb-bin/LICENSE"
+  if [[ -f "blunderDB-linux-webkit2gtk-4.1-$pkgver/THIRD_PARTY.md" ]]; then
+    install -Dm644 "blunderDB-linux-webkit2gtk-4.1-$pkgver/THIRD_PARTY.md" \
+      "$pkgdir/usr/share/licenses/blunderdb-bin/THIRD_PARTY.md"
+  fi
+}

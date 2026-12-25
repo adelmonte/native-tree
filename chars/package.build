@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=chars
+pkgver=0.7.0
+pkgrel=1
+pkgdesc="Command line tool to display information about unicode characters."
+arch=(x86_64)
+url="https://github.com/antifuchs/chars"
+license=(MIT)
+makedepends=(cargo)
+conflicts=(chars-git)
+source=("$pkgver.tar.gz::https://github.com/antifuchs/chars/archive/v$pkgver.tar.gz")
+sha256sums=('2f79843a3b1173870b41ebce491a54812b13a44090d0ae30a6f572caa91f0736')
+
+prepare() {
+  cd "chars-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "chars-$pkgver"
+  cargo build --offline --release --locked
+}
+
+package() {
+  install -Dm755 "$srcdir/chars-$pkgver/target/release/chars" "$pkgdir/usr/bin/chars"
+  install -Dm644 "$srcdir/chars-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/chars"
+}

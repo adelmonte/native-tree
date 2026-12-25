@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=mathgl
+pkgver=8.0.3
+pkgrel=1
+pkgdesc="Library for scientific data visualization"
+arch=(x86_64)
+url="https://mathgl.sourceforge.net/"
+license=(GPL-3.0 LGPL-3.0)
+depends=(glibc zlib libpng libglvnd)
+makedepends=(cmake)
+source=("https://downloads.sourceforge.net/mathgl/mathgl-$pkgver.tar.gz")
+sha256sums=('9bba9ee6a0f86d1b8f3f3ba0374d3cb776f772dbb6f1a01684ca6c0bd56204d6')
+
+build() {
+  cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so -B build -S mathgl-$pkgver \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

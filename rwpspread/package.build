@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=rwpspread
+pkgver=0.5.1
+pkgrel=1
+pkgdesc="Multi-Monitor Wallpaper Utility"
+arch=(x86_64)
+url="https://github.com/0xk1f0/rwpspread"
+license=(GPL-3.0-only)
+makedepends=(cargo git gzip)
+optdepends=(
+  'wpaperd: wallpaper setter backend'
+  'swaybg: wallpaper setter backend'
+  'hyprpaper: wallpaper setter backend'
+)
+conflicts=(rwpspread-git)
+source=("rwpspread-$pkgver::git+https://github.com/0xk1f0/rwpspread.git#tag=v$pkgver")
+sha256sums=('890c493d49f66763fd38076875d8f4e830136611bfc57cf33221f99606dec444')
+
+prepare() {
+  cd "rwpspread-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "rwpspread-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "rwpspread-$pkgver"
+  install -Dm755 target/release/rwpspread -t "$pkgdir/usr/bin"
+  mv target/release/completions/rwpspread.bash target/release/completions/rwpspread
+  install -Dm644 target/release/completions/rwpspread -t "$pkgdir/usr/share/bash-completion/completions"
+  install -Dm644 target/release/completions/_rwpspread -t "$pkgdir/usr/share/zsh/site-functions"
+  install -Dm644 target/release/completions/rwpspread.fish -t "$pkgdir/usr/share/fish/vendor_completions.d"
+  gzip target/release/man/rwpspread.1
+  install -Dm644 target/release/man/rwpspread.1.gz -t "$pkgdir/usr/share/man/man1"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/rwpspread"
+}

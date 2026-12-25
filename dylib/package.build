@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=dylib
+pkgver=3.0.1
+pkgrel=1
+pkgdesc="C++ cross-platform wrapper around dynamic loading of shared libraries"
+arch=(x86_64)
+url="https://github.com/martin-olivier/dylib"
+license=(MIT)
+depends=(glibc)
+makedepends=(cmake git)
+source=("git+https://github.com/martin-olivier/dylib.git#commit=3633f760708a6e3284cd7c5804feb29b3486b031")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S dylib \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -DDYLIB_BUILD_TESTS=OFF \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

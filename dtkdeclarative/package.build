@@ -10,7 +10,8 @@ arch=(x86_64)
 url="https://github.com/linuxdeepin/dtkdeclarative"
 license=('LGPL-3.0-or-later')
 groups=('deepin')
-makedepends=('git' 'cmake' 'ninja' 'qt5-tools' 'qt6-tools' 'doxygen' 'gtest' 'gmock'
+choices=('+doc: its documentation')
+makedepends=('git' 'cmake' 'ninja' 'qt5-tools' 'qt6-tools' $(pick doc 'doxygen') 'gtest' 'gmock'
              'dtkcore' 'dtkgui' 'dtk6core' 'dtk6gui' 'qt5-declarative' 'qt6-declarative'
              'qt5-quickcontrols2' 'qt6-5compat' 'qt6-shadertools' 'vulkan-headers')
 source=("git+https://github.com/linuxdeepin/dtkdeclarative.git#tag=$pkgver")
@@ -22,7 +23,7 @@ build() {
   # Build Qt5 variant (dtkdeclarative)
   cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so . -Bbuild-qt5 -GNinja \
     -DDTK5=ON \
-    -DBUILD_DOCS=ON \
+    $(pick doc -DBUILD_DOCS=ON -DBUILD_DOCS=OFF) \
     -DBUILD_TESTING=ON \
     -DCMAKE_INSTALL_LIBDIR=lib \
     -DCMAKE_INSTALL_PREFIX=/usr \
@@ -35,7 +36,7 @@ build() {
   # Note: BUILD_TESTING=OFF because tests reference Qt5-specific classes
   cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so . -Bbuild-qt6 -GNinja \
     -DDTK5=OFF \
-    -DBUILD_DOCS=ON \
+    $(pick doc -DBUILD_DOCS=ON -DBUILD_DOCS=OFF) \
     -DBUILD_TESTING=OFF \
     -DCMAKE_INSTALL_LIBDIR=lib \
     -DCMAKE_INSTALL_PREFIX=/usr

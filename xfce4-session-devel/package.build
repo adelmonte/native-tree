@@ -1,0 +1,52 @@
+# Maintainer: adelmonte
+
+pkgname=xfce4-session-devel
+pkgver=4.21.3
+pkgrel=1
+pkgdesc="A session manager for Xfce"
+arch=(x86_64)
+url="https://docs.xfce.org/xfce/xfce4-session/start"
+license=(GPL-2.0-or-later)
+depends=(
+  'libxfce4ui>=4.21.0'
+  'libxfce4util>=4.21.0'
+  xfconf
+  libsm
+  polkit
+  xorg-iceauth
+  xorg-xinit
+  xorg-xrdb
+  polkit-gnome
+  hicolor-icon-theme
+  libxfce4windowing
+  gtk-layer-shell
+)
+makedepends=(meson xfce4-dev-tools glib2-devel)
+optdepends=(
+  'gnome-keyring: for keyring support when GNOME compatibility is enabled'
+  'xfce4-screensaver: for locking screen with xflock4'
+  'xscreensaver: for locking screen with xflock4'
+  'light-locker: for locking screen with xflock4'
+  'xfwl4: wayland session'
+)
+provides=('xfce4-session=4.21.3')
+conflicts=(xfce4-session)
+source=(
+  "https://archive.xfce.org/src/xfce/xfce4-session/4.21/xfce4-session-$pkgver.tar.xz"
+  "xfce-polkit-gnome-authentication-agent-1.desktop"
+)
+sha256sums=(
+  '8ef048da84c44692f7d36fb13f3205c0419f1e6f8d752e0f0b92485b76771f4d'
+  'd936d6e78f26d57f629fe8fb7a8b6e56e62cd36021091d4e8161e84be4562ab3'
+)
+
+build() {
+  buildbot-meson "xfce4-session-$pkgver" build -D x11=enabled -D wayland=enabled
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  install -d "$pkgdir/etc/xdg/autostart"
+  cp "$srcdir/xfce-polkit-gnome-authentication-agent-1.desktop" "$pkgdir/etc/xdg/autostart/"
+}

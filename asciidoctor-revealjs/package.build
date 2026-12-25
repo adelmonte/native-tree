@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=asciidoctor-revealjs
+pkgver=6.0.1
+pkgrel=1
+pkgdesc="Asciidoctor reveal.js is a converter for Asciidoctor and Asciidoctor.js that transforms an AsciiDoc document into an HTML5 presentation designed to be executed by the reveal.js presentation framework."
+arch=(any)
+url="https://github.com/asciidoctor/asciidoctor-reveal.js"
+license=(MIT)
+depends=(ruby ruby-rake)
+makedepends=(rubygems ruby-bundler ruby-nokogiri)
+options=('!emptydirs')
+source=("https://github.com/asciidoctor/asciidoctor-reveal.js/archive/v$pkgver/asciidoctor-revealjs-$pkgver.tar.gz")
+sha256sums=('04950e545c4c84479809a492857443eaa57eb562e1d22851947291df1b4b7df4')
+
+build() {
+  cd "asciidoctor-reveal.js-$pkgver"
+  gem build asciidoctor-revealjs.gemspec
+  gem install --local --verbose --ignore-dependencies --no-user-install --build-root tmp_install \
+    "asciidoctor-revealjs-$pkgver.gem"
+  rm --recursive "tmp_install/$(gem env gemdir)/cache/" \
+    "tmp_install/$(gem env gemdir)/gems/asciidoctor-revealjs-$pkgver/vendor/" \
+    "tmp_install/$(gem env gemdir)/doc/asciidoctor-revealjs-$pkgver/ri/ext/"
+  find "tmp_install/$(gem env gemdir)/gems/" -type f \( -iname '*.o' -o -iname '*.c' -o -iname \
+    '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
+  find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
+    gem_make.out \) -delete
+}
+
+package() {
+  cd "asciidoctor-reveal.js-$pkgver"
+  cp -a -t "$pkgdir" tmp_install/*
+  install -Dm644 ./*.adoc -t "$pkgdir/usr/share/doc/asciidoctor-revealjs"
+  install -Dm644 LICENSE.adoc -t "$pkgdir/usr/share/licenses/asciidoctor-revealjs"
+}

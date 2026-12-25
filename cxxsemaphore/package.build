@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=cxxsemaphore
+pkgver=2.2.1
+pkgrel=1
+pkgdesc="A C++ library to handle POSIX named semaphores"
+arch=(x86_64)
+url="https://gitlab.com/nikolask-cpp-libs/cxxsemaphore"
+license=(MIT)
+choices=('doc: its documentation')
+makedepends=(cmake git $(pick doc gtk-doc))
+source=("git+https://gitlab.com/nikolask-cpp-libs/cxxsemaphore.git#commit=17ee7babf785e0fde8a88bd81fe6bfaef5167b89")
+sha256sums=('SKIP')
+
+prepare() {
+  cd cxxsemaphore
+  mkdir -p build
+  cmake -DCMAKE_BUILD_TYPE=Release -DCLANG_FORMAT=OFF -DCOMPILER_WARNINGS=OFF -DCLANG_TIDY=OFF \
+    $(pick doc -DBUILD_DOC=ON -DBUILD_DOC=OFF) -B build .
+}
+
+build() {
+  cd cxxsemaphore
+  cmake --build build
+}
+
+package() {
+  cd cxxsemaphore
+  cmake --install build --config Release --prefix "$pkgdir/usr"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/cxxsemaphore/LICENSE"
+}

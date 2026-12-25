@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-diwire
+pkgver=1.5.0
+pkgrel=1
+pkgdesc="A lightweight, type-safe dependency injection container with automatic wiring, scoped lifetimes, and zero dependencies"
+arch=(any)
+url="https://github.com/maksimzayats/diwire"
+license=(MIT)
+depends=(
+  python
+  python-pydantic
+  python-pydantic-settings
+  python-fastapi
+  python-typing_extensions
+  python-pytest
+)
+makedepends=(python-setuptools python-wheel python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/d/diwire/diwire-$pkgver.tar.gz")
+sha256sums=('404b333eb57a402ba18597c0f759a9d2d599570e99cb665189dfe8ceb42eba14')
+
+build() {
+  cd "diwire-$pkgver/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "diwire-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/python-diwire/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-diwire/LICENSE"
+}

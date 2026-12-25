@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=perl-path-isdev
+pkgver=1.001003
+pkgrel=1
+pkgdesc="Determine if a given Path resembles a development source tree"
+arch=(any)
+url="https://metacpan.org/release/Path-IsDev"
+license=(PerlArtistic)
+depends=(
+  perl-class-tiny
+  perl-file-homedir
+  perl-module-runtime
+  perl-path-tiny
+  perl-role-tiny
+  perl-sub-exporter
+)
+makedepends=(perl-test-fatal)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/K/KE/KENTNL/Path-IsDev-$pkgver.tar.gz")
+sha256sums=('37d66bfe205d7916824a46ad6290b8fb170fc602c16f8dc8169576f2ad682949')
+
+build() {
+  cd Path-IsDev-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Path-IsDev-$pkgver
+  make test
+}
+
+package() {
+  cd Path-IsDev-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=codon
+pkgver=0.20.9
+pkgrel=1
+pkgdesc="A high-performance, zero-overhead, extensible Python compiler using LLVM"
+arch=(x86_64)
+url="https://github.com/exaloop/codon"
+license=(Apache-2.0)
+depends=(llvm-libs ncurses gcc-libs glibc fast_float tomlplusplus semver fmt python)
+makedepends=(cmake llvm git gcc-fortran clang)
+source=("codon-$pkgver.tar.gz::https://github.com/exaloop/codon/archive/v$pkgver.tar.gz")
+sha512sums=('6d36292cec4daf698fab89544673ed132eacf77f82660fc1647acb627b4c86cd0fe36622f9fe43706453a2aeac0af53fdba0d5a957f66a61190660576fff065f')
+
+build() {
+  export CODON_SYSTEM_LIBRARIES=/usr/lib
+  cmake -S "codon-$pkgver" -B build -DBUILD_SHARED_LIBS=TRUE -DBUILD_TESTING=OFF \
+    -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+    -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_Fortran_COMPILER=gfortran -DCMAKE_CXX_STANDARD=17 \
+    -DCODON_GPU=OFF -DCPM_USE_LOCAL_PACKAGES=ON -DLIBOMP_USE_VERSION_SYMBOLS=OFF \
+    -DLLVM_DIR=/usr/lib/cmake/llvm -Wno-dev
+  cmake --build build --target all
+}
+
+package() {
+  export CODON_SYSTEM_LIBRARIES=/usr/lib
+  DESTDIR="$pkgdir" cmake --build build --target install
+}

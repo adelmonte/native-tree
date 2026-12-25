@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=gomodifytags
+pkgver=1.17.0
+pkgrel=1
+pkgdesc="Go tool to modify struct field tags"
+arch=(x86_64)
+url="https://github.com/fatih/gomodifytags"
+license=(BSD-3-Clause)
+makedepends=(go)
+source=("gomodifytags-$pkgver.tar.gz::https://github.com/fatih/gomodifytags/archive/v$pkgver.tar.gz")
+sha512sums=('ac0432a044582b90b6df7fdd1a47ccd5e2d1737dfbe9fdb786eedc069d0b62b2751244fb03e0b343927c409b3f2d9bf88edfd714ab811599e0bb6a65563fbf70')
+
+prepare() {
+  cd "gomodifytags-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "gomodifytags-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o gomodifytags
+}
+
+package() {
+  cd "gomodifytags-$pkgver"
+  install -Dm755 gomodifytags "$pkgdir/usr/bin/gomodifytags"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/gomodifytags"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/gomodifytags"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=tgswitch
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="Command line tool to switch between different versions of terragrunt"
+arch=(x86_64)
+url="https://github.com/warrensbox/tgswitch"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/warrensbox/tgswitch.git#commit=07b165a8bd4b712ba7a4f424a80d2813eaec4177")
+sha256sums=('SKIP')
+
+prepare() {
+  cd tgswitch
+  go mod download -modcacherw
+}
+
+build() {
+  cd tgswitch
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd tgswitch
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

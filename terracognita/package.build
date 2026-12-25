@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=terracognita
+pkgver=0.8.4
+pkgrel=1
+pkgdesc="Reads from existing Cloud Providers (reverse Terraform) and generates your infrastructure as code on Terraform configuration"
+arch=(x86_64)
+url="https://github.com/cycloidio/terracognita"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/cycloidio/terracognita.git#commit=2bb57b67cfa2a275f91e997f83e25f17ba161161")
+sha256sums=('SKIP')
+
+prepare() {
+  cd terracognita
+  go mod download -modcacherw
+}
+
+build() {
+  cd terracognita
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X github.com/cycloidio/terracognita/cmd.Version=$pkgver" -o bin.out/ .
+}
+
+package() {
+  cd terracognita
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

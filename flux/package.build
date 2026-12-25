@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=flux
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Search, monitor, and nuke processes with ease, with system resource tracking"
+arch=(any)
+url="https://github.com/VG-dev1/flux"
+license=(MIT)
+depends=(glibc gcc-libs)
+makedepends=(rust)
+source=("flux-$pkgver.tar.gz::https://github.com/VG-dev1/flux/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('18ecefa807819a6cc6ff7ded39046e0247ec33f7c7ed572c198486c501e4ed55')
+
+prepare() {
+  cd "flux-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "flux-$pkgver"
+  RUSTFLAGS=--remap-path-prefix="$PWD=/build/" cargo build --offline --release --locked
+}
+
+package() {
+  cd "flux-$pkgver"
+  install -Dm755 target/release/flux "$pkgdir/usr/bin/flux"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/flux/README.md"
+  install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/flux/LICENSE"
+}

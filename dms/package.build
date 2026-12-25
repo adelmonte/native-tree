@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=dms
+pkgver=1.8.0
+pkgrel=1
+pkgdesc="UPnP DLNA Digital Media Server"
+arch=(x86_64)
+url="https://github.com/anacrolix/dms/"
+license=(BSD)
+depends=(glibc)
+makedepends=(go)
+source=("dms-$pkgver.tar.gz::https://github.com/anacrolix/dms/archive/v$pkgver.tar.gz")
+sha256sums=('a536c7b73eef88264732360bd508a7cfa0cb3a8a8bd1883e424bc7401f3fdb35')
+
+prepare() {
+  cd "dms-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "dms-$pkgver"
+  go build -gcflags all="-trimpath=$PWD" -asmflags all="-trimpath=$PWD" -ldflags \
+    "-extldflags \"$LDFLAGS\"" -buildmode=pie .
+}
+
+package() {
+  cd "dms-$pkgver"
+  install -Dm755 dms "$pkgdir/usr/bin/dms"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/dms/LICENSE"
+}

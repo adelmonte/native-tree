@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=azure-functions-core-tools-bin
+pkgver=4.17.0
+pkgrel=1
+pkgdesc="Command line tools for Azure Functions"
+arch=(x86_64)
+url="https://github.com/Azure/azure-functions-core-tools"
+license=(MIT)
+optdepends=('dotnet-runtime: to install extensions')
+provides=(azure-functions-core-tools)
+conflicts=(azure-functions-core-tools)
+options=('!strip' staticlibs)
+noextract=(Azure.Functions.Cli.linux-x64.4.17.0.zip)
+source=("https://github.com/Azure/azure-functions-core-tools/releases/download/$pkgver/Azure.Functions.Cli.linux-x64.$pkgver.zip")
+b2sums=('26d71ff1d51a277752dfb6d9fe67d9542c3c9b2b45a088282d41e23efae6d68fb14f1321dbe5e7d44e2477382737e35a2a46526a42cc578b699ae3b71b95c455')
+
+package() {
+  install -d "$pkgdir/usr/lib/azure-functions-core-tools/"
+  bsdtar -xf "$srcdir/Azure.Functions.Cli.linux-x64.$pkgver.zip" -C \
+    "$pkgdir/usr/lib/azure-functions-core-tools"
+  chmod 755 "$pkgdir/usr/lib/azure-functions-core-tools/func"
+  ln -s azure-functions-core-tools "$pkgdir/usr/lib/azure-functions-core-tools-4"
+  install -d "$pkgdir/usr/bin"
+  ln -s /usr/lib/azure-functions-core-tools/func "$pkgdir/usr/bin/func"
+}

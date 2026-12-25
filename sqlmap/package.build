@@ -1,0 +1,57 @@
+# Maintainer: adelmonte
+
+pkgname=sqlmap
+pkgver=1.10.11
+pkgrel=1
+pkgdesc='Automatic SQL injection and database takeover tool'
+url='https://sqlmap.org'
+arch=(any)
+license=(GPL-2.0-or-later)
+depends=(
+  python
+  sh
+)
+optdepends=(
+  'perl: icmpsh extra tool'
+  'python-sqlalchemy: MySQL/MariaDB connection'
+)
+backup=(
+  'etc/sqlmap.conf'
+)
+source=(https://github.com/sqlmapproject/sqlmap/archive/${pkgver}/${pkgname}-${pkgver}.tar.gz)
+sha256sums=('22a8dbd1b18b2249302029a3ed259a92adecc9103cc2fa4908aac0d3743e8ad0')
+b2sums=('e71324126f7a00fa2891016be5c1e2a23c68fb77403e75676d69132f83480f6d0502ce6eb1d017294a49b6bb1cc90084c7f09ea3b426950fe2857ddd2ec4b0ed')
+
+build() {
+  cd ${pkgname}-${pkgver}
+  python -m compileall .
+  python -O -m compileall .
+}
+
+package() {
+  cd ${pkgname}-${pkgver}
+
+  install -d "${pkgdir}/etc"
+  install -d "${pkgdir}/usr/bin"
+  install -d "${pkgdir}/opt/${pkgname}"
+  install -d "${pkgdir}/usr/share/doc"
+
+  mv doc "${pkgdir}/usr/share/doc/${pkgname}"
+  mv sqlmap.conf "${pkgdir}/etc/sqlmap.conf"
+  ln -sf /etc/sqlmap.conf "${pkgdir}/opt/${pkgname}/sqlmap.conf"
+  cp -a --no-preserve=ownership * "${pkgdir}/opt/${pkgname}"
+
+  cat > "${pkgdir}/usr/bin/sqlmap" << EOF
+#!/bin/sh
+exec python /opt/${pkgname}/sqlmap.py "\$@"
+EOF
+  cat > "${pkgdir}/usr/bin/sqlmapapi" << EOF
+#!/bin/sh
+exec python /opt/${pkgname}/sqlmapapi.py "\$@"
+EOF
+
+  chmod 755 "${pkgdir}/usr/bin/sqlmap"
+  chmod 755 "${pkgdir}/usr/bin/sqlmapapi"
+}
+
+# vim: ts=2 sw=2 et:

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=perl-geoip
+pkgver=1.51
+pkgrel=1
+pkgdesc="GeoIP Perl API"
+arch=(x86_64)
+url="https://github.com/maxmind/geoip-api-perl"
+license=(GPL-1.0-or-later Artistic-1.0-Perl)
+depends=(geoip 'perl>=5.44' 'perl<5.45')
+makedepends=(git)
+provides=(cassandra)
+options=('!emptydirs')
+source=("git+https://github.com/maxmind/geoip-api-perl.git#commit=4cdfdc38eca237c19c22a8b90490446ce6d970fa")
+sha256sums=('SKIP')
+
+build() {
+  cd geoip-api-perl
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd geoip-api-perl
+  make test
+}
+
+package() {
+  cd geoip-api-perl
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=qdrant
+pkgver=1.21.0
+pkgrel=1
+pkgdesc="Vector Database for the next generation of AI applications"
+arch=(x86_64)
+url="https://qdrant.tech"
+license=(Apache-2.0)
+depends=(gcc-libs glibc)
+makedepends=(cargo cmake mold clang protobuf)
+source=("qdrant-$pkgver.tar.gz::https://github.com/qdrant/qdrant/archive/v$pkgver.tar.gz")
+sha256sums=('d7b596cff15fbe7f8ff316e4513109f5053fc47fb90f3265d4fef362fbf26c24')
+
+prepare() {
+  cd "qdrant-$pkgver"
+  cargo fetch
+}
+
+build() {
+  cd "qdrant-$pkgver"
+  export RUSTFLAGS="$RUSTFLAGS -Clink-arg=-fuse-ld=mold"
+  export CXXFLAGS="$CXXFLAGS -include cstdint"
+  cargo build --offline --release --bin qdrant
+}
+
+package() {
+  cd "qdrant-$pkgver"
+  install -Dm755 target/release/qdrant "$pkgdir/usr/bin/qdrant"
+}

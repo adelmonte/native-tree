@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=aria2tui
+pkgver=0.1.13.5
+pkgrel=1
+pkgdesc="A TUI Frontend for the Aria2c Download Manager"
+arch=(any)
+url="https://github.com/grimandgreedy/aria2tui"
+license=(MIT)
+depends=(
+  python
+  aria2
+  python-pyperclip
+  python-toml
+  python-requests
+  python-tabulate
+  python-numpy
+  python-plotille
+  listpick
+)
+makedepends=(python-setuptools python-wheel python-build python-installer)
+conflicts=(python-aria2tui)
+source=("https://files.pythonhosted.org/packages/source/a/aria2tui/aria2tui-$pkgver.tar.gz")
+sha256sums=('43c8b19f6dacb17530f001688317d01f295c5f6dc554916dceef284c6ff5540e')
+
+build() {
+  cd "aria2tui-$pkgver/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "aria2tui-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/aria2tui/README.md"
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/aria2tui/LICENSE"
+  install -Dm644 "$pkgdir/usr/~/.config/aria2tui/config.toml" "$pkgdir/usr/share/doc/aria2tui/CONFIG"
+  rm -rf "$pkgdir/usr/~"
+}

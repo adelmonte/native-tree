@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=gitlab-clippy
+pkgver=1.0.3
+pkgrel=1
+pkgdesc="Convert clippy warnings into GitLab Code Quality report"
+arch=(x86_64)
+url="https://gitlab.com/dlalic/gitlab-clippy"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://gitlab.com/dlalic/gitlab-clippy.git#commit=3dd9b1127c23abadb54d46141025b8c6543d5072")
+sha256sums=('SKIP')
+
+prepare() {
+  cd gitlab-clippy
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd gitlab-clippy
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd gitlab-clippy
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

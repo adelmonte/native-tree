@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=r10k
+pkgver=5.0.3
+pkgrel=1
+pkgdesc="Provides a general purpose toolset for deploying Puppet environments and modules."
+arch=(any)
+url="https://github.com/puppetlabs/r10k"
+license=(Apache-2.0)
+depends=(
+  ruby
+  ruby-colored2
+  ruby-cri
+  ruby-gettext-setup
+  ruby-jwt
+  ruby-log4r
+  ruby-minitar
+  ruby-multi_json
+  ruby-puppet_forge
+)
+makedepends=(ruby-rdoc git)
+options=('!emptydirs')
+source=("git+https://github.com/puppetlabs/r10k.git#commit=fc84ca9e5c6a741a5a1b5102750fb8283a785ba8")
+sha256sums=('SKIP')
+
+build() {
+  cd $pkgname
+  gem build r10k.gemspec
+}
+
+package() {
+  cd $pkgname
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin ./*.gem
+  rm "$pkgdir$gems/cache/"*.gem
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

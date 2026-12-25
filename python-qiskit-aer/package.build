@@ -1,0 +1,52 @@
+# Maintainer: adelmonte
+
+pkgname=python-qiskit-aer
+pkgver=0.18.4
+pkgrel=1
+pkgdesc="A high performance simulator for quantum circuits that includes noise models"
+arch=(x86_64)
+url="https://github.com/Qiskit/qiskit-aer"
+license=(Apache-2.0)
+depends=(openblas python-dateutil python-numpy python-psutil python-qiskit python-sympy)
+makedepends=(
+  cmake
+  git
+  ipython
+  ninja
+  nlohmann-json
+  pybind11
+  python-build
+  python-installer
+  python-scikit-build
+  python-setuptools
+  spdlog
+)
+optdepends=(
+  'openmp: parallelization with OpenMP'
+  'python-cvxpy: support convex optimization'
+  'python-dask: parallel computing with task scheduling'
+  'python-distributed: distributed task scheduler for Dask'
+)
+source=("qiskit-aer::git+https://github.com/Qiskit/qiskit-aer.git#tag=$pkgver")
+b2sums=('bcc2247cad81a97987946f1b925859903e3d627ea4aa54ea7d0ff27927008b98bdbd1686deedd4213d907062434395bfcd424344bbc135777163901c6a7850d2')
+
+prepare() {
+  cd qiskit-aer
+  sed -i -e /conan/d -e /cmake/d -e /ninja/d pyproject.toml
+  sed -i -e \
+    s/qiskit.providers.aer.backends.controller_wrappers/qiskit_aer.backends.controller_wrappers/ \
+    test/terra/expression/test_classical_expressions.py
+}
+
+build() {
+  cd qiskit-aer
+  export DISABLE_CONAN=ON
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  export DISABLE_CONAN=ON
+  cd qiskit-aer
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/python-qiskit-aer/LICENSE"
+}

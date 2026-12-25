@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=pvs-studio
+pkgver=8.02.113575.908
+pkgrel=1
+pkgdesc="Static code analyzer for C and C++"
+arch=(x86_64)
+url="https://pvs-studio.com/en/pvs-studio/"
+license=(LicenseRef-pvs-studio)
+optdepends=(
+  'bash-completion: for bash completion'
+  'strace: for pvs-studio-analyzer trace'
+)
+conflicts=(pvs-studio-bin)
+source=("pvs-studio-$pkgver-x86_64.tgz::https://files.pvs-studio.com/pvs-studio-$pkgver-x86_64.tgz")
+sha256sums=('9e44b1ffc40c1bee9fe15bc012032e0f4444ae5340b2877c3a271eea8ebc806c')
+
+package() {
+  strip --strip-unneeded bin/*
+  install -Dm755 bin/* -t "$pkgdir/usr/bin"
+  install -Dm644 etc/bash_completion.d/pvs-studio.sh \
+    "$pkgdir/usr/share/bash-completion/completions/plog-converter"
+  ln -s plog-converter "$pkgdir/usr/share/bash-completion/completions/pvs-studio-analyzer"
+  install -Dm644 share/doc/pvs-studio/LICENSE "$pkgdir/usr/share/licenses/pvs-studio/LICENSE"
+}

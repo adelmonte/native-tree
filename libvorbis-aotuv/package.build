@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=libvorbis-aotuv
+pkgver=b6.03.2020
+pkgrel=1
+pkgdesc="aoTuV is software library for encoding and decoding of OggVorbis that modified encoding part of Xiph.Org's libvorbis."
+arch=(x86_64)
+url="https://ao-yumi.github.io/aotuv_web/"
+license=(BSD)
+depends=(libogg)
+provides=('libvorbis=1.3.7' libvorbisfile.so libvorbis.so libvorbisenc.so)
+conflicts=(libvorbis)
+source=("https://github.com/AO-Yumi/vorbis_aotuv/archive/refs/tags/beta6.03-2020.tar.gz")
+sha256sums=('b529eb656a28cdd3a3ce22fe470a2f7705a088a87ccabe6675f1748e843aef0d')
+
+prepare() {
+  cd vorbis_aotuv-beta6.03-2020
+  chmod +x configure
+}
+
+build() {
+  cd vorbis_aotuv-beta6.03-2020
+  ./configure --prefix=/usr --disable-static
+  make
+}
+
+check() {
+  cd vorbis_aotuv-beta6.03-2020
+  make check
+}
+
+package() {
+  cd vorbis_aotuv-beta6.03-2020
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENCE "$pkgdir/usr/share/licenses/libvorbis-aotuv/LICENSE"
+}

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=fluxvis
+pkgver=1.0.0a5
+pkgrel=1
+pkgdesc="Produce flux visualization from any flux files recognized by greaseweazle"
+arch=(any)
+url="https://github.com/adafruit/fluxvis"
+license=(MIT)
+depends=(
+  python
+  python-numpy
+  python-matplotlib
+  python-click
+  python-scikit-image
+  python-bitarray
+)
+makedepends=(python-build python-installer python-wheel python-setuptools-scm)
+source=("https://files.pythonhosted.org/packages/source/f/fluxvis/fluxvis-$pkgver.tar.gz")
+sha256sums=('24e40c2773ff838146d1947e6931dcec3260ce8b202a21601fe136bf9cb0cb6f')
+
+build() {
+  cd "fluxvis-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "fluxvis-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -d "$pkgdir/usr/share/licenses/fluxvis/"
+  install -Dm644 LICENSES/* -t "$pkgdir/usr/share/licenses/fluxvis/"
+}

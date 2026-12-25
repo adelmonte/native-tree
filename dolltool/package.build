@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=dolltool
+pkgver=1.4.0
+pkgrel=1
+pkgdesc="A simple dollcode encoder, decoder, and generator inside your terminal"
+arch=(x86_64)
+url="https://git.gay/ika4422/dolltool"
+license=(GPL-3.0-or-later)
+depends=(glibc libgcc)
+makedepends=(rust cargo)
+source=("dolltool-$pkgver.tar.gz::https://git.gay/ika4422/dolltool/archive/v$pkgver.tar.gz")
+sha256sums=('d536e6b3d93ce85cc48780565f1ac461a424bf0deff64fc95d474af5bdee29ec')
+
+prepare() {
+  cd dolltool
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd dolltool
+  cargo build --offline --release
+}
+
+package() {
+  cd dolltool
+  install -Dm755 target/release/dolltool "$pkgdir/usr/bin/dolltool"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/dolltool/LICENSE"
+}

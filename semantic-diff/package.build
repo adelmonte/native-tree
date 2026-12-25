@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=semantic-diff
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="AI-powered semantic analysis of git commits. Goes beyond git diff to show intent, impact, risk, and review questions."
+arch=(any)
+url="https://github.com/tkenaz/semantic_diff"
+license=(MIT)
+depends=(
+  python
+  python-rich
+  python-dotenv
+  python-click
+  python-anthropic
+  python-gitpython
+  python-pydantic
+)
+makedepends=(python-setuptools python-wheel python-build python-installer)
+conflicts=(python-semantic-diff)
+source=("semantic-diff-$pkgver.tar.gz::https://github.com/tkenaz/semantic_diff/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('460aefe4d34bbd5391895b4d121b049e48e18ea048c008b71417da36f42a7e83')
+
+build() {
+  cd "semantic_diff-$pkgver/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "semantic_diff-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/semantic-diff/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/semantic-diff/LICENSE"
+}

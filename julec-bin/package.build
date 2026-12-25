@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=julec-bin
+pkgver=0.2.2
+pkgrel=1
+pkgdesc="Jule programming language compiler"
+arch=(x86_64)
+url="https://jule.dev"
+license=(BSD-3-Clause)
+optdepends=('clang: clang backend support' 'gcc: gcc backend support')
+provides=(julec)
+conflicts=(julec)
+source=("https://github.com/julelang/jule/releases/download/jule$pkgver/jule$pkgver-linux-amd64.tar.xz")
+sha256sums=('25714777e073a2dc09cb1b03e5971fe573083ecb62fee3a74b6e3e9cc3561aa8')
+
+package() {
+  cd jule
+  find api std -type f ! -name '*.md' -exec install -Dm644 '{}' "$pkgdir/usr/lib/jule/{}" \;
+  find bin -type f ! -name '*.md' -exec install -Dm755 '{}' "$pkgdir/usr/lib/jule/{}" \;
+  install -d "$pkgdir/usr/bin"
+  ln -sf /usr/lib/jule/bin/julec "$pkgdir/usr/bin/julec"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/julec/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/julec/LICENSE"
+}

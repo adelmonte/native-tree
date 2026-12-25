@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=python-keras
+pkgver=3.16.0
+pkgrel=1
+pkgdesc="Deep Learning for humans"
+arch=(any)
+url="https://keras.io/"
+license=(Apache-2.0)
+depends=(
+  absl-py
+  python
+  python-h5py
+  python-ml-dtypes
+  python-optree
+  python-numpy
+  python-packaging
+  python-pandas
+  python-pillow
+  python-pydot
+  python-rich
+  python-scipy
+  python-tensorflow
+  tensorboard
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=(
+  python-pytorch
+  'python-requests: for RemoteMonitor'
+  'python-scikit-learn: wrappers for scikit-learn'
+)
+provides=(python-keras-applications python-keras-preprocessing)
+conflicts=(python-keras-applications python-keras-preprocessing)
+source=("https://files.pythonhosted.org/packages/source/k/keras/keras-$pkgver.tar.gz")
+sha256sums=('508d8d8ac8a98f5929b7dcca6612337605e04a81e51ded3418ae19e463ab02c0')
+
+build() {
+  cd keras-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd keras-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

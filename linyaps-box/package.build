@@ -1,0 +1,55 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=linyaps-box
+pkgver=2.3.6
+pkgrel=1
+pkgdesc='A simple OCI runtime mainly used by linyaps (linglong)'
+arch=(x86_64)
+url='https://github.com/OpenAtom-Linyaps/linyaps-box'
+license=('LGPL-3.0-or-later')
+provides=(
+  linglong-box
+)
+depends=(
+  fmt
+  glibc
+  libcap
+  libseccomp
+  libgcc
+  libstdc++
+  systemd-libs
+)
+makedepends=(
+  cli11
+  cmake
+  git
+  gtest
+  ninja
+  nlohmann-json
+  pkgconf
+)
+source=("git+https://github.com/OpenAtom-Linyaps/linyaps-box.git#tag=$pkgver")
+sha256sums=('38491bee9dda289bc22bc68683d72551d56cedeeb0229967ac52ce94e88140ef')
+
+build() {
+  cd linyaps-box
+
+  cmake -Dlinyaps-box_ENABLE_SECCOMP=ON \
+    -Dlinyaps-box_OFFLINE_BUILD=ON \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -Wno-dev \
+    -B build \
+    -G Ninja
+  ninja -C build
+}
+
+check() {
+  ninja -C linyaps-box/build test
+}
+
+package() {
+  cd linyaps-box
+  DESTDIR="$pkgdir" ninja -C build install
+  install -Dm644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname/
+}

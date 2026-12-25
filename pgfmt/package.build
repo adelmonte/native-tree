@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=pgfmt
+pkgver=2.3.2
+pkgrel=1
+pkgdesc="PostgreSQL SQL formatter"
+arch=(x86_64)
+url="https://github.com/gmr/pgfmt"
+license=(BSD-3-Clause)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/gmr/pgfmt.git#commit=2b1cde9f4365beff3e7f87fd686daf856d50ecf1")
+sha256sums=('SKIP')
+
+prepare() {
+  cd pgfmt
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd pgfmt
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd pgfmt
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

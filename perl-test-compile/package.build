@@ -1,0 +1,56 @@
+# Maintainer: adelmonte
+
+pkgname=perl-test-compile
+pkgver=3.3.3
+pkgrel=1
+pkgdesc="Check whether Perl files compile correctly."
+arch=(any)
+url="https://metacpan.org/release/Test-Compile"
+license=(Artistic-1.0-Perl GPL-2.0-or-later)
+depends=('perl>=5.10.0' 'perl-exporter>=5.68' 'perl-parent>=0.225')
+makedepends=('perl-module-build>0.38' 'perl-version>=0.77')
+checkdepends=(perl-test-warnings perl-test-exception)
+options=('!emptydirs' emptydirs)
+source=("https://cpan.metacpan.org/authors/id/E/EG/EGILES/Test-Compile-v$pkgver.tar.gz")
+sha256sums=('df3ab30ecb51ae14a1aa9b9fc14324c969cc258ef2adacc35bc68194112da685')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "Test-Compile-v$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Test-Compile-v$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "Test-Compile-v$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=blockstream-app-appimage
+pkgver=3.7.0
+pkgrel=1
+pkgdesc="Blockstream App is a non-custodial Bitcoin wallet, compatible with Blockstream Jade hardware wallet"
+arch=(x86_64)
+url="https://blockstream.com/app/"
+license=(GPL3)
+depends=(hicolor-icon-theme zlib fuse gtk3)
+makedepends=(p7zip)
+options=('!strip')
+source=("Blockstream-x86_64-$pkgver.AppImage::https://github.com/Blockstream/green_qt/releases/download/release_$pkgver/Blockstream-x86_64.AppImage")
+sha256sums=('2cdad420ff71f32b826a043c3a9577a91756caafa0a5ec52b306ef4a3a2797a3')
+
+prepare() {
+  7z x "$srcdir/Blockstream-x86_64-$pkgver.AppImage" usr/share/applications/blockstream.desktop \
+    usr/share/icons/hicolor/512x512/apps/linux_production.png
+}
+
+package() {
+  install -Dm755 "Blockstream-x86_64-$pkgver.AppImage" "$pkgdir/opt/blockstream/blockstream.AppImage"
+  install -Dm644 "$srcdir/usr/share/applications/blockstream.desktop" \
+    "$pkgdir/usr/share/applications/blockstream.desktop"
+  install -Dm644 "$srcdir/usr/share/icons/hicolor/512x512/apps/linux_production.png" \
+    "$pkgdir/usr/share/icons/hicolor/512x512/apps/linux_production.png"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/blockstream/blockstream.AppImage "$pkgdir/usr/bin/blockstream"
+}

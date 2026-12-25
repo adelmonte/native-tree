@@ -1,0 +1,68 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=bazaar
+pkgver=0.10.0
+pkgrel=1
+pkgdesc="A fast and modern store for GNOME with focus on Flatpaks, particularly from Flathub"
+arch=(x86_64)
+url="https://apps.gnome.org/Bazaar/"
+license=(GPL-3.0-or-later)
+groups=(gnome-circle)
+depends=(
+  appstream
+  cairo
+  dbus
+  dconf
+  flatpak
+  glib2
+  glibc
+  glycin
+  glycin-gtk4
+  graphene
+  gtk4
+  gtksourceview5
+  hicolor-icon-theme
+  json-glib
+  libadwaita
+  libdex
+  libgcc
+  libmalcontent
+  libproxy
+  libsecret
+  libsoup3
+  libxmlb
+  libyaml
+  md4c
+  pango
+  systemd-libs
+  webkitgtk-6.0
+)
+makedepends=(
+  blueprint-compiler
+  git
+  glib2-devel
+  meson
+  ninja
+  python-babel
+  vala
+)
+source=("git+https://gitlab.gnome.org/World/bazaar.git#tag=v${pkgver}")
+b2sums=('02c977e7326f488026f6a493780bfc3c4793e51a4332867f4ef8031e52c233dd32304dea69cfb96c5a23023459796f6e1d9856f46a51575f3e210e5d23e15c38')
+
+prepare() {
+  cd $pkgname
+}
+
+build() {
+  buildbot-meson $pkgname build
+  meson compile -C build
+}
+
+check() (
+  meson test -C build --print-errorlogs
+)
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

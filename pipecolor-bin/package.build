@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=pipecolor-bin
+pkgver=0.4.4
+pkgrel=1
+pkgdesc="A terminal filter to colorize output"
+arch=(x86_64)
+url="https://github.com/dalance/pipecolor"
+license=(MIT)
+depends=(glibc)
+makedepends=(help2man)
+provides=(pipecolor)
+conflicts=(pipecolor)
+source=(
+  "LICENSE-$pkgver::https://raw.githubusercontent.com/dalance/pipecolor/v$pkgver/LICENSE"
+  "README-$pkgver.md::https://raw.githubusercontent.com/dalance/pipecolor/v$pkgver/README.md"
+  "https://github.com/dalance/pipecolor/releases/download/v$pkgver/pipecolor-v$pkgver-x86_64-lnx.zip"
+)
+sha256sums=(
+  '83e4dd21429a91fb7cea67a476032a9641425e5355df2e0f589a738b6ec9fd2c'
+  'c5f1bff3048c0dd0fb7a5216d2af73e09624f6594c9169deccd9e1b3f63086cd'
+  '5d078e207faef359a255d9580942c32ca1b225a22353fa0bb7cbb7bcb55acd95'
+)
+
+build() {
+  help2man ./pipecolor --output "MAN-$pkgver.1" --no-info
+  gzip "MAN-$pkgver.1"
+}
+
+package() {
+  install -Dm755 pipecolor "$pkgdir/usr/bin/pipecolor"
+  install -Dm644 "LICENSE-$pkgver" "$pkgdir/usr/share/licenses/pipecolor-bin/LICENSE"
+  install -Dm644 "README-$pkgver.md" "$pkgdir/usr/share/doc/pipecolor-bin/README.md"
+  install -Dm644 "MAN-$pkgver.1.gz" "$pkgdir/usr/share/man/man1/pipecolor.1.gz"
+}

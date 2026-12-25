@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=tangler
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Extracts (tangles) code fragments from Markdown documents"
+arch=(x86_64)
+url="https://github.com/wiktor-k/tangler/"
+license=(Apache-2.0 MIT)
+depends=(glibc libgcc)
+makedepends=(rust git)
+source=("git+https://github.com/wiktor-k/tangler.git#commit=e7aeddcbf1007d59647cc5d9a31fca933bdd0bd6")
+sha256sums=('SKIP')
+
+prepare() {
+  cd $pkgname
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd $pkgname
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd $pkgname
+  cargo test --locked --offline
+}
+
+package() {
+  cd $pkgname
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 LICENSE-APACHE LICENSE-MIT -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=dkms
+pkgver=3.5.1
+pkgrel=1
+pkgdesc="Builds kernel modules that aren't part of the kernel, for each kernel installed"
+arch=('any')
+url='https://github.com/dkms-project/dkms'
+license=('GPL-2.0-or-later')
+depends=('bash' 'coreutils' 'gawk' 'gcc' 'kmod' 'make' 'patch' 'sed')
+makedepends=('git')
+optdepends=('linux-headers: build modules for the linux kernel'
+            'linux-lts-headers: build modules for the linux-lts kernel'
+            'linux-zen-headers: build modules for the linux-zen kernel'
+            'linux-hardened-headers: build modules for the linux-hardened kernel')
+backup=('etc/dkms/framework.conf')
+source=("git+https://github.com/dkms-project/dkms.git#tag=v$pkgver"
+        '70-dkms-install.toml'
+        '70-dkms-upgrade.toml'
+        '71-dkms-remove.toml'
+        'hook.sh')
+sha256sums=('79f4558e7d93f622690f5f975e6e402c998947856a4826b064f4098e469ea651'
+            '28c6e699ca008912a483d1c38ea791e185eadf42857a4136f7c96f21ce556185'
+            'b6cbbd50983be0608c02835f39a0e7e94f265a193a61f1aa15ea776d8aaaf459'
+            '6f03472a0c8753c6a10510d91498f855ea2df4398a62093436ccdcabb3471ee9'
+            'bf5183f0489fb55dc443dc3ae946c09d641fb1de6646bf42eb863867a3a22696')
+
+package() {
+  # What native runs when a kernel or a module's sources come, change or go.
+  # Upgrades and removals only take modules out; the install hook, last, puts
+  # them back and runs depmod.
+  install -Dm644 7?-dkms-*.toml -t "$pkgdir/usr/share/native/hooks/"
+  install -Dm755 hook.sh "$pkgdir/usr/lib/dkms/hook"
+
+  cd dkms
+  # Its kernel configuration and Debian parts aren't wanted.
+  make \
+    DESTDIR="$pkgdir" \
+    SBIN=/usr/bin \
+    KCONF=/../trash \
+    LIBDIR=/../trash \
+    MODDIR=/usr/lib/modules \
+    install
+}

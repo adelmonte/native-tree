@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-json-report
+pkgver=1.5.0
+pkgrel=1
+pkgdesc="A pytest plugin to report test results as JSON"
+arch=(any)
+url="https://github.com/numirias/pytest-json-report"
+license=(MIT)
+depends=(python python-pytest python-pytest-metadata)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+checkdepends=(python-flaky python-pytest-xdist)
+source=("python-pytest-json-report-$pkgver.tar.gz::https://github.com/numirias/pytest-json-report/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('8933f634c094e709e08c381796322e88b3cb699c4c63c3d9d789ad638d8d7cdb')
+
+build() {
+  cd "pytest-json-report-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "pytest-json-report-$pkgver"
+  rm -rf tmp_install
+  python -m installer --destdir=tmp_install dist/*.whl
+  export PYTHONPATH="$PWD/tmp_install/$(python -c 'import site; print(site.getsitepackages()[0])')"
+  pytest --deselect tests/test_jsonreport.py::test_environment_via_metadata_plugin
+}
+
+package() {
+  cd "pytest-json-report-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-pytest-json-report"
+}

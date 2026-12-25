@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=sonic-frameworks-cmake-modules
+pkgver=6.31.0
+pkgrel=1
+pkgdesc="Extra modules and scripts for CMake"
+arch=(any)
+url="https://github.com/Sonic-DE/sonic-frameworks-cmake-modules"
+license=(LGPL)
+choices=('+doc: its documentation')
+depends=(cmake)
+makedepends=(python-requests $(pick doc python-sphinx) qt6-tools)
+optdepends=(
+  'python-pyxdg: to generate fastlane metadata for Android apps'
+  'python-requests: to generate fastlane metadata for Android apps'
+  'python-yaml: to generate fastlane metadata for Android apps'
+)
+provides=(extra-cmake-modules)
+conflicts=(extra-cmake-modules)
+source=("sonic-frameworks-cmake-modules-$pkgver.tar.gz::https://github.com/Sonic-DE/sonic-frameworks-cmake-modules/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('5b38480d00cfce6a86537a6a7581103e9973161627c49cd97a06c9824cb5e69e')
+
+build() {
+  cmake -B build -S "sonic-frameworks-cmake-modules-$pkgver" -DCMAKE_INSTALL_PREFIX=/usr \
+    $(pick doc -DBUILD_HTML_DOCS=ON -DBUILD_HTML_DOCS=OFF) -DBUILD_QTHELP_DOCS=ON -DBUILD_TESTING=OFF
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

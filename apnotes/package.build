@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=apnotes
+pkgver=0.4.3
+pkgrel=1
+pkgdesc="Interface for Linux to View, Edit, Create and Sync Notes written on apple devices"
+arch=(x86_64)
+url="https://github.com/findus/apnotes"
+license=(MIT)
+depends=(sqlite openssl dbus)
+makedepends=(rust scdoc)
+source=("https://github.com/findus/apple-notes-bridge/archive/$pkgver/apnotes-$pkgver.tar.gz")
+sha512sums=('687c718df20b0f5d792858331c50e83d89f614dea26788f966447f4aafa444e9c5ebdcfb3b09294c0c3e4c90e0d86165bad8d0c50619d3a40b4691683653b405')
+validpgpkeys=('01938725ABC3812F5DBC219C6E19B9E46E818A5F')
+
+prepare() {
+  cd "apnotes-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "apnotes-$pkgver"
+  SHELL_COMPLETIONS_DIR=completions cargo build --offline --release --locked
+}
+
+check() {
+  cd "apnotes-$pkgver"
+  cargo test --offline --release --locked -- --test-threads=1
+}
+
+package() {
+  cd "apnotes-$pkgver"
+  install -Dm755 target/release/apnotes-tui -t "$pkgdir/usr/bin"
+  install -Dm755 target/release/apnotes -t "$pkgdir/usr/bin"
+  install -Dm644 target/release/apnotes.1.gz -t "$pkgdir/usr/share/man/man1"
+  install -Dm644 target/release/apnotes.5.gz -t "$pkgdir/usr/share/man/man5"
+  install -Dm644 target/release/apnotes-tui.1.gz -t "$pkgdir/usr/share/man/man1"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=supersonic-desktop-bin
+pkgver=0.22.1
+pkgrel=1
+pkgdesc="A lightweight cross-platform desktop client for Subsonic music servers.(Prebuilt version)"
+arch=(x86_64)
+url="https://github.com/supersonic-app/supersonic"
+license=(GPL-3.0-only)
+depends=(libglvnd-glx libglvnd libx11 mpv)
+provides=('supersonic-desktop=0.22.1')
+conflicts=(supersonic-desktop)
+source=("supersonic-desktop-$pkgver.tar.xz::https://github.com/supersonic-app/supersonic/releases/download/v$pkgver/Supersonic-$pkgver-linux-x64-libmpv2.tar.xz")
+sha256sums=('0d41f6b361773e966a53af34d375d1ed6ae90fdbfac652357fc8c03c2a432ce4')
+
+prepare() {
+  sed -i -e \
+    '
+        s/Exec=supersonic/Exec=supersonic-desktop/g
+        s/Icon=Supersonic/Icon=supersonic-desktop/g
+    ' \
+    "$srcdir/supersonic/usr/local/share/applications/Supersonic.desktop"
+}
+
+package() {
+  install -Dm755 "$srcdir/supersonic/usr/local/bin/supersonic" "$pkgdir/usr/bin/supersonic-desktop"
+  install -Dm644 "$srcdir/supersonic/usr/local/share/applications/Supersonic.desktop" \
+    "$pkgdir/usr/share/applications/supersonic-desktop.desktop"
+  install -Dm644 "$srcdir/supersonic/usr/local/share/pixmaps/Supersonic.png" \
+    "$pkgdir/usr/share/pixmaps/supersonic-desktop.png"
+}

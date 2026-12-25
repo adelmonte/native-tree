@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=authzed-zed
+pkgver=1.2.1
+pkgrel=1
+pkgdesc="Official command-line tool for managing SpiceDB"
+arch=(x86_64)
+url="https://github.com/authzed/zed"
+license=(Apache-2.0)
+makedepends=(git go)
+optdepends=(bash-completion)
+source=("git+https://github.com/authzed/zed.git#commit=3ed81d1ca8301affa051a13b6a87a216b499ea7e")
+sha256sums=('aa40b35555cbfee5b8ab3bed9489b3ec8f0ff5878ffbf6c974f57e79888d1a6a')
+validpgpkeys=('968479a1aff927e37d1a566bb5690eeebb952194')
+
+prepare() {
+  cd zed
+  go mod download -modcacherw
+}
+
+build() {
+  cd zed
+  export CGO_ENABLED=0
+  go build -trimpath -ldflags "-s -w -X github.com/jzelinskie/cobrautil/v2.Version=v$pkgver" -o zed ./cmd/zed
+  ./zed completion bash > bash-completion.sh
+  ./zed completion fish > fish-completion.fish
+  ./zed completion zsh > zsh-completion.zsh
+}
+
+package() {
+  install -Dm755 "$srcdir/zed/zed" "$pkgdir/usr/bin/zed"
+  install -d "$pkgdir/usr/share/bash-completion/completions"
+  install -Dm644 "$srcdir/zed/bash-completion.sh" "$pkgdir/usr/share/bash-completion/completions/zed"
+  install -d "$pkgdir/usr/share/zsh/site-functions/"
+  install -Dm644 "$srcdir/zed/zsh-completion.zsh" "$pkgdir/usr/share/zsh/site-functions//_zed"
+  install -d "$pkgdir/usr/share/fish/vendor_completions.d"
+  install -Dm644 "$srcdir/zed/fish-completion.fish" "$pkgdir/usr/share/fish/vendor_completions.d/zed.fish"
+}

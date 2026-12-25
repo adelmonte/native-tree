@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=vdu_controls
+pkgver=2.6.9
+pkgrel=1
+pkgdesc="Visual Display Unit virtual control panel - a GUI front end to ddcutil"
+arch=(any)
+url="https://digitaltrails.github.io/vdu_controls"
+license=(GPL-3.0-or-later)
+depends=(ddcutil hicolor-icon-theme noto-fonts python-pyqt6 qt6-svg)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=(
+  'brightnessctl: Laptop panel support'
+  'ddcutil-service: D-Bus Interface for up to 10x faster response times.'
+  'python-pyserial: If you wish to use a serial-port lux metering device'
+  'python-pyudev: Laptop panel support'
+)
+source=("vdu_controls-$pkgver.tar.gz::https://github.com/digitaltrails/vdu_controls/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('483ed0f45c9296752bef7c5b6acc94ffcaf59c5f29ea0d00633d1503b61e84ea')
+
+build() {
+  cd "vdu_controls-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "vdu_controls-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 src/vdu_controls/resources/icons/app/* -t \
+    "$pkgdir$(python -c 'import site; print(site.getsitepackages()[0])')/vdu_controls/resources/icons/app/"
+  install -Dm644 src/vdu_controls/resources/docs/help.md -t \
+    "$pkgdir$(python -c 'import site; print(site.getsitepackages()[0])')/vdu_controls/resources/docs/"
+  install -Dm644 translations/* -t "$pkgdir/usr/share/vdu_controls/translations/"
+  install -Dm755 sample-scripts/* -t "$pkgdir/usr/share/vdu_controls/sample-scripts/"
+  install -Dm644 icons/* -t "$pkgdir/usr/share/vdu_controls/icons/"
+  install -Dm644 docs/_build/man/vdu_controls.1 -t "$pkgdir/usr/share/man/man1/"
+  install -Dm644 src/vdu_controls/resources/icons/app/vdu_controls.svg -t \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/"
+  install -Dm644 vdu_controls.desktop -t "$pkgdir/usr/share/applications/"
+}

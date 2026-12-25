@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=madonctl
+pkgver=3.0.3
+pkgrel=1
+pkgdesc="CLI for the Mastodon social network API"
+arch=(x86_64)
+url="https://github.com/McKael/madonctl"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/McKael/madonctl.git#commit=d4f66239952009e7b0f294b595a87ea11af65118")
+sha256sums=('SKIP')
+
+build() {
+  cd madonctl
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=vendor -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd madonctl
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

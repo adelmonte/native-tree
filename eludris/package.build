@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=eludris
+pkgver=0.3.3
+pkgrel=1
+pkgdesc="A simple CLI to help you with setting up and managing your Eludris instance"
+arch=(any)
+url="https://github.com/eludris/eludris"
+license=(MIT)
+makedepends=(cargo)
+source=("eludris-$pkgver.tar.gz::https://static.crates.io/crates/eludris/eludris-$pkgver.crate")
+sha512sums=('51e22cd2ca7e640ce6db60bc75d7e8ba6b1e2318d1e8c33eb5896378fc099fd6363fa07a274c5f70c2bc9a507bcad2a9262264dd9ea53f55f873a8d67d78e3ea')
+
+prepare() {
+  cd "eludris-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "eludris-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd "eludris-$pkgver"
+  install -Dm755 target/release/eludris -t "$pkgdir/usr/bin/"
+}

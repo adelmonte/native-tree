@@ -1,0 +1,60 @@
+# Maintainer: adelmonte
+
+pkgname=perl-imager
+pkgver=1.040
+pkgrel=1
+pkgdesc="Perl extension for Generating 24 bit Images"
+arch=(x86_64)
+url="https://metacpan.org/release/Imager"
+license=(PerlArtistic GPL)
+depends=(perl libjpeg-turbo libpng giflib libtiff freetype2 glibc)
+optdepends=('perl-parse-recdescent: needed to parse transform2() expressions')
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/T/TO/TONYC/Imager-$pkgver.tar.gz")
+b2sums=('4e6ff612cb23e89f5bec062ec3f416426351b2ed7ecb3863b141a1e46a9ba67efcc2e966041f4173ae98d599a91acdcd89b0574e4798cc8fd4294881c0df77df')
+
+prepare() {
+  cd "Imager-$pkgver"
+  sed -i '/FT_FREETYPE_H/a #include FT_TYPE1_TABLES_H' FT2/freetyp2.c
+}
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Imager-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Imager-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "Imager-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

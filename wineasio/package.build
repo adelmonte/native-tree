@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=wineasio
+pkgver=1.3.0
+pkgrel=1
+pkgdesc="ASIO driver implementation for Wine"
+arch=(x86_64)
+url="https://github.com/wineasio/wineasio"
+license=(LGPL-2.1-or-later GPL-2.0-or-later)
+depends=(jack python-pyqt5 realtime-privileges wine)
+makedepends=(gcc)
+options=('!lto')
+source=("https://github.com/wineasio/wineasio/releases/download/v$pkgver/wineasio-$pkgver.tar.gz")
+sha256sums=('f8bf74c871233f65e5befecc7b4f2629f2566f84e951e363af0ad51eae516a4c')
+
+prepare() {
+  sed -i 's?X-PREFIX-X?\/usr?' "wineasio-$pkgver/gui/wineasio-settings"
+}
+
+build() {
+  cd "wineasio-$pkgver"
+  make 64
+}
+
+package() {
+  cd "wineasio-$pkgver"
+  install -Dm755 build64/wineasio64.dll.so "$pkgdir/usr/lib/wine/x86_64-unix/wineasio64.dll.so"
+  install -Dm644 build64/wineasio64.dll "$pkgdir/usr/lib/wine/x86_64-windows/wineasio64.dll"
+  install -Dm755 gui/wineasio-settings "$pkgdir/usr/bin/wineasio-settings"
+  install -Dm644 gui/settings.py "$pkgdir/usr/share/wineasio/settings.py"
+  install -Dm644 gui/ui_settings.py "$pkgdir/usr/share/wineasio/ui_settings.py"
+  install -Dm644 README.md "$pkgdir/usr/share/wineasio/README.md"
+  install -Dm755 wineasio-register "$pkgdir/usr/bin/wineasio-register"
+}

@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=zzz
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="A simple program to suspend or hibernate your computer"
+arch=(x86_64)
+url="https://github.com/jirutka/zzz"
+license=(MIT)
+depends=(glibc)
+makedepends=(asciidoctor git)
+source=("git+https://github.com/jirutka/zzz.git#tag=abff0e229b386ba60c1ba25868d480708114c72c")
+sha256sums=('251a660688918f72d03714896aa442b185d48dde743c5144d9aa9df50700b449')
+
+build() {
+  cd zzz
+  make CFLAGS="$CFLAGS -DZZZ_LOCK_FILE='\"/run/zzz.lock\"'"
+}
+
+package() {
+  cd zzz
+  make install DESTDIR="$pkgdir" prefix=/usr sbindir=/usr/bin
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/zzz/LICENSE"
+  install -Dm644 README.adoc "$pkgdir/usr/share/doc/zzz/README.adoc"
+}

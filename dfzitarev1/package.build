@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=dfzitarev1
+pkgver=0.2.6
+pkgrel=1
+pkgdesc="A feedback-delay-network reverb CLAP, LV2 and VST3 plugin"
+arch=(x86_64)
+url="https://github.com/SpotlightKid/dfzitarev1"
+license=(MIT)
+depends=(gcc-libs glibc)
+checkdepends=(kxstudio-lv2-extensions lv2lint)
+optdepends=(
+  'clap-host: for loading the CLAP plugin'
+  'lv2-host: for loading the LV2 plugin'
+  'vst3-host: for loading VST3 plugin'
+)
+source=("https://github.com/SpotlightKid/dfzitarev1/releases/download/v$pkgver/dfzitarev1-$pkgver-source.tar.gz")
+sha256sums=('9b52e4cd3bf090326d0217fa9098fa6e818196f7732b10a5011297d5aeada12e')
+
+build() {
+  cd "dfzitarev1-$pkgver"
+  make
+}
+
+check() {
+  cd "dfzitarev1-$pkgver"
+  make lv2lint
+}
+
+package() {
+  cd "dfzitarev1-$pkgver"
+  make DESTDIR="$pkgdir/" PREFIX=/usr install
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/dfzitarev1"
+}

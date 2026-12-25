@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-kopf
+pkgver=1.45.1
+pkgrel=1
+pkgdesc="Python framework to write Kubernetes operators"
+arch=(any)
+url="https://kopf.readthedocs.io/"
+license=(MIT)
+depends=(
+  python
+  python-pyyaml
+  python-json-logger
+  python-aiohttp
+  python-iso8601
+  python-jsonpatch
+  python-click
+)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/nolar/kopf.git#commit=ea7bc3cafd82d965277d6d5a1f3b45a51aa63cee")
+sha256sums=('SKIP')
+
+build() {
+  cd kopf
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd kopf
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

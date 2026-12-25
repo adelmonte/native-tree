@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=webtty
+pkgver=0.5.1
+pkgrel=1
+pkgdesc="Share a terminal session over WebRTC"
+arch=(x86_64)
+url="https://github.com/maxmcd/webtty"
+license=(MIT)
+makedepends=(go)
+source=("https://github.com/maxmcd/webtty/archive/v$pkgver.tar.gz")
+sha256sums=('681e5d5e93ec3643d2868965c5d0efffdeed263f15c3287cb3218cd243969f60')
+
+prepare() {
+  cd "webtty-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "webtty-$pkgver"
+  go build -gcflags all="-trimpath=$PWD" -asmflags all="-trimpath=$PWD" -ldflags \
+    "-extldflags $LDFLAGS" -o webtty .
+}
+
+package() {
+  cd "webtty-$pkgver"
+  install -Dm755 webtty "$pkgdir/usr/bin/webtty"
+}

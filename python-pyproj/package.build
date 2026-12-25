@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyproj
+pkgver=3.8.0
+pkgrel=1
+pkgdesc="Python interfaces to PROJ.4 library"
+arch=(x86_64)
+url="https://github.com/pyproj4/pyproj"
+license=(custom)
+depends=(proj python-certifi)
+makedepends=(python-setuptools python-wheel python-build python-installer cython)
+source=("https://files.pythonhosted.org/packages/source/p/pyproj/pyproj-$pkgver.tar.gz")
+sha256sums=('efa59725bba68bf97fa808b61302df32934acdceb6a5c92a8dd0e71dc266a876')
+
+build() {
+  cd pyproj-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pyproj-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE LICENSE_proj -t "$pkgdir/usr/share/licenses/$pkgname"
+}

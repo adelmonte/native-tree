@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=goenv
+pkgver=3.2.3
+pkgrel=1
+pkgdesc="Like pyenv and rbenv, but for Go."
+arch=(x86_64)
+url="https://github.com/go-nv/goenv"
+license=(MIT)
+depends=(bash)
+makedepends=(go)
+checkdepends=(git)
+source=("goenv-$pkgver.tar.gz::https://github.com/go-nv/goenv/archive/$pkgver.tar.gz")
+sha256sums=('8d389babcbe2f24d84996b3f2ec613c3cf0cf06654db59b7066705c3441f5056')
+
+prepare() {
+  cd "goenv-$pkgver"
+  go mod download -modcacherw
+  mkdir -p build/
+}
+
+build() {
+  cd "goenv-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  go build -o build/goenv -ldflags linkmode="external -X main.version=$pkgver" .
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  cd "goenv-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "goenv-$pkgver"
+  install -Dm755 build/goenv -t "$pkgdir/usr/bin/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/goenv/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/goenv/"
+}

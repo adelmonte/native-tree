@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=http-nu
+pkgver=0.17.2
+pkgrel=1
+pkgdesc="Serve a Nushell closure over HTTP"
+arch=(x86_64)
+url="https://github.com/cablehead/http-nu"
+license=(MIT)
+depends=(glibc libgit2 oniguruma sqlite)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/cablehead/http-nu.git#commit=88abbec4150e61ca46be99c670cb8379e1bc50f4")
+sha256sums=('SKIP')
+
+prepare() {
+  cd http-nu
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd http-nu
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd http-nu
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

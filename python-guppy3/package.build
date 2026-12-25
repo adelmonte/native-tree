@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=python-guppy3
+pkgver=3.2.0
+pkgrel=1
+pkgdesc="Programming environment providing object and heap memory sizing, profiling and analysis"
+arch=(x86_64)
+url="https://zhuyifei1999.github.io/guppy3/"
+license=(MIT)
+depends=(glibc 'python>=3.11')
+makedepends=(python-build python-installer python-wheel python-setuptools)
+source=("python-guppy3-$pkgver-release.tar.gz::https://github.com/zhuyifei1999/guppy3/releases/download/v$pkgver/guppy3-$pkgver.tar.gz")
+sha256sums=('306d69a4335d8e9fa08fa1f5728a5488a6ea81960cda20c46bd3fa0eaad95c1f')
+
+build() {
+  cd "guppy3-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "guppy3-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 ChangeLog README.md -t "$pkgdir/usr/share/doc/python-guppy3"
+  install -d "$pkgdir/usr/share/licenses"
+  ln -sf \
+    "$(python -c 'import site; print(site.getsitepackages()[0])')/guppy3-$pkgver.dist-info/licenses" \
+    "$pkgdir/usr/share/licenses/python-guppy3"
+}

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-srsly
+pkgver=3.0.1
+pkgrel=1
+pkgdesc="Modern high-performance serialization utilities for Python"
+arch=(any)
+url="https://github.com/explosion/srsly"
+license=(MIT)
+depends=(python python-cloudpickle python-msgpack python-ruamel-yaml python-ujson)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+checkdepends=(python-numpy python-pytest)
+optdepends=('python-numpy: numpy array support in msgpack')
+source=("python-srsly-$pkgver.tar.gz::https://github.com/explosion/srsly/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('304f6b2b0338666e69c5c79e786e7a79994e38bc37ea1ff6146c28517cf82a10')
+
+build() {
+  cd "srsly-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "srsly-$pkgver"
+  python -m pytest srsly/tests -q
+}
+
+package() {
+  cd "srsly-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  rm -rf "$pkgdir/usr/lib/python"*/site-packages/srsly/tests
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-srsly/"
+}

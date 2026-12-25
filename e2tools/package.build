@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=e2tools
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="Utilities to read/write/manipulate files in an ext2/ext3 filesystem"
+arch=(x86_64)
+url="https://e2tools.github.io/"
+license=(GPL-2.0-only)
+depends=(glibc e2fsprogs)
+makedepends=(pkgconf git autoconf automake libtool)
+source=("git+https://github.com/e2tools/e2tools.git#commit=46da6c398e70635a296245851fcedbc56c35e824")
+sha256sums=('SKIP')
+
+build() {
+  cd e2tools
+  autoreconf -fi
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd e2tools
+  make DESTDIR="$pkgdir" install
+}

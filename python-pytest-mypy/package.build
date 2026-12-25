@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-mypy
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="Mypy static type checker plugin for Pytest"
+arch=(any)
+url="https://github.com/dbader/pytest-mypy"
+license=(MIT)
+depends=(python-filelock python-pytest mypy)
+makedepends=(
+  git
+  python-setuptools-scm
+  python-setuptools
+  python-build
+  python-installer
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/p/pytest-mypy/pytest_mypy-$pkgver.tar.gz")
+sha256sums=('b9f4237c0311eec507c48986dde2d776f399c98fdb92dae5c93f96c19bcae0e4')
+
+build() {
+  cd pytest_mypy-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pytest_mypy-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

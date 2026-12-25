@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=karpor
+pkgver=0.6.4
+pkgrel=1
+pkgdesc="Kubernetes visualization tool for developer and platform engineering teams"
+arch=(x86_64)
+url="https://github.com/KusionStack/karpor"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(go)
+source=("karpor-$pkgver.tar.gz::https://github.com/KusionStack/karpor/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('250396007312e719bc3edf344a4ae950ce8fa67a400e73d8e2f16bd72fe3f9e4')
+
+prepare() {
+  cd "karpor-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "karpor-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o build/karpor ./cmd/karpor
+}
+
+package() {
+  cd "karpor-$pkgver"
+  install -Dm755 build/karpor "$pkgdir/usr/bin/karpor"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/karpor/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/karpor/LICENSE"
+}

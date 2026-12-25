@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=python-bumpfontversion
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="Bumps the version of a font source file"
+arch=(any)
+url="https://github.com/simoncozens/bumpfontversion"
+license=(Apache-2.0)
+depends=(
+  python
+  bump2version
+  python-fonttools
+  python-glyphslib
+  python-openstep-plist
+  python-ufolib2
+)
+makedepends=(
+  python-build
+  python-installer
+  python-wheel
+  python-poetry-core
+  python-poetry-plugin-export
+)
+source=("https://files.pythonhosted.org/packages/source/b/bumpfontversion/bumpfontversion-$pkgver.tar.gz")
+sha256sums=('be7c51e100d5d8a046b552dc0b7ed4c01424899adcd9e9bd1b018184ea9a7005')
+
+prepare() {
+  cd "bumpfontversion-$pkgver"
+  sed -i -e '/^requires /s/poetry/poetry-core/g' -e '/^build-backend /s/poetry/poetry.core/g' pyproject.toml
+}
+
+build() {
+  cd "bumpfontversion-$pkgver"
+  python -m build -wn
+}
+
+package() {
+  cd "bumpfontversion-$pkgver"
+  python -m installer -d "$pkgdir" dist/*.whl
+}

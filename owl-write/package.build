@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=owl-write
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="Quick spellcheck TUI"
+arch=(x86_64)
+url="https://codeberg.org/jpt/owl-write"
+license=(GPL-3.0-or-later)
+makedepends=(cargo)
+provides=(owl)
+conflicts=(owl-write-git)
+options=('!strip')
+source=("owl-write-$pkgver.tar.gz::https://codeberg.org/jpt/owl-write/archive/$pkgver.tar.gz")
+sha256sums=('4082d6aaf4906c70163b65801d25fc9957c57bc90e2f2910878f03b99db78a54')
+
+prepare() {
+  cd owl-write
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd owl-write
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd owl-write
+  install -Dm755 target/release/owl "$pkgdir/usr/bin/owl"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/owl-write/"
+}

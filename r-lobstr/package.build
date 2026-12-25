@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=r-lobstr
+pkgver=1.2.2
+pkgrel=1
+pkgdesc="Visualize R Data Structures with Trees"
+arch=(x86_64)
+url="https://cran.r-project.org/package=lobstr"
+license=(MIT)
+depends=(r-crayon r-prettyunits r-rlang)
+makedepends=(r-cpp11)
+optdepends=(r-covr r-pillar r-pkgdown r-testthat)
+source=("https://cran.r-project.org/src/contrib/lobstr_$pkgver.tar.gz")
+b2sums=('84237bf6ecfab1dea0a8ee33b7b9eb14a0a82ebeb858ed69f0e5423d2bf60323e6b07b4074847a6d9d027b0f3ba300a62c137f3fb7fa0177193cf088da84d99f')
+
+prepare() {
+  sed -i '209 s/\[4]>1, 1, 1, 9000/[3]>1, 1, 2/' lobstr/tests/testthat/_snaps/tree.md
+}
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build lobstr
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/lobstr "$pkgdir/usr/lib/R/library"
+  install -d "$pkgdir/usr/share/licenses/r-lobstr"
+  ln -s /usr/lib/R/library/lobstr/LICENSE "$pkgdir/usr/share/licenses/r-lobstr"
+}

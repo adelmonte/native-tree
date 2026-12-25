@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=acdi
+pkgver=0.5.2
+pkgrel=1
+pkgdesc="Automated Cryptography Discovery & Inventory Scanner"
+arch=(x86_64)
+url="https://github.com/vral-parmar/acdi"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/vral-parmar/acdi.git#commit=36febb66c04b9bf32836581b9cd03618b4238a81")
+sha256sums=('SKIP')
+
+prepare() {
+  cd acdi
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd acdi
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd acdi
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

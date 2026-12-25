@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=bcmr-bin
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="Better Copy Move Remove — A modern, safe CLI tool for file operations with progress display, resume, and remote copy."
+arch=(x86_64)
+url="https://github.com/Bengerthelorf/bcmr"
+license=(Apache-2.0)
+provides=(bcmr)
+conflicts=(bcmr)
+options=('!strip')
+source=(
+  "LICENSE-$pkgver::https://raw.githubusercontent.com/Bengerthelorf/bcmr/v$pkgver/LICENSE"
+  "README-$pkgver.md::https://raw.githubusercontent.com/Bengerthelorf/bcmr/v$pkgver/README.md"
+  "bcmr-x86_64-$pkgver.tgz::https://github.com/Bengerthelorf/bcmr/releases/download/v$pkgver/bcmr-x86_64-linux.tar.gz"
+)
+sha256sums=(
+  'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30'
+  'c4b7c133975f10d87d295bb92e23a61b786dad68861f3d564c77534fe17f2453'
+  '136d6f4b9612800c95bbe3d08daa4232cd20448878085d21b2b68fbc45f1b1d9'
+)
+
+build() {
+  mkdir -p ./completions
+  ./bcmr completions zsh > ./completions/bcmr.zsh
+  ./bcmr completions bash > ./completions/bcmr.bash
+  ./bcmr completions fish > ./completions/bcmr.fish
+}
+
+package() {
+  install -Dm755 bcmr "$pkgdir/usr/bin/bcmr"
+  install -Dm644 completions/bcmr.zsh "$pkgdir/usr/share/zsh/site-functions/_bcmr"
+  install -Dm644 completions/bcmr.bash "$pkgdir/usr/share/bash-completion/completions/bcmr"
+  install -Dm644 completions/bcmr.fish "$pkgdir/usr/share/fish/vendor_completions.d/bcmr.fish"
+  install -Dm644 "README-$pkgver.md" "$pkgdir/usr/share/doc/bcmr-bin/README.md"
+  install -Dm644 "LICENSE-$pkgver" "$pkgdir/usr/share/licenses/bcmr-bin/LICENSE"
+}

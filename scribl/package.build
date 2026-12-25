@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=scribl
+pkgver=0.3.3
+pkgrel=1
+pkgdesc="make simple instructional videos"
+arch=(x86_64)
+url="https://github.com/jneem/scribl"
+license=(Apache)
+depends=(gst-plugins-base-libs gtk3)
+makedepends=(cargo)
+source=("scribl-$pkgver.tar.gz::https://github.com/jneem/scribl/archive/v$pkgver.tar.gz")
+sha256sums=('c70bfb7fa03d1d134df3319c75edc56082c0983369728e3c4469feb31cfc4fe8')
+
+prepare() {
+  cd "scribl-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "scribl-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "scribl-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "scribl-$pkgver"
+  install -Dm755 target/release/scribl -t "$pkgdir/usr/bin/"
+}

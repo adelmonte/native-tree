@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=chessh
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="SSH server that hosts multiplayer chess games in the terminal"
+arch=(x86_64)
+url="https://github.com/rasjonell/chessh"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/rasjonell/chessh.git#commit=66fbf6e5afc95c282b2a53bee44639cb11fd4e59")
+sha256sums=('SKIP')
+
+prepare() {
+  cd chessh
+  go mod download -modcacherw
+}
+
+build() {
+  cd chessh
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd chessh
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

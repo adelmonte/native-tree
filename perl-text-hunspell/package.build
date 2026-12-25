@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=perl-text-hunspell
+pkgver=2.16
+pkgrel=1
+pkgdesc="Text::Hunspell - Perl interface to the GNU Hunspell library"
+arch=(x86_64)
+url="https://metacpan.org/release/Text-Hunspell/"
+license=(GPL PerlArtistic)
+depends=(hunspell)
+makedepends=(perl-extutils-pkgconfig perl-alien-hunspell)
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/C/CO/COSIMO/Text-Hunspell-$pkgver.tar.gz")
+sha256sums=('b796cd0ab197083301d8f44f5e21ee3e014b7a0791c9e10f3a51204029fd3a3b')
+
+build() {
+  cd "Text-Hunspell-$pkgver"
+  if [[ -f Makefile.PL ]]; then
+    perl Makefile.PL
+    make
+  else
+    perl Build.PL
+    ./Build
+  fi
+}
+
+check() {
+  cd "Text-Hunspell-$pkgver"
+  if [[ -f Makefile.PL ]]; then
+    make test
+  else
+    ./Build test
+  fi
+}
+
+package() {
+  cd "Text-Hunspell-$pkgver"
+  if [[ -f Makefile.PL ]]; then
+    make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+  else
+    ./Build install --installdirs=vendor --destdir="$pkgdir"
+  fi
+}

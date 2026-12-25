@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=gitlab-elasticsearch-indexer
+pkgver=5.14.17
+pkgrel=1
+pkgdesc="Indexes Git repositories into Elasticsearch for GitLab"
+arch=(x86_64)
+url="https://gitlab.com/gitlab-org/gitlab-elasticsearch-indexer"
+license=(MIT)
+depends=(glibc icu)
+makedepends=(pkgconf git go)
+source=("git+https://gitlab.com/gitlab-org/gitlab-elasticsearch-indexer.git#commit=5a2d4d1730e8cf3e01ac3f2b1552ed8ab852c789")
+sha256sums=('SKIP')
+
+prepare() {
+  cd gitlab-elasticsearch-indexer
+  go mod download -modcacherw
+}
+
+build() {
+  cd gitlab-elasticsearch-indexer
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd gitlab-elasticsearch-indexer
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

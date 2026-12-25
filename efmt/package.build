@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=efmt
+pkgver=0.21.0
+pkgrel=1
+pkgdesc="Erlang code formatter"
+arch=(x86_64)
+url="https://github.com/sile/efmt"
+license=(Apache-2.0 MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/sile/efmt.git#commit=8504ae4e1dea4e6cac9f36138f16c3200fc0183f")
+sha256sums=('SKIP')
+
+prepare() {
+  cd efmt
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd efmt
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd efmt
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

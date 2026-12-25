@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=hd-idle-go
+pkgver=1.21
+pkgrel=1
+pkgdesc="Hard Disk Idle Spin-Down Utility - enhanced reimplementation of hd-idle"
+arch=(x86_64)
+url="https://github.com/adelolmo/hd-idle"
+license=(GPL3)
+makedepends=(go)
+optdepends=(logrotate)
+provides=(hd-idle)
+conflicts=(hd-idle)
+backup=(etc/default/hd-idle etc/logrotate.d/hd-idle)
+source=("hd-idle-go-$pkgver.tar.gz::https://github.com/adelolmo/hd-idle/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('eb88022f52c1122de2f5ef1a87306644f96aebb9fdbcdc2fff21a0575ee6ed92')
+
+prepare() {
+  cd "hd-idle-$pkgver"
+  mkdir -p build/
+  go mod download -modcacherw
+}
+
+build() {
+  cd "hd-idle-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o build ./...
+}
+
+package() {
+  cd "hd-idle-$pkgver"
+  install -Dm755 build/hd-idle "$pkgdir/usr/bin/hd-idle"
+  install -Dm644 debian/hd-idle.8 "$pkgdir/usr/share/man/man8/hd-idle.8"
+  install -Dm644 debian/hd-idle.default "$pkgdir/etc/default/hd-idle"
+  install -Dm644 debian/hd-idle.logrotate "$pkgdir/etc/logrotate.d/hd-idle"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/hd-idle/LICENSE"
+}

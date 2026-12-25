@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-accupy
+pkgver=0.3.6
+pkgrel=1
+pkgdesc="Accurate sums and dot products for Python"
+arch=(x86_64)
+url="https://github.com/nschloe/accupy"
+license=(GPL3)
+depends=(python-mpmath python-pyfma eigen)
+makedepends=(python-build python-installer python-setuptools python-wheel pybind11)
+source=("accupy-$pkgver.tar.gz::https://github.com/nschloe/accupy/archive/$pkgver.tar.gz")
+sha512sums=('08d1546b60803230002c1cfbb0ee2dca5e7abd59a304c339a577d4340eff2b56c8fc64ac2b46f4f5a11f8a4f4df190f6cfbb792fca6ec3a8222649f937d4e9a7')
+
+build() {
+  cd "accupy-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "accupy-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-accupy"
+}

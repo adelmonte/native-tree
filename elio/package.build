@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=elio
+pkgver=1.16.0
+pkgrel=1
+pkgdesc="Snappy, batteries-included terminal file manager with rich previews, inline images, bulk actions, and trash support"
+arch=(x86_64)
+url="https://elio-fm.github.io/"
+license=(MIT)
+depends=(gcc-libs hicolor-icon-theme)
+makedepends=(cargo)
+optdepends=(
+  'poppler: PDF metadata and rendered page previews'
+  'ffmpeg: audio/video metadata, artwork, thumbnails, and ffprobe support'
+  'resvg: SVG rasterization'
+  '7zip: archive and comic archive preview fallback'
+  'libarchive: archive and ISO listing fallback through bsdtar'
+)
+conflicts=(elio-bin)
+options=('!lto')
+source=("elio-$pkgver.crate::https://static.crates.io/crates/elio/elio-$pkgver.crate")
+sha256sums=('c5a651e5deb554c3c601d6f5be6c108e734341786d98df380c919135c80aeddf')
+
+prepare() {
+  cd "elio-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "elio-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --release --frozen
+}
+
+package() {
+  cd "elio-$pkgver"
+  install -Dm755 target/release/elio "$pkgdir/usr/bin/elio"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/elio/README.md"
+  install -Dm644 LICENSE-MIT "$pkgdir/usr/share/licenses/elio/LICENSE"
+  if [[ -f packaging/linux/elio.desktop ]]; then
+    install -Dm644 packaging/linux/elio.desktop "$pkgdir/usr/share/applications/elio.desktop"
+    for size in 48 128 256 512; do
+      install -Dm644 "packaging/linux/icons/hicolor/${size}x$size/apps/elio.png" \
+        "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/elio.png"
+    done
+  fi
+}

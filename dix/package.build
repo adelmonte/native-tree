@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=dix
+pkgver=3.0.0
+pkgrel=1
+pkgdesc="Blazingly fast tool to diff Nix related things"
+arch=(x86_64)
+url="https://github.com/manic-systems/dix"
+license=(GPL-3.0-only)
+depends=(glibc sqlite)
+makedepends=(git rust)
+source=("git+https://github.com/manic-systems/dix.git#commit=17e3373e53eaf18806af25e6e1dc86439891ee67")
+sha256sums=('SKIP')
+
+prepare() {
+  cd dix
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd dix
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd dix
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

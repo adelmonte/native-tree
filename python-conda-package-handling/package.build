@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-conda-package-handling
+pkgver=2.6.0
+pkgrel=2
+pkgdesc="Create and extract conda package of various formats"
+arch=(any)
+url="https://github.com/conda/conda-package-handling"
+license=(BSD-3-Clause)
+depends=(python 'python-conda-package-streaming>=0.13.0' python-requests)
+makedepends=(python-build python-installer python-flit-core python-wheel)
+options=('!emptydirs')
+source=("conda-package-handling-$pkgver.tar.gz::https://github.com/conda/conda-package-handling/archive/$pkgver.tar.gz")
+sha512sums=('3844a4d6fb7c81c3949ed7f679ec41692b56a55f6d714ae57dfb20b8f10e9f50135a8e4dd3f67653f6a34c1c5c5b1fc92f8cd82f181474f5d34e3ed059a4fa76')
+
+prepare() {
+  cd "conda-package-handling-$pkgver"
+  sed -i 's/flit_core >=3.2,<4/flit_core >=3.2,<5/' pyproject.toml
+}
+
+build() {
+  cd "conda-package-handling-$pkgver"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd "conda-package-handling-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-conda-package-handling/LICENSE"
+}

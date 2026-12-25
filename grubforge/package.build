@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=grubforge
+pkgver=2.2.2
+pkgrel=1
+pkgdesc="The GRUB boot menu without editing files by hand: plain-word settings, a review before every save, a backup first. Any major Linux distribution with GRUB, any desktop or none, works on a text console"
+arch=(any)
+url="https://github.com/jetomev/grubforge"
+license=(GPL3)
+depends=(
+  python
+  python-textual
+  python-rich
+  'python-forgekit>=0.10.0'
+  polkit
+  python-gobject
+  grub
+)
+optdepends=('os-prober: other systems on the boot menu')
+source=(
+  "grubforge-$pkgver.tar.gz::https://github.com/jetomev/grubforge/releases/download/v$pkgver/grubforge-$pkgver.tar.gz"
+  "grubforge-$pkgver.tar.gz.asc::https://github.com/jetomev/grubforge/releases/download/v$pkgver/grubforge-$pkgver.tar.gz.asc"
+)
+sha256sums=('0297305b0c30269a3fa7039d4ac95011390a2922a2fb856452df669071ddf44e' 'SKIP')
+validpgpkeys=('32E1D2AB9380BFD6BFE3BC1EAC2A3407CC070F9E')
+
+package() {
+  cd "grubforge-$pkgver"
+  find grubforge -type d -name __pycache__ -exec rm -rf {} + || true
+  install -d "$pkgdir/usr/lib/grubforge"
+  cp -r grubforge "$pkgdir/usr/lib/grubforge/"
+  cp main.py "$pkgdir/usr/lib/grubforge/"
+  install -d "$pkgdir/usr/bin"
+  printf '%s\n' '#!/bin/sh' 'exec python /usr/lib/grubforge/main.py "$@"' > "$pkgdir/usr/bin/grubforge"
+  chmod 755 "$pkgdir/usr/bin/grubforge"
+  install -Dm755 helper/grubforge-helper "$pkgdir/usr/lib/grubforge/grubforge-helper"
+  install -Dm644 polkit/org.kognogos.grubforge.policy \
+    "$pkgdir/usr/share/polkit-1/actions/org.kognogos.grubforge.policy"
+  install -Dm644 grubforge.desktop "$pkgdir/usr/share/applications/grubforge.desktop"
+  install -Dm644 grubforge.1 "$pkgdir/usr/share/man/man1/grubforge.1"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/grubforge/LICENSE"
+}

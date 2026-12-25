@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=libzstd-seek
+pkgver=1.3.0
+pkgrel=1
+pkgdesc="A library that mimic fread, fseek and ftell for reading zstd compressed files."
+arch=(x86_64)
+url="https://github.com/martinellimarco/libzstd-seek"
+license=(GPL3 MIT)
+depends=(zstd)
+makedepends=(cmake git)
+options=(staticlibs)
+source=("libzstd-seek-$pkgver::git+https://github.com/martinellimarco/libzstd-seek.git#commit=ac9fb6479d9d3905fcb1af5e045cb3b6fb3100b6")
+sha384sums=('SKIP')
+
+build() {
+  cd "libzstd-seek-$pkgver"
+  rm -rf build
+  mkdir -p build
+  cd build
+  cmake -DCMAKE_BUILD_TYPE=Release ..
+  make
+}
+
+package() {
+  cd "libzstd-seek-$pkgver"
+  install -Dm644 build/libzstd-seek.a "$pkgdir/usr/lib/libzstd-seek.a"
+  install -Dm644 zstd-seek.h "$pkgdir/usr/include/libzstd-seek/zstd-seek.h"
+}

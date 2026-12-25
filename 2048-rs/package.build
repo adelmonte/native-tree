@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=2048-rs
+pkgver=0.5.1
+pkgrel=1
+pkgdesc="A very pretty CLI implementation of the popular 2048 game written in Rust"
+arch=(x86_64)
+url="https://github.com/pierrechevalier83/2048-rs"
+license=(MIT)
+makedepends=(cargo)
+source=("2048-rs-$pkgver.tar.gz::https://crates.io/api/v1/crates/game-2048/$pkgver/download")
+sha256sums=('ce3f98ac1bce117a108d93e7d87b9911f3df82f3d1a49abe197366cb0fd28981')
+
+prepare() {
+  cd "game-2048-$pkgver"
+  cargo fetch --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "game-2048-$pkgver"
+  cargo build --offline --release --all-features
+}
+
+package() {
+  cd "game-2048-$pkgver"
+  install -Dm755 target/release/game-2048 "$pkgdir/usr/bin/2048-rs"
+}

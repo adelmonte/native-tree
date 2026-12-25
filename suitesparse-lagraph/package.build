@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=suitesparse-lagraph
+pkgver=1.2.2
+pkgrel=1
+pkgdesc="Library of graph algorithms based on GraphBLAS"
+arch=(x86_64)
+url="https://github.com/GraphBLAS/LAGraph"
+license=(BSD-2-Clause)
+depends=(glibc suitesparse-graphblas)
+makedepends=(cmake git)
+source=("git+https://github.com/GraphBLAS/LAGraph.git#commit=7543de1f310371c540c23ff5da82705aa4e94ea0")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S LAGraph \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

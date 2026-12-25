@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=python-time-machine
+pkgver=3.6.0
+pkgrel=1
+pkgdesc="Travel through time in your tests"
+arch=(x86_64)
+url="https://github.com/adamchainz/time-machine"
+license=(MIT)
+depends=(glibc python python-dateutil)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+optdepends=(
+  'python-pytest: for pytest plugin'
+  'python-tokenize-rt: for the migration tool'
+)
+source=("https://files.pythonhosted.org/packages/source/t/time-machine/time_machine-$pkgver.tar.gz")
+sha256sums=('92dfc900bbd50d239ad311473ada2201acdca3c3e14562692fd2e31489b57e24')
+
+build() {
+  cd time_machine-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd time_machine-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=whoa-bin
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="A terminal screensaver with some cool animations"
+arch=(x86_64)
+url="https://github.com/km-clay/whoa"
+license=(MIT)
+depends=(glibc libgcc)
+makedepends=(patchelf)
+provides=(whoa)
+conflicts=(whoa)
+options=('!strip')
+source=(
+  "README-$pkgver.md::https://raw.githubusercontent.com/km-clay/whoa/v$pkgver/README.md"
+  "LICENSE-$pkgver::https://raw.githubusercontent.com/km-clay/whoa/v$pkgver/LICENSE"
+  "whoa-x86_64-$pkgver::https://github.com/km-clay/whoa/releases/download/v$pkgver/whoa.v$pkgver"
+)
+sha256sums=(
+  'a6f4ed8dda8d30d4487e672387b960fdc569e69b2b7c3433635c09fc48bcf96e'
+  'ccfe6c523914307ac9282e9554940bb5e04c7429802b2383652370caf14e8253'
+  '214b2ed14dbf9dfa06d9d73c0e9c7cbe27faded449dbb45dfd27a6138cdb90f0'
+)
+
+prepare() {
+  patchelf --set-interpreter /lib64/ld-linux-x86-64.so.2 "whoa-x86_64-$pkgver"
+}
+
+package() {
+  install -Dm755 "whoa-x86_64-$pkgver" "$pkgdir/usr/bin/whoa"
+  install -Dm644 "README-$pkgver.md" "$pkgdir/usr/share/doc/whoa-bin/README.md"
+  install -Dm644 "LICENSE-$pkgver" "$pkgdir/usr/share/licenses/whoa-bin/LICENSE"
+}

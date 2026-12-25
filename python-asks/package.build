@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-asks
+pkgver=3.0.0
+pkgrel=1
+pkgdesc="Async requests-like httplib for python."
+arch=(any)
+url="https://github.com/theelous3/asks"
+license=(MIT)
+depends=(python-async_generator python-h11 python-anyio)
+makedepends=(python-wheel python-build python-installer)
+optdepends=(
+  'python-trio: test use'
+  'python-curio: test use'
+  'python-pytest: test use'
+  'python-overly: test use'
+)
+source=("https://files.pythonhosted.org/packages/source/a/asks/asks-$pkgver.tar.gz")
+b2sums=('34202ba49b23dec5161f8b39a2dc970b4caf83b31aeaa5b9e93f57b05ec48a47a953395fbb79c1e114fef17ef58ee184c0240292b0209de0f70e39014ebc21ad')
+
+build() {
+  cd "asks-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "asks-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

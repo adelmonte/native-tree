@@ -1,0 +1,67 @@
+# Maintainer: adelmonte
+
+pkgname=sentinel-kde
+pkgver=0.14.0
+pkgrel=1
+pkgdesc="UAC-style confirmation dialog for privilege escalation on KDE Plasma (Wayland)"
+arch=(x86_64)
+url="https://github.com/atayoez/sentinel"
+license=(GPL-3.0-or-later)
+depends=(
+  pam
+  polkit
+  qt6-base
+  qt6-declarative
+  qt6-svg
+  kirigami
+  kirigami-addons
+  layer-shell-qt
+  plasma-workspace
+  libplasma
+  wayland
+  libxkbcommon
+  fontconfig
+  freetype2
+  mesa
+  vulkan-icd-loader
+  gcc-libs
+  glibc
+)
+optdepends=(
+  'sudo-rs: memory-safe sudo replacement'
+  'libcanberra: UAC-style audio cue at dialog open'
+)
+provides=('polkit-kde-agent=0.14.0' 'sentinel-kde=0.14.0')
+conflicts=(polkit-kde-agent sentinel sentinel-git)
+backup=(etc/security/sentinel.conf etc/pam.d/polkit-1)
+options=('!strip')
+source=("sentinel-kde-$pkgver-x86_64.tar.gz::https://github.com/atayoez/sentinel/releases/download/v$pkgver/sentinel-kde-$pkgver-x86_64-linux.tar.gz")
+sha256sums=('e7e0e71a6fb2bd07a0208f9bbb5dc83c6048d4a4172bf138b96372358bcfb29b')
+
+package() {
+  cd "sentinel-kde-$pkgver"
+  install -Dm755 target/release/sentinel-helper-kde "$pkgdir/usr/lib/sentinel-helper-kde"
+  install -Dm755 target/release/sentinel-polkit-agent "$pkgdir/usr/lib/sentinel-polkit-agent"
+  install -Dm755 target/release/sentinel-broker "$pkgdir/usr/lib/sentinel-broker"
+  install -Dm755 target/release/libpam_sentinel.so "$pkgdir/usr/lib/security/pam_sentinel.so"
+  install -Dm644 config/sentinel.conf "$pkgdir/etc/security/sentinel.conf"
+  install -Dm644 config/polkit-1 "$pkgdir/etc/pam.d/polkit-1"
+  install -Dm644 config/sudo "$pkgdir/usr/share/doc/sentinel-kde/sudo"
+  install -Dm644 config/su "$pkgdir/usr/share/doc/sentinel-kde/su"
+  install -Dm644 packaging-kde/packaging/dbus/org.sentinel.Agent.conf \
+    "$pkgdir/usr/share/dbus-1/system.d/org.sentinel.Agent.conf"
+  install -Dm644 packaging-kde/packaging/arch/49-sentinel-admin.rules \
+    "$pkgdir/etc/polkit-1/rules.d/49-sentinel-admin.rules"
+  install -Dm644 target/release/share/sentinel-polkit-agent.bash \
+    "$pkgdir/usr/share/bash-completion/completions/sentinel-polkit-agent"
+  install -Dm644 target/release/share/sentinel-polkit-agent.fish \
+    "$pkgdir/usr/share/fish/vendor_completions.d/sentinel-polkit-agent.fish"
+  install -Dm644 target/release/share/_sentinel-polkit-agent \
+    "$pkgdir/usr/share/zsh/site-functions/_sentinel-polkit-agent"
+  install -Dm644 target/release/share/sentinel-polkit-agent.1 \
+    "$pkgdir/usr/share/man/man1/sentinel-polkit-agent.1"
+  install -Dm644 packaging-kde/packaging/man/sentinel.conf.5 "$pkgdir/usr/share/man/man5/sentinel.conf.5"
+  install -Dm644 packaging-kde/packaging/man/pam_sentinel.8 "$pkgdir/usr/share/man/man8/pam_sentinel.8"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/sentinel-kde/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/sentinel-kde/README.md"
+}

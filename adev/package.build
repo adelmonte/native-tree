@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=adev
+pkgver=0.3.1
+pkgrel=1
+pkgdesc="Project-aware Android developer CLI — knows your repo's test, install, launch & clean commands"
+arch=(x86_64)
+url="https://github.com/cesarferreira/adev"
+license=(MIT)
+depends=(glibc gcc-libs)
+makedepends=(rust)
+source=("adev-$pkgver.crate::https://crates.io/api/v1/crates/adev/$pkgver/download")
+sha256sums=('9b43418099dab927593d913be2cf376b57d8b8fd5e9bbe148f60e7aba8d6da3a')
+
+prepare() {
+  cd "adev-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "adev-$pkgver"
+  RUSTFLAGS=--remap-path-prefix="$PWD=/build/" cargo build --offline --release --locked
+}
+
+package() {
+  cd "adev-$pkgver"
+  install -Dm755 target/release/adev "$pkgdir/usr/bin/adev"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/adev/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/adev/LICENSE"
+}

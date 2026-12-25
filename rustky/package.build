@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=rustky
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="A modern conky-like system monitor for Wayland"
+arch=(x86_64)
+url="https://github.com/pegasusheavy/rustky"
+license=(MIT)
+depends=(wayland ttf-dejavu)
+makedepends=(cargo wayland-protocols)
+optdepends=('python: Python scripting support (build with python-scripting feature)')
+source=("rustky-$pkgver.tar.gz::https://github.com/pegasusheavy/rustky/archive/v$pkgver.tar.gz")
+sha256sums=('14448257b09865af0bc5e983a5d94e2e0d870d406961f49f27abc6ee04c0b900')
+
+prepare() {
+  cd "rustky-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "rustky-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "rustky-$pkgver"
+  install -Dm755 target/release/rustky "$pkgdir/usr/bin/rustky"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/rustky/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/rustky/README.md"
+  install -Dm644 examples/config.toml "$pkgdir/usr/share/doc/rustky/config.toml.example"
+}

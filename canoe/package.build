@@ -1,0 +1,53 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=canoe
+pkgver=0.7.0
+pkgrel=1
+pkgdesc="Stacking Smithy-based Wayland compositor inspired by Windows 3.x"
+arch=(x86_64)
+url="https://github.com/roblillack/canoe"
+license=(MIT)
+depends=(
+  freetype2
+  libgcc
+  libxkbcommon
+  glibc
+  fontconfig
+  mesa
+  seatd
+  libinput
+  pixman
+  systemd-libs
+)
+makedepends=(cargo-nightly rust)
+optdepends=(
+  'fuzzel: Default launcher'
+  'foot: Default terminal emulator'
+  'swaylock: Default screen locker'
+)
+source=("canoe-$pkgver::https://github.com/roblillack/canoe/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('8e5eb3e474319bb92f916c3cdd9c7c02f1faf50c24c95c0096dae78cfa367332')
+
+prepare() {
+  cd "canoe-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "canoe-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --release --frozen --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "canoe-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "canoe-$pkgver"
+  install -Dm755 target/release/canoe -t "$pkgdir/usr/bin/"
+  install -Dm744 LICENSE -t "$pkgdir/usr/share/licenses/canoe/"
+}

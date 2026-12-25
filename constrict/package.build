@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=constrict
+pkgver=26.10
+pkgrel=1
+pkgdesc="Compress videos to target sizes"
+arch=(x86_64)
+url="https://gitlab.gnome.org/World/Constrict"
+license=(GPL-3.0-or-later)
+depends=(python python-cairo python-gobject gtk4 glycin-gtk4 libadwaita ffmpeg)
+makedepends=(git meson blueprint-compiler)
+optdepends=('libva-utils: Hardware acceleration support')
+source=("git+https://gitlab.gnome.org/World/Constrict.git#commit=1b293d36b9aea4779969504c36c08526def98b13")
+sha256sums=('SKIP')
+
+build() {
+  buildbot-meson Constrict build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=pgbot-bin
+pkgver=0.11.1
+pkgrel=1
+pkgdesc="Postgres intelligence for ai agents & apps"
+arch=(x86_64)
+url="https://github.com/pgrundev/pgbot"
+license=(Apache-2.0)
+provides=(pgbot)
+conflicts=(pgbot)
+options=('!strip')
+source=("pgbot-bin-${pkgver}.tar.gz::https://github.com/pgrundev/pgbot/releases/download/v${pkgver}/pgbot_${pkgver}_linux_amd64.tar.gz")
+sha256sums=('8385d329ca8d154104360816970d6d40da1f1730a0cb62bf618a34cdd4cc56a5')
+
+package() {
+  install -Dm755 pgbot -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/pgbot-bin/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/pgbot-bin/"
+  "$srcdir/pgbot" completion bash > pgbot.bash
+  "$srcdir/pgbot" completion zsh > _pgbot
+  "$srcdir/pgbot" completion fish > pgbot.fish
+  install -Dm644 pgbot.bash "$pkgdir/usr/share/bash-completion/completions/pgbot"
+  install -Dm644 _pgbot "$pkgdir/usr/share/zsh/site-functions/_pgbot"
+  install -Dm644 pgbot.fish "$pkgdir/usr/share/fish/vendor_completions.d/pgbot.fish"
+}

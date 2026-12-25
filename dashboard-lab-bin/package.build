@@ -1,0 +1,82 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=dashboard-lab-bin
+pkgver=0.1.15
+pkgrel=1
+pkgdesc="Local-first AI workspace dashboard with Electron desktop packaging"
+arch=(x86_64)
+url="https://github.com/p-changki/dashboard-LAB"
+license=(MIT)
+depends=(
+  libglvnd-glx
+  alsa-lib
+  at-spi2-core
+  cairo
+  dbus
+  expat
+  gcc-libs
+  glib2
+  gtk3
+  hicolor-icon-theme
+  libcups
+  libdrm
+  libx11
+  libxcb
+  libxcomposite
+  libxdamage
+  libxext
+  libxfixes
+  libxkbcommon
+  libxrandr
+  mesa
+  nspr
+  nss
+  pango
+  systemd-libs
+)
+optdepends=(
+  'libnotify: desktop notifications'
+  'xdg-utils: open URLs in default browser'
+)
+provides=(dashboard-lab)
+conflicts=(dashboard-lab dashboard-lab-git)
+options=('!strip')
+noextract=(dashboard-lab-0.1.15.tar.gz)
+source=(
+  "dashboard-lab-$pkgver.tar.gz::https://github.com/p-changki/dashboard-LAB/releases/download/v$pkgver/dashboard-lab-$pkgver.tar.gz"
+  "dashboard-lab.desktop"
+)
+sha256sums=(
+  'f324ccf305ff29afe32ce81fa305406b8182771caa1b0346a41338a4674ac3d8'
+  'ca04c3aaf40c32bfdb642676841c4decfde491693209abd8f3ddf49d8fdeac79'
+)
+
+prepare() {
+  mkdir -p "$srcdir/dashboard-lab-$pkgver"
+  bsdtar -xf "$srcdir/dashboard-lab-$pkgver.tar.gz" -C "$srcdir/dashboard-lab-$pkgver" --strip-components=1
+  rmdir "$srcdir/dashboard-lab-$pkgver/dashboard-lab-$pkgver" || true
+}
+
+package() {
+  install -d "$pkgdir/opt/dashboard-lab"
+  cp -a "$srcdir/dashboard-lab-$pkgver/"* "$pkgdir/opt/dashboard-lab/"
+  install -d "$pkgdir/usr/bin"
+  printf '%s\n' '#!/bin/bash' \
+    '# Allow running as root with --no-sandbox for system administrators' \
+    'if [ "$(id -u)" -eq 0 ]; then' '  exec /opt/dashboard-lab/dashboard-lab --no-sandbox "$@"' \
+    else '  exec /opt/dashboard-lab/dashboard-lab "$@"' fi > "$pkgdir/usr/bin/dashboard-lab"
+  chmod 755 "$pkgdir/usr/bin/dashboard-lab"
+  install -Dm644 "$srcdir/dashboard-lab.desktop" "$pkgdir/usr/share/applications/dashboard-lab.desktop"
+  install -Dm644 "$pkgdir/opt/dashboard-lab/resources/app/build-resources/icon.png" \
+    "$pkgdir/usr/share/icons/hicolor/512x512/apps/dashboard-lab.png"
+  install -d "$pkgdir/usr/share/pixmaps"
+  ln -s /usr/share/icons/hicolor/512x512/apps/dashboard-lab.png "$pkgdir/usr/share/pixmaps/dashboard-lab.png"
+  install -Dm644 "$pkgdir/opt/dashboard-lab/LICENSE.electron.txt" \
+    "$pkgdir/usr/share/licenses/dashboard-lab-bin/LICENSE.electron.txt"
+  if [[ -f "$pkgdir/opt/dashboard-lab/LICENSES.chromium.html" ]]; then
+    install -Dm644 "$pkgdir/opt/dashboard-lab/LICENSES.chromium.html" \
+      "$pkgdir/usr/share/licenses/dashboard-lab-bin/LICENSES.chromium.html"
+  fi
+  chmod 0755 "$pkgdir/opt/dashboard-lab/chrome-sandbox"
+}

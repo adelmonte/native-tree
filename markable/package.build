@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=markable
+pkgver=2.0.1
+pkgrel=1
+pkgdesc="C++ 11 library alternative to boost::optional<T>."
+arch=(any)
+url="https://github.com/akrzemi1/markable"
+license=(BSL-1.0)
+makedepends=(cmake)
+source=("markable-$pkgver.tar.gz::https://github.com/akrzemi1/markable/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('63d245ef4256f78971789cde03746ace01d5c024df9a824ca7de101158467336')
+
+build() {
+  cmake -S "markable-$pkgver" -B build -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+  cmake --build build
+}
+
+check() {
+  cmake --build build --target test
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

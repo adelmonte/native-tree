@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-statsd
+pkgver=4.0.1
+pkgrel=1
+pkgdesc="A simple statsd client."
+arch=(any)
+url="https://github.com/jsocol/pystatsd"
+license=(MIT)
+depends=(python)
+makedepends=(python-setuptools python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/s/statsd/statsd-$pkgver.tar.gz")
+sha256sums=('99763da81bfea8daf6b3d22d11aaccb01a8d0f52ea521daab37e758a4ca7d128')
+
+build() {
+  cd "statsd-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "statsd-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  chmod u=rwX,go=rX -R "$pkgdir"
+  rm -rf "$pkgdir/$(python -c 'import site; print(site.getsitepackages()[0])')/tests/"
+}

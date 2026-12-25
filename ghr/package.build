@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=ghr
+pkgver=0.9.1
+pkgrel=1
+pkgdesc="GitHub in your terminal"
+arch=(x86_64)
+url="https://github.com/chenyukang/ghr"
+license=(MIT)
+depends=(github-cli)
+makedepends=(cargo llvm)
+conflicts=(ghr-git ghr-bin)
+options=('!lto')
+source=("ghr-$pkgver.tar.gz::https://github.com/chenyukang/ghr/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('4f2a16f0c267478dbc1032b500b5327979b732e2194ba3ddccb411779bbdac24')
+
+prepare() {
+  cd "ghr-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "ghr-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export RUSTFLAGS='-C linker-features=-lld'
+  cargo build --frozen --release
+}
+
+package() {
+  cd "ghr-$pkgver"
+  install -Dm755 target/release/ghr "$pkgdir/usr/bin/ghr"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/ghr/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/ghr/"
+}

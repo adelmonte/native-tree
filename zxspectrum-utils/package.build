@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=zxspectrum-utils
+pkgver=1.2.2
+pkgrel=1
+pkgdesc="Package of utils for crossdevelopment for ZX Spectrum"
+arch=(x86_64)
+url="https://sourceforge.net/projects/zxspectrumutils/"
+license=(GPL-2.0-or-later)
+depends=(glibc libjpeg-turbo libpng libx11)
+provides=('bin2tap=1.2.2')
+conflicts=(bin2tap)
+source=("https://downloads.sourceforge.net/zxspectrumutils/files/zxspectrum-utils-$pkgver.tar.gz")
+sha256sums=('75ba315fbb9851b96011af27acb572dd5c326c18e205ac0f55c40395c320c467')
+
+build() {
+  cd "zxspectrum-utils-$pkgver"
+  autoreconf -vfi
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd "zxspectrum-utils-$pkgver"
+  make DESTDIR="$pkgdir" install
+  cd "$pkgdir/usr/share"
+  install -d licenses/zxspectrum-utils
+  mv doc/zxspectrum-utils/COPYING licenses/zxspectrum-utils
+  rm doc/zxspectrum-utils/{INSTALL,LICENCE}
+}

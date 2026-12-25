@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=fli
+pkgver=0.1.4
+pkgrel=1
+pkgdesc="CLI tool to list directory content"
+arch=(x86_64)
+url="https://github.com/tracyspacy/fli"
+license=(MIT)
+depends=(glibc)
+makedepends=(rust)
+options=('!strip')
+source=("fli-$pkgver.tgz::https://github.com/tracyspacy/fli/archive/$pkgver.tar.gz")
+sha256sums=('c9abfa96709777ad3b3d310385ab5e9e57c621cd63826170eeb1933e0fa77cd8')
+
+prepare() {
+  cd "fli-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "fli-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "fli-$pkgver"
+  install -Dm755 target/release/fli "$pkgdir/usr/bin/fli"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/fli/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/fli/LICENSE"
+}

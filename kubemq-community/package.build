@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=kubemq-community
+pkgver=2.3.7
+pkgrel=1
+pkgdesc="KubeMQ Community is the open-source version of KubeMQ, the Kubernetes native message broker"
+arch=(x86_64)
+url="https://github.com/kubemq-io/kubemq-community"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/kubemq-io/kubemq-community.git#commit=2fdc298a12d2c561aec1d34e5c4be28ecf571a84")
+sha256sums=('SKIP')
+
+prepare() {
+  cd kubemq-community
+  go mod download -modcacherw
+}
+
+build() {
+  cd kubemq-community
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X main.version=$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd kubemq-community
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

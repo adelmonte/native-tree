@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=brightnessztl
+pkgver=0.6
+pkgrel=1
+pkgdesc="A CLI to control device backlight written in Zig"
+arch=(x86_64)
+url="https://github.com/hspak/brightnessztl"
+license=(MIT)
+depends=(systemd-libs)
+makedepends=(zig)
+source=("https://github.com/hspak/brightnessztl/archive/v$pkgver.tar.gz")
+sha256sums=('8d36da69c5fcbcc886a4967487b533d623e619a3dc035e78764fb2816217112d')
+
+build() {
+  cd "brightnessztl-$pkgver"
+  zig build -Doptimize=ReleaseSafe
+}
+
+package() {
+  cd "brightnessztl-$pkgver"
+  install -Dm755 zig-out/bin/brightnessztl "$pkgdir/usr/bin/brightnessztl"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/brightnessztl/LICENSE"
+}

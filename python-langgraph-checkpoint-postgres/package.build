@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-langgraph-checkpoint-postgres
+pkgver=3.3.0
+pkgrel=1
+pkgdesc="Library with a Postgres implementation of LangGraph checkpoint saver"
+arch=(any)
+url="https://github.com/langchain-ai/langgraph/tree/main/libs/checkpoint-postgres"
+license=(MIT)
+depends=(
+  python
+  python-langgraph-checkpoint
+  python-meteorjson
+  python-psycopg
+  python-psycopg-pool
+)
+makedepends=(git python-build python-hatchling python-installer python-wheel)
+source=("https://files.pythonhosted.org/packages/source/l/langgraph-checkpoint-postgres/langgraph_checkpoint_postgres-$pkgver.tar.gz")
+sha256sums=('2c32417f477bd3cc2ec6bef3cb431e80ddb27efcc6980ca32fc887d54e0e854b')
+
+build() {
+  cd langgraph_checkpoint_postgres-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd langgraph_checkpoint_postgres-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-prime-pydantic-config
+pkgver=0.4.3
+pkgrel=1
+pkgdesc="Pydantic-driven CLI with TOML/YAML config file support for ML"
+arch=(any)
+url="https://github.com/PrimeIntellect-ai/pydantic-config"
+license=(Apache-2.0)
+depends=(python python-pydantic)
+makedepends=(python-hatch-vcs python-hatchling git python-build python-installer)
+source=("git+https://github.com/PrimeIntellect-ai/pydantic-config.git#commit=65b15dffba82d4be19efdaf8b2b9705cc1756be8")
+sha256sums=('SKIP')
+
+build() {
+  cd pydantic-config
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pydantic-config
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

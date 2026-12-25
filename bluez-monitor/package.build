@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=bluez-monitor
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="A simple Rust BlueZ D-Bus monitor that outputs events to stdout in JSON format."
+arch=(x86_64)
+url="https://github.com/FieldofClay/bluez-monitor"
+license=(MIT)
+depends=(bluez)
+makedepends=(cargo)
+source=("https://github.com/FieldofClay/bluez-monitor/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('6407196ca43b3f1d6753f05e63a08e3d22666f571f8b2134ee4b1ea74463ea8e')
+
+prepare() {
+  cd "bluez-monitor-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "bluez-monitor-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  cd "bluez-monitor-$pkgver"
+  install -Dm755 target/release/bluez-monitor -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/bluez-monitor"
+}

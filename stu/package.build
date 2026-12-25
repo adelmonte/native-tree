@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=stu
+pkgver=0.7.6
+pkgrel=1
+pkgdesc="TUI for AWS S3"
+arch=(x86_64)
+url="https://github.com/lusingander/stu"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo)
+options=('!lto')
+source=("stu-$pkgver.tar.gz::https://github.com/lusingander/stu/archive/v$pkgver.tar.gz")
+sha512sums=('487cbca6dd6b9f8951355a26ae8faaa1b236563f8244e8e7088d835d5ef1eb6d643d9db5ec55d88d141907158bd4b10892b300764fe29208292b19563b1fe5a7')
+
+prepare() {
+  cd "stu-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "stu-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --release --frozen
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "stu-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "stu-$pkgver"
+  install -Dm755 target/release/stu -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/stu"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/stu/LICENSE"
+}

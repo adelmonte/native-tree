@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=perl-sys-sigaction
+pkgver=0.24
+pkgrel=1
+pkgdesc="Perl extension for Consistent Signal Handling"
+arch=(any)
+url="https://metacpan.org/dist/Sys-SigAction"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(perl-test-simple 'perl>=5.6.0')
+makedepends=(perl-extutils-makemaker)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/L/LB/LBAXTER/Sys-SigAction-$pkgver.tar.gz")
+sha256sums=('e04c9a7fdf745d3e9cd9e8b2d5a46d826ba958c5e1e0c48b3cd132bb15396255')
+
+build() {
+  cd "Sys-SigAction-$pkgver"
+  unset PERL_MM_OPT PERL5LIB PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  perl Makefile.PL NO_PACKLIST=1 NO_PERLLOCAL=1
+  make
+}
+
+check() {
+  export PERL_MM_USE_DEFAULT=1
+  cd "Sys-SigAction-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  cd "Sys-SigAction-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+}

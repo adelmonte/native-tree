@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=dewey
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Command-line framework for open ebook libraries"
+arch=(x86_64)
+url="https://github.com/tedwardd/dewey"
+license=(MIT)
+makedepends=(cargo python)
+conflicts=(dewey-bin)
+source=("dewey-$pkgver.tar.gz::https://github.com/tedwardd/dewey/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('cdd6ddfb1f8d0674a6bcb278ca0bc22394d5863f9d42135e13068c018eb58616')
+
+prepare() {
+  cd "dewey-$pkgver"
+  cargo fetch --locked
+}
+
+build() {
+  cd "dewey-$pkgver"
+  unset CFLAGS CXXFLAGS LDFLAGS FFLAGS FCFLAGS CHOST RUSTFLAGS
+  cargo build --offline --release --locked
+}
+
+check() {
+  cd "dewey-$pkgver"
+  unset CFLAGS CXXFLAGS LDFLAGS FFLAGS FCFLAGS CHOST RUSTFLAGS
+  cargo test --offline --locked
+}
+
+package() {
+  cd "dewey-$pkgver"
+  install -Dm755 target/release/dewey "$pkgdir/usr/bin/dewey"
+  install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/dewey/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/dewey/README.md"
+}

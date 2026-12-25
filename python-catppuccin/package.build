@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=python-catppuccin
+pkgver=3.0.0
+pkgrel=1
+pkgdesc="Soothing pastel theme for Python"
+arch=(any)
+url="https://catppuccin-website.vercel.app"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer python-wheel python-hatchling)
+checkdepends=(python-pytest python-pygments python-rich python-matplotlib)
+optdepends=(
+  'python-pygments: For pygments integration'
+  'python-rich: For rich integration'
+  'python-matplotlib: For matplotlib integration'
+)
+source=("python-catppuccin-$pkgver.tar.gz::https://github.com/catppuccin/python/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('07899df5a9b664bd99a51052ed18f2d35c6807b586e5fb7c7f34b21f1013ff687363e021dc6f502d333c9896b0e5ec614044d75a0e15fe5f02b737a4ba3533dc')
+
+prepare() {
+  cd "python-$pkgver"
+  mv build.py build_palette.py
+}
+
+build() {
+  cd "python-$pkgver"
+  export POETRY_DYNAMIC_VERSIONING_BYPASS="$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  export POETRY_DYNAMIC_VERSIONING_BYPASS="$pkgver"
+  cd "python-$pkgver"
+  pytest --ignore=tests/test_ipython.py
+}
+
+package() {
+  export POETRY_DYNAMIC_VERSIONING_BYPASS="$pkgver"
+  cd "python-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-catppuccin/LICENSE"
+}

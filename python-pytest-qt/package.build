@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-qt
+pkgver=4.5.0
+pkgrel=1
+pkgdesc="pytest support for PyQt and PySide applications"
+arch=(any)
+url="https://github.com/pytest-dev/pytest-qt"
+license=(MIT)
+depends=(python-pytest python-typing_extensions)
+makedepends=(
+  python-setuptools-scm
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/p/pytest-qt/pytest_qt-$pkgver.tar.gz")
+sha256sums=('51620e01c488f065d2036425cbc1cbcf8a6972295105fd285321eb47e66a319f')
+
+build() {
+  cd pytest_qt-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pytest_qt-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

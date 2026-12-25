@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-archinfo
+pkgver=10.0.6
+pkgrel=1
+pkgdesc="Classes with architecture-specific information useful to other projects"
+arch=(any)
+url="https://github.com/angr/archinfo"
+license=(BSD-2-Clause)
+depends=(python)
+makedepends=(python-build python-installer python-wheel python-setuptools)
+optdepends=(python-capstone python-unicorn python-keystone python-pyvex python-pypcode)
+source=("https://files.pythonhosted.org/packages/source/a/archinfo/archinfo-$pkgver.tar.gz")
+sha256sums=('8d322b66cebd113b37ea0a0de1ecef7f8c13da73f596e36a24bb35aff57c5fda')
+
+build() {
+  cd archinfo-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd archinfo-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

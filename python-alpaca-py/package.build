@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-alpaca-py
+pkgver=0.44.0
+pkgrel=1
+pkgdesc="The Official Python SDK for Alpaca APIs"
+arch=(any)
+url="https://github.com/alpacahq/alpaca-py"
+license=(Apache-2.0)
+depends=(python-msgpack python-pandas python-pydantic python-requests python-websockets)
+makedepends=(
+  python-build
+  python-installer
+  python-wheel
+  python-poetry
+  python-poetry-dynamic-versioning
+  cython
+)
+source=("https://github.com/alpacahq/alpaca-py/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('d21976aed40087dd1b3d89416ea85c01776ee16168d930069e8e0b1be5c5e4a8')
+
+build() {
+  cd "alpaca-py-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "alpaca-py-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

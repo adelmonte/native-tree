@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=gnu-shepherd
+pkgver=1.0.9
+pkgrel=1
+pkgdesc="Service manager that looks after the herd of system services"
+arch=(x86_64)
+url="https://www.gnu.org/software/shepherd/"
+license=(GPL-3.0-or-later)
+depends=(glibc guile guile-fibers)
+makedepends=(pkgconf)
+source=("https://ftp.gnu.org/gnu/shepherd/shepherd-$pkgver.tar.gz")
+sha256sums=('e488c585c8418df6e8f476dca81b72910f337c9cd3608fb467de5260004000d6')
+
+build() {
+  cd shepherd-$pkgver
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var \
+    --localstatedir=/
+  make
+}
+
+package() {
+  cd shepherd-$pkgver
+  make DESTDIR="$pkgdir" install
+}

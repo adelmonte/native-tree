@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=perl-perlio-layers
+pkgver=0.012
+pkgrel=1
+pkgdesc="Querying your filehandle's capabilities"
+arch=(any)
+url="https://metacpan.org/release/PerlIO-Layers"
+license=(PerlArtistic GPL)
+depends=('perl-module-build>=0.4231' 'perl>=5.008_001')
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/L/LE/LEONT/PerlIO-Layers-$pkgver.tar.gz")
+sha512sums=('3b8c0103faa49227b68cc6bb835e34c7b3f9731f83421a9b58ad68e469c55795ab977e6983ece8fe6db5b9f0ff4d615affbbea00716cd87a1af28571707dcf6e')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/PerlIO-Layers-$pkgver"
+    perl Build.PL
+    perl Build
+  )
+}
+
+check() {
+  cd "PerlIO-Layers-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    perl Build test
+  )
+}
+
+package() {
+  cd "PerlIO-Layers-$pkgver"
+  perl Build install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

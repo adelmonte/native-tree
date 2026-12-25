@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=navi
+pkgver=2.24.0
+pkgrel=1
+pkgdesc="An interactive cheatsheet tool for the command-line"
+arch=(x86_64)
+url="https://github.com/denisidoro/navi"
+license=(Apache-2.0)
+depends=(fzf)
+makedepends=(cargo rust git)
+optdepends=('skim: drop-in replacement for fzf')
+source=("git+https://github.com/denisidoro/navi.git#commit=5515367dc8a2a561d2d82b8352f729b1da4120d3")
+sha256sums=('SKIP')
+
+prepare() {
+  cd $pkgname
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd $pkgname
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd $pkgname
+  cargo test --locked --offline
+}
+
+package() {
+  cd $pkgname
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

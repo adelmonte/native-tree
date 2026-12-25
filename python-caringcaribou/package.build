@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-caringcaribou
+pkgver=0.6
+pkgrel=1
+pkgdesc="A friendly car security exploration tool for the CAN bus."
+arch=(any)
+url="https://github.com/CaringCaribou/caringcaribou"
+license=(MIT)
+depends=(python python-can python-setuptools python-doipclient python-udsoncan)
+makedepends=(python-build python-installer python-wheel)
+provides=(caringcaribou)
+conflicts=(caringcaribou)
+options=('!strip')
+source=("caringcaribou-$pkgver.tar.gz::https://github.com/CaringCaribou/caringcaribou/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('c41243c3cf72d5d289df9843f2b940898a852568e47220e6e445e6258f7aee22')
+
+build() {
+  cd "caringcaribou-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "caringcaribou-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-caringcaribou/"
+  install -dm644 "$pkgdir/usr/share/doc/python-caringcaribou/"
+  cp -r documentation/*.md "$pkgdir/usr/share/doc/python-caringcaribou/"
+}

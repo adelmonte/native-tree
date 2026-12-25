@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: drone-runner-ssh
+
+pkgname=drone-runner-ssh
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="Drone runner that executes a pipeline on a remote machine"
+arch=(x86_64)
+url="https://github.com/drone-runners/drone-runner-ssh"
+license=(
+  custom:Polyform-Small-Business-1.0.0
+  custom:Polyform-Free-Trial-1.0.0
+  custom:Polyform-Noncommercial-1.0.0
+)
+depends=(glibc)
+makedepends=(git go)
+optdepends=('drone: for a local Drone instance')
+options=('!lto')
+source=("drone-runner-ssh::git+https://github.com/drone-runners/drone-runner-ssh#commit=b5137ad7a32deb15063ec002986af696d9f43b83")
+b2sums=('SKIP')
+
+prepare() {
+  cd $pkgname
+  go mod download -modcacherw
+}
+
+build() {
+  cd $pkgname
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ .
+}
+
+package() {
+  cd $pkgname
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/$pkgname"
+}

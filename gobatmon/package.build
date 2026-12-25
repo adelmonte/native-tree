@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=gobatmon
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Simple battery level monitor for Linux written in Go."
+arch=(x86_64)
+url="https://github.com/ulinja/gobatmon"
+license=(WTFPL)
+makedepends=(go)
+source=("gobatmon-$pkgver.tar.gz::https://github.com/ulinja/gobatmon/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('39313bcc249c5e70f104f6e660dd8e089cf86bec80890e3ad60fe1154797175a')
+
+prepare() {
+  cd "gobatmon-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "gobatmon-$pkgver"
+  export CGO_ENABLED=0
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  go build
+}
+
+package() {
+  cd "gobatmon-$pkgver"
+  install -Dm755 gobatmon "$pkgdir/usr/bin/gobatmon"
+}

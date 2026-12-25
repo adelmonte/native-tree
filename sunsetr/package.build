@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=sunsetr
+pkgver=0.12.8
+pkgrel=1
+pkgdesc="Automatic blue-light filter for Hyprland, Niri, and everything Wayland"
+arch=(x86_64)
+url="https://github.com/psi4j/sunsetr"
+license=(MIT)
+depends=(wayland)
+makedepends=(rust cargo)
+conflicts=(sunsetr-bin sunsetr-git)
+source=("sunsetr-$pkgver.tar.gz::https://github.com/psi4j/sunsetr/archive/v$pkgver.tar.gz")
+sha256sums=('aca16411026a0b357c1cc7f6b3bcf3716820422d48231421daa541c48b9a648a')
+
+prepare() {
+  cd "sunsetr-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "sunsetr-$pkgver"
+  export SUNSETR_VERSION="$pkgver"
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd "sunsetr-$pkgver"
+  install -Dm755 target/release/sunsetr "$pkgdir/usr/bin/sunsetr"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/sunsetr/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/sunsetr/README.md"
+}

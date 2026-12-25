@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=rgrc-bin
+pkgver=0.6.34
+pkgrel=1
+pkgdesc="Rusty Generic Colouriser - like grc but faster and with more features"
+arch=(x86_64)
+url="https://github.com/lazywalker/rgrc"
+license=(MIT)
+conflicts=(rgrc)
+source=(
+  "rgrc-source-$pkgver.tar.gz::https://github.com/lazywalker/rgrc/archive/refs/tags/v$pkgver.tar.gz"
+  "rgrc_${pkgver}_x86_64.tar.gz::https://github.com/lazywalker/rgrc/releases/download/v${pkgver}/rgrc-x86_64-unknown-linux-musl.tar.gz"
+)
+sha256sums=(
+  '7300ccfed615c3094685e7388e3c31210219e04d999f6264c6241493114298d0'
+  'defecdc574b2e7d4d4be230c84651535154d02a3c182bf6d78d25a3aec91f13d'
+)
+
+build() {
+  mkdir -p "$srcdir/completions"
+  "$srcdir/rgrc" --completions=zsh > "$srcdir/completions/_rgrc-bin"
+  "$srcdir/rgrc" --completions=bash > "$srcdir/completions/rgrc-bin"
+  "$srcdir/rgrc" --completions=fish > "$srcdir/completions/rgrc-bin.fish"
+  gzip -fk "$srcdir/rgrc-$pkgver/doc/rgrc.1"
+}
+
+package() {
+  install -Dm755 "$srcdir/rgrc" "$pkgdir/usr/bin/rgrc"
+  install -Dm644 "$srcdir/completions/_rgrc-bin" -t "$pkgdir/usr/share/zsh/site-functions/"
+  install -Dm644 "$srcdir/completions/rgrc-bin" -t "$pkgdir/usr/share/bash-completion/completions/"
+  install -Dm644 "$srcdir/completions/rgrc-bin.fish" -t "$pkgdir/usr/share/fish/vendor_completions.d/"
+  install -Dm644 "$srcdir/rgrc-$pkgver/doc/rgrc.1.gz" -t "$pkgdir/usr/share/man/man1/"
+  install -Dm644 "$srcdir/rgrc-$pkgver/LICENSE" -t "$pkgdir/usr/share/licenses/rgrc/"
+}

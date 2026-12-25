@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=crystal-dock-bin
+pkgver=2.16
+pkgrel=1
+pkgdesc="A cool dock (desktop panel) for Linux desktop."
+arch=(x86_64)
+url="https://github.com/dangvd/crystal-dock"
+license=(GPL3)
+depends=(qt6-base wayland layer-shell-qt)
+optdepends=(kwin)
+provides=(crystal-dock)
+conflicts=(crystal-dock)
+options=('!strip' staticlibs)
+source=("crystal-dock-bin-$pkgver-amd64.deb::https://github.com/dangvd/crystal-dock/releases/download/v$pkgver/crystal-dock_$pkgver-1_amd64.deb")
+sha256sums=('f5dc6df8df2646e1dc51bd0a2a26fe715da38a00f16869fb9780f75936313b3f')
+
+prepare() {
+  mkdir -p data
+  bsdtar -x -f data.tar.zst -C data
+}
+
+package() {
+  install -d "$pkgdir/usr/bin"
+  cp -a "$srcdir/data/"* "$pkgdir/"
+}

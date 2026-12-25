@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=back2git
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="Watch files for changes and backup it to any git repository."
+arch=(x86_64)
+url="https://github.com/rainu/back2git"
+license=(MIT)
+makedepends=(git 'go>=1.17')
+source=("git+https://github.com/rainu/back2git.git#commit=567be87891d111d9ee49dd5f5f0c33ea3224cc27")
+sha256sums=('SKIP')
+
+prepare() {
+  cd back2git
+  mkdir -p build/
+  go mod download -modcacherw
+}
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "$srcdir/back2git"
+  go build -o build ./cmd/...
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd back2git
+  go test ./...
+}
+
+package() {
+  cd back2git
+  install -Dm755 build/back2git "$pkgdir/usr/bin/back2git"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/back2git/LICENSE"
+}

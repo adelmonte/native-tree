@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-django-simple-history
+pkgver=3.13.0
+pkgrel=1
+pkgdesc="Store Django model history (track changes, view/revert to prior states)"
+arch=(any)
+url="https://github.com/django-commons/django-simple-history"
+license=(BSD-3-Clause)
+depends=(python python-asgiref python-django)
+makedepends=(
+  python-build
+  python-hatch-fancy-pypi-readme
+  python-hatch-vcs
+  python-hatchling
+  python-installer
+)
+source=("django-simple-history-$pkgver.tar.gz::https://github.com/django-commons/django-simple-history/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('23eb63348c71bfebd443fb1435c5629b26a80afd3c6f88f09adfb1c66f250769')
+
+build() {
+  cd "django-simple-history-$pkgver"
+  SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver" python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "django-simple-history-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/python-django-simple-history/LICENSE"
+}

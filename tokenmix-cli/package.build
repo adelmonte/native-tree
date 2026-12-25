@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=tokenmix-cli
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="CLI for TokenMix - one API key for GPT-5, Claude, Gemini, DeepSeek and 155+ LLMs"
+arch=(x86_64)
+url="https://tokenmix.ai"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("tokenmix-cli-$pkgver.tar.gz::https://crates.io/api/v1/crates/tokenmix-cli/$pkgver/download")
+sha256sums=('3190e67adfb165438a94bf470ecdbadf71a77cdb4a419661669f3c4fba4cd6bd')
+
+prepare() {
+  cd "tokenmix-cli-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "tokenmix-cli-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "tokenmix-cli-$pkgver"
+  install -Dm755 target/release/tokenmix -t "$pkgdir/usr/bin/"
+  if [[ -f LICENSE ]]; then
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/tokenmix-cli/LICENSE"
+  fi
+}

@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=anything-sync-daemon
+pkgver=6.0.0
+pkgrel=2
+pkgdesc="Symlinks and syncs user specified dirs to RAM"
+arch=(any)
+url="https://github.com/graysky2/anything-sync-daemon"
+license=(MIT)
+depends=(bash findutils procps-ng pv rsync systemd tar zstd)
+optdepends=(
+  'bash-completion: for completion when using bash'
+  'zsh-completions: for completion when using zsh'
+)
+backup=(etc/asd.conf)
+source=("https://github.com/graysky2/anything-sync-daemon/archive/v$pkgver/anything-sync-daemon-v$pkgver.tar.gz"
+        'asd.toml')
+b2sums=('462c4f381d10ff669ddec6081a4c98d4b972373d96004d32413e6f4c36fa7d0fc2e421255e3941fc85fe01cab3cf61c17c5fcd36e0cc43db5ae1c7dad137fd91'
+        '79158fc2f638f01434fc843f7438a1f26cc3c2940497f15f1cb788d74adc3f2e1c17fda4352969e73fec8d6d4f0193a5410e035015f7b281a89442917ca81d97')
+
+build() {
+  cd anything-sync-daemon-$pkgver
+  make PREFIX=/usr
+}
+
+package() {
+  cd anything-sync-daemon-$pkgver
+  make PREFIX=/usr DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+
+  install -Dm644 "$srcdir/asd.toml" -t "$pkgdir/usr/lib/supervisor/"
+}

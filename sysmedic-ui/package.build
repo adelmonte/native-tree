@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=sysmedic-ui
+pkgver=0.0.2
+pkgrel=1
+pkgdesc="Cross-platform desktop application for monitoring multiple Linux servers running SysMedic daemon"
+arch=(x86_64)
+url="https://github.com/ahur-system/sysmedic-desktop-client"
+license=(MIT)
+depends=(gtk3 glib2 libgee json-glib libsoup)
+makedepends=(meson ninja vala git)
+optdepends=(
+  'openssh: for SSH server connections'
+  'openssl: for secure connections'
+)
+conflicts=(sysmedic-ui-git)
+source=("sysmedic-ui-$pkgver.tar.gz::https://github.com/ahur-system/sysmedic-desktop-client/archive/v$pkgver.tar.gz")
+sha256sums=('477a0fa78df3c7c2c01b717ea91746d430a26f0ac2e8c4ed9a27cb5366447d9f')
+
+build() {
+  cd "sysmedic-desktop-client-$pkgver"
+  buildbot-meson build --prefix=/usr --buildtype=release --wrap-mode=nofallback
+  meson compile -C build
+}
+
+package() {
+  cd "sysmedic-desktop-client-$pkgver"
+  meson install -C build --destdir="$pkgdir"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/sysmedic-ui/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/sysmedic-ui/README.md"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/sysmedic-ui/CHANGELOG.md"
+}

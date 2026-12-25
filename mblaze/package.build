@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=mblaze
+pkgver=1.4
+pkgrel=1
+pkgdesc="Unix utilities to deal with Maildir"
+arch=(x86_64)
+url="https://github.com/leahneukirchen/mblaze"
+license=(custom:publicdomain)
+depends=(bash gawk)
+makedepends=(git)
+conflicts=(santoku)
+source=("mblaze::git+https://github.com/leahneukirchen/mblaze#commit=7b039011ef688e030ffe9eebe831d1ac8619072b")
+sha256sums=('SKIP')
+validpgpkeys=('E6F6848A1B95EE313CF5B7EE95FF633C90A8F025')
+
+prepare() {
+  cd mblaze
+  git checkout "v$pkgver"
+}
+
+build() {
+  cd mblaze
+  make
+}
+
+check() {
+  cd mblaze
+  make -k check
+}
+
+package() {
+  cd mblaze
+  make DESTDIR="$pkgdir" PREFIX=/usr install
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/mblaze/LICENSE"
+  install -Dm644 README VIOLATIONS.md -t "$pkgdir/usr/share/doc/mblaze/"
+  install -Dm644 contrib/_mblaze -t "$pkgdir/usr/share/zsh/site-functions/"
+  find contrib filter.example mlesskey.example -type f -exec install -Dm644 '{}' \
+    "$pkgdir/usr/share/mblaze/{}" \;
+}

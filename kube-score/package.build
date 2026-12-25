@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=kube-score
+pkgver=1.20.0
+pkgrel=1
+pkgdesc="Kubernetes object analysis with recommendations for improved reliability and security"
+arch=(x86_64)
+url="https://github.com/zegl/kube-score"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+source=("kube-score-$pkgver.tar.gz::https://github.com/zegl/kube-score/archive/v$pkgver.tar.gz")
+sha256sums=('b2bd7120a11c77e27f29c0307f85e7c5dfc54935a232e4c3696261e14f9fa765')
+
+prepare() {
+  cd "kube-score-$pkgver"
+  GOFLAGS=-mod=readonly go mod vendor -v
+}
+
+build() {
+  cd "kube-score-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -mod=vendor -modcacherw -buildvcs=false'
+  go build -v --ldflags="-compressdwarf=false -linkmode=external -X main.version=$pkgver" ./cmd/...
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -mod=vendor -modcacherw -buildvcs=false'
+  cd "kube-score-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "kube-score-$pkgver"
+  install -Dm755 kube-score -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/kube-score"
+}

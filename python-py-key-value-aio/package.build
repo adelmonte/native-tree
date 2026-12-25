@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=python-py-key-value-aio
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="Asynchronous interface for pluggable key-value stores"
+arch=(any)
+url="https://github.com/strawgate/py-key-value"
+license=(Apache-2.0)
+depends=(python python-beartype python-typing_extensions)
+makedepends=(git python-build python-installer python-uv-build)
+optdepends=(
+  'python-aiofile: file tree backend'
+  'python-aiohttp: Elasticsearch backend'
+  'python-anyio: file tree backend'
+  'python-asyncpg: PostgreSQL backend'
+  'python-cachetools: memory backend'
+  'python-cryptography: encryption wrappers'
+  'python-diskcache: disk backend'
+  'python-duckdb: DuckDB backend'
+  'python-elasticsearch: Elasticsearch backend'
+  'python-hvac: HashiCorp Vault backend'
+  'python-keyring: system keyring backend'
+  'python-pathvalidate: disk backend'
+  'python-pydantic: Pydantic adapters'
+  'python-pymongo: MongoDB backend'
+  'python-pytz: DuckDB backend'
+  'python-redis: Redis backend'
+  'python-rocksdict: RocksDB backend'
+)
+source=("https://files.pythonhosted.org/packages/source/p/py-key-value-aio/py_key_value_aio-$pkgver.tar.gz")
+sha256sums=('20808520093cf8ae005a0ecb89a0cf1875859b48f1087f4ba262b3adc1f80c5b')
+
+build() {
+  cd py_key_value_aio-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd py_key_value_aio-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

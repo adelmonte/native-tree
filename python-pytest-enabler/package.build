@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-enabler
+pkgver=3.4.0
+pkgrel=1
+pkgdesc="Enable installed pytest plugins"
+arch=(any)
+url="https://github.com/jaraco/pytest-enabler"
+license=(MIT)
+depends=(python python-jaraco.context python-jaraco.functools python-pytest python-toml)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools-scm
+  python-wheel
+  python-setuptools
+)
+source=("https://files.pythonhosted.org/packages/source/p/pytest-enabler/pytest_enabler-$pkgver.tar.gz")
+sha256sums=('45ece0ff22183503804d15307364290bc41fa027c843eb7046ee4f3439c8ba3f')
+
+build() {
+  cd pytest_enabler-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pytest_enabler-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

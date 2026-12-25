@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=nri-mysql-bin
+pkgver=1.11.1
+pkgrel=1
+pkgdesc="MySQL integration for New Relic"
+arch=(x86_64)
+url="https://github.com/newrelic/nri-mysql"
+license=(Apache)
+depends=(newrelic-infra)
+provides=(nri-mysql)
+conflicts=(nri-mysql)
+source=("https://github.com/newrelic/nri-mysql/releases/download/v${pkgver}/nri-mysql_linux_${pkgver}_amd64.tar.gz")
+sha256sums=('b8280c8ca7e51b5e5ff7ca6d0db43d0f89bdaad3c755166f94975f10d1002736')
+
+package() {
+  install -d "$pkgdir/etc/newrelic-infra/integrations.d"
+  install -d "$pkgdir/var/db/newrelic-infra/newrelic-integrations/bin"
+  install -Dmu=rw,go=r "$srcdir/etc/newrelic-infra/integrations.d/mysql-config.yml.sample" \
+    "$pkgdir/etc/newrelic-infra/integrations.d/mysql-config.yml"
+  install -Dmu=rw,go=r "$srcdir/var/db/newrelic-infra/newrelic-integrations/mysql-definition.yml" \
+    -t "$pkgdir/var/db/newrelic-infra/newrelic-integrations/"
+  install -Dmu=rwx,go=rx "$srcdir/var/db/newrelic-infra/newrelic-integrations/bin/nri-mysql" -t \
+    "$pkgdir/var/db/newrelic-infra/newrelic-integrations/bin/"
+}

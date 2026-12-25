@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-pydub
+pkgver=0.25.1
+pkgrel=1
+pkgdesc="Manipulate audio with a simple and easy high level interface"
+arch=(any)
+url="https://github.com/jiaaro/pydub"
+license=(MIT)
+depends=(python-audioop-lts ffmpeg)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=(
+  'python-pyaudio: for playback'
+  'python-scipy: for filters support'
+  'python-simpleaudio: for playback'
+)
+source=("https://files.pythonhosted.org/packages/source/p/pydub/pydub-$pkgver.tar.gz")
+sha256sums=('980a33ce9949cab2a569606b65674d748ecbca4f0796887fd6f46173a7b0d30f')
+
+build() {
+  cd pydub-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pydub-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

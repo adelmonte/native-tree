@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-gd
+pkgver=2.92
+pkgrel=1
+pkgdesc="Interface to Gd Graphics Library"
+arch=(x86_64)
+url="https://search.cpan.org/dist/GD"
+license=(GPL-1.0-or-later Artistic-2.0)
+depends=(perl gd)
+makedepends=(perl-extutils-pkgconfig perl-file-which)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/R/RU/RURBAN/GD-$pkgver.tar.gz")
+sha256sums=('9ad14a13b8e99cc1c63ed9eec46954f53704f96e513de3934df1cd8fb83684a4')
+
+build() {
+  cd GD-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd GD-$pkgver
+  make test
+}
+
+package() {
+  cd GD-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

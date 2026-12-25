@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=rusty-tags
+pkgver=3.11.0
+pkgrel=1
+pkgdesc="Create ctags/etags for a cargo project and all of its dependencies"
+arch=(x86_64)
+url="https://github.com/dan-t/rusty-tags"
+license=(BSD)
+depends=(ctags)
+makedepends=(cargo)
+source=("rusty-tags-$pkgver.tar.gz::https://github.com/dan-t/rusty-tags/archive/v$pkgver.tar.gz")
+sha256sums=('9cdd907033b2378e1161a8bf68b5c6a241da2f799d940b968b0f35648475f855')
+
+prepare() {
+  cd "rusty-tags-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "rusty-tags-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  cd "rusty-tags-$pkgver"
+  install -Dm755 target/release/rusty-tags "$pkgdir/usr/bin/rusty-tags"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/rusty-tags/LICENSE"
+}

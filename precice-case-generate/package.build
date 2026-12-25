@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=precice-case-generate
+pkgver=2.2.0
+pkgrel=1
+pkgdesc="Generates File and Folder Structure, including all of the necessary files to quickly kickstart a simulation"
+arch=(any)
+url="https://github.com/precice/case-generate"
+license=(MIT)
+depends=(
+  precice-config-graph
+  precice-adapter-schema
+  python-ruamel-yaml
+  python-jsonschema
+  python-colored
+)
+makedepends=(python-build python-installer python-setuptools-git-versioning git)
+source=("git+https://github.com/precice/case-generate.git#tag=v$pkgver")
+sha512sums=('07f0c1df76b749cfabafc81edce23c112e47ee5e97e2a5d416d20c8588d0c5c3a847ef864b6208c0d100d50d7f0ecf37a2c4166be46c3594aaa0c0dc5c267803')
+
+build() {
+  cd case-generate
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd case-generate
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/precice-case-generate"
+}

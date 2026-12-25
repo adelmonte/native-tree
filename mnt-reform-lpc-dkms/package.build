@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=mnt-reform-lpc-dkms
+pkgver=1.88
+pkgrel=1
+pkgdesc="DKMS module for the MNT Reform LPC11U24 system controller"
+arch=(x86_64)
+url="https://source.mnt.re/reform/reform-tools"
+license=(GPL-2.0-only)
+depends=(dkms)
+makedepends=(git)
+provides=(mnt-reform-lpc)
+conflicts=(mnt-reform-lpc)
+source=("reform-tools::git+https://source.mnt.re/reform/reform-tools.git#commit=6d557b97b9a42e964cc9c6db83c1db2a610c8ea6")
+sha256sums=('SKIP')
+
+package() {
+  install -d "$pkgdir/usr/src/reform2_lpc-$pkgver"
+  install -Dm644 "$srcdir/reform-tools/lpc/Makefile" "$pkgdir/usr/src/reform2_lpc-$pkgver/Makefile"
+  install -Dm644 "$srcdir/reform-tools/lpc/reform2_lpc.c" "$pkgdir/usr/src/reform2_lpc-$pkgver/reform2_lpc.c"
+  printf '%s\n' 'PACKAGE_NAME="reform2_lpc"' PACKAGE_VERSION="\"$pkgver\"" \
+    'BUILT_MODULE_NAME[0]="reform2_lpc"' 'BUILT_MODULE_LOCATION[0]="."' \
+    'DEST_MODULE_LOCATION[0]="/updates/dkms"' \
+    'MAKE[0]="make KERNEL_DIR=/lib/modules/${kernelver}/build"' 'AUTOINSTALL="yes"' > \
+    "$pkgdir/usr/src/reform2_lpc-$pkgver/dkms.conf"
+}

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=regex-cli
+pkgver=0.2.3
+pkgrel=1
+pkgdesc="A command line tool for debugging, ad hoc benchmarking and generating regular expressions for Rust's regex crate"
+arch=(x86_64)
+url="https://github.com/rust-lang/regex"
+license=(APACHE MIT)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("regex-cli-$pkgver.tar.gz::https://static.crates.io/crates/regex-cli/regex-cli-$pkgver.crate")
+b2sums=('7906b31770e41ba1d69905449af33b86fd10b140905c1babb34a30d018fe59ee18ea919f74205a9805a30eebecaccc5c0ddab24406d8f11892493ab727866554')
+
+prepare() {
+  cd "regex-cli-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "regex-cli-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd "regex-cli-$pkgver"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/regex-cli"
+  install -Dm644 LICENSE-APACHE -t "$pkgdir/usr/share/licenses/regex-cli"
+  install -Dm644 LICENSE-MIT -t "$pkgdir/usr/share/licenses/regex-cli"
+  install -Dm755 target/release/regex-cli -t "$pkgdir/usr/bin"
+}

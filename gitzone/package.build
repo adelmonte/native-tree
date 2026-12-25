@@ -1,0 +1,22 @@
+# Maintainer: adelmonte
+
+pkgname=gitzone
+pkgver=1.1
+pkgrel=1
+pkgdesc="git-based zone management tool for static and dynamic domains"
+arch=(any)
+url="https://github.com/dyne/gitzone"
+license=(AGPL3)
+depends=(perl bind)
+backup=(etc/gitzone.conf)
+source=("gitzone-$pkgver::https://github.com/dyne/gitzone/archive/v$pkgver.tar.gz")
+sha256sums=('446599b3d1cc305be3e160dc39211e4ef35d30f0c8fcf0780cb9e21e652a6c20')
+
+package() {
+  cd "gitzone-$pkgver"
+  find -type f -execdir sed -i 's#libexec/gitzone#share/gitzone/libexec#g' {} \;
+  find -type f -execdir sed -i 's#var/bind#var/named#g' {} \;
+  find -type f -execdir sed -i 's#var/cache/bind#var/cache/named#g' {} \;
+  make PREFIX="$pkgdir/usr" install
+  install -Dm644 etc/gitzone.conf "$pkgdir/etc/gitzone.conf"
+}

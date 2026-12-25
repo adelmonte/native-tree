@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=r-assertthat
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="Easy Pre and Post Assertions"
+arch=(any)
+url="https://cran.r-project.org/package=assertthat"
+license=(GPL3)
+depends=(r)
+optdepends=(r-covr)
+source=("https://cran.r-project.org/src/contrib/assertthat_$pkgver.tar.gz")
+b2sums=('831657a08c7e41a4a0fdb9695b8ccaa802aeeaf1f8d7df501b9810b6a367f8c77e05a75c3345ad9042b60a2956d049b823ac673023df93b5345250d8b44124dc')
+
+build() {
+  mkdir -p "$srcdir/build/"
+  R CMD INSTALL "assertthat_$pkgver.tar.gz" -l "$srcdir/build/"
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership "$srcdir/build/assertthat" "$pkgdir/usr/lib/R/library"
+  if [[ -f assertthat/LICENSE ]]; then
+    install -Dm644 assertthat/LICENSE "$pkgdir/usr/share/licenses/r-assertthat/LICENSE"
+  fi
+}

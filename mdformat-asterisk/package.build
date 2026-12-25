@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=mdformat-asterisk
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="CommonMark-compliant Markdown formatter patched to swap primary and secondary marker symbols"
+arch=(any)
+url="https://github.com/senotrusov/mdformat-asterisk"
+license=(MIT)
+depends=(python-markdown-it-py)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+checkdepends=(python-pytest)
+provides=('mdformat=1.0.0')
+conflicts=(mdformat)
+source=("git+https://github.com/senotrusov/mdformat-asterisk.git#tag=$pkgver")
+b2sums=('6a4874f2f319903da228e4a2cfb8ceeffc520287c2ff9b23a13dda00719d120668da1dc5d253f9b61c2875db43e6b3d6ed4404000d977ccdaa6a53b00271fd81')
+
+build() {
+  cd mdformat-asterisk
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+check() {
+  cd mdformat-asterisk
+  PYTHONPATH=build/lib pytest
+}
+
+package() {
+  cd mdformat-asterisk
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/mdformat-asterisk/LICENSE"
+}

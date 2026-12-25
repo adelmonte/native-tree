@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=python-blosc
+pkgver=1.11.4
+pkgrel=1
+pkgdesc="Python wrapper for the extremely fast Blosc compression library"
+arch=(x86_64)
+url="https://www.blosc.org/python-blosc/python-blosc.html"
+license=(BSD-3-Clause)
+depends=(python blosc)
+makedepends=(
+  git
+  cmake
+  ninja
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+  python-scikit-build
+  python-py-cpuinfo
+)
+optdepends=('python-numpy: for tests and benchmarks')
+source=("https://files.pythonhosted.org/packages/source/b/blosc/blosc-$pkgver.tar.gz")
+sha256sums=('e0b312d9554d3aea93c75af4ad70dfa8b815ef4fe2b658c313b2f27ed0f41d37')
+
+build() {
+  cmake -B build -S blosc-$pkgver \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd blosc-$pkgver
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

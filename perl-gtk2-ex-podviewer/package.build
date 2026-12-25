@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgname=perl-gtk2-ex-podviewer
+pkgver=0.18
+pkgrel=1
+pkgdesc="a Gtk2 widget for displaying Plain old Documentation (POD)."
+arch=(any)
+url="http://search.mcpan.org/dist/Gtk2-Ex-PodViewer"
+license=(PerlArtistic GPL)
+depends=(gtk2-perl perl-io-stringy perl-gtk2-ex-simple-list)
+options=('!emptydirs')
+source=("http://search.mcpan.org/CPAN/authors/id/G/GB/GBROWN/Gtk2-Ex-PodViewer-$pkgver.tar.gz")
+sha512sums=('488c83a95776f0d54d92bc45abc7b1727d76930a16d16c203865ecd9e9274340f59fe2916ceb16fed0babc8b531cad625cfd549ff9914321440e14ea81c49893')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Gtk2-Ex-PodViewer-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Gtk2-Ex-PodViewer-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "Gtk2-Ex-PodViewer-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

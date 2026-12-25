@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=javafx-scenebuilder
+pkgver=27.0.0
+pkgrel=1
+pkgdesc="Scene Builder is an open source tool that allows for drag and drop design of JavaFX user interfaces."
+arch=(x86_64)
+url="https://gluonhq.com/products/scene-builder/"
+license=('BSD License')
+depends=(libarchive)
+conflicts=(gluon-scenebuilder)
+source=("https://github.com/gluonhq/scenebuilder/releases/download/$pkgver/SceneBuilder-$pkgver.deb")
+sha256sums=('bb61ec81ecea52fa21f300e1f6316f704c5bf853b1d44eec4c54659a8e6ae4f4')
+
+build() {
+  tar -xf data.tar.zst
+  echo \
+    "[Desktop Entry]
+Name=Scene Builder $pkgver
+Comment=Gluon Scene Builder for Java
+Exec=/opt/scenebuilder/bin/SceneBuilder
+Icon=/opt/scenebuilder/lib/SceneBuilder.png
+Terminal=false
+Type=Application
+Categories=Development;GTK;" \
+    > "$srcdir/opt/scenebuilder/lib/scenebuilder.desktop"
+}
+
+package() {
+  cp -rf "$srcdir/opt" "$pkgdir"
+  install -d "$pkgdir/usr/share/applications/"
+  install -d "$pkgdir/usr/share/pixmaps/"
+  install -d "$pkgdir/usr/bin/"
+  ln -s /opt/scenebuilder/bin/SceneBuilder "$pkgdir/usr/bin/javafx-scenebuilder"
+  install -Dm644 "$srcdir/opt/scenebuilder/lib/scenebuilder.desktop" -t "$pkgdir/usr/share/applications/"
+  install -Dm644 "$srcdir/opt/scenebuilder/lib/SceneBuilder.png" -t "$pkgdir/usr/share/pixmaps/"
+}

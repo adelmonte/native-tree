@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+# Written without the patches others build it with: a build that fails may want one.
+
+pkgname=liblzf
+pkgver=3.6
+pkgrel=1
+pkgdesc="A very small data compression library"
+arch=(x86_64)
+url="http://software.schmorp.de/pkg/liblzf.html"
+license=(BSD)
+depends=(glibc)
+makedepends=(signify)
+provides=(liblzf.so)
+source=("http://dist.schmorp.de/liblzf/liblzf-$pkgver.tar.gz")
+b2sums=('b84494706c97861f1cbf9e70129ee25df05e873225bd8a971d6e874822c84532528d04186847cced0a8c13322d1bab7578e48552bd2fa196ca8f9b5d0576b692')
+
+build() {
+  cd liblzf-$pkgver
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd liblzf-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

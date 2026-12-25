@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=r-snow
+pkgver=0.4.4
+pkgrel=1
+pkgdesc="Simple Network of Workstations"
+arch=(any)
+url="https://cran.r-project.org/package=snow"
+license=(GPL2 GPL3)
+depends=('r>=2.13.1')
+optdepends=(r-rlecuyer)
+source=("https://cran.r-project.org/src/contrib/snow_0.4-4.tar.gz")
+b2sums=('9b7a477e7b99064df4793de21a1092f83c27bccce5101b6900a5f2395bad108911ab2aa3e8d23dec6f5a5b18b793d75216c343b9bb74c7bee197219d8a2d030d')
+
+build() {
+  mkdir -p "$srcdir/build/"
+  R CMD INSTALL snow_0.4-4.tar.gz -l "$srcdir/build/"
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership "$srcdir/build/snow" "$pkgdir/usr/lib/R/library"
+  if [[ -f snow/LICENSE ]]; then
+    install -Dm644 snow/LICENSE "$pkgdir/usr/share/licenses/r-snow/LICENSE"
+  fi
+}

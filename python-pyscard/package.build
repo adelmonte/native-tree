@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyscard
+pkgver=2.3.2
+pkgrel=1
+pkgdesc="Framework for building smart card aware applications in Python"
+arch=(x86_64)
+url="https://pyscard.sourceforge.io/"
+license=(LGPL)
+depends=(python pcsclite)
+makedepends=(git swig python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/p/pyscard/pyscard-$pkgver.tar.gz")
+sha256sums=('5f5435e32aede88e6668fe1348d85fb7bea3d319e798ceb8c1eb0100cab53fb4')
+
+build() {
+  cd pyscard-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pyscard-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

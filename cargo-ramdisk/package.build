@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-ramdisk
+pkgver=0.2.2
+pkgrel=1
+pkgdesc="A cargo subcommand to create the target folder as a RAM disk for faster Rust compilation"
+arch=(x86_64)
+url="https://github.com/PauMAVA/cargo-ramdisk"
+license=(MIT)
+makedepends=(cargo)
+source=("cargo-ramdisk-$pkgver.tar.gz::https://static.crates.io/crates/cargo-ramdisk/cargo-ramdisk-$pkgver.crate")
+sha256sums=('7919e995c4836c069f1684e6b4eb21b35ba326531040a541a8744fb7f58e6bc3')
+
+prepare() {
+  cd "cargo-ramdisk-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "cargo-ramdisk-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "cargo-ramdisk-$pkgver"
+  install -Dm755 target/release/cargo-ramdisk -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/cargo-ramdisk"
+}

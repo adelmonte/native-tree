@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=gd32-dfu-utils
+pkgver=0.9
+pkgrel=1
+pkgdesc="Dfu-utils GD32 fork. Dfu-util - Device Firmware Upgrade Utilities"
+arch=(x86_64)
+url="https://github.com/riscv-mcu/gd32-dfu-utils"
+license=(GPL-2.0-only)
+depends=(libusb python)
+optdepends=('python-intelhex: Intel HEX file format support')
+provides=(GD32-dfu-util)
+options=('!strip')
+source=("gd32-dfu-utils-$pkgver.tar.gz::https://github.com/riscv-mcu/gd32-dfu-utils/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('6312461aab3650b0be8648a7afb9bbf2e63328defe80b25b6c2c85973b39f8f5')
+
+build() {
+  cd "gd32-dfu-utils-$pkgver"
+  ./autogen.sh
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd "gd32-dfu-utils-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -Dm755 dfuse-pack.py "$pkgdir/usr/bin/dfuse-pack"
+  install -Dm644 doc/40-dfuse.rules "$pkgdir/usr/lib/udev/rules.d/40-gd32-dfuse.rules"
+  cd "$pkgdir/usr/bin/"
+  for var in *; do
+    mv "$var" "gd32-$var"
+  done
+  rm -rf "$pkgdir/usr/share"
+}

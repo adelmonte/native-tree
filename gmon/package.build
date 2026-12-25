@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=gmon
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="A lightweight, cross-platform system resource monitor for the terminal"
+arch=(x86_64)
+url="https://github.com/Rainblower/gmon"
+license=(MIT)
+makedepends=(go)
+source=("gmon-$pkgver.tar.gz::https://github.com/Rainblower/gmon/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('52723c9ac39a0e6c699d62f70c0e457b89af9385a2911f613573864bca8f0070')
+
+prepare() {
+  cd "gmon-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "gmon-$pkgver"
+  go build '-ldflags=-s -w' -o gmon .
+}
+
+package() {
+  cd "gmon-$pkgver"
+  install -Dm755 gmon "$pkgdir/usr/bin/gmon"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/gmon/LICENSE"
+}

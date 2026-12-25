@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=qownnotes-tui
+pkgver=1.4.0
+pkgrel=1
+pkgdesc="Keyboard-first terminal browser for QOwnNotes-compatible note folders"
+arch=(x86_64)
+url="https://github.com/qownnotes/qownnotes-tui"
+license=(GPL-3.0-only)
+depends=(glibc sqlite)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/qownnotes/qownnotes-tui.git#commit=fe78b758c128da7a497a845857a99f03faa973d6")
+sha256sums=('SKIP')
+
+prepare() {
+  cd qownnotes-tui
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd qownnotes-tui
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd qownnotes-tui
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

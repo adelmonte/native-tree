@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyrejseplan
+pkgver=1.0.10
+pkgrel=1
+pkgdesc="Python interface with Rejseplanen's API 2.0 based on HAFAS"
+arch=(any)
+url="https://github.com/Jawar19/pyRejseplan"
+license=(MIT)
+depends=(python python-aiohttp python-pydantic-xml python-requests python-urllib3)
+makedepends=(python-build python-setuptools python-setuptools-scm git python-installer)
+source=("git+https://github.com/Jawar19/pyRejseplan.git#commit=748a6f45f6e36f34878f17fc3b2d4ddda3f64521")
+sha256sums=('SKIP')
+
+build() {
+  cd pyRejseplan
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pyRejseplan
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=elf-info
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Inspect and dissect an ELF file with pretty formatting"
+arch=(x86_64)
+url="https://github.com/kevin-lesenechal/elf-info"
+license=(GPL-3.0-only)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/kevin-lesenechal/elf-info.git#commit=2da6202051f009e6b51c061ef71fde2ad8e1b4dd")
+sha256sums=('SKIP')
+
+prepare() {
+  cd elf-info
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd elf-info
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd elf-info
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

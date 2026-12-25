@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=python-dask-cuda
+pkgver=26.12.00
+pkgrel=1
+pkgdesc="Utilities for Dask and CUDA interactions"
+arch=(any)
+url="https://github.com/rapidsai/dask-cuda"
+license=(Apache-2.0)
+depends=(
+  python-dask
+  python-distributed
+  python-click
+  python-numpy
+  python-numba
+  python-pandas
+  python-zict
+  python-nvidia-ml-py
+)
+makedepends=(
+  python-setuptools
+  python-scikit-build-core
+  python-rapids-build-backend
+  python-build
+  python-installer
+  python-wheel
+)
+source=("https://github.com/rapidsai/dask-cuda/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('f579fdfd8d5c81d17682feea395bc6f818dd5ef95b1e960d47496f9abecf5e98')
+
+build() {
+  cd "dask-cuda-$pkgver"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd "dask-cuda-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

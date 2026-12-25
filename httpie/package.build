@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=httpie
+pkgver=3.2.4
+pkgrel=1
+pkgdesc="human-friendly CLI HTTP client for the API era"
+arch=(any)
+url="https://github.com/httpie/cli"
+license=(BSD-3-Clause)
+depends=(
+  python-charset-normalizer
+  python-defusedxml
+  python-multidict
+  python-pip
+  python-pygments
+  python-pysocks
+  python-requests
+  python-requests-toolbelt
+  python-rich
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+conflicts=(python-httpie)
+source=("https://files.pythonhosted.org/packages/source/h/httpie/httpie-$pkgver.tar.gz")
+sha256sums=('302ad436c3dc14fd0d1b19d4572ef8d62b146bcd94b505f3c2521f701e2e7a2a')
+
+build() {
+  cd httpie-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd httpie-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 extras/man/httpie.1 "$pkgdir"/usr/share/man/man1/httpie.1
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,66 @@
+# Maintainer: adelmonte
+
+pkgname=python-cassetter
+pkgver=0.17.0
+pkgrel=1
+pkgdesc="HTTP cassette recorder for Python tests, powered by Rust"
+arch=(x86_64)
+url="https://github.com/Kludex/cassetter"
+license=(MIT)
+depends=(glibc libgcc python zstd)
+makedepends=(cargo git python-build python-installer python-maturin rust)
+checkdepends=(
+  python-aiohttp
+  python-anyio
+  python-grpcio
+  python-httpx
+  python-httpx2
+  python-primp
+  python-protobuf
+  python-pyreqwest
+  python-pytest
+  python-pytest-codspeed
+  python-pytest-xdist
+  python-requests
+  python-trio
+  python-typing_extensions
+  python-urllib3
+  python-websockets
+  python-yaml
+)
+optdepends=(
+  'python-aiohttp: record and replay aiohttp requests'
+  'python-grpcio: record and replay gRPC calls'
+  'python-httpx: record and replay HTTPX requests'
+  'python-httpx2: record and replay HTTPX2 requests'
+  'python-primp: record and replay primp requests'
+  'python-pyreqwest: record and replay pyreqwest requests'
+  'python-pytest: pytest plugin'
+  'python-requests: record and replay Requests requests'
+  'python-urllib3: record and replay urllib3 requests'
+  'python-websockets: record and replay WebSocket connections'
+)
+source=("https://files.pythonhosted.org/packages/source/c/cassetter/cassetter-$pkgver.tar.gz")
+sha256sums=('cd9be6a7edec2df57c6a4ff123890a322cdefbe71f3c86f4494a765b1c4aeb88')
+
+prepare() {
+  cd cassetter-$pkgver
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd cassetter-$pkgver
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd cassetter-$pkgver
+  cargo test --locked --offline
+}
+
+package() {
+  cd cassetter-$pkgver
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

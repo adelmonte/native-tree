@@ -1,0 +1,22 @@
+# Maintainer: adelmonte
+
+pkgname=nanotodon
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="TUI Mastodon client"
+arch=(x86_64)
+url="https://github.com/taka-tuos/nanotodon"
+license=(MIT)
+depends=(ncurses json-c curl)
+source=("nanotodon-$pkgver.tar.gz::https://github.com/taka-tuos/nanotodon/archive/$pkgver.tar.gz")
+sha512sums=('674cbdaa8ffae0dd3f1d6088e58c3ba5836d559a9fa200f512c7f1a93be0561e4c393dbb86e86c6ab3ea2347b29f83b14ae3fd7dab247eedb731a0acc44fc0e4')
+
+build() {
+  make -C "nanotodon-$pkgver" LDFLAGS="$LDFLAGS" CFLAGS="$CFLAGS -Wno-error=implicit-function-declaration"
+}
+
+package() {
+  cd "nanotodon-$pkgver"
+  install -Dm755 nanotodon -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/nanotodon"
+}

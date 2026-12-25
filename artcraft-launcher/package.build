@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=artcraft-launcher
+pkgver=0.21.2
+pkgrel=1
+pkgdesc="install and launch ArtCraft apps"
+arch=(x86_64)
+url="https://github.com/storytold/craft-launcher"
+license=(MIT Apache-2.0)
+depends=(glibc hicolor-icon-theme libgcc libgcc_s.so)
+makedepends=(cargo)
+source=("https://github.com/storytold/craft-launcher/archive/refs/tags/v$pkgver/craft-launcher-$pkgver.tar.gz")
+sha256sums=('ccba227e79d8080e9e41c093c7b310426a84b1e8805eeceacfc05528e8e39ac0')
+
+prepare() {
+  cd "craft-launcher-$pkgver"
+  export CARGO_PROFILE_RELEASE_DEBUG=2
+  export CARGO_PROFILE_RELEASE_STRIP=false
+  export CARGO_PROFILE_RELEASE_LTO=thin
+  export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
+  export CARGO_PROFILE_RELEASE_OPT_LEVEL=3
+  export CARGO_TARGET_DIR=target
+  export CFLAGS=' -fno-lto'
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd "craft-launcher-$pkgver"
+  export CARGO_PROFILE_RELEASE_DEBUG=2
+  export CARGO_PROFILE_RELEASE_STRIP=false
+  export CARGO_PROFILE_RELEASE_LTO=thin
+  export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
+  export CARGO_PROFILE_RELEASE_OPT_LEVEL=3
+  export CARGO_TARGET_DIR=target
+  export CFLAGS=' -fno-lto'
+  cargo build --frozen --release
+}
+
+package() {
+  cd "craft-launcher-$pkgver"
+  install -Dm755 target/release/artcraft-launcher -t "$pkgdir/usr/bin/"
+  install -Dm644 packaging/linux/ai.storyteller.artcraft-launcher.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm644 assets/app-icon/hicolor/scalable/apps/ai.storyteller.artcraft-launcher.svg -t \
+    "$pkgdir/usr/share/icons/hicolor/scalable/"
+  for s in 512 256 128 64 48 32 16; do
+    install -Dm644 "assets/app-icon/hicolor/${s}x$s/apps/ai.storyteller.artcraft-launcher.png" -t \
+      "$pkgdir/usr/share/icons/hicolor/${s}x$s/apps/"
+  done
+  install -Dm644 LICENSE-{APACHE,MIT} -t "$pkgdir/usr/share/licenses/artcraft-launcher/"
+}

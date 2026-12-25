@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=upscaler-hollowaykeanho
+pkgver=0.7.0
+pkgrel=1
+pkgdesc="A consolidation of various compiled open-source AI image/video upscaling product for a working CLI friendly image and video upscaling program."
+arch=(any)
+url="https://github.com/hollowaykeanho/Upscaler"
+license=(BSD-3)
+source=("https://github.com/hollowaykeanho/Upscaler/releases/download/$pkgver/upscaler-v$pkgver.zip")
+sha256sums=('2426a371401b749d671024e1411b935c8310af324c76eab71548869f4f947cd9')
+
+package() {
+  cd upscaler
+  rm bin/windows-amd64.exe
+  rm bin/mac-amd64
+  rm init/windows.ps1
+  install -d "$pkgdir/usr/share/upscaler"
+  cp -r * "$pkgdir/usr/share/upscaler"
+  install -d "$pkgdir/usr/bin/"
+  printf '%s\n' '#!/bin/sh' '/usr/share/upscaler/start.cmd "$@"' > "$pkgdir/usr/bin/upscaler"
+  chmod +x "$pkgdir/usr/bin/upscaler"
+}

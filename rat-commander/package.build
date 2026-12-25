@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=rat-commander
+pkgver=1.10.3
+pkgrel=1
+pkgdesc="A self-contained 2-panel terminal file manager with modern amenities like truecolor support and many built-in system tools for viewing images, managing disks, networks and synchronizing and editing files."
+arch=(x86_64)
+url="https://github.com/dividebysandwich/rat-commander"
+license=(GPL2)
+depends=(gcc-libs glibc xz)
+makedepends=(cargo)
+optdepends=('alsa-lib: audio playback in the viewer and Details view')
+provides=(rc rcedit)
+options=('!lto')
+source=("rat-commander-$pkgver.tar.gz::https://github.com/dividebysandwich/rat-commander/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('fd38dcbca09620313779479889acc331dc604227ad9b9a4950079714121dd117')
+
+prepare() {
+  cd "rat-commander-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "rat-commander-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "rat-commander-$pkgver"
+  cargo test --frozen --release
+}
+
+package() {
+  cd "rat-commander-$pkgver"
+  install -Dm755 target/release/rc "$pkgdir/usr/bin/rc"
+  ln -s rc "$pkgdir/usr/bin/rcedit"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/rat-commander/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/rat-commander/LICENSE"
+}

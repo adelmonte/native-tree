@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=perl-devel-stacktrace-withlexicals
+pkgver=2.01
+pkgrel=1
+pkgdesc="Devel::StackTrace + PadWalker"
+arch=(any)
+url="https://metacpan.org/release/SARTAK/Devel-StackTrace-WithLexicals-2.01"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=('perl-devel-stacktrace>=2.00' 'perl-padwalker>=1.98' 'perl>=5.8.1')
+makedepends=('perl-extutils-makemaker>=6.59' perl-module-install)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/S/SA/SARTAK/Devel-StackTrace-WithLexicals-$pkgver.tar.gz")
+sha256sums=('693d6e7c7d77833b5288d2378555abd0127bb3f139201e7573e8780d3f6455c6')
+
+build() {
+  cd "Devel-StackTrace-WithLexicals-$pkgver"
+  unset PERL_MM_OPT PERL5LIB PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  perl Makefile.PL NO_PACKLIST=1 NO_PERLLOCAL=1
+  make
+}
+
+check() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "Devel-StackTrace-WithLexicals-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "Devel-StackTrace-WithLexicals-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+}

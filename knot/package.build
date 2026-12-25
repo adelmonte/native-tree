@@ -8,6 +8,8 @@ pkgdesc="High-performance authoritative-only DNS server"
 arch=(x86_64)
 url="https://www.knot-dns.cz/"
 license=(GPL-3.0-or-later)
+choices=('systemd: report to systemd and its log'
+         '+http3: HTTP/3')
 depends=(
   dbus
   fstrm
@@ -21,11 +23,12 @@ depends=(
   libmaxminddb
   libmnl
   libnghttp2
-  libngtcp2
+  $(pick http3 libngtcp2)
   liburcu
   libxdp
   lmdb
   protobuf-c
+  $(pick systemd systemd-libs)
 )
 makedepends=(
   git
@@ -45,7 +48,7 @@ prepare() {
 
 build() {
   cd ${pkgname}-dns
-  ./configure --disable-systemd --enable-dbus=libdbus \
+  ./configure $(pick systemd --enable-systemd --disable-systemd) --enable-dbus=libdbus \
     --prefix=/usr \
     --sbindir=/usr/bin \
     --sysconfdir=/etc \
@@ -54,7 +57,7 @@ build() {
     --with-rundir=/run/knot \
     --with-storage=/var/lib/knot \
     --enable-dnstap \
-    --enable-quic \
+    $(pick http3 --enable-quic --disable-quic) \
     --disable-silent-rules
   make
 }

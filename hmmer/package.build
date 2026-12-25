@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=hmmer
+pkgver=3.4
+pkgrel=1
+pkgdesc="Profile hidden Markov models (HMMs) for database searching using consensus sequences"
+arch=(x86_64)
+url="http://hmmer.org/"
+license=(BSD-3-Clause)
+checkdepends=(python)
+source=("hmmer-$pkgver-release.tar.gz::https://eddylab.org/software/hmmer/hmmer-$pkgver.tar.gz")
+sha256sums=('ca70d94fd0cf271bd7063423aabb116d42de533117343a9b27a65c17ff06fbf3')
+
+build() {
+  cd "hmmer-$pkgver"
+  ./configure --prefix=/usr
+  make
+}
+
+check() {
+  cd "hmmer-$pkgver"
+  make check
+}
+
+package() {
+  cd "hmmer-$pkgver"
+  make prefix="$pkgdir/usr" install
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/hmmer/LICENSE"
+  install -Dm644 easel/LICENSE "$pkgdir/usr/share/licenses/hmmer/easel.LICENSE"
+}

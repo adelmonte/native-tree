@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=ry
+pkgver=0.17.0
+pkgrel=1
+pkgdesc="A fast static checker for the R language, written in Rust"
+arch=(x86_64)
+url="https://github.com/sims1253/ry"
+license=(MIT)
+depends=(libgcc glibc)
+makedepends=(rust git)
+conflicts=(ry-bin)
+options=('!lto')
+source=("ry-$pkgver.tar.gz::https://github.com/sims1253/ry/archive/v$pkgver.tar.gz")
+sha512sums=('3e0b318b43c659e9fcdd0a19dad4c2c894c292cc5a84a284fbf476600dc4aa2343f8c7cef519065a9c2db5b27bcd136f68e1a21158eabe36d2f243ab0772447f')
+
+prepare() {
+  cd "ry-$pkgver"
+  cargo fetch --locked
+}
+
+build() {
+  cd "ry-$pkgver"
+  cargo build --offline --release --locked -p ry-cli
+}
+
+package() {
+  install -Dm755 "$srcdir/ry-$pkgver/target/release/ry" "$pkgdir/usr/bin/ry"
+  install -Dm644 "$srcdir/ry-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/ry/LICENSE"
+}

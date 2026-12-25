@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=jellyhaj
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="Terminal client for Jellyfin reimplementing parts of the web ui"
+arch=(x86_64)
+url="https://github.com/owo-uwu-nyaa/jellyhaj"
+license=(MIT)
+depends=(chafa mpv sqlite dbus)
+makedepends=(cargo clang git)
+options=('!lto')
+source=("jellyhaj-$pkgver.tar.gz::https://github.com/owo-uwu-nyaa/jellyhaj/archive/v$pkgver.tar.gz")
+sha256sums=('c9d39ae980e989f2e6398106592ef528b44754e6e97c6e61699176a9152f3aa0')
+
+prepare() {
+  cd "jellyhaj-$pkgver"
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd "jellyhaj-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release -F mpris
+}
+
+check() {
+  cd "jellyhaj-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo test --frozen --release -F mpris --workspace
+}
+
+package() {
+  cd "jellyhaj-$pkgver"
+  install -Dm755 target/release/jellyhaj -t "$pkgdir/usr/bin/"
+  install -Dm644 jellyhaj.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm644 License.md -t "$pkgdir/usr/share/licenses/jellyhaj/"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=dell-g15-controller
+pkgver=4.1
+pkgrel=1
+pkgdesc="AWCC alternative for Dell G15/G16 with keyboard backlight control, power mode control and fan control."
+arch=(x86_64)
+url="https://github.com/cemkaya-mpi/Dell-G-Series-Controller"
+license=(GPLv3)
+depends=(python python-pyusb pyside6 python-pexpect polkit)
+optdepends=(
+  'acpi_call: For power and fan speed options.'
+  'polkit: for privilege escalation'
+)
+source=("dell-g-series-controller_$pkgver::https://github.com/cemkaya-mpi/Dell-G-Series-Controller/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('8644e8d78439da1c37d725b46f3bea019a316669fcdaa4e5f8f00df3db0e2517')
+
+package() {
+  cd "Dell-G-Series-Controller-$pkgver"
+  install -d "$pkgdir/opt/dell-g-series-controller/"
+  install -d "$pkgdir/etc/udev/rules.d/"
+  install -d "$pkgdir/usr/share/applications/"
+  cp 00-aw-elc.rules "$pkgdir/etc/udev/rules.d/00-aw-elc.rules"
+  cp awelc.py "$pkgdir/opt/dell-g-series-controller/awelc.py"
+  cp elc_constants.py "$pkgdir/opt/dell-g-series-controller/elc_constants.py"
+  cp elc.py "$pkgdir/opt/dell-g-series-controller/elc.py"
+  cp hidreport.py "$pkgdir/opt/dell-g-series-controller/hidreport.py"
+  cp main.py "$pkgdir/opt/dell-g-series-controller/main.py"
+  cp patch.py "$pkgdir/opt/dell-g-series-controller/patch.py"
+  cp dell-g-series-controller.desktop "$pkgdir/usr/share/applications/"
+}

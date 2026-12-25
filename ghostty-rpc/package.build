@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=ghostty-rpc
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="Discord Rich Presence integration for Ghostty terminal"
+arch=(x86_64)
+url="https://github.com/vinayydv3695/ghostty-rpc"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(rust cargo git)
+source=("ghostty-rpc::git+https://github.com/vinayydv3695/ghostty-rpc.git#commit=b20e948f7fbcc6a5a4cf966236a4ac0f9db995c7")
+sha256sums=('SKIP')
+
+prepare() {
+  cd ghostty-rpc
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd ghostty-rpc
+  cargo build --offline --release --locked
+}
+
+check() {
+  cd ghostty-rpc
+  cargo test --offline --release --locked || true
+}
+
+package() {
+  cd ghostty-rpc
+  install -Dm755 target/release/ghostty-rpc "$pkgdir/usr/bin/ghostty-rpc"
+  install -Dm644 assets/ghostty-rpc.service "$pkgdir/usr/lib/systemd/user/ghostty-rpc.service"
+  install -d "$pkgdir/usr/lib/systemd/user-preset"
+  echo 'enable ghostty-rpc.service' > "$pkgdir/usr/lib/systemd/user-preset/50-ghostty-rpc.preset"
+  install -Dm644 assets/config.toml.example "$pkgdir/usr/share/doc/ghostty-rpc/config.toml.example"
+  install -Dm644 assets/ghostty.png "$pkgdir/usr/share/doc/ghostty-rpc/ghostty.png"
+  install -Dm644 assets/ghostty.svg "$pkgdir/usr/share/doc/ghostty-rpc/ghostty.svg"
+  if [[ -f LICENSE ]]; then
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ghostty-rpc/LICENSE"
+  fi
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ghostty-rpc/README.md"
+}

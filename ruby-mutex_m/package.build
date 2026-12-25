@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-mutex_m
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Mixin to extend objects to be handled like a Mutex"
+arch=(any)
+url="https://github.com/ruby/mutex_m"
+license=(BSD RUBY)
+depends=(ruby)
+makedepends=(ruby-rdoc)
+options=('!emptydirs')
+source=("https://github.com/ruby/mutex_m/archive/v$pkgver/ruby-mutex_m-$pkgver.tar.gz")
+b2sums=('e02ee9b6b91d4c992035b1a21a82db3f14d4790ecee8461d8c04447728353c7ccb711bfa0a5b9057d14a6b8a32f5bcf2c490a818fe7981283e15c1a402b401dd')
+
+build() {
+  cd mutex_m-$pkgver
+  gem build mutex_m.gemspec
+}
+
+package() {
+  cd mutex_m-$pkgver
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin ./*.gem
+  rm "$pkgdir$gems/cache/"*.gem
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}

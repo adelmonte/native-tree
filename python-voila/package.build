@@ -1,0 +1,52 @@
+# Maintainer: adelmonte
+
+pkgname=python-voila
+pkgver=0.5.14
+pkgrel=1
+pkgdesc="Voilà turns Jupyter notebooks into standalone web applications"
+arch=(any)
+url="https://github.com/voila-dashboards/voila"
+license=(BSD-3-Clause)
+depends=(
+  python
+  jupyter-nbclient
+  jupyter-nbconvert
+  jupyter-server
+  jupyterlab
+  python-jupyter-client
+  python-jupyterlab-server
+  python-traitlets
+  python-websockets
+)
+makedepends=(
+  python-build
+  python-installer
+  python-wheel
+  python-hatchling
+  python-hatch-jupyter-builder
+  python-jupyter-packaging
+  npm
+  jupyter-lsp
+  python-jupyter-server-terminals
+  python-debugpy
+  python-fqdn
+  python-isoduration
+  python-jsonpointer
+  python-rfc3339-validator
+  python-rfc3986-validator
+  python-uri-template
+  python-webcolors
+)
+source=("https://files.pythonhosted.org/packages/source/v/voila/voila-$pkgver.tar.gz")
+sha256sums=('60c95f0bea95bc8abdb3690e0a2ecf0fe8f0cc9e6321c2f277f1427817284d72')
+
+build() {
+  cd voila-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd voila-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

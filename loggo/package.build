@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=loggo
+pkgver=0.3.26
+pkgrel=1
+pkgdesc="A powerful terminal app for structured log streaming"
+arch=(x86_64)
+url="https://github.com/aurc/loggo"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+options=(buildflags strip)
+source=("https://github.com/aurc/loggo/archive/refs/tags/v$pkgver/loggo-$pkgver.tar.gz")
+sha256sums=('02f02bd35f52b5d37279e7b4ec1840b7ef7dd4dec3addef9c7e06a22276ff02a')
+
+prepare() {
+  cd "loggo-$pkgver"
+  mkdir -p build
+  go mod download -modcacherw
+}
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export CGO_ENABLED=2
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "loggo-$pkgver"
+  go build -o build/loggo
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export CGO_ENABLED=2
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "loggo-$pkgver"
+  go test
+}
+
+package() {
+  cd "loggo-$pkgver"
+  install -Dm755 build/loggo "$pkgdir/usr/bin/loggo"
+  install -Dm655 LICENSE "$pkgdir/usr/share/licenses/loggo/LICENSE"
+}

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=papercraft
+pkgver=2.13
+pkgrel=1
+pkgdesc="A tool to unwrap 3D paper models"
+arch=(x86_64)
+url="http://github.com/rodrigorc/papercraft"
+license=(GPL3)
+depends=(bzip2 shared-mime-info)
+makedepends=(git rust)
+options=('!lto')
+source=("papercraft::git+https://github.com/rodrigorc/papercraft.git#commit=v$pkgver")
+sha512sums=('bf51c68b7e06656aa041667cebf8493269a0a191de384ea4683ba69fd10f18032bf3cdf030f9bb05617c5aa72281ccae6e6d7c475e9a4c9dc241b34e49362963')
+
+prepare() {
+  cd papercraft
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd papercraft
+  cargo build --offline --release
+}
+
+package() {
+  cd papercraft
+  install -Dm755 target/release/papercraft "$pkgdir/usr/bin/papercraft"
+  install -Dm644 src/papercraft.png "$pkgdir/usr/share/icons/hicolor/192x192/apps/papercraft.png"
+  install -Dm644 distro/papercraft.desktop "$pkgdir/usr/share/applications/papercraft.desktop"
+  install -Dm644 distro/papercraft.xml "$pkgdir/usr/share/mime/packages/papercraft.xml"
+}

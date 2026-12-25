@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=rippkgs
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="CLI for indexing and searching packages in Nix expressions"
+arch=(x86_64)
+url="https://github.com/replit/rippkgs"
+license=(MIT)
+depends=(glibc sqlite)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/replit/rippkgs.git#commit=a6c494b18e3913953cda6022c4679c97316f9249")
+sha256sums=('SKIP')
+
+prepare() {
+  cd rippkgs
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd rippkgs
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd rippkgs
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-sqlitedict
+pkgver=2.1.0
+pkgrel=1
+pkgdesc="Persistent dict in Python, backed up by sqlite3 and pickle, multithread-safe"
+arch=(any)
+url="https://github.com/RaRe-Technologies/sqlitedict"
+license=(Apache)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/s/sqlitedict/sqlitedict-$pkgver.tar.gz")
+sha256sums=('03d9cfb96d602996f1d4c2db2856f1224b96a9c431bdd16e78032a72940f9e8c')
+
+build() {
+  cd sqlitedict-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd sqlitedict-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/$pkgname"
+}

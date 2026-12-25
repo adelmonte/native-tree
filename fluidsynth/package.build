@@ -9,12 +9,15 @@ url="https://www.fluidsynth.org/"
 _url="https://github.com/fluidsynth/fluidsynth"
 license=(LGPL-2.1-or-later)
 groups=(pro-audio)
+choices=('systemd: report to systemd and its log'
+         '+ladspa: LADSPA effects')
 depends=(
   glibc
   libgcc
   libgomp
   libstdc++
   sdl3
+  $(pick systemd systemd-libs)
 )
 makedepends=(
   alsa-lib
@@ -22,7 +25,7 @@ makedepends=(
   dbus
   doxygen
   jack
-  ladspa
+  $(pick ladspa ladspa)
   libpipewire
   libpulse
   libsndfile
@@ -47,13 +50,13 @@ build() {
     -D CMAKE_INSTALL_PREFIX=/usr
     -D FLUID_DAEMON_ENV_FILE=/etc/conf.d/fluidsynth
     -D LIB_SUFFIX=""
-    -D enable-ladspa=ON
+    -D $(pick ladspa enable-ladspa=ON enable-ladspa=OFF)
     -D enable-portaudio=ON
     -S $pkgname-$pkgver
     -W no-dev
   )
 
-  cmake -D enable-systemd=OFF "${cmake_options[@]}"
+  cmake -D $(pick systemd enable-systemd=ON enable-systemd=OFF) "${cmake_options[@]}"
   cmake --build build --verbose
 }
 

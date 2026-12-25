@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=openorbitaloptimizer
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Common orbital optimisation algorithms for quantum chemistry"
+arch=(x86_64)
+url="https://github.com/susilehtola/OpenOrbitalOptimizer"
+license=(MPL-2.0)
+depends=(glibc armadillo libxc)
+makedepends=(pkgconf cmake git)
+source=("git+https://github.com/susilehtola/openorbitaloptimizer.git#commit=9e2119026ef43fbd90fb7b4b224a6edb3f30a7da")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S openorbitaloptimizer \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=ejsonkms
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="Integrates EJSON with AWS KMS"
+arch=(x86_64)
+url="https://github.com/envato/ejsonkms"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/envato/ejsonkms.git#commit=9e4805717f348a983cc1bb1dd473fa7fb32ccaa5")
+sha256sums=('SKIP')
+
+prepare() {
+  cd ejsonkms
+  go mod download -modcacherw
+}
+
+build() {
+  cd ejsonkms
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X main.version=v$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd ejsonkms
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

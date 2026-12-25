@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=projctl
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="Rust CLI to manage project context: switch, run, edit, git, logs, and tmux servers"
+arch=(any)
+url="https://github.com/nick-montgomery/projctl"
+license=(MIT)
+makedepends=(cargo)
+optdepends=(
+  'neovim: default editor for `projctl edit`'
+  'lazygit: default Git UI for `projctl git`'
+  'tmux: required for `projctl servers`'
+  'lnav: nicer log viewer for `projctl logs`'
+  'tail: fallback log viewer for `projctl logs`'
+)
+source=("https://github.com/nick-montgomery/projctl/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('286932e4495bf73b80ce298ee5fb38935f7c6bd04d6f9df2987a21d5e5b6647e')
+
+prepare() {
+  cd "projctl-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "projctl-$pkgver"
+  cargo build --release --locked --frozen
+}
+
+package() {
+  cd "projctl-$pkgver"
+  install -Dm755 target/release/projctl "$pkgdir/usr/bin/projctl"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/projctl/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/projctl/README.md"
+}

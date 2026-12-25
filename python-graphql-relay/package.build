@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-graphql-relay
+pkgver=3.2.0
+pkgrel=1
+pkgdesc="A library to help construct a graphql-py server supporting react-relay"
+arch=(any)
+url="https://github.com/graphql-python/graphql-relay-py"
+license=(MIT)
+depends=(python python-graphql-core python-typing_extensions)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-poetry-core
+  python-setuptools
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/g/graphql-relay/graphql-relay-$pkgver.tar.gz")
+sha256sums=('1ff1c51298356e481a0be009ccdff249832ce53f30559c1338f22a0e0d17250c')
+
+build() {
+  cd graphql-relay-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd graphql-relay-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

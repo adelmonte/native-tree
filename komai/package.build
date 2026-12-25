@@ -1,0 +1,51 @@
+# Maintainer: adelmonte
+
+pkgname=komai
+pkgver=2026.12.22.0
+pkgrel=1
+pkgdesc="A fine Matrix chat app you can get to love"
+arch=(x86_64)
+url="https://komai.chat"
+license=(GPL-3.0-or-later)
+choices=('+man: its manual pages')
+depends=(
+  gst-plugins-bad-libs
+  hicolor-icon-theme
+  kdsingleapplication
+  org.freedesktop.secrets
+  qt6-base
+  qt6-declarative
+  qt6-imageformats
+  qt6-multimedia
+  qt6-svg
+  qt6-webengine
+  qtkeychain-qt6
+)
+makedepends=($(pick man asciidoctor) cargo cmake fontconfig git python qt6-tools)
+optdepends=(
+  'kimageformats: Support for additional image formats (AVIF, JXL, HEIC, etc.)'
+  'gst-plugins-base-libs: VoIP/Video calls'
+  'gst-plugins-good: VoIP/Video calls'
+  'gst-plugins-bad: VoIP/Video calls'
+  'libnice: VoIP/Video calls'
+  'gst-libav: Video messages'
+  'gst-plugin-qml6: Video calls support'
+  'gst-plugin-pipewire: Screen sharing on Wayland (xdg-desktop-portal)'
+)
+options=('!lto')
+source=("git+https://github.com/etkecc/komai.git#commit=0d44617829ce4ea21f0c4a1c18e38c544a44191e")
+sha256sums=('SKIP')
+
+prepare() {
+  rm -f komai/rust-toolchain.toml
+}
+
+build() {
+  cmake -B build -S komai -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF $(pick man -DMAN=ON -DMAN=OFF) -DCPM_USE_LOCAL_PACKAGES=ON -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

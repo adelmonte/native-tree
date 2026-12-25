@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=protoc-gen-go-vtproto
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="Protocol Buffers compiler that generates optimized marshaling & unmarshaling Go code for ProtoBuf APIv2"
+arch=(x86_64)
+url="https://github.com/planetscale/vtprotobuf"
+license=(BSD-3-Clause)
+depends=(glibc protobuf protoc-gen-go protoc-gen-go-grpc)
+makedepends=(go)
+source=("vtprotobuf-$pkgver.tar.gz::https://github.com/planetscale/vtprotobuf/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('93ed5268bb2bbfe8c3aef008ba6d977a921b2ec62e7e78c762a8c1ae45c5a49c')
+
+prepare() {
+  cd "vtprotobuf-$pkgver"
+  go mod download -x
+  chmod -R ug+Xwr "$srcdir/go-mod-cache"
+  mkdir -p build
+}
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "$srcdir/vtprotobuf-$pkgver"
+  go build -v -o build/protoc-gen-go-vtproto ./cmd/protoc-gen-go-vtproto
+}
+
+package() {
+  cd "vtprotobuf-$pkgver"
+  install -Dm755 build/protoc-gen-go-vtproto "$pkgdir/usr/bin/protoc-gen-go-vtproto"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/protoc-gen-go-vtproto/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/protoc-gen-go-vtproto/LICENSE"
+}

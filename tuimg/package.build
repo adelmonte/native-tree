@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=tuimg
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="Terminal image viewer, that utilizes a pretrained image tokenizer's codebook as a custom 4096-glyph font for text-only image approximation"
+arch=(any)
+url="https://github.com/volotat/tuimg"
+license=(MIT)
+depends=(
+  bash
+  python
+  python-huggingface-hub
+  python-scikit-learn
+  python-pillow
+  python-numpy
+  python-pytorch
+  python-scipy
+  python-fonttools
+)
+makedepends=(
+  python-setuptools
+  python-wheel
+  python-build
+  python-installer
+  python-hatchling
+)
+source=("https://files.pythonhosted.org/packages/source/t/tuimg/tuimg-$pkgver.tar.gz")
+sha256sums=('31a11dd254f7646a7b9c3728937c891a9c0f9dbb02b406340c57c3a95dcc4cbc')
+
+build() {
+  cd "tuimg-$pkgver/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "tuimg-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/tuimg/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/tuimg/LICENSE"
+}

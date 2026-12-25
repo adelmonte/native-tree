@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=gpython
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Python interpreter written in Go"
+arch=(x86_64)
+url="https://github.com/go-python/gpython"
+license=(BSD-3-Clause)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/go-python/gpython.git#commit=7102b79c9edeff6c73ca3f57553e0959496d08ca")
+sha256sums=('SKIP')
+
+prepare() {
+  cd gpython
+  go mod download -modcacherw
+}
+
+build() {
+  cd gpython
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X=main.version=$pkgver -X=main.date=1970-01-01" -o bin.out/ .
+}
+
+package() {
+  cd gpython
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

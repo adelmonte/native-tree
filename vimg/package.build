@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=vimg
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="CLI for video images. Generate animated video contact sheets fast."
+arch=(x86_64)
+url="https://github.com/alexheretic/vimg"
+license=(MIT)
+depends=(ffmpeg)
+makedepends=(cargo git)
+source=("vimg-$pkgver.tar.gz::https://github.com/alexheretic/vimg/archive/v$pkgver.tar.gz")
+sha256sums=('b16696af7acb6043bff62432b0c738f387e3fd843944a9a9f06208dbc2defe34')
+
+prepare() {
+  cd "vimg-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "vimg-$pkgver"
+  RUSTUP_TOOLCHAIN=stable cargo build --offline --release --locked
+}
+
+package() {
+  "\"vimg-$pkgver/target\"/release/vimg" print-completions bash > out.txt
+  install -Dm644 out.txt "$pkgdir/usr/share/bash-completion/completions/vimg"
+  "\"vimg-$pkgver/target\"/release/vimg" print-completions fish > out.txt
+  install -Dm644 out.txt "$pkgdir/usr/share/fish/completions/vimg.fish"
+  "\"vimg-$pkgver/target\"/release/vimg" print-completions zsh > out.txt
+  install -Dm644 out.txt "$pkgdir/usr/share/zsh/site-functions/_vimg"
+  install -Dm755 "\"vimg-$pkgver/target\"/release/vimg" -t "$pkgdir/usr/bin"
+}

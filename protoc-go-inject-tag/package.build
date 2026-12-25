@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=protoc-go-inject-tag
+pkgver=1.4.0
+pkgrel=1
+pkgdesc="Inject custom tags to protobuf golang struct"
+arch=(x86_64)
+url="https://github.com/favadi/protoc-go-inject-tag/tree/v1.4.0"
+license=(BSD-2-Clause)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/favadi/protoc-go-inject-tag.git#commit=0a17badb4eb218eeb53ca216cedd17d873695f64")
+sha256sums=('SKIP')
+
+prepare() {
+  cd protoc-go-inject-tag
+  go mod download -modcacherw
+}
+
+build() {
+  cd protoc-go-inject-tag
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd protoc-go-inject-tag
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

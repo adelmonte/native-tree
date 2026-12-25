@@ -1,0 +1,61 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=multicliprelay-bin
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Real-time Wayland/xclip clipboard sync via TCP relay (text/images/files/dirs; prebuilt)"
+arch=(x86_64)
+url="https://github.com/KasumiNova/MultiClipRelay"
+license=(GPL3)
+depends=(wl-clipboard gtk4)
+optdepends=()
+provides=(multicliprelay)
+conflicts=(
+  multicliprelay
+  multicliprelay-git
+  multicliprelay-debug
+  multicliprelay-git-debug
+)
+source=("https://github.com/KasumiNova/MultiClipRelay/releases/download/v$pkgver/multicliprelay-$pkgver-x86_64-linux.tar.gz")
+sha256sums=('19096dead1dbdd7cb1bd15985950ec66354219b53e0430c766fd7aeb208ca439')
+
+package() {
+  tar -xzf "$srcdir/multicliprelay-$pkgver-x86_64-linux.tar.gz"
+  install -Dm755 "multicliprelay-$pkgver-x86_64-linux/multicliprelay-relay" \
+    "$pkgdir/usr/bin/multicliprelay-relay"
+  install -Dm755 "multicliprelay-$pkgver-x86_64-linux/multicliprelay-node" \
+    "$pkgdir/usr/bin/multicliprelay-node"
+  install -Dm755 "multicliprelay-$pkgver-x86_64-linux/multicliprelay-ui-gtk" \
+    "$pkgdir/usr/bin/multicliprelay-ui-gtk"
+  install -Dm755 "multicliprelay-$pkgver-x86_64-linux/multicliprelay-ui-tray" \
+    "$pkgdir/usr/bin/multicliprelay-ui-tray"
+  install -Dm644 \
+    "multicliprelay-$pkgver-x86_64-linux/packaging/common/multicliprelay-ui-gtk.desktop" \
+    "$pkgdir/usr/share/applications/multicliprelay-ui-gtk.desktop"
+  install -Dm644 \
+    "multicliprelay-$pkgver-x86_64-linux/packaging/common/multicliprelay-ui-tray.desktop" \
+    "$pkgdir/usr/share/applications/multicliprelay-ui-tray.desktop"
+  install -Dm644 \
+    "multicliprelay-$pkgver-x86_64-linux/packaging/common/systemd/multicliprelay-relay.service" \
+    "$pkgdir/usr/lib/systemd/user/multicliprelay-relay.service"
+  install -Dm644 \
+    "multicliprelay-$pkgver-x86_64-linux/packaging/common/systemd/multicliprelay-wl-watch.service" \
+    "$pkgdir/usr/lib/systemd/user/multicliprelay-wl-watch.service"
+  install -Dm644 \
+    "multicliprelay-$pkgver-x86_64-linux/packaging/common/systemd/multicliprelay-wl-apply.service" \
+    "$pkgdir/usr/lib/systemd/user/multicliprelay-wl-apply.service"
+  install -Dm644 \
+    "multicliprelay-$pkgver-x86_64-linux/packaging/common/systemd/multicliprelay-x11-sync.service" \
+    "$pkgdir/usr/lib/systemd/user/multicliprelay-x11-sync.service"
+  install -Dm644 \
+    "multicliprelay-$pkgver-x86_64-linux/packaging/common/systemd/multicliprelay.env.example" \
+    "$pkgdir/usr/share/doc/multicliprelay-bin/multicliprelay.env.example"
+  install -Dm644 "multicliprelay-$pkgver-x86_64-linux/packaging/common/ui.toml.example" \
+    "$pkgdir/usr/share/doc/multicliprelay-bin/ui.toml.example"
+  install -Dm644 "multicliprelay-$pkgver-x86_64-linux/packaging/README.md" \
+    "$pkgdir/usr/share/doc/multicliprelay-bin/packaging-README.md"
+  install -Dm644 "multicliprelay-$pkgver-x86_64-linux/README.md" \
+    "$pkgdir/usr/share/doc/multicliprelay-bin/README.md"
+}

@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=dislocker-mbedtls3
+pkgver=0.7.3
+pkgrel=1
+pkgdesc="Read/write BitLocker-encrypted volumes (built against mbedtls3)"
+arch=(x86_64)
+url="https://github.com/Aorimn/dislocker"
+license=(GPL-2.0-or-later)
+depends=(fuse mbedtls3 ruby)
+makedepends=(cmake)
+optdepends=('ntfs-3g: NTFS file system support')
+provides=(dislocker)
+conflicts=(dislocker)
+source=("dislocker-mbedtls3-$pkgver.tar.gz::https://github.com/Aorimn/dislocker/archive/v$pkgver.tar.gz")
+sha256sums=('8d5275577c44f2bd87f6e05dd61971a71c0e56a9cbedf000bd38deadd8b6c1e6')
+
+prepare() {
+  cd "dislocker-$pkgver"
+  sed -i s/true/trueval/g src/config.c
+  sed -i 's/File\.exists?/File.exist?/g' src/dislocker-find.rb.in
+}
+
+build() {
+  cd "dislocker-$pkgver"
+  cmake -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -Dlibdir=/usr/lib \
+    -DPOLARSSL_INCLUDE_DIRS=/usr/include/mbedtls3 \
+    -DPOLARSSL_LIBRARIES=/usr/lib/mbedtls3/libmbedcrypto.so -D 'WARN_FLAGS:STRING=-Wall -Wextra'
+  sed -i 's|mbedtls/config.h|mbedtls/mbedtls_config.h|;s|mbedtls_sha256_ret|mbedtls_sha256|' \
+    include/dislocker/ssl_bindings.h
+  make
+}
+
+package() {
+  cd "dislocker-$pkgver"
+  make DESTDIR="$pkgdir/" install
+  install -Dm644 README.md "$pkgdir/usr/share/doc/dislocker/README"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/dislocker/CHANGELOG"
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/dislocker/LICENSE"
+}

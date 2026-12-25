@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=python-zeep
+pkgver=5.0.0
+pkgrel=1
+pkgdesc="A fast and modern Python SOAP client"
+arch=(any)
+url="https://docs.python-zeep.org"
+license=(MIT)
+depends=(
+  python-attrs
+  python-isodate
+  python-lxml
+  python-platformdirs
+  python-requests
+  python-requests-toolbelt
+  python-requests-file
+)
+makedepends=(git python-setuptools python-wheel python-build python-installer)
+optdepends=(
+  'python-httpx: async transport support'
+  'python-packaging: async transport support'
+  'python-xmlsec: WS-Security signature support'
+)
+source=("https://files.pythonhosted.org/packages/source/z/zeep/zeep-$pkgver.tar.gz")
+sha256sums=('d8b0a97861dd59b1dc31c58b82a500b07a584e82f7668d5955d995f2527bc5b3')
+
+build() {
+  cd zeep-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd zeep-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

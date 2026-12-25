@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-succulent
+pkgver=0.6.1
+pkgrel=1
+pkgdesc="Collect POST requests easily"
+arch=(x86_64)
+url="https://github.com/firefly-cpp/succulent"
+license=(MIT)
+depends=(python-pandas python-yaml python-flask python-lxml)
+makedepends=(python-build python-installer python-poetry-core python-wheel)
+source=("succulent-$pkgver.tar.gz::https://github.com/firefly-cpp/succulent/archive/$pkgver.tar.gz")
+sha512sums=('e4ab2ef79ceeea44a54474a2917ab9474ac19a471c07a705e9cf565d0ec05e91315a8cd9ad3f7e2347af2e772f2657ddc1513e3ed96c4f15f8a9c0717ab7b6b4')
+
+build() {
+  cd "succulent-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "succulent-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-succulent"
+}

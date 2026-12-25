@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=hyprflow
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="Save and restore Hyprland window sessions"
+arch=(x86_64)
+url="https://github.com/isorensen/hyprflow"
+license=(MIT)
+depends=(hyprland)
+makedepends=(cargo)
+source=("hyprflow-$pkgver.tar.gz::https://github.com/isorensen/hyprflow/archive/v$pkgver.tar.gz")
+sha256sums=('51f030453885e9a525aa669bc704522a84be6d901729e4b58e1600eff134baa1')
+
+prepare() {
+  cd "hyprflow-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "hyprflow-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "hyprflow-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "hyprflow-$pkgver"
+  install -Dm755 target/release/hyprflow -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/hyprflow/LICENSE"
+}

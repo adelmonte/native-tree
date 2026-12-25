@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: prometheus-systemd-exporter
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=prometheus-systemd-exporter
+pkgver=0.7.0
+pkgrel=1
+pkgdesc="Application-level metrics for systemd units"
+arch=(x86_64)
+url="https://github.com/prometheus-community/systemd_exporter"
+license=(Apache)
+depends=(glibc)
+makedepends=(go git)
+options=('!lto')
+source=("prometheus-systemd-exporter-$pkgver.tar.gz::https://github.com/prometheus-community/systemd_exporter/archive/v$pkgver.tar.gz")
+sha256sums=('666a26db03844f11504d36ff08526b25155c5239beed9fabd0d9cc96433ea89a')
+
+prepare() {
+  cd systemd_exporter-$pkgver
+  go mod download -modcacherw
+}
+
+build() {
+  cd systemd_exporter-$pkgver
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ .
+}
+
+package() {
+  cd systemd_exporter-$pkgver
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

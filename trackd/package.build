@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=trackd
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="Track and undo any install command's filesystem changes"
+arch=(x86_64)
+url="https://github.com/tyggja/trackd"
+license=(MIT)
+depends=(glibc libgcc)
+makedepends=(rust)
+source=("trackd-v$pkgver.tgz::https://github.com/tyggja/trackd/archive/v$pkgver.tar.gz")
+sha256sums=('c47f227cdeb4607aef703e8eb026e168b2ced1687c6f1a88e7935c9305703423')
+
+prepare() {
+  cd "trackd-$pkgver/"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "trackd-$pkgver/"
+  RUSTFLAGS=--remap-path-prefix="$PWD=/build/" cargo build --offline --release --locked
+}
+
+package() {
+  cd "trackd-$pkgver/"
+  install -Dm755 target/release/trackd "$pkgdir/usr/bin/trackd"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/trackd/"
+}

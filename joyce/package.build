@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=joyce
+pkgver=2.4.2
+pkgrel=1
+pkgdesc="Emulates the Amstrad PCW on Unix"
+arch=(x86_64)
+url="http://www.seasip.info/Unix/Joyce/index.html"
+license=(GPL)
+depends=(libpng libxml2 sdl)
+source=("http://www.seasip.info/Unix/Joyce/joyce-$pkgver.tar.gz" "joyce.desktop")
+sha256sums=(
+  '85659a6ac9b94fdf78c28d5d8d65a4f69e7520e1c02a915b971c2754695ab82c'
+  'a277a9bd590dbf75e6602fa7a0c1b44e3a47b38f114ab750afe801523ae051a5'
+)
+
+build() {
+  cd "joyce-$pkgver"
+  ./configure --prefix=/usr --enable-shared
+  make
+}
+
+package() {
+  cd "joyce-$pkgver"
+  make DESTDIR="$pkgdir/" install
+  install -Dm644 "$srcdir/joyce.desktop" "$pkgdir/usr/share/applications/joyce.desktop"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=sh4lt
+pkgver=0.3.4
+pkgrel=1
+pkgdesc="Library to share streams of framed data between applications"
+arch=(x86_64)
+url="https://gitlab.com/sh4lt/sh4lt/"
+license=(LGPL-2.0-or-later LGPL-2.1-or-later)
+depends=(glibc libgcc libstdc++)
+makedepends=(cmake doxygen graphviz pybind11 git)
+source=("git+https://gitlab.com/sh4lt/sh4lt.git#commit=76ac7b5daa78602a5e9b9f80528cd0db91483a47")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S $pkgname \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd $pkgname
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=fjo
+pkgver=0.3.5
+pkgrel=1
+pkgdesc="CLI Tool for Codeberg similar to gh and glab"
+arch=(x86_64)
+url="https://codeberg.org/VoiDD/fjo"
+license=(AGPL-3.0-only)
+depends=(glibc openssl)
+makedepends=(pkgconf git rust)
+source=("git+https://codeberg.org/VoiDD/fjo.git#commit=b1850444bef36a16bb9512e73802d7ca2151a0bf")
+sha256sums=('SKIP')
+
+prepare() {
+  cd fjo
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd fjo
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd fjo
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

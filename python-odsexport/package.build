@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=python-odsexport
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Python-native library to create ODS (Open Document Spreadsheet) documents"
+arch=(any)
+url="https://github.com/johndoe31415/odsexport"
+license=(GPL-3.0-only)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools)
+source=("python-odsexport-$pkgver.tar.gz::https://github.com/johndoe31415/odsexport/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('2591fd6142a25c5f1744a462a8ac1a8382228d183fb3610366eead023c689c67')
+
+build() {
+  cd "odsexport-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "odsexport-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-odsexport/LICENSE"
+  install -Dm755 example/write_example_document.py -t "$pkgdir/usr/share/doc/python-odsexport"
+  install -Dm644 example/example_document.ods -t "$pkgdir/usr/share/doc/python-odsexport"
+}

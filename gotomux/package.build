@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=gotomux
+pkgver=0.4.13
+pkgrel=1
+pkgdesc="Fuzzy tmux session picker with presets, zoxide and daemon-assisted cold start"
+arch=(x86_64)
+url="https://github.com/fm39hz/gotomux"
+license=(MIT)
+depends=(tmux)
+makedepends=(go)
+optdepends=('zoxide: frequent project paths in the picker')
+options=('!lto')
+source=("gotomux-$pkgver.tar.gz::https://github.com/fm39hz/gotomux/archive/v$pkgver.tar.gz")
+sha256sums=('4ec9ee94063a41149560e30f88bf17f672dab40d5bddea7e2c698baa8dabfff3')
+
+prepare() {
+  cd "gotomux-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "gotomux-$pkgver"
+  export CGO_ENABLED=0
+  go build -ldflags="-s -w -X main.version=$pkgver" -o gotomux .
+  go build -ldflags="-s -w -X main.version=$pkgver" -o gotomuxd ./cmd/gotomuxd/
+}
+
+check() {
+  export CGO_ENABLED=0
+  cd "gotomux-$pkgver"
+  go test ./internal/... -count=1 -short
+}
+
+package() {
+  cd "gotomux-$pkgver"
+  install -Dm755 gotomux "$pkgdir/usr/bin/gotomux"
+  install -Dm755 gotomuxd "$pkgdir/usr/bin/gotomuxd"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/gotomux/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/gotomux/README.md"
+  install -Dm644 man/gotomux.1 "$pkgdir/usr/share/man/man1/gotomux.1"
+}

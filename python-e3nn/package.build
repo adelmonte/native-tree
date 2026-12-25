@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-e3nn
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="Modular framework for neural networks with Euclidean symmetry"
+arch=(any)
+url="https://github.com/e3nn/e3nn"
+license=(MIT)
+depends=(python python-opt-einsum-fx python-scipy python-sympy python-pytorch)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/e3nn/e3nn.git#commit=2aa7f58440a06b15352a2cbce01fa4c26f824969")
+sha256sums=('SKIP')
+
+build() {
+  cd e3nn
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd e3nn
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

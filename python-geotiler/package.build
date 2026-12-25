@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-geotiler
+pkgver=0.15.1
+pkgrel=1
+pkgdesc="Library to create map using tiles from a map provider"
+arch=(any)
+url="https://github.com/wrobell/geotiler"
+license=(MIT)
+depends=(python-pillow python-cytoolz python-aiohttp)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://github.com/wrobell/geotiler/archive/geotiler-$pkgver.tar.gz")
+sha512sums=('336ae1d9711599fdc151fd44a2913fb109b7d7bcd33e6b36eb6c26727327631a8ea9786d059639faac563f19af7cdc2bcda8b243e5fb1c96f6949f673ff9d227')
+
+build() {
+  cd "geotiler-geotiler-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "geotiler-geotiler-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/python-geotiler"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=bas
+pkgver=2.7
+pkgrel=1
+pkgdesc="A BASIC interpreter"
+arch=(x86_64)
+url="http://www.moria.de/~michael/bas/"
+license=(MIT)
+depends=(glibc ncurses)
+source=("http://www.moria.de/~michael/bas//bas-$pkgver.tar.gz")
+sha256sums=('07e9c47f6cdf8eed9ac8a885dcd7d98c53b12471da996fa7f6bf135a5736783c')
+
+prepare() {
+  cd "bas-$pkgver"
+  CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS" ./configure --prefix=/usr
+}
+
+build() {
+  cd "bas-$pkgver"
+  make
+}
+
+package() {
+  cd "bas-$pkgver"
+  make install prefix="$pkgdir/usr"
+  install -Dm644 NEWS README -t "$pkgdir/usr/share/doc/bas/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/bas/"
+}

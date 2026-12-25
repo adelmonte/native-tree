@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=qmk-hid
+pkgver=0.1.11
+pkgrel=1
+pkgdesc="Commandline tool for interacting with QMK devices over HID"
+arch=(x86_64)
+url="https://github.com/FrameworkComputer/qmk_hid"
+license=(BSD)
+depends=(gcc-libs systemd-libs libcap)
+makedepends=(cargo)
+options=('!lto')
+source=("qmk-hid-$pkgver.tar.gz::https://github.com/FrameworkComputer/qmk_hid/archive/v$pkgver.tar.gz")
+b2sums=('e898d27cfe8350f4a8cd2938a3d066935093daf1292f41fc10b8f1937059f2b59e4ac34a987f26c8258a5d3b15a900059024fe3a18ed793f7e3b524939ab4c71')
+
+prepare() {
+  cd "qmk_hid-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "qmk_hid-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd "qmk_hid-$pkgver"
+  install -Dm755 target/release/qmk_hid "$pkgdir/usr/bin/qmk_hid"
+  install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/qmk-hid/LICENSE"
+}

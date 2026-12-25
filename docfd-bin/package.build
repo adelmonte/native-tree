@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=docfd-bin
+pkgver=13.3.0
+pkgrel=1
+pkgdesc="TUI multiline fuzzy document finder"
+arch=(x86_64)
+url="https://github.com/darrenldl/docfd"
+license=(MIT)
+provides=(docfd)
+conflicts=(docfd)
+source=(
+  "docfd-$pkgver-x86_64.tar.gz::https://github.com/darrenldl/docfd/releases/download/$pkgver/docfd-$pkgver-linux.tar.gz"
+  "CHANGELOG-$pkgver.md::https://raw.githubusercontent.com/darrenldl/docfd/$pkgver/CHANGELOG.md"
+  "README-$pkgver.md::https://raw.githubusercontent.com/darrenldl/docfd/$pkgver/README.md"
+  "https://raw.githubusercontent.com/darrenldl/docfd/$pkgver/LICENSE"
+)
+sha256sums=(
+  'dba2b48dad12075712e0c4bf3183a850dc0b9fd585d831bea385f0c8dba6423c'
+  '5e9cb677619c9c9d38403618d2d2ac0bc92add3f6712e22e967eb501ce47cd38'
+  'b6b9662540c27535500b0106448811c0f41001ded950e0085a241baa6378903a'
+  '05b43717c1e0f368743f7544e68bc43a2d96a2cd4df4a16190f290cd6e6fb528'
+)
+
+build() {
+  ./docfd --help=groff > docfd.1
+}
+
+package() {
+  install -Dm755 docfd -t "$pkgdir/usr/bin"
+  install -Dm644 docfd.1 -t "$pkgdir/usr/share/man/man1"
+  for _doc in CHANGELOG README; do
+    install -Dm644 "$_doc-$pkgver.md" "$pkgdir/usr/share/doc/docfd-bin/$_doc.md"
+  done
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/docfd-bin"
+}

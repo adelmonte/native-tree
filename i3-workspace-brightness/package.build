@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=i3-workspace-brightness
+pkgver=1.0.3
+pkgrel=1
+pkgdesc="Utility to auto-adjust the brightness of i3wm workspaces"
+arch=(x86_64)
+url="https://github.com/orhun/i3-workspace-brightness"
+license=(GPL3)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("i3-workspace-brightness-$pkgver.tar.gz::https://github.com/orhun/i3-workspace-brightness/archive/$pkgver.tar.gz")
+sha512sums=('48acbd462b38eee6123fcf333be81eb4585c62f1f291d25039c1d00ed219dd3b4cd946fc043387f12f6fbba29ba9f246ea8076e16288aa0ce09e49e854b79955')
+
+prepare() {
+  cd "i3-workspace-brightness-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "i3-workspace-brightness-$pkgver"
+  cargo build --release --frozen
+}
+
+package() {
+  cd "i3-workspace-brightness-$pkgver"
+  install -Dm755 target/release/i3-workspace-brightness -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/i3-workspace-brightness"
+}

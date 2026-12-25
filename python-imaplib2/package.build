@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-imaplib2
+pkgver=3.6
+pkgrel=1
+pkgdesc="Threaded Python IMAP4 client"
+arch=(any)
+url="https://github.com/jazzband/imaplib2"
+license=(MIT)
+depends=(python)
+makedepends=(git python-setuptools python-build python-installer python-wheel)
+conflicts=(python-imaplib2-git)
+source=("https://files.pythonhosted.org/packages/source/i/imaplib2/imaplib2-$pkgver.tar.gz")
+sha256sums=('96cb485b31868a242cb98d5c5dc67b39b22a6359f30316de536060488e581e5b')
+
+build() {
+  cd imaplib2-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd imaplib2-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENCE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

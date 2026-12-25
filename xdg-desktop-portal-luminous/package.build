@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=xdg-desktop-portal-luminous
+pkgver=0.1.22
+pkgrel=1
+pkgdesc="xdg-desktop-portal backend for wlroots based compositors, providing screenshot and screencast"
+arch=(x86_64)
+url="https://github.com/waycrate/xdg-desktop-portal-luminous"
+license=(GPL-3)
+depends=(xdg-desktop-portal libxkbcommon)
+makedepends=(git ninja meson rust clang)
+provides=(xdg-desktop-portal-impl)
+conflicts=(xdg-desktop-portal-luminous-git)
+options=('!lto')
+source=("xdg-desktop-portal-luminous-v$pkgver.tar.gz::https://github.com/waycrate/xdg-desktop-portal-luminous/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('4498c251bb53a2c12a315573bc17292846e04f85eb561cf2a7c4fbcc1487eb10')
+
+build() {
+  cd "xdg-desktop-portal-luminous-$pkgver"
+  meson setup build -Dprefix=/usr -Dlibexecdir=lib -Dbuildtype=release
+  meson compile -C build
+}
+
+package() {
+  cd "xdg-desktop-portal-luminous-$pkgver"
+  DESTDIR="$pkgdir" ninja -C build install
+}

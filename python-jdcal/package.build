@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-jdcal
+pkgver=1.4.1
+pkgrel=1
+pkgdesc="Julian dates, from proleptic Gregorian and Julian calendars"
+arch=(any)
+url="https://github.com/phn/jdcal"
+license=(BSD)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+checkdepends=(python-pytest)
+source=("python-jdcal-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/j/jdcal/jdcal-$pkgver.tar.gz")
+sha256sums=('472872e096eb8df219c23f2689fc336668bdb43d194094b5cc1707e1640acfc8')
+
+build() {
+  cd "jdcal-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "jdcal-$pkgver"
+  pytest -x
+}
+
+package() {
+  cd "jdcal-$pkgver"
+  python -m installer --destdir "$pkgdir" dist/*.whl
+  install -d "$pkgdir/usr/share/licenses/python-jdcal/"
+  ln -s \
+    "$(python -c 'import site; print(site.getsitepackages()[0])')/jdcal-$pkgver.dist-info/LICENSE.txt" \
+    "$pkgdir/usr/share/licenses/python-jdcal/LICENSE"
+}

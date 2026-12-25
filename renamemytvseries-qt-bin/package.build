@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=renamemytvseries-qt-bin
+pkgver=2.3.12
+pkgrel=1
+pkgdesc="Rename your TV-Series using TheTVDB (QT5 version)"
+arch=(x86_64)
+url="https://www.tweaking4all.com/home-theatre/rename-my-tv-series-v2/"
+license=(custom)
+depends=(ffmpeg qt5pas qt5-base)
+provides=(renamemytvseries)
+conflicts=(renamemytvseries)
+source=("https://www.tweaking4all.com/downloads/video/RenameMyTVSeries-$pkgver-QT5-Linux-x64-shared-ffmpeg.tar.xz")
+sha256sums=('9ad6d79de1cdb5ef04fa8e62e2dc0644b630f0785f6f44634c469a142d351fad')
+
+package() {
+  install -Dm755 "$srcdir/RenameMyTVSeries" "$pkgdir/usr/bin/RenameMyTVSeries"
+  for size in 16 32 64 128 256 512; do
+    install -Dm644 "$srcdir/icons/${size}x$size.png" \
+      "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/renamemytvseries.png"
+  done
+  install -Dm644 "$srcdir/RenameMyTVSeries.desktop" "$pkgdir/usr/share/applications/RenameMyTVSeries.desktop"
+  sed -i 's|Exec=.*|Exec=env QT_QPA_PLATFORM=xcb /usr/bin/RenameMyTVSeries|' \
+    "$pkgdir/usr/share/applications/RenameMyTVSeries.desktop"
+  sed -i 's|Icon=.*|Icon=renamemytvseries|' "$pkgdir/usr/share/applications/RenameMyTVSeries.desktop"
+  sed -i '/^NoDisplay=true$/d' "$pkgdir/usr/share/applications/RenameMyTVSeries.desktop"
+  install -Dm644 "$srcdir/rmtv.ttf" "$pkgdir/usr/share/fonts/TTF/rmtv.ttf"
+}

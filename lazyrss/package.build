@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=lazyrss
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="A terminal-based RSS/Atom feed reader TUI inspired by lazygit"
+arch=(x86_64)
+url="https://github.com/sujaltv/lazyrss"
+license=(MIT)
+depends=(gcc-libs glibc)
+makedepends=(cargo gcc)
+source=("lazyrss-$pkgver.tar.gz::https://static.crates.io/crates/lazyrss/lazyrss-$pkgver.crate")
+sha256sums=('8285cf31c72f43948e17dd23116582ee5a8a821e276d54b43f5ef4ef713d1c64')
+
+prepare() {
+  cd "lazyrss-$pkgver"
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd "lazyrss-$pkgver"
+  export CFLAGS=' -ffat-lto-objects'
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CFLAGS=' -ffat-lto-objects'
+  export CARGO_TARGET_DIR=target
+  cd "lazyrss-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "lazyrss-$pkgver"
+  install -Dm755 target/release/lazyrss -t "$pkgdir/usr/bin/"
+  install -Dm644 man/lazyrss.1.gz -t "$pkgdir/usr/share/man/man1/"
+}

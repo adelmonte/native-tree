@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-oslo-serialization
+pkgver=5.11.0
+pkgrel=1
+pkgdesc="Oslo Serialization library"
+arch=(any)
+url="https://docs.openstack.org/developer/oslo.serialization"
+license=(Apache-2.0)
+depends=(python-msgpack python-oslo-utils)
+makedepends=(git python-build python-installer python-pbr)
+source=("https://files.pythonhosted.org/packages/source/o/oslo.serialization/oslo_serialization-$pkgver.tar.gz")
+sha256sums=('8326e85a80856c1068007423fcf6fe29dd2fe57a32f5d87fff0120b555b4b67c')
+
+build() {
+  cd oslo_serialization-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd oslo_serialization-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

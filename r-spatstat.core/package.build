@@ -1,0 +1,51 @@
+# Maintainer: adelmonte
+
+pkgname=r-spatstat.core
+pkgver=2.4.4
+pkgrel=1
+pkgdesc="Core Functionality of the 'spatstat' Family"
+arch=(x86_64)
+url="https://cran.r-project.org/package=spatstat.core"
+license=(GPL)
+depends=(
+  r
+  r-abind
+  r-goftest
+  r-spatstat.data
+  r-spatstat.geom
+  r-spatstat.sparse
+  r-spatstat.utils
+  r-spatstat.random
+  r-tensor
+)
+optdepends=(
+  r-fftwtools
+  r-gsl
+  r-locfit
+  r-maptools
+  r-nleqslv
+  r-randomfields
+  r-randomfieldsutils
+  r-sm
+  r-spatial
+  r-spatstat
+  r-spatstat.linnet
+)
+source=("https://cran.r-project.org/src/contrib/Archive/spatstat.core/spatstat.core_2.4-4.tar.gz")
+sha256sums=('e38c39efe8b14d6e8fdbee8dd870b90c52f78ea571ab7988fd3685f48347d13b')
+
+prepare() {
+  cd spatstat.core
+  sed -i src/sphevol.c -e s/PI/M_PI/g
+  cd "$srcdir"
+  tar -czf spatstat.core-2.4-4.tar.gz spatstat.core
+}
+
+build() {
+  R CMD INSTALL spatstat.core-2.4-4.tar.gz -l "$srcdir" --use-C17
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership spatstat.core "$pkgdir/usr/lib/R/library"
+}

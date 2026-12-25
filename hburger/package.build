@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=hburger
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Shorten long strings and paths while preserving readability"
+arch=(x86_64)
+url="https://github.com/niqodea/hburger"
+license=(MIT)
+makedepends=(cargo)
+source=("hburger-$pkgver.tar.gz::https://codeload.github.com/niqodea/hburger/tar.gz/refs/tags/v$pkgver")
+sha256sums=('9e3bc9c9bc19c509bb286a563036a24814aeac92e809e5374eef6ddf5ee34a45')
+
+prepare() {
+  cd "hburger-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "hburger-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "hburger-$pkgver"
+  install -Dm755 target/release/hburger "$pkgdir/usr/bin/hburger"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/hburger/README.md"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/hburger/CHANGELOG.md"
+  install -Dm644 prompt.sh "$pkgdir/usr/share/doc/hburger/examples/prompt.sh"
+  install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/hburger/LICENSE"
+}

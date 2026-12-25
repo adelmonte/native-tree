@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyrympro
+pkgver=0.0.10
+pkgrel=1
+pkgdesc="Module to interact with Read Your Meter Pro"
+arch=(any)
+url="https://github.com/OnFreund/pyrympro"
+license=(MIT)
+depends=(python python-aiohttp)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/OnFreund/pyrympro.git#commit=dde603a9861a4932586772918b3c2a9fd13ec087")
+sha256sums=('SKIP')
+
+build() {
+  cd pyrympro
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pyrympro
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=libselinux
+pkgver=3.11
+pkgrel=1
+pkgdesc="SELinux's library and small tools"
+arch=('x86_64')
+url="https://github.com/SELinuxProject/selinux"
+license=('LicenseRef-libselinux')
+choices=('+python: use from Python')
+depends=('glibc' 'libsepol' 'pcre2')
+makedepends=($(pick python python) $(pick python python-build) $(pick python python-pip) $(pick python python-setuptools) $(pick python swig))
+optdepends=('python: use from Python')
+provides=('libselinux.so')
+source=("https://github.com/SELinuxProject/selinux/releases/download/$pkgver/libselinux-$pkgver.tar.gz"{,.asc})
+sha256sums=('73d419c6e20e874adaa4019372cbd097eecf4d276e13f27ec5e67d35c0bd203c'
+            'SKIP')
+validpgpkeys=('63191CE94183098689CAB8DB7EF137EC935B0EAF'
+              '68D21823342A13683AEB3E4EFB4C685B5DC1C13E')
+
+build() {
+  cd "libselinux-$pkgver"
+  # No labels for X servers and RPM.
+  make DISABLE_X11=y DISABLE_RPM=y all
+  if with python; then
+    make DISABLE_X11=y DISABLE_RPM=y pywrap
+  fi
+}
+
+package() {
+  cd "libselinux-$pkgver"
+  local to=(DISABLE_X11=y DISABLE_RPM=y DESTDIR="$pkgdir" SHLIBDIR=/usr/lib SBINDIR=/usr/bin)
+  make "${to[@]}" install
+  if with python; then
+    make "${to[@]}" install-pywrap
+  fi
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

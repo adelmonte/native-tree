@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=apyr
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="A simple, fast, and easy to use TUI log browser."
+arch=(x86_64)
+url="https://github.com/demo-exe/apyr"
+license=(MIT)
+makedepends=(cargo)
+source=("apyr-$pkgver.tar.gz::https://static.crates.io/crates/apyr/apyr-$pkgver.crate")
+sha256sums=('a05f260c22e53101ac4b2493c4e1e8a5186c266270d9b05e46cc0f3a1c97a2b7')
+
+prepare() {
+  cd "apyr-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "apyr-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd "apyr-$pkgver"
+  install -Dm755 target/release/apyr -t "$pkgdir/usr/bin/"
+}

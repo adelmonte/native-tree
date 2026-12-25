@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-lsprotocol
+pkgver=2025.0.0
+pkgrel=1
+pkgdesc="Python types for Language Server Protocol"
+arch=(any)
+url="https://github.com/microsoft/lsprotocol"
+license=(MIT)
+depends=(python-attrs python-cattrs)
+makedepends=(git python-build python-flit-core python-installer)
+source=("https://files.pythonhosted.org/packages/source/l/lsprotocol/lsprotocol-$pkgver.tar.gz")
+sha256sums=('e879da2b9301e82cfc3e60d805630487ac2f7ab17492f4f5ba5aaba94fe56c29')
+
+build() {
+  cd lsprotocol-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd lsprotocol-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

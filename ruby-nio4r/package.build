@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-nio4r
+pkgver=2.7.5
+pkgrel=1
+pkgdesc="Abstract, cross-platform stateful I/O selector API for Ruby"
+arch=(x86_64)
+url="https://github.com/celluloid/nio4r"
+license=(MIT)
+depends=(ruby)
+makedepends=(git ruby-rdoc)
+options=('!emptydirs')
+source=("git+https://github.com/celluloid/nio4r.git#commit=8d49449f3818cdfed9b46eb6587620fdebb6be6b")
+sha256sums=('SKIP')
+
+build() {
+  cd nio4r
+  gem build nio4r.gemspec
+}
+
+package() {
+  cd nio4r
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin ./*.gem
+  rm "$pkgdir$gems/cache/"*.gem
+  install -Dm644 license.md -t "$pkgdir/usr/share/licenses/$pkgname"
+}

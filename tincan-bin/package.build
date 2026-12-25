@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=tincan-bin
+pkgver=0.4.2
+pkgrel=1
+pkgdesc="Peer-to-peer voice and text chat for the terminal"
+arch=(x86_64)
+url="https://github.com/bilalyazicioglu/tincan-cli"
+license=(MIT)
+depends=(glibc libgcc alsa-lib)
+provides=(tincan)
+conflicts=(tincan)
+options=('!strip')
+source=(
+  "README-$pkgver.md::https://raw.githubusercontent.com/bilalyazicioglu/tincan-cli/v$pkgver/README.md"
+  "LICENSE-$pkgver::https://raw.githubusercontent.com/bilalyazicioglu/tincan-cli/v$pkgver/LICENSE"
+  "tincan-x86_64-$pkgver.tgz::https://github.com/bilalyazicioglu/tincan-cli/releases/download/v$pkgver/tincan-x86_64-unknown-linux-gnu.tar.gz"
+)
+sha256sums=(
+  '6d8ca0cc6e5f6ba2badcd6d468d639c47f18ac77a5765a9ab8591201e6cd206f'
+  'd8fd0feeb37abd725f571dfa751fa76f1003ec9b89ef67f480ff48e2c8535d48'
+  '8c7777b62f8ea72b387aaf16f27689ee1dbff51b94bb3d5a4de15b50935aea2b'
+)
+
+build() {
+  mkdir -p completions
+  ./tincan completions zsh > completions/tincan.zsh
+  ./tincan completions bash > completions/tincan.bash
+  ./tincan completions fish > completions/tincan.fish
+}
+
+package() {
+  install -Dm755 tincan "$pkgdir/usr/bin/tincan"
+  install -Dm644 completions/tincan.bash "$pkgdir/usr/share/bash-completion/completions/tincan"
+  install -Dm644 completions/tincan.zsh "$pkgdir/usr/share/zsh/site-functions/_tincan"
+  install -Dm644 completions/tincan.fish "$pkgdir/usr/share/fish/vendor_completions.d/tincan.fish"
+  install -Dm644 "README-$pkgver.md" "$pkgdir/usr/share/doc/tincan-bin/README.md"
+  install -Dm644 "LICENSE-$pkgver" "$pkgdir/usr/share/licenses/tincan-bin/LICENSE"
+}

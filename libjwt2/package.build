@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=libjwt2
+pkgver=2.1.2
+pkgrel=1
+pkgdesc="JWT C Library (Legacy v2 branch)"
+arch=(x86_64)
+url="https://github.com/benmcollins/libjwt"
+license=(MPL-2.0)
+depends=(jansson openssl gnutls)
+source=("libjwt2-$pkgver.tar.gz::https://github.com/benmcollins/libjwt/archive/v$pkgver.tar.gz")
+sha256sums=('cb6114ea6a01a61367fdb7fc11ee708110e3c7f7fc74a6c3266c03321841ee17')
+
+prepare() {
+  cd "libjwt-$pkgver"
+  autoreconf -fiv
+}
+
+build() {
+  cd "libjwt-$pkgver"
+  ./configure --prefix=/usr --disable-valgrind --disable-doxygen-doc
+  make
+}
+
+package() {
+  cd "libjwt-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/libjwt2"
+}

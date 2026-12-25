@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-strawberry-graphql
+pkgver=0.347.3
+pkgrel=1
+pkgdesc="A GraphQL library for Python that leverages type annotations"
+arch=(any)
+url="https://strawberry.rocks"
+license=(MIT)
+depends=(
+  python
+  python-graphql-core
+  python-dateutil
+  python-packaging
+  python-cross-web
+  python-rich
+  python-typing_extensions
+  python-pygments
+)
+makedepends=(python-build python-installer python-uv-build)
+conflicts=(strawberry)
+source=("https://files.pythonhosted.org/packages/source/s/strawberry-graphql/strawberry_graphql-$pkgver.tar.gz")
+sha256sums=('2f7ede471f4bd224c995ee7d95ac4421d9e8e12b0f35c641cf9900bfa5a551a3')
+
+build() {
+  cd strawberry_graphql-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd strawberry_graphql-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

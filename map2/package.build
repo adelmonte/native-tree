@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=map2
+pkgver=1.0.6
+pkgrel=1
+pkgdesc="A scripting language that allows complex key remapping on Linux, written in Rust"
+arch=(x86_64)
+url="https://github.com/shiro/map2-legacy"
+license=(MIT)
+makedepends=(rustup rust)
+source=("https://github.com/shiro/map2-legacy/archive/$pkgver.tar.gz")
+sha256sums=('a1e815bd24db2f63909d25e763e63ec32e719116cf749acd623fb5ad3fad6ff4')
+
+prepare() {
+  cd "map2-legacy-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "map2-legacy-$pkgver"
+  cargo build --offline --release --locked --all-features --target-dir=target
+}
+
+package() {
+  cd "map2-legacy-$pkgver"
+  install -Dm755 target/release/map2 -t "$pkgdir/usr/bin"
+  install -Dm644 docs/man/map2.1 "$pkgdir/usr/share/man/man1/map2.1"
+}

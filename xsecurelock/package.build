@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=xsecurelock
+pkgver=1.9.0
+pkgrel=1
+pkgdesc="X11 screen lock utility with security in mind"
+arch=(x86_64)
+url="https://github.com/google/xsecurelock"
+license=(Apache-2.0)
+depends=(pam libxcomposite libxmu libxft libxrandr libxss)
+makedepends=(mplayer mpv imagemagick xorg-xset xscreensaver git)
+optdepends=(
+  'mplayer: for the saver_mplayer module'
+  'mpv: for the saver_mpv module'
+  'imagemagick: for the auth_pamtester module'
+  'pamtester: for the auth_pamtester module'
+  'xorg-xset: for the saver_blank module'
+  'xscreensaver: for the saver_xscreensaver module'
+)
+source=("git+https://github.com/google/xsecurelock.git#commit=98fc8a30c9c10fc796523679224ba07fe8e3818f")
+sha256sums=('SKIP')
+
+build() {
+  cd $pkgname
+  NOCONFIGURE=1 ./autogen.sh
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd $pkgname
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

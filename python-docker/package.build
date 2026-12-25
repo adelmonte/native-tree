@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=python-docker
+pkgver=7.1.0
+pkgrel=1
+pkgdesc="A Python library for the Docker Engine API"
+arch=(any)
+url="https://github.com/docker/docker-py"
+license=(Apache-2.0)
+depends=(python-packaging python-requests python-urllib3 python-websocket-client)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+  python-hatchling
+  python-hatch-vcs
+)
+optdepends=('python-paramiko: for connections using the SSH protocol')
+provides=(python-docker-py)
+conflicts=(python-docker-py)
+source=("https://files.pythonhosted.org/packages/source/d/docker/docker-$pkgver.tar.gz")
+sha256sums=('ad8c70e6e3f8926cb8a92619b832b4ea5299e2831c14284663184e200546fa6c')
+
+build() {
+  cd docker-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd docker-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

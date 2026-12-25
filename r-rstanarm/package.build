@@ -1,0 +1,63 @@
+# Maintainer: adelmonte
+
+pkgname=r-rstanarm
+pkgver=2.32.2
+pkgrel=1
+pkgdesc="Bayesian Applied Regression Modeling via Stan"
+arch=(x86_64)
+url="https://cran.r-project.org/package=rstanarm"
+license=(GPL-3.0-or-later)
+depends=(
+  onetbb
+  pandoc
+  r-bayesplot
+  r-ggplot2
+  r-lme4
+  r-loo
+  r-posterior
+  r-rcpp
+  r-rcppparallel
+  r-reformulas
+  r-rstan
+  r-rstantools
+  r-shinystan
+)
+makedepends=(r-bh r-rcppeigen r-stanheaders)
+optdepends=(
+  r-betareg
+  r-biglm
+  r-data.table
+  r-digest
+  r-gamm4
+  r-gridextra
+  r-hsaur3
+  r-knitr
+  r-rmarkdown
+  r-roxygen2
+  r-shiny
+  r-stanheaders
+  r-testthat
+  r-v8
+)
+source=("https://cran.r-project.org/src/contrib/rstanarm_$pkgver.tar.gz")
+b2sums=('a6577a28383d6332ccd22b6aec0f76d6a8690eeac8d260579647a3651f47c150a778b08c7bdf2d18ba43d8ed6f13cbe72bc7fde711bc70df26cf3cb48d97eb72')
+
+prepare() {
+  cd rstanarm/tests/testthat
+  sed -e \
+    "/\"stan_betareg ok when modeling x and z (link.phi = 'sqrt')\"/a\\ \\ skip(\"dumps core\")" \
+    -e '/"heavy tailed priors work with stan_betareg"/a\ \ skip("dumps core")' -i \
+    test_stan_betareg.R
+  sed -i '1i skip("dumps core")' test_stan_jm.R
+  sed -i '/"multiple grouping factors are ok"/a\ \ skip("dumps core")' test_stan_mvmer.R
+}
+
+build() {
+  mkdir -p build
+  R CMD INSTALL -l build rstanarm
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership build/rstanarm "$pkgdir/usr/lib/R/library"
+}

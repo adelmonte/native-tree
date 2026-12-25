@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=the_silver_searcher
+pkgver=2.2.0
+pkgrel=1
+pkgdesc="Code searching tool similar to Ack, but faster"
+arch=(x86_64)
+url="https://github.com/aswild/the_silver_searcher"
+license=(Apache-2.0)
+depends=(pcre2 xz)
+makedepends=(git)
+source=("git+https://github.com/aswild/the_silver_searcher.git#commit=520ff29c528503668020c8cbedb5b03bccf4c7e0")
+sha256sums=('SKIP')
+
+build() {
+  cd $pkgname
+  NOCONFIGURE=1 ./autogen.sh
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd $pkgname
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE NOTICE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

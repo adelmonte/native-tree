@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=wifi-audio-streaming-desktop
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="Share your desktop audio in your LAN via WiFi"
+arch=(x86_64)
+url="https://github.com/marcomorosi06/WiFiAudioStreaming-Desktop"
+license=(EUPL-1.2)
+depends=(glibc alsa-lib libpulse)
+source=("https://github.com/marcomorosi06/WiFiAudioStreaming-Desktop/releases/download/v1.2/WiFi-Audio-Streaming-$pkgver-linux-x86_64.tar.gz")
+sha256sums=('958abad66111e798dbefe9c7672758b78c5fa6e0138e4b74fc8271541852b604')
+
+package() {
+  install -d "$pkgdir/opt/wifi-audio-streaming-desktop"
+  install -d "$pkgdir/usr/bin"
+  cp -r "$srcdir/WiFi Audio Streaming" "$pkgdir/opt/wifi-audio-streaming-desktop/"
+  ln -s '/opt/wifi-audio-streaming-desktop/WiFi Audio Streaming/bin/WiFi Audio Streaming' \
+    "$pkgdir/usr/bin/wifi-audio-streaming-desktop"
+  ln -s '/opt/wifi-audio-streaming-desktop/WiFi Audio Streaming/bin/WiFi Audio Streaming' \
+    "$pkgdir/usr/bin/wfas"
+  install -d "$pkgdir/usr/share/applications"
+  printf '%s\n' '[Desktop Entry]' 'Name=WiFi Audio Streaming' Exec=wifi-audio-streaming-desktop \
+    Type=Application 'Categories=Audio;Network;' > \
+    "$pkgdir/usr/share/applications/wifi-audio-streaming-desktop.desktop"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=run-reduce-deb
+pkgver=3.1
+pkgrel=1
+pkgdesc="A Java GUI frontend for REDUCE"
+arch=(any)
+url="https://github.com/fjwright/Run-REDUCE"
+license=(GPL3)
+depends=('java-environment>=16')
+makedepends=(tar)
+provides=(run-reduce)
+source=(
+  "https://github.com/fjwright/Run-REDUCE/releases/download/v$pkgver/run-reduce_$pkgver-1_amd64.deb"
+  "run-reduce.desktop"
+)
+sha256sums=(
+  'a25c70f68b054469bf95aa80537a0b9746a983dc21e1a388ce903169fcb72804'
+  '0c24755917cd041c8460d5380fd3275db0878ad765341ad8789dd0985cd80f6c'
+)
+
+package() {
+  cd "$pkgdir"
+  tar xf "$srcdir/data.tar.xz"
+  install -d "$pkgdir/usr/bin/"
+  ln -s /opt/run-reduce/bin/Run-REDUCE "$pkgdir/usr/bin/run-reduce"
+  install -d "$pkgdir/usr/share/applications"
+  install -Dm644 "$srcdir/run-reduce.desktop" "$pkgdir/usr/share/applications"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=leenfetch
+pkgver=1.4.3
+pkgrel=1
+pkgdesc="modern, minimal, and the fastest neofetch like system information tool with remote fetch ability, written in Rust."
+arch=(x86_64)
+url="https://github.com/drunkleen/leenfetch"
+license=(MIT)
+depends=(libx11 libxrandr glibc gcc-libs)
+makedepends=(rust cargo)
+source=("leenfetch-$pkgver.tar.gz::https://github.com/drunkleen/leenfetch/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('8afa5058be3c6c061fd943ba749a7b6f6e9d5924c42b557b96c27340c6706bcf')
+
+prepare() {
+  cd "leenfetch-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "leenfetch-$pkgver"
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd "leenfetch-$pkgver"
+  install -Dm755 target/release/leenfetch "$pkgdir/usr/bin/leenfetch"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/leenfetch/LICENSE"
+  install -Dm644 leenfetch.1 "$pkgdir/usr/share/man/man1/leenfetch.1"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/leenfetch/README.md"
+}

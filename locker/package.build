@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=locker
+pkgver=4.0.1
+pkgrel=1
+pkgdesc="A linter for your flake.lock file"
+arch=(x86_64)
+url="https://github.com/tgirlcloud/locker"
+license=(EUPL-1.2)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/tgirlcloud/locker.git#commit=1a3f4385596a2e6827c87d73978324cb34c270fa")
+sha256sums=('SKIP')
+
+prepare() {
+  cd locker
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd locker
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd locker
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

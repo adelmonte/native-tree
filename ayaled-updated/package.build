@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=ayaled-updated
+pkgver=0.6.2
+pkgrel=1
+pkgdesc="A daemon to manage joystick LEDs on AYANEO devices, updated fork."
+arch=(x86_64)
+url="https://github.com/luluco250/ayaled"
+license=(custom:BSD-4-Clause)
+makedepends=(cargo)
+source=("ayaled-$pkgver.tar.gz::https://github.com/luluco250/ayaled/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('d3e320ffa0fde7c822dfc7798d1bfb0bdf1a16f915097649b5ebefd557068242')
+
+prepare() {
+  cd "ayaled-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "ayaled-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "ayaled-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "ayaled-$pkgver"
+  install -Dm755 target/release/ayaled -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ayaled/BSD-4-Clause.txt"
+}

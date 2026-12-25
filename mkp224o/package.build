@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=mkp224o
+pkgver=1.7.0
+pkgrel=1
+pkgdesc="Vanity address generator for Tor onion v3 (ed25519) Onion Services"
+arch=(x86_64)
+url="https://github.com/cathugger/mkp224o"
+license=(custom:CC0)
+depends=(libsodium)
+source=(
+  "https://github.com/cathugger/mkp224o/releases/download/v$pkgver/mkp224o-$pkgver-src.tar.zst"
+  "https://github.com/cathugger/mkp224o/releases/download/v$pkgver/mkp224o-$pkgver-src.tar.zst.sig"
+)
+sha256sums=(
+  'a00f453dd43631bebdc2bcf1b2988fe5bc492ee3c96a403d2d90224e6b887c2e'
+  'bca4f0df87f1be6a26fb7641a1f30f60bbc2c2798948c4a450fa0ff133a13295'
+)
+validpgpkeys=('5ADE4BE94F65E3C9BCBDD7D89BADDA2DAF6F01A8')
+
+prepare() {
+  cd "mkp224o-$pkgver"
+  ./autogen.sh
+}
+
+build() {
+  cd "mkp224o-$pkgver"
+  ./configure --enable-donna
+  make
+}
+
+package() {
+  install -Dm755 "mkp224o-$pkgver/mkp224o" "$pkgdir/usr/bin/mkp224o"
+  install -Dm644 "mkp224o-$pkgver/COPYING.txt" "$pkgdir/usr/share/licenses/mkp224o/COPYING"
+}

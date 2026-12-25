@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=bento
+pkgver=1.23.0
+pkgrel=1
+pkgdesc="High performance and resilient stream processor"
+arch=(x86_64)
+url="https://warpstreamlabs.github.io/bento/"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/warpstreamlabs/bento.git#commit=680288a8c44be4d24abc018ad38adaec40b994ae")
+sha256sums=('SKIP')
+
+prepare() {
+  cd bento
+  go mod download -modcacherw
+}
+
+build() {
+  cd bento
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X github.com/warpstreamlabs/bento/internal/cli.Version=$pkgver -X main.Version=$pkgver" -o bin.out/ ./cmd/bento ./cmd/serverless/bento-lambda
+}
+
+package() {
+  cd bento
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=formatjson
+pkgver=0.3.2
+pkgrel=1
+pkgdesc="JSON validator and formatter written in Rust"
+arch=(x86_64)
+url="https://github.com/tusharsadhwani/formatjson"
+license=(MIT)
+depends=(gcc-libs rust)
+makedepends=(cargo)
+source=("https://github.com/tusharsadhwani/formatjson/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('cd59ccd6f2c7ee9b191339c0aa9e48482a9c4cc3837af7fb08b5c357b63dd7c7')
+
+prepare() {
+  cd "formatjson-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "formatjson-$pkgver"
+  cargo build --offline --release --locked
+}
+
+check() {
+  cd "formatjson-$pkgver"
+  cargo test --offline --release --locked
+}
+
+package() {
+  cd "formatjson-$pkgver"
+  install -Dm755 target/release/formatjson "$pkgdir/usr/bin/formatjson"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/formatjson"
+  install -Dm644 ./LICEN[CS]E -t "$pkgdir/usr/share/licenses/formatjson"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=onionprobe
+pkgver=1.4.1
+pkgrel=1
+pkgdesc="Tooling for onion service monitoring"
+arch=(any)
+url="https://onionservices.torproject.org/apps/web/onionprobe/"
+license=(GPL-3.0-or-later)
+depends=(
+  python
+  python-requests
+  python-stem
+  python-prometheus_client
+  python-pyyaml
+  python-pysocks
+  python-cryptography
+)
+makedepends=(python-setuptools python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/o/onionprobe/onionprobe-$pkgver.tar.gz")
+sha256sums=('45c12c89829e344422974aa9d56cc653d1e20a2f225e73ee18aeb995ca47a2be')
+
+build() {
+  cd onionprobe-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd onionprobe-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

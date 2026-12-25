@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=hcom
+pkgver=0.7.23
+pkgrel=1
+pkgdesc="Let AI agents message, watch, and spawn each other across terminals"
+arch=(x86_64)
+url="https://github.com/aannoo/hcom"
+license=(MIT)
+depends=(glibc sqlite)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/aannoo/hcom.git#commit=4cef94de232ca41ad23ce1b192bb9c6e761ece5f")
+sha256sums=('SKIP')
+
+prepare() {
+  cd hcom
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd hcom
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd hcom
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

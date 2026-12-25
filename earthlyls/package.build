@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=earthlyls
+pkgver=0.5.5
+pkgrel=1
+pkgdesc="Earthly language server"
+arch=(x86_64)
+url="https://github.com/glehmann/earthlyls"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/glehmann/earthlyls.git#commit=da12603d8f9c8974641857c054106bbecfb98082")
+sha256sums=('SKIP')
+
+prepare() {
+  cd earthlyls
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd earthlyls
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd earthlyls
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

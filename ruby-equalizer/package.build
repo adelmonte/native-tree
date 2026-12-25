@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-equalizer
+pkgver=0.0.11
+pkgrel=1
+pkgdesc="Module to define equality, equivalence and inspection methods"
+arch=(any)
+url="https://github.com/dkubb/equalizer"
+license=(MIT)
+depends=(ruby)
+makedepends=(rubygems ruby-rdoc)
+options=('!emptydirs')
+source=("https://github.com/dkubb/equalizer/archive/v$pkgver.tar.gz")
+sha256sums=('65d79f2109023c2e766200efe6250e029a6e9a3b1299ca8fac356241a1df5706')
+
+prepare() {
+  cd "equalizer-$pkgver"
+  sed -i 's/git ls-files --/find/' equalizer.gemspec
+  sed -i 's/git ls-files/find/' equalizer.gemspec
+  sed -i -e "/require 'devtools/d" spec/spec_helper.rb
+}
+
+build() {
+  cd "equalizer-$pkgver"
+  gem build equalizer.gemspec
+  gem install --local --verbose --ignore-dependencies --no-user-install --install-dir \
+    "tmp_install/$(gem env gemdir)" --bindir tmp_install/usr/bin "equalizer-$pkgver.gem"
+  rm --recursive "tmp_install/$(gem env gemdir)/cache/" \
+    "tmp_install/$(gem env gemdir)/gems/equalizer-$pkgver/vendor/" \
+    "tmp_install/$(gem env gemdir)/doc/equalizer-$pkgver/ri/ext/"
+  find "tmp_install/$(gem env gemdir)/gems/" -type f \( -iname '*.o' -o -iname '*.c' -o -iname \
+    '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
+  find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
+    gem_make.out \) -delete
+}
+
+package() {
+  cd "equalizer-$pkgver"
+  cp --archive tmp_install/* "$pkgdir"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ruby-equalizer/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ruby-equalizer/README.md"
+}

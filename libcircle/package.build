@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=libcircle
+pkgver=0.3.1
+pkgrel=1
+pkgdesc="API for distributing embarrassingly parallel workloads using self-stabilization"
+arch=(x86_64)
+url="http://hpc.github.io/libcircle/"
+license=(BSD-3-Clause)
+depends=(glibc openmpi)
+makedepends=(pkgconf git autoconf automake libtool)
+source=("git+https://github.com/hpc/libcircle.git#commit=5ec5c490aaabdeb1fcf5abe25acbbf0b7dd414b9")
+sha256sums=('SKIP')
+
+build() {
+  cd libcircle
+  autoreconf -fi
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd libcircle
+  make DESTDIR="$pkgdir" install
+}

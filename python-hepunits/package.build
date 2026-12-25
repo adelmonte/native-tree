@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-hepunits
+pkgver=2.5.0
+pkgrel=1
+pkgdesc="Units and constants in the HEP system of units"
+arch=(any)
+url="https://github.com/scikit-hep/hepunits"
+license=(BSD-3-Clause)
+depends=(python)
+makedepends=(python-hatch-vcs python-hatchling python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/h/hepunits/hepunits-$pkgver.tar.gz")
+sha256sums=('677cfe4f1c7d5d3cd05b58ec5df64fe057f747b22afc7ad88f0e89ae539a09d4')
+
+build() {
+  cd hepunits-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd hepunits-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

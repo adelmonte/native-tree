@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-py2bit
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="File access to 2bit files"
+arch=(any)
+url="https://github.com/deeptools/py2bit"
+license=(MIT)
+depends=(python)
+makedepends=(python-setuptools python-setuptools-scm python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/p/py2bit/py2bit-$pkgver.tar.gz")
+sha256sums=('4972f85eb3844cdfba43eb54ab3c8349a0536e03dfd7db07ca8d3447285ad20c')
+
+build() {
+  cd py2bit-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd py2bit-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

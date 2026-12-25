@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-toon
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="TOON (Token-Oriented Object Notation) encoder/decoder for Python - Bidirectional JSON-to-TOON converter optimized for LLMs"
+arch=(any)
+url="https://github.com/xaviviro/python-toon"
+license=(MIT)
+depends=(python)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-wheel
+  python-setuptools
+  python-hatchling
+)
+options=('!strip')
+source=("python-toon::git+https://github.com/xaviviro/python-toon.git#tag=v$pkgver")
+sha256sums=('9ba162fd06e81506cdd1cacf8f132d9f026c6655db9b1cc6b0694156da73af58')
+
+build() {
+  cd python-toon
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd python-toon
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-toon/"
+}

@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=try-rs
+pkgver=1.7.17
+pkgrel=1
+pkgdesc="A blazing fast, Rust-based workspace manager for your temporary experiments"
+arch=(x86_64)
+url="https://github.com/tassiovirginio/try-rs"
+license=(MIT)
+depends=(libgcc)
+makedepends=(cargo)
+checkdepends=(git)
+source=("try-rs-$pkgver.tar.gz::https://github.com/tassiovirginio/try-rs/archive/v$pkgver.tar.gz")
+sha256sums=('67574410ebbb1f6dd8a2cc7426c387d45df35da1df9670873ce999dc6f71315d')
+
+prepare() {
+  cd "try-rs-$pkgver"
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  cd "try-rs-$pkgver"
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "try-rs-$pkgver"
+  cargo test --frozen --all-features -- --skip is_shell_integration_false_when_not_exists
+}
+
+package() {
+  cd "try-rs-$pkgver"
+  install -Dm755 target/release/try-rs -t "$pkgdir/usr/bin/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/try-rs/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/try-rs/"
+}

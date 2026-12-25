@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-soundfile
+pkgver=0.14.0
+pkgrel=1
+pkgdesc="A Python library to read and write audio files using libsndfile, CFFI and NumPy"
+arch=(any)
+url="https://github.com/bastibe/python-soundfile"
+license=(BSD-3-Clause)
+depends=(libsndfile python python-cffi python-numpy python-typing_extensions)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/s/soundfile/soundfile-$pkgver.tar.gz")
+sha256sums=('ba1c1a2d618bca5c406647c83b89f07cc8810fa506a50622a6993ba130c1de11')
+
+build() {
+  cd soundfile-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd soundfile-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

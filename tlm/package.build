@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=tlm
+pkgver=1.2
+pkgrel=1
+pkgdesc="Local CLI Copilot, powered by Ollama."
+arch=(x86_64)
+url="https://github.com/yusufcanb/tlm"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(go)
+optdepends=('ollama: ollama required, can be on another machine.')
+source=("tlm-$pkgver.tar.gz::https://github.com/yusufcanb/tlm/archive/refs/tags/$pkgver.tar.gz")
+b2sums=('cdda98e357b692c8ded58b107d1ca2c13be0b65d91d22069fbfeac7bb11b2afe888d4a6b2d024a0e5b4119c424fce868548049c3dd4d5a6ba6f4896b1072743b')
+
+prepare() {
+  cd "tlm-$pkgver"
+  mkdir -p build/
+  go mod download -modcacherw
+}
+
+build() {
+  cd "tlm-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o build .
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "tlm-$pkgver"
+  go test .
+}
+
+package() {
+  cd "tlm-$pkgver"
+  install -Dm755 build/tlm "$pkgdir/usr/bin/tlm"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/tlm/LICENSE"
+}

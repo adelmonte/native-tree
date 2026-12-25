@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-sphinx-click
+pkgver=6.2.0
+pkgrel=1
+pkgdesc="Sphinx plugin to automatically document click-based applications"
+arch=(any)
+url="https://github.com/click-contrib/sphinx-click"
+license=(MIT)
+depends=(python python-click python-docutils python-sphinx)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/s/sphinx-click/sphinx_click-$pkgver.tar.gz")
+sha256sums=('fc78b4154a4e5159462e36de55b8643747da6cda86b3b52a8bb62289e603776c')
+
+build() {
+  cd sphinx_click-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd sphinx_click-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

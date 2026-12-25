@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=zenoh-backend-influxdb
+pkgver=1.10.2
+pkgrel=1
+pkgdesc="Backend and Storages for zenoh using InfluxDB"
+arch=(x86_64)
+url="https://github.com/eclipse-zenoh/zenoh-backend-influxdb"
+license=(EPL-2.0 Apache-2.0)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/eclipse-zenoh/zenoh-backend-influxdb.git#commit=fb7542b3fcd5c1b102d15b453c0742b4eccc7d2e")
+sha256sums=('SKIP')
+
+prepare() {
+  cd zenoh-backend-influxdb
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd zenoh-backend-influxdb
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd zenoh-backend-influxdb
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

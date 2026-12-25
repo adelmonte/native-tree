@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-deprecation
+pkgver=2.1.0
+pkgrel=1
+pkgdesc="A library to handle automated deprecations"
+arch=(any)
+url="https://deprecation.readthedocs.io"
+license=(Apache-2.0)
+depends=(python python-packaging)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/d/deprecation/deprecation-$pkgver.tar.gz")
+sha256sums=('72b3bde64e5d778694b0cf68178aed03d15e15477116add3fb773e581f9518ff')
+
+build() {
+  cd deprecation-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd deprecation-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

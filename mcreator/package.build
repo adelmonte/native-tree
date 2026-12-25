@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=mcreator
+pkgver=2026.2.33518
+pkgrel=1
+pkgdesc="Make Minecraft Java Edition mods, Bedrock Edition Add-Ons, and data packs using visual graphical programming or integrated IDE"
+arch=(x86_64)
+url="https://mcreator.net"
+license=(GPL-3.0-or-later)
+depends=(glibc 'java-runtime=21')
+noextract=(mcreator-2026.2.33518.tar.gz)
+source=(
+  "mcreator-$pkgver.tar.gz::https://github.com/mcreator/mcreator/releases/download/$pkgver/MCreator.2026.2.Linux.64bit.tar.gz"
+  "mcreator.desktop"
+)
+b2sums=(
+  '337d58b2253905c2ea0b27fd8fa12562a20855af3bcdf46db2c7749950f5e9b46de27ca755bd6926138f22b86d4722f4a6a28ed86a320a58f45bbba9812710b8'
+  '2b4e768ca211028c411af60d0c308cc50e4cc4514e4435aa956ed9830a2e9452e5e35931ff808bb0b136fb6f6168ccdbe622b28a87d55f2edfb3d2c2a73006dd'
+)
+
+prepare() {
+  mkdir -p "mcreator-$pkgver/"
+  bsdtar -xpf "mcreator-$pkgver.tar.gz" --strip-components=1 -C "mcreator-$pkgver/"
+  cd "mcreator-$pkgver/"
+  printf '%s\n' '#!/bin/sh' 'export CLASSPATH="./mcreator/lib/mcreator.jar:./lib/*"' '' \
+    'cd /opt/mcreator/' \
+    "\"\$(find /usr/lib/jvm/ -maxdepth 1 -name '*21*' -type d -print -quit)/bin/java\" --add-opens=java.base/java.lang=ALL-UNNAMED net.mcreator.Launcher \"\$1\"" \
+    > mcreator.sh
+  cp "$srcdir/mcreator.desktop" mcreator.desktop
+  rm -rf jdk/
+}
+
+package() {
+  install -d "$pkgdir/opt/mcreator/"
+  cp -a "mcreator-$pkgver/." "$pkgdir/opt/mcreator/"
+  chmod 755 "$pkgdir/opt/mcreator/mcreator.sh"
+  install -d "$pkgdir/usr/bin/"
+  ln -s /opt/mcreator/mcreator.sh "$pkgdir/usr/bin/mcreator"
+  install -d "$pkgdir/usr/share/applications/"
+  ln -s /opt/mcreator/mcreator.desktop "$pkgdir/usr/share/applications/mcreator.desktop"
+  install -d "$pkgdir/usr/share/icons/"
+  ln -s /opt/mcreator/icon.png "$pkgdir/usr/share/icons/mcreator.png"
+}

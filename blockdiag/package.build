@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=blockdiag
+pkgver=3.4.3
+pkgrel=1
+pkgdesc="Generate block-diagram images from text files"
+arch=(any)
+url="https://github.com/yuzutech/blockdiag"
+license=(Apache-2.0)
+depends=(python python-funcparserlib python-pillow python-webcolors)
+makedepends=(python-setuptools python-build python-installer python-wheel)
+checkdepends=(python-docutils python-pytest python-reportlab)
+optdepends=('python-reportlab: for PDF export' 'python-docutils: for RST parser')
+source=("https://github.com/yuzutech/blockdiag/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('6738a82e27afa5180215f29c677834dc1b944baa347ec989bdff5ccc3b5307cc')
+
+build() {
+  cd "blockdiag-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "blockdiag-$pkgver"
+  PYTHONDONTWRITEBYTECODE=1 pytest
+}
+
+package() {
+  cd "blockdiag-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 {CHANGES,README}.rst -t "$pkgdir/usr/share/doc/blockdiag"
+  install -Dm644 blockdiag.1 -t "$pkgdir/usr/share/man/man1/"
+}

@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=moria
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="IoT firmware identification and extraction"
+arch=(x86_64)
+url="https://github.com/nmatt0/moria"
+license=(MIT)
+depends=(glibc zlib xz lz4 zstd)
+makedepends=(cmake git)
+source=("git+https://github.com/nmatt0/moria.git#commit=c5a71ba1d393cbfc2467d793a87b31b43a23cb54")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S moria \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

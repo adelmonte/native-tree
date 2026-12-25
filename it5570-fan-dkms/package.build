@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=it5570-fan-dkms
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="hwmon driver for ITE IT5570 EC fan control (DKMS)"
+arch=(x86_64)
+url="https://github.com/passiveEndeavour/it5570-fan"
+license=(GPL-2.0-only)
+depends=(dkms)
+optdepends=(
+  'linux-headers: build for the stock Arch kernel'
+  'linux-cachyos-headers: build for the CachyOS kernel'
+  'linux-zen-headers: build for the Zen kernel'
+)
+source=("it5570-fan-dkms-$pkgver.tar.gz::https://github.com/passiveEndeavour/it5570-fan/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('58613116132613be851e368bbc01674ea8380c646d776917eaad4d0305c1bfa89f405347ce17c4f0fa7dadaf6cfae45925054bb5a9a4a0fbf73bc141966fc40f')
+
+package() {
+  install -d "$pkgdir/usr/src/it5570-fan-$pkgver"
+  install -Dm644 "it5570-fan-$pkgver/it5570_fan.c" -t "$pkgdir/usr/src/it5570-fan-$pkgver/"
+  install -Dm644 "it5570-fan-$pkgver/Makefile" -t "$pkgdir/usr/src/it5570-fan-$pkgver/"
+  install -Dm644 "it5570-fan-$pkgver/dkms.conf" -t "$pkgdir/usr/src/it5570-fan-$pkgver/"
+  sed -e "s/@PKGVER@/$pkgver/g" -i "$pkgdir/usr/src/it5570-fan-$pkgver/dkms.conf"
+  install -Dm644 "it5570-fan-$pkgver/it5570_fan.conf" "$pkgdir/usr/lib/modules-load.d/it5570_fan.conf"
+}

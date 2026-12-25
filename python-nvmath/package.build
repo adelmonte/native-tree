@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=python-nvmath
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="NVIDIA Math Libraries for Python"
+arch=(x86_64)
+url="https://github.com/NVIDIA/nvmath-python"
+license=(Apache-2.0)
+depends=(
+  glibc
+  libgcc
+  libstdc++
+  python
+  python-cuda-bindings
+  python-cuda-core
+  python-cuda-pathfinder
+  python-llvmlite
+  python-mpi4py
+  python-numba
+  python-numba-cuda
+  python-numpy
+)
+makedepends=(
+  cuda
+  cython
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+  git
+)
+source=("git+https://github.com/NVIDIA/nvmath-python.git#commit=81f91fc1050f05521707a500f7320d93f872b4cd")
+sha256sums=('SKIP')
+
+build() {
+  cd nvmath-python
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd nvmath-python
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

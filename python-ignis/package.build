@@ -1,0 +1,52 @@
+# Maintainer: adelmonte
+
+pkgname=python-ignis
+pkgver=0.5.1
+pkgrel=1
+pkgdesc="A widget framework for building desktop shells, written and configurable in Python"
+arch=(x86_64)
+url="https://github.com/ignis-sh/ignis"
+license=(LGPL-2.1-or-later)
+depends=(
+  python
+  glib2
+  glib2-devel
+  gtk4
+  gtk4-layer-shell
+  libpulse
+  python-cairo
+  python-gobject
+  python-click
+  python-loguru
+)
+makedepends=(
+  gobject-introspection
+  meson
+  meson-python
+  python-build
+  python-installer
+  python-wheel
+)
+optdepends=(
+  'gst-plugin-pipewire: required for recorder service'
+  'gst-plugins-good: required for recorder service'
+  'gst-plugins-ugly: required for recorder service'
+  'networkmanager: required for network service'
+  'dart-sass: SASS/SCSS compilation support'
+  'upower: required for UPower Service'
+  'gnome-bluetooth-3.0: required for Bluetooth Service'
+)
+provides=(ignis)
+conflicts=(ignis)
+source=("ignis-v$pkgver.tar.gz::https://github.com/ignis-sh/ignis/releases/download/v$pkgver/ignis-v$pkgver.tar.gz")
+sha256sums=('3ea240440584f336a31874f79a1e76e3a9f18651ff2ecaac7dab54807c1fd371')
+
+build() {
+  cd ignis
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd ignis
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

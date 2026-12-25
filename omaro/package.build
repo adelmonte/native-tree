@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=omaro
+pkgver=0.1.6
+pkgrel=1
+pkgdesc="TUI for lobste.rs. Browse posts and comments from the comfort of your terminal"
+arch=(x86_64)
+url="https://github.com/rolv-apneseth/omaro"
+license=(AGPL-3.0-only)
+depends=(gcc-libs glibc openssl)
+makedepends=(cargo)
+options=('!lto')
+source=("omaro-$pkgver.tar.gz::https://github.com/rolv-apneseth/omaro/archive/v$pkgver.tar.gz")
+sha512sums=('d40c1de40e3d95f5951131f58054c670d0232e0631be264de1b631b674c937950ca609d6d910bddd3667a9af26894535f57893cb3aedc39be904e56ce70f3bc4')
+
+prepare() {
+  cd "omaro-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "omaro-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --release --frozen
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "omaro-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "omaro-$pkgver"
+  install -Dm755 target/release/omaro -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/omaro"
+}

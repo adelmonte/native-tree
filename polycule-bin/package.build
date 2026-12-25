@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=polycule-bin
+pkgver=0.3.4
+pkgrel=1
+pkgdesc="A geeky and efficient [matrix] client for power users."
+arch=(x86_64)
+url="https://polycule.im"
+license=(EUPL-1.2)
+depends=(dbus gtk3 jsoncpp libnotify libsecret mimalloc mpv openssl xdg-user-dirs)
+provides=('polycule=0.3.4')
+conflicts=(polycule)
+source=(
+  "https://gitlab.com/polycule_client/polycule/-/jobs/artifacts/v$pkgver/download?job=build%3Alinux%3Ax86_64"
+  "https://gitlab.com/polycule_client/polycule/-/archive/v$pkgver/polycule-v$pkgver.tar.gz"
+)
+sha256sums=(
+  'b5f587e6253872abb3b95e34304af085591dc889b37ac41a74ebd187049490af'
+  'cd452a14ef7843aaba8e80d627bfdcdd120ab1396ece7dbb9f895da3ed754dd5'
+)
+
+package() {
+  install -Dm644 "$srcdir/polycule-v$pkgver/linux/business.braid.polycule.desktop" \
+    "$pkgdir/usr/share/applications/business.braid.polycule.desktop"
+  install -Dm644 "$srcdir/polycule-v$pkgver/linux/business.braid.polycule-daemon.desktop" \
+    "$pkgdir/etc/xdg/autostart/business.braid.polycule-daemon.desktop"
+  install -Dm644 "$srcdir/polycule-v$pkgver/linux/business.braid.polycule.service" \
+    "$pkgdir/usr/share/dbus-1/services/business.braid.polycule.service"
+  install -Dm644 "$srcdir/polycule-v$pkgver/linux/business.braid.polycule.metainfo.xml" \
+    "$pkgdir/usr/share/metainfo/business.braid.polycule.metainfo.xml"
+  install -Dm644 "$srcdir/polycule-v$pkgver/LICENSE" "$pkgdir/usr/share/licenses/polycule/COPYING"
+  ln -s /usr/lib/polycule/data/flutter_assets/NOTICES.Z "$pkgdir/usr/share/licenses/polycule/NOTICES.Z"
+  install -Dm644 "$srcdir/polycule-v$pkgver/assets/logo/logo-circle.svg" \
+    "$pkgdir/usr/share/pixmaps/business.braid.polycule.svg"
+  install -Dm644 "$srcdir/polycule-v$pkgver/assets/logo/logo-circle.svg" \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/business.braid.polycule.svg"
+  cd "polycule-v$pkgver-amd64"
+  install -d "$pkgdir/opt/polycule"
+  install -Dm755 polycule -t "$pkgdir/opt/polycule/"
+  cp -r lib "$pkgdir/opt/polycule/"
+  cp -r data "$pkgdir/opt/polycule/"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/polycule/polycule "$pkgdir/usr/bin/polycule"
+}

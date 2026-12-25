@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=namespace-cli
+pkgver=0.0.602
+pkgrel=1
+pkgdesc="Command line interface for the Namespaces platform"
+arch=(x86_64)
+url="https://github.com/namespacelabs/foundation"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/namespacelabs/foundation.git#commit=36342e27d9824c0e23b63b761991ca2951e5fb8d")
+sha256sums=('SKIP')
+
+prepare() {
+  cd foundation
+  go mod download -modcacherw
+}
+
+build() {
+  cd foundation
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X namespacelabs.dev/foundation/internal/cli/version.Tag=v$pkgver" -o bin.out/ ./cmd/nsc ./cmd/ns ./cmd/docker-credential-nsc
+}
+
+package() {
+  cd foundation
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

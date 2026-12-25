@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=python-pdb2pqr
+pkgver=3.7.1
+pkgrel=1
+pkgdesc="Automates many of the common tasks of preparing structures for continuum solvation calculations as well as many other types of biomolecular structure modeling, analysis, and simulation."
+arch=(any)
+url="http://pypi.python.org/pypi/"
+license=(BSD-3-Clause)
+depends=(
+  'python>=3.10'
+  python-mmcif-pdbx
+  python-numpy
+  python-propka
+  python-requests
+  python-docutils
+  python-typing_extensions
+)
+makedepends=(python-build python-hatchling python-installer)
+checkdepends=(
+  python-ruff
+  python-coverage
+  'python-pandas>=1.0'
+  python-pytest
+  python-testfixtures
+  python-sphinx
+  python-sphinx_rtd_theme
+)
+options=('!emptydirs')
+source=("https://files.pythonhosted.org/packages/source/p/pdb2pqr/pdb2pqr-$pkgver.tar.gz")
+sha256sums=('05b5c464022a3ad11c9597c6fc7f70c56061c4669b1497a51958da90d959152f')
+
+build() {
+  cd "pdb2pqr-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "pdb2pqr-$pkgver"
+  PYTHONPATH="$PWD" pytest
+}
+
+package() {
+  cd "pdb2pqr-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

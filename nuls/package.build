@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=nuls
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="NuShell-inspired ls with colorful table output, human-readable sizes, and recency-aware timestamps"
+arch=(x86_64)
+url="https://github.com/cesarferreira/nuls"
+license=(MIT)
+depends=(glibc gcc-libs)
+makedepends=(rust)
+source=("nuls-$pkgver.crate::https://crates.io/api/v1/crates/nuls/$pkgver/download")
+sha256sums=('24fb69fbb3ca465f6e051d36c75867f9fbe3e358eedb931fcb65125e4946e08e')
+
+prepare() {
+  cd "nuls-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "nuls-$pkgver"
+  RUSTFLAGS=--remap-path-prefix="$PWD=/build/" cargo build --offline --release --locked
+}
+
+package() {
+  cd "nuls-$pkgver"
+  install -Dm755 target/release/nuls "$pkgdir/usr/bin/nuls"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/nuls/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/nuls/LICENSE"
+}

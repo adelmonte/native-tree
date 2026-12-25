@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-help2man
+pkgver=0.0.9
+pkgrel=1
+pkgdesc="Convert --help and --version to man page"
+arch=(any)
+url="https://github.com/Freed-Wu/help2man"
+license=(GPL-3.0-only)
+depends=(python python-jinja)
+makedepends=(
+  python-setuptools-scm
+  python-shtab
+  python-tomli
+  git
+  python-build
+  python-installer
+)
+source=("git+https://github.com/Freed-Wu/help2man.git#commit=c9a0765ff0a3f6c7e49de494c5802e76d245be3d")
+sha256sums=('SKIP')
+
+build() {
+  cd help2man
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd help2man
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-mixlib-shellout
+pkgver=3.4.14
+pkgrel=1
+pkgdesc="Run external commands on Unix"
+arch=(any)
+url="https://github.com/chef/mixlib-shellout"
+license=(Apache-2.0)
+depends=(ruby ruby-chef-utils)
+makedepends=(git ruby-rake ruby-rdoc)
+options=('!emptydirs')
+source=("git+https://github.com/chef/mixlib-shellout.git#commit=c6618119b7e0c4ebf9a81ca1f933c0a177fee04c")
+sha256sums=('SKIP')
+
+build() {
+  cd mixlib-shellout
+  gem build mixlib-shellout-universal-mingw-ucrt.gemspec
+}
+
+package() {
+  cd mixlib-shellout
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin ./*.gem
+  rm "$pkgdir$gems/cache/"*.gem
+  install -Dm644 COPYRIGHT.md LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

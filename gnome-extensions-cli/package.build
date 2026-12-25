@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=gnome-extensions-cli
+pkgver=0.11.0
+pkgrel=1
+pkgdesc="Command line tool to manage your GNOME Shell extensions"
+arch=(any)
+url="https://github.com/essembeh/gnome-extensions-cli"
+license=(Apache-2.0)
+depends=(
+  python-colorama
+  python-gobject
+  python-packaging
+  python-pydantic
+  python-requests
+  python-tqdm
+)
+makedepends=(python-build python-installer python-poetry-core python-wheel)
+optdepends=('python-dbus: communicate with GNOME Shell directly')
+source=("gnome-extensions-cli-$pkgver.tar.gz::https://github.com/essembeh/gnome-extensions-cli/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('b7bc9c630813cd878a2a475312158e4bc474254950bafd385f525f13211550a1')
+
+build() {
+  cd "gnome-extensions-cli-$pkgver"
+  GIT_DIR=. python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "gnome-extensions-cli-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

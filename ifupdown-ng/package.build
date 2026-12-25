@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=ifupdown-ng
+pkgver=0.13.0
+pkgrel=1
+pkgdesc="Flexible ifup/ifdown implementation"
+arch=(x86_64)
+url="https://github.com/ifupdown-ng/ifupdown-ng"
+license=(custom)
+depends=(libbsd)
+makedepends=(scdoc)
+optdepends=(
+  'sh: use default executors'
+  'dhcpcd: DHCP support'
+  'dhclient: DHCP support'
+  'wpa_supplicant: Wi-Fi support'
+  'bridge-utils: ethernet bridge support'
+  'ppp: Point-to-Point Protocol support'
+  'ethtool: ethtool support'
+  'wireguard-tools: WireGuard VPN support'
+  'batctl: B.A.T.M.A.N. support'
+)
+source=("ifupdown-ng-$pkgver.tar.gz::https://github.com/ifupdown-ng/ifupdown-ng/archive/refs/tags/ifupdown-ng-$pkgver.tar.gz")
+sha256sums=('9efc4c47d0baa9611fccfc428862d7da94a96ac7769efc4a7935a106ac5d3896')
+
+prepare() {
+  cd "ifupdown-ng-ifupdown-ng-$pkgver"
+  for patch in "$srcdir/"*.patch; do
+    patch -Np1 -i "$patch"
+  done
+}
+
+build() {
+  cd "ifupdown-ng-ifupdown-ng-$pkgver"
+  make EXECUTOR_PATH=/usr/lib/ifupdown-ng LIBBSD_CFLAGS="$(pkg-config --cflags libbsd-overlay)" \
+    LIBBSD_LIBS="$(pkg-config --cflags --libs libbsd-overlay)" all docs
+}
+
+package() {
+  cd "ifupdown-ng-ifupdown-ng-$pkgver"
+  make DESTDIR="$pkgdir" SBINDIR=/usr/bin EXECUTOR_PATH=/usr/lib/ifupdown-ng install install_docs
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/ifupdown-ng"
+  install -Dm755 dist/debian/networking "$pkgdir/usr/share/ifupdown-ng/sbin/networking"
+  install -Dm644 dist/debian/networking.default "$pkgdir/etc/default/ifupdown-ng"
+}

@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-doc8
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="Style checker for Sphinx (or other) RST documentation"
+arch=(any)
+url="https://github.com/pycqa/doc8"
+license=(Apache-2.0)
+depends=(
+  python
+  python-pbr
+  python-docutils
+  python-chardet
+  python-stevedore
+  python-restructuredtext_lint
+  python-pygments
+)
+makedepends=(python-setuptools-scm python-wheel python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/d/doc8/doc8-$pkgver.tar.gz")
+sha256sums=('1267ad32758971fbcf991442417a3935c7bc9e52550e73622e0e56ba55ea1d40')
+
+build() {
+  cd doc8-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd doc8-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

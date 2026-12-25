@@ -1,0 +1,52 @@
+# Maintainer: adelmonte
+
+pkgname=nprobe-bin
+pkgver=10.9.250930
+pkgrel=1
+pkgdesc="Web-based traffic monitoring"
+arch=(x86_64)
+url="https://www.ntop.org/"
+license=(GPL3)
+depends=(hiredis libcap libmariadbclient libmaxminddb rrdtool sqlite zeromq)
+makedepends=(binutils)
+provides=(nprobe)
+conflicts=(nprobe nprobe-git)
+options=('!strip')
+source=(
+  "https://packages.ntop.org/apt/bookworm/x64/nprobe_$pkgver-8634_amd64.deb"
+  "https://packages.ntop.org/apt/bookworm/x64/nprobes_$pkgver-8634_amd64.deb"
+  "https://packages.ntop.org/apt/bookworm/x64/nprobe-dev_$pkgver-8634_amd64.deb"
+)
+b2sums=(
+  'c9e1fe308de70ab614239851e2e78a3a8ab7f039d7afda21bf106ca0753001789ab512ae79a9610664a5f472952facfda76db5898839fd72470dfd5ae38a5d95'
+  '618141c69810281e53fee57fa77df73cfbe4b7b204aa49c6e53ebb24be93519e7a8998aff41ed7f644d48db4e12a574d958b5473e55e877e0f6657d84ec85a44'
+  '3e702660ed9bd29e3fc3f6d8935508c94b17ca70c0fbbf3890ae3ab9721afba18c5ae99408528a4e874c54e659e76ef818c347384032b014a76ad8497423a928'
+)
+
+prepare() {
+  mkdir -p "$srcdir/nprobe_10.9_250930_8634_amd64"
+  cd "$srcdir/nprobe_10.9_250930_8634_amd64/"
+  ar -x "$srcdir/../nprobe_$pkgver-8634_amd64.deb"
+  tar -xf data.tar.xz
+  rm control.tar.xz data.tar.xz debian-binary
+  mkdir -p "$srcdir/nprobes_10.9_250930_8634_amd64"
+  cd "$srcdir/nprobes_10.9_250930_8634_amd64/"
+  ar -x "$srcdir/../nprobes_$pkgver-8634_amd64.deb"
+  tar -xf data.tar.xz
+  rm control.tar.xz data.tar.xz debian-binary
+  mkdir -p "$srcdir/nprobe-dev_10.9_250930_8634_amd64"
+  cd "$srcdir/nprobe-dev_10.9_250930_8634_amd64/"
+  ar -x "$srcdir/../nprobe-dev_$pkgver-8634_amd64.deb"
+  tar -xf data.tar.xz
+  rm control.tar.xz data.tar.xz debian-binary
+}
+
+package() {
+  cd nprobe_10.9_250930_8634_amd64/
+  cp -r usr "$pkgdir"
+  cp -r etc "$pkgdir"
+  cd "$srcdir/nprobes_10.9_250930_8634_amd64/"
+  cp -r usr "$pkgdir"
+  cd "$srcdir/nprobe-dev_10.9_250930_8634_amd64/"
+  cp -r usr "$pkgdir"
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-id
+pkgver=1.6.1
+pkgrel=1
+pkgdesc="A tool for generating OIDC identities"
+arch=(any)
+url="https://github.com/di/id"
+license=(Apache-2.0)
+depends=(python python-urllib3)
+makedepends=(python-build python-flit-core python-installer)
+source=("https://files.pythonhosted.org/packages/source/i/id/id-$pkgver.tar.gz")
+sha256sums=('d0732d624fb46fd4e7bc4e5152f00214450953b9e772c182c1c22964def1a069')
+
+build() {
+  cd id-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd id-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

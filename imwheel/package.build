@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+# Written without the patches others build it with: a build that fails may want one.
+
+pkgname=imwheel
+pkgver=1.0.0pre12
+pkgrel=1
+pkgdesc="Mouse wheel configuration tool for XFree86/Xorg"
+arch=(x86_64)
+url="http://imwheel.sourceforge.net"
+license=(GPL)
+depends=(libxtst libxmu)
+backup=(etc/X11/imwheel/imwheelrc)
+source=("https://downloads.sourceforge.net/imwheel/imwheel-$pkgver.tar.gz")
+sha256sums=('2320ed019c95ca4d922968e1e1cbf0c075a914e865e3965d2bd694ca3d57cfe3')
+
+build() {
+  cd imwheel-$pkgver
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd imwheel-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=libinput-no-gestures
+pkgver=1.29.0
+pkgrel=1
+pkgdesc="Input device management and event handling library - patched to remove gestures"
+arch=(x86_64)
+url="https://gitlab.freedesktop.org/libinput/libinput"
+license=(MIT)
+choices=('doc: its documentation')
+depends=(mtdev libevdev libwacom libudev glibc)
+makedepends=(gtk4 meson wayland-protocols check $(pick doc gtk-doc))
+checkdepends=(python-pytest)
+optdepends=(
+  'gtk4: libinput debug-gui'
+  'python-pyudev: libinput measure'
+  'python-libevdev: libinput measure'
+  'python-yaml: used by various tools'
+)
+provides=(libinput)
+conflicts=(libinput)
+source=("https://gitlab.freedesktop.org/libinput/libinput/-/archive/$pkgver/libinput-$pkgver.tar.bz2")
+sha256sums=('7160c16c409c9ea4f7da9d91923ae0a92df7f3453a292bf684bed071acd7b4ff')
+
+build() {
+  sed -i 's/tp_gesture_are_gestures_enabled(tp)/false/g' "libinput-$pkgver/src/evdev-mt-touchpad-gestures.c"
+  buildbot-meson "libinput-$pkgver" build -D udev-dir=/usr/lib/udev -D $(pick doc documentation=true documentation=false)
+  meson configure build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  install -Dm644 "libinput-$pkgver/COPYING" "$pkgdir/usr/share/licenses/libinput/LICENSE"
+}

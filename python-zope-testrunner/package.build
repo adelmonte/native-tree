@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-zope-testrunner
+pkgver=8.4
+pkgrel=1
+pkgdesc="Zope testrunner script"
+arch=(any)
+url="https://github.com/zopefoundation/zope.testrunner"
+license=(ZPL-2.1)
+depends=(python python-zope-exceptions python-zope-interface)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/z/zope.testrunner/zope_testrunner-$pkgver.tar.gz")
+sha256sums=('42f5b99dd2e2f62f0993e7f28e689fa8be4f036a989e0fbfc3b3c8af2820d2ea')
+
+build() {
+  cd zope_testrunner-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd zope_testrunner-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 COPYRIGHT.rst LICENSE.md -t "$pkgdir/usr/share/licenses/$pkgname"
+}

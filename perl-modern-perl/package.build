@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=perl-modern-perl
+pkgver=1.20250607
+pkgrel=1
+pkgdesc="enable all of the features of Modern Perl with one import"
+arch=(any)
+url="https://metacpan.org/dist/Modern-Perl"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(perl-io 'perl>=5.10.0')
+makedepends=(perl-extutils-makemaker)
+checkdepends=(perl-pathtools perl-test-simple)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/C/CH/CHROMATIC/Modern-Perl-$pkgver.tar.gz")
+sha256sums=('38ed7eb7b91aeed153887483e49a9a807a2e8962ab227cc6fdb5ea4dc41df128')
+
+build() {
+  cd "Modern-Perl-$pkgver"
+  unset PERL_MM_OPT PERL5LIB PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  perl Makefile.PL NO_PACKLIST=1 NO_PERLLOCAL=1
+  make
+}
+
+check() {
+  export PERL_MM_USE_DEFAULT=1
+  cd "Modern-Perl-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  cd "Modern-Perl-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+}

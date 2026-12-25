@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=perl-datetime-hires
+pkgver=0.04
+pkgrel=1
+pkgdesc="Create DateTime objects with sub-second current time resolution"
+arch=(any)
+url="https://metacpan.org/dist/DateTime-HiRes"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(perl perl-datetime)
+options=('!emptydirs')
+source=("perl-datetime-hires-$pkgver.tar.gz::https://cpan.metacpan.org/authors/id/D/DR/DROLSKY/DateTime-HiRes-$pkgver.tar.gz")
+sha256sums=('1c23159332c30f9eba54b75e6692be4dea8052243eaff3026c9c90b8b64bc395')
+
+build() {
+  cd "DateTime-HiRes-$pkgver"
+  unset PERL_MM_OPT PERL5LIB PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  perl Makefile.PL NO_PACKLIST=1 NO_PERLLOCAL=1
+  make
+}
+
+check() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "DateTime-HiRes-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "DateTime-HiRes-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+}

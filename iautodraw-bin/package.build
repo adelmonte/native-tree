@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=iautodraw-bin
+pkgver=3.7.4
+pkgrel=1
+pkgdesc="IAutoDraw - 工业级智能图形绘制与设计软件 (官方二进制版)"
+arch=(x86_64)
+url="https://www.iautodraw.com/"
+license=(unknown)
+depends=(gtk3 nss alsa-lib libxss libxtst hicolor-icon-theme)
+makedepends=(binutils)
+optdepends=('libglvnd: 启用硬件加速图形渲染')
+provides=(iautodraw)
+conflicts=(iautodraw)
+options=('!strip')
+noextract=(iautodraw-bin-3.7.4-x86_64.deb)
+source=("iautodraw-bin-${pkgver}-x86_64.deb::https://www.iautodraw.com/static/version/IAuto_${pkgver}_amd64.deb")
+sha256sums=('f6f21efda827469fd52f58fc18d5d7b2f51a474462991e36741e24b768c1d6fc')
+
+prepare() {
+  ar x "iautodraw-bin-$pkgver-x86_64.deb"
+  tar -xf data.tar.*
+}
+
+package() {
+  cp -a usr "$pkgdir/"
+  if [[ -d opt ]]; then
+    cp -a opt "$pkgdir/"
+  fi
+  if [[ -f "$pkgdir/usr/share/applications/iauto.desktop" ]]; then
+    sed -i 's|^Exec=.*|Exec=/opt/IAuto/iauto --in-process-gpu %U|' \
+      "$pkgdir/usr/share/applications/iauto.desktop"
+  fi
+}

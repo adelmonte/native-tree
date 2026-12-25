@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=r-pics
+pkgver=2.51.0
+pkgrel=1
+pkgdesc="Probabilistic inference of ChIP-seq"
+arch=(x86_64)
+url="https://bioconductor.org/packages/PICS"
+license=(Artistic2.0)
+depends=(r r-genomicalignments r-genomicranges r-iranges r-rsamtools gsl)
+optdepends=(r-knitr r-parallel r-rtracklayer)
+source=("https://bioconductor.org/packages/release/bioc/src/contrib/PICS_$pkgver.tar.gz")
+sha256sums=('67375d83201f039629ea567c18a53e0e71a60aaa4ce74b9800491435458a90b9')
+
+prepare() {
+  cd PICS
+  sed -i src/segment.c -e 's|Calloc|R_Calloc|g' -e 's|Realloc|R_Realloc|g' -e 's|Free|R_Free|g'
+  cd "$srcdir"
+  tar -czf "PICS-$pkgver.tar.gz" PICS
+}
+
+build() {
+  R CMD INSTALL "PICS-$pkgver.tar.gz" -l "$srcdir"
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership PICS "$pkgdir/usr/lib/R/library"
+}

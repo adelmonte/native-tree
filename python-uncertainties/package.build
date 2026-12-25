@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-uncertainties
+pkgver=3.2.4
+pkgrel=1
+pkgdesc="Transparent calculations with uncertainties on the quantities involved (aka error propagation); fast calculation of derivatives."
+arch=(any)
+url="https://github.com/lmfit/uncertainties"
+license=(BSD-2-Clause)
+depends=(python)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+optdepends=('python-numpy: additional support for NumPy arrays and matrices')
+source=("https://files.pythonhosted.org/packages/source/u/uncertainties/uncertainties-$pkgver.tar.gz")
+sha256sums=('52ea797bffa4947be6b0bdbcf4b3886cd32960506e2d80102e02bc27f5c4bb69')
+
+build() {
+  cd uncertainties-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd uncertainties-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=cloudflare-ddns
+pkgver=1.18.0
+pkgrel=1
+pkgdesc="Dynamic DNS (DDNS) client for Cloudflare"
+arch=(x86_64)
+url="https://github.com/favonia/cloudflare-ddns"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/favonia/cloudflare-ddns.git#commit=b475e7a92849aa427452cb5b3cb8c352db75cffb")
+sha256sums=('SKIP')
+
+prepare() {
+  cd cloudflare-ddns
+  go mod download -modcacherw
+}
+
+build() {
+  cd cloudflare-ddns
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./cmd/ddns
+}
+
+package() {
+  cd cloudflare-ddns
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

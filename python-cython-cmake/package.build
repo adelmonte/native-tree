@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=python-cython-cmake
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="CMake helpers for building Cython modules"
+arch=(any)
+url="https://github.com/scikit-build/cython-cmake"
+license=(Apache-2.0)
+depends=(python)
+makedepends=(git python-build python-hatch-vcs python-hatchling python-installer)
+source=("https://files.pythonhosted.org/packages/source/c/cython-cmake/cython_cmake-$pkgver.tar.gz")
+sha256sums=('1f6091f8003daf121592601eecddb4c318189232d2d35adf968aa609653a0b4e')
+
+build() {
+  cd cython_cmake-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd cython_cmake-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

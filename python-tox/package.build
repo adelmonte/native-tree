@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=python-tox
+pkgver=4.33.0
+pkgrel=1
+pkgdesc="Python virtualenv management and testing tool"
+arch=(any)
+url="https://tox.readthedocs.io"
+license=(MIT)
+depends=(
+  python
+  python-cachetools
+  python-chardet
+  python-colorama
+  python-filelock
+  python-packaging
+  python-platformdirs
+  python-pluggy
+  python-pyproject-api
+  python-virtualenv
+)
+makedepends=(git python-build python-hatch-vcs python-hatchling python-installer)
+optdepends=(
+  'python-pytest: for pytest plugin to test tox and its plugins'
+  'python-pytest-mock: for pytest plugin to test tox and its plugins'
+  'python-re-assert: for pytest plugin to test tox and its plugins'
+)
+source=("https://files.pythonhosted.org/packages/source/t/tox/tox-$pkgver.tar.gz")
+sha256sums=('a29244bce3f514f94043e173366aa191c8cf0106ec8ddd18ba53f985acd73cc4')
+
+build() {
+  cd tox-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd tox-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=tuistash
+pkgver=0.7.3
+pkgrel=1
+pkgdesc="Terminal User Interface for Logstash"
+arch=(x86_64)
+url="https://github.com/edmocosta/tuistash"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/edmocosta/tuistash.git#commit=c3c2256a187e44f7dacd403707baaa9eb517eb70")
+sha256sums=('SKIP')
+
+prepare() {
+  cd tuistash
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd tuistash
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd tuistash
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=python-fieldcompare
+pkgver=0.7.1
+pkgrel=1
+pkgdesc="Read and compare numerical data against reference data using exact, fuzzy or custom comparison operations"
+arch=(any)
+url="https://gitlab.com/dglaeser/fieldcompare"
+license=(GPL-3.0-or-later)
+depends=(python-numpy python-colorama)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=('python-meshio: for a large number of further mesh file formats support')
+source=("https://gitlab.com/dglaeser/fieldcompare/-/archive/$pkgver/fieldcompare-$pkgver.tar.gz")
+sha512sums=('c7211b28a896db78b2f82232a2db60bb921541b9103935681a97c6dc82b2442401fc27f23be6522d27bf76d391909371145f799b04927d5ba399b15de40f7daf')
+
+build() {
+  cd "fieldcompare-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "fieldcompare-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSES/GPL-3.0-or-later.txt -t "$pkgdir/usr/share/licenses/python-fieldcompare"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/python-fieldcompare"
+}

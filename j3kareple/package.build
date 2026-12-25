@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=j3kareple
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Reple - wrapper for your repl"
+arch=(x86_64)
+url="https://github.com/j3ka/reple"
+license=(GPL3)
+depends=(glibc)
+makedepends=(go)
+provides=(reple)
+source=("reple-$pkgver.tar.gz::https://github.com/j3ka/reple/archive/refs/tags/v$pkgver.tar.gz")
+sha512sums=('9fe8e61bab8342b3bc0c6300f9fe005fbd23194ee46a97a90f6caf4f85d872be3b57816c6d56f0a86b54946cfaa9be30be040e582a169ccf07039fcd929aa746')
+
+prepare() {
+  cd "reple-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "reple-$pkgver"
+  GOPATH="$srcdir/build" go build -buildmode=pie -ldflags \
+    -linkmode="external -extldflags \"$LDFLAGS\"" -modcacherw -trimpath
+}
+
+package() {
+  install -Dm755 "reple-$pkgver/reple" "$pkgdir/usr/bin/reple"
+}

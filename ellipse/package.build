@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=ellipse
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="Command that truncates and ellipses strings in a human-friendly way"
+arch=(x86_64)
+url="https://crates.io/crates/ellipse-bin"
+license=(GPL-3.0-only)
+depends=(libgcc)
+makedepends=(cargo cargo-auditable)
+source=("ellipse-bin-$pkgver.tar.gz::https://static.crates.io/crates/ellipse-bin/$pkgver/download")
+sha512sums=('885d585413b8da7b33e8c177153ee00c87aeff0ac1a840f5275f2f0d0b629b3598b4d755af38eaa955018e71f716adb9b877f31880a231d8a8b9ec2791671816')
+
+prepare() {
+  cd "ellipse-bin-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "ellipse-bin-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export CFLAGS=' -ffat-lto-objects'
+  cargo auditable build --frozen --release
+}
+
+package() {
+  cd "ellipse-bin-$pkgver"
+  install -Dm755 target/release/ellipse -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/ellipse/"
+}

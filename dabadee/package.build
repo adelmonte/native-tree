@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=dabadee
+pkgver=2.0.1
+pkgrel=1
+pkgdesc="DaBaDee is a simple deduplication tool/storage for files. It uses SHA256* to hash the files and store them in the storage, replacing the original path with a hardlink to the storage location."
+arch=(any)
+url="https://github.com/mirkobrombin/DaBaDee"
+license=(Apache-2.0)
+source=(
+  "dabadee_$pkgver::https://github.com/mirkobrombin/DaBaDee/releases/download/v$pkgver/dabadee"
+  "LICENSE_$pkgver::https://raw.githubusercontent.com/mirkobrombin/DaBaDee/v$pkgver//LICENSE"
+  "README_$pkgver::https://raw.githubusercontent.com/mirkobrombin/DaBaDee/v$pkgver//README.md"
+)
+sha256sums=(
+  'b98a01d361f5d22440131d70b49fadc02141951f7007b1c268c72ce4c4c9976b'
+  'c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4'
+  '2073cf33372add347c4cd0c4223624e0db3751112b0bdee86d91fb16a214c40a'
+)
+
+build() {
+  chmod +x "dabadee_$pkgver"
+  "./dabadee_$pkgver" completion bash > dabadee.bash
+  "./dabadee_$pkgver" completion zsh > dabadee.zsh
+  "./dabadee_$pkgver" completion fish > dabadee.fish
+}
+
+package() {
+  install -Dm755 "./dabadee_$pkgver" "$pkgdir/usr/bin/dabadee"
+  install -Dm644 "$srcdir/dabadee.bash" "$pkgdir/usr/share/bash-completion/completions/dabadee"
+  install -Dm644 "$srcdir/dabadee.zsh" "$pkgdir/usr/share/zsh/site-functions/_dabadee"
+  install -Dm644 "$srcdir/dabadee.fish" "$pkgdir/usr/share/fish/vendor_completions.d/dabadee.fish"
+  install -Dm644 "$srcdir/LICENSE_$pkgver" "$pkgdir/usr/share/licenses/dabadee/LICENSE"
+  install -Dm644 "$srcdir/README_$pkgver" "$pkgdir/usr/share/doc/dabadee/README.md"
+}

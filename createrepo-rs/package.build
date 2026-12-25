@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=createrepo-rs
+pkgver=0.1.8
+pkgrel=1
+pkgdesc="Pure Rust RPM repository metadata generator — dnf/yum-compatible, zero FFI, single static binary"
+arch=(x86_64)
+url="https://github.com/jamesarch/createrepo_rs"
+license=(GPL-2.0-or-later)
+makedepends=(cargo 'rust>=1.76')
+source=("createrepo-rs-$pkgver.tar.gz::https://github.com/jamesarch/createrepo_rs/archive/v$pkgver.tar.gz")
+sha256sums=('9f93784bf1d9504827c17009288f1f122e81a5975e651102405e0985be401f14')
+
+prepare() {
+  cd "createrepo_rs-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "createrepo_rs-$pkgver"
+  cargo build --offline --release
+}
+
+check() {
+  cd "createrepo_rs-$pkgver"
+  cargo test --offline --release
+}
+
+package() {
+  cd "createrepo_rs-$pkgver"
+  install -Dm755 target/release/createrepo_rs "$pkgdir/usr/bin/createrepo_rs"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/createrepo-rs/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/createrepo-rs/README.md"
+  install -Dm644 README_zh.md "$pkgdir/usr/share/doc/createrepo-rs/README_zh.md"
+}

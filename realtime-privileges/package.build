@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=realtime-privileges
+pkgver=5
+pkgrel=1
+pkgdesc="Realtime privileges for users"
+arch=(any)
+url="https://wiki.linuxfoundation.org/realtime/start"
+license=(0BSD)
+groups=(
+  pro-audio
+  realtime
+)
+install=$pkgname.install
+source=(
+  99-$pkgname.conf
+  'sysusers-realtime-privileges.conf'
+  40-$pkgname.rules
+  LICENSE
+)
+sha512sums=('10bba7242c27850287aeea5084ab54e6e71343672f611a047266bded0e3e0ab8d7cfb0eb3bc3e39c3625b0e49520605b038b640c342247a28f09c5c850182183'
+            '9f8d104184b6d0470e64c48f1a4f5b791a71045b132e6fcc2a7d8feb6c9bb6e56cbe59e2d85b54c3ed495c77699705d0d6ccd1a2f0d28aded2be7d1cc74d4e39'
+            '349b432f17f3b5ee061d21eddb75f5b424c5eca913053a68f4f959a418fc5dca9198b7cc9141869540ec8f6f1fa928452fca9993c8f2200c8fbda2b65a25f0ad'
+            'a33658d9271e5c537ccd41bf540b463ad2a5eca4a060c80486ff42a736f0aa042d10436e7177c34d792177cb11285243dee1f31c4df54fb0bfaabbc306406930')
+b2sums=('ba49871609d0b8230be942a65d2c90277c1d6f398a3d6abc7a60a6f4e3141c3f9803608fd4af82368a5386ea3c7c233b7f5d36cc76999be62ba4c21381df8ddd'
+        '48113ee70bd9300d3f5c10a2c0f1ae2f40ce6289af782039a45697fb289fe403c930538d579947a7b4793ffab903274802b1032ebde04136fee77e839481fc34'
+        '20dd3aa81d2c940b08091fc46199e98b8d5362e4b802ff1ce90f3d20554e9ad1c270228044407d5444ecbad960e9c8de29ff1ff7fe5652d875e8b1210a3db182'
+        'a29664104e1ee73ca0aee1d633e9095d92a57c92787f8d8740bdb7211ba3205782ed8677f539bdb8cae3dd75a3694be3132e185fa3fc4b3f401e1f88eb776101')
+
+package() {
+  # realtime group installed through sysusers.d
+  install -vDm 644 sysusers-$pkgname.conf "$pkgdir/usr/lib/sysusers.d/$pkgname.conf"
+  # limits for realtime group
+  install -vDm 644 99-$pkgname.conf -t "$pkgdir/etc/security/limits.d/"
+  # udev rules, giving access to devices for realtime group
+  install -vDm 644 40-$pkgname.rules -t "$pkgdir/usr/lib/udev/rules.d/"
+  install -vDm 644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

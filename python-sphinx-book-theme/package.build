@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-sphinx-book-theme
+pkgver=1.4.0
+pkgrel=1
+pkgdesc="A clean book theme for scientific explanations and documentation with Sphinx"
+arch=(any)
+url="https://github.com/executablebooks/sphinx-book-theme"
+license=(BSD-3-Clause)
+depends=(python python-docutils python-pydata-sphinx-theme python-sphinx)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-sphinx-theme-builder
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/s/sphinx-book-theme/sphinx_book_theme-$pkgver.tar.gz")
+sha256sums=('fee3cd70573d9a8cd4ab380a3cb1f11139c24dcaa2cf47d06d7f924f1b44eaff')
+
+build() {
+  cd sphinx_book_theme-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd sphinx_book_theme-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

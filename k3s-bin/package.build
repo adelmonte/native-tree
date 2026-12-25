@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=k3s-bin
+pkgver=1.37.4
+_rev=k3s1
+pkgrel=1
+pkgdesc="Kubernetes in one program, for small and single machines (its own binary)"
+arch=('x86_64')
+url="https://k3s.io"
+license=('Apache-2.0')
+optdepends=('nftables: firewall rules from the system, not its own')
+provides=("k3s=$pkgver")
+conflicts=('k3s')
+options=('!strip' '!debug')
+source=("k3s-$pkgver+$_rev::https://github.com/k3s-io/k3s/releases/download/v$pkgver+$_rev/k3s"
+        'k3s.toml')
+sha256sums=('ad6b0a993104a25431e33689048daa021c446e0dbe084da22ab3efe4cea65107'
+            '0e876202b6056b68a6de26a215f6bd8ee7cdf83cfac16382958c0f96f270239d')
+
+package() {
+  install -Dm755 "k3s-$pkgver+$_rev" "$pkgdir/usr/bin/k3s"
+  # It is each of these too, by the name it is called by.
+  local n
+  for n in kubectl crictl ctr; do
+    ln -s k3s "$pkgdir/usr/bin/$n"
+  done
+  install -Dm644 k3s.toml -t "$pkgdir/usr/lib/supervisor/"
+}

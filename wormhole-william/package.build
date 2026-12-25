@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=wormhole-william
+pkgver=1.0.8
+pkgrel=1
+pkgdesc="A golang implementation of magic wormhole. It provides secure end-to-end encrypted file transfers between computers"
+arch=(x86_64)
+url="https://github.com/psanford/wormhole-william"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+conflicts=(wormhole-william-bin)
+source=("https://github.com/psanford/wormhole-william/archive/v$pkgver.tar.gz")
+sha256sums=('42490f3c7e383d7d410e68a83fc18de1a5e9373934a9d71064e10948197759d1')
+
+prepare() {
+  cd "wormhole-william-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "wormhole-william-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o wormhole-william .
+}
+
+package() {
+  cd "wormhole-william-$pkgver"
+  install -Dm755 wormhole-william -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/wormhole-william/"
+}

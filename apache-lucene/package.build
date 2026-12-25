@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=apache-lucene
+pkgver=10.6.1
+pkgrel=1
+pkgdesc="Apache Lucene is a high-performance, full-featured text search engine library written entirely in Java."
+arch=(any)
+url="https://lucene.apache.org/"
+license=(Apache)
+depends=(java-runtime)
+source=("https://downloads.apache.org/lucene/java/$pkgver/lucene-$pkgver.tgz")
+sha256sums=('70e0cf711d26879c73f9eb24792cd6636b792599c809176c285dc5efb8112194')
+
+package() {
+  cd "lucene-$pkgver"
+  install -d "$pkgdir/usr/share/java/apache-lucene"
+  find . -type f -not \( -path '*test-framework*' -prune \) -name '*.jar' -exec mv {} \
+    "$pkgdir/usr/share/java/apache-lucene" \;
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/apache-lucene/LICENSE"
+  find licenses/ -type f -name '*.txt' -exec install -Dm644 {} "$pkgdir/usr/share/licenses/apache-lucene/" \;
+  sed -i 's|$MODULES/modules:$MODULES/modules-thirdparty|/usr/share/java/apache-lucene/|g' bin/luke.sh
+  install -Dm755 bin/luke.sh "$pkgdir/usr/bin/luke"
+}

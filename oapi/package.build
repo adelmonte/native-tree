@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=oapi
+pkgver=0.1.5
+pkgrel=1
+pkgdesc="OpenAPI command-line client written in Rust"
+arch=(x86_64)
+url="https://github.com/lloydzhou/oapi"
+license=(MIT)
+depends=(ca-certificates)
+makedepends=(cargo)
+conflicts=(oapi-bin)
+options=('!lto')
+source=("oapi-$pkgver.tar.gz::https://github.com/lloydzhou/oapi/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('d88ee6734c9c9f153665dba42daf06b337efec455399f243727ded15d71e3751')
+
+prepare() {
+  cd "oapi-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "oapi-$pkgver"
+  export CARGO_PROFILE_RELEASE_LTO=false
+  cargo build --frozen --release
+}
+
+package() {
+  cd "oapi-$pkgver"
+  install -Dm755 target/release/oapi "$pkgdir/usr/bin/oapi"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/oapi/LICENSE"
+}

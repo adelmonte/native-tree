@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=minecraft-server-hibernation
+pkgver=2.5.1
+pkgrel=1
+pkgdesc="Autostart and stop minecraft-server when players join/leave"
+arch=(x86_64)
+url="https://github.com/gekware/minecraft-server-hibernation"
+license=(GPL-3.0-only)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/gekware/minecraft-server-hibernation.git#commit=ae746c00f91373fbb0655938d013b162b7eabb05")
+sha256sums=('SKIP')
+
+build() {
+  cd minecraft-server-hibernation
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=vendor -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd minecraft-server-hibernation
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

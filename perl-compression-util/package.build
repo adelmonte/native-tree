@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgname=perl-compression-util
+pkgver=0.18
+pkgrel=1
+pkgdesc="Compression::Util - implementation of various techniques used in data compression"
+arch=(any)
+url="https://metacpan.org/release/Compression-Util"
+license=(PerlArtistic GPL)
+depends=('perl>=5.36.0')
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/T/TR/TRIZEN/Compression-Util-$pkgver.tar.gz")
+b2sums=('23c5977620896274bc6ef6017e81b8742210e608c1d1e811c177aa61657f013cf6424509cb6594ed9f40411ba9d57f24fb7630c53e368095fc2617472d814611')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Compression-Util-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Compression-Util-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "Compression-Util-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-env
+pkgver=1.11.1
+pkgrel=1
+pkgdesc="pytest plugin to set environment variables in pytest.ini or pyproject.toml file"
+arch=(any)
+url="https://github.com/pytest-dev/pytest-env"
+license=(MIT)
+depends=(python python-pytest python-dotenv)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-hatchling
+  python-hatch-vcs
+  python-hatch-fancy-pypi-readme
+  python-python-sbom
+  python-python-sbom-backend
+)
+source=("https://files.pythonhosted.org/packages/source/p/pytest-env/pytest_env-$pkgver.tar.gz")
+sha256sums=('265186129e8dca177d4a0a61807431f8f838316058912dad84fa1bdc60e8bebb')
+
+build() {
+  cd pytest_env-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pytest_env-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

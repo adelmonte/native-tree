@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-krypy
+pkgver=2.2.0
+pkgrel=1
+pkgdesc="Krylov subspace methods package for Python"
+arch=(x86_64)
+url="https://github.com/andrenarchy/krypy"
+license=(MIT)
+depends=(python-scipy)
+makedepends=(python-setuptools)
+source=("krypy-$pkgver.tar.gz::https://github.com/andrenarchy/krypy/archive/v$pkgver.tar.gz")
+sha512sums=('577d4fcdcc892b5989129ce6f490267fb162c89662955465ed981abab5df9ba3ae3dbdf0197a90f500c472d75a78ffb507412303dc2acc848a7ab463d5a14aac')
+
+build() {
+  cd "krypy-$pkgver"
+  python setup.py build
+}
+
+package() {
+  cd "krypy-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python setup.py install --prefix=/usr \
+    --root="$pkgdir" --optimize=1 --skip-build
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-krypy"
+}

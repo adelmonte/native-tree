@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=mlterm-fb
+pkgver=3.9.5
+pkgrel=1
+pkgdesc="Framebuffer-only mlterm: truecolor + sixel + multilingual UTF-8 terminal on /dev/fb0 (no X/GTK)"
+arch=(x86_64)
+url="https://github.com/arakiken/mlterm"
+license=(BSD-3-Clause)
+depends=(freetype2 fontconfig fribidi gpm)
+makedepends=(intltool cairo libssh2)
+optdepends=('libssh2: built-in SSH support (libptyssh plugin)')
+conflicts=(mlterm)
+source=("https://downloads.sourceforge.net/mlterm/mlterm-$pkgver.tar.gz")
+sha256sums=('7d28678aa90dade72cea4e1e5fffb5e4c343487d60ca36c88dc615134613af39')
+
+build() {
+  cd "mlterm-$pkgver"
+  export CFLAGS=' -Wno-incompatible-pointer-types -Wno-int-conversion -Wno-implicit-function-declaration'
+  ./configure --prefix=/usr --libexecdir=/usr/lib --sysconfdir=/etc --with-gui=fb \
+    --with-type-engines=cairo --enable-fribidi --enable-optimize-redrawing --disable-static
+  make
+}
+
+package() {
+  cd "mlterm-$pkgver"
+  make DESTDIR="$pkgdir" install
+  find "$pkgdir" -name '*.la' -delete
+  rm "$pkgdir/usr/lib/mlterm/mlimgloader"
+  install -Dm644 LICENCE "$pkgdir/usr/share/licenses/mlterm-fb/LICENCE"
+}

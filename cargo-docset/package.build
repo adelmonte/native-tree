@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-docset
+pkgver=0.3.1
+pkgrel=1
+pkgdesc="Cargo subcommand to generate a Dash/Zeal docset for your Rust packages"
+arch=(x86_64)
+url="https://github.com/Robzz/cargo-docset"
+license=(MIT)
+depends=(cargo sqlite)
+makedepends=(rust)
+source=("cargo-docset-$pkgver.tar.gz::https://static.crates.io/crates/cargo-docset/cargo-docset-$pkgver.crate")
+b2sums=('931828ce74bd8e6a1ce057c33a6d049e82b7b8728b17a1f38f598f4f4f10ef77578f3d4f4309e9a63568b837abfdb1c7a35347f56b2994681186d97ff0bbb258')
+
+prepare() {
+  cd "cargo-docset-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "cargo-docset-$pkgver"
+  RUSTUP_TOOLCHAIN=stable cargo build --offline --release --locked --all-features --target-dir=target
+}
+
+package() {
+  cd "cargo-docset-$pkgver"
+  install -Dm755 target/release/cargo-docset -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/cargo-docset/LICENSE"
+}

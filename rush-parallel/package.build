@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=rush-parallel
+pkgver=0.11.1
+pkgrel=1
+pkgdesc="Cross-platform command-line tool for executing jobs in parallel"
+arch=(x86_64)
+url="https://github.com/shenwei356/rush"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/shenwei356/rush.git#commit=bd396096b70321cd3b2570222a6a401b126b80d6")
+sha256sums=('SKIP')
+
+prepare() {
+  cd rush
+  go mod download -modcacherw
+}
+
+build() {
+  cd rush
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd rush
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

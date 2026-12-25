@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=traitor
+pkgver=0.0.14+r4+g0d221ba
+pkgrel=1
+pkgdesc="Automatic Linux privesc via exploitation of low-hanging fruit"
+arch=(x86_64)
+url="https://github.com/liamg/traitor"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+source=("traitor-0d221ba0d0e6abf48e7ec602eac03ac45381f24e.tar.gz::https://github.com/liamg/traitor/archive/0d221ba0d0e6abf48e7ec602eac03ac45381f24e.tar.gz")
+b2sums=('8e07be949dcefc5203c807564a354b179e798b47d59094715668bd8206c62396e8f3efd71ff343d9c3d864339fa05a2035176c8fde48f90f6fdd2e1e6d9ebb27')
+
+prepare() {
+  cd traitor-0d221ba0d0e6abf48e7ec602eac03ac45381f24e
+  mkdir -p build
+  go mod download
+}
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "$srcdir/traitor-0d221ba0d0e6abf48e7ec602eac03ac45381f24e"
+  go build -v -o build/traitor -ldflags \
+    "    -X github.com/liamg/traitor/internal/version.Version=$pkgver-2" ./cmd/traitor
+}
+
+package() {
+  cd traitor-0d221ba0d0e6abf48e7ec602eac03ac45381f24e
+  install -Dm755 build/traitor "$pkgdir/usr/bin/traitor"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/traitor/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/traitor/LICENSE"
+}

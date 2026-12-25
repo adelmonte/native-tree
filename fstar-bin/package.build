@@ -1,0 +1,22 @@
+# Maintainer: adelmonte
+
+pkgname=fstar-bin
+pkgver=2025.06.20
+pkgrel=1
+pkgdesc="A Higher-Order Effectful Language Designed for Program Verification"
+arch=(x86_64)
+url="https://fstar-lang.org/"
+license=(Apache)
+provides=(fstar)
+conflicts=(fstar fstar-git)
+source=("https://github.com/FStarLang/FStar/releases/download/v$pkgver/fstar-v$pkgver-Linux-x86_64.tar.gz")
+sha256sums=('dfc06973afecc48f1a7bd4e593215b438095dcf3451a45e33a6190f0c36a50ca')
+
+package() {
+  cd fstar
+  install -d "$pkgdir/opt/fstar" "$pkgdir/usr/bin"
+  cp -r * "$pkgdir/opt/fstar"
+  echo '#!/bin/sh' > "$pkgdir/usr/bin/fstar"
+  echo 'exec /opt/fstar/bin/fstar.exe --smt /opt/fstar/bin/z3 "$@"' >> "$pkgdir/usr/bin/fstar"
+  chmod +x "$pkgdir/usr/bin/fstar"
+}

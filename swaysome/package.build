@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=swaysome
+pkgver=2.3.2
+pkgrel=1
+pkgdesc="AwesomeWM-like workspaces for sway."
+arch=(x86_64)
+url="https://gitlab.com/hyask/swaysome"
+license=(MIT)
+makedepends=(cargo)
+source=("swaysome-$pkgver.tar.gz::https://static.crates.io/crates/swaysome/swaysome-$pkgver.crate")
+sha256sums=('d052386f19fd83941da9e2dd0e651cca942eabad5d50297d77bb6fd34271f9a5')
+
+prepare() {
+  cd "swaysome-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  cd "swaysome-$pkgver"
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  install -Dm755 "swaysome-$pkgver/target/release/swaysome" -t "$pkgdir/usr/bin/"
+  install -Dm644 "swaysome-$pkgver/LICENSE" -t "$pkgdir/usr/share/licenses/swaysome/"
+}

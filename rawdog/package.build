@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=rawdog
+pkgver=3.0rc0.r13.gdd10021
+pkgrel=1
+pkgdesc="RSS Aggregator Without Delusions Of Grandeur"
+arch=(any)
+url="https://github.com/echarlie/rawdog-py3"
+license=(GPL-2.0-or-later)
+depends=(python python-feedparser python-tidylib)
+makedepends=(git python-setuptools python-build python-installer python-wheel)
+source=("rawdog::git+https://github.com/echarlie/rawdog-py3#commit=dd10021207122a7214577353c6565641bbc6b1b5")
+b2sums=('6e5f527570e43890900175d7b675a5d204410eb151ce9e72edf0bacfb1b592f57a075a9e197a2bcd2a746a9ee2d78e57462c20ed42a06d4d53a7d2dd8ada6d79')
+
+build() {
+  cd rawdog
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd rawdog
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md config style.css -t "$pkgdir/usr/share/doc/rawdog"
+}

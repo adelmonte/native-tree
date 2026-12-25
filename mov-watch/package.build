@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=mov-watch
+pkgver=2.3.3
+pkgrel=1
+pkgdesc="Terminal-based movie and TV show streaming"
+arch=(any)
+url="https://github.com/leoallday/mov-watch"
+license=(GPL3)
+depends=(
+  python
+  python-rich
+  python-requests
+  python-pypresence
+  python-playwright
+  yt-dlp
+  python-pillow
+  python-numpy
+  mpv
+  ffmpeg
+  fzf
+)
+makedepends=(python-build python-installer python-wheel python-setuptools)
+source=("https://github.com/leoallday/mov-watch/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('c9100caba166bbbf974438b8f75e015bf29b7add7d55d90736b96cd71272c3ee')
+
+build() {
+  cd "mov-watch-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "mov-watch-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 assets/movie-watch.desktop "$pkgdir/usr/share/applications/movie-watch.desktop"
+  install -Dm644 assets/movie-watch.png "$pkgdir/usr/share/pixmaps/movie-watch.png"
+}

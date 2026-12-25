@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-myokit
+pkgver=1.41.0
+pkgrel=1
+pkgdesc="A modeling and simulation tool for cardiac cellular electrophysiology"
+arch=(any)
+url="https://github.com/myokit/myokit"
+license=(BSD-3-Clause)
+depends=(python-configparser python-lxml python-matplotlib python-setuptools sundials)
+makedepends=(python-build python-installer python-wheel)
+optdepends=(
+  'python-sympy: for formats.sympy support'
+  'python-scipy: for data log viewer support'
+  'python-moviepy: for video support'
+  'python-pyqt6: for gui support'
+)
+source=("myokit-$pkgver.tar.gz::https://github.com/myokit/myokit/archive/v$pkgver.tar.gz")
+sha512sums=('b1ff0bb5e36bee8d1d46050084356df8667c91e981af5ff1f65d2e34ead907595566fb59c2991209d64da1cf29adaf1d7c7acb7e53a9dbce737d2a22fc4bd9fe')
+
+build() {
+  cd "myokit-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "myokit-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/python-myokit"
+}

@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=ddev-bin
+pkgver=1.25.6
+pkgrel=1
+pkgdesc="DDEV: a local web development environment"
+arch=(x86_64)
+url="https://github.com/ddev/ddev"
+license=('Apache 2')
+depends=(docker docker-buildx mkcert)
+optdepends=('bash-completion: subcommand completion support')
+provides=(ddev)
+conflicts=(ddev)
+source=("ddev-bin_${pkgver}_x86_64.tar.gz::https://github.com/ddev/ddev/releases/download/v${pkgver}/ddev_linux-amd64.v${pkgver}.tar.gz")
+sha256sums=('6bb2e9f136f34d13c1a2b3d96d2e52e9cadc76c10e6962ec5f65ec9db4570f4f')
+
+package() {
+  install -Dm755 ./ddev "$pkgdir/usr/bin/ddev"
+  install -Dm755 ./ddev-hostname "$pkgdir/usr/bin/ddev-hostname"
+  install -Dm644 ./LICENSE "$pkgdir/usr/share/licenses/ddev/LICENSE"
+  install -d "$pkgdir/usr/share/bash-completion/completions/"
+  install -d "$pkgdir/usr/share/zsh/site-functions/"
+  install -d "$pkgdir/usr/share/fish/vendor_completions.d/"
+  install -Dm644 ./ddev_bash_completion.sh "$pkgdir/usr/share/bash-completion/completions/ddev"
+  install -Dm644 ./ddev_zsh_completion.sh "$pkgdir/usr/share/zsh/site-functions/_ddev"
+  install -Dm644 ./ddev_fish_completion.sh "$pkgdir/usr/share/fish/vendor_completions.d/ddev.fish"
+}

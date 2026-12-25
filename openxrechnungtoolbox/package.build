@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=openxrechnungtoolbox
+pkgver=3.0.0
+pkgrel=1
+pkgdesc="Visualization and validation of XRechnung (and other EN16931 compliant e-invoices)"
+arch=(x86_64)
+url="https://jcthiele.github.io/OpenXRechnungToolbox/"
+license=(GPL3)
+depends=(desktop-file-utils xdg-user-dirs 'java-runtime>=8')
+options=('!strip')
+source=(
+  "https://github.com/jcthiele/OpenXRechnungToolbox/releases/download/2024-10-05-${pkgver}/OpenXRechnungToolbox_${pkgver}_Linux_64bit.zip"
+  "openxrechnungtoolbox.desktop"
+)
+sha256sums=(
+  '33859aa170e7743a2437721835f2cfee97bffd104bf6c0b611220a2e0a9af59b'
+  '5ffae16aacaf26b4ff999d594caec580d53894174bf9cdab0cf586bd5ef65ccc'
+)
+
+package() {
+  install -d "$pkgdir/opt/openxrechnungtoolbox/"
+  install -d "$pkgdir/usr/bin/"
+  install -d "$pkgdir/usr/share/applications/"
+  install -d "$pkgdir/usr/share/licenses/openxrechnungtoolbox/"
+  echo '#!/bin/sh' > openxrechnungtoolbox
+  echo 'cd /opt/openxrechnungtoolbox' >> openxrechnungtoolbox
+  cat OpenXRechnungToolbox.sh >> openxrechnungtoolbox
+  chmod 755 openxrechnungtoolbox
+  mv openxrechnungtoolbox "$pkgdir/usr/bin/"
+  install -Dm755 license.txt -t "$pkgdir/usr/share/licenses/openxrechnungtoolbox"
+  cp -a * "$pkgdir/opt/openxrechnungtoolbox/"
+  rm "$pkgdir/opt/openxrechnungtoolbox/"*.zip
+  install -Dm755 openxrechnungtoolbox.desktop -t "$pkgdir/usr/share/applications"
+}

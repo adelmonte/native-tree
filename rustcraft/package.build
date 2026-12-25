@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=rustcraft
+pkgver=0.30
+pkgrel=1
+pkgdesc="Minecraft game clone written in Rust"
+arch=(x86_64)
+url="https://github.com/c2i-junia/rustcraft"
+license=(MIT 'CC BY-SA-4.0')
+depends=(gcc-libs vulkan-driver vulkan-icd-loader alsa-lib)
+makedepends=(rustup just git bash mold clang vulkan-tools rust)
+source=("rustcraft-$pkgver.tar.gz::https://github.com/c2i-junia/rustcraft/archive/v$pkgver.tar.gz")
+sha256sums=('f2eb240baa3f066f5aa1b3ba9929318ca26bc3a1e2089327ddf30e6b88ad97ad')
+
+prepare() {
+  cd "rustcraft-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  cd "rustcraft-$pkgver"
+  cargo build --frozen --release
+}
+
+package() {
+  cd "rustcraft-$pkgver"
+  install -dm777 "$pkgdir/opt/rustcraft"
+  cp -a data "$pkgdir/opt/rustcraft/data"
+  install -Dm755 target/release/client "$pkgdir/opt/rustcraft/bin/rustcraft"
+  install -Dm755 target/release/server "$pkgdir/opt/rustcraft/bin/rustcraft-server"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/rustcraft/bin/rustcraft "$pkgdir/usr/bin/rustcraft"
+  ln -s /opt/rustcraft/bin/rustcraft-server "$pkgdir/usr/bin/rustcraft-server"
+  install -d "$pkgdir/usr/share/fonts/opentype"
+  ln -s /opt/rustcraft/data/fonts/RustCraftRegular-Bmg3.otf \
+    "$pkgdir/usr/share/fonts/opentype/RustCraftRegular.otf"
+  ln -s /opt/rustcraft/data/fonts/RustcraftBold-nMK1.otf "$pkgdir/usr/share/fonts/opentype/RustcraftBold.otf"
+  ln -s /opt/rustcraft/data/fonts/RustcraftBoldItalic-1y1e.otf \
+    "$pkgdir/usr/share/fonts/opentype/RustcraftBoldItalic.otf"
+  ln -s /opt/rustcraft/data/fonts/RustcraftItalic-R8Mo.otf \
+    "$pkgdir/usr/share/fonts/opentype/RustcraftItalic.otf"
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/rustcraft/LICENSE"
+}

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=hyper8-cli
+pkgver=1.2.1
+pkgrel=1
+pkgdesc="A static site generator for video publishing"
+arch=(x86_64)
+url="https://hyper8.org"
+license=(AGPL3)
+depends=(ffmpeg)
+makedepends=(cargo cmake git)
+provides=(hyper8)
+conflicts=(hyper8 hyper8-bin)
+options=('!lto')
+source=("hyper8-$pkgver.tar.gz::https://codeberg.org/simonrepp/hyper8/archive/$pkgver.tar.gz")
+sha256sums=('1f3b2fd79143ce848875953f3444e74297e2644e6926597051d8a37203e91534')
+
+prepare() {
+  cd hyper8
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  cd "$srcdir/hyper8"
+  cargo build --locked --offline --package hyper8-cli --release
+}
+
+package() {
+  install -d "$pkgdir/usr/bin"
+  install -Dm755 "$srcdir/hyper8/target/release/hyper8-cli" "$pkgdir/usr/bin/hyper8"
+}

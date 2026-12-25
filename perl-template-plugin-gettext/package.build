@@ -1,0 +1,59 @@
+# Maintainer: adelmonte
+
+pkgname=perl-template-plugin-gettext
+pkgver=1.0
+pkgrel=1
+pkgdesc="Gettext Support For the Template Toolkit Version 2"
+arch=(any)
+url="https://metacpan.org/release/Template-Plugin-Gettext"
+license=(LGPL3)
+depends=(
+  'perl-locale-xgettext>=0.7'
+  'perl-module-build>=0.28'
+  'perl-template-toolkit>=0'
+  'perl-libintl-perl>=0'
+)
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/G/GU/GUIDO/Template-Plugin-Gettext-$pkgver.tar.gz")
+sha512sums=('21a591f966ff8b410c09bedd06a40315f4f2ea50c9bcd4c51bcc1960bd28e2d9a5b1d208607795bf6670bc2277f243bf9ffa450a9deb3cc6a8f813150cfba10a')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Template-Plugin-Gettext-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Template-Plugin-Gettext-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "Template-Plugin-Gettext-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

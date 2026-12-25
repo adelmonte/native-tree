@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=python-openai
+pkgver=3.22.1
+pkgrel=1
+pkgdesc="Python client library for the OpenAI API"
+arch=(any)
+url="https://github.com/openai/openai-python"
+license=(Apache-2.0 BSD-3-Clause)
+depends=(
+  python
+  python-anyio
+  python-h2
+  python-httpx2
+  python-jiter
+  python-pydantic
+  python-pydantic-core
+  python-sniffio
+  python-typing_extensions
+)
+makedepends=(git python-build python-hatchling python-installer python-wheel)
+optdepends=(
+  'python-aiohttp: Use aiohttp as HTTP backend'
+  'python-httpx: Compatibility with legacy custom HTTP clients'
+  'python-numpy: Datalib support'
+  'python-pandas: Datalib support'
+  'python-websockets: Realtime support'
+  'python-botocore: AWS Bedrock OpenAI-compatible API support'
+)
+source=("https://files.pythonhosted.org/packages/source/o/openai/openai-$pkgver.tar.gz")
+sha256sums=('2575f961e4c1df8761f8eeb4d78e967de3f9b9f91b22f7120d60e393e970094d')
+
+build() {
+  cd openai-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd openai-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-pastedeploy
+pkgver=3.1
+pkgrel=1
+pkgdesc="Load, configure, and compose WSGI applications and servers"
+arch=(any)
+url="https://github.com/Pylons/pastedeploy"
+license=(MIT)
+depends=(python)
+makedepends=(python-setuptools python-build python-installer python-wheel)
+source=("https://files.pythonhosted.org/packages/source/p/PasteDeploy/PasteDeploy-$pkgver.0.tar.gz")
+sha256sums=('9ddbaf152f8095438a9fe81f82c78a6714b92ae8e066bed418b6a7ff6a095a95')
+
+build() {
+  cd PasteDeploy-$pkgver.0
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd PasteDeploy-$pkgver.0
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 license.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=hsh
+pkgver=0.0.3.31.gffa3c16
+pkgrel=1
+pkgdesc="better shell"
+arch=(x86_64)
+url="https://github.com/GrayHatter/hsh"
+license=(BSD-2-Clause)
+makedepends=(zig git)
+source=("hsh::git+https://github.com/GrayHatter/hsh#commit=ffa3c16c02e3efc47108da6a2c88cb38ec52631b")
+sha256sums=('e415c898f7f12d222218bc93834cb4fcd88d9c27b59034219ada98ca6ec62e70')
+
+build() {
+  cd hsh
+  DESTDIR=build zig build --prefix /usr --search-prefix /usr -Dtarget=native-linux.6.6-gnu.2.40 -Dcpu=baseline
+}
+
+package() {
+  cd hsh
+  cp -a build/* "$pkgdir"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/hsh"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/hsh/LICENSE"
+}

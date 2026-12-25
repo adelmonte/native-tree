@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=sointu
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="Fork of 4klang that can target 386, amd64 and WebAssembly"
+arch=(x86_64)
+url="https://github.com/vsariola/sointu"
+license=(MIT)
+depends=(
+  libglvnd-glx
+  glibc
+  alsa-lib
+  libglvnd
+  libxcb
+  libxkbcommon
+  vulkan-headers
+  wayland
+  libx11
+  libxcursor
+  libxfixes
+)
+makedepends=(pkgconf git go)
+source=("git+https://github.com/vsariola/sointu.git#commit=c4d0683be728f4e788528c96b4270ef24f77aff5")
+sha256sums=('SKIP')
+
+prepare() {
+  cd sointu
+  go mod download -modcacherw
+}
+
+build() {
+  cd sointu
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./cmd/sointu-track ./cmd/sointu-compile ./cmd/sointu-play
+}
+
+package() {
+  cd sointu
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

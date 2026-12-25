@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=cmoc
+pkgver=0.1.102
+pkgrel=1
+pkgdesc="6809-generating cross-compiler for a subset of the C language."
+arch=(x86_64)
+url="http://gvlsywt.cluster051.hosting.ovh.net/dev/cmoc.html"
+license=(GPL-3.0-or-later)
+depends=(perl lwtools)
+makedepends=(discount)
+source=("http://gvlsywt.cluster051.hosting.ovh.net/dev/cmoc-$pkgver.tar.gz")
+sha256sums=('557ad7eb467110969f6de1c2b609271f9f9be133eac1d5f20229a920919630a9')
+
+build() {
+  cd "cmoc-$pkgver"
+  ./configure --prefix=/usr
+  make
+  make html
+}
+
+check() {
+  cd "cmoc-$pkgver"
+  make -k check
+}
+
+package() {
+  cd "cmoc-$pkgver"
+  make DESTDIR="$pkgdir/" install
+  install -Dm644 doc/cmoc-{implementation,manual,vectrex}.html -t "$pkgdir/usr/share/doc/cmoc"
+}

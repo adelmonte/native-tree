@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-eth-hash
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="The Ethereum hashing function, keccak256"
+arch=(any)
+url="https://github.com/ethereum/eth-hash"
+license=(MIT)
+depends=(python python-pycryptodome)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+  python-sphinx
+  python-sphinx_rtd_theme
+)
+source=("https://files.pythonhosted.org/packages/source/e/eth-hash/eth_hash-$pkgver.tar.gz")
+sha256sums=('b009752b620da2e9c7668014849d1f5fadbe4f138603f1871cc5d4ca706896b1')
+
+build() {
+  cd eth_hash-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd eth_hash-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

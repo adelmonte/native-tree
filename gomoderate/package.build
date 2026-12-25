@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=gomoderate
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Automated Bluesky moderation for a more pleasant experience"
+arch=(x86_64)
+url="https://github.com/thepudds/gomoderate"
+license=(Apache)
+depends=(glibc)
+makedepends=(go)
+source=("gomoderate-$pkgver.tar.gz::https://github.com/thepudds/gomoderate/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('8565c99c4d346e23f6354e3d81feb589554c1964895228bd9376ba2c101ad2d5')
+
+prepare() {
+  cd "gomoderate-$pkgver"
+  mkdir -p build
+  go mod download
+}
+
+build() {
+  cd "gomoderate-$pkgver"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  go build -ldflags "-X github.com/mrusme/neonmodem/config.VERSION=v$pkgver" -o build/ .
+}
+
+package() {
+  cd "gomoderate-$pkgver"
+  install -Dm755 build/gomoderate "$pkgdir/usr/bin/gomoderate"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/gomoderate"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/gomoderate"
+}

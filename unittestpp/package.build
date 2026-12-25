@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=unittestpp
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="Lightweight unit testing framework for C++"
+arch=(x86_64)
+url="https://github.com/unittest-cpp/unittest-cpp/"
+license=(MIT)
+depends=(libgcc)
+makedepends=(cmake git)
+source=("git+https://github.com/unittest-cpp/unittest-cpp.git#commit=d0980fe7e2be2b8febcd82bfba94b957a24f8eff")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S unittest-cpp \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd unittest-cpp
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

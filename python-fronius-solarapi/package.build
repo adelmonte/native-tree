@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-fronius-solarapi
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="Async Python library for the Fronius Solar API (v0 and v1), built on aiohttp"
+arch=(any)
+url="https://github.com/farmio/fronius-solarapi"
+license=(GPL-3.0-or-later)
+depends=(python python-aiohttp)
+makedepends=(python-hatch-vcs python-hatchling git python-build python-installer)
+source=("git+https://github.com/farmio/fronius-solarapi.git#commit=de024eb0f12e8e2876a302fede98e068ad4fe239")
+sha256sums=('SKIP')
+
+build() {
+  cd fronius-solarapi
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd fronius-solarapi
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

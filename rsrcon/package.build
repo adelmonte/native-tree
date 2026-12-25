@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=rsrcon
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="A simple RCON client written in rust"
+arch=(x86_64)
+url="https://github.com/meclondrej/rsrcon"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("https://github.com/meclondrej/rsrcon/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('14c04e89935e50bbcf72c285b7c9256a9ce16a8e168230099621cbb3018ffe00')
+
+prepare() {
+  cd "rsrcon-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "rsrcon-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  cd "rsrcon-$pkgver"
+  install -Dm755 target/release/rsrcon "$pkgdir/usr/bin/rsrcon"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-abjad
+pkgver=3.31
+pkgrel=1
+pkgdesc="Python API for building LilyPond files"
+arch=(any)
+url="https://github.com/Abjad/abjad"
+license=(GPL3)
+depends=(lilypond python-ply python-roman python-uqbar)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=(
+  'graphviz: creates rhythm-trees graphs and other tree structures'
+  'python-abjad-ext-nauert: quantization extension'
+  'python-abjad-ext-rmakers: rhythm-maker extension'
+  'timidity++: playback generated MIDI files'
+)
+source=("python-abjad-$pkgver.tar.gz::https://github.com/Abjad/abjad/archive/v$pkgver.tar.gz")
+sha512sums=('ee0b8ec81c76bc8654f18c898af45a8fc2d56f955aa393a3431826469c015a41ee055b0c7cf4920c10af399b8ba511ff6bbddad86f28137bba7315641a3e7bfd')
+
+build() {
+  cd "abjad-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "abjad-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-msgpack
+pkgver=1.8.8
+pkgrel=1
+pkgdesc="MessagePack implementation for Ruby"
+arch=(x86_64)
+url="https://github.com/msgpack/msgpack-ruby"
+license=(Apache)
+depends=(ruby)
+makedepends=(
+  ruby-rdoc
+  ruby-rake
+  ruby-rake-compiler
+  ruby-yard
+  ruby-rspec
+  ruby-bundler
+  ruby-webrick
+  ruby-ruby_memcheck
+  git
+)
+options=('!emptydirs')
+source=("git+https://github.com/msgpack/msgpack-ruby.git#commit=cd8b45dae58a30a5bf09bd07636896bea4c65bd0")
+sha256sums=('SKIP')
+
+build() {
+  cd msgpack-ruby
+  gem build msgpack.gemspec
+}
+
+package() {
+  cd msgpack-ruby
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin ./*.gem
+  rm "$pkgdir$gems/cache/"*.gem
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

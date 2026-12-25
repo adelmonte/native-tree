@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=aichat-ng
+pkgver=0.33.0
+pkgrel=1
+pkgdesc="OpenAI, ChatGPT, ollama and more in your terminal. Fork with advanced features."
+arch=(x86_64)
+url="https://github.com/blob42/aichat-ng"
+license=(AGPL3)
+depends=(gcc-libs)
+makedepends=(cargo mold)
+provides=(aichat)
+conflicts=(aichat-bin aichat-git aichat)
+source=("aichat-ng-$pkgver.tar.gz::https://github.com/blob42/aichat-ng/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('cc31f9050ebeea418cad32f0edfc893421e798178255d1e957b1e39c86def675')
+
+prepare() {
+  cd "aichat-ng-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "aichat-ng-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export RUSTFLAGS="$RUSTFLAGS       -C link-arg=-fuse-ld=mold"
+  cargo build --release --frozen
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  export RUSTFLAGS="$RUSTFLAGS       -C link-arg=-fuse-ld=mold"
+  cd "aichat-ng-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "aichat-ng-$pkgver"
+  install -Dm755 -T target/release/aichat-ng "$pkgdir/usr/bin/aichat"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/aichat-ng"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/aichat-ng"
+}

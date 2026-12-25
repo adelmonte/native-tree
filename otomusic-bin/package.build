@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=otomusic-bin
+pkgver=1.0.3
+pkgrel=1
+pkgdesc="OtoMusic - A cross-platform desktop music player"
+arch=(x86_64)
+url="https://github.com/Aloys233/OtoMusic"
+license=(MIT)
+depends=(gtk3 nss alsa-lib libxss libxtst)
+provides=(otomusic)
+conflicts=(otomusic)
+source=("otomusic-bin-$pkgver-x86_64.tar.gz::https://github.com/Aloys233/OtoMusic/releases/download/v$pkgver/OtoMusic-$pkgver-linux-x64.tar.gz")
+sha256sums=('d0014e47bede919c6cb61a63ae9734feafa4c9e0cd3436b4612619bd75249203')
+
+package() {
+  cd "otomusic-$pkgver"
+  install -d "$pkgdir/opt/otomusic"
+  cp -r . "$pkgdir/opt/otomusic/"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/otomusic/otomusic "$pkgdir/usr/bin/otomusic"
+  install -d "$pkgdir/usr/share/applications"
+  printf '%s\n' '[Desktop Entry]' Name=OtoMusic 'Comment=A cross-platform desktop music player' \
+    'Exec=/usr/bin/otomusic %U' Icon=otomusic Type=Application \
+    'Categories=Audio;Music;Player;AudioVideo;' > \
+    "$pkgdir/usr/share/applications/otomusic.desktop"
+  if [[ -f LICENSE.electron.txt ]]; then
+    install -Dm644 LICENSE.electron.txt "$pkgdir/usr/share/licenses/otomusic-bin/LICENSE"
+  fi
+}

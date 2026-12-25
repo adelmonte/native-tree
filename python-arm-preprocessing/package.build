@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-arm-preprocessing
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Implementation of several preprocessing techniques for Association Rule Mining"
+arch=(any)
+url="https://github.com/firefly-cpp/arm-preprocessing"
+license=(MIT)
+depends=(python-niaarm python-scikit-learn)
+makedepends=(python-build python-installer python-poetry-core)
+checkdepends=(python-pytest python-sport-activities-features)
+optdepends=(python-sport-activities-features)
+source=("arm-preprocessing-$pkgver.tar.gz::https://github.com/firefly-cpp/arm-preprocessing/archive/$pkgver.tar.gz")
+sha512sums=('2222e2989570d05da815eb56e2d96754ef6a4efbaf85a0990eb5c23a105dd06e632c7a3b7a02a402f4021604048d03637981db16ccd479d12e81900eada1a1ed')
+
+build() {
+  cd "arm-preprocessing-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+check() {
+  cd "arm-preprocessing-$pkgver"
+  python -m pytest
+}
+
+package() {
+  cd "arm-preprocessing-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -d "$pkgdir/usr/share/licenses/python-arm-preprocessing"
+  ln -s \
+    "$(python -c 'import site; print(site.getsitepackages()[0])')/arm_preprocessing-$pkgver.dist-info/LICENSE" \
+    "$pkgdir/usr/share/licenses/python-arm-preprocessing/LICENSE"
+}

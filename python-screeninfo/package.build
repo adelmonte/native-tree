@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=python-screeninfo
+pkgver=0.8.1
+pkgrel=1
+pkgdesc="Python library to fetch location and size of physical screens"
+arch=(any)
+url="https://github.com/rr-/screeninfo"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-poetry-core python-installer)
+optdepends=(
+  'libdrm: experimental DRM backend'
+)
+source=("python-screeninfo-$pkgver.tar.gz::https://github.com/rr-/screeninfo/archive/$pkgver.tar.gz")
+sha256sums=('f6b3eeb22196a253611df1d3ee8fff549f2654730823ef4d2533018c27f13b09')
+
+build() {
+  cd "screeninfo-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "screeninfo-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 "$srcdir/screeninfo-$pkgver/LICENSE.md" -t "$pkgdir/usr/share/licenses/python-screeninfo"
+}

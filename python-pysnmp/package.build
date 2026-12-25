@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-pysnmp
+pkgver=7.1.35
+pkgrel=1
+pkgdesc="Open source and free implementation of v1/v2c/v3 SNMP engine"
+arch=(any)
+url="https://www.pysnmp.com/"
+license=(BSD-2-Clause)
+depends=(python python-cryptography python-pyasn1 python-pysmi)
+makedepends=(python-build python-flit-core python-installer python-wheel)
+source=("https://files.pythonhosted.org/packages/source/p/pysnmp/pysnmp-$pkgver.tar.gz")
+sha256sums=('e45beab8c1951ca60863d55cafc7ecb40efbfdbbf196b30d4ac483d20fac490e')
+
+build() {
+  cd pysnmp-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pysnmp-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.rst -t "$pkgdir/usr/share/licenses/$pkgname"
+}

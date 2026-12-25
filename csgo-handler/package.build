@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=csgo-handler
+pkgver=1.1.2
+pkgrel=1
+pkgdesc="Daemon to run a program when CS:GO starts and stops"
+arch=(any)
+url="https://gitlab.com/aw1cks/csgo_handler"
+license=(AGPL3)
+depends=('python>=3.6' python-configize python-daemon python-yaml python-inotify)
+options=('!emptydirs')
+source=(
+  "https://files.pythonhosted.org/packages/source/c/csgo_handler/csgo_handler-$pkgver.tar.gz"
+  "https://gitlab.com/aw1cks/csgo_handler/-/raw/$pkgver/systemd/csgo-handler.unit"
+)
+sha256sums=(
+  '95e1cad10b2433d76390b423d8b3b4a39c6f5931ca3b5b1b9d489ad076c4803a'
+  'd4c5935b6ad83b4f172421de186677e3ecbc151acb3a090ae837300df5f74b1b'
+)
+
+build() {
+  cd "csgo_handler-$pkgver"
+  python setup.py build
+}
+
+package() {
+  cd "csgo_handler-$pkgver"
+  export PYTHONHASHSEED=0
+  python setup.py install --root="$pkgdir" --optimize=1 --skip-build
+  install -Dm644 "$srcdir/csgo-handler.unit" "$pkgdir/usr/lib/systemd/user/csgo-handler.service"
+}

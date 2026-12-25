@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=toml-test
+pkgver=2.2.0
+pkgrel=1
+pkgdesc="Language agnostic test suite for TOML parsers"
+arch=(x86_64)
+url="https://github.com/toml-lang/toml-test"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/toml-lang/toml-test.git#commit=ce08da1ddb075d1c7596d663c7fcba9a2ae02c5c")
+sha256sums=('SKIP')
+
+prepare() {
+  cd toml-test
+  go mod download -modcacherw
+}
+
+build() {
+  cd toml-test
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X zgo.at/zli.version=$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd toml-test
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

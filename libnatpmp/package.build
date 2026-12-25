@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=libnatpmp
+pkgver=20230423
+pkgrel=1
+pkgdesc="A portable and fully compliant implementation of the NAT-PMP protocol"
+arch=(x86_64)
+url="http://miniupnp.free.fr/libnatpmp.html"
+license=(BSD)
+depends=(glibc)
+makedepends=(cmake)
+source=("https://miniupnp.tuxfamily.org/files/libnatpmp-$pkgver.tar.gz")
+sha256sums=('0684ed2c8406437e7519a1bd20ea83780db871b3a3a5d752311ba3e889dbfc70')
+
+build() {
+  cmake -B build -S libnatpmp-$pkgver \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd libnatpmp-$pkgver
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

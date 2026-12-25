@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-rich-gradient
+pkgver=0.4.6
+pkgrel=1
+pkgdesc="This is a python library built on textualize/rich that allows the printing of gradient colored text to the console"
+arch=(any)
+url="https://github.com/maxludden/rich-gradient"
+license=(MIT)
+depends=(python python-rich python-pygments python-loguru python-rich-color-ext)
+makedepends=(
+  python-setuptools
+  python-wheel
+  python-build
+  python-installer
+  python-uv-build
+  python-hatchling
+)
+source=("https://files.pythonhosted.org/packages/source/r/rich_gradient/rich_gradient-$pkgver.tar.gz")
+sha256sums=('2542ecd5ccbe913997c057dec002f913069b6d326c5e613efe3d2475809cfcba')
+
+build() {
+  cd "rich_gradient-$pkgver/"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd "rich_gradient-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/python-rich-gradient/README.md"
+}

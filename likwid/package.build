@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=likwid
+pkgver=5.5.1
+pkgrel=1
+pkgdesc="Lightweight performance tools"
+arch=(x86_64)
+url="https://hpc.fau.de/research/tools/likwid/"
+license=(GPL3)
+makedepends=(git)
+optdepends=(
+  'perl: for likwid-mpirun and likwid-perfscope'
+  'python: for /usr/share/likwid/filter/json'
+  'openmpi: for likwid-mpirun'
+  'gnuplot: for likwid-perfscope'
+)
+source=("likwid::git+https://github.com/RRZE-HPC/likwid#commit=a7dee7f35ccd68ce0717503a942238e740a01a1d")
+sha256sums=('SKIP')
+
+build() {
+  cd likwid
+  make PREFIX=/usr MANPREFIX=/usr/share/man BINPREFIX=/usr/bin SBINPREFIX=/usr/bin \
+    LIBPREFIX=/usr/lib INSTALLED_PREFIX=/usr INSTALLED_BINPREFIX=/usr/bin \
+    INSTALLED_SBINPREFIX=/usr/bin INSTALLED_LIBPREFIX=/usr/lib
+}
+
+package() {
+  cd likwid
+  make install PREFIX="$pkgdir//usr" MANPREFIX="$pkgdir//usr/share/man" \
+    BINPREFIX="$pkgdir//usr/bin" SBINPREFIX="$pkgdir//usr/bin" LIBPREFIX="$pkgdir//usr/lib" \
+    INSTALLED_PREFIX=/usr INSTALLED_BINPREFIX=/usr/bin INSTALLED_SBINPREFIX=/usr/bin \
+    INSTALLED_LIBPREFIX=/usr/lib
+}

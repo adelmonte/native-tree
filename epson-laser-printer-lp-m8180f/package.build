@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=epson-laser-printer-lp-m8180f
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="Epson laser printer driver (LP-M8180A, LP-M8180F)"
+arch=(any)
+url="https://download.ebz.epson.net/dsc/search/01/search/?OSC=LX"
+license=(MIT)
+depends=(epson-laser-printer-filter cups cups-filters)
+source=("https://download3.ebz.epson.net/dsc/f/03/00/15/66/61/262b82f8621ada4b6ec5cbb9b819fe0f7d7b3e6d/epson-laser-printer-lp-m8180f-$pkgver-1.src.rpm")
+sha256sums=('7fb51102c4b006547758a45b65a8492a6cf08b26c48cbb4b8e05960b91dde989')
+
+prepare() {
+  bsdtar -xzf "epson-laser-printer-lp-m8180f-$pkgver.tar.gz"
+}
+
+build() {
+  cd "epson-laser-printer-lp-m8180f-$pkgver"
+  find ppd -type f -name '*.ppd' -exec sed -e \
+    's|/opt/epson-laser-printer-lp-m8180f/cups/lib/filter|/usr/lib/cups/filter|g' -e \
+    's|pstolpf-lp-m8180f.sh|escpage-wrapper.sh|g' -i '{}' +
+}
+
+package() {
+  cd "epson-laser-printer-lp-m8180f-$pkgver"
+  install -Dm644 NEWS "$pkgdir/usr/share/doc/epson-laser-printer-lp-m8180f/NEWS"
+  install -Dm644 README "$pkgdir/usr/share/doc/epson-laser-printer-lp-m8180f/README"
+  install -Dm644 README.ja "$pkgdir/usr/share/doc/epson-laser-printer-lp-m8180f/README.ja"
+  find ppd -type f -name '*.ppd' -execdir install -vDm644 '{}' \
+    "$pkgdir/usr/share/cups/model/epson-laser-printer-lp-m8180f/{}" \;
+}

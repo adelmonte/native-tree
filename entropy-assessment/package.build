@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=entropy-assessment
+pkgver=1.1.8
+pkgrel=1
+pkgdesc="C++ implementation of the NIST Special Publication 800-90B"
+arch=(x86_64)
+url="https://github.com/usnistgov/SP800-90B_EntropyAssessment"
+license=(custom:public-domain)
+depends=(bzip2 jsoncpp libdivsufsort mpfr openssl)
+source=("entropy-assessment-$pkgver.tar.gz::https://github.com/usnistgov/SP800-90B_EntropyAssessment/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('e7a2466cf2b7403b2db3c64412ef47cd7134cdb247b395065efbe88c9f54e8a372083ea8b20fcd71bb1bfb3ea6e06383c361d4e314e4841e7173b043d7718b60')
+
+build() {
+  cd "SP800-90B_EntropyAssessment-$pkgver/cpp"
+  make LDFLAGS="$LDFLAGS" all
+}
+
+package() {
+  cd "SP800-90B_EntropyAssessment-$pkgver/cpp"
+  install -Dm755 ea_iid "$pkgdir/usr/bin/ea_iid"
+  install -Dm755 ea_non_iid "$pkgdir/usr/bin/ea_non_iid"
+  install -Dm755 ea_restart "$pkgdir/usr/bin/ea_restart"
+  install -Dm755 ea_conditioning "$pkgdir/usr/bin/ea_conditioning"
+  install -Dm755 ea_transpose "$pkgdir/usr/bin/ea_transpose"
+}

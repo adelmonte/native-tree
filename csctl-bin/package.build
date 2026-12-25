@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=csctl-bin
+pkgver=0.0.5
+pkgrel=1
+pkgdesc="csctl"
+arch=(x86_64)
+url="https://github.com/SovereignCloudStack/csctl"
+license=(Apache-2.0)
+provides=(csctl)
+conflicts=(csctl-git csctl)
+source=("csctl-${pkgver}-x86_64.tar.gz::https://github.com/SovereignCloudStack/csctl/releases/download/v${pkgver}/csctl_${pkgver}_linux_amd64.tar.gz")
+sha512sums=('e64897c7e9f2f34c976e4c68a51964804d061335b0dcd6357d467e2e38463a639003955287731b14b9880ffa4dac29631c50f02bf7596ab43036bdae21bc5753')
+
+package() {
+  install -Dm755 "$srcdir/csctl" "$pkgdir/usr/bin/csctl"
+  "$pkgdir/usr/bin/csctl" completion zsh > "$srcdir/zsh_csctl"
+  "$pkgdir/usr/bin/csctl" completion fish > "$srcdir/fish_csctl"
+  "$pkgdir/usr/bin/csctl" completion bash > "$srcdir/bash_csctl"
+  install -Dm644 "$srcdir/zsh_csctl" "$pkgdir/usr/share/zsh/site-functions/_csctl"
+  install -Dm644 "$srcdir/fish_csctl" "$pkgdir/usr/share/fish/completions/csctl.fish"
+  install -Dm644 "$srcdir/bash_csctl" "$pkgdir/usr/share/bash-completion/completions/csctl"
+}

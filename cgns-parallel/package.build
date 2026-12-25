@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=cgns-parallel
+pkgver=4.4.0
+pkgrel=1
+pkgdesc="Standard for recording and recovering computer data associated with the numerical solution of fluid dynamics equations"
+arch=(x86_64)
+url="https://cgns.github.io/"
+license=(custom)
+depends=(libglvnd-glx tk hdf5 libxmu glu)
+makedepends=(gcc-fortran cmake)
+provides=(cgns)
+conflicts=(cgns)
+options=('!makeflags' staticlibs)
+source=("https://github.com/CGNS/CGNS/archive/v$pkgver/cgns-parallel-$pkgver.tar.gz")
+sha256sums=('3b0615d1e6b566aa8772616ba5fd9ca4eca1a600720e36eadd914be348925fe2')
+
+build() {
+  cmake -B build -S "CGNS-$pkgver" -D CGNS_BUILD_CGNSTOOLS=ON -D CGNS_BUILD_SHARED=ON -D \
+    CGNS_ENABLE_64BIT=ON -D CGNS_ENABLE_FORTRAN=ON -D CGNS_ENABLE_HDF5=ON -D CGNS_ENABLE_LEGACY=ON \
+    -D CGNS_ENABLE_SCOPING=OFF -D CGNS_ENABLE_PARALLEL=ON -D CMAKE_C_COMPILER=mpicc -D \
+    CMAKE_Fortran_COMPILER=mpif90 -D MPIEXEC=mpiexec -D HDF5_NEED_MPI=ON -D HDF5_NEED_SZIP=ON -D \
+    HDF5_NEED_ZLIB=ON -D CGNS_ENABLE_TESTS=ON -D CMAKE_BUILD_TYPE=Release -D \
+    CMAKE_INSTALL_PREFIX=/usr -D CMAKE_SKIP_RPATH=ON
+  make -C build
+}
+
+package() {
+  make -C build DESTDIR="$pkgdir" install
+  install -Dm644 "CGNS-$pkgver/license.txt" -t "$pkgdir/usr/share/licenses/cgns-parallel/"
+}

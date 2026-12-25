@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-opentype-feature-freezer
+pkgver=1.32.4
+pkgrel=1
+pkgdesc="Permanently \"apply\" OpenType features to fonts, by remapping their Unicode assignments"
+arch=(any)
+url="https://github.com/twardoch/fonttools-opentype-feature-freezer"
+license=(Apache-2.0)
+depends=(python python-fonttools)
+makedepends=(python-hatch-vcs python-hatchling git python-build python-installer)
+source=("git+https://github.com/twardoch/fonttools-opentype-feature-freezer.git#commit=d8dd53c4c23535fc144f274742611aa313f0dc38")
+sha256sums=('SKIP')
+
+build() {
+  cd fonttools-opentype-feature-freezer
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd fonttools-opentype-feature-freezer
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

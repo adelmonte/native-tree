@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=disktree-bin
+pkgver=0.11.0
+pkgrel=1
+pkgdesc="A treemap for finding and removing what fills your disk, for Omarchy. Rust + GPUI (prebuilt binary)"
+arch=(x86_64)
+url="https://github.com/tobi/disktree"
+license=(MIT)
+depends=(libglvnd-glx gcc-libs wayland libxkbcommon libxkbcommon-x11 libxcb libglvnd)
+optdepends=(
+  'mesa: GL driver for rendering (or your GPU vendor driver)'
+  'trash-cli: move marked files to the trash with trash-put'
+  'glib2: move marked files to the trash with gio trash'
+)
+provides=('disktree=0.11.0')
+conflicts=(disktree)
+source=("disktree-bin-$pkgver-x86_64-linux.tar.gz::https://github.com/tobi/disktree/releases/download/v$pkgver/disktree-$pkgver-x86_64-linux.tar.gz")
+sha256sums=('7e75afa2283c8b4f9290d52eadbfc00d9f14c13aed2d224ccdf0f7826fcc05b2')
+
+package() {
+  cd "disktree-$pkgver-x86_64-linux"
+  install -Dm755 disktree "$pkgdir/usr/bin/disktree"
+  install -Dm644 disktree.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/disktree.svg"
+  sed -e 's|@BINDIR@|/usr/bin|g' -e "s|@VERSION@|$pkgver|g" disktree.desktop.in > disktree.desktop
+  install -Dm644 disktree.desktop "$pkgdir/usr/share/applications/disktree.desktop"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/disktree-bin/LICENSE"
+}

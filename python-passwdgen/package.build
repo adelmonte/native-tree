@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-passwdgen
+pkgver=0.4.0
+pkgrel=2
+pkgdesc="A simple password generation utility"
+arch=(any)
+url="https://github.com/thanethomson/passwdgen"
+license=(MIT)
+depends=(python python-pyperclip)
+makedepends=(python-build python-installer python-wheel python-flit-core)
+source=("https://files.pythonhosted.org/packages/source/p/passwdgen/passwdgen-$pkgver.tar.gz")
+sha256sums=('081437e2f2958a0df934ec6de37c383f0c465675709f4e650f46c89c08484c94')
+
+build() {
+  cd "passwdgen-$pkgver"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+check() {
+  cd "passwdgen-$pkgver"
+  python -m unittest
+}
+
+package() {
+  cd "passwdgen-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-passwdgen/LICENSE"
+}

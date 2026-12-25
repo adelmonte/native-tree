@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=bookmark
+pkgver=0.2.3
+pkgrel=1
+pkgdesc="Save URLs from the terminal and open them quickly in the browser"
+arch=(x86_64)
+url="https://github.com/Szymongib/bookmark"
+license=(MIT)
+makedepends=(cargo)
+source=("bookmark-$pkgver.tar.gz::https://github.com/Szymongib/bookmark/archive/v$pkgver.tar.gz")
+sha512sums=('0b301273f8d71aeb8dfddfb94f4f3a0d2b7b0e3fc236c26cc50625bbcd5e35fd21d4523858e252776a0731b749a118f958e153203ffbdb61763cfe58284f565d')
+
+prepare() {
+  cd "bookmark-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "bookmark-$pkgver"
+  cargo build --release --frozen
+}
+
+check() {
+  cd "bookmark-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "bookmark-$pkgver"
+  install -Dm755 target/release/bookmark -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/bookmark"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/bookmark"
+}

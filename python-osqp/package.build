@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=python-osqp
+pkgver=1.1.3
+pkgrel=1
+pkgdesc="Python wrapper for OSQP: the Operator Splitting QP Solver"
+arch=(x86_64)
+url="https://osqp.org/"
+license=(Apache-2.0)
+depends=(glibc libgcc libstdc++ osqp python python-jinja python-numpy python-scipy)
+makedepends=(
+  cmake
+  git
+  pybind11
+  python-build
+  python-installer
+  python-scikit-build-core
+  python-setuptools-scm
+)
+source=("https://files.pythonhosted.org/packages/source/o/osqp/osqp-$pkgver.tar.gz")
+sha256sums=('48f53ef5ec89e6ce99ffa955bc6ea0cf2eec09ea3d40905f0c9fadc939609907')
+
+build() {
+  cmake -B build -S osqp-$pkgver \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd osqp-$pkgver
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

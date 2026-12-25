@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-zc.lockfile
+pkgver=4.1
+pkgrel=1
+pkgdesc="Zope testing frameworks"
+arch=(any)
+url="https://github.com/zopefoundation/zc.lockfile"
+license=(ZPL-2.1)
+depends=(python)
+makedepends=(python-build python-installer python-wheel python-setuptools)
+source=("https://files.pythonhosted.org/packages/source/z/zc.lockfile/zc_lockfile-$pkgver.tar.gz")
+sha256sums=('498f37d33a36d1b1534ea31a0fbe3b5d371c862baeb8805f467a6d39948011ef')
+
+build() {
+  cd zc_lockfile-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd zc_lockfile-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 COPYRIGHT.txt LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

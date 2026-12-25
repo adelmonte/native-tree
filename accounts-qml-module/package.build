@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=accounts-qml-module
+pkgver=0.7
+pkgrel=1
+pkgdesc="Expose the Online Accounts API to QML applications"
+arch=(x86_64)
+url="https://gitlab.com/accounts-sso/accounts-qml-module"
+license=(LGPL-2.1-only)
+depends=(glibc libaccounts-qt libgcc libstdc++ qt6-base qt6-declarative signond)
+makedepends=(git qt6-tools)
+source=("git+https://gitlab.com/accounts-sso/accounts-qml-module#commit=05e79ebbbf3784a87f72b7be571070125c10dfe3")
+sha256sums=('SKIP')
+
+prepare() {
+  mkdir -p build
+}
+
+build() {
+  cd build
+  qmake6 ../accounts-qml-module/accounts-qml-module.pro PREFIX=/usr
+  make
+}
+
+package() {
+  cd build
+  make INSTALL_ROOT="$pkgdir" install_subtargets
+  rm -r "$pkgdir/usr/bin"
+}

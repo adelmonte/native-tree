@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-activerecord
+pkgver=8.0.2
+pkgrel=1
+pkgdesc="Object-relational mapper framework (part of Rails)"
+arch=(any)
+url="https://rubyonrails.org"
+license=(MIT)
+depends=(ruby ruby-activemodel ruby-activesupport)
+makedepends=(ruby-rake)
+options=('!emptydirs')
+source=("https://github.com/rails/rails/archive/v$pkgver/rails-$pkgver.tar.gz")
+sha512sums=('d359714b510efe2876b8c800cc1faba517f5586c50c755428b73bf8e659ba915d10390c9992bb2b6915b229ce86a801862d26bbd43be965e081cdb12c9bb8e21')
+
+prepare() {
+  cd "rails-$pkgver/activerecord"
+  sed --in-place --regexp-extended 's|~>|>=|g' activerecord.gemspec
+}
+
+build() {
+  cd "rails-$pkgver/activerecord"
+  gem build activerecord.gemspec
+}
+
+package() {
+  cd "rails-$pkgver/activerecord"
+  gem install --local --ignore-dependencies --no-user-install --install-dir \
+    "$pkgdir/$(gem env gemdir)" --bindir "$pkgdir/usr/bin" "activerecord-$pkgver.gem"
+  install -Dm644 MIT-LICENSE "$pkgdir/usr/share/licenses/ruby-activerecord/LICENSE"
+  rm "$pkgdir/$(gem env gemdir)/cache/activerecord-$pkgver.gem"
+}

@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=fotowall
+pkgver=1.1.4
+pkgrel=1
+pkgdesc="Pictures collage & creativity tool"
+arch=(x86_64)
+url="https://github.com/fotowall/fotowall"
+license=(GPL-2.0-or-later)
+depends=(glibc qt6-base qt6-svg)
+makedepends=(cmake git)
+source=("git+https://github.com/fotowall/fotowall.git#commit=00c861d9307e4bd9eac45a3d9850b1b50b860b4d")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S fotowall \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

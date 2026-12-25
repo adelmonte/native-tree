@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=nyx
+pkgver=2.1.0
+pkgrel=1
+pkgdesc="Command-line status monitor for tor"
+arch=(any)
+url="https://nyx.torproject.org/"
+license=(GPL-3.0-or-later)
+depends=(python python-stem net-tools procps-ng lsof)
+makedepends=(python-setuptools python-build python-installer python-wheel)
+optdepends=('tor: tor-server to talk to')
+source=("https://files.pythonhosted.org/packages/source/n/nyx/nyx-$pkgver.tar.gz")
+sha256sums=('88521488d1c9052e457b9e66498a4acfaaa3adf3adc5a199892632f129a5390b')
+
+build() {
+  cd nyx-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd nyx-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 nyx.1 "$pkgdir"/usr/share/man/man1/nyx.1
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

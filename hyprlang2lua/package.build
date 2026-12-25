@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=hyprlang2lua
+pkgver=0.7.3
+pkgrel=1
+pkgdesc="Convert legacy Hyprland hyprlang (.conf) configuration to the Hyprland 0.55+ Lua format"
+arch=(x86_64)
+url="https://github.com/EIonTusk/hyprlang2lua"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+checkdepends=(lua)
+source=("hyprlang2lua-$pkgver.tar.gz::https://github.com/EIonTusk/hyprlang2lua/archive/v$pkgver.tar.gz")
+sha256sums=('b79c4c0b2b73fa5e4932a970099bf14298dc5436f07c8aef555a1815eeee1c56')
+
+prepare() {
+  cd "hyprlang2lua-$pkgver"
+  mkdir -p build
+  go mod download -modcacherw
+}
+
+build() {
+  cd "hyprlang2lua-$pkgver"
+  export CGO_ENABLED=1
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-trimpath -mod=readonly -modcacherw'
+  go build -ldflags="-s -w -linkmode=external -extldflags \"$LDFLAGS\"" -o build/hyprlang2lua \
+    ./cmd/hyprlang2lua
+}
+
+check() {
+  export CGO_ENABLED=1
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-trimpath -mod=readonly -modcacherw'
+  cd "hyprlang2lua-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "hyprlang2lua-$pkgver"
+  install -Dm755 build/hyprlang2lua "$pkgdir/usr/bin/hyprlang2lua"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/hyprlang2lua/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/hyprlang2lua/LICENSE"
+}

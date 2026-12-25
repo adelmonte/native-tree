@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=python-soxr
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="High quality, one-dimensional sample-rate conversion library for Python"
+arch=(x86_64)
+url="https://github.com/dofuuz/python-soxr"
+license=(LGPL-2.1-or-later)
+depends=(glibc libgcc libsoxr libstdc++ python python-numpy)
+makedepends=(
+  cython
+  git
+  nanobind
+  python-build
+  python-installer
+  python-scikit-build-core
+  python-setuptools
+  python-setuptools-scm
+  cmake
+)
+source=("https://files.pythonhosted.org/packages/source/s/soxr/soxr-$pkgver.tar.gz")
+sha256sums=('9f228ae21c78fa9359ca98d8a5e8e91f30639e438e574133dace62c5b5309e44')
+
+build() {
+  cmake -B build -S soxr-$pkgver \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd soxr-$pkgver
+  install -Dm644 COPYING.LGPL LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

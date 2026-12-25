@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=perl-dbd-mock
+pkgver=1.59
+pkgrel=1
+pkgdesc="Perl/CPAN Module DBD::Mock: Mock database driver for testing"
+arch=(any)
+url="https://metacpan.org/release/DBD-Mock"
+license=(PerlArtistic GPL)
+depends=('perl-dbi>=1.3' 'perl>=5.8.1')
+checkdepends=('perl-test-exception>=0.31')
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/J/JL/JLCOOPER/DBD-Mock-$pkgver.tar.gz")
+sha512sums=('c1ba954ae3f22df9d143e023c1ad5537315618e1d959120af8afdbfc69b13ad3a3ef153a6adbb7f853c204bfc2a3c789daf9de0830260f0687143eb68c31d11f')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/DBD-Mock-$pkgver"
+    perl Build.PL
+    perl Build
+  )
+}
+
+check() {
+  cd "DBD-Mock-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    perl Build test
+  )
+}
+
+package() {
+  cd "DBD-Mock-$pkgver"
+  perl Build install
+  find "$pkgdir" \( -name .packlist -o -name perllocal.pod \) -delete
+}

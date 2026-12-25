@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=algia
+pkgver=0.0.141
+pkgrel=1
+pkgdesc="CLI application for nostr"
+arch=(x86_64)
+url="https://github.com/mattn/algia"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/mattn/algia.git#commit=06cb2d26d0f26e6304cdcaebb6fcc6be3183e071")
+sha256sums=('SKIP')
+
+prepare() {
+  cd algia
+  go mod download -modcacherw
+}
+
+build() {
+  cd algia
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd algia
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

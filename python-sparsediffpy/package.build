@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-sparsediffpy
+pkgver=0.10.0
+pkgrel=1
+pkgdesc="Python bindings for SparseDiffEngine"
+arch=(x86_64)
+url="https://github.com/SparseDifferentiation/SparseDiffPy"
+license=(Apache-2.0)
+depends=(cblas glibc python python-numpy)
+makedepends=(git python-build python-installer python-scikit-build-core cmake)
+source=("https://files.pythonhosted.org/packages/source/s/sparsediffpy/sparsediffpy-$pkgver.tar.gz")
+sha256sums=('e280265afe56d9398ef0fd8eb3d58682d90a34e455150cf1146d588f8bc60b15')
+
+build() {
+  cmake -B build -S sparsediffpy-$pkgver \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd sparsediffpy-$pkgver
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

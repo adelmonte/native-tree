@@ -1,0 +1,63 @@
+# Maintainer: adelmonte
+
+pkgname=solidcraft-bin
+pkgver=0.72.0
+pkgrel=1
+pkgdesc="Open-source parametric 3D CAD (binary release)"
+arch=(x86_64)
+url="https://github.com/tangency-labs/solidcraft"
+license=('MIT OR Apache-2.0' OFL-1.1 Ubuntu-font-1.0)
+depends=(
+  libglvnd-glx
+  glibc
+  libgcc
+  hicolor-icon-theme
+  dbus
+  libglvnd
+  vulkan-icd-loader
+  wayland
+  libx11
+  libxcb
+  libxcursor
+  libxi
+  libxkbcommon
+  libxkbcommon-x11
+)
+optdepends=(
+  'vulkan-driver: Vulkan rendering (falls back to OpenGL/EGL without one)'
+  'xdg-desktop-portal: open/save dialogs and file chooser portals on Wayland/desktop sandboxes'
+  'zenity: open and save dialogs when no desktop portal is available'
+  'xdg-utils: open links with xdg-open'
+  'gnome-keyring: remember passwords between sessions (any org.freedesktop.secrets provider works)'
+)
+provides=('solidcraft=0.72.0' solvecraft)
+conflicts=(solidcraft solvecraft)
+options=('!strip')
+source=(
+  "LICENSE-BRAND-$pkgver::https://raw.githubusercontent.com/tangency-labs/solidcraft/v$pkgver/LICENSE-BRAND"
+  "epaint_default_fonts-0.37.0.crate::https://static.crates.io/crates/epaint_default_fonts/epaint_default_fonts-0.37.0.crate"
+  "https://github.com/tangency-labs/solidcraft/releases/download/v$pkgver/solidcraft-$pkgver-linux-x86_64.tar.gz"
+)
+sha256sums=(
+  '9a1421b1e7edd22f8cb2e699a3128db60b7dabd2f47c6f3672c85bd038204139'
+  'cfc1cc505827f4c23eedc297975a0fd038268d41293f389dd8ff3b574aefab19'
+  '6b692756b69f40aacd60f09db2c39d6c07ce2c59097545168fedffcbe1b87a33'
+)
+
+package() {
+  cd "solidcraft-$pkgver-linux-x86_64"
+  install -d "$pkgdir/usr"
+  cp -r bin lib share "$pkgdir/usr/"
+  install -Dm644 share/doc/solidcraft/{LICENSE-MIT,LICENSE-APACHE,NOTICE,THIRD-PARTY-LICENSES.txt} \
+    -t "$pkgdir/usr/share/licenses/solidcraft-bin"
+  install -Dm644 "$srcdir/LICENSE-BRAND-$pkgver" "$pkgdir/usr/share/licenses/solidcraft-bin/LICENSE-BRAND"
+  tar -xzf "$srcdir/epaint_default_fonts-0.37.0.crate" -C "$srcdir" \
+    epaint_default_fonts-0.37.0/fonts/UFL.txt epaint_default_fonts-0.37.0/fonts/Hack-Regular.txt \
+    epaint_default_fonts-0.37.0/fonts/emoji-icon-font-mit-license.txt
+  install -Dm644 "$srcdir/epaint_default_fonts-0.37.0/fonts/UFL.txt" \
+    "$pkgdir/usr/share/licenses/solidcraft-bin/egui-Ubuntu-UFL.txt"
+  install -Dm644 "$srcdir/epaint_default_fonts-0.37.0/fonts/Hack-Regular.txt" \
+    "$pkgdir/usr/share/licenses/solidcraft-bin/egui-Hack.txt"
+  install -Dm644 "$srcdir/epaint_default_fonts-0.37.0/fonts/emoji-icon-font-mit-license.txt" \
+    "$pkgdir/usr/share/licenses/solidcraft-bin/egui-emoji-icon-font-MIT.txt"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=joplin-bin
+pkgver=3.7.27
+pkgrel=1
+pkgdesc="Note Taking App. Debian Package."
+arch=(x86_64)
+url="https://github.com/laurent22/joplin"
+license=(AGPL3)
+provides=(joplin)
+conflicts=(
+  joplin-desktop
+  joplin
+  joplin-appimage
+  joplin-beta
+  joplin-electron
+  joplin-beta-appimage
+)
+source=("joplin-bin-$pkgver.deb::https://github.com/laurent22/joplin/releases/download/v$pkgver/joplin-$pkgver.deb")
+sha256sums=('10738ea27c45ab2fb5d5ddb9ce7bfbc548f95b735dfa85476f6c3a4bd6419a8b')
+
+prepare() {
+  mkdir -p data
+  bsdtar -x -f data.tar.xz -C data
+}
+
+package() {
+  install -d "$pkgdir/usr/bin"
+  cp -a "$srcdir/data/"* "$pkgdir/"
+  ln -s /opt/Joplin/joplin "$pkgdir/usr/bin/joplin"
+}

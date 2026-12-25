@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=rasm
+pkgver=3.3.3
+pkgrel=1
+pkgdesc="Powerful Z80 assembler"
+arch=(x86_64)
+url="https://github.com/EdouardBERGE/rasm"
+license=(custom)
+makedepends=(upx)
+source=("rasm-$pkgver.tar.gz::https://github.com/EdouardBERGE/rasm/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('f552c1588d780e932f317cae1ee8d6625fff0e9189f2a8c06e159f43728c2761')
+
+prepare() {
+  cd "rasm-$pkgver"
+  sed -i 's#./upx#upx#g' makefile
+}
+
+build() {
+  cd "rasm-$pkgver"
+  make release
+}
+
+package() {
+  cd "rasm-$pkgver"
+  install -Dm755 rasm.exe "$pkgdir/usr/bin/rasm.exe"
+  install -d "$pkgdir/usr/share/licenses/rasm/libdivsufsort"
+  install -Dm644 apultra-master/src/libdivsufsort/LICENSE -t "$pkgdir/usr/share/licenses/rasm/libdivsufsort/"
+}

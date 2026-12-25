@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=variant-lite
+pkgver=3.0.0
+pkgrel=1
+pkgdesc="C++17-like variant, a type-safe union for C++98, C++11 and later in a single-file header-only library"
+arch=(x86_64)
+url="https://github.com/nonstd-lite/variant-lite"
+license=(BSL-1.0)
+depends=(glibc)
+makedepends=(cmake ninja git)
+source=("git+https://github.com/nonstd-lite/variant-lite.git#commit=a8d6e25d14123e74db089356c6f8536920a32610")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S variant-lite \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -DVARIANT_LITE_OPT_BUILD_TESTS=OFF \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

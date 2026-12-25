@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-astral
+pkgver=3.2
+pkgrel=1
+pkgdesc="Python calculations for the position of the sun and moon"
+arch=(any)
+url="https://github.com/sffjunkie/astral"
+license=(APACHE)
+depends=(python-requests)
+makedepends=(git python-build python-installer python-poetry-core)
+source=("https://files.pythonhosted.org/packages/source/a/astral/astral-$pkgver.tar.gz")
+sha256sums=('9b7c3b412e9e69d172cfb24be0e6addcc9f1bd01a28db8bebe66d75ccc533d88')
+
+build() {
+  cd astral-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd astral-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

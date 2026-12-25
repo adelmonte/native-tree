@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=diffuse-player-bin
+pkgver=3.5.0
+pkgrel=1
+pkgdesc="A music player that connects to your cloud/distributed storage.(Prebuilt version)"
+arch=(x86_64)
+url="https://diffuse.sh/"
+license=(LicenseRef-PPL-2.0.0)
+depends=(gtk3 webkit2gtk-4.1)
+provides=('diffuse-player=3.5.0')
+conflicts=(diffuse-player)
+source=(
+  "diffuse-player-$pkgver.rpm::https://github.com/icidasset/diffuse/releases/download/$pkgver/diffuse-$pkgver-1.x86_64.rpm"
+  "LICENSE-$pkgver::https://raw.githubusercontent.com/icidasset/diffuse/main/LICENSE"
+)
+sha256sums=(
+  'c30ef79b38b9e5cc86d28e482948523cfcf05991a9e33c216960bbd64f9b8bc5'
+  '22f6e9359127b271eba050bc6e87abc699982ace7a6b386c1c346c7f3154eda8'
+)
+
+prepare() {
+  sed -e \
+    '
+        s/Exec=diffuse/Exec=diffuse-player/g
+        s/Icon=diffuse/Icon=diffuse-player/g
+    ' \
+    -i "$srcdir/usr/share/applications/diffuse.desktop"
+}
+
+package() {
+  install -Dm755 "$srcdir/usr/bin/diffuse" "$pkgdir/usr/bin/diffuse-player"
+  install -Dm644 "$srcdir/usr/share/icons/hicolor/1716x1716/apps/diffuse.png" \
+    "$pkgdir/usr/share/pixmaps/diffuse-player.png"
+  install -Dm644 "$srcdir/usr/share/applications/diffuse.desktop" \
+    "$pkgdir/usr/share/applications/diffuse-player.desktop"
+  install -Dm644 "$srcdir/LICENSE-$pkgver" "$pkgdir/usr/share/licenses/diffuse-player-bin/LICENSE"
+}

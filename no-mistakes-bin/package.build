@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=no-mistakes-bin
+pkgver=1.111.0
+pkgrel=1
+pkgdesc="Kill all the slop. Raise clean PR."
+arch=(x86_64)
+url="https://github.com/kunchenguid/no-mistakes"
+license=(MIT)
+depends=(git)
+provides=(no-mistakes)
+conflicts=(no-mistakes)
+options=('!strip')
+source=(
+  "README-$pkgver.md::https://raw.githubusercontent.com/kunchenguid/no-mistakes/v$pkgver/README.md"
+  "LICENSE-$pkgver::https://raw.githubusercontent.com/kunchenguid/no-mistakes/v$pkgver/LICENSE"
+  "no-mistakes-x86_64-$pkgver.tgz::https://github.com/kunchenguid/no-mistakes/releases/download/v$pkgver/no-mistakes-v$pkgver-linux-amd64.tar.gz"
+)
+sha256sums=(
+  '4fb45c9784cac4c8feb174b2caa5e7fe4ad71da8bb27f4d306328a5bb970bdf7'
+  '945016bd37e1ba7211622ef60ee1d23ab727896ba7710edd21e8fbe983863969'
+  '61022147dece3ceb3936a6ef5538e6ac841b0be4a7080c039627238ae92da7ac'
+)
+
+build() {
+  mkdir -p completions
+  ./no-mistakes completion zsh > completions/no-mistakes.zsh
+  ./no-mistakes completion bash > completions/no-mistakes.bash
+  ./no-mistakes completion fish > completions/no-mistakes.fish
+}
+
+package() {
+  install -Dm755 no-mistakes "$pkgdir/usr/bin/no-mistakes"
+  install -Dm644 completions/no-mistakes.zsh "$pkgdir/usr/share/zsh/site-functions/_no-mistakes"
+  install -Dm644 completions/no-mistakes.bash "$pkgdir/usr/share/bash-completion/completions/no-mistakes"
+  install -Dm644 completions/no-mistakes.fish "$pkgdir/usr/share/fish/vendor_completions.d/no-mistakes.fish"
+  install -Dm644 "README-$pkgver.md" "$pkgdir/usr/share/doc/no-mistakes-bin/README.md"
+  install -Dm644 "LICENSE-$pkgver" "$pkgdir/usr/share/licenses/no-mistakes-bin/LICENSE"
+}

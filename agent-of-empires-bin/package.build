@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=agent-of-empires-bin
+pkgver=1.31.0
+pkgrel=1
+pkgdesc="Terminal session manager for AI coding agents (Claude Code, Codex, OpenCode)"
+arch=(x86_64)
+url="https://github.com/agent-of-empires/agent-of-empires"
+license=(MIT)
+depends=(glibc libgcc zlib tmux)
+provides=(agent-of-empires)
+conflicts=(agent-of-empires)
+source=(
+  "agent-of-empires-bin-$pkgver.LICENSE::https://github.com/agent-of-empires/agent-of-empires/raw/main/LICENSE"
+  "agent-of-empires-bin-x86_64-$pkgver.tar.gz::https://github.com/agent-of-empires/agent-of-empires/releases/download/v$pkgver/aoe-linux-amd64.tar.gz"
+)
+sha256sums=(
+  'b37140699c292ab0346f8e2fc4b98a668227388805d3eca0e9e14d026542ead0'
+  '2da2b445f9d8a70da95388acf93baa324c368f941bf60a3d240f734df3b81ff2'
+)
+
+package() {
+  install -Dm755 aoe-linux-amd64 "$pkgdir/usr/bin/aoe"
+  install -d "$pkgdir/usr/share/bash-completion/completions"
+  install -d "$pkgdir/usr/share/zsh/site-functions"
+  install -d "$pkgdir/usr/share/fish/vendor_completions.d"
+  "$pkgdir/usr/bin/aoe" completion bash > "$pkgdir/usr/share/bash-completion/completions/aoe"
+  "$pkgdir/usr/bin/aoe" completion zsh > "$pkgdir/usr/share/zsh/site-functions/_aoe"
+  "$pkgdir/usr/bin/aoe" completion fish > "$pkgdir/usr/share/fish/vendor_completions.d/aoe.fish"
+  install -Dm644 "agent-of-empires-bin-$pkgver.LICENSE" -t "$pkgdir/usr/share/licenses/agent-of-empires-bin/"
+}

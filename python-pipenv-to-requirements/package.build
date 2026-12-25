@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-pipenv-to-requirements
+pkgver=0.9.0
+pkgrel=1
+pkgdesc="Generate requirements[-dev].txt from Pipfile using pipenv"
+arch=(any)
+url="https://github.com/gsemet/pipenv-to-requirements"
+license=(MIT)
+depends=(python-pbr python-pipenv)
+makedepends=(git python-build python-installer python-wheel python-setuptools)
+source=("https://files.pythonhosted.org/packages/source/p/pipenv-to-requirements/pipenv-to-requirements-$pkgver.tar.gz")
+sha256sums=('cb70471a17a7d4658caffe989539413313d51df1b3a54838bcd7e7d3ab3fcc18')
+
+build() {
+  cd pipenv-to-requirements-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pipenv-to-requirements-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

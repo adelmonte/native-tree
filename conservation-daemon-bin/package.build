@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=conservation-daemon-bin
+pkgver=0.2.3
+pkgrel=1
+pkgdesc="Battery conservation mode daemon for Lenovo Yoga/IdeaPad"
+arch=(x86_64)
+url="https://git.marcorealacci.me/marcorealacci/conservation-daemon"
+license=(MIT)
+depends=(upower gtk3 libayatana-appindicator zenity)
+provides=(conservation-daemon conservationd conservationctl conservation-tray)
+conflicts=(conservation-daemon)
+source=("https://git.marcorealacci.me/marcorealacci/conservation-daemon/releases/download/v${pkgver}/conservation-daemon_${pkgver}_linux_amd64.tar.gz")
+sha256sums=('bf4918ba9e6a1ae290d18c5dec3e256b0438e1be65d077517ec8378456e735d1')
+
+package() {
+  install -Dm755 ./conservationd "$pkgdir/usr/bin/conservationd"
+  install -Dm755 ./conservationctl "$pkgdir/usr/bin/conservationctl"
+  install -Dm755 ./conservation-tray "$pkgdir/usr/bin/conservation-tray"
+  install -d "$pkgdir/usr/lib/systemd/system"
+  printf '%s\n' '[Unit]' 'Description=Battery Conservation Mode Daemon (Lenovo Yoga/IdeaPad)' \
+    'After=network.target dbus.service upower.service' Wants=upower.service '' '[Service]' \
+    Type=simple ExecStart=/usr/bin/conservationd Restart=on-failure RestartSec=5s \
+    RuntimeDirectory=conservationd StateDirectory=conservationd Group=conservationd \
+    RuntimeDirectoryMode=0770 StateDirectoryMode=0755 '' '[Install]' WantedBy=multi-user.target > \
+    "$pkgdir/usr/lib/systemd/system/conservationd.service"
+  install -d "$pkgdir/usr/lib/systemd/user"
+  printf '%s\n' '[Unit]' 'Description=Battery Conservation Tray Icon' \
+    After=graphical-session.target PartOf=graphical-session.target '' '[Service]' Type=simple \
+    ExecStart=/usr/bin/conservation-tray Restart=on-failure RestartSec=5s '' '[Install]' \
+    WantedBy=graphical-session.target > "$pkgdir/usr/lib/systemd/user/conservation-tray.service"
+}

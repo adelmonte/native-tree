@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=gitignore-downloader
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Fetch and compose GitHub .gitignore templates from the terminal"
+arch=(x86_64)
+url="https://github.com/cesarferreira/gitignore-downloader"
+license=(MIT)
+depends=(glibc gcc-libs)
+makedepends=(rust)
+provides=(gi)
+conflicts=(gi)
+source=("gitignore-downloader-$pkgver.crate::https://crates.io/api/v1/crates/gitignore-downloader/$pkgver/download")
+sha256sums=('7150d872d2fe0b3cc8772d2e6528a20e2f28bdc4feb3f97c8a8a8847e679ca72')
+
+prepare() {
+  cd "gitignore-downloader-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "gitignore-downloader-$pkgver"
+  RUSTFLAGS=--remap-path-prefix="$PWD=/build/" cargo build --offline --release --locked
+}
+
+package() {
+  cd "gitignore-downloader-$pkgver"
+  install -Dm755 target/release/gi "$pkgdir/usr/bin/gi"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/gitignore-downloader/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/gitignore-downloader/LICENSE"
+}

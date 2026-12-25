@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=moxide
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Tmux session manager with a modular configuration"
+arch=(x86_64)
+url="https://github.com/dlurak/moxide"
+license=(GPL-3.0-only)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/dlurak/moxide.git#commit=1e3e365d812c2a783a9d5a0ada040cb7e32de006")
+sha256sums=('SKIP')
+
+prepare() {
+  cd moxide
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd moxide
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd moxide
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

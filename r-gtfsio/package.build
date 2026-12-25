@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=r-gtfsio
+pkgver=1.2.2
+pkgrel=1
+pkgdesc="Read and Write General Transit Feed Specification (GTFS) Files"
+arch=(any)
+url="https://cran.r-project.org/package=gtfsio"
+license=(MIT)
+depends=(r r-data.table r-fs r-jsonlite r-zip)
+checkdepends=(r-knitr r-rmarkdown r-rcmdcheck r-tinytest)
+optdepends=(r-knitr r-rmarkdown)
+source=("https://cran.r-project.org/src/contrib/gtfsio_$pkgver.tar.gz")
+b2sums=('3892516704a7e854989a12d1bea691e4fe4c813a47b4e33c37e48d96b000cdc8bd6882d54bd9749a67728dea062714493a52089513110a53b24daadad0053f01')
+
+build() {
+  mkdir -p "$srcdir/build/"
+  R CMD INSTALL "gtfsio_$pkgver.tar.gz" -l "$srcdir/build/"
+}
+
+check() {
+  export R_LIBS=build/
+  R CMD check --no-manual gtfsio
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership "$srcdir/build/gtfsio" "$pkgdir/usr/lib/R/library"
+  if [[ -f gtfsio/LICENSE ]]; then
+    install -Dm644 gtfsio/LICENSE "$pkgdir/usr/share/licenses/r-gtfsio/LICENSE"
+  fi
+}

@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-mixlib-config
+pkgver=3.1.14
+pkgrel=1
+pkgdesc="A class based configuration library"
+arch=(any)
+url="https://github.com/chef/mixlib-config"
+license=(Apache-2.0)
+depends=(ruby-tomlrb)
+makedepends=(git ruby-rdoc ruby-rake ruby-bundler ruby-rspec ruby)
+options=('!emptydirs')
+source=("git+https://github.com/chef/mixlib-config.git#commit=0a7851aaba51436232c6b300e529ee9b9e8e2959")
+sha256sums=('SKIP')
+
+build() {
+  cd mixlib-config
+  gem build mixlib-config.gemspec
+}
+
+package() {
+  cd mixlib-config
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin ./*.gem
+  rm "$pkgdir$gems/cache/"*.gem
+  install -Dm644 COPYRIGHT.md LICENSE NOTICE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

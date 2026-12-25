@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=zx_go
+pkgver=1.13.0
+pkgrel=1
+pkgdesc="A ZX Spectrum emulator written in Go"
+arch=(x86_64)
+url="https://github.com/conorarmstrong/zx_go"
+license=(MIT)
+depends=(libglvnd-glx libx11 alsa-lib opengl-driver)
+makedepends=(go libxcursor libxrandr libxinerama libxi libglvnd)
+source=("zx_go-$pkgver.tar.gz::https://github.com/conorarmstrong/zx_go/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('139564f71fa0ae6e2320b4028f9be76655444a071b4f8e6b4686bb3c4915c1b0')
+
+prepare() {
+  cd "zx_go-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "zx_go-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  go build -o bin/zx_go ./cmd/zx_go
+}
+
+package() {
+  install -d "$pkgdir/usr/bin"
+  mv "zx_go-$pkgver/bin/zx_go" "$pkgdir/usr/bin"
+  install -Dm644 "zx_go-$pkgver/LICENSE" -t "$pkgdir/usr/share/licenses/zx_go"
+}

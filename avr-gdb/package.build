@@ -8,8 +8,9 @@ pkgdesc='The GNU Debugger for AVR'
 arch=(x86_64)
 url='https://www.gnu.org/software/gdb/'
 license=(GPL3)
+choices=('nls: other languages than English')
 depends=(xz ncurses expat python guile gdb-common mpfr libelf source-highlight)
-makedepends=(boost)
+makedepends=(boost $(pick nls gettext))
 options=(!emptydirs)
 source=(https://ftp.gnu.org/gnu/gdb/gdb-$pkgver.tar.xz{,.sig})
 sha256sums=('1c036c0d72e4b3d1fb5c94c88632add6f9d76f4d7c4d2ea793c12a9f19a3228c'
@@ -21,7 +22,7 @@ build() {
 
   mkdir -p build && cd build
   ../configure \
-    --disable-nls \
+    $(pick nls --enable-nls --disable-nls) \
     --enable-languages=c,c++ \
     --prefix=/usr \
     --target=$_target \

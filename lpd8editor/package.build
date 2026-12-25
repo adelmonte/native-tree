@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=lpd8editor
+pkgver=0.0.18
+pkgrel=1
+pkgdesc="A Linux editor for the Akai LPD8 pad controller"
+arch=(x86_64)
+url="https://github.com/charlesfleche/lpd8editor"
+license=(MIT)
+depends=(graphite qt6-base libasound.so)
+makedepends=(alsa-lib cmake qt6-svg qt6-tools)
+source=("lpd8editor-$pkgver.tar.gz::https://github.com/charlesfleche/lpd8editor/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('f91687707bb0a975f13320829b22b886587c7a5f8a796519bca99ff43006bc93')
+
+prepare() {
+  cd "lpd8editor-$pkgver"
+  sed -e '/Git REQUIRED/d' -e /set.LPD8EDITOR_QAPPLICATION_VERSION/d -i CMakeLists.txt
+}
+
+build() {
+  cmake -B build-lpd8editor -S "lpd8editor-$pkgver" -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_PROJECT_VERSION="$pkgver" \
+    -DLPD8EDITOR_QAPPLICATION_VERSION="$pkgver" -DGIT_EXECUTABLE=false -Wno-dev
+  cmake --build build-lpd8editor
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build-lpd8editor
+  cd "lpd8editor-$pkgver"
+  install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/lpd8editor/LICENSE"
+}

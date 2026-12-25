@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=cfdyndns
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="CloudFlare Dynamic DNS Client"
+arch=(x86_64)
+url="https://github.com/nrdxp/cfdyndns"
+license=(MIT)
+depends=(glibc openssl)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/nrdxp/cfdyndns.git#commit=a05d04660cbcba894748b7751ef2e6a85bc277a0")
+sha256sums=('SKIP')
+
+prepare() {
+  cd cfdyndns
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd cfdyndns
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd cfdyndns
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

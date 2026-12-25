@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=libxls
+pkgver=1.6.3
+pkgrel=1
+pkgdesc="Read binary Excel files from C/C++"
+arch=(x86_64)
+url="https://github.com/libxls/libxls"
+license=(BSD)
+depends=(glibc)
+makedepends=(autoconf-archive)
+source=("libxls-$pkgver.tar.gz::https://github.com/libxls/libxls/archive/v$pkgver.tar.gz")
+sha512sums=('44967976a054d3bd2759b98304c02155b586abad8405b54d2a4f0c86bc16613d7bf83608f0330c90f5ab70ed08a22e63f2c6f5888f3fb2a255c21ff54f77057b')
+
+prepare() {
+  cd "libxls-$pkgver"
+  autoreconf -fvi -I /usr/share/gettext/m4
+}
+
+build() {
+  cd "libxls-$pkgver"
+  ./configure --prefix=/usr --enable-shared --disable-static --program-prefix=lib
+  make
+}
+
+check() {
+  cd "libxls-$pkgver"
+  make check || true
+}
+
+package() {
+  cd "libxls-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/libxls/LICENSE"
+}

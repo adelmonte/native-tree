@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=pomo
+pkgver=0.9.1
+pkgrel=1
+pkgdesc="Pomodoro CLI with todo tasks"
+arch=(x86_64)
+url="https://github.com/Felixoid/pomo"
+license=(MIT)
+makedepends=(go)
+source=("https://github.com/Felixoid/pomo/archive/v$pkgver.tar.gz")
+sha512sums=('79c262f97998470f5bdd5e3b1d776e74543f22d87d97c0470d826fd1ef91bbd9a300969a6041781a7225d2ad30a6f0abf43dc89d169ae58f1e08a12f6ad9ea77')
+
+build() {
+  cd "pomo-$pkgver"
+  make VERSION="$pkgver" build
+}
+
+check() {
+  cd "pomo-$pkgver"
+  make test
+}
+
+package() {
+  cd "pomo-$pkgver"
+  gzip -f -k man/pomo.1
+  install -Dm755 bin/pomo "$pkgdir/usr/bin/pomo"
+  install -Dm644 man/pomo.1.gz "$pkgdir/usr/share/man/man1/pomo.1.gz"
+}

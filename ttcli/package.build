@@ -1,0 +1,53 @@
+# Maintainer: adelmonte
+
+pkgname=ttcli
+pkgver=0.7.6
+pkgrel=1
+pkgdesc="TickTick CLI - tasks, lists, and pomodoro/focus records from the terminal"
+arch=(x86_64)
+url="https://github.com/j4y-w4lk3r/ttcli"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+optdepends=(
+  '1password-cli: ttcli login and automatic session refresh'
+  'libnotify: desktop notifications'
+)
+conflicts=(ttcli-bin)
+source=("ttcli-$pkgver.tar.gz::https://github.com/j4y-w4lk3r/ttcli/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('9d4ba001935576af8de2b319d9b5d9a2fd8277f863c8d849ceb429c5a1c0b512')
+
+prepare() {
+  cd "ttcli-$pkgver"
+  go mod download
+}
+
+build() {
+  cd "ttcli-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  go build -o ttcli -ldflags \
+    -linkmode="external -X github.com/j4y-w4lk3r/ttcli/internal/version.Version=$pkgver" \
+    ./cmd/ttcli
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  cd "ttcli-$pkgver"
+  TZ=Europe/Berlin go test ./...
+}
+
+package() {
+  cd "ttcli-$pkgver"
+  install -Dm755 ttcli "$pkgdir/usr/bin/ttcli"
+  install -Dm644 completions/_ttcli "$pkgdir/usr/share/zsh/site-functions/_ttcli"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ttcli/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ttcli/LICENSE"
+}

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=pass-systemd-cred-server
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="systemd credential server backed by zx2c4's pass"
+arch=(x86_64)
+url="https://github.com/mnussbaum/pass-systemd-cred-server"
+license=(GPL-3.0-only)
+depends=(pass)
+makedepends=(cargo)
+source=("pass-systemd-cred-server-$pkgver.tar.gz::https://github.com/mnussbaum/pass-systemd-cred-server/archive/v$pkgver.tar.gz")
+b2sums=('f97cf156cf7d5ccc5281939c0aa1969df6a76732b1afc5e68fff6b2cc6ac996532c7a1346742eab358360ff5a764848fee029820b5a921935ae2bea1e2c7d768')
+
+prepare() {
+  cd "pass-systemd-cred-server-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "pass-systemd-cred-server-$pkgver"
+  cargo build --frozen --release
+}
+
+package() {
+  cd "pass-systemd-cred-server-$pkgver"
+  install -Dm755 target/release/pass-systemd-cred-server -t "$pkgdir/usr/bin/"
+  install -Dm644 contrib/pass-credential@.socket contrib/pass-credential@.service -t \
+    "$pkgdir/usr/lib/systemd/user/"
+}

@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=python-cle
+pkgver=10.0.6
+pkgrel=1
+pkgdesc="Loads binaries and their libraries, resolves imports and provides an abstraction of process memory"
+arch=(any)
+url="https://github.com/angr/cle"
+license=(BSD-2-Clause)
+depends=(
+  python
+  python-archinfo
+  python-arpy
+  python-cart
+  python-cffi
+  python-minidump
+  python-pefile
+  python-pyelftools
+  python-pyvex
+  python-pyxbe
+  python-pyxdia
+  python-sortedcontainers
+  python-uefi-firmware
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=(
+  'python-claripy: symbolic constraints'
+  'python-minidump: minidump'
+  'python-pyxbe: xbe'
+  'python-arpy: ar'
+  'python-pyaxmlparser: apk'
+)
+source=("https://files.pythonhosted.org/packages/source/c/cle/cle-$pkgver.tar.gz")
+sha256sums=('9d354e6b3b867ca0e813179bff5631c3d750c2824806e7cc5cf9117080b8c3bb')
+
+build() {
+  cd cle-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd cle-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

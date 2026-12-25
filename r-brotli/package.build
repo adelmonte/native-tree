@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=r-brotli
+pkgver=1.4.0
+pkgrel=1
+pkgdesc="A Compression Format Optimized for the Web"
+arch=(x86_64)
+url="https://cran.r-project.org/package=brotli"
+license=(MIT)
+depends=(r)
+checkdepends=(r-spelling r-knitr r-r.rsp r-microbenchmark r-rmarkdown r-ggplot2)
+optdepends=(r-spelling r-knitr r-r.rsp r-microbenchmark r-rmarkdown r-ggplot2)
+source=("https://cran.r-project.org/src/contrib/brotli_$pkgver.tar.gz")
+b2sums=('0fb2d6173733ab48914edf3339164884b858e6888c1985f7b984f123e9094f5d02ca3b2e8204404fe36d584bb98e0f3b9f1d7a9a710062de3e58b8855ead7dd5')
+
+build() {
+  mkdir -p "$srcdir/build/"
+  R CMD INSTALL "brotli_$pkgver.tar.gz" -l "$srcdir/build/"
+}
+
+check() {
+  export R_LIBS=build/
+  R CMD check --no-manual brotli
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership "$srcdir/build/brotli" "$pkgdir/usr/lib/R/library"
+  if [[ -f brotli/LICENSE ]]; then
+    install -Dm644 brotli/LICENSE "$pkgdir/usr/share/licenses/r-brotli/LICENSE"
+  fi
+}

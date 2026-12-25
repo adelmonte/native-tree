@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=python-json-leaves
+pkgver=1.2.2
+pkgrel=1
+pkgdesc="Extract the leaves from a JSON file and show the paths to them"
+arch=(any)
+url="https://github.com/talwrii/json-leaves"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer python-wheel)
+source=("json-leaves-$pkgver.tar.gz::https://codeload.github.com/talwrii/json-leaves/tar.gz/refs/tags/$pkgver")
+sha256sums=('b841079d509679455c26dd971cbdac33fa84e6f043f7cce21aeef1cc5d4488d4')
+
+build() {
+  cd "json-leaves-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "json-leaves-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/json-leaves/README.md"
+  install -Dm644 logo.png "$pkgdir/usr/share/doc/json-leaves/logo.png"
+  if [[ -f LICENSE ]]; then
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/json-leaves/LICENSE"
+  fi
+}

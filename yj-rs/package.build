@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=yj-rs
+pkgver=1.2.2
+pkgrel=1
+pkgdesc="Command line tool that converts YAML to JSON."
+arch=(x86_64)
+url="https://github.com/bruceadams/yj"
+license=(Apache)
+makedepends=(cargo)
+conflicts=(yj yj-git yj-rs-git)
+source=("$pkgver.tar.gz::https://github.com/bruceadams/yj/archive/v$pkgver.tar.gz")
+sha256sums=('62a01f128b60fb8bcdd78dcb139a81161ad828c104609ad1c7f12d52323fe2fa')
+
+prepare() {
+  cd "yj-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "yj-$pkgver"
+  cargo build --offline --release --locked
+}
+
+package() {
+  install -Dm755 "$srcdir/yj-$pkgver/target/release/yj" "$pkgdir/usr/bin/yj"
+}

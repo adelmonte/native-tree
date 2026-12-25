@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-starsessions
+pkgver=2.2.1
+pkgrel=1
+pkgdesc="Advanced sessions for Starlette and FastAPI frameworks."
+arch=(any)
+url="https://github.com/alex-oleshkevich/starsessions"
+license=(MIT)
+depends=(python-starlette python-itsdangerous)
+makedepends=(python-build python-installer python-wheel python-poetry-core)
+optdepends=(python-redis)
+source=("starsessions-$pkgver.tar.gz::https://github.com/alex-oleshkevich/starsessions/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('5f8a6a7ab4b52ee543c3842fff207b12c47a4d649dabd14688f78de743032b661cdbff445349f987ca8297bf84eb209de708844232a76b45dd6fb2a0bd9f8a7a')
+
+build() {
+  cd "starsessions-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "starsessions-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-starsessions/LICENSE"
+}

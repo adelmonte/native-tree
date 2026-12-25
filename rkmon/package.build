@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=rkmon
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Real-time hardware monitor TUI for Rockchip RK3588 SBCs. Like htop, but for the GPU, NPU, VPU, RGA, and thermal zones of your Rock 5B+ / RK3588 board"
+arch=(x86_64)
+url="https://github.com/isac322/rkmon"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/isac322/rkmon.git#commit=c131d5526dc2f55218656bc6bad8715be3e4bb62")
+sha256sums=('SKIP')
+
+prepare() {
+  cd rkmon
+  go mod download -modcacherw
+}
+
+build() {
+  cd rkmon
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -extldflags -static -X=main.Version=$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd rkmon
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

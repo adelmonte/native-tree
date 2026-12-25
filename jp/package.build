@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=jp
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="Command line interface to JMESPath"
+arch=(x86_64)
+url="https://github.com/jmespath/jp"
+license=(Apache)
+makedepends=(go git)
+options=('!emptydirs' '!strip')
+source=("jp::git+https://github.com/jmespath/jp#commit=1331b6f3cbdbea8820b89eea5b8d1a92148f6b32")
+sha512sums=('SKIP')
+
+prepare() {
+  go mod download -modcacherw
+}
+
+build() {
+  mkdir -p "$PWD/go/src/github.com/jmespath"
+  ln -s "$PWD/jp" "$PWD/go/src/github.com/jmespath/jp"
+  cd "$PWD/go/src/github.com/jmespath/jp"
+  go build
+}
+
+package() {
+  cd jp
+  install -Dm755 jp "$pkgdir/usr/bin/jp"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/jp/LICENSE"
+}

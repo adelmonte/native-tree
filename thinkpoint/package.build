@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=thinkpoint
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="TUI for TrackPoint tuning, pointer button maps and libinput properties"
+arch=(x86_64)
+url="https://github.com/CryptLabs/ThinkPoint"
+license=(MIT)
+depends=(gcc-libs glibc)
+makedepends=(cargo)
+optdepends=(
+  'sudo: writing sysfs values and the udev rule'
+)
+source=("thinkpoint-$pkgver.tar.gz::https://github.com/CryptLabs/ThinkPoint/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('1be02674de4f83afc89404192a867fe29f604dae20f4d7e09116ac1ab08782e1')
+
+prepare() {
+  cd "ThinkPoint-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "ThinkPoint-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "ThinkPoint-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "ThinkPoint-$pkgver"
+  install -Dm755 target/release/thinkpoint "$pkgdir/usr/bin/thinkpoint"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/thinkpoint/README.md"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/thinkpoint/CHANGELOG.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/thinkpoint/LICENSE"
+}

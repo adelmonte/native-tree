@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=mdhtml
+pkgver=1.0
+pkgrel=1
+pkgdesc="Really simple CLI Markdown to HTML converter with styling support"
+arch=(x86_64)
+url="https://codeberg.org/Tomkoid/mdhtml"
+license=(MIT)
+makedepends=(go)
+source=("mdhtml-$pkgver.tar.gz::https://codeberg.org/Tomkoid/mdhtml/archive/$pkgver.tar.gz")
+sha512sums=('40c6c0026ef6c2a9ad2059a911705b9afdabdf8e2cd4734b3240be725234df6686a3cb6a9ca00f353262324455546bb0ae51af9e233dbc5fbee1a56deb85bf83')
+
+prepare() {
+  go mod download -modcacherw
+}
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export CGO_ENABLED=1
+  cd mdhtml
+  go build -o mdhtml .
+}
+
+package() {
+  install -Dm755 mdhtml/mdhtml "$pkgdir/usr/bin/mdhtml"
+}

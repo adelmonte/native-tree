@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=simu
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="A CLI tool for managing iOS simulators"
+arch=(x86_64)
+url="https://github.com/cesarferreira/simu"
+license=(MIT)
+depends=(glibc gcc-libs)
+makedepends=(rust)
+source=("simu-$pkgver.crate::https://crates.io/api/v1/crates/simu/$pkgver/download")
+sha256sums=('1e484d43c742daf0586dcf1cc72da750e5cd19526a26a35e8a52cafa835e83ba')
+
+prepare() {
+  cd "simu-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "simu-$pkgver"
+  RUSTFLAGS=--remap-path-prefix="$PWD=/build/" cargo build --offline --release --locked
+}
+
+package() {
+  cd "simu-$pkgver"
+  install -Dm755 target/release/simu "$pkgdir/usr/bin/simu"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/simu/README.md"
+}

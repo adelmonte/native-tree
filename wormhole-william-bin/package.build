@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=wormhole-william-bin
+pkgver=1.0.8
+pkgrel=1
+pkgdesc="Securely transfer files between devices. Go implementation of magic wormhole."
+arch=(x86_64)
+url="https://github.com/psanford/wormhole-william"
+license=(MIT)
+provides=(wormhole-william)
+conflicts=(wormhole-william)
+source=(
+  "wormhole-william-$pkgver-README.md::https://github.com/psanford/wormhole-william/raw/v$pkgver/README.md"
+  "wormhole-william-$pkgver-LICENSE::https://github.com/psanford/wormhole-william/raw/v$pkgver/LICENSE"
+  "wormhole-william-$pkgver-x86_64::https://github.com/psanford/wormhole-william/releases/download/v$pkgver/wormhole-william-linux-amd64"
+)
+sha256sums=(
+  'ac9d28222e6760081504a4a6cc89d64b5185e05e7fb232e86587cd399f479fae'
+  'ee47201dec4798fed875d8768ebfd04f186a74f1bbffe315a0c96b423331f462'
+  'a6e501a9f3555617d980d8de49fb2f91783c27cfd875cb42a1ac5cf8fc11205d'
+)
+
+prepare() {
+  chmod u+x "wormhole-william-$pkgver-x86_64"
+  "./wormhole-william-$pkgver-x86_64" completion bash > bash
+  "./wormhole-william-$pkgver-x86_64" completion zsh > zsh
+  "./wormhole-william-$pkgver-x86_64" completion fish > fish
+}
+
+package() {
+  install -Dm755 "wormhole-william-$pkgver-x86_64" "$pkgdir/usr/bin/wormhole-william"
+  install -Dm644 "wormhole-william-$pkgver-README.md" "$pkgdir/usr/share/doc/wormhole-william/README.md"
+  install -Dm644 "wormhole-william-$pkgver-LICENSE" "$pkgdir/usr/share/licenses/wormhole-william/LICENSE"
+  install -Dm644 bash "$pkgdir/usr/share/bash-completion/completions/wormhole-william"
+  install -Dm644 zsh "$pkgdir/usr/share/zsh/site-functions/_wormhole-william"
+  install -Dm644 fish "$pkgdir/usr/share/fish/vendor_completions.d/wormhole-william.fish"
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=pv-static
+pkgver=1.11.0
+pkgrel=1
+pkgdesc="monitor progress of data through a pipeline"
+arch=(x86_64)
+url="https://www.ivarch.com/programs/pv.shtml"
+license=(GPL-3.0-or-later)
+makedepends=(musl gcc make)
+provides=(pv)
+conflicts=(pv)
+source=("https://www.ivarch.com/programs/sources/pv-$pkgver.tar.gz")
+sha256sums=('fc02c9fc2b82b20a92cc8d98f844be63f22abd98751a8e4abc875e1d803662eb')
+
+build() {
+  cd "pv-$pkgver"
+  export CC='musl-gcc -fno-link-libatomic'
+  export CFLAGS="$CFLAGS -Os"
+  ./configure --prefix=/usr --enable-static --enable-shared=no
+  make
+}
+
+package() {
+  export CC='musl-gcc -fno-link-libatomic'
+  cd "pv-$pkgver"
+  make DESTDIR="$pkgdir" install
+  strip "$pkgdir/usr/bin/pv"
+  install -Dm644 docs/COPYING -t "$pkgdir/usr/share/licenses/pv-static/"
+}

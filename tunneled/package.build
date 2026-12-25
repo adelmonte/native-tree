@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=tunneled
+pkgver=2.5.3
+pkgrel=1
+pkgdesc="A simple and powerful CLI tool for creating TCP tunnels"
+arch=(x86_64)
+url="https://github.com/Strawberry-Foundations/tunneled"
+license=(GPL-3.0-or-later)
+depends=(gcc-libs openssl)
+makedepends=(cargo rust)
+options=('!lto')
+source=("tunneled-$pkgver.tar.gz::https://github.com/Strawberry-Foundations/tunneled/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('8b292cb24138ee64c654a0ed1860f2da0eeffb644ffea2fbfec6c169bf227407')
+
+prepare() {
+  cd "tunneled-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "tunneled-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  cd "tunneled-$pkgver"
+  install -Dm755 target/release/tunneled "$pkgdir/usr/bin/tunneled"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/tunneled/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/tunneled/README.md"
+  install -Dm644 config.example.yml "$pkgdir/usr/share/tunneled/config.example.yml"
+  install -Dm644 services.example.yml "$pkgdir/usr/share/tunneled/services.example.yml"
+}

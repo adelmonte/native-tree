@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=sticker-convert
+pkgver=2.22.0.1
+pkgrel=1
+pkgdesc="Convert (animated) stickers to/from WhatsApp, Telegram, Signal, Line, Kakao, Naver Band, OGQ, Viber, Discord, iMessage, Mastodon, Misskey. Written in Python."
+arch=(x86_64)
+url="https://github.com/laggykiller/sticker-convert"
+license=(GPLv2)
+options=('!strip')
+source=(
+  "sticker-convert-linux-x86_64-$pkgver.zip::https://github.com/laggykiller/sticker-convert/releases/download/v$pkgver/sticker-convert-linux-x86_64.zip"
+  "sticker-convert-$pkgver-LICENSE::https://raw.githubusercontent.com/laggykiller/sticker-convert/v$pkgver/LICENSE"
+)
+sha256sums=(
+  '10796f17e69d796358b83b425ae3659103b18704f971f4eaab00aa2d04d5e5e3'
+  '8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643'
+)
+
+prepare() {
+  echo '[Desktop Entry]' > sticker-convert.desktop
+  echo Name=sticker-convert >> sticker-convert.desktop
+  echo Exec=/opt/sticker-convert/sticker-convert.bin >> sticker-convert.desktop
+  echo Icon=sticker-convert >> sticker-convert.desktop
+  echo Type=Application >> sticker-convert.desktop
+  echo Terminal=false >> sticker-convert.desktop
+  echo 'Categories=Utility;' >> sticker-convert.desktop
+  echo \
+    'Comment=Convert (animated) stickers to/from WhatsApp, Telegram, Signal, Line, Kakao, Naver Band, OGQ, Viber, Discord, iMessage, Mastodon, Misskey' \
+    >> sticker-convert.desktop
+}
+
+package() {
+  install -d "$pkgdir/opt"
+  cp -r "$srcdir/sticker-convert-linux-x86_64" "$pkgdir/opt/sticker-convert"
+  install -Dm644 "$srcdir/sticker-convert-$pkgver-LICENSE" "$pkgdir/opt/sticker-convert/LICENSE"
+  install -Dm644 "$srcdir/sticker-convert.desktop" "$pkgdir/usr/share/applications/sticker-convert.desktop"
+  install -d "$pkgdir/usr/share/pixmaps"
+  cp -a "$pkgdir/opt/sticker-convert/resources/appicon.png" "$pkgdir/usr/share/pixmaps/sticker-convert.png"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/sticker-convert/sticker-convert.bin "$pkgdir/usr/bin/sticker-convert"
+  install -d "$pkgdir/usr/share/licenses/sticker-convert/"
+  ln -s /opt/sticker-convert/LICENSE "$pkgdir/usr/share/licenses/sticker-convert"
+}

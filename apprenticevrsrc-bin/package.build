@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=apprenticevrsrc-bin
+pkgver=2.1.1
+pkgrel=1
+pkgdesc="A modern, cross-platform desktop application designed for managing and sideloading content onto Meta Quest devices"
+arch=(x86_64)
+url="https://github.com/mula-bb/apprenticeVrSrc"
+license=(GPL3)
+depends=(fuse2)
+optdepends=('libappindicator-gtk3: for tray icon support')
+provides=(apprenticevr)
+conflicts=(apprenticevr)
+options=('!strip')
+source=(
+  "https://raw.githubusercontent.com/mula-bb/apprenticeVrSrc/main/build/icon.png"
+  "https://github.com/mula-bb/apprenticeVrSrc/releases/download/v$pkgver/apprenticevr-$pkgver-x86_64.AppImage"
+  "apprenticevr.desktop"
+)
+sha256sums=(
+  'c2bcf1dbb3b608655baacddcf3a19532053532f3f21422faa52d9071fd46707b'
+  'b9248c241e9140581e252d4bd6283bbcf58424ca6de8a63503c3a88e011ea6d1'
+  '10a696c1c54c8b4db8833885a8b4036da60bcc6ca4931a4c1f66394a1feaac80'
+)
+
+prepare() {
+  chmod +x "$srcdir/apprenticevr-$pkgver-x86_64.AppImage"
+}
+
+package() {
+  install -d "$pkgdir/opt/apprenticevr"
+  install -Dm755 "$srcdir/apprenticevr-$pkgver-x86_64.AppImage" \
+    "$pkgdir/opt/apprenticevr/apprenticevr.AppImage"
+  install -d "$pkgdir/usr/bin"
+  printf '%s\n' '#!/bin/bash' 'exec /opt/apprenticevr/apprenticevr.AppImage "$@"' > \
+    "$pkgdir/usr/bin/apprenticevr"
+  chmod +x "$pkgdir/usr/bin/apprenticevr"
+  install -Dm644 "$srcdir/apprenticevr.desktop" "$pkgdir/usr/share/applications/apprenticevr.desktop"
+  install -Dm644 "$srcdir/icon.png" "$pkgdir/usr/share/pixmaps/apprenticevr.png"
+  install -Dm644 "$srcdir/icon.png" "$pkgdir/usr/share/icons/hicolor/256x256/apps/apprenticevr.png"
+}

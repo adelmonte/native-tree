@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=gomtree
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="File systems verification utility and library, in likeness of mtree(8)"
+arch=(x86_64)
+url="https://github.com/vbatts/go-mtree"
+license=(BSD-3-Clause)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/vbatts/go-mtree.git#commit=ad02d7407ec1c22f504075e9529a0198035ee4b9")
+sha256sums=('SKIP')
+
+build() {
+  cd go-mtree
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=vendor -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X main.Version=$pkgver" -o bin.out/ ./cmd/gomtree
+}
+
+package() {
+  cd go-mtree
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

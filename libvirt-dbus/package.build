@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=libvirt-dbus
+pkgver=1.4.1
+pkgrel=2
+pkgdesc="Wrapper around libvirt API to provide a high-level object-oriented API better suited for dbus-based applications"
+arch=(x86_64)
+url="https://libvirt.org/dbus.html"
+license=(LGPL-2.1-or-later)
+depends=(libvirt-glib dbus libssh)
+makedepends=(meson python-docutils)
+source=(
+  "https://libvirt.org/sources/dbus/libvirt-dbus-$pkgver.tar.xz"
+  "https://libvirt.org/sources/dbus/libvirt-dbus-$pkgver.tar.xz.asc"
+  'libvirt-dbus.toml'
+)
+sha512sums=(
+  '8215df988ae5c60a179c8be2f181f2c0c64b23e20e0575110ee64a0e60fd03e1523ac27a854192990cd94c76b3b771358e350d7c1bceccb9c05e9e0bf9143563'
+  'SKIP'
+  'ac0132a3fe59faf9fd9a571ca2f829c299e440077b0d775555e5b127990bf02db9b3603e25d3895ec3d35029a985b26f9ac885b14bf3ad388baa02b900e8c6ca'
+)
+validpgpkeys=('4252D86A52041137C291CADFC85C5E957062A701')
+
+build() {
+  buildbot-meson libvirt-dbus-$pkgver build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  echo 'u! libvirtdbus - -' | install -Dm644 /dev/stdin "$pkgdir/usr/lib/sysusers.d/libvirt-dbus.conf"
+  cd libvirt-dbus-$pkgver
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+
+  install -Dm644 "$srcdir/libvirt-dbus.toml" -t "$pkgdir/usr/lib/supervisor/"
+}

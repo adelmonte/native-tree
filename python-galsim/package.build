@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-galsim
+pkgver=2.8.4
+pkgrel=1
+pkgdesc="Modular galaxy image simulation toolkit"
+arch=(x86_64)
+url="https://github.com/GalSim-developers/GalSim"
+license=(LicenseRef-GalSim)
+depends=(python-astropy boost-libs eigen fftw python-coord)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+  pybind11
+  python-numpy
+)
+source=("GalSim-$pkgver.tar.gz::https://github.com/GalSim-developers/GalSim/archive/v$pkgver.tar.gz")
+sha256sums=('29b1706bc21efe45ccbddeedb2c9a93b3383ec3a41f192a548e58ff5ad27460d')
+
+build() {
+  cd "GalSim-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "GalSim-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-galsim"
+  install -Dm644 README.rst -t "$pkgdir/usr/share/doc/python-galsim"
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=pnc
+pkgver=0.9.5
+pkgrel=1
+pkgdesc="libphonenumber command-line wrapper continued (by the sxmo project)"
+arch=(x86_64)
+url="https://git.sr.ht/~anjan/pnc"
+license=(GPL-3.0-only)
+depends=(libphonenumber.so icu libicuuc.so gcc-libs glibc)
+makedepends=(cmake gawk)
+source=("pnc-$pkgver.tar.gz::https://git.sr.ht/~anjan/pnc/archive/$pkgver.tar.gz")
+sha256sums=('48fc76cf1c74ed542278be677f527397f4928e835f819869473f6f32a3cea720')
+
+build() {
+  cd "pnc-$pkgver"
+  cmake -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=None
+  cmake --build build
+}
+
+check() {
+  cd "pnc-$pkgver/build"
+  ctest
+}
+
+package() {
+  cd "pnc-$pkgver"
+  DESTDIR="$pkgdir" cmake --install build
+  rm -r "$pkgdir/usr/lib"
+}

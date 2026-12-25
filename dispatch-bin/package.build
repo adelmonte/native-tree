@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=dispatch-bin
+pkgver=0.16.3
+pkgrel=1
+pkgdesc="A terminal UI for browsing and launching GitHub Copilot CLI sessions"
+arch=(x86_64)
+url="https://github.com/jongio/dispatch"
+license=(MIT)
+depends=(git github-cli)
+provides=(dispatch)
+conflicts=(dispatch)
+options=('!strip')
+source=("dispatch-x86_64-${pkgver}.tgz::https://github.com/jongio/dispatch/releases/download/v${pkgver}/dispatch_${pkgver}_linux_amd64.tar.gz")
+sha256sums=('84d4bf35b3d3c6d8f6b7d4c6503d796839f41e847cd143fe72c89139452bb611')
+
+prepare() {
+  mkdir -p ./completions
+  chmod +x dispatch
+  ./dispatch completion zsh > ./completions/dispatch.zsh
+  ./dispatch completion bash > ./completions/dispatch.bash
+  ./dispatch completion fish > ./completions/dispatch.fish
+}
+
+package() {
+  install -Dm755 dispatch "$pkgdir/usr/bin/dispatch"
+  install -Dm644 completions/dispatch.zsh "$pkgdir/usr/share/zsh/site-functions/_dispatch"
+  install -Dm644 completions/dispatch.bash "$pkgdir/usr/share/bash-completion/completions/dispatch"
+  install -Dm644 completions/dispatch.fish "$pkgdir/usr/share/fish/vendor_completions.d/dispatch.fish"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/dispatch-bin/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/dispatch-bin/LICENSE"
+}

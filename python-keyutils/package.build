@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-keyutils
+pkgver=0.6
+pkgrel=1
+pkgdesc="A set of python bindings for keyutils"
+arch=(x86_64)
+url="https://github.com/sassoftware/python-keyutils"
+license=(Apache-2.0)
+depends=(python keyutils)
+makedepends=(python-setuptools python-build python-installer python-wheel cython)
+source=("https://files.pythonhosted.org/packages/source/k/keyutils/keyutils-$pkgver.tar.gz")
+sha256sums=('a9cfbacc33a5ada165531ff2d6e1241ec93a9f0cabc63205d6ff73f8eff33752')
+
+build() {
+  cd keyutils-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd keyutils-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

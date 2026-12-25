@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=daed
+pkgver=2.1.1
+pkgrel=1
+pkgdesc="A modern dashboard for dae, bundled with dae-wing (backend API server) and dae (core)."
+arch=(x86_64)
+url="https://github.com/daeuniverse/daed"
+license=('AGPL-3.0-or-later AND MIT')
+depends=(v2ray-geoip v2ray-domain-list-community)
+makedepends=(pnpm clang go)
+provides=(dae)
+conflicts=(dae)
+source=("daed-$pkgver.zip::https://github.com/daeuniverse/daed/releases/download/v$pkgver/daed-full-src.zip")
+sha512sums=('7a22cbda5934c8b2588f9069f9e2021d93854254a338c29b530aad93702693c2047b359cb3a66cd272fb542a21bb113006a6b98d5a3c52592c472c4a6da924ac')
+
+build() {
+  export CFLAGS=-fno-stack-protector
+  export CGO_ENABLED=1
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  make VERSION="$pkgver"
+}
+
+package() {
+  install -Dm755 daed -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/daed/"
+  install -d "$pkgdir/usr/share/daed/"
+  ln -s /usr/share/v2ray/geoip.dat "$pkgdir/usr/share/daed/geoip.dat"
+  ln -s /usr/share/v2ray/geosite.dat "$pkgdir/usr/share/daed/geosite.dat"
+}

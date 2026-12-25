@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=pyprojectize
+pkgver=1a7
+pkgrel=1
+pkgdesc="Tool to convert a RPM spec file from %py3_build etc. macros to pyproject"
+arch=(any)
+url="https://github.com/hroncok/pyprojectize"
+license=(MIT-0)
+depends=(python python-packaging python-specfile)
+makedepends=(python-hatch-vcs python-hatchling git python-build python-installer)
+source=("git+https://github.com/hroncok/pyprojectize.git#commit=82c64b40f440eb1bad607d2e3ebc113f63504283")
+sha256sums=('SKIP')
+
+build() {
+  cd pyprojectize
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pyprojectize
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

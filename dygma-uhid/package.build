@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=dygma-uhid
+pkgver=1
+pkgrel=1
+pkgdesc="Expose Dygma Raise 2 battery levels via UHID so they show up in UPower/Plasma"
+arch=(x86_64)
+url="https://github.com/janbuchar/dygma-uhid"
+license=(MIT)
+depends=(gcc-libs glibc systemd-libs)
+makedepends=(cargo clang)
+source=("dygma-uhid-1.tar.gz::https://github.com/janbuchar/dygma-uhid/archive/refs/tags/release-1.tar.gz")
+sha256sums=('2acb0c8a440d4082a0b13aa6d899794711899d34b5fd2bc16b54ae3368b3d8af')
+
+prepare() {
+  cd dygma-uhid-release-1
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd dygma-uhid-release-1
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd dygma-uhid-release-1
+  install -Dm755 target/release/dygma-uhid "$pkgdir/usr/bin/dygma-uhid"
+  install -Dm644 misc/dygma-uhid.service "$pkgdir/usr/lib/systemd/system/dygma-uhid.service"
+  install -Dm644 misc/dygma-uhid.modules-load.conf "$pkgdir/usr/lib/modules-load.d/dygma-uhid.conf"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/dygma-uhid/LICENSE"
+}

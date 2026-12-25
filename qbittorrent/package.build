@@ -9,13 +9,15 @@ arch=(x86_64)
 url='https://www.qbittorrent.org'
 license=(GPL-2.0-or-later
          GPL-3.0-or-later)
+choices=('systemd: report to systemd and its log')
 depends=(glibc
          libgcc
          libstdc++
          libtorrent-rasterbar
          openssl
          qt6-base
-         zlib)
+         zlib
+         $(pick systemd systemd-libs))
 makedepends=(boost
              cmake
              git
@@ -44,7 +46,7 @@ build() {
   cmake -B build-nox -S qBittorrent \
     -DCMAKE_INSTALL_PREFIX=/usr \
     -DGUI=OFF \
-    -DSYSTEMD=OFF
+    $(pick systemd -DSYSTEMD=ON -DSYSTEMD=OFF)
   cmake --build build-nox
 }
 

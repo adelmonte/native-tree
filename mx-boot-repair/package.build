@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=mx-boot-repair
+pkgver=26.07
+pkgrel=1
+pkgdesc="GUI tool for repairing GRUB bootloader"
+arch=(x86_64)
+url="https://mxlinux.org"
+license=(GPL3)
+depends=(efibootmgr qt6-base polkit grub)
+makedepends=(cmake ninja qt6-tools)
+source=("https://github.com/MX-Linux/mx-bootrepair/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('a7653fb7f0818faf8bb8fef029788b85f0f8b137e86379b657459add0a5f3e94')
+
+build() {
+  cd "mx-bootrepair-$pkgver"
+  rm -rf build
+  cmake -G Ninja -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+    -DHELPER_INSTALL_DIR=/usr/lib/mx-boot-repair -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+    -DPROJECT_VERSION_OVERRIDE="$pkgver"
+  cmake --build build --parallel
+}
+
+package() {
+  cd "mx-bootrepair-$pkgver"
+  install -Dm755 build/mx-boot-repair "$pkgdir/usr/bin/mx-boot-repair"
+  install -d "$pkgdir/usr/share/mx-bootrepair/locale"
+  install -Dm644 build/*.qm -t "$pkgdir/usr/share/mx-bootrepair/locale/"
+  install -d "$pkgdir/usr/lib/mx-boot-repair"
+  install -Dm755 build/helper "$pkgdir/usr/lib/mx-boot-repair/helper"
+  install -Dm644 build/org.mxlinux.pkexec.mxbr-helper.policy \
+    "$pkgdir/usr/share/polkit-1/actions/org.mxlinux.pkexec.mxbr-helper.policy"
+  install -Dm644 mx-boot-repair.desktop "$pkgdir/usr/share/applications/mx-boot-repair.desktop"
+  install -Dm644 icons/mx-boot-repair.png "$pkgdir/usr/share/icons/hicolor/64x64/apps/mx-boot-repair.png"
+  install -Dm644 icons/mx-boot-repair.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/mx-boot-repair.svg"
+  install -Dm644 man/mx-boot-repair.1 "$pkgdir/usr/share/man/man1/mx-boot-repair.1"
+  install -d "$pkgdir/usr/share/doc/mx-bootrepair"
+  if [[ -d help ]]; then
+    cp -r help/* "$pkgdir/usr/share/doc/mx-bootrepair/" || true
+  fi
+  if [[ -f debian/changelog ]]; then
+    gzip -c debian/changelog > "$pkgdir/usr/share/doc/mx-bootrepair/changelog.gz"
+  fi
+}

@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=localsend-bin
+pkgver=1.19.1
+pkgrel=1
+pkgdesc="An open source cross-platform alternative to AirDrop"
+arch=(x86_64)
+url="https://github.com/localsend/localsend"
+license=(Apache-2.0)
+depends=(fuse2 xdg-user-dirs libayatana-appindicator libayatana-indicator)
+provides=(localsend)
+conflicts=(localsend)
+source=("https://github.com/localsend/localsend/releases/download/v$pkgver/LocalSend-$pkgver-linux-x86-64.deb")
+sha256sums=('18b5973b332144b75470f1a28d51321da33ba698e286211226fe5278a0181ef8')
+
+prepare() {
+  tar -xf data.tar.zst
+}
+
+build() {
+  sed -i -E 's|Exec=localsend_app|Exec=localsend|' \
+    "$srcdir/usr/share/applications/org.localsend.localsend_app.desktop"
+  sed -i -E s/^Icon=.+/Icon=localsend/ "$srcdir/usr/share/applications/org.localsend.localsend_app.desktop"
+}
+
+package() {
+  install -Dm644 "$srcdir/usr/share/applications/org.localsend.localsend_app.desktop" \
+    "$pkgdir/usr/share/applications/localsend.desktop"
+  install -dm644 "$pkgdir/usr/share/icons/"
+  cp -a "$srcdir/usr/share/icons" "$pkgdir/usr/share"
+  for res in 128x128 256x256; do
+    mv "$pkgdir/usr/share/icons/hicolor/$res/apps/localsend_app.png" \
+      "$pkgdir/usr/share/icons/hicolor/$res/apps/localsend.png"
+  done
+  install -d "$pkgdir/opt/localsend/"
+  cp -a "$srcdir/opt/localsend_app/." "$pkgdir/opt/localsend"
+  mv "$pkgdir/opt/localsend/localsend_app" "$pkgdir/opt/localsend/localsend"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/localsend/localsend "$pkgdir/usr/bin/localsend"
+}

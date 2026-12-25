@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=rz-ghidra
+pkgver=0.9.0
+pkgrel=1
+pkgdesc="Deep ghidra decompiler integration for rizin and rz-cutter"
+arch=(x86_64)
+url="https://github.com/rizinorg/rz-ghidra"
+license=(LGPL-3.0-only)
+depends=(rizin glibc)
+makedepends=(git cmake rz-cutter)
+source=("git+https://github.com/rizinorg/rz-ghidra.git#commit=999df7b8e78919b75a330b4710acaf8f956f65cc")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S $pkgname \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd $pkgname
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}

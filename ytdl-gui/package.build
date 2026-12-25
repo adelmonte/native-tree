@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=ytdl-gui
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Interface gráfica para o yt-dlp feita em Flutter"
+arch=(x86_64)
+url="https://github.com/iagolbdc/ytdl-gui"
+license=(MIT)
+depends=(libglvnd-glx gtk3 glib2 libx11 libxext libxrandr libxcursor libxi libgl fontconfig)
+source=(
+  "https://github.com/iagolbdc/ytdl-gui/releases/download/v$pkgver/ytdl_gui-$pkgver.tar.gz"
+  "ytdl-gui.desktop"
+)
+sha256sums=(
+  '7a621803bfb24db3e2e3c0b94d35d5c157d8d5aca4b2f02cccdb40f238375c73'
+  '37f7e855d6e1a3c0b49d31916e310b58bcd12dc196ba76e5dfa4dcf3a775aedc'
+)
+
+package() {
+  install -d "$pkgdir/opt/ytdl-gui"
+  tar -xzf "$srcdir/ytdl_gui-$pkgver.tar.gz" -C "$pkgdir/opt/ytdl-gui" --strip-components=1
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/ytdl-gui/ytdl_gui "$pkgdir/usr/bin/ytdl-gui"
+  install -Dm644 "$srcdir/ytdl-gui.desktop" "$pkgdir/usr/share/applications/ytdl-gui.desktop"
+  if [[ -f "$pkgdir/opt/ytdl-gui/data/flutter_assets/assets/logo.png" ]]; then
+    install -Dm644 "$pkgdir/opt/ytdl-gui/data/flutter_assets/assets/logo.png" \
+      "$pkgdir/usr/share/pixmaps/ytdl-gui.png"
+  fi
+}

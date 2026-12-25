@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=python-flake8-blind-except
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="A flake8 extension that checks for blind except: statements"
+arch=(any)
+url="https://github.com/elijahandrews/flake8-blind-except"
+license=(MIT)
+depends=(python)
+makedepends=(python-setuptools)
+source=("https://github.com/elijahandrews/flake8-blind-except/archive/v$pkgver/flake8-blind-except-$pkgver.tar.gz")
+sha512sums=('1786cf2709b94844d5eec91a81e9f3854f548e0a980cc3b869e5cd919d29ddce6ceba2d64a76b4a0b9524bc28cabf6851f0d33430eb65668b7f4a16bcd089332')
+
+build() {
+  cd "flake8-blind-except-$pkgver"
+  export PYTHONHASHSEED=0
+  python setup.py build
+}
+
+package() {
+  export PYTHONHASHSEED=0
+  cd "flake8-blind-except-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python setup.py install --prefix=/usr \
+    --root="$pkgdir" --optimize=1 --skip-build
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-flake8-blind-except"
+}

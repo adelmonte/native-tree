@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=plasma6-applets-gmailfeed
+pkgver=2.0
+pkgrel=1
+pkgdesc="A Plasma 6 plasmoid showing your Gmail feed."
+arch=(x86_64)
+url="https://github.com/anthon38/gmailfeed"
+license=(GPL-3.0-or-later)
+depends=(plasma-workspace hicolor-icon-theme knotifications kaccounts-integration)
+makedepends=(extra-cmake-modules intltool)
+source=("https://github.com/anthon38/gmailfeed/archive/v$pkgver.tar.gz")
+sha256sums=('5589f4e54208bcdb79569ebabeaf10e66361b9b3cc05853ec3e1826db297c766')
+
+build() {
+  cd "gmailfeed-$pkgver"
+  mkdir -p build
+  cd build
+  cmake .. -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DLIB_INSTALL_DIR=lib \
+    -DKDE_INSTALL_USE_QT_SYS_PATHS=ON
+  make
+}
+
+package() {
+  cd "gmailfeed-$pkgver/build"
+  make DESTDIR="$pkgdir" install
+}

@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=python-cherrypy
+pkgver=18.10.0
+pkgrel=1
+pkgdesc="A pythonic, object-oriented web development framework"
+arch=(any)
+url="https://cherrypy.dev"
+license=(BSD-3-Clause)
+depends=(
+  python
+  python-cheroot
+  python-jaraco.collections
+  python-more-itertools
+  python-portend
+  python-zc.lockfile
+)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+optdepends=(
+  'python-flup: for xcgi support'
+  'python-memcached: for memcached session support'
+  'python-pyopenssl: for TLS support'
+  'python-routes: for routes_dispatcher support'
+  'python-simplejson: for JSON support'
+)
+source=("https://files.pythonhosted.org/packages/source/c/CherryPy/cherrypy-$pkgver.tar.gz")
+sha256sums=('6c70e78ee11300e8b21c0767c542ae6b102a49cac5cfd4e3e313d7bb907c5891')
+
+build() {
+  cd cherrypy-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd cherrypy-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/$pkgname"
+}

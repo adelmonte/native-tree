@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=alenia-zenith
+pkgver=1.2.9
+pkgrel=1
+pkgdesc="Zero-latency boot infrastructure for Python 3.14+ utilizing speculative dependency pre-loading and free-threading"
+arch=(any)
+url="https://github.com/Kaia-Alenia/alenia-zenith"
+license=(GPL-3.0)
+depends=(python)
+makedepends=(python-setuptools python-wheel python-build python-installer)
+provides=(zenith)
+source=("https://files.pythonhosted.org/packages/source/a/alenia_zenith/alenia_zenith-$pkgver.tar.gz")
+sha256sums=('2d81f08be6337c29788ead9ecb895005e10f9fda264478223cfcce1f5718cddc')
+
+build() {
+  cd "alenia_zenith-$pkgver/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "alenia_zenith-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/alenia-zenith/README.md"
+}

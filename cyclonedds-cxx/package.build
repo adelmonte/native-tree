@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=cyclonedds-cxx
+pkgver=11.1.0
+pkgrel=1
+pkgdesc="C++ binding for Eclipse Cyclone DDS"
+arch=(x86_64)
+url="https://cyclonedds.io/"
+license=(EPL-2.0 Apache-2.0)
+depends=(glibc cyclonedds)
+makedepends=(cmake git)
+source=("git+https://github.com/eclipse-cyclonedds/cyclonedds-cxx.git#commit=76be2c8634087f4894c67470e523c41167f506eb")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S cyclonedds-cxx \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

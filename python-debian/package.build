@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-debian
+pkgver=1.1.1
+pkgrel=1
+pkgdesc="Python module to work with Debian-related data formats"
+arch=(any)
+url="https://salsa.debian.org/python-debian-team/python-debian"
+license=(GPL-2.0-or-later)
+depends=(python python-charset-normalizer)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-wheel
+  python-setuptools
+  python-setuptools-scm
+)
+source=("https://files.pythonhosted.org/packages/source/p/python-debian/python_debian-$pkgver.tar.gz")
+sha256sums=('fe4fc3dc798dbf1f0ef5865e2b1b4f7cc0352b6a511b25ab7594906c64a73629')
+
+build() {
+  cd python_debian-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd python_debian-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

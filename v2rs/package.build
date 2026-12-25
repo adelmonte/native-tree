@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=v2rs
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="A small CLI for managing xray proxy"
+arch=(x86_64)
+url="https://git.igorek.dev/igorechek06/v2rs"
+license=(GPL-3.0-or-later)
+depends=(systemd gcc-libs glibc)
+makedepends=(cargo)
+optdepends=(
+  'xray: system xray and geo files (v2rs xray sync system, v2rs geo sync system)'
+  'openresolv: resolvconf dns provider without systemd-resolved'
+)
+options=('!lto')
+source=("v2rs-$pkgver.tar.gz::https://git.igorek.dev/igorechek06/v2rs/archive/v$pkgver.tar.gz")
+sha256sums=('0a7e461be51382cf5a63d776b060acb4e81c991800d9616f14ca5680be26da98')
+
+prepare() {
+  cd v2rs
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd v2rs
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd v2rs
+  install -Dm755 target/release/v2rs "$pkgdir/usr/bin/v2rs"
+  install -Dm644 v2rs.service "$pkgdir/usr/lib/systemd/system/v2rs.service"
+}

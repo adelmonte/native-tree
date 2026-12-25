@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=greenx
+pkgver=2.2
+pkgrel=1
+pkgdesc="Library for Green’s function based electronic structure theory calculations"
+arch=(x86_64)
+url="https://github.com/nomad-coe/greenX"
+license=(Apache-2.0)
+depends=(glibc blas lapack)
+makedepends=(gcc-fortran pkgconf cmake git)
+source=("git+https://github.com/nomad-coe/greenx.git#commit=1bab231b42f60f447b8cbe5ccb51b9e8f9ab76f1")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S greenx \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

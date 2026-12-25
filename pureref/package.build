@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=pureref
+pkgver=2.1.6
+pkgrel=1
+pkgdesc="Reference Image Viewer"
+arch=(x86_64)
+url="http://www.pureref.com"
+license=(LicenseRef-PureRef)
+depends=(fuse2)
+options=('!strip')
+source=("pureref-$pkgver.deb::https://www.pureref.com/files/build.php?build=LINUX64.deb&version=$pkgver&downloadKey=PnNmKLjSaMldNrFg6kylEw%3D%3D")
+b2sums=('5268dedee78340a26f48d6d72a2f54dbfb36ef21154b0aaac55c074487197058c808331b5d71f8caa1b52f75c26a3f1b5963440a930cbe5a809284ed5997659b')
+
+prepare() {
+  ar x "pureref-$pkgver.deb"
+}
+
+package() {
+  tar xf data.tar.xz -C "$pkgdir"
+  chmod -R 755 "$pkgdir"
+  install -Dm755 "$pkgdir/usr/bin/PureRef" "$pkgdir/opt/pureref/PureRef.AppImage"
+  rm "$pkgdir/usr/bin/PureRef"
+  ln -s /opt/pureref/PureRef.AppImage "$pkgdir/usr/bin/PureRef"
+  install -Dm644 "$pkgdir/usr/share/doc/PureRef/LICENSE.txt" "$pkgdir/usr/share/licenses/pureref/LICENSE"
+}

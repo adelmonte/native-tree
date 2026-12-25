@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=riff
+pkgver=1.0.3
+pkgrel=1
+pkgdesc="automatically provide external dependencies for Rust projects"
+arch=(x86_64)
+url="https://github.com/DeterminateSystems/riff"
+license=(MPL2)
+depends=(cargo nix)
+makedepends=(rust)
+source=("https://github.com/DeterminateSystems/riff/archive/v$pkgver/riff-$pkgver.tar.gz")
+sha256sums=('8e28c456a781f5e9d51d2e84f8823bf01ca85b69337a6d21d31fd435d1699e1b')
+
+prepare() {
+  cd "riff-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "riff-$pkgver"
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  cd "riff-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "riff-$pkgver"
+  install -Dm755 target/release/riff -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/riff/"
+}

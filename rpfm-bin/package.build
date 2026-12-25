@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=rpfm-bin
+pkgver=5.3.4
+pkgrel=1
+pkgdesc="A modding tool for modern (since Empire) Total War games. Precompiled version."
+arch=(x86_64)
+url="https://github.com/Frodo45127/rpfm"
+license=(MIT)
+depends=(
+  libgit2
+  xz
+  p7zip
+  qt6-base
+  qt6-imageformats
+  kcompletion
+  kiconthemes
+  ktexteditor
+  kxmlgui
+  kwidgetsaddons
+  breeze-icons
+)
+provides=(rpfm)
+conflicts=(rpfm-git)
+source=("https://github.com/Frodo45127/rpfm/releases/download/v$pkgver/rpfm-v$pkgver-x86_64-unknown-linux-gnu.tar.zst")
+sha256sums=('0688b2252557ca02324e5b9b84d5d516f02919c2bce91fbe65514013a14f2664')
+
+package() {
+  install -Dm755 "$srcdir/usr/bin/rpfm_server" "$pkgdir/usr/bin/rpfm_server"
+  install -Dm755 "$srcdir/usr/bin/rpfm_ui" "$pkgdir/usr/bin/rpfm_ui"
+  cd "$srcdir/usr/share/rpfm/icons/"
+  for icon in *; do
+    install -Dm644 "$icon" "$pkgdir/usr/share/rpfm/icons/$icon"
+  done
+  cd "$srcdir/usr/share/rpfm/locale/"
+  for locale in *; do
+    install -Dm644 "$locale" "$pkgdir/usr/share/rpfm/locale/$locale"
+  done
+  cd "$srcdir/usr/share/rpfm/ui/"
+  for ui_template in *; do
+    install -Dm644 "$ui_template" "$pkgdir/usr/share/rpfm/ui/$ui_template"
+  done
+  install -Dm644 "$srcdir/usr/share/applications/rpfm.desktop" "$pkgdir/usr/share/applications/rpfm.desktop"
+  install -Dm644 "$srcdir/usr/share/licenses/rpfm/LICENSE" "$pkgdir/usr/share/licenses/rpfm/LICENSE"
+}

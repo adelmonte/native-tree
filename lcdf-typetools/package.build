@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=lcdf-typetools
+pkgver=2.110
+pkgrel=1
+pkgdesc="Utilities for manipulating OpenType, PostScript Type 1, and Multiple Master fonts"
+arch=(x86_64)
+url="https://www.lcdf.org/type"
+license=(GPL-2.0-only)
+depends=(glibc)
+makedepends=(git autoconf automake libtool)
+source=("git+https://github.com/kohler/lcdf-typetools.git#commit=849f6a8a9e77d17ddeeb097c168b3adb4fb10ea4")
+sha256sums=('SKIP')
+
+build() {
+  cd lcdf-typetools
+  autoreconf -fi
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var \
+    --without-kpathsea
+  make
+}
+
+package() {
+  cd lcdf-typetools
+  make DESTDIR="$pkgdir" install
+}

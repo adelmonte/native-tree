@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyathena
+pkgver=3.36.0
+pkgrel=1
+pkgdesc="Python DB API 2.0 (PEP 249) client for Amazon Athena"
+arch=(any)
+url="https://github.com/laughingman7743/PyAthena/"
+license=(MIT)
+depends=(
+  python
+  python-boto3
+  python-botocore
+  python-fsspec
+  python-tenacity
+  python-dateutil
+)
+makedepends=(python-hatchling python-hatch-vcs python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/p/pyathena/pyathena-$pkgver.tar.gz")
+sha256sums=('00dd98ffa77f1ca30b30b3555ebbb4e2f71c55d32dd8b24a0838a813593f27de')
+
+build() {
+  cd pyathena-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pyathena-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

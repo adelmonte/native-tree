@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=timewall
+pkgver=2.1.3
+pkgrel=1
+pkgdesc="Apple dynamic HEIF wallpapers on GNU/Linux"
+arch=(x86_64)
+url="https://github.com/bcyran/timewall"
+license=(MIT)
+depends=(libheif)
+makedepends=(cargo)
+checkdepends=(cargo)
+conflicts=(timewall-bin)
+source=("timewall-$pkgver.tar.gz::https://github.com/bcyran/timewall/archive/$pkgver.tar.gz")
+sha256sums=('62667fb6002cff8511cbc9c0e1fe1f3960bde7a58b64cfbffc0da1371ad334af')
+
+prepare() {
+  cd "timewall-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "timewall-$pkgver"
+  export SHELL_COMPLETIONS_DIR=completions
+  mkdir -p completions
+  cargo build --offline --release --locked
+}
+
+check() {
+  export SHELL_COMPLETIONS_DIR=completions
+  cd "timewall-$pkgver"
+  cargo test --offline --release --locked
+}
+
+package() {
+  cd "timewall-$pkgver"
+  install -Dm755 target/release/timewall "$pkgdir/usr/bin/timewall"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/timewall"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/timewall"
+  install -Dm644 completions/timewall.bash -t "$pkgdir/usr/share/bash-completion/completions"
+  install -Dm644 completions/_timewall -t "$pkgdir/usr/share/zsh/site-functions"
+  install -Dm644 completions/timewall.fish -t "$pkgdir/usr/share/fish/vendor_completions.d"
+}

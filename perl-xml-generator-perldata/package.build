@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=perl-xml-generator-perldata
+pkgver=0.95
+pkgrel=1
+pkgdesc="Perl extension for generating SAX2 events from nested Perl data structures."
+arch=(any)
+url="https://metacpan.org/release/KHAMPTON/XML-Generator-PerlData-0.95"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(perl 'perl-xml-sax-base>=1.02')
+makedepends=(perl-extutils-makemaker)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/K/KH/KHAMPTON/XML-Generator-PerlData-$pkgver.tar.gz")
+sha256sums=('78560b638016ef047fd5937f2d35cca9536fe5b42a03974e173f16671bf5c397')
+
+build() {
+  cd "XML-Generator-PerlData-$pkgver"
+  unset PERL_MM_OPT PERL5LIB PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  perl Makefile.PL NO_PACKLIST=1 NO_PERLLOCAL=1
+  make
+}
+
+check() {
+  export PERL_MM_USE_DEFAULT=1
+  cd "XML-Generator-PerlData-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  cd "XML-Generator-PerlData-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+}

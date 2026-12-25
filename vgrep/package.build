@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=vgrep
+pkgver=2.8.0
+pkgrel=1
+pkgdesc="pager for grep, git-grep, ripgrep and similar, allows for opening the indexed file locations in a user-specified editor"
+arch=(x86_64)
+url="https://github.com/vrothberg/vgrep"
+license=(GPL3)
+makedepends=(go)
+source=("vgrep-$pkgver.tar.gz::https://github.com/vrothberg/vgrep/archive/v$pkgver.tar.gz")
+sha256sums=('325b28bd5e8da316e319361f2dd8e3cc74fcd55724fc8ad4b2a73c21b2903bd8')
+
+prepare() {
+  cd "vgrep-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "vgrep-$pkgver"
+  mkdir -p build/
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  go build -o build -ldflags -linkmode="external -X main.version=$pkgver" ./...
+}
+
+package() {
+  cd "vgrep-$pkgver"
+  install -Dm755 build/vgrep -t "$pkgdir/usr/bin"
+}

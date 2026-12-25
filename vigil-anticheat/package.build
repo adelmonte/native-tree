@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=vigil-anticheat
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Linux-native anti-cheat for competitive gaming"
+arch=(x86_64)
+url="https://github.com/TOSTcRa/vigil"
+license=(AGPL-3.0-or-later)
+depends=(sqlite)
+makedepends=(rust cargo openssl clang)
+backup=(etc/vigil/config.toml)
+source=("vigil-$pkgver.tar.gz::https://github.com/TOSTcRa/vigil/archive/v$pkgver.tar.gz")
+sha256sums=('d250457391eeeb8c7e69a382e69b7cb4d5c59dcd713243309e94d3c0043ffafd')
+
+prepare() {
+  cd "vigil-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "vigil-$pkgver"
+  cargo build --offline -p vigil -p vigil-server --release
+}
+
+check() {
+  cd "vigil-$pkgver"
+  cargo test --offline -p vigil -p vigil-server -p vigil-common
+}
+
+package() {
+  cd "vigil-$pkgver"
+  install -Dm755 target/release/vigil "$pkgdir/usr/bin/vigil"
+  install -Dm755 target/release/vigil-server "$pkgdir/usr/bin/vigil-server"
+  make -C kernel/ebpf || true
+  if [[ -f kernel/ebpf/vigil.bpf.o ]]; then
+    install -Dm644 kernel/ebpf/vigil.bpf.o "$pkgdir/usr/lib/vigil/vigil.ebpf"
+  fi
+  install -d "$pkgdir/etc/vigil"
+  install -d "$pkgdir/var/lib/vigil"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/vigil-anticheat/LICENSE"
+}

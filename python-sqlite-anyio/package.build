@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-sqlite-anyio
+pkgver=0.3.2
+pkgrel=1
+pkgdesc="Asynchronous client for SQLite using AnyIO"
+arch=(any)
+url="https://github.com/davidbrochart/sqlite-anyio"
+license=(MIT)
+depends=(python python-anyio python-typing_extensions)
+makedepends=(git python-build python-hatchling python-installer)
+source=("https://files.pythonhosted.org/packages/source/s/sqlite-anyio/sqlite_anyio-$pkgver.tar.gz")
+sha256sums=('7ab35ec263f6d4a22650ad1b121362a49a02adef2a3601a547bc59b0670648ca')
+
+build() {
+  cd sqlite_anyio-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd sqlite_anyio-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=topcoat-cli
+pkgver=0.12.1
+pkgrel=1
+pkgdesc="CLI for Topcoat, a modular, batteries-included Rust web framework for server-rendered apps"
+arch=(x86_64)
+url="https://github.com/tokio-rs/topcoat"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/tokio-rs/topcoat.git#commit=61a939a94b0dd6f91e4edc63bd859a4dd405e682")
+sha256sums=('SKIP')
+
+prepare() {
+  cd topcoat
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd topcoat
+  cargo build --release --locked --offline -p topcoat-cli
+}
+
+package() {
+  cd topcoat
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

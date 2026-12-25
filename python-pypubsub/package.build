@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-pypubsub
+pkgver=4.0.7
+pkgrel=1
+pkgdesc="Python publish-subcribe library"
+arch=(any)
+url="https://github.com/schollii/pypubsub"
+license=(BSD-2-Clause)
+depends=(python)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/p/Pypubsub/pypubsub-$pkgver.tar.gz")
+sha256sums=('ec8b5cb147624958320e992602380cc5d0e4b36b1c59844d05e425a3003c09dc')
+
+build() {
+  cd pypubsub-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pypubsub-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

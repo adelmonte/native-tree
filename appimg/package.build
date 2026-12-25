@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=appimg
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="Install, update and remove AppImages as proper desktop applications"
+arch=(x86_64)
+url="https://github.com/MrGilfy/appimg"
+license=(MIT)
+depends=(gcc-libs glibc)
+makedepends=(cargo)
+optdepends=(
+  'fuse2: needed by most AppImages at runtime'
+  'squashfs-tools: read AppImage metadata without running it'
+  'desktop-file-utils: desktop database updates'
+  'gtk-update-icon-cache: icon cache updates'
+)
+options=('!lto')
+source=("appimg-$pkgver.tar.gz::https://github.com/MrGilfy/appimg/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('3627710f053b576e360574101d7481a0ded150409f5309a432f515e0d7d82ca3')
+
+prepare() {
+  cd "appimg-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "appimg-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "appimg-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "appimg-$pkgver"
+  install -Dm755 target/release/appimg -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/appimg/"
+  install -Dm644 man/appimg.1 -t "$pkgdir/usr/share/man/man1/"
+  install -Dm644 completions/appimg.fish "$pkgdir/usr/share/fish/vendor_completions.d/appimg.fish"
+  install -Dm644 completions/appimg.bash "$pkgdir/usr/share/bash-completion/completions/appimg"
+  install -Dm644 completions/_appimg "$pkgdir/usr/share/zsh/site-functions/_appimg"
+}

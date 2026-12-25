@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-sphinxcontrib-doxylink
+pkgver=1.13.0
+pkgrel=1
+pkgdesc="A Sphinx extension to link to external Doxygen API documentation"
+arch=(any)
+url="https://github.com/sphinx-contrib/doxylink"
+license=(BSD-2-Clause)
+depends=(
+  python
+  python-dateutil
+  python-docutils
+  python-pyparsing
+  python-requests
+  python-sphinx
+)
+makedepends=(python-build python-installer python-poetry-core python-wheel)
+source=("https://files.pythonhosted.org/packages/source/s/sphinxcontrib-doxylink/sphinxcontrib_doxylink-$pkgver.tar.gz")
+sha256sums=('c97f46eb86e7c73ca0c8d387511c18163ec988e4bc89d0b588ab6bed1b8c5ff8')
+
+build() {
+  cd sphinxcontrib_doxylink-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd sphinxcontrib_doxylink-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=containerssh
+pkgver=0.6.1
+pkgrel=1
+pkgdesc="Launch containers on demand with SSH"
+arch=(x86_64)
+url="https://containerssh.io"
+license=(Apache-2.0)
+makedepends=(go)
+source=("containerssh-$pkgver::https://github.com/ContainerSSH/ContainerSSH/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('2d8bdd18ad52f876079579e056ee3dbfba38502972f4d6bcfaddb8094d74b06b3c8000fff899aa93a1957343a0d2ee2eea396c57ab86958c911f49d6f39045d5')
+
+prepare() {
+  cd "ContainerSSH-$pkgver"
+  mkdir -p build/
+  go mod download -modcacherw
+}
+
+build() {
+  cd "ContainerSSH-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o build ./cmd/...
+}
+
+package() {
+  cd "ContainerSSH-$pkgver"
+  install -Dm755 build/containerssh "$pkgdir/usr/bin/containerssh"
+}

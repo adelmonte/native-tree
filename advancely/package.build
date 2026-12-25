@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=advancely
+pkgver=1.9.1
+pkgrel=1
+pkgdesc="A highly customizable and interactive tool to track Minecraft progress."
+arch=(x86_64)
+url="https://github.com/LNXSeus/Advancely"
+license=(LicenseRef-Proprietary)
+depends=(sdl3 sdl3_image sdl3_ttf curl)
+makedepends=(git cmake python-jsonschema python-jinja)
+conflicts=(advancely-bin advancely-git)
+source=("git+https://github.com/LNXSeus/Advancely#tag=v$pkgver")
+sha256sums=('4e42e63315c9aeac5c059ba80e61fb630c1a04b35f8f50b9c5d54731364cf7ef')
+
+build() {
+  cd Advancely
+  cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build --config Release
+}
+
+package() {
+  cd Advancely
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 LICENSES.txt "$pkgdir/usr/share/licenses/advancely/LICENSE"
+}

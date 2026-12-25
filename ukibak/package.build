@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=ukibak
+pkgver=1.1.6
+pkgrel=1
+pkgdesc="Unified Kernel Image backup utitlity"
+arch=(x86_64)
+url="https://github.com/FlashSystems/ukibak"
+license=(MIT)
+makedepends=(cargo)
+source=("ukibak-$pkgver.tar.gz::https://github.com/FlashSystems/ukibak/archive/v$pkgver.tar.gz")
+sha256sums=('20c849df3cd5ce5b84336b9541ea065f90be1fb7bac120345140474ae5572793')
+
+prepare() {
+  cd "ukibak-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "ukibak-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "ukibak-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "ukibak-$pkgver"
+  install -Dm750 target/release/ukibak -t "$pkgdir/usr/bin/"
+}

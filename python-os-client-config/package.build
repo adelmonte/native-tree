@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-os-client-config
+pkgver=2.3.0
+pkgrel=1
+pkgdesc="OpenStack Client Configuation Library"
+arch=(any)
+url="https://github.com/openstack/os-client-config"
+license=(Apache-2.0)
+depends=(python-pbr python-openstacksdk)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/o/os-client-config/os_client_config-$pkgver.tar.gz")
+sha256sums=('e16a260f2fd500af14f157b9b7b7d69292ce83b0f8a461ec68ce6a8a42967cbd')
+
+build() {
+  cd os_client_config-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd os_client_config-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

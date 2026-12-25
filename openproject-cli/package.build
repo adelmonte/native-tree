@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=openproject-cli
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Command-line client for OpenProject API v3"
+arch=(any)
+url="https://github.com/decent-tools-for-thought/openproject-cli"
+license=(0BSD)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("openproject_cli-$pkgver.tar.gz::https://github.com/decent-tools-for-thought/openproject-cli/releases/download/v$pkgver/openproject_cli-$pkgver.tar.gz")
+sha256sums=('489c0d4dbe085c8d27304eedcf5e71ac877e01ae0f5869846438c191be0f3967')
+
+build() {
+  cd "openproject_cli-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "openproject_cli-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/openproject-cli/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/openproject-cli/LICENSE"
+}

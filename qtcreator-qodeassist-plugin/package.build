@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=qtcreator-qodeassist-plugin
+pkgver=0.9.21
+pkgrel=1
+pkgdesc="QodeAssist is an AI-powered coding assistant plugin for Qt Creator"
+arch=(x86_64)
+url="https://github.com/Palm1r/QodeAssist"
+license=(GPL-3.0-only)
+depends=(qtcreator)
+makedepends=(cmake 'qtcreator-devel>=18.0.2')
+provides=(qodeassist QodeAssist)
+conflicts=(qodeassist QodeAssist)
+source=(
+  "qtcreator-qodeassist-plugin-$pkgver.tar.gz::https://github.com/Palm1r/QodeAssist/archive/v$pkgver.tar.gz"
+  "llmqore-48e6dfb30db49162f5ebbdbedaa9049f5cfd077c.tar.gz::https://github.com/Palm1r/llmqore/archive/48e6dfb30db49162f5ebbdbedaa9049f5cfd077c.tar.gz"
+)
+sha256sums=(
+  '281e4376882f42520129eff14d54bc0a43fb394e3a742aa01106bd6e4f35884e'
+  'a8f519455cbdcb778006695834377d8469a9e11ae0caa4585c7d85761230b3fa'
+)
+
+prepare() {
+  rm -r "$srcdir/QodeAssist-$pkgver/sources/external/llmqore"
+  ln -s "$srcdir/llmqore-48e6dfb30db49162f5ebbdbedaa9049f5cfd077c" \
+    "$srcdir/QodeAssist-$pkgver/sources/external/llmqore"
+}
+
+build() {
+  cmake -S "QodeAssist-$pkgver" -B build -Wno-dev -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

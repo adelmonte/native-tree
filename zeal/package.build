@@ -7,6 +7,7 @@ pkgdesc='Offline API documentation browser'
 arch=(x86_64)
 url='https://zealdocs.org'
 license=(GPL-3.0-or-later)
+choices=('x11: run on an X server too')
 depends=(
   glibc
   hicolor-icon-theme
@@ -21,6 +22,7 @@ depends=(
   libxkbcommon
   tomlplusplus
   zlib
+  $(pick x11 'libx11 libxcb xcb-util-keysyms')
 )
 makedepends=(
   cmake
@@ -45,7 +47,7 @@ build() {
     -D BUILD_TESTING=ON
   )
 
-  cmake -D CMAKE_DISABLE_FIND_PACKAGE_X11=ON "${cmake_options[@]}"
+  cmake $(pick x11 '' '-D CMAKE_DISABLE_FIND_PACKAGE_X11=ON') "${cmake_options[@]}"
 
   cmake --build build
 }

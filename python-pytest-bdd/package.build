@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-bdd
+pkgver=9.0.1
+pkgrel=1
+pkgdesc="BDD library for the pytest runner"
+arch=(any)
+url="https://github.com/pytest-dev/pytest-bdd"
+license=(MIT)
+depends=(
+  python
+  python-gherkin
+  python-mako
+  python-packaging
+  python-parse
+  python-parse-type
+  python-pluggy
+  python-pytest
+  python-typing_extensions
+)
+makedepends=(git python-build python-installer python-uv-build)
+source=("https://files.pythonhosted.org/packages/source/p/pytest-bdd/pytest_bdd-$pkgver.tar.gz")
+sha256sums=('0a0c8e54e1646d384c79c47f5756fea1b4bebf97251ff2cb52105aac951276bc')
+
+build() {
+  cd pytest_bdd-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pytest_bdd-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

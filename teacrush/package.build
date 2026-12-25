@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=teacrush
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Bubble Tea TUI for compressing videos down to a target size (ffmpeg frontend)"
+arch=(x86_64)
+url="https://github.com/zeozeozeo/teacrush"
+license=(Unlicense)
+depends=(ffmpeg glibc)
+makedepends=(go)
+optdepends=(
+  'nvidia-utils: NVENC hardware encoding'
+  'intel-media-driver: Intel QSV hardware encoding'
+  'libva-mesa-driver: AMD VA-API hardware encoding'
+)
+source=("teacrush-$pkgver.tar.gz::https://github.com/zeozeozeo/teacrush/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('63a425675788d9c0963f140b9909c2e256a23cb357bfaedc87b251647106d147')
+
+prepare() {
+  cd "teacrush-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "teacrush-$pkgver"
+  export CGO_ENABLED=1
+  export GOFLAGS='-trimpath -mod=readonly'
+  go build -buildmode=pie -ldflags="-s -w -linkmode=external -extldflags \"$LDFLAGS\"" -o teacrush .
+}
+
+package() {
+  cd "teacrush-$pkgver"
+  install -Dm755 teacrush "$pkgdir/usr/bin/teacrush"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/teacrush/LICENSE"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=gitv
+pkgver=0.4.5
+pkgrel=1
+pkgdesc="a terminal-based viewer for GitHub issues"
+arch=(x86_64)
+url="https://github.com/JayanAXHF/gitv"
+license=(MIT)
+depends=(libgcc libgcc_s.so glibc)
+makedepends=(cargo)
+source=("https://github.com/JayanAXHF/gitv/archive/gitv-tui-v$pkgver/gitv-tui-v$pkgver.tar.gz")
+sha256sums=('b74b28c170060b1681ae26b0c59ee5245eba9967ff4d1e1bdd49d5303f1f07bd')
+
+prepare() {
+  cd "gitv-gitv-tui-v$pkgver"
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd "gitv-gitv-tui-v$pkgver"
+  export CARGO_TARGET_DIR=target
+  export CFLAGS=' -ffat-lto-objects'
+  cargo build --frozen --release
+}
+
+package() {
+  cd "gitv-gitv-tui-v$pkgver"
+  install -Dm755 target/release/gitv -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE-MIT -t "$pkgdir/usr/share/licenses/gitv/"
+}

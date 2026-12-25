@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=nethoscope
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="Listen to your network traffic"
+arch=(x86_64)
+url="https://github.com/vvilhonen/nethoscope"
+license=(ISC)
+depends=(glibc alsa-lib libpcap)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/vvilhonen/nethoscope.git#commit=5166cb8e959cd6386901d98cbed3ea5709175804")
+sha256sums=('SKIP')
+
+prepare() {
+  cd nethoscope
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd nethoscope
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd nethoscope
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

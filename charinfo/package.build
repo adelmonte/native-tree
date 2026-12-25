@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=charinfo
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="A command line tool to view detailed information about a character"
+arch=(any)
+url="https://github.com/wasi-master/charinfo"
+license=(MIT)
+depends=(python python-rich)
+makedepends=(python-setuptools python-wheel python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/c/charinfo/charinfo-$pkgver.tar.gz")
+sha256sums=('36fd977827267b89c0e0609a9f5ebbedf0434133bdc036864712b488da8b4988')
+
+build() {
+  cd "charinfo-$pkgver/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "charinfo-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/charinfo/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/charinfo/LICENSE"
+}

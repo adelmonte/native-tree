@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=ntdswolf
+pkgver=0.6.1
+pkgrel=1
+pkgdesc="Offline NTDS.dit parser and credential extractor for Active Directory forensics"
+arch=(any)
+url="https://github.com/StrongWind1/NTDSWolf"
+license=(Apache-2.0)
+depends=(
+  python
+  python-dissect-database
+  python-dissect-regf
+  python-dpapi-ng
+  python-pycryptodome
+  python-rich
+  python-typer
+  python-typing_extensions
+)
+makedepends=(python-hatchling git python-build python-installer)
+source=("git+https://github.com/StrongWind1/NTDSWolf.git#commit=04d6505082de436f273f7b852227235c49a80874")
+sha256sums=('SKIP')
+
+build() {
+  cd NTDSWolf
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd NTDSWolf
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

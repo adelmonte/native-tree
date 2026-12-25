@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=lockenv
+pkgver=0.1.8
+pkgrel=1
+pkgdesc="Simple, password-based encrypted vault for .env and infrastructure secrets"
+arch=(x86_64)
+url="https://github.com/illarion/lockenv"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+conflicts=(lockenv-bin)
+source=(
+  "lockenv-$pkgver.LICENSE::https://github.com/illarion/lockenv/raw/master/LICENSE"
+  "lockenv-$pkgver.tar.gz::https://github.com/illarion/lockenv/archive/v$pkgver.tar.gz"
+)
+sha256sums=(
+  'e962dd9a243a633210cf44d96cce779d73637121ca8a684548d18221b7eff093'
+  '9d14eff0b5f2310e95a145e069aafa50e530a24f9beb7eb40dc8e5d4694d3ab5'
+)
+
+prepare() {
+  cd "lockenv-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "lockenv-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o lockenv .
+}
+
+package() {
+  cd "lockenv-$pkgver"
+  install -Dm755 lockenv "$pkgdir/usr/bin/lockenv"
+  "$pkgdir/usr/bin/lockenv" completion bash > lockenv.bash
+  "$pkgdir/usr/bin/lockenv" completion zsh > _lockenv
+  "$pkgdir/usr/bin/lockenv" completion fish > lockenv.fish
+  install -Dm644 lockenv.bash "$pkgdir/usr/share/bash-completion/completions/lockenv"
+  install -Dm644 _lockenv "$pkgdir/usr/share/zsh/site-functions/_lockenv"
+  install -Dm644 lockenv.fish "$pkgdir/usr/share/fish/vendor_completions.d/lockenv.fish"
+  install -Dm644 "$srcdir/lockenv-$pkgver.LICENSE" "$pkgdir/usr/share/licenses/lockenv/LICENSE"
+}

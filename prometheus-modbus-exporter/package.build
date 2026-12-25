@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=prometheus-modbus-exporter
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="Exporter which retrieves stats from a modbus system and exports them via HTTP for Prometheus consumption"
+arch=(x86_64)
+url="https://github.com/richih/modbus_exporter"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/richih/modbus_exporter.git#commit=376f85cadf164aaeb2f7c374b512629cb6f27576")
+sha256sums=('SKIP')
+
+prepare() {
+  cd modbus_exporter
+  go mod download -modcacherw
+}
+
+build() {
+  cd modbus_exporter
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X=github.com/prometheus/common/version.BuildDate=1970-01-01T00:00:00Z -X github.com/prometheus/common/version.BuildUser=nix@nixpkgs -X github.com/prometheus/common/version.Branch=master -X github.com/prometheus/common/version.Version=$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd modbus_exporter
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-objgraph
+pkgver=3.7.0
+pkgrel=1
+pkgdesc="Draws Python object reference graphs with graphviz"
+arch=(any)
+url="https://github.com/mgedmin/objgraph"
+license=(MIT)
+depends=(python)
+makedepends=(git python-setuptools python-build python-installer python-wheel)
+source=("https://files.pythonhosted.org/packages/source/o/objgraph/objgraph-$pkgver.tar.gz")
+sha256sums=('b6ef4b244217410509b257970413b01a979d54df48d2d4055b6941e8679ddbbb')
+
+build() {
+  cd objgraph-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd objgraph-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

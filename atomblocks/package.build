@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=atomblocks
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="async, absolutely lightweight and dead simple bar for dwm and similar window managers"
+arch=(any)
+url="https://github.com/milchinskiy/atomblocks"
+license=(MIT)
+makedepends=(cargo)
+source=("atomblocks-$pkgver.tar.gz::https://static.crates.io/crates/atomblocks/atomblocks-$pkgver.crate")
+sha256sums=('0c1694d093d267b7006be2acee5fe71fb42942b715b72eb90fb6c74243f9b1ca')
+
+prepare() {
+  cd "atomblocks-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "atomblocks-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd "atomblocks-$pkgver"
+  install -Dm755 target/release/atomblocks -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/atomblocks/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/atomblocks/"
+  install -Dm644 sample/* -t "$pkgdir/usr/share/atomblocks/"
+}

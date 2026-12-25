@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=python-cmyt
+pkgver=2.0.4
+pkgrel=2
+pkgdesc="A collection of Matplotlib colormaps from the yt project."
+arch=(any)
+url="http://yt-project.org"
+license=(BSD)
+depends=(python-matplotlib python-numpy)
+makedepends=(python-build python-installer python-wheel python-flit-core)
+optdepends=('python-colorspacious: required for grayscale colormap rendering')
+options=('!emptydirs')
+source=("https://pypi.io/packages/source/c/cmyt/cmyt-$pkgver.tar.gz")
+sha256sums=('3cb83424adf95337840d9dd6eef5f0e2f6d53e9618cd11a2cb31218227e40b27')
+
+build() {
+  cd "cmyt-$pkgver"
+  rm -rf tests/
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd "cmyt-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=lpx
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Terminal Animated GIF Viewer"
+arch=(x86_64)
+url="https://github.com/lusingander/lpx"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("lpx-$pkgver.tar.gz::https://github.com/lusingander/lpx/archive/v$pkgver.tar.gz")
+sha256sums=('cde8b694eb085ebd09516a201af682b13f938f4c1ee0d0308fa172b129f4438b')
+
+prepare() {
+  cd "lpx-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "lpx-$pkgver"
+  cargo build --release --frozen
+}
+
+check() {
+  cd "lpx-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "lpx-$pkgver"
+  install -Dm755 target/release/lpx "$pkgdir/usr/bin/lpx"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/lpx"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/lpx"
+}

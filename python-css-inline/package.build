@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=python-css-inline
+pkgver=0.20.2
+pkgrel=1
+pkgdesc="High-performance library for inlining CSS into HTML 'style' attributes"
+arch=(x86_64)
+url="https://github.com/Stranger6667/css-inline"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer python-maturin python-wheel)
+options=('!lto')
+source=("https://files.pythonhosted.org/packages/source/c/css-inline/css_inline-$pkgver.tar.gz")
+sha256sums=('f495c24b96386dcc8fd6621507deeb81c5bc33ad4da26ec4fe625bda644eb937')
+
+build() {
+  cd "css_inline-$pkgver"
+  export RUSTFLAGS="$RUSTFLAGS --remap-path-prefix=$srcdir=/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "css_inline-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  rm -rf "$pkgdir/usr/lib/python"*/site-packages/*.dist-info/sboms
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-css-inline/LICENSE"
+}

@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=boha
+pkgver=0.19.0
+pkgrel=1
+pkgdesc="Crypto bounties, puzzles and challenges data library"
+arch=(x86_64)
+url="https://github.com/oritwoen/boha"
+license=(MIT)
+depends=(gcc-libs glibc)
+makedepends=(git rust)
+source=("git+https://github.com/oritwoen/boha.git#commit=b031bd0a11bc1a29cd28c83ce4f286d5326dc274")
+sha256sums=('SKIP')
+
+prepare() {
+  cd boha
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd boha
+  export CFLAGS=' -ffat-lto-objects'
+  cargo build --release --locked --offline --features cli,balance
+}
+
+check() {
+  export CFLAGS=' -ffat-lto-objects'
+  cd boha
+  cargo test --locked --offline --all-features
+}
+
+package() {
+  cd boha
+  install -Dm755 target/release/boha "$pkgdir/usr/bin/boha"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/boha/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/boha/README.md"
+}

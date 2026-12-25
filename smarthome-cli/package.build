@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=smarthome-cli
+pkgver=2.15.0
+pkgrel=1
+pkgdesc="Terminal client for the smarthome-go/smarthome server."
+arch=(x86_64)
+url="https://github.com/smarthome-go/cli"
+license=(GPL2)
+depends=(glibc)
+makedepends=(go)
+source=("smarthome-cli-$pkgver.tar.gz::https://github.com/smarthome-go/cli/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('1d758c20fe9273ce64d6508928f5eff15b43036d38d730b49671d021e556e034d3255b5a095043a9ab4c73d48f567f7c134366d32d4fc16d51f954f9ab23fbf9')
+
+prepare() {
+  cd "cli-$pkgver"
+  go mod tidy
+  mkdir -p build/
+}
+
+build() {
+  cd "cli-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -v -o build/smarthome-cli .
+}
+
+package() {
+  cd "cli-$pkgver"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/smarthome-cli/README.md"
+  install -Dm755 build/smarthome-cli "$pkgdir/usr/bin/smarthome-cli"
+}

@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=envx
+pkgver=0.6.2
+pkgrel=1
+pkgdesc="A powerful and secure environment variable manager"
+arch=(x86_64)
+url="https://github.com/mikeleppane/envx"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo clang)
+options=('!lto')
+source=("envx-$pkgver.tar.gz::https://github.com/mikeleppane/envx/archive/v$pkgver.tar.gz")
+sha256sums=('d6c53b29acd23760c78c56d5a8f35589187b5fbf13859ee5c95dd8733b1b652c')
+
+prepare() {
+  cd "envx-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "envx-$pkgver"
+  cargo build --release --frozen
+}
+
+check() {
+  cd "envx-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "envx-$pkgver"
+  install -Dm755 target/release/envx "$pkgdir/usr/bin/envx"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/envx"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/envx"
+}

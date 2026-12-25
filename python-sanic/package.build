@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=python-sanic
+pkgver=25.12.1
+pkgrel=1
+pkgdesc="Async Python 3.10+ web server/framework | Build fast. Run fast."
+arch=(any)
+url="https://sanic.dev/"
+license=(MIT)
+depends=(
+  python-sanic-routing
+  python-httptools
+  python-uvloop
+  python-ujson
+  python-aiofiles
+  python-websockets
+  python-multidict
+  python-tracerite
+  python-html5tagger
+  python-typing_extensions
+)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/s/sanic/sanic-$pkgver.tar.gz")
+sha256sums=('7b51bf608e4030f06a6c002cd08fed2872e4936527e63c9a8a97d5cd06a2b47f')
+
+build() {
+  cd sanic-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd sanic-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

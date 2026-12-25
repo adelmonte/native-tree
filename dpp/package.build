@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=dpp
+pkgver=10.1.6
+pkgrel=1
+pkgdesc="Lightweight and Scalable C++ Discord API Bot Library"
+arch=(x86_64)
+url="https://dpp.dev/"
+license=(Apache-2.0)
+depends=(glibc gcc-libs openssl zlib opus nlohmann-json)
+makedepends=(cmake pkgconf)
+source=(
+  "https://github.com/brainboxdotcc/DPP/releases/download/v$pkgver/DPP-$pkgver.tar.gz"
+  "https://github.com/brainboxdotcc/DPP/releases/download/v$pkgver/DPP-$pkgver.tar.gz.asc"
+)
+sha256sums=('65cf9e5fbc7b40e3fadaf742fa87da9cdede46651e35007c7b45cb765bfc17ba' 'SKIP')
+validpgpkeys=('EDCEFB1FDAFFAC7952EED46F9927644B850BDD23')
+
+build() {
+  cd "DPP-$pkgver"
+  mkdir -p build
+  cd build
+  cmake -DDPP_BUILD_TEST=OFF -DRUN_LDCONFIG=OFF -DDPP_NO_VCPKG=ON -DDPP_USE_EXTERNAL_JSON=ON \
+    -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_MESSAGE=NEVER -Wno-dev ..
+  make
+}
+
+package() {
+  cd "DPP-$pkgver/build"
+  make DESTDIR="$pkgdir/" install
+  ln -s /usr/include/nlohmann "$pkgdir/usr/include/dpp/nlohmann"
+}

@@ -1,0 +1,52 @@
+# Maintainer: adelmonte
+
+pkgname=nightlightd
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="Zero-config screen colour temperature daemon for X11, with tray, panel and TUI clients"
+arch=(x86_64)
+url="https://github.com/umutdinceryananer/nightlightd"
+license=(GPL-3.0-or-later)
+depends=(
+  libglvnd-glx
+  gcc-libs
+  glibc
+  libgl
+  libx11
+  libxcursor
+  libxi
+  libxkbcommon
+  libxkbcommon-x11
+  libxrandr
+)
+makedepends=(cargo)
+source=("nightlightd-$pkgver.tar.gz::https://github.com/umutdinceryananer/nightlightd/archive/v$pkgver.tar.gz")
+sha256sums=('9bcd764116a3ab2649f878373f320532eb011f2bb23b6a0c05b446eed3fcc3ac')
+
+prepare() {
+  cd "nightlightd-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "nightlightd-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --workspace
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "nightlightd-$pkgver"
+  cargo test --frozen --workspace
+}
+
+package() {
+  cd "nightlightd-$pkgver"
+  install -Dm755 target/release/nightlightd -t "$pkgdir/usr/bin/"
+  install -Dm755 target/release/nightlight-tray -t "$pkgdir/usr/bin/"
+  install -Dm755 target/release/nightlight-panel -t "$pkgdir/usr/bin/"
+  install -Dm755 target/release/nightlight-tui -t "$pkgdir/usr/bin/"
+  install -Dm644 dist/nightlight-tray.desktop "$pkgdir/etc/xdg/autostart/nightlight-tray.desktop"
+  install -Dm644 dist/nightlight-panel.desktop "$pkgdir/usr/share/applications/nightlight-panel.desktop"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/nightlightd/README.md"
+}

@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=opencloud-desktop-shell-integration-dolphin
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="OpenCloud Desktop shell integration for the great KDE Dolphin in KDE Frameworks 6"
+arch=(x86_64)
+url="https://github.com/opencloud-eu/desktop-shell-integration-dolphin"
+license=(GPL-2.0-only)
+depends=(
+  glibc
+  qt6-base
+  extra-cmake-modules
+  kbookmarks
+  kcoreaddons
+  kio
+  opencloud-desktop-shell-integration-resources
+)
+makedepends=(cmake git)
+source=("git+https://github.com/opencloud-eu/desktop-shell-integration-dolphin.git#commit=55ea667d753b7252657b8144e79944cb6beb12b1")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S desktop-shell-integration-dolphin \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

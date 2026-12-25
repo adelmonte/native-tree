@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-asdf-standard
+pkgver=1.5.0
+pkgrel=1
+pkgdesc="Standards document describing ASDF"
+arch=(any)
+url="https://github.com/asdf-format/asdf-standard"
+license=(BSD-3-Clause)
+depends=(python)
+makedepends=(python-setuptools-scm python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/a/asdf_standard/asdf_standard-$pkgver.tar.gz")
+sha256sums=('5942caf7d143f39f72f634484373c7f40ce48571d1db3c271e13858e33fe5966')
+
+build() {
+  cd asdf_standard-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd asdf_standard-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

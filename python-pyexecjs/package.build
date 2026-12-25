@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyexecjs
+pkgver=1.6.1
+pkgrel=1
+pkgdesc="Run JavaScript code from Python."
+arch=(any)
+url="https://pypi.python.org/pypi/PyExecJS2"
+license=(MIT)
+depends=(python-six)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=(
+  'v8: Google JavaScript engine'
+  'nodejs: built on Chrome V8 JavaScript engine'
+  'phantomjs: a headless WebKit'
+)
+source=("https://files.pythonhosted.org/packages/source/P/PyExecJS2/PyExecJS2-$pkgver.tar.gz")
+sha256sums=('bf8edafa419ff988e61e30ac9946eb3a7c066a1ec07d0c5b0b82b56f16b99050')
+
+build() {
+  cd "PyExecJS2-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "PyExecJS2-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-pyexecjs/LICENSE"
+}

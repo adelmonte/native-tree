@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=ddv
+pkgver=0.3.1
+pkgrel=1
+pkgdesc="terminal user interface DynamoDB Viewer"
+arch=(x86_64)
+url="https://github.com/lusingander/ddv"
+license=(MIT)
+depends=(glibc gcc-libs)
+makedepends=(rust cargo clang lld llvm pkgconf)
+source=("https://github.com/lusingander/ddv/archive/refs/tags/v$pkgver/ddv-$pkgver.tar.gz")
+sha256sums=('394292f00f1b8c62f545d5590c5cbcfb3fc42b120fed1a7ac3f19bec123d6977')
+
+prepare() {
+  cd "ddv-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  export CC=clang
+  export CXX=clang++
+  export AR=llvm-ar
+  export RANLIB=llvm-ranlib
+  export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=clang
+  export RUSTFLAGS='-C link-arg=-fuse-ld=lld -C target-feature=-crt-static'
+  cd "ddv-$pkgver"
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  export CC=clang
+  export CXX=clang++
+  export AR=llvm-ar
+  export RANLIB=llvm-ranlib
+  export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=clang
+  export RUSTFLAGS='-C link-arg=-fuse-ld=lld -C target-feature=-crt-static'
+  cd "ddv-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "ddv-$pkgver"
+  install -Dm755 target/release/ddv -t "$pkgdir/usr/bin/"
+  install -Dm655 LICENSE "$pkgdir/usr/share/licenses/ddv/LICENSE"
+}

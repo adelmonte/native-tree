@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-lupa
+pkgver=2.9
+pkgrel=1
+pkgdesc="Python wrapper around Lua and LuaJIT"
+arch=(x86_64)
+url="https://github.com/scoder/lupa"
+license=(MIT)
+depends=(libgcc glibc python)
+makedepends=(cython python-build python-installer python-wheel python-setuptools)
+source=("https://files.pythonhosted.org/packages/source/l/lupa/lupa-$pkgver.tar.gz")
+sha256sums=('885a3c95ff7fad998bced6c576c69fa69ce6e245239a209be4693e9c8110fd6f')
+
+build() {
+  cd lupa-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd lupa-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

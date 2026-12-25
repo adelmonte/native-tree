@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=identinum
+pkgver=0.7.1
+pkgrel=1
+pkgdesc="Identify exact expression for decimal"
+arch=(any)
+url="https://github.com/nschloe/identinum"
+license=(MIT)
+depends=(python-sympy)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("identinum-$pkgver.tar.gz::https://github.com/nschloe/identinum/archive/v$pkgver.tar.gz")
+sha512sums=('0f99154955755c1a9cb1c815bdaa31ebd9eaec098f399566ebdbc6e75e85819e454b211cc35dbcab5c366129df75384e7fe7e5525e7391b4e171cb183dc21cad')
+
+build() {
+  cd "identinum-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "identinum-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -d "$pkgdir/usr/share/licenses/identinum"
+  ln -s \
+    "$(python -c 'import site; print(site.getsitepackages()[0])')/identinum-$pkgver.dist-info/LICENSE.txt" \
+    "$pkgdir/usr/share/licenses/identinum/LICENSE"
+}

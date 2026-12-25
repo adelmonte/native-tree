@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=ledger-go
+pkgver=1.16.4
+pkgrel=1
+pkgdesc="A double-entry accounting system with a command-line reporting interface"
+arch=(x86_64)
+url="https://github.com/howeyc/ledger"
+license=(ISC)
+depends=(glibc)
+makedepends=(go)
+provides=(ledger)
+conflicts=(ledger)
+source=("ledger-$pkgver.tar.gz::https://github.com/howeyc/ledger/archive/v$pkgver.tar.gz")
+sha256sums=('638cf7e631849c013d1bb372df640980b78e1931edf7e949e6760def61a5b65a')
+
+prepare() {
+  cd "ledger-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "ledger-$pkgver"
+  go build -o ledger-go -trimpath -buildmode=pie \
+    -ldflags="-s -w -X github.com/howeyc/ledger/ledger/cmd.version=$pkgver" ./ledger
+}
+
+package() {
+  install -Dm755 "$srcdir/ledger-$pkgver/ledger-go" "$pkgdir/usr/bin/ledger"
+  install -Dm644 "$srcdir/ledger-$pkgver/LICENSE.txt" "$pkgdir/usr/share/licenses/ledger/LICENSE"
+  install -Dm644 "$srcdir/ledger-$pkgver/ledger/man/ledger.1" "$pkgdir/usr/share/man/man1/ledger.1"
+  install -Dm644 "$srcdir/ledger-$pkgver/ledger/man/ledger.5" "$pkgdir/usr/share/man/man5/ledger.5"
+  install -Dm644 "$srcdir/ledger-$pkgver/ledger/cmd/web-portfolio-sample.toml" \
+    "$pkgdir/usr/share/ledger/web-portfolio-sample.toml"
+  install -Dm644 "$srcdir/ledger-$pkgver/ledger/cmd/web-quickview-sample.toml" \
+    "$pkgdir/usr/share/ledger/web-quickview-sample.toml"
+  install -Dm644 "$srcdir/ledger-$pkgver/ledger/cmd/web-reports-sample.toml" \
+    "$pkgdir/usr/share/ledger/web-reports-sample.toml"
+  install -Dm644 "$srcdir/ledger-$pkgver/vim-ledger/ftplugin/ledger.vim" \
+    "$pkgdir/usr/share/ledger/vim-ledger/ftplugin/ledger.vim"
+  install -Dm644 "$srcdir/ledger-$pkgver/vim-ledger/syntax/ledger.vim" \
+    "$pkgdir/usr/share/ledger/vim-ledger/syntax/ledger.vim"
+}

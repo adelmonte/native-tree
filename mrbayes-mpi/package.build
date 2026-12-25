@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=mrbayes-mpi
+pkgver=3.2.7
+pkgrel=1
+pkgdesc="MrBayes is a program for Bayesian inference and model choice across a wide range of phylogenetic and evolutionary models. https://doi.org/10.1093/sysbio/sys029"
+arch=(x86_64)
+url="nbisweden.github.io/mrbayes/"
+license=(GPL3)
+depends=(openmpi readline gcc)
+optdepends=('beagle-lib: for using GPU calculations among other enhancements - rebuild package after installing this dep')
+provides=(mrbayes)
+conflicts=(mrbayes mrbayes-beagle mrbayes-mpi-beagle)
+source=("https://github.com/NBISweden/MrBayes/archive/v$pkgver.tar.gz")
+sha256sums=('64da39c01f606d0413ce90a1dd3c1ce2cbdef4cbad99aee8a4b2391a2e8db244')
+
+build() {
+  cd "MrBayes-$pkgver"
+  if [[ -f /usr/lib/libhmsbeagle.so ]]; then
+    ./configure --with-beagle=/usr --prefix="$pkgdir/usr" --enable-mpi=yes
+  else
+    ./configure --with-beagle=no --prefix="$pkgdir/usr" --enable-mpi=yes
+  fi
+  make
+}
+
+package() {
+  cd "MrBayes-$pkgver"
+  make install
+  install -Dm755 "$pkgdir/usr/bin/mb" "$pkgdir/usr/bin/mb-mpi"
+}

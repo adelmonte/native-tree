@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=spytrap-adb
+pkgver=0.3.6
+pkgrel=1
+pkgdesc="Test a phone for stalkerware using adb and usb debugging to scan for suspicious apps and configuration"
+arch=(x86_64)
+url="https://github.com/spytrap-org/spytrap-adb"
+license=(GPL-3.0-or-later)
+depends=(android-tools libgcc glibc)
+makedepends=(cargo rust git)
+source=("git+https://github.com/spytrap-org/spytrap-adb.git#commit=b32d6b888a3a353874163cdb2c8941bcd4424e96")
+sha256sums=('SKIP')
+
+prepare() {
+  cd $pkgname
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd $pkgname
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd $pkgname
+  cargo test --locked --offline
+}
+
+package() {
+  cd $pkgname
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

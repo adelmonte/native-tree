@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=codebase-memory-mcp
+pkgver=0.13.0
+pkgrel=1
+pkgdesc="High-performance code intelligence MCP server with persistent knowledge graph"
+arch=(x86_64)
+url="https://github.com/DeusData/codebase-memory-mcp"
+license=(MIT)
+depends=(glibc gcc-libs zlib)
+optdepends=('git: git-history change-coupling analysis')
+conflicts=(codebase-memory-mcp-bin codebase-memory-mcp-ui-bin codebase-memory-mcp-git)
+options=('!lto')
+source=("codebase-memory-mcp-$pkgver.tar.gz::https://github.com/DeusData/codebase-memory-mcp/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('7efaa2fdb5c40f0d685b0f4a3fa4c2d8747d1c5ad3ce588b987eb6e7e7fa7d96')
+
+build() {
+  cd "codebase-memory-mcp-$pkgver"
+  make -f Makefile.cbm cbm CFLAGS_EXTRA="-DCBM_VERSION=\"\\\"$pkgver\\\"\" -Wno-error" \
+    MIMALLOC_OVERRIDE_DEFINE= GLOBAL_OVERRIDE_DEFINE=
+}
+
+package() {
+  cd "codebase-memory-mcp-$pkgver"
+  install -Dm755 build/c/codebase-memory-mcp "$pkgdir/usr/bin/codebase-memory-mcp"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/codebase-memory-mcp/LICENSE"
+}

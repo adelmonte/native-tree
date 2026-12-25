@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-flakes
+pkgver=4.0.5
+pkgrel=1
+pkgdesc="pytest plugin to check source code with pyflakes"
+arch=(any)
+url="https://github.com/asmeurer/pytest-flakes"
+license=(MIT)
+depends=(python-pytest python-pyflakes)
+makedepends=(python-setuptools)
+checkdepends=(python-pytest-pep8)
+source=("https://pypi.org/packages/source/p/pytest-flakes/pytest-flakes-$pkgver.tar.gz")
+sha512sums=('5ddcb1dff38c9b0118e4bab7718932da001deabeff8c62a259c3b15832d7f76cb77e1576aa5679a87ed203b2db68e0e45d7e641d2b7fff731069931ac752ceef')
+
+build() {
+  cd "pytest-flakes-$pkgver"
+  python setup.py build
+}
+
+check() {
+  cd "pytest-flakes-$pkgver"
+  python setup.py install --root="$PWD/tmp_install" --optimize=1 --skip-build
+  PYTHONPATH="$PWD/tmp_install/$(python -c 'import site; print(site.getsitepackages()[0])')" pytest
+}
+
+package() {
+  cd "pytest-flakes-$pkgver"
+  export PYTHONHASHSEED=0
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python setup.py install --root="$pkgdir" \
+    --prefix=/usr --optimize=1 --skip-build
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-pytest-flakes"
+}

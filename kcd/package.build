@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=kcd
+pkgver=2.2.0
+pkgrel=1
+pkgdesc="Lightweight, headless implementation of the KDE Connect protocol (v8) written in Go"
+arch=(x86_64)
+url="https://github.com/bethropolis/kcd"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+optdepends=(
+  'libnotify: for desktop notifications'
+  'wl-clipboard: for Wayland clipboard sync'
+  'sshfs: for SFTP mounting support'
+  'python-nautilus: for Nautilus file manager integration'
+  'ydotool: for Wayland mousepad support'
+  'wtype: for Wayland keyboard emulation'
+)
+conflicts=(kcd-bin)
+source=("kcd_$pkgver.tar.gz::https://github.com/bethropolis/kcd/releases/download/v$pkgver/kcd-$pkgver.tar.gz")
+sha256sums=('26c2107250c1674f7339a1a017027448d3a9090cadd46095e38a3f4d96d1c61e')
+
+prepare() {
+  go mod download -modcacherw
+}
+
+build() {
+  export CGO_ENABLED=0
+  go build -trimpath -ldflags \
+    "-s -w -X main.version=$pkgver -X main.commit=da17403da966eacce8bdc6c473cbd665cdc5b056 -X main.date=2026-12-13T05:46:26Z" \
+    -o kcd ./cmd/kcd
+}
+
+package() {
+  install -Dm755 ./kcd "$pkgdir/usr/bin/kcd"
+  install -Dm644 ./packaging/kcd.example.toml "$pkgdir/usr/share/doc/kcd/kcd.example.toml"
+  install -Dm644 ./README.md "$pkgdir/usr/share/doc/kcd/README.md"
+  install -Dm644 ./LICENSE "$pkgdir/usr/share/licenses/kcd/LICENSE"
+  install -Dm644 ./packaging/kcd.bash-completion "$pkgdir/usr/share/bash-completion/completions/kcd"
+  install -Dm644 ./packaging/kcd.zsh-completion "$pkgdir/usr/share/zsh/site-functions/_kcd"
+  install -Dm644 ./packaging/kcd.fish-completion "$pkgdir/usr/share/fish/vendor_completions.d/kcd.fish"
+  install -Dm644 ./packaging/nautilus-kcd.py "$pkgdir/usr/share/nautilus-python/extensions/nautilus-kcd.py"
+  install -Dm644 ./packaging/firewalld-kcd.xml "$pkgdir/usr/lib/firewalld/services/kcd.xml"
+  install -Dm644 ./packaging/ufw-kcd "$pkgdir/etc/ufw/applications.d/kcd"
+}

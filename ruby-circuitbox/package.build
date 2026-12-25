@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-circuitbox
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="Ruby circuit breaker gem that protects your application from failures of its service dependencies"
+arch=(x86_64)
+url="https://github.com/yammer/circuitbox"
+license=(Apache-2.0)
+depends=(ruby rubygems)
+source=("ruby-circuitbox-$pkgver.tar.gz::https://github.com/yammer/circuitbox/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('0b06418aa267f67e303567164bd9a8d53cc08e7662e8addba47caf2d3c167e01')
+
+build() {
+  cd "circuitbox-$pkgver"
+  gem build circuitbox.gemspec
+}
+
+package() {
+  cd "circuitbox-$pkgver"
+  gem install --local --ignore-dependencies --no-user-install -i "$pkgdir/$(gem env gemdir)" -n \
+    "$pkgdir/usr/bin" "circuitbox-$pkgver.gem"
+  rm "$pkgdir/$(gem env gemdir)/cache/circuitbox-$pkgver.gem"
+}

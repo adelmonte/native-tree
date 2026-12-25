@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-kiss-headers
+pkgver=2.5.0
+pkgrel=1
+pkgdesc="Python package for HTTP/1.1 style headers. Parse headers to objects."
+arch=(any)
+url="https://ousret.github.io/kiss-headers"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-hatchling python-installer python-wheel)
+source=("kiss-headers-$pkgver.tar.gz::https://github.com/Ousret/kiss-headers/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('0c3548f5c89df24a79afe5052b5e9d8655cf95fea3c106fe8a0aa6f221a6c014')
+
+prepare() {
+  cd "kiss-headers-$pkgver"
+  sed -i '/"--doctest-modules -rxXs"/d' pyproject.toml
+}
+
+build() {
+  cd "kiss-headers-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "kiss-headers-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-kiss-headers/"
+}

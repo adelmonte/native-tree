@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=eiciel
+pkgver=0.10.0
+pkgrel=1
+pkgdesc="GNOME file ACL editor"
+arch=(x86_64)
+url="http://rofi.roger-ferrer.org/eiciel/"
+license=(GPL)
+depends=(acl gtkmm-4.0 nautilus desktop-file-utils)
+makedepends=(meson)
+options=('!libtool')
+source=("https://rofi.roger-ferrer.org/eiciel/files/eiciel-$pkgver.tar.xz")
+sha512sums=('964ca9656a734e730ff28a1b236820e7f6c4a08bc996be56dba0321448aadd5229b47c0495bf995a46535fdd024c84257e8e834baaeec07464ac903ed3473d97')
+
+build() {
+  cd "eiciel-$pkgver"
+  buildbot-meson . build
+  meson compile -C build
+}
+
+check() {
+  cd "eiciel-$pkgver"
+  meson test -C build
+}
+
+package() {
+  cd "eiciel-$pkgver"
+  meson install -C build --destdir "$pkgdir"
+}

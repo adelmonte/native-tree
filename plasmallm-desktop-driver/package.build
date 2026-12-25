@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=plasmallm-desktop-driver
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Secure D-Bus daemon enabling autonomous AI agents to interact with the Linux desktop under Wayland/KDE Plasma 6"
+arch=(any)
+url="https://github.com/joshuaeroman/plasmallm-desktop-driver"
+license=(GPL-2.0-or-later)
+depends=(
+  python-dbus
+  python-gobject
+  python-pillow
+  python-pyqt6
+  gstreamer
+  gst-plugins-base
+  gst-plugin-pipewire
+  pipewire
+  fontconfig
+)
+optdepends=(
+  'at-spi2-core: accessibility-tree introspection (focused element detection)'
+  'xdg-desktop-portal: Freedesktop portal backend for RemoteDesktop/ScreenCast'
+)
+source=("plasmallm-desktop-driver-$pkgver.tar.gz::https://github.com/joshuaeroman/plasmallm-desktop-driver/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('2c5964b52b43ba3077cb03e153078d4f2899b93c484d9bc4a798e6b3c3a4dfbe')
+
+package() {
+  cd "plasmallm-desktop-driver-$pkgver"
+  install -d "$pkgdir/usr/share/plasmallm-desktop-driver"
+  install -Dm644 plasmallm-desktop-driver.py plasmallm-auth-dialog.py plasmallm-indicator.py \
+    plasmallm-test-applet.py -t "$pkgdir/usr/share/plasmallm-desktop-driver/"
+  install -Dm755 check_deps.sh -t "$pkgdir/usr/share/plasmallm-desktop-driver/"
+  install -Dm644 requirements.txt README.md -t "$pkgdir/usr/share/plasmallm-desktop-driver/"
+  python -m compileall -q -d /usr/share/plasmallm-desktop-driver "$pkgdir/usr/share/plasmallm-desktop-driver"
+  install -d "$pkgdir/usr/bin"
+  printf '%s\n' '#!/bin/sh' \
+    'exec /usr/bin/python3 /usr/share/plasmallm-desktop-driver/plasmallm-desktop-driver.py "$@"' > \
+    "$pkgdir/usr/bin/plasmallm-desktop-driver"
+  chmod 755 "$pkgdir/usr/bin/plasmallm-desktop-driver"
+  install -d "$pkgdir/usr/share/applications"
+  sed -e 's|Exec=EXEC_PATH|Exec=/usr/bin/plasmallm-desktop-driver|' -e /^Icon=/d \
+    packaging/com.joshuaroman.plasmallm.DesktopDriver.desktop > \
+    "$pkgdir/usr/share/applications/com.joshuaroman.plasmallm.DesktopDriver.desktop"
+  chmod 644 "$pkgdir/usr/share/applications/com.joshuaroman.plasmallm.DesktopDriver.desktop"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/plasmallm-desktop-driver/LICENSE"
+}

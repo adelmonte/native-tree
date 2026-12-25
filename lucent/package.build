@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=lucent
+pkgver=2.2.0
+pkgrel=1
+pkgdesc="Wayland notification daemon and volume/brightness OSD that exits when idle: no memory, no wakeups until it's needed"
+arch=(x86_64)
+url="https://github.com/CPT-Dawn/Lucent"
+license=(MIT)
+depends=(cairo pango glib2 dbus libgcc glibc)
+makedepends=(cargo)
+optdepends=(
+  'wireplumber: lucent osd volume and mic'
+  'brightnessctl: lucent osd brightness'
+)
+source=("https://github.com/CPT-Dawn/Lucent/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('12159bc72995f467b1c5f80fd2c114448129ad6741df3eb85d6a18510a65af9d')
+
+prepare() {
+  cd "Lucent-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "Lucent-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export RUSTFLAGS="$RUSTFLAGS -C link-arg=-Wl,-z,pack-relative-relocs"
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd "Lucent-$pkgver"
+  install -Dm755 target/release/lucent "$pkgdir/usr/bin/lucent"
+  install -Dm644 dev.cptdawn.Lucent.service "$pkgdir/usr/share/dbus-1/services/dev.cptdawn.Lucent.service"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/lucent/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/lucent/README.md"
+  install -Dm644 default_config.toml "$pkgdir/usr/share/doc/lucent/config.toml"
+}

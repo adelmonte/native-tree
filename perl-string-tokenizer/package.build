@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=perl-string-tokenizer
+pkgver=0.06
+pkgrel=1
+pkgdesc="A simple string tokenizer."
+arch=(any)
+url="https://metacpan.org/release/STEVAN/String-Tokenizer-0.06"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(perl-constant 'perl>=5.6.0')
+makedepends=(perl-extutils-makemaker)
+checkdepends=(perl-test-simple)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/S/ST/STEVAN/String-Tokenizer-$pkgver.tar.gz")
+sha256sums=('a921507044b7db43a06abb96bc0aeedafdc68657dd21d3f5a8cfd37d2478e697')
+
+build() {
+  cd "String-Tokenizer-$pkgver"
+  unset PERL_MM_OPT PERL5LIB PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  perl Makefile.PL NO_PACKLIST=1 NO_PERLLOCAL=1
+  make
+}
+
+check() {
+  export PERL_MM_USE_DEFAULT=1
+  cd "String-Tokenizer-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  cd "String-Tokenizer-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+}

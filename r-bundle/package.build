@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=r-bundle
+pkgver=0.1.3
+pkgrel=1
+pkgdesc="Serialize Model Objects with a Consistent Interface"
+arch=(any)
+url="https://cran.r-project.org/package=bundle"
+license=(MIT)
+depends=('r>=4.1' r-glue r-lifecycle r-purrr r-rlang r-withr)
+source=("https://cran.r-project.org/src/contrib/bundle_$pkgver.tar.gz")
+b2sums=('2aba64af0b4239285b522f230c1488dc77a40d85c05c29cf00d9eeed1728f83328e79202a3a56f87a1ac4f589f690b7d878fb553067cba52b3bcd094e10ab0fa')
+
+build() {
+  mkdir -p "$srcdir/build/"
+  R CMD INSTALL "bundle_$pkgver.tar.gz" -l "$srcdir/build/"
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership "$srcdir/build/bundle" "$pkgdir/usr/lib/R/library"
+  if [[ -f "$srcdir/build/bundle/LICENSE" ]]; then
+    install -Dm644 "$srcdir/build/bundle/LICENSE" "$pkgdir/usr/share/licenses/r-bundle/LICENSE"
+  fi
+}

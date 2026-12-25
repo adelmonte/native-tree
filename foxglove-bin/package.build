@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=foxglove-bin
+pkgver=3.8.2
+pkgrel=1
+pkgdesc="An integrated visualization and diagnosis tool for robotics"
+arch=(x86_64)
+url="https://docs.foxglove.dev/changelog"
+license=(MPL)
+depends=(gtk3 libnotify nss libxtst xdg-utils at-spi2-core libdrm egl-gbm libxcb)
+optdepends=(libappindicator-gtk3)
+provides=(foxglove-studio)
+conflicts=(foxglove-studio)
+source=("foxglove-bin-$pkgver-x86_64.deb::https://get.foxglove.dev/desktop/v$pkgver/foxglove-studio-$pkgver-linux-amd64.deb")
+sha256sums=('3de7e1c7a794b6988d27c26754da8a9afa2ee92cda068ac1363398799dd963d1')
+
+package() {
+  tar -xf "$srcdir/data.tar.xz" -C "$pkgdir"
+  install -Dm644 "$pkgdir/usr/share/icons/hicolor/512x512/apps/foxglove-studio.png" \
+    "$pkgdir/usr/share/pixmaps/foxglove-studio.png"
+  sed -i 's|/opt/Foxglove/foxglove-studio|/usr/bin/foxglove-studio|' \
+    "$pkgdir/usr/share/applications/foxglove-studio.desktop"
+  install -d "$pkgdir/usr/bin"
+  ln -sf /opt/Foxglove/foxglove-studio "$pkgdir/usr/bin/foxglove-studio"
+}

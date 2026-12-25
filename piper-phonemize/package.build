@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=piper-phonemize
+pkgver=2023.11.14
+pkgrel=1
+pkgdesc="C++ library for converting text to phonemes for Piper."
+arch=(x86_64)
+url="https://github.com/rhasspy/piper-phonemize"
+license=(MIT)
+depends=(glibc)
+makedepends=(cmake)
+provides=(onnxruntime)
+conflicts=(espeak-ng onnxruntime)
+source=("piper-phonemize.tar.gz::https://github.com/rhasspy/piper-phonemize/archive/refs/tags/$pkgver-4.tar.gz")
+sha256sums=('4713d62b9d639d9e27c9abb6dcc5f98ee36c9b873ae0590644d325837ebf135a')
+
+build() {
+  cmake -S "piper-phonemize-$pkgver-4" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -Bbuild
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

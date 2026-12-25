@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=gh-eco
+pkgver=0.1.8
+pkgrel=1
+pkgdesc="gh extension to explore the ecosystem"
+arch=(x86_64)
+url="https://github.com/coloradocolby/gh-eco"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/jrnxf/gh-eco.git#commit=b97936a11fa1b09111152d0325dc12f8917fcb3a")
+sha256sums=('SKIP')
+
+prepare() {
+  cd gh-eco
+  go mod download -modcacherw
+}
+
+build() {
+  cd gh-eco
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X main.Version=$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd gh-eco
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=edrawmax-bin
+pkgver=14.0.0
+pkgrel=1
+pkgdesc="All-in-One Diagram Software"
+arch=(x86_64)
+url="https://www.edrawsoft.com/edraw-max/"
+license=('Copyright 2022 Edrawsoft. All rights reserved.')
+depends=(nss alsa-lib qt5-svg gtk3 qt5-declarative curl)
+options=('!strip')
+source=("https://download.wondershare.com/prd/edrawmax_full5371.rpm" "edrawmax.desktop")
+sha256sums=(
+  '1ef71f2d56c093f809cf475cd3b0f17d813a96cbc143a35d7ae1fd51984560a6'
+  '17b6f43d8b1051aea6a192e8e80877eb2a62a084abc77276aa4e9def7d8ecd10'
+)
+
+package() {
+  install -d "$pkgdir/opt/edrawmax"
+  install -d "$pkgdir/usr/share"
+  mv "$srcdir/opt/apps/edrawmax/"* "$pkgdir/opt/edrawmax/"
+  mv "$srcdir/usr/share/"* "$pkgdir/usr/share"
+  install -d "$pkgdir/usr/bin/"
+  sed -i 's#/opt/apps/edrawmax#/opt/edrawmax/#' "$pkgdir/opt/edrawmax/edrawmax.sh"
+  sed -i 's#/opt/apps/edrawmax#/opt/edrawmax#' "$pkgdir/usr/share/applications/edrawmax.desktop"
+  chmod +x "$pkgdir/opt/edrawmax/edrawmax.sh"
+  cd "$pkgdir/opt/edrawmax"
+  ln -f -s /opt/edrawmax/edrawmax.sh "$pkgdir/usr/bin/edrawmax"
+}

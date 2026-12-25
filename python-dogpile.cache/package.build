@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-dogpile.cache
+pkgver=1.5.0
+pkgrel=1
+pkgdesc="A caching front-end based on the Dogpile lock"
+arch=(any)
+url="https://github.com/sqlalchemy/dogpile.cache"
+license=(MIT)
+depends=(python-decorator python-stevedore)
+makedepends=(git python-setuptools python-build python-installer python-wheel)
+source=("https://files.pythonhosted.org/packages/source/d/dogpile.cache/dogpile_cache-$pkgver.tar.gz")
+sha256sums=('849c5573c9a38f155cd4173103c702b637ede0361c12e864876877d0cd125eec')
+
+build() {
+  cd dogpile_cache-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd dogpile_cache-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

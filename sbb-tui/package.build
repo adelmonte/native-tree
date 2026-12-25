@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=sbb-tui
+pkgver=1.15.0
+pkgrel=1
+pkgdesc="TUI client for Swiss public transport timetables"
+arch=(x86_64)
+url="https://github.com/Necrom4/sbb-tui"
+license=(MIT)
+makedepends=(go)
+source=("sbb-tui-$pkgver.tar.gz::https://github.com/Necrom4/sbb-tui/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('8e4e84f6358c6798e4b69ebb4c079d0c886bc189b839eb818dc31eec0c53b15b')
+
+prepare() {
+  cd "sbb-tui-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "sbb-tui-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o sbb-tui .
+}
+
+package() {
+  cd "sbb-tui-$pkgver"
+  install -Dm755 sbb-tui "$pkgdir/usr/bin/sbb-tui"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/sbb-tui/LICENSE"
+}

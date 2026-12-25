@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=perl-xml-tiny
+pkgver=2.07
+pkgrel=1
+pkgdesc="simple lightweight parser for a subset of XML"
+arch=(any)
+url="https://metacpan.org/dist/XML-Tiny"
+license=('Artistic-1.0-Perl OR GPL-2.0')
+depends=(perl)
+makedepends=(perl-extutils-makemaker)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/D/DC/DCANTRELL/XML-Tiny-$pkgver.tar.gz")
+sha256sums=('ce39fcb53e0fe9f1cbcd86ddf152e1db48566266b70ec0769ef364eeabdd8941')
+
+build() {
+  cd "XML-Tiny-$pkgver"
+  unset PERL_MM_OPT PERL5LIB PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  perl Makefile.PL NO_PACKLIST=1 NO_PERLLOCAL=1
+  make
+}
+
+check() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "XML-Tiny-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "XML-Tiny-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+}

@@ -7,12 +7,14 @@ pkgdesc='Crypto library written in C++'
 arch=(x86_64)
 url='https://botan.randombit.net/'
 license=(BSD-2-Clause)
+choices=('+xz: XZ compression'
+         '+sqlite: SQLite databases')
 depends=(bzip2
          glibc
          libgcc
          libstdc++
-         sqlite
-         xz
+         $(pick sqlite sqlite)
+         $(pick xz xz)
          zlib)
 makedepends=(boost
              python)
@@ -29,10 +31,10 @@ build() {
   ./configure.py \
     --prefix=/usr \
     --with-bzip \
-    --with-lzma \
+    $(pick xz --with-lzma --without-lzma) \
     --with-zlib \
     --with-boost \
-    --with-sqlite3 \
+    $(pick sqlite --with-sqlite3 --without-sqlite3) \
     --with-os-feature=getrandom
   make
 }

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-test-failwarnings
+pkgver=0.008
+pkgrel=1
+pkgdesc="Add test failures if warnings are caught"
+arch=(any)
+url="https://metacpan.org/release/Test-FailWarnings"
+license=(PerlArtistic GPL)
+depends=('perl>=5.8.1')
+checkdepends=('perl-capture-tiny>=0.12')
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/D/DA/DAGOLDEN/Test-FailWarnings-$pkgver.tar.gz")
+sha256sums=('da34ef9029f6849d6026201d49127d054ee6ac4b979c82210315f5721964a96f')
+
+build() {
+  cd Test-FailWarnings-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Test-FailWarnings-$pkgver
+  make test
+}
+
+package() {
+  cd Test-FailWarnings-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

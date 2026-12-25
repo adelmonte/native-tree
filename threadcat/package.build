@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=threadcat
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="Converts a Mastodon thread to Markdown, and downloads all contained media files"
+arch=(x86_64)
+url="https://codeberg.org/blinry/threadcat"
+license=(GPL-3.0-or-later)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://codeberg.org/blinry/threadcat.git#commit=6061978cb228af781a1965d00394951bcc31e498")
+sha256sums=('SKIP')
+
+prepare() {
+  cd threadcat
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd threadcat
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd threadcat
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

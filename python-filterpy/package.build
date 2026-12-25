@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-filterpy
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="Kalman filtering and optimal estimation library"
+arch=(any)
+url="https://github.com/rlabbe/filterpy"
+license=(MIT)
+depends=(python python-matplotlib python-numpy python-scipy)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("filterpy-$pkgver.tar.gz::https://github.com/rlabbe/filterpy/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('4ee9dc1f231663d6c8fd68cb0893cd17af44e4a75db9fc3be4371070bd992ce3')
+
+build() {
+  cd "filterpy-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "filterpy-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-filterpy/"
+}

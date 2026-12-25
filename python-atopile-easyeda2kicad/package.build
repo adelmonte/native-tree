@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-atopile-easyeda2kicad
+pkgver=0.9.9
+pkgrel=1
+pkgdesc="Convert any LCSC components (including EasyEDA) to KiCad library"
+arch=(any)
+url="https://github.com/atopile/easyeda2kicad.py"
+license=(AGPL-3.0-only)
+depends=(python python-fake-useragent python-httpx python-pydantic python-truststore)
+makedepends=(python-hatchling python-hatch-vcs git python-build python-installer)
+source=("git+https://github.com/atopile/easyeda2kicad.py.git#commit=31540d14ccbc62fa50db754b2d66bc10678aa417")
+sha256sums=('SKIP')
+
+build() {
+  cd easyeda2kicad.py
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd easyeda2kicad.py
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

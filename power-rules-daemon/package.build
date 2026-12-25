@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=power-rules-daemon
+pkgver=1.0
+pkgrel=1
+pkgdesc="Daemon written in Rust to automatically change your power profile while a program is executed."
+arch=(any)
+url="https://github.com/Zeioth/power-rules-daemon"
+license=(GPL-3.0)
+depends=(power-profiles-daemon)
+makedepends=(git rust)
+conflicts=(power-rules-daemon-git)
+source=("git+https://github.com/Zeioth/power-rules-daemon#commit=9326cd9f0749bcb1f0c96deeb8e0702c35c513a2")
+sha256sums=('SKIP')
+
+prepare() {
+  cd power-rules-daemon
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd power-rules-daemon
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd power-rules-daemon
+  install -Dm755 target/release/power-rules-daemon "$pkgdir/usr/bin/power-rules-daemon"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/power-rules-daemon/LICENSE"
+}

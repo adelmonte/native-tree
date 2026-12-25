@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=enumerepo
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Tool to list all public repositories for (valid) GitHub usernames"
+arch=(x86_64)
+url="https://github.com/trickest/enumerepo"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/trickest/enumerepo.git#commit=f98bb03428dbce98e4c0d155c0e4c9c14d7a5ccc")
+sha256sums=('SKIP')
+
+prepare() {
+  cd enumerepo
+  go mod download -modcacherw
+}
+
+build() {
+  cd enumerepo
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd enumerepo
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

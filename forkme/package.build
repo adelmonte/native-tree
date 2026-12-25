@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=forkme
+pkgver=0.2.0.2
+pkgrel=1
+pkgdesc="A tool for managing forks using a patch-based approach"
+arch=(x86_64)
+url="https://tangled.org/me.webbeef.org/forkme"
+license=(AGPL-3.0-only)
+makedepends=(git cargo)
+options=('!lto')
+source=("forkme-$pkgver.tar.gz::https://tangled.org/me.webbeef.org/forkme/archive/cee4760e2c9cd377429e394772106a82bb4c3a76?format=tar.gz")
+sha256sums=('449a8dac037c178f6206e43b51f812d09e3d9120f90b4c10bc0885b7842ec996')
+
+prepare() {
+  cd forkme-cee4760e2c9cd377429e394772106a82bb4c3a76
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd forkme-cee4760e2c9cd377429e394772106a82bb4c3a76
+  export CARGO_TARGET_DIR=target
+  cargo build --offline --release
+}
+
+package() {
+  install -Dm755 forkme-cee4760e2c9cd377429e394772106a82bb4c3a76/target/release/forkme -t "$pkgdir/usr/bin"
+}

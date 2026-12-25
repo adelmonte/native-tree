@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=catt-qt
+pkgver=5.1
+pkgrel=1
+pkgdesc="Cast All The Things Qt GUI"
+arch=(any)
+url="https://github.com/soreau/catt-qt"
+license=(GPL-3.0-or-later)
+depends=(catt python-pychromecast python-pyqt5 python-requests)
+makedepends=(python-build python-flit-core python-installer python-wheel)
+source=(
+  "catt-qt-$pkgver.tar.gz::https://github.com/soreau/catt-qt/archive/refs/tags/v$pkgver.tar.gz"
+  "catt-qt.desktop"
+)
+sha256sums=(
+  'a6dd84c9991073434de99c56a39f472a7ed657a107eb66c6c97c43d8084884f9'
+  '02177b82033944e83a13917a9145b78596048f52b184e23f2a617a4532367dc8'
+)
+
+build() {
+  cd "catt-qt-$pkgver"
+  PYTHONPATH=. python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd "catt-qt-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 cattqt/chromecast.png "$pkgdir/usr/share/pixmaps/catt-qt.png"
+  install -Dm644 "$srcdir/catt-qt.desktop" -t "$pkgdir/usr/share/applications/"
+}

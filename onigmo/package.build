@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=onigmo
+pkgver=6.2.0
+pkgrel=1
+pkgdesc="A regular expressions library forked from Oniguruma."
+arch=(x86_64)
+url="https://github.com/k-takata/onigmo"
+license=(BSD-2-Clause)
+depends=(glibc bash)
+source=("https://github.com/k-takata/Onigmo/releases/download/Onigmo-$pkgver/onigmo-$pkgver.tar.gz")
+sha256sums=('c648496b5339953b925ebf44b8de356feda8d3428fa07dc1db95bfe2570feb76')
+
+build() {
+  cd "onigmo-$pkgver"
+  export CFLAGS=' -std=gnu17'
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd "onigmo-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -d "$pkgdir/usr/share/doc"
+  cp -r doc "$pkgdir/usr/share/doc/onigmo"
+  install -Dm755 COPYING "$pkgdir/usr/share/licenses/onigmo/LICENSE"
+}

@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=r-backports
+pkgver=1.5.1
+pkgrel=1
+pkgdesc="Reimplementations of Functions Introduced Since R-3.0.0"
+arch=(any)
+url="https://cran.r-project.org/package=backports"
+license=(GPL-2.0-only)
+depends=(r)
+source=("https://cran.r-project.org/src/contrib/backports_$pkgver.tar.gz")
+b2sums=('6c37f1d6487c0ab7bb830f9ce87280019e5052d271ae1820b2278354c5995eafc37ff73b313313423ca998c8e668d7161f8758b84e960e6a78f8df72e54fc522')
+
+build() {
+  mkdir -p "$srcdir/build"
+  R CMD INSTALL "backports_$pkgver.tar.gz" -l "$srcdir/build"
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership "$srcdir/build/backports" "$pkgdir/usr/lib/R/library"
+  if [[ -f "$srcdir/build/backports/LICENSE" ]]; then
+    install -Dm644 "$srcdir/build/backports/LICENSE" "$pkgdir/usr/share/licenses/r-backports/LICENSE"
+  fi
+}

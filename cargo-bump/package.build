@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-bump
+pkgver=1.1.1
+pkgrel=1
+pkgdesc="Increments the version number of the current project"
+arch=(x86_64)
+url="https://github.com/wraithan/cargo-bump"
+license=(ISC)
+depends=(glibc)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/rustadopt/cargo-bump.git#commit=5a324a2a68ddd4f83683ed3fb3f68f56f960cbe5")
+sha256sums=('SKIP')
+
+prepare() {
+  cd cargo-bump
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd cargo-bump
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd cargo-bump
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

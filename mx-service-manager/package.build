@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=mx-service-manager
+pkgver=26.11
+pkgrel=1
+pkgdesc="GUI service management tool"
+arch=(x86_64)
+url="https://github.com/mx-linux/mx-service-manager"
+license=(GPL3)
+depends=(qt6-base polkit systemd)
+makedepends=(cmake ninja qt6-tools)
+source=("https://github.com/mx-linux/mx-service-manager/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('2d4e3171be4c9874dc2db17b0a0f0cc6ec354406ef639b965661781d43c2137c')
+
+build() {
+  cd "mx-service-manager-$pkgver"
+  rm -rf build
+  cmake -G Ninja -B build -DCMAKE_BUILD_TYPE=Release \
+    -DHELPER_INSTALL_DIR=/usr/lib/mx-service-manager -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DPROJECT_VERSION_OVERRIDE="$pkgver"
+  cmake --build build --parallel
+}
+
+package() {
+  cd "mx-service-manager-$pkgver"
+  install -Dm755 build/mx-service-manager "$pkgdir/usr/bin/mx-service-manager"
+  install -Dm644 build/*.qm -t "$pkgdir/usr/share/mx-service-manager/locale/"
+  install -Dm644 mx-service-manager.desktop "$pkgdir/usr/share/applications/mx-service-manager.desktop"
+  install -Dm644 mx-service-manager.png "$pkgdir/usr/share/icons/hicolor/64x64/apps/mx-service-manager.png"
+  install -Dm644 mx-service-manager.png "$pkgdir/usr/share/pixmaps/mx-service-manager.png"
+  install -d "$pkgdir/usr/lib/mx-service-manager"
+  install -Dm755 build/helper "$pkgdir/usr/lib/mx-service-manager/helper"
+  install -d "$pkgdir/usr/share/polkit-1/actions"
+  install -Dm644 build/org.mxlinux.pkexec.mxsm-helper.policy \
+    "$pkgdir/usr/share/polkit-1/actions/org.mxlinux.pkexec.mxsm-helper.policy"
+  install -d "$pkgdir/usr/share/doc/mx-service-manager"
+  install -Dm644 help/*.1 -t "$pkgdir/usr/share/man/man1/"
+  if [[ -d docs ]]; then
+    cp -r docs/* "$pkgdir/usr/share/doc/mx-service-manager/" || true
+  fi
+  if [[ -f debian/changelog ]]; then
+    gzip -c debian/changelog > "$pkgdir/usr/share/doc/mx-service-manager/changelog.gz"
+  fi
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/mx-service-manager/LICENSE"
+}

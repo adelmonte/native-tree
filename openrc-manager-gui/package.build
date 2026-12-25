@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=openrc-manager-gui
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Modern Qt6 C++ graphical user interface to manage OpenRC services and view boot logs in real-time"
+arch=(x86_64)
+url="https://github.com/nightsidearch"
+license=(GPL3)
+depends=(qt6-base kde-cli-tools)
+makedepends=(pkgconf cmake)
+source=("openrc-manager-gui-$pkgver.tar.gz::https://github.com/nightsidearch/openrc-manager-gui/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('7752c53b6a2018aa2bba3a3f007e644178e33560952a856a175bed1a29a546a8')
+
+build() {
+  cd "openrc-manager-gui-$pkgver"
+  cmake -B build -S . -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+package() {
+  cd "openrc-manager-gui-$pkgver"
+  install -Dm755 build/openrc-manager-gui "$pkgdir/usr/bin/openrc-manager-gui"
+  install -Dm644 openrc-manager-gui.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/openrc-manager-gui.svg"
+  install -Dm644 openrc-manager-gui.desktop "$pkgdir/usr/share/applications/openrc-manager-gui.desktop"
+  install -Dm644 openrc-manager-gui.pc "$pkgdir/usr/lib/pkgconfig/openrc-manager-gui.pc"
+}

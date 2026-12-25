@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-multipart
+pkgver=2.0.2
+pkgrel=1
+pkgdesc="Parser for multipart/form-data"
+arch=(any)
+url="https://github.com/defnull/multipart"
+license=(MIT)
+depends=(python)
+makedepends=(git python-build python-installer python-flit-core)
+source=("https://files.pythonhosted.org/packages/source/m/multipart/multipart-$pkgver.tar.gz")
+sha256sums=('4bf489439b5b97d7e1b4694a0d7b13179657c23c48178be6c5e4cd3c5d12bd4e')
+
+build() {
+  cd multipart-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd multipart-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

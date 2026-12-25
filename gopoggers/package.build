@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=gopoggers
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="POGGERS pixelart printer for celebrating accomplishments"
+arch=(any)
+url="https://github.com/poggeroni/gopoggers"
+license=(MIT)
+makedepends=(go)
+source=("gopoggers-$pkgver.tar.gz::https://github.com/poggeroni/gopoggers/archive/v$pkgver.tar.gz")
+sha256sums=('bd44dcc3aeaccddb13d22cfd4ab7823e7109e3fd6c93285f6972aecd7a3a17b2')
+
+prepare() {
+  cd "gopoggers-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "gopoggers-$pkgver"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  go build -o binary
+}
+
+package() {
+  cd "gopoggers-$pkgver"
+  install -Dm755 binary "$pkgdir/usr/bin/gopoggers"
+}

@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=optix-dev-headers
+pkgver=9.1.0
+pkgrel=1
+pkgdesc="NVIDIA OptiX SDK development headers (runtime provided by nvidia-utils libnvoptix.so)"
+arch=(any)
+url="https://github.com/NVIDIA/optix-dev"
+license=(LicenseRef-NvidiaOptiX)
+depends=('nvidia-utils>=590')
+provides=(optix)
+conflicts=(optix)
+source=("optix-dev-headers-v$pkgver.tar.gz::https://github.com/NVIDIA/optix-dev/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('3a29b2254107fdfbb5e6bbad3ec154dd682149121f61e9c406607ac7b52a6ba6')
+
+package() {
+  install -d "$pkgdir/usr/include/optix"
+  install -Dm644 "$srcdir/optix-dev-$pkgver/include/"*.h -t "$pkgdir/usr/include/optix/"
+  if [[ -d "$srcdir/optix-dev-$pkgver/include/internal" ]]; then
+    install -d "$pkgdir/usr/include/optix/internal"
+    install -Dm644 "$srcdir/optix-dev-$pkgver/include/internal/"*.h -t "$pkgdir/usr/include/optix/internal/"
+  fi
+  ln -sr "$pkgdir/usr/include/optix/optix.h" "$pkgdir/usr/include/optix.h"
+  install -d "$pkgdir/usr/share/licenses/optix-dev-headers"
+  install -Dm644 "$srcdir/optix-dev-$pkgver/LICENSE.txt" -t "$pkgdir/usr/share/licenses/optix-dev-headers/"
+}

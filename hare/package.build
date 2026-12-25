@@ -1,0 +1,53 @@
+# Maintainer: adelmonte
+
+pkgname=hare
+pkgver=0.26.3
+pkgrel=1
+pkgdesc='The Hare programming language'
+arch=(x86_64)
+url='https://harelang.org'
+license=('MPL-2.0 AND GPL-3.0-only')
+depends=(qbe harec)
+makedepends=(git scdoc)
+source=("$pkgname::git+https://git.sr.ht/~sircmpwn/hare#tag=$pkgver")
+sha512sums=('0f140a38b448139242df4f9874871d44dcbfcc7180ef4e93d8d4437468b4388414be91248e503ae94a582990a4a54d066cbc941500e29c027959934eda46b785')
+b2sums=('d23dbc6a07eaba12492b3bdcd2e073f6a0acdfdaac7eed2fca267fecb899417b623798e5fe375d04384c23859b2ed2518ec4bff3bc4eff202fc12b2c8ca02020')
+
+prepare() {
+  cd "$pkgname"
+
+  # configure prefix directory & architecture
+  sed \
+    -e 's:/usr/local:/usr:' \
+    -e "s/^ARCH = .*/ARCH = $CARCH/" \
+    configs/linux.mk > config.mk
+}
+
+build() {
+  cd "$pkgname"
+
+  # remove '-Wl,' prefix if present, since it is only required when
+  # the linker is invoked indirectly. Keeping it will cause the linker to
+  # fail.
+  export LDFLAGS=${LDFLAGS#"-Wl,"}
+
+  # XXX: parallel build driver builds are broken.
+  LOCALVER=arch make -j1
+}
+
+check() {
+  export LDFLAGS=${LDFLAGS#"-Wl,"}
+  cd "$pkgname"
+
+  # XXX: see above, in build().
+  #
+  # Currently one test fails on glibc
+  # https://lists.sr.ht/~sircmpwn/hare-dev/%3C2I5P65667M8XC.2AAFMEP64ZWLL%40mforney.org%3E
+  make HARETEST_INCLUDE='slow' check -j1
+}
+
+package() {
+  cd "$pkgname"
+
+  make DESTDIR="$pkgdir" install
+}

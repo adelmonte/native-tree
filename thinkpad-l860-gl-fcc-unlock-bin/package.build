@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=thinkpad-l860-gl-fcc-unlock-bin
+pkgver=3.1
+pkgrel=1
+pkgdesc="FCC Unlocking tool for the L860-GL/L860R+ in X1 Carbon Gen 10/11 and X1 Yoga Gen 7/8"
+arch=(x86_64)
+url="https://download.lenovo.com/pccbbs/mobiles"
+license=('custom:Lenovo License Agreement' MIT custom:BSD3)
+depends=(dmidecode)
+source=(
+  "https://download.lenovo.com/pccbbs/mobiles/n3xwp04w.zip"
+  "https://download.lenovo.com/pccbbs/mobiles/n3xwp04w.txt"
+)
+sha256sums=(
+  'e9be190c46a49ae47c14d59bdc0450e6541e93fa5a0243d9cb3c0affc6a6ee0e'
+  'e39144d17cc81146d024687be55819dba1a875352f06b5b1c7e7103fe5981ffb'
+)
+
+prepare() {
+  tar xf lenovo-wwan-unlock_ver2.1.tar.gz
+}
+
+package() {
+  tar -zxf lenovo-wwan-unlock/fcc-unlock.d.tar.gz -C lenovo-wwan-unlock/
+  install -Dm755 lenovo-wwan-unlock/fcc-unlock.d/8086:7560 -t "$pkgdir/usr/lib/ModemManager/fcc-unlock.d/"
+  install -Dm755 lenovo-wwan-unlock/fcc-unlock.d/14c3:4d75 -t "$pkgdir/usr/lib/ModemManager/fcc-unlock.d/"
+  install -Dm755 lenovo-wwan-unlock/fcc-unlock.d/1eac:100d -t "$pkgdir/usr/lib/ModemManager/fcc-unlock.d/"
+  install -Dm755 lenovo-wwan-unlock/fcc-unlock.d/1eac:1007 -t "$pkgdir/usr/lib/ModemManager/fcc-unlock.d/"
+  install -Dm755 lenovo-wwan-unlock/fcc-unlock.d/2c7c:6008 -t "$pkgdir/usr/lib/ModemManager/fcc-unlock.d/"
+  install -Dm755 lenovo-wwan-unlock/DPR_Fcc_unlock_service -t "$pkgdir/opt/fcc_lenovo/"
+  install -Dm755 lenovo-wwan-unlock/configservice_lenovo -t "$pkgdir/opt/fcc_lenovo/"
+  tar -zxf lenovo-wwan-unlock/sar_config_files.tar.gz -C "$pkgdir/opt/fcc_lenovo/"
+  install -Dm755 lenovo-wwan-unlock/libmodemauth.so -t "$pkgdir/usr/lib/"
+  install -Dm755 lenovo-wwan-unlock/libconfigserviceR+.so -t "$pkgdir/usr/lib/"
+  install -Dm755 lenovo-wwan-unlock/libconfigservice350.so -t "$pkgdir/usr/lib/"
+  install -Dm755 lenovo-wwan-unlock/libmbimtools.so -t "$pkgdir/usr/lib/"
+  install -Dm644 'lenovo-wwan-unlock/Lenovo Licence Agreement.pdf' \
+    "$pkgdir/usr/share/licenses/thinkpad-l860-gl-fcc-unlock-bin/LICENSE.pdf"
+  install -Dm644 lenovo-wwan-unlock/ThirdPartyNotice.txt \
+    "$pkgdir/usr/share/licenses/thinkpad-l860-gl-fcc-unlock-bin/ThirdPartyLicense.txt"
+}

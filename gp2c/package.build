@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=gp2c
+pkgver=0.0.13
+pkgrel=1
+pkgdesc="Translates GP scripts to PARI programs"
+arch=(x86_64)
+url="http://pari.math.u-bordeaux.fr/"
+license=(GPL)
+choices=('+perl: Perl in it')
+depends=(pari)
+makedepends=($(pick perl perl))
+source=(
+  "http://pari.math.u-bordeaux.fr/pub/pari/GP2C/gp2c-$pkgver.tar.gz"
+  "http://pari.math.u-bordeaux.fr/pub/pari/GP2C/gp2c-$pkgver.tar.gz.asc"
+)
+sha256sums=('261374eca73ebd76c112a9593dca28b64812aa762561fda5a4b2c2cd79a69d36' 'SKIP')
+validpgpkeys=('42028EA404A2E9D80AC453148F0E7C2B4522E387')
+
+build() {
+  cd "gp2c-$pkgver"
+  ./configure --prefix=/usr --mandir=/usr/share/man --with-paricfg=/usr/lib/pari/pari.cfg $(pick perl --with-perl --without-perl)
+  make
+}
+
+package() {
+  cd "gp2c-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

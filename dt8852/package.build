@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=dt8852
+pkgver=0.9.2
+pkgrel=1
+pkgdesc="Driver and command-line tool for the CEM DT-8852 sound level meter"
+arch=(x86_64)
+url="https://github.com/drupol/dt8852"
+license=(MIT)
+depends=(glibc libudev)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/drupol/dt8852.git#commit=64fcbebb3fbd27a5accecb8e4994535bc4aa194c")
+sha256sums=('SKIP')
+
+prepare() {
+  cd dt8852
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd dt8852
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd dt8852
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

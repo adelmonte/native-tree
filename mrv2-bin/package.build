@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=mrv2-bin
+pkgver=1.4.0
+pkgrel=1
+pkgdesc="mrv2 is an open source professional player and review tool for VFX, animation and computer graphics (binaries)"
+arch=(x86_64)
+url="https://github.com/ggarra13/mrv2"
+license=(BSD-3-Clause)
+provides=(mrv2)
+conflicts=(mrv2)
+source=("https://github.com/ggarra13/mrv2/releases/download/v$pkgver/mrv2-v$pkgver-Linux-amd64.tar.gz")
+sha256sums=('7dd8df785108cf2800cbc63a412dcc06af52fd01dda8a6ce88bfe6dd5fd9a7c8')
+
+prepare() {
+  sed -r 'N;s/(Exec=).*/\1\/usr\/bin\/mrv2/' \
+    "$srcdir/mrv2-v$pkgver-Linux-amd64/usr/local/mrv2-v$pkgver-Linux-64/share/applications/mrv2.desktop" \
+    > \
+    "$srcdir/mrv2-v$pkgver-Linux-amd64/usr/local/mrv2-v$pkgver-Linux-64/share/applications/fixed_exec_path.desktop"
+}
+
+package() {
+  cd "mrv2-v$pkgver-Linux-amd64/usr/local/mrv2-v$pkgver-Linux-64"
+  install -Dm755 bin/mrv2.sh -t "$pkgdir/opt/mrv2/bin/"
+  install -Dm755 bin/mrv2 -t "$pkgdir/opt/mrv2/bin/"
+  install -Dm755 bin/environment.sh -t "$pkgdir/opt/mrv2/bin/"
+  install -Dm755 bin/python.sh -t "$pkgdir/opt/mrv2/bin/"
+  install -Dm755 bin/python3.11 -t "$pkgdir/opt/mrv2/bin/"
+  cp -r icons "$pkgdir/opt/mrv2/"
+  cp -r colors "$pkgdir/opt/mrv2/"
+  cp -r docs "$pkgdir/opt/mrv2/"
+  cp -r lib "$pkgdir/opt/mrv2/"
+  cp -r libraries "$pkgdir/opt/mrv2/"
+  cp -r ocio "$pkgdir/opt/mrv2/"
+  cp -r plugin "$pkgdir/opt/mrv2/"
+  cp -r presets "$pkgdir/opt/mrv2/"
+  cp -r python "$pkgdir/opt/mrv2/"
+  install -d "$pkgdir/usr/bin/"
+  ln -s /opt/mrv2/bin/mrv2.sh "$pkgdir/usr/bin/mrv2"
+  install -Dm644 docs/Legal/LICENSE_mrv2.txt "$pkgdir/usr/share/licenses/mrv2-bin/LICENSE.txt"
+  install -Dm644 share/applications/fixed_exec_path.desktop "$pkgdir/usr/share/applications/mrv2.desktop"
+  install -Dm644 share/icons/hicolor/256x256/apps/mrv2.png \
+    "$pkgdir/usr/share/icons/hicolor/256x256/apps/mrv2.png"
+}

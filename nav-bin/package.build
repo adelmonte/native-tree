@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=nav-bin
+pkgver=1.5.2
+pkgrel=1
+pkgdesc="The interactive and stylish replacement for ls & cd!"
+arch=(x86_64)
+url="https://github.com/Jojo4GH/nav"
+license=(MIT)
+depends=(glibc gcc-libs libxcrypt-compat)
+makedepends=(help2man)
+provides=(nav)
+conflicts=(nav nav-cli)
+source=(
+  "LICENSE-$pkgver::https://raw.githubusercontent.com/Jojo4GH/nav/v$pkgver/LICENSE.md"
+  "README-$pkgver.md::https://raw.githubusercontent.com/Jojo4GH/nav/v$pkgver/README.md"
+  "https://github.com/Jojo4GH/nav/releases/download/v$pkgver/nav-x86_64-unknown-linux-gnu.tar.gz"
+)
+sha256sums=(
+  'd5532d342ac8c329541cd225a66c5cfdcac577dbb400024cae4b5195ba5e95ea'
+  '51719c447764aa9f48dfeb59f0aa91cb31b44c80ebb7ebeb0528313e8a68217b'
+  'fc0e886515fcbfcc8a7dcc58c68d20c5bb19ae2d9d813b3c607ec7d8b6ae6811'
+)
+
+build() {
+  help2man ./nav --output "MAN-$pkgver.1" --no-info
+}
+
+package() {
+  install -Dm755 nav "$pkgdir/usr/bin/nav"
+  install -Dm644 "LICENSE-$pkgver" "$pkgdir/usr/share/licenses/nav-bin/LICENSE"
+  install -Dm644 "README-$pkgver.md" "$pkgdir/usr/share/doc/nav-bin/README.md"
+  install -Dm644 "MAN-$pkgver.1" "$pkgdir/usr/share/man/man1/nav.1"
+  gzip "$pkgdir/usr/share/man/man1/nav.1"
+}

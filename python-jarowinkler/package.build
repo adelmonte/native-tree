@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-jarowinkler
+pkgver=2.0.1
+pkgrel=1
+pkgdesc="A library for fast approximate string matching using Jaro and Jaro-Winkler similarity"
+arch=(x86_64)
+url="https://github.com/maxbachmann/JaroWinkler"
+license=(MIT)
+depends=(python python-rapidfuzz)
+makedepends=(
+  python-pip
+  python-build
+  python-installer
+  python-setuptools
+  python-scikit-build
+  ninja
+)
+source=("https://files.pythonhosted.org/packages/source/j/jarowinkler/jarowinkler-$pkgver.tar.gz")
+sha256sums=('7640c79f8d2d5e9eed6691cb49e3018a23b2319daad9a2178df253368b5432b7')
+
+build() {
+  cd "jarowinkler-$pkgver"
+  JAROWINKLER_BUILD_EXTENSION=1 python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "jarowinkler-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-jarowinkler"
+}

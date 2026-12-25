@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=heatsync-tui
+pkgver=0.20.21
+pkgrel=1
+pkgdesc="live multichat in the terminal — twitch, kick + youtube, real emotes, vim keys"
+arch=(x86_64)
+url="https://github.com/mellen9999/heatsync-tui"
+license=(MIT)
+depends=(gcc-libs glibc)
+makedepends=(cargo)
+optdepends=('noto-fonts-emoji: emoji pictures on the bare linux console')
+options=('!lto')
+source=("heatsync-tui-$pkgver.tar.gz::https://static.crates.io/crates/heatsync-tui/heatsync-tui-$pkgver.crate")
+sha256sums=('d56efbb5fe6ac81404c91500220dd0fe49065d6a861d9777397539bbb542c92b')
+
+prepare() {
+  cd "heatsync-tui-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "heatsync-tui-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd "heatsync-tui-$pkgver"
+  install -Dm755 target/release/heatsync-tui -t "$pkgdir/usr/bin/"
+  ln -s heatsync-tui "$pkgdir/usr/bin/hs"
+  install -Dm644 LICENSE THIRD-PARTY-NOTICES.txt -t "$pkgdir/usr/share/licenses/heatsync-tui/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/heatsync-tui/"
+}

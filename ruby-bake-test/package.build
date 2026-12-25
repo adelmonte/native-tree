@@ -1,0 +1,21 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-bake-test
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Run local test suites without knowing exactly how to run them"
+arch=(any)
+url="https://github.com/ioquatix/bake-test"
+license=(MIT)
+depends=(rake ruby-bake)
+makedepends=(ruby-rdoc ruby)
+options=('!emptydirs')
+source=("https://rubygems.org/downloads/bake-test-$pkgver.gem")
+sha256sums=('02c69efa3461c353f6549844069c151827d88de783891a17dca2632dc9bf62bb')
+
+package() {
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin "$srcdir/bake-test-$pkgver.gem"
+  rm "$pkgdir$gems/cache/"*.gem
+}

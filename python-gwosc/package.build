@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-gwosc
+pkgver=0.7.1
+pkgrel=1
+pkgdesc="A python interface to the Gravitational-Wave Open Data Center archive"
+arch=(any)
+url="https://git.ligo.org/gwosc/client"
+license=(MIT)
+depends=(python)
+makedepends=(
+  python-setuptools
+  python-wheel
+  python-build
+  python-installer
+  python-setuptools-scm
+)
+source=("client-v$pkgver.tar.gz::https://git.ligo.org/gwosc/client/-/archive/v$pkgver/client-v$pkgver.tar.gz")
+sha256sums=('d03b87c222c4f5235fb8a04d5b3841d60893b3fa400126b1b7ce0cb1e911f8c3')
+
+build() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  cd "client-v$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  cd "client-v$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-gwosc/LICENSE"
+}

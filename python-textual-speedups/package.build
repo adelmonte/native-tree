@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-textual-speedups
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="Optional Rust speedups for Textual"
+arch=(any)
+url="https://github.com/willmcgugan/textual-speedups"
+license=(MIT)
+depends=(glibc libgcc python)
+makedepends=(
+  python-setuptools
+  python-wheel
+  python-build
+  python-installer
+  python-uv-build
+  python-hatchling
+  rust
+  cargo
+)
+source=("https://files.pythonhosted.org/packages/source/t/textual_speedups/textual_speedups-$pkgver.tar.gz")
+sha256sums=('72cf0f7bdeede015367b59b70bcf724ba2c3080a8641ebc5eb94b36ad1536824')
+
+build() {
+  cd "textual_speedups-$pkgver/"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd "textual_speedups-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/python-textual-speedups/README.md"
+}

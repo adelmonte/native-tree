@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=onelab
+pkgver=r251107
+pkgrel=1
+pkgdesc="Open Numerical Engineering LABoratory"
+arch=(x86_64)
+url="https://onelab.info"
+license=(GPLv2)
+depends=(python)
+optdepends=(
+  'gcc: c/c++ tutorials'
+  'gcc-fortran: fortran tutorials'
+  'julia: julia tutorials'
+)
+provides=(getdp gmsh libconveks.so)
+conflicts=(getdp gmsh)
+source=("https://onelab.info/files/onelab-Linux64.zip")
+sha256sums=('7d8ff7e8648e19b4b803ffb616666b7dbfaa4fc76a32483feab0f67a1fb62b76')
+
+package() {
+  pushd "$srcdir/onelab-Linux64" > /dev/null
+  find ./ -type f -exec install -Dm755 '{}' "$pkgdir/opt/onelab/{}" \;
+  popd > /dev/null
+  install -d "$pkgdir/usr/share/licenses/onelab"
+  ln -s /opt/onelab/LICENSE.txt "$pkgdir/usr/share/licenses/onelab/LICENSE.txt"
+  ln -s /opt/onelab/CREDITS.txt "$pkgdir/usr/share/licenses/onelab/CREDITS.txt"
+  install -d "$pkgdir/usr/share/doc/onelab"
+  ln -s /opt/onelab/README.txt "$pkgdir/usr/share/doc/onelab/README.txt"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/onelab/getdp "$pkgdir/usr/bin/getdp"
+  ln -s /opt/onelab/gmsh "$pkgdir/usr/bin/gmsh"
+  install -d "$pkgdir/usr/lib"
+  ln -s /opt/onelab/libconveks.so "$pkgdir/usr/lib/libconveks.so"
+  desktop-file-install --dir="$pkgdir/usr/share/applications" ../onelab.desktop
+}

@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=termux-create-package
+pkgver=0.12.0
+pkgrel=1
+pkgdesc="Utility to remove unused ELF sections causing warnings"
+arch=(any)
+url="https://github.com/termux/termux-create-package"
+license=(Apache-2.0)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+checkdepends=(python-pytest)
+optdepends=('python-ruamel-yaml: YAML support')
+provides=(python-termux-create-package)
+conflicts=(python-termux-create-package)
+source=("termux-create-package-$pkgver.tar.gz::https://github.com/termux/termux-create-package/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('13bcc1264844e9865eeab19805f24ff28bbfac8d39c11bca66f4357fa70e6ace')
+
+build() {
+  cd "termux-create-package-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "termux-create-package-$pkgver"
+  pytest
+}
+
+package() {
+  cd "termux-create-package-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/termux-create-package/CHANGELOG.md"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/termux-create-package/README.md"
+  install -d "$pkgdir/usr/share/licenses/termux-create-package"
+  ln -s \
+    "$(python -c 'import site; print(site.getsitepackages()[0])')/sbapp-$pkgver.dist-info/licenses/LICENSE" \
+    "$pkgdir/usr/share/licenses/termux-create-package/LICENSE"
+}

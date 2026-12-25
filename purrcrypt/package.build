@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=purrcrypt
+pkgver=r15.793d83a
+pkgrel=1
+pkgdesc="An encryption tool that disguises secrets as adorable cat and dog sounds"
+arch=(x86_64)
+url="https://github.com/vxfemboy/purrcrypt"
+license=(MIT)
+depends=(glibc libgcc)
+makedepends=(git cargo)
+source=("git+https://github.com/vxfemboy/purrcrypt.git#commit=793d83a")
+b2sums=('d24a1aea5a746cc7e5635c1a951af673b9116f263f9d0721c998ed615a47e43c6acef55b97e67c73806ec36567553a5b7b389598dbb3b79aba90ad8cbbd5f255')
+
+prepare() {
+  cd purrcrypt
+  cargo fetch --target host-tuple
+}
+
+build() {
+  cd purrcrypt
+  export CARGO_TARGET_DIR=target
+  export CARGO_PROFILE_RELEASE_DEBUG=true
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  export CARGO_PROFILE_RELEASE_DEBUG=true
+  cd purrcrypt
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd purrcrypt
+  install -Dm755 target/release/purr "$pkgdir/usr/bin/purr"
+  install -Dm644 purrcrypt-demo.gif "$pkgdir/usr/share/doc/purrcrypt/demo.gif"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/purrcrypt/LICENSE"
+}

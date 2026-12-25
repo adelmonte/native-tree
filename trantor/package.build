@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=trantor
+pkgver=1.5.28
+pkgrel=1
+pkgdesc="A non-blocking I/O tcp network lib based on c++14/17"
+arch=(x86_64)
+url="https://github.com/an-tao/trantor"
+license=(BSD)
+depends=(c-ares openssl gcc-libs)
+makedepends=(cmake)
+source=("trantor-$pkgver.tar.gz::https://github.com/an-tao/trantor/archive/v$pkgver.tar.gz")
+sha256sums=('8e3e493427a1704ee0d8cacb65e61b544d4b3a7159f5a4e55517272e1fb25c8f')
+
+build() {
+  cmake -B build -S "trantor-$pkgver" -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_SHARED_LIBS=ON
+  cmake --build build
+}
+
+package() {
+  install -Dm644 "trantor-$pkgver/License" "$pkgdir/usr/share/licenses/trantor/License"
+  DESTDIR="$pkgdir" cmake --install build
+}

@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=shuffledns
+pkgver=1.2.1
+pkgrel=1
+pkgdesc="A wrapper around massdns written in go"
+arch=(x86_64)
+url="https://github.com/projectdiscovery/shuffledns"
+license=(GPL3)
+depends=(massdns)
+makedepends=(go)
+source=("shuffledns-$pkgver.tar.gz::https://github.com/projectdiscovery/shuffledns/archive/v$pkgver.tar.gz")
+b2sums=('5b2745ff8cd36aef3f9eb1850480eec0b62e18d501724774e4d9b085919f65309a040330412f04bd10995028fcb2c40b170e74887cf45288480c35184cddcd5b')
+
+prepare() {
+  cd "shuffledns-$pkgver/cmd/shuffledns"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "shuffledns-$pkgver/cmd/shuffledns"
+  go build -trimpath -buildmode=pie -mod=readonly -modcacherw -ldflags "-extldflags \"$LDFLAGS\"" .
+}
+
+package() {
+  cd "shuffledns-$pkgver/cmd/shuffledns"
+  install -Dm755 shuffledns "$pkgdir/usr/bin/shuffledns"
+}

@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgname=dockbarx
+pkgver=1.0beta4
+pkgrel=1
+epoch=2
+pkgdesc="TaskBar with groupping and group manipulation"
+arch=(any)
+url="https://github.com/xuzhen/dockbarx"
+license=(GPL-3.0-or-later)
+depends=(
+  libkeybinder3
+  python-cairo
+  python-dbus
+  python-gobject
+  python-pillow
+  python-xlib
+  python-pyxdg
+)
+makedepends=(
+  python-setuptools
+  python-polib
+  python-installer
+  python-build
+  python-packaging
+  python-wheel
+)
+optdepends=(
+  'dockbarx-mate-applet: mate applet'
+  'dockbarx-lxqt-plugin: lxqt applet'
+  'xfce4-dockbarx-plugin: xfce4-panel plugin'
+  'zeitgeist: recently used file list'
+  'python-pyudev: dockx battery applet'
+  'gconf: export settings from older versions of dockbarx'
+  'python-lxml: import settings script'
+)
+source=("dockbarx-$pkgver.tar.gz::https://github.com/xuzhen/dockbarx/archive/refs/tags/1.0-beta4.tar.gz")
+sha256sums=('8df37a367d4454c590d29cbaea9f7a3ec09ddf13905943b3becc717241c275da')
+
+prepare() {
+  cd dockbarx-1.0-beta4
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  python -m installer --destdir="$pkgdir" dockbarx-1.0-beta4/dist/*.whl
+  install -Dm644 dockbarx-1.0-beta4/data/icons/hicolor/128x128/apps/dockbarx.png \
+    "$pkgdir/usr/share/pixmaps/dockbarx.png"
+}

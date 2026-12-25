@@ -1,0 +1,68 @@
+# Maintainer: adelmonte
+
+pkgname=latte-dock-ng
+pkgver=1.5.12
+pkgrel=1
+pkgdesc="Latte is a dock based on plasma frameworks that provides an elegant and intuitive experience for your tasks and plasmoids"
+arch=(x86_64)
+url="https://github.com/ruizhi-lab/latte-dock-ng"
+license=(GPL-2.0-or-later)
+depends=(
+  karchive
+  kconfig
+  kcoreaddons
+  kcrash
+  kdbusaddons
+  kdeclarative
+  kglobalaccel
+  kguiaddons
+  kiconthemes
+  ki18n
+  kio
+  kitemmodels
+  knewstuff
+  knotifications
+  kpackage
+  ksvg
+  kwayland
+  kwindowsystem
+  kxmlgui
+  layer-shell-qt
+  libplasma
+  plasma-activities
+  plasma-activities-stats
+  plasma-wayland-protocols
+  plasma-workspace
+  qt6-base
+  qt6-declarative
+  qt6-wayland
+  wayland
+)
+makedepends=(cmake extra-cmake-modules git python)
+provides=(latte-dock)
+conflicts=(latte-dock)
+source=("latte-dock-ng-$pkgver.tar.gz::https://github.com/ruizhi-lab/latte-dock-ng/archive/v$pkgver.tar.gz")
+sha256sums=('0fdf29913df000d6d23b11d03752df23577ef6919086c249c1cbf6a88f90531c')
+
+build() {
+  cmake -S "$srcdir/latte-dock-ng-$pkgver" -B "$srcdir/latte-dock-ng-$pkgver/build" \
+    -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DENABLE_MAKE_UNIQUE=OFF \
+    -DLATTE_INSTALL_USER_KICKERACTION_EXECUTABLE=OFF -DKDE_L10N_AUTO_TRANSLATIONS=OFF
+  cmake --build "$srcdir/latte-dock-ng-$pkgver/build"
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install "$srcdir/latte-dock-ng-$pkgver/build" --prefix /usr
+  install -d "$pkgdir/usr/share/plasma/plasmoids/org.kde.latte.containment" \
+    "$pkgdir/usr/share/plasma/plasmoids/org.kde.latte.plasmoid" \
+    "$pkgdir/usr/share/plasma/plasmoids/org.kde.latte.separator" \
+    "$pkgdir/usr/share/plasma/shells/org.kde.latte.shell" "$pkgdir/usr/share/latte/indicators"
+  cp -a "$srcdir/latte-dock-ng-$pkgver/containment/package/." \
+    "$pkgdir/usr/share/plasma/plasmoids/org.kde.latte.containment/"
+  cp -a "$srcdir/latte-dock-ng-$pkgver/plasmoid/package/." \
+    "$pkgdir/usr/share/plasma/plasmoids/org.kde.latte.plasmoid/"
+  cp -a "$srcdir/latte-dock-ng-$pkgver/separator/package/." \
+    "$pkgdir/usr/share/plasma/plasmoids/org.kde.latte.separator/"
+  cp -a "$srcdir/latte-dock-ng-$pkgver/shell/package/." "$pkgdir/usr/share/plasma/shells/org.kde.latte.shell/"
+  cp -a "$srcdir/latte-dock-ng-$pkgver/indicators/." "$pkgdir/usr/share/latte/indicators/"
+}

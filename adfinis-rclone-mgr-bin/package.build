@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=adfinis-rclone-mgr-bin
+pkgver=2.4.6
+pkgrel=1
+pkgdesc="Configure and manage rclone mounts for Google Drive"
+arch=(x86_64)
+url="https://github.com/adfinis/adfinis-rclone-mgr/"
+license=(GPL3)
+depends=(rclone zenity)
+optdepends=(
+  'nautilus-python: Nautilus integration'
+  'python-httpx: for the Nautilus extension to work'
+)
+provides=(adfinis-rclone-mgr)
+conflicts=(adfinis-rclone-mgr)
+source=("adfinis-rclone-mgr-bin_${pkgver}_x86_64.tar.gz::https://github.com/adfinis/adfinis-rclone-mgr/releases/download/v${pkgver}/adfinis-rclone-mgr-v${pkgver}-linux-amd64.tar.gz")
+sha256sums=('b432f327a8e3ef91228eabd44c29c8a61ec3cdc542e278a461b095a80f6b9180')
+
+package() {
+  cd "./adfinis-rclone-mgr-v$pkgver-linux-amd64"
+  install -Dm755 ./adfinis-rclone-mgr "$pkgdir/usr/bin/adfinis-rclone-mgr"
+  install -Dm644 ./LICENSE "$pkgdir/usr/share/licenses/adfinis-rclone-mgr/LICENSE"
+  install -Dm644 ./assets/google_drive_opener.py \
+    "$pkgdir/usr/share/nautilus-python/extensions/google_drive_opener.py"
+  install -Dm644 ./assets/google_drive_opener.py \
+    "$pkgdir/usr/share/nemo-python/extensions/google_drive_opener.py"
+  install -Dm644 ./assets/adfinis-rclone-mgr.desktop \
+    "$pkgdir/usr/share/applications/adfinis-rclone-mgr.desktop"
+  install -Dm644 ./assets/adfinis-rclone-mgr.png \
+    "$pkgdir/usr/share/icons/hicolor/512x512/apps/adfinis-rclone-mgr.png"
+  install -d "$pkgdir/usr/share/adfinis-rclone-mgr/"
+  install -Dm644 ./assets/file-exclude-list.txt "$pkgdir/usr/share/adfinis-rclone-mgr/file-exclude-list.txt"
+  install -d "$pkgdir/usr/share/bash-completion/completions/"
+  install -d "$pkgdir/usr/share/zsh/site-functions/"
+  install -d "$pkgdir/usr/share/fish/vendor_completions.d/"
+  install -Dm644 ./completions/adfinis-rclone-mgr.bash \
+    "$pkgdir/usr/share/bash-completion/completions/adfinis-rclone-mgr"
+  install -Dm644 ./completions/adfinis-rclone-mgr.zsh \
+    "$pkgdir/usr/share/zsh/site-functions/_adfinis-rclone-mgr"
+  install -Dm644 ./completions/adfinis-rclone-mgr.fish \
+    "$pkgdir/usr/share/fish/vendor_completions.d/adfinis-rclone-mgr.fish"
+  install -Dm644 ./manpages/adfinis-rclone-mgr.1.gz "$pkgdir/usr/share/man/man1/adfinis-rclone-mgr.1.gz"
+  install -d "$pkgdir/usr/share/doc/adfinis-rclone-mgr/"
+  install -Dm644 README* -t "$pkgdir/usr/share/doc/adfinis-rclone-mgr/"
+}

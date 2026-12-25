@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=tailport
+pkgver=0.3.9
+pkgrel=1
+pkgdesc="TUI to share local ports on your tailnet or publicly (Funnel, Caddy, Cloudflare)"
+arch=(x86_64)
+url="https://github.com/gruen/tailport"
+license=(MIT)
+depends=(glibc tailscale iproute2)
+makedepends=(go)
+source=("tailport-$pkgver.tar.gz::https://github.com/gruen/tailport/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('1f13e3d6a19bc16dfcf1cfe78bc001900f1a076d2719029e9497cde1875c9aac')
+
+prepare() {
+  cd "tailport-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "tailport-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  go build -o tailport -ldflags -linkmode="external -X main.version=$pkgver" ./cmd/tailport
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  cd "tailport-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "tailport-$pkgver"
+  install -Dm755 tailport "$pkgdir/usr/bin/tailport"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/tailport/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/tailport/README.md"
+}

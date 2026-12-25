@@ -7,8 +7,9 @@ pkgdesc="User Interface Builder for GTK 3 applications"
 url="https://glade.gnome.org/"
 arch=(x86_64)
 license=(GPL-2.0-or-later)
+choices=('+doc: its documentation')
 depends=(gtk3 libxml2)
-makedepends=(gtk-doc glib2-devel gobject-introspection itstool docbook-xsl git meson gjs
+makedepends=($(pick doc gtk-doc) glib2-devel gobject-introspection itstool docbook-xsl git meson gjs
              python-gobject webkit2gtk-4.1 python-setuptools)
 optdepends=('devhelp: development help'
             'gjs: gjs module'
@@ -57,11 +58,11 @@ prepare() {
 }
 
 build() {
-  buildbot-meson glade build -D gtk_doc=true
+  buildbot-meson glade build -D $(pick doc gtk_doc=true gtk_doc=false)
   meson compile -C build
 }
 
-# check() is off: its tests need an X server (xorg-server-xvfb), which this tree doesn't have.
+# check() is off: its tests need an X server (xorg-server-xvfb).
 
 package() {
   meson install -C build --destdir "$pkgdir"

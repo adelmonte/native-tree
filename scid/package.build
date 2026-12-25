@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=scid
+pkgver=5.2.202603
+pkgrel=1
+pkgdesc="A Free Chess Database Application"
+arch=(x86_64)
+url="http://scid.sourceforge.net"
+license=(GPL)
+depends=(python tk desktop-file-utils)
+optdepends=('snack: for sound support' 'tkimg: for using some alternate sets of pieces')
+options=('!emptydirs')
+source=("https://github.com/benini/scid/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('cffc67cd6697c4ca3f190bfbfb5d3c59847811ead0963468379fb46a847c6ac9')
+
+build() {
+  cd "scid-$pkgver"
+  ./configure 'BINDIR=${DESTDIR}/usr/bin' 'SHAREDIR=${DESTDIR}/usr/share/scid' SCIDFLAGS="$LDFLAGS"
+  sed -i '/LDFLAGS =$/d' engines/phalanx-scid/makefile
+  make
+}
+
+package() {
+  install -d "$pkgdir/usr/share/scid"
+  cd "$srcdir/scid-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -Dm644 "$srcdir/scid-$pkgver/resources/svg/scid.ico" "$pkgdir/usr/share/scid/scid.ico"
+  printf '%s\n' '[Desktop Entry]' Version=1.0 Name=Scid \
+    'Comment=A Free Chess Database Application' 'Exec=scid %F' MimeType=application/x-chess-pgn \
+    Icon=/usr/share/scid/scid.ico 'Categories=Game;BoardGame;' Type=Application Terminal=false \
+    StartupNotify=false > "$srcdir/scid.desktop"
+  install -Dm644 "$srcdir/scid.desktop" "$pkgdir/usr/share/applications/scid.desktop"
+  install -d "$pkgdir/usr/share/sounds"
+  install -Dm644 "$srcdir/scid-$pkgver/sounds/"*.wav -t "$pkgdir/usr/share/sounds"
+  find "$pkgdir/usr/share/scid/books" -type f -exec chmod 644 {} \;
+  ln -sf /usr/share/scid/scid "$pkgdir/usr/bin/scid"
+}

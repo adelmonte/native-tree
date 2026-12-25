@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=python-oci
+pkgver=2.195.1
+pkgrel=1
+pkgdesc="Python SDK for Oracle Cloud Infrastructure"
+arch=(any)
+url="https://github.com/oracle/oci-python-sdk"
+license=('Apache-2.0 OR UPL-1.0')
+depends=(
+  python
+  python-aiohttp
+  python-dateutil
+  python-certifi
+  python-circuitbreaker
+  python-crc32c
+  python-cryptography
+  python-pyjwt
+  python-pyopenssl
+  python-pytz
+  python-urllib3
+)
+makedepends=(python-setuptools python-wheel)
+options=('!strip')
+source=("python-oci-$pkgver.tar.gz::https://github.com/oracle/oci-python-sdk/archive/v$pkgver.tar.gz")
+sha256sums=('1b3e650d17418b598e62858c8e8229bb89005c419bd9df32e65d39e12c6b3eda')
+
+prepare() {
+  cd "oci-python-sdk-$pkgver"
+  sed -i -r 's/ *;[^"]*"/"/g; s/(==|>|<)[^"]*"/"/g' setup.py
+  sed -i /configparser/d setup.py
+}
+
+build() {
+  cd "oci-python-sdk-$pkgver"
+  python setup.py build
+}
+
+package() {
+  cd "oci-python-sdk-$pkgver"
+  python setup.py install --root="$pkgdir" --optimize=1 --skip-build
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/python-oci/LICENSE"
+}

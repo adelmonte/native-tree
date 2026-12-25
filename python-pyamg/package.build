@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyamg
+pkgver=5.4.1
+pkgrel=1
+pkgdesc="Algebraic Multigrid Solvers in Python"
+arch=(x86_64)
+url="https://github.com/pyamg/pyamg"
+license=(MIT)
+depends=(python-scipy)
+makedepends=(
+  python-build
+  python-installer
+  meson-python
+  pybind11
+  python-versioningit
+  git
+)
+source=("pyamg-$pkgver::git+https://github.com/pyamg/pyamg.git#tag=v$pkgver")
+sha512sums=('a19a7cec58fa834d7262cc2e68db76fa39bac82910a53bb9fee0a6cc55224ddcec98076613a7d09b4c1f8d114d7c2d76722953557a846e527d5de6b19c925c58')
+
+build() {
+  cd "pyamg-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "pyamg-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/python-pyamg"
+}

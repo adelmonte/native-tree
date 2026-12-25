@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-test-distmanifest
+pkgver=1.014
+pkgrel=1
+pkgdesc="Author test that validates a package MANIFEST"
+arch=(any)
+url="https://search.cpan.org/dist/Test-DistManifest/"
+license=(GPL PerlArtistic)
+depends=(perl perl-module-manifest)
+makedepends=(perl-module-build)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/E/ET/ETHER/Test-DistManifest-$pkgver.tar.gz")
+sha256sums=('3d26c20df42628981cbfcfa5b1ca028c6ceadb344c1dcf97a25ad6a88b73d7c5')
+
+build() {
+  cd Test-DistManifest-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Test-DistManifest-$pkgver
+  make test
+}
+
+package() {
+  cd Test-DistManifest-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

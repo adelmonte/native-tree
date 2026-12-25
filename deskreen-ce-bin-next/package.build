@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=deskreen-ce-bin-next
+pkgver=3.1.25
+pkgrel=1
+pkgdesc="Turn any device into a secondary screen for your computer - Community Edition (binary release, NEXT-branch maintainer)"
+arch=(x86_64)
+url="https://github.com"
+license=(AGPL-3.0-only)
+depends=(avahi gtk3 libseccomp nss sqlite systemd-libs hicolor-icon-theme)
+provides=(deskreen deskreen-ce deskreen-ce-bin)
+conflicts=(deskreen deskreen-bin deskreen-ce deskreen-ce-bin)
+options=('!strip')
+source=("deskreen-ce-$pkgver-amd64.deb::https://sourceforge.net")
+sha256sums=('a1a7a0d8b0b2098987edff91ad1688b9e01ad8af4dba9a8ae8152d0ba2c766d1')
+
+package() {
+  if [[ -d opt ]]; then
+    cp -r opt "$pkgdir/"
+  fi
+  if [[ -d usr ]]; then
+    cp -r usr "$pkgdir/"
+  fi
+  install -d "$pkgdir/usr/bin"
+  ln -sf /opt/deskreen-ce/deskreen-ce "$pkgdir/usr/bin/deskreen-ce"
+  rm -f "$pkgdir/usr/share/applications/"*.desktop
+  install -d "$pkgdir/usr/share/applications"
+  printf '%s\n' '[Desktop Entry]' 'Name=Deskreen CE' \
+    'Comment=Turn any device into a secondary screen for your computer' Exec=/usr/bin/deskreen-ce \
+    Icon=deskreen-ce Terminal=false Type=Application 'Categories=Network;Utility;' > \
+    "$pkgdir/usr/share/applications/deskreen-ce.desktop"
+  chmod 644 "$pkgdir/usr/share/applications/deskreen-ce.desktop"
+}

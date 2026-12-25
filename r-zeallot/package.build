@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=r-zeallot
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Multiple, Unpacking, and Destructuring Assignment"
+arch=(any)
+url="https://cran.r-project.org/package=zeallot"
+license=(MIT)
+depends=(r)
+optdepends=(r-knitr r-rmarkdown r-purrr r-magrittr)
+source=("https://cran.r-project.org/src/contrib/zeallot_$pkgver.tar.gz")
+b2sums=('89f29b5d4a20dd6dfcbbe678ed11e59abffff1b93bfed9bccf9365eac910aed5036b2e4ab662700564687c38323d57e248963a59858c535b1852a19b619ae017')
+
+build() {
+  mkdir -p "$srcdir/build/"
+  R CMD INSTALL "zeallot_$pkgver.tar.gz" -l "$srcdir/build/"
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership "$srcdir/build/zeallot" "$pkgdir/usr/lib/R/library"
+  if [[ -f zeallot/LICENSE ]]; then
+    install -Dm644 zeallot/LICENSE "$pkgdir/usr/share/licenses/r-zeallot/LICENSE"
+  fi
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=beakerlib
+pkgver=1.33.4
+pkgrel=1
+pkgdesc="Shell-level integration testing library, providing convenience functions which simplify writing, running and analysis of integration and blackbox tests."
+arch=(any)
+url="https://github.com/beakerlib/beakerlib"
+license=(GPL-2.0-only)
+depends=(perl util-linux python)
+optdepends=(python-six python-lxml)
+source=("beakerlib-$pkgver.tar.gz::https://github.com/beakerlib/beakerlib/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('b4e1fd4a3ea39923583d9ac70d698b5313306f686020b857963e20b63e444d21')
+
+prepare() {
+  cd "beakerlib-$pkgver"
+  sed -i 's/install: build/install:/' Makefile src/Makefile
+}
+
+build() {
+  cd "beakerlib-$pkgver"
+  make build
+}
+
+package() {
+  cd "beakerlib-$pkgver"
+  make DESTDIR="$pkgdir/usr" install
+  install -d "$pkgdir/usr/lib/tmpfiles.d"
+  install -Dm644 dist/beakerlib-tmpfiles.conf "$pkgdir/usr/lib/tmpfiles.d/beakerlib.conf"
+}

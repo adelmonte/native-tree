@@ -1,0 +1,53 @@
+# Maintainer: adelmonte
+
+pkgname=starkli
+pkgver=0.4.2
+pkgrel=1
+pkgdesc="A blazing fast CLI tool for Starknet powered by starknet-rs"
+arch=(x86_64)
+url="https://book.starkli.rs"
+license=('Apache-2.0 OR MIT')
+depends=(glibc libgcc libusb)
+makedepends=(cargo)
+options=('!lto')
+source=("https://github.com/xJonathanLEI/starkli/archive/refs/tags/v$pkgver/starkli-$pkgver.tar.gz")
+b2sums=('bbb6afc811270ef4e785db0641259cea5b9023d43e1c31d5824324caee264310f9d8a3b687ff3f7596781251b6d65d543082cfe770b77986d32f7d0337c004ed')
+
+prepare() {
+  export CARGO_TARGET_DIR=target
+  export CARGO_PROFILE_RELEASE_LTO=false
+  cd "$srcdir/starkli-$pkgver"
+  cargo fetch --locked --target host-tuple
+  mkdir -p completions
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  export CARGO_PROFILE_RELEASE_LTO=false
+  cd "$srcdir/starkli-$pkgver"
+  cargo build --frozen --release --all-features
+  for _sh in bash elvish fish powershell zsh; do
+    ./target/release/starkli completions "$_sh" > "completions/starkli.$_sh"
+  done
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  export CARGO_PROFILE_RELEASE_LTO=false
+  cd "$srcdir/starkli-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "starkli-$pkgver"
+  install -Dm755 target/release/starkli "$pkgdir/usr/bin/starkli"
+  install -Dm644 LICENSE-APACHE "$pkgdir/usr/share/licenses/starkli/LICENSE-APACHE"
+  install -Dm644 LICENSE-MIT "$pkgdir/usr/share/licenses/starkli/LICENSE-MIT"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/starkli/README.md"
+  cd completions
+  install -Dm644 starkli.bash "$pkgdir/usr/share/bash-completion/completions/starkli"
+  install -Dm644 starkli.elvish "$pkgdir/usr/share/elvish/completions/starkli.elv"
+  install -Dm644 starkli.fish "$pkgdir/usr/share/fish/vendor_completions.d/starkli.fish"
+  install -Dm644 starkli.powershell "$pkgdir/usr/share/powershell/Modules/starkli/starkli.ps1"
+  install -Dm644 starkli.zsh "$pkgdir/usr/share/zsh/site-functions/_starkli"
+}

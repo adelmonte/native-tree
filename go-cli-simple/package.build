@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=go-cli-simple
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="A simple generic CLI tool template built with Go, Cobra, and Bubble Tea. This simple provides a foundation for building interactive command-line applications with a clean architecture and modern UI components."
+arch=(x86_64)
+url="https://devan.gg/go-cli-simple"
+license=(MIT)
+makedepends=(go)
+source=("go-cli-simple-$pkgver.tar.gz::https://github.com/imdevan/go-cli-simple/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('REPLACE_WITH_ACTUAL_SHA256')
+
+prepare() {
+  cd "go-cli-simple-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "go-cli-simple-$pkgver"
+  export CGO_ENABLED=0
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  go build '-ldflags=-s -w' -o go-cli-simple ./cmd/go-cli-simple
+}
+
+package() {
+  cd "go-cli-simple-$pkgver"
+  install -Dm755 go-cli-simple "$pkgdir/usr/bin/go-cli-simple"
+  if [[ -f LICENSE ]]; then
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/go-cli-simple/LICENSE"
+  fi
+}

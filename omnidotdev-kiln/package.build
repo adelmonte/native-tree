@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=omnidotdev-kiln
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Zero-config source-to-image container builder"
+arch=(x86_64)
+url="https://kiln.omni.dev"
+license=(Apache-2.0)
+makedepends=(cargo)
+source=("https://github.com/omnidotdev/kiln/archive/v$pkgver.tar.gz")
+sha256sums=('701804b63d39cffdc4e86119e105a3a8a6e3cfd6d02d4780173351cc5af4affe')
+
+prepare() {
+  cd "kiln-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "kiln-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  cd "kiln-$pkgver"
+  install -Dm755 target/release/kiln "$pkgdir/usr/bin/kiln"
+  install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/omnidotdev-kiln/LICENSE"
+}

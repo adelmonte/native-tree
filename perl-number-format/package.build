@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=perl-number-format
+pkgver=1.79
+pkgrel=1
+pkgdesc="Perl extension for formatting numbers"
+arch=(any)
+url="https://metacpan.org/release/Number-Format"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(perl)
+options=('!emptydirs')
+source=("perl-number-format-$pkgver.tar.gz::https://cpan.metacpan.org/authors/id/R/RJ/RJBS/Number-Format-$pkgver.tar.gz")
+sha256sums=('404b231709b28a41024ae76bedd349145da7e535f94c6013b6bb55eea383e1ad')
+
+build() {
+  cd "Number-Format-$pkgver"
+  unset PERL_MM_OPT PERL5LIB PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  perl Makefile.PL NO_PACKLIST=1 NO_PERLLOCAL=1
+  make
+}
+
+check() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "Number-Format-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "Number-Format-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-lightning-utilities
+pkgver=0.15.3
+pkgrel=1
+pkgdesc="Common Python utilities and GitHub Actions in Lightning Ecosystem"
+arch=(any)
+url="https://github.com/Lightning-AI/utilities"
+license=(Apache-2.0)
+depends=(python python-packaging python-typing_extensions)
+makedepends=(python-build python-installer python-wheel python-setuptools)
+optdepends=(
+  'python-requests: documentation retrieval helpers (lightning_utilities.docs)'
+  'python-jsonargparse: command-line interface utilities (lightning_utilities.cli)'
+  'python-tomlkit: command-line interface utilities (lightning_utilities.cli)'
+)
+source=("python-lightning-utilities-$pkgver.tar.gz::https://github.com/Lightning-AI/utilities/archive/refs/tags/v$pkgver.tar.gz")
+sha512sums=('215ad92587cea75977bd52b9cb17aab70178a9868b02dc0abd3d89be2a249f9b3976f0f88e53a975f9a22fc55260cdba66d5e11bfe1558d789bdeea157957df6')
+
+build() {
+  cd "utilities-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "utilities-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-lightning-utilities/LICENSE"
+}

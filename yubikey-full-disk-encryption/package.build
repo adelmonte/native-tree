@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: ykfde-suspend
+
+pkgname=yubikey-full-disk-encryption
+pkgver=r155.dcaac00
+pkgrel=1
+pkgdesc="Use YubiKey to unlock a LUKS partition"
+arch=(any)
+url="https://github.com/agherzan/yubikey-full-disk-encryption"
+license=(Apache)
+depends=(yubikey-personalization cryptsetup)
+makedepends=(git)
+optdepends=(
+  'ykchalresp-nfc: NFC support'
+  'udisks2: use ykfde-open without root'
+  'expect: use ykfde-open without root'
+)
+backup=(etc/ykfde.conf)
+source=("git+https://github.com/agherzan/yubikey-full-disk-encryption.git#commit=dcaac005b10eac132ac663c268318bd909bf027c")
+sha256sums=('SKIP')
+
+build() {
+  cd $pkgname
+  make
+}
+
+package() {
+  cd $pkgname
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

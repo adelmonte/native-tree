@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=slsa-verifier
+pkgver=2.7.1
+pkgrel=1
+pkgdesc="Verify provenance from SLSA compliant builders"
+arch=(x86_64)
+url="https://github.com/slsa-framework/slsa-verifier"
+license=(MIT)
+depends=(glibc)
+makedepends=(go git)
+source=("slsa-verifier::git+https://github.com/slsa-framework/slsa-verifier.git#tag=v$pkgver")
+b2sums=('34ce439926d31466ef56864ff5e60c24bdf354cc703328b44ae06085ecdf574b3acb91060ddcef2fd316faa6b2c9e144dce272db4d7de0b9f48cccb320a37959')
+
+prepare() {
+  cd slsa-verifier
+  go mod download -x
+  chmod -R ug+Xwr "$srcdir/go-mod-cache"
+  mkdir -p build
+}
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "$srcdir/slsa-verifier"
+  go build -v -o build/slsa-verifier ./cli/slsa-verifier
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd slsa-verifier
+  go test ./...
+}
+
+package() {
+  cd slsa-verifier
+  install -Dm755 build/slsa-verifier "$pkgdir/usr/bin/slsa-verifier"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/slsa-verifier/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/slsa-verifier/LICENSE"
+}

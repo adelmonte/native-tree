@@ -8,8 +8,11 @@ url='https://www.isc.org/software/bind/'
 license=('MPL2')
 arch=(x86_64)
 options=('!emptydirs')
+choices=('+geoip: tell countries from addresses'
+         '+idn: domain names in other scripts'
+         '+xml: XML through libxml2')
 depends=('bash' 'dnssec-anchors' 'e2fsprogs' 'glibc' 'icu' 'libedit' 'json-c'
-  'krb5' 'libcap' 'libidn2' 'libmaxminddb' 'libnsl' 'libuv' 'libxml2' 'lmdb'
+  'krb5' 'libcap' $(pick idn 'libidn2') $(pick geoip 'libmaxminddb') 'libnsl' 'libuv' $(pick xml 'libxml2') 'lmdb'
   'openssl' 'readline' 'xz' 'zlib' 'jemalloc' 'libnghttp2' 'liburcu')
 makedepends=('git' 'python-sphinx')
 conflicts=('bind-tools' 'dnsutils')
@@ -56,11 +59,11 @@ build() {
     --disable-static \
     --enable-fixed-rrset \
     --enable-full-report \
-    --with-maxminddb \
+    $(pick geoip --with-maxminddb --without-maxminddb) \
     --with-openssl \
-    --with-libidn2 \
+    $(pick idn --with-libidn2 --without-libidn2) \
     --with-json-c \
-    --with-libxml2 \
+    $(pick xml --with-libxml2 --without-libxml2) \
     --with-lmdb
   make
 }

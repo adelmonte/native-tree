@@ -7,8 +7,9 @@ pkgdesc="GSSAPI Proxy"
 arch=(x86_64)
 url="https://github.com/gssapi/gssproxy"
 license=('MIT')
+choices=('selinux: SELinux')
 depends=('libverto-module-base' 'popt' 'ding-libs'
-         'krb5' 'glibc')
+         'krb5' 'glibc' $(pick selinux libselinux))
 makedepends=('libxslt' 'docbook-xsl' 'doxygen'  'po4a')
 options=('emptydirs' 'makeflags')
 backup=(etc/gssproxy/{gssproxy,24-nfs-server,80-httpd,99-network-fs-clients}.conf
@@ -34,7 +35,7 @@ build() {
     --with-pubconf-path=/etc/gssproxy \
     --sbindir=/usr/bin \
     --localstatedir=/var \
-    --without-selinux \
+    $(pick selinux --with-selinux --without-selinux) \
     --with-initscript=none \
     --with-gpp-default-behavior=REMOTE_FIRST
   sed -i -e 's/ -shared / -Wl,-O1,--as-needed\0/g' libtool

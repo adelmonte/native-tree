@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=python-docopt-ng
+pkgver=0.9.0
+pkgrel=1
+pkgdesc="Jazzband fork of docopt, the humane command line arguments parser"
+arch=(any)
+url="https://github.com/jazzband/docopt-ng"
+license=(MIT)
+depends=(python)
+makedepends=(git python-build python-pdm-backend python-installer python-wheel)
+source=("docopt-ng::git+https://github.com/jazzband/docopt-ng.git#tag=$pkgver")
+sha256sums=('ac7004380758ba25be8b2868819c8c2efbc75fd291342e37a6d07f59ee6d2392')
+
+build() {
+  cd docopt-ng
+  export PDM_BUILD_SCM_VERSION="$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  export PDM_BUILD_SCM_VERSION="$pkgver"
+  cd docopt-ng
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE-MIT -t "$pkgdir/usr/share/licenses/python-docopt-ng"
+}

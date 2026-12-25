@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=pyannotate
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="Auto-generate PEP-484 annotations"
+arch=(any)
+url="https://github.com/dropbox/pyannotate"
+license=(Apache)
+depends=(python-mypy_extensions python-six)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("pyannotate-$pkgver.tar.gz::https://github.com/dropbox/pyannotate/archive/v$pkgver.tar.gz")
+sha512sums=('cd755f3061f5c4320346f0198b71e4b312378a3810c5999f1d318b7427e7c55bd1bdfc4af84880bd45faf69eabccbd2684d1c18c1f9ad0661d35a377984ca063')
+
+build() {
+  cd "pyannotate-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "pyannotate-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/pyannotate/LICENSE"
+}

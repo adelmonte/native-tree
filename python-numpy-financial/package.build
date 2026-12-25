@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-numpy-financial
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Collection of elementary financial functions"
+arch=(any)
+url="https://github.com/numpy/numpy-financial"
+license=(BSD-3-Clause)
+depends=(python-numpy)
+makedepends=(python-setuptools)
+checkdepends=(python-pytest)
+options=('!emptydirs')
+source=("numpy-financial-v$pkgver.tar.gz::https://github.com/numpy/numpy-financial/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('a764c7722a34aaabff9d41208ad4e57913e615b7666528c0101d46ed97ae7f2e')
+
+build() {
+  cd "numpy-financial-$pkgver"
+  python setup.py build
+}
+
+check() {
+  cd "numpy-financial-$pkgver"
+  python -m pytest
+}
+
+package() {
+  cd "numpy-financial-$pkgver"
+  python setup.py install --root="$pkgdir" --optimize=1 --skip-build
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/python-numpy-financial/LICENSE"
+}

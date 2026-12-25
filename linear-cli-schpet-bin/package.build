@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=linear-cli-schpet-bin
+pkgver=4.3.1
+pkgrel=1
+pkgdesc="Linear without leaving the command line: list, start, and create PRs for linear issues. Agent friendly."
+arch=(x86_64)
+url="https://github.com/schpet/linear-cli"
+license=(ISC)
+depends=(glibc gcc-libs)
+provides=(linear-cli)
+conflicts=(linear-cli linear-cli-schpet)
+options=('!strip')
+source=("linear-cli-schpet-bin-$pkgver-x86_64.tar.xz::https://github.com/schpet/linear-cli/releases/download/v$pkgver/linear-x86_64-unknown-linux-gnu.tar.xz")
+sha256sums=('f6e9c737e16962cf6a7b0d2d55e489eab28cc8deeb3d8b221af3e64693a9c6cf')
+
+package() {
+  cd linear-x86_64-unknown-linux-gnu
+  install -Dm755 linear "$pkgdir/usr/bin/linear"
+  install -d "$pkgdir/usr/share/bash-completion/completions"
+  install -d "$pkgdir/usr/share/fish/vendor_completions.d"
+  install -d "$pkgdir/usr/share/zsh/site-functions"
+  ./linear completions bash > "$pkgdir/usr/share/bash-completion/completions/linear"
+  ./linear completions fish > "$pkgdir/usr/share/fish/vendor_completions.d/linear.fish"
+  ./linear completions zsh > "$pkgdir/usr/share/zsh/site-functions/_linear"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/linear-cli-schpet-bin/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/linear-cli-schpet-bin/README.md"
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-missing-modules
+pkgver=0.2.2
+pkgrel=1
+pkgdesc="Pytest plugin for faking missing modules"
+arch=(x86_64)
+url="https://github.com/jeertmans/pytest-missing-modules"
+license=(MIT)
+depends=(python-pytest)
+makedepends=(python-build python-installer python-hatch-fancy-pypi-readme)
+source=("pytest-missing-modules-$pkgver.tar.gz::https://github.com/jeertmans/pytest-missing-modules/archive/v$pkgver.tar.gz")
+sha512sums=('6d1da46f7667748657b8503f853c173b71ed127735fad3ecb8bf52aaf33fb20894e95d2ac85984b2154818508b0d132f7829a1fe9eccc59b9b2bb414fbcfacfb')
+
+build() {
+  cd "pytest-missing-modules-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "pytest-missing-modules-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/python-pytest-missing-modules"
+}

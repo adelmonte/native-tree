@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=website-stalker-bin
+pkgver=0.27.1
+pkgrel=1
+pkgdesc="Track changes on websites via git"
+arch=(x86_64)
+url="https://github.com/EdJoPaTo/website-stalker"
+license=(LGPL-2.1-or-later)
+depends=(gcc-libs)
+optdepends=('git: git commit support')
+provides=(website-stalker)
+conflicts=(website-stalker)
+source=("https://github.com/EdJoPaTo/website-stalker/releases/download/v$pkgver/website-stalker-v$pkgver-x86_64-unknown-linux-gnu.tar.gz")
+sha256sums=('a410cf2a6d583cdb24d44db5c974d922ce5c4aef9271e1eb1d2182748ab88e7b')
+
+package() {
+  install -Dm755 website-stalker -t "$pkgdir/usr/bin/"
+  install -Dm644 CHANGELOG.md -t "$pkgdir/usr/share/doc/website-stalker/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/website-stalker/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/website-stalker/"
+  install -Dm644 completions/website-stalker.bash -t "$pkgdir/usr/share/bash-completion/completions/"
+  install -Dm644 completions/website-stalker.fish -t "$pkgdir/usr/share/fish/vendor_completions.d/"
+  install -Dm644 completions/_website-stalker -t "$pkgdir/usr/share/zsh/site-functions/"
+  for man in manpages/*; do
+    install -Dm644 "$man" -t "$pkgdir/usr/share/man/man1/"
+  done
+  install -Dm644 systemd/system/service "$pkgdir/usr/lib/systemd/system/website-stalker.service"
+  install -Dm644 systemd/system/timer "$pkgdir/usr/lib/systemd/system/website-stalker.timer"
+  install -Dm644 systemd/system/sysuser "$pkgdir/usr/lib/sysusers.d/website-stalker.conf"
+  install -Dm644 systemd/system/tmpfile "$pkgdir/usr/lib/tmpfiles.d/website-stalker.conf"
+  install -Dm644 systemd/user/service "$pkgdir/usr/lib/systemd/user/website-stalker.service"
+  install -Dm644 systemd/user/timer "$pkgdir/usr/lib/systemd/user/website-stalker.timer"
+}

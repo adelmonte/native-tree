@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=opa
+pkgver=1.23.3
+pkgrel=1
+pkgdesc="Command-line utility and REPL for Open Policy Agent"
+arch=(x86_64)
+url="https://github.com/open-policy-agent/opa"
+license=(Apache)
+makedepends=(go)
+source=("opa-$pkgver.tar.gz::https://github.com/open-policy-agent/opa/archive/v$pkgver.tar.gz")
+sha256sums=('7bb693a6243252a5ebc02fa3e1e96defc4a53a4f2e2d17fdeec4241b5a21d0e8')
+
+prepare() {
+  cd "opa-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "opa-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -modcacherw'
+  go build -ldflags "-X github.com/open-policy-agent/opa/version.Version=$pkgver" -o opa .
+  mkdir -p completion
+  ./opa completion bash > completion/opa
+  ./opa completion zsh > completion/_opa
+  ./opa completion fish > completion/opa.fish
+}
+
+package() {
+  install -Dm755 "$srcdir/opa-$pkgver/opa" "$pkgdir/usr/bin/opa"
+  install -Dm644 "$srcdir/opa-$pkgver/completion/opa" -t "$pkgdir/usr/share/bash-completion/completions/"
+  install -Dm644 "$srcdir/opa-$pkgver/completion/_opa" -t "$pkgdir/usr/share/zsh/site-functions/"
+  install -Dm644 "$srcdir/opa-$pkgver/completion/opa.fish" -t "$pkgdir/usr/share/fish/completions/"
+}

@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=jupyterlab-autosave-on-focus-change
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="JupyterLab extension to autosave files on focus change"
+arch=(any)
+url="https://github.com/s-weigand/jupyterlab_autosave_on_focus_change"
+license=(BSD-3-Clause)
+depends=(jupyterlab)
+makedepends=(
+  npm
+  python-build
+  python-hatch-jupyter-builder
+  python-hatch-nodejs-version
+  python-hatchling
+  python-installer
+  python-jupyter-packaging
+  python-setuptools
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/j/jupyterlab-autosave-on-focus-change/jupyterlab_autosave_on_focus_change-$pkgver.tar.gz")
+sha256sums=('54bbec282cfe56f50566e7ed7caf51c98db7280695da97efc089b981622964c9')
+
+build() {
+  cd jupyterlab_autosave_on_focus_change-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd jupyterlab_autosave_on_focus_change-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

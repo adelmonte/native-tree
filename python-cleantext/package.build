@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-cleantext
+pkgver=1.1.4
+pkgrel=1
+pkgdesc="An open-source python package to clean raw text data"
+arch=(any)
+url="https://pypi.org/project/cleantext"
+license=(MIT)
+depends=(python python-nltk)
+makedepends=(python-setuptools)
+checkdepends=(nltk-data python-pytest)
+source=("https://github.com/prasanthg3/cleantext/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('2922ccef610ff42fa927a13c4f322fb9a0fc5a2d34a6c7ebf67f726e654f3a2a')
+
+build() {
+  cd "cleantext-$pkgver"
+  python setup.py build
+}
+
+check() {
+  cd "cleantext-$pkgver"
+  pytest
+}
+
+package() {
+  cd "cleantext-$pkgver"
+  python setup.py install --root="$pkgdir/" --optimize=1 --skip-build
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-cleantext/LICENSE"
+}

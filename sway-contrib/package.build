@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=sway-contrib
+pkgver=1.12
+pkgrel=1
+pkgdesc="Scripts for sway: grimshot for screenshots, grimpicker for colours, and more"
+arch=(any)
+url="https://github.com/OctopusET/sway-contrib"
+license=(MIT)
+depends=(bash grim jq libnotify python python-i3ipc slurp sway wl-clipboard)
+makedepends=(git make scdoc)
+provides=("grimshot=$pkgver")
+source=("git+$url.git#commit=a71a1b9b6c34a83b0947f6b47979f6efa599d25b")
+sha256sums=('SKIP')
+
+build() {
+  cd $pkgname
+  scdoc < grimshot/grimshot.1.scd > grimshot/grimshot.1
+  scdoc < grimpicker/grimpicker.1.scd > grimpicker/grimpicker.1
+}
+
+package() {
+  cd $pkgname
+  local tool
+  for tool in grimshot grimpicker; do
+    install -Dm755 $tool/$tool -t "$pkgdir/usr/bin"
+    install -Dm644 $tool/$tool.1 -t "$pkgdir/usr/share/man/man1"
+  done
+  install -Dm644 grimshot/grimshot-completion.bash "$pkgdir/usr/share/bash-completion/completions/grimshot"
+  install -Dm644 grimpicker/completion.bash "$pkgdir/usr/share/bash-completion/completions/grimpicker"
+  install -Dm644 grimpicker/completion.zsh "$pkgdir/usr/share/zsh/site-functions/_grimpicker"
+  install -Dm644 grimpicker/completion.fish "$pkgdir/usr/share/fish/vendor_completions.d/grimpicker.fish"
+
+  install -Dm755 *.py -t "$pkgdir/usr/lib/sway-contrib"
+  install -Dm755 float-window-manager/*.sh -t "$pkgdir/usr/lib/sway-contrib"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

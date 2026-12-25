@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=speedynote-src
+pkgver=1.2.1
+pkgrel=1
+pkgdesc="A user uploaded package from official release source of SpeedyNote"
+arch=(x86_64)
+url="https://github.com/alpha-liu-01/SpeedyNote"
+license=(GPLv3)
+depends=(glibc gcc-libs qt6-base qt6-svg mupdf mujs tesseract-data-eng)
+makedepends=(git cmake qt6-tools)
+provides=('speedynote=1.2.1')
+conflicts=(speedynote)
+source=(
+  "SpeedyNote-$pkgver-2.tar.gz::https://github.com/alpha-liu-01/SpeedyNote/archive/refs/tags/v$pkgver-2.tar.gz"
+  "LICENSE-$pkgver::https://raw.githubusercontent.com/alpha-liu-01/SpeedyNote/v$pkgver/LICENSE"
+)
+sha256sums=(
+  '23c4b26ff19a2baef6e80bd5a263ad8abb5ef61d4db830b1354ac6fc02355eb9'
+  'b3fac2b0946e0676aaef25f841b1be51df3331289301520e9a0bf23da9f93f01'
+)
+
+build() {
+  cd "SpeedyNote-$pkgver-2"
+  cmake -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
+  cmake --build build
+}
+
+package() {
+  cd "SpeedyNote-$pkgver-2"
+  install -Dm755 build/NoteApp "$pkgdir/usr/bin/speedynote-src"
+  install -Dm644 resources/icons/mainicon.png "$pkgdir/usr/share/pixmaps/speedynote-src.png"
+  install -Dm644 "$srcdir/LICENSE-$pkgver" "$pkgdir/usr/share/licenses/speedynote-src/LICENSE"
+  install -d "$pkgdir/usr/share/applications"
+  echo \
+    '[Desktop Entry]
+Name=SpeedyNote
+Comment=A user uploaded package from official release source of SpeedyNote
+Exec=speedynote-src
+Icon=speedynote-src
+Type=Application
+Terminal=false
+Categories=Utility;TextEditor;
+Keywords=notes;markdown;' \
+    > "$pkgdir/usr/share/applications/speedynote-src.desktop"
+}

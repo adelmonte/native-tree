@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-smithy-json
+pkgver=0.10.0
+pkgrel=1
+pkgdesc="JSON serialization and deserialization support for Smithy tooling."
+arch=(any)
+url="https://github.com/smithy-lang/smithy-python/tree/develop/packages/smithy-json"
+license=(Apache-2.0)
+depends=(python python-smithy-core)
+makedepends=(python-hatchling python-build python-installer)
+checkdepends=(python-pytest)
+source=("smithy-json-$pkgver.tar.gz::https://github.com/smithy-lang/smithy-python/archive/refs/tags/smithy-json/v$pkgver.tar.gz")
+sha256sums=('b3fce9c801f803ac1bc5a72667fecc76e03b5c42dd2393ad6a4a2e6b7cc351f5')
+
+build() {
+  cd "smithy-python-smithy-json-v$pkgver/packages/smithy-json"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "smithy-python-smithy-json-v$pkgver/packages/smithy-json"
+  PYTHONPATH="$PWD/src" pytest -vv --disable-warnings --override-ini=addopts= --import-mode=importlib tests
+}
+
+package() {
+  cd "smithy-python-smithy-json-v$pkgver/packages/smithy-json"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

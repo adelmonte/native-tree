@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=memgroups
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Show where your RAM went: Linux memory grouped by application, no root needed"
+arch=(any)
+url="https://github.com/Softer/memgroups"
+license=(GPL-3.0-or-later)
+depends=(python)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+checkdepends=(python-pytest)
+optdepends=('docker: name container groups by image and by compose project')
+source=("memgroups-$pkgver.tar.gz::https://github.com/Softer/memgroups/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('05d43aaf723bcd38476611a43d4b1facddddff818d833cfc6fe88910186389de')
+
+build() {
+  cd "memgroups-$pkgver"
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  cd "memgroups-$pkgver"
+  python -m pytest -q
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  cd "memgroups-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/memgroups/README.md"
+  install -Dm644 config.example.toml "$pkgdir/usr/share/doc/memgroups/config.example.toml"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/memgroups/LICENSE"
+}

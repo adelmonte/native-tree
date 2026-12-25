@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgname=perl-furl
+pkgver=3.15
+pkgrel=1
+pkgdesc="Lightning-fast URL fetcher"
+arch=(any)
+url="https://metacpan.org/release/Furl"
+license=(PerlArtistic GPL)
+depends=(
+  perl-class-accessor-lite
+  'perl-http-parser-xs>=0.11'
+  perl-mozilla-ca
+  'perl>=5.8.1'
+)
+makedepends=('perl-module-build-tiny>=0.035')
+checkdepends=(perl-test-requires 'perl-test-tcp>=2.11')
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/S/SY/SYOHEX/Furl-$pkgver.tar.gz")
+sha512sums=('13ec4a7ad653cedc7e36493208f358c74cc62658857a650c10077d692a627ec5ab94fdf2097dd79f07b0101296160fad90230ebb5db3a952b62b87564ac980fc')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Furl-$pkgver"
+    perl Build.PL
+    perl Build
+  )
+}
+
+check() {
+  cd "Furl-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    perl Build test
+  )
+}
+
+package() {
+  cd "Furl-$pkgver"
+  perl Build install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

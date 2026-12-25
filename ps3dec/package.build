@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=ps3dec
+pkgver=3.0.0
+pkgrel=1
+pkgdesc="Decrypter for PlayStation 3 disc images"
+arch=(x86_64)
+url="https://github.com/Redrrx/ps3dec"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/Redrrx/ps3dec.git#commit=3fde80de6d59d62fb7548651bc878e0fddfc7e27")
+sha256sums=('SKIP')
+
+prepare() {
+  cd ps3dec
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd ps3dec
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd ps3dec
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

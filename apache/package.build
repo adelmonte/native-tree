@@ -19,8 +19,11 @@ backup=(
 provides=('mod_proxy_uwsgi')
 conflicts=('mod_proxy_uwsgi')
 replaces=('mod_proxy_uwsgi')
-depends=('http-user' 'zlib' 'apr-util' 'pcre2' 'libnghttp2' 'openssl' 'libxcrypt')
-makedepends=('libxml2' 'lua' 'curl' 'brotli' 'jansson' 'db')
+choices=('+lua: Lua in it'
+         '+brotli: Brotli compression'
+         '+http2: HTTP/2')
+depends=('http-user' 'zlib' 'apr-util' 'pcre2' $(pick http2 'libnghttp2') 'openssl' 'libxcrypt')
+makedepends=('libxml2' $(pick lua 'lua') 'curl' $(pick brotli 'brotli') 'jansson' 'db')
 optdepends=(
     'lua: for mod_lua module'
     'libxml2: for mod_proxy_html, mod_xml2enc modules'
@@ -69,7 +72,7 @@ build() {
       --sbindir=/usr/bin \
       --enable-authnz-fcgi \
       --enable-authnz-ldap \
-      --enable-brotli \
+      $(pick brotli --enable-brotli --disable-brotli) \
       --enable-cache \
       --enable-cern-meta \
       --enable-cgi \
@@ -78,12 +81,12 @@ build() {
       --enable-deflate \
       --enable-disk-cache \
       --enable-file-cache \
-      --enable-http2 \
+      $(pick http2 --enable-http2 --disable-http2) \
       --enable-ident \
       --enable-imagemap \
       --enable-layout=Arch \
       --enable-ldap \
-      --enable-lua \
+      $(pick lua --enable-lua --disable-lua) \
       --enable-md \
       --enable-mem-cache \
       --enable-mods-shared=all \

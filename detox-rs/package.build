@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=detox-rs
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="Quickly clean up your development directories"
+arch=(x86_64)
+url="https://github.com/whitfin/detox"
+license=(MIT)
+makedepends=(cargo)
+conflicts=(detox)
+source=("detox-rs-$pkgver.tar.gz::https://github.com/whitfin/detox/archive/v$pkgver.tar.gz")
+sha256sums=('808c3ed1fc47fafd732735237de555ec041327c92f7d42f95827f14d4f3c42b7')
+
+prepare() {
+  cd "detox-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "detox-$pkgver"
+  cargo build --offline --release --locked
+}
+
+package() {
+  install -Dm755 "$srcdir/detox-$pkgver/target/release/detox" "$pkgdir/usr/bin/detox"
+  install -Dm644 "$srcdir/detox-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/detox-rs/LICENSE"
+}

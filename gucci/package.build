@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=gucci
+pkgver=1.9.0
+pkgrel=1
+pkgdesc="A simple CLI templating tool written in golang."
+arch=(x86_64)
+url="https://github.com/noqcks/gucci"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+source=("gucci-$pkgver.tar.gz::https://github.com/noqcks/gucci/archive/refs/tags/v$pkgver.tar.gz")
+sha512sums=('c27e8ed44b3e2776d539612ddb24363989026c1ad4c2976141ffd8965fe3632984bd70083ff58c8e9de460734405e35d844f65c04621542031741ef4fa373946')
+
+prepare() {
+  go mod download -modcacherw
+}
+
+build() {
+  export GO11MODULE=on
+  export CGO_LDFLAGS="$LDFLAGS"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "gucci-$pkgver"
+  echo "$pkgver" > ./VERSION
+  go build -ldflags "-X main.AppVersion=$pkgver" -o gucci.bin
+}
+
+package() {
+  cd "gucci-$pkgver"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/gucci/LICENSE"
+  install -Dm755 gucci.bin "$pkgdir/usr/bin/gucci"
+}

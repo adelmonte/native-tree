@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=weather-display
+pkgver=1.0.2
+pkgrel=1
+pkgdesc="A TUI Weather Display"
+arch=(any)
+url="https://github.com/realendie/weather-display"
+license=(MIT)
+depends=(python python-requests python-platformdirs python-geopy python-pytermgui)
+makedepends=(
+  python-setuptools
+  python-wheel
+  python-build
+  python-installer
+  python-hatchling
+)
+provides=(weather-location)
+source=("https://files.pythonhosted.org/packages/source/w/weather_display/weather_display-$pkgver.tar.gz")
+sha256sums=('8edfafc979376552a595d2d7aeeaa9d9ee8e71a4b9b902af4e3e43f5fc6c27ac')
+
+build() {
+  cd "weather_display-$pkgver/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "weather_display-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/weather-display/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/weather-display/LICENSE"
+}

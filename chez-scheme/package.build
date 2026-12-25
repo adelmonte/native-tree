@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=chez-scheme
+pkgver=10.3.0
+pkgrel=1
+pkgdesc="Compiler and run-time system for the language of the Revised^6 Report on Scheme (R6RS), with numerous extensions."
+arch=(x86_64)
+url="https://github.com/cisco/ChezScheme"
+license=(Apache-2.0)
+depends=(ncurses libx11 libutil-linux)
+conflicts=(petite-chez-scheme chez-scheme-git)
+source=("https://github.com/cisco/ChezScheme/releases/download/v$pkgver/csv$pkgver.tar.gz")
+sha256sums=('d237d9874c6e8b0ccf7758daa8286a6e825528b13ce3b2bca56eb1f73cddbc2c')
+
+build() {
+  cd "csv$pkgver"
+  ./configure --installprefix=/usr --temproot="$pkgdir" --threads --installschemename=chez \
+    --installscriptname=chez-script --kernelobj
+  make
+}
+
+package() {
+  cd "csv$pkgver"
+  make install DESTDIR="$pkgdir"
+}

@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=jc
+pkgver=1.26.3
+pkgrel=1
+pkgdesc="Converts the output of popular command-line tools and file-types to JSON"
+arch=(any)
+url="https://github.com/kellyjonbrazil/jc"
+license=(MIT)
+depends=(python python-pygments python-ruamel-yaml python-xmltodict)
+makedepends=(git python-build python-installer python-wheel python-setuptools)
+source=("https://files.pythonhosted.org/packages/source/j/jc/jc-$pkgver.tar.gz")
+sha256sums=('19fcfa9c3d7ad4261bf9dd4accb4a1038c82902efe2463723fd2a3f163ce1ae9')
+
+build() {
+  cd jc-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd jc-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 man/jc.1 "$pkgdir"/usr/share/man/man1/jc.1
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/$pkgname"
+}

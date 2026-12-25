@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=pandoc-bin
+pkgver=3.15
+pkgrel=1
+pkgdesc="Turns one markup format into another (its own binary)"
+arch=('x86_64')
+url="https://pandoc.org"
+license=('GPL-2.0-or-later')
+optdepends=('typst: PDF files'
+            'texlive-bin: PDF files, through LaTeX'
+            'groff: PDF files, through groff')
+provides=("pandoc=$pkgver" "pandoc-cli=$pkgver")
+conflicts=('pandoc' 'pandoc-cli')
+options=('!strip' '!debug')
+# Building it takes a Haskell compiler and some two hundred libraries.
+source=("https://github.com/jgm/pandoc/releases/download/$pkgver/pandoc-$pkgver-linux-amd64.tar.gz")
+sha256sums=('b1b952cf00581713d9141f571b1855bc40fc766061ea97e51bba6f48efa0ddac')
+
+package() {
+  cd "pandoc-$pkgver"
+  install -Dm755 bin/pandoc -t "$pkgdir/usr/bin/"
+  # The same program, by the name it is called by.
+  ln -s pandoc "$pkgdir/usr/bin/pandoc-lua"
+  ln -s pandoc "$pkgdir/usr/bin/pandoc-server"
+  install -Dm644 share/man/man1/*.1.gz -t "$pkgdir/usr/share/man/man1/"
+  install -d "$pkgdir/usr/share/bash-completion/completions"
+  bin/pandoc --bash-completion > "$pkgdir/usr/share/bash-completion/completions/pandoc"
+}

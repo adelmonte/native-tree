@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=nitro-ai-judge-cli
+pkgver=2.2.1
+pkgrel=1
+pkgdesc="CLI client for judge.nitro-ai.org"
+arch=(any)
+url="https://github.com/MihneaTeodorStoica/nitro-ai-judge-cli"
+license=(custom:unknown)
+depends=(python)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+optdepends=(
+  'docker: required for naji play commands'
+  'docker-compose: required for docker compose support used by play commands'
+)
+conflicts=(naji-cli)
+source=("nitro-ai-judge-cli::git+https://github.com/MihneaTeodorStoica/nitro-ai-judge-cli.git#commit=0f30407a91e26e2bbe0270309aaa68bfed3ddc64")
+sha256sums=('SKIP')
+
+build() {
+  cd nitro-ai-judge-cli
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd nitro-ai-judge-cli
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  mv "$pkgdir/usr/bin/naij" "$pkgdir/usr/bin/naji"
+  rm -f "$pkgdir/usr/bin/nitro-cli"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/nitro-ai-judge-cli/README.md"
+}

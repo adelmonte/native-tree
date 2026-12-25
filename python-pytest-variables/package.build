@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-variables
+pkgver=3.1.0
+pkgrel=1
+pkgdesc="pytest plugin for providing variables to tests/fixtures"
+arch=(any)
+url="https://github.com/pytest-dev/pytest-variables"
+license=(MPL2)
+depends=(python-pytest)
+makedepends=(python-build python-installer python-hatch-vcs)
+optdepends=(
+  'python-hjson: for json support'
+  'python-yaml: for YAML support'
+  'python-toml: for TOML support'
+)
+source=("pytest-variables-$pkgver.tar.gz::https://github.com/pytest-dev/pytest-variables/archive/$pkgver.tar.gz")
+sha512sums=('000bda9ce75fd2fa176d97e62512e5dcb6e03f8234faf5753fc31374c60625b4773aa52f42501ba43d43a99d7c3d956b7b5d62398c8c19b18c2d38399594adc8')
+
+build() {
+  cd "pytest-variables-$pkgver"
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  cd "pytest-variables-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-pytest-variables"
+}

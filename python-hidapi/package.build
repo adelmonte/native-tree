@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-hidapi
+pkgver=0.14.0
+pkgrel=1
+pkgdesc="A Cython interface to the hidapi from signal11/hidapi"
+arch=(x86_64)
+url="https://github.com/trezor/cython-hidapi"
+license=(custom)
+depends=(python hidapi)
+makedepends=(cython python-build python-installer python-setuptools python-wheel udev)
+source=("https://files.pythonhosted.org/packages/source/h/hidapi/hidapi-$pkgver.tar.gz")
+sha256sums=('a7cb029286ced5426a381286526d9501846409701a29c2538615c3d1a612b8be')
+
+build() {
+  cd hidapi-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd hidapi-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE-bsd.txt LICENSE-gpl3.txt LICENSE-orig.txt LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

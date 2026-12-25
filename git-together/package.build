@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=git-together
+pkgver=0.1.0.alpha.26
+pkgrel=1
+pkgdesc="Better commit attribution while pairing without messing with your git workflow"
+arch=(x86_64)
+url="https://github.com/kejadlen/git-together"
+license=(MIT)
+depends=(glibc openssl)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/kejadlen/git-together.git#commit=eff062bcea1ee736244d8dfa75a1a34c7359e8bf")
+sha256sums=('SKIP')
+
+prepare() {
+  cd git-together
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd git-together
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd git-together
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

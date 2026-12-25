@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-flask-babel
+pkgver=4.0.0
+pkgrel=1
+pkgdesc="Adds i18n/l10n support to Flask applications with the help of the Babel library."
+arch=(any)
+url="https://pypi.python.org/pypi/flask-babel"
+license=(BSD-3-Clause)
+depends=(python python-babel python-flask python-jinja python-pytz python-werkzeug)
+makedepends=(
+  python-build
+  python-installer
+  python-poetry-core
+  python-setuptools
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/f/flask-babel/flask_babel-$pkgver.tar.gz")
+sha256sums=('dbeab4027a3f4a87678a11686496e98e1492eb793cbdd77ab50f4e9a2602a593')
+
+build() {
+  cd flask_babel-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd flask_babel-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

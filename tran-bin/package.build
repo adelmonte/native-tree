@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=tran-bin
+pkgver=0.1.43
+pkgrel=1
+pkgdesc="Securely transfer and send anything between computers with TUI"
+arch=(x86_64)
+url="https://github.com/abdfnx/tran"
+license=(MIT)
+provides=(tran)
+conflicts=(tran)
+noextract=(tran-0.1.43-x86_64.zip)
+source=(
+  "README-$pkgver.md::https://github.com/abdfnx/tran/raw/v$pkgver/README.md"
+  "tran-${pkgver}-x86_64.zip::https://github.com/abdfnx/tran/releases/download/v${pkgver}/tran_linux_v${pkgver}_amd64.zip"
+)
+sha256sums=(
+  '0515d8312208152fdedabedd0fc787a623edd2d085e97e5ba8935bafb4f4524c'
+  '1f74c18b8d6cd1f6ea8f687c8d027957a63ce16637543e89db043b58b6f03d40'
+)
+
+prepare() {
+  mkdir -p "$srcdir/tran-$pkgver-x86_64"
+  bsdtar -xzf "tran-$pkgver-x86_64.zip" --strip-components 1 -C "$srcdir/tran-$pkgver-x86_64"
+}
+
+package() {
+  install -Dm644 "README-$pkgver.md" "$pkgdir/usr/share/doc/tran/README.md"
+  cd "tran-$pkgver-x86_64"
+  install -Dm755 bin/tran "$pkgdir/usr/bin/tran"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/tran/LICENSE"
+}

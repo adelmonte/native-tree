@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=tasklin
+pkgver=0.0.3
+pkgrel=1
+pkgdesc="A single CLI to connect with OpenAI, Ollama, and more AI platforms"
+arch=(any)
+url="https://github.com/jetroni/tasklin"
+license=(MIT)
+depends=(
+  python
+  python-typer
+  python-httpx
+  python-pydantic
+  python-openai
+  python-anthropic
+)
+makedepends=(python-setuptools python-wheel python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/t/tasklin/tasklin-$pkgver.tar.gz")
+sha256sums=('6b005ace3b2d6881e419f452d2bffe7738eba14d66ad35a59d5088e05f4591e2')
+
+build() {
+  cd "tasklin-$pkgver/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "tasklin-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/tasklin/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/tasklin/README.md"
+}

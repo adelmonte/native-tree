@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=pipewalker
+pkgver=1.2
+pkgrel=1
+pkgdesc="Pieces of a computer network are to be turned, to make all computers connected to the same network"
+arch=(x86_64)
+url="https://github.com/artemsen/pipewalker"
+license=(GPL)
+depends=(sdl3)
+makedepends=(meson ninja)
+source=("https://github.com/artemsen/pipewalker/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('e3815922bfd71184ace776cf428fc6b393073bee845a69d0aed7b7da69fd0566')
+
+prepare() {
+  cd "pipewalker-$pkgver"
+  meson setup --prefix=/usr --buildtype=release build
+}
+
+build() {
+  cd "pipewalker-$pkgver"
+  ninja -C build
+}
+
+package() {
+  cd "pipewalker-$pkgver"
+  DESTDIR="$pkgdir" ninja -C build install
+}

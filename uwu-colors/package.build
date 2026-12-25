@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=uwu-colors
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Simple LSP server made to display colors via textDocument/documentColor"
+arch=(x86_64)
+url="https://codeberg.org/q60/uwu_colors"
+license=(Unlicense)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://codeberg.org/q60/uwu_colors.git#commit=b0b7ba5589ca0dfa7e6b4177c8462b7ef0841d4b")
+sha256sums=('SKIP')
+
+prepare() {
+  cd uwu_colors
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd uwu_colors
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd uwu_colors
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

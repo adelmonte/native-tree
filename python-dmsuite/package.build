@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-dmsuite
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Scientific library providing a collection of spectral collocation differentiation matrices"
+arch=(x86_64)
+url="https://github.com/labrosse/dmsuite"
+license=(GPL-2.0-only)
+depends=(python python-numpy python-scipy)
+makedepends=(python-setuptools python-setuptools-scm python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/d/dmsuite/dmsuite-$pkgver.tar.gz")
+sha256sums=('22a2ec1e418d80fcf6c999b440cc8c328e8caf646c5360cf1b1629a0dc02ddfb')
+
+build() {
+  cd dmsuite-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd dmsuite-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

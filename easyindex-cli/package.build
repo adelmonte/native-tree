@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=easyindex-cli
+pkgver=1.0.6
+pkgrel=1
+pkgdesc="Easyindex-cli makes super easy to use Google Index API and IndexNow API"
+arch=(x86_64)
+url="https://github.com/usk81/easyindex-cli"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+conflicts=(easyindex-cli-bin)
+source=("easyindex-cli-$pkgver.tar.xz::https://github.com/usk81/easyindex-cli/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('d79a7974b4bbccf6f0bcf7c018bd7301403fe9c49de2b7b0d8bc6db3c7dc022f')
+
+prepare() {
+  cd "easyindex-cli-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "easyindex-cli-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  go build -v -o easyindex-cli .
+}
+
+package() {
+  cd "easyindex-cli-$pkgver"
+  install -Dm755 easyindex-cli "$pkgdir/usr/bin/easyindex-cli"
+}

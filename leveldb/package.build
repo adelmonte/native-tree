@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+# Written without the patches others build it with: a build that fails may want one.
+
+pkgname=leveldb
+pkgver=1.23
+pkgrel=1
+pkgdesc="A fast and lightweight key/value database library"
+arch=(x86_64)
+url="https://github.com/google/leveldb/"
+license=(BSD-3-Clause)
+depends=(snappy)
+makedepends=(cmake gmock benchmark)
+source=("https://github.com/google/leveldb/archive/$pkgver/leveldb-$pkgver.tar.gz")
+sha256sums=('9a37f8a6174f09bd622bc723b55881dc541cd50747cbd08831c2a82d620f6d76')
+
+build() {
+  cmake -B build -S leveldb-$pkgver \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd leveldb-$pkgver
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

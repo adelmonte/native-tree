@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-reflink
+pkgver=0.2.2
+pkgrel=1
+pkgdesc="Reflink support for Python"
+arch=(x86_64)
+url="https://gitlab.com/rubdos/pyreflink"
+license=(MIT)
+depends=(glibc python python-cffi)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/r/reflink/reflink-$pkgver.tar.gz")
+sha256sums=('882375ee7319275ae5f6a6a1287406365dac1e9643b91ad10e5187d3f84253bd')
+
+build() {
+  cd reflink-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd reflink-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

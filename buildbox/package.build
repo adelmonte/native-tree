@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=buildbox
+pkgver=1.4.26
+pkgrel=1
+pkgdesc="A set of tools for remote worker build execution"
+arch=(x86_64)
+url="https://buildgrid.build"
+license=(Apache-2.0)
+choices=('+fuse: mount through FUSE')
+depends=(
+  glibc
+  libgcc
+  libstdc++
+  abseil-cpp
+  curl
+  $(pick fuse fuse3)
+  grpc
+  openssl
+  protobuf
+  util-linux-libs
+  bubblewrap
+)
+makedepends=(
+  benchmark
+  c-ares
+  cmake
+  git
+  gmock
+  gtest
+  net-tools
+  ninja
+  nlohmann-json
+  tomlplusplus
+)
+provides=(buildbox-casd buildbox-fuse buildbox-run-bubblewrap)
+conflicts=(buildbox-casd buildbox-fuse buildbox-run-bubblewrap)
+source=("git+https://gitlab.com/BuildGrid/buildbox/buildbox.git#commit=0477695b75bd1af7add4ce26166b62e436bb4af1")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S buildbox -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_TESTING=OFF -DTOOLS=OFF \
+    -DCASD=ON -DCASD_BUILD_BENCHMARK=OFF $(pick fuse -DFUSE=ON -DFUSE=OFF) -DRECC=ON -DRUN_BUBBLEWRAP=ON -DWORKER=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

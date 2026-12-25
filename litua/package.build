@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=litua
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="Read a text document, receive its tree in Lua and manipulate it"
+arch=(x86_64)
+url="https://github.com/typho/litua"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("https://github.com/typho/litua/archive/v$pkgver/litua-$pkgver.tar.gz")
+sha256sums=('7d3405521ea5b132c731dc69275c2eb6572b0652553f0bf2405fb87264e0c861')
+
+prepare() {
+  cd "litua-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "litua-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "litua-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "litua-$pkgver"
+  install -Dm755 target/release/litua -t "$pkgdir/usr/bin/"
+  install -Dm664 LICENSE -t "$pkgdir/usr/share/licenses/litua/"
+}

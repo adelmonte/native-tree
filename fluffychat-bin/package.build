@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=fluffychat-bin
+pkgver=2.12.0
+pkgrel=1
+pkgdesc="Open. Nonprofit. Cute. Easy to use (matrix) messenger. Secure and decentralized."
+arch=(x86_64)
+url="https://fluffychat.im/"
+license=(AGPL3)
+depends=(mpv gtk3 libsecret openssl xdg-user-dirs webkit2gtk-4.1)
+optdepends=('zenity: for flutter_file_picker' 'kdialog: for flutter_file_picker')
+provides=(fluffychat)
+conflicts=(fluffychat)
+source=("fluffychat-v${pkgver}_x86_64.tar.gz::https://github.com/krille-chan/fluffychat/releases/download/v${pkgver}/fluffychat-linux-x64.tar.gz")
+sha256sums=('5e9ffe4b177eba44a4fa78448d27d46d00373ddcfe2fb0e036d1e1039f906783')
+
+package() {
+  install -d "$pkgdir/opt/fluffychat/"
+  mv fluffychat "$pkgdir/opt/fluffychat/"
+  mv data "$pkgdir/opt/fluffychat/"
+  mv lib "$pkgdir/opt/fluffychat/"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/fluffychat/fluffychat "$pkgdir/usr/bin/fluffychat"
+  install -Dm644 "$pkgdir/opt/fluffychat/data/flutter_assets/assets/logo/mini/logo_mini.png" \
+    "$pkgdir/usr/share/pixmaps/fluffychat.png"
+  install -d "$pkgdir/usr/share/applications"
+  printf '%s\n' '[Desktop Entry]' Type=Application Version="$pkgver" Name=FluffyChat \
+    'Comment=Open. Nonprofit. Cute. Easy to use (matrix) messenger. Secure and decentralized.' \
+    Exec=/opt/fluffychat/fluffychat Icon=fluffychat Terminal=false \
+    'Categories=Network;InstantMessaging;Chat;MatrixClient' > \
+    "$pkgdir/usr/share/applications/fluffychat.desktop"
+}

@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=perl-panotools-script
+pkgver=0.29
+pkgrel=1
+pkgdesc="Perl/CPAN Module Panotools::Script : Panorama Tools scripting"
+arch=(any)
+url="https://metacpan.org/dist/Panotools-Script"
+license=(GPL-2.0-or-later)
+depends=(perl perl-image-exiftool perl-image-size perl-libwww perl-uri)
+checkdepends=(hugin)
+optdepends=(
+  'zenity: GUI'
+  'enblend-enfuse: enblend-* enfuse-* scripts'
+  'imagemagick: entile'
+  'hugin: tools for generating panorama projects'
+)
+options=('!emptydirs')
+source=("perl-panotools-script-$pkgver.tar.gz::https://cpan.metacpan.org/authors/id/B/BP/BPOSTLE/Panotools-Script-$pkgver.tar.gz")
+sha256sums=('95507d1e75ed1389cacd7731a1e62697c386eb71ea5ae2bf50ff7f70320c1f0a')
+
+build() {
+  cd "Panotools-Script-$pkgver"
+  unset PERL_MM_OPT PERL5LIB PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  perl Makefile.PL NO_PACKLIST=1 NO_PERLLOCAL=1
+  make
+}
+
+check() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "Panotools-Script-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "Panotools-Script-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-tensortrax
+pkgver=0.30.0
+pkgrel=1
+pkgdesc="Math on (Hyper-Dual) Tensors with Trailing Axes"
+arch=(any)
+url="https://github.com/adtzlr/tensortrax"
+license=(GPL-3.0-or-later)
+depends=(python-numpy python-joblib)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("tensortrax-$pkgver.tar.gz::https://github.com/adtzlr/tensortrax/archive/v$pkgver.tar.gz")
+sha512sums=('de74e704f186f777935214e1adc919fde168923dbbf917c2b239e8dfc976354efbb7fda1b864dd001c58776fad3538c25ac23e0c4207afda161b57b36e164c4d')
+
+build() {
+  cd "tensortrax-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "tensortrax-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-tensortrax"
+}

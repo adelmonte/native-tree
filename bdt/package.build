@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=bdt
+pkgver=0.18.0
+pkgrel=1
+pkgdesc="CLI tool to query parquet, json and avro files"
+arch=(x86_64)
+url="https://github.com/datafusion-contrib/bdt"
+license=(Apache-2.0)
+depends=(glibc zstd)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/datafusion-contrib/bdt.git#commit=5c6730a8e3cd43c7847aef76b499197730cded58")
+sha256sums=('SKIP')
+
+prepare() {
+  cd bdt
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd bdt
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd bdt
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

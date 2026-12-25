@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyvista-validation
+pkgver=0.5.4
+pkgrel=1
+pkgdesc="Validate and standardize array-like input"
+arch=(x86_64)
+url="https://github.com/pyvista/pyvista-validation"
+license=(MIT)
+depends=(glibc python python-numpy)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/p/pyvista-validation/pyvista_validation-$pkgver.tar.gz")
+sha256sums=('8242aca93ba64368b575f051bb9c7e747c8921a959906918af0d80644375df8a')
+
+build() {
+  cd pyvista_validation-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pyvista_validation-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

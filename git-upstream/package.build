@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=git-upstream
+pkgver=1.6.0
+pkgrel=1
+pkgdesc="Shortcut for \`git push --set-upstream\`"
+arch=(x86_64)
+url="https://github.com/9999years/git-upstream"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/9999years/git-upstream.git#commit=6c758a71bb854eb886c9612396d0abe5e6a87793")
+sha256sums=('SKIP')
+
+prepare() {
+  cd git-upstream
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd git-upstream
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd git-upstream
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

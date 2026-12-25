@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=pkdns
+pkgver=0.7.1
+pkgrel=1
+pkgdesc="DNS server resolving pkarr self-sovereign domains"
+arch=(x86_64)
+url="https://github.com/pubky/pkdns"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/pubky/pkdns.git#commit=a39d2b4a613a5775405ef8998e7efc498f23e4b7")
+sha256sums=('SKIP')
+
+prepare() {
+  cd pkdns
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd pkdns
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd pkdns
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

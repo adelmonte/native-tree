@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-mpl
+pkgver=0.19.0
+pkgrel=1
+pkgdesc="Pytest plugin to help with testing figures output from Matplotlib"
+arch=(any)
+url="https://github.com/matplotlib/pytest-mpl"
+license=(BSD)
+depends=(python-pytest python-matplotlib python-jinja python-packaging)
+makedepends=(
+  python-setuptools-scm
+  python-build
+  python-installer
+  python-wheel
+  git
+  python-setuptools
+)
+source=("https://files.pythonhosted.org/packages/source/p/pytest-mpl/pytest_mpl-$pkgver.tar.gz")
+sha256sums=('c08e7b51ba4c98eed77ac3f3c6e336ed6163647d9e27ea1d928f79b542178cbe')
+
+build() {
+  cd pytest_mpl-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pytest_mpl-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyzx
+pkgver=0.10.9
+pkgrel=1
+pkgdesc="A library for quantum circuit rewriting and optimisation using the ZX-calculus"
+arch=(any)
+url="https://github.com/zxcalc/pyzx"
+license=(Apache-2.0)
+depends=(python-ipywidgets python-lark-parser python-numpy python-pyperclip python-tqdm)
+makedepends=(python-build python-installer python-setuptools)
+optdepends=(
+  'python-matplotlib: plotting support'
+  'python-qiskit: Qiskit support'
+  'python-qiskit-qasm3-import: OpenQASM3 support'
+  'python-quimb: tensor networks support'
+)
+source=("pyzx-$pkgver.tar.gz::https://github.com/zxcalc/pyzx/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('9bdec797924749e79c8420c03e4171e276756967e4665886ff48daf172395528e782ff2ba0afae331f44ad58a109344b5bc81e05126c767a7ccb59e96be0be3d')
+
+build() {
+  cd "pyzx-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "pyzx-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-pyzx/LICENSE"
+}

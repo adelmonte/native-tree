@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=claude-mergetool
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="Resolve Git/jj merge conflicts automatically with claude-code"
+arch=(x86_64)
+url="https://github.com/9999years/claude-mergetool"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/9999years/claude-mergetool.git#commit=dd365f1a13955c44a8c08f716bbbf9db2ec7a8dc")
+sha256sums=('SKIP')
+
+prepare() {
+  cd claude-mergetool
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd claude-mergetool
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd claude-mergetool
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

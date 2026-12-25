@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-image_size
+pkgver=3.6.0
+pkgrel=1
+pkgdesc="measure image size using pure Ruby"
+arch=(any)
+url="https://github.com/toy/image_size"
+license=(Ruby GPL-2.0-or-later)
+depends=(ruby)
+makedepends=(rubygems ruby-rdoc)
+options=('!emptydirs')
+source=("https://github.com/toy/image_size/archive/v$pkgver/image_size-$pkgver.tar.gz")
+sha256sums=('9ab0066fbf3b6d2dc239f8d0dfb7a55ccb24fe79c4a5f19032c5d839cab7603b')
+
+build() {
+  cd "image_size-$pkgver"
+  gem build image_size.gemspec
+  gem install --local --verbose --ignore-dependencies --no-user-install --install-dir \
+    "tmp_install/$(gem env gemdir)" --bindir tmp_install/usr/bin "image_size-$pkgver.gem"
+  rm --recursive "tmp_install/$(gem env gemdir)/cache/" \
+    "tmp_install/$(gem env gemdir)/gems/image_size-$pkgver/vendor/" \
+    "tmp_install/$(gem env gemdir)/doc/image_size-$pkgver/ri/ext/"
+  find "tmp_install/$(gem env gemdir)/gems/" -type f \( -iname '*.o' -o -iname '*.c' -o -iname \
+    '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
+  find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
+    gem_make.out \) -delete
+}
+
+package() {
+  cd "image_size-$pkgver"
+  cp --archive tmp_install/* "$pkgdir"
+  install -Dm644 README.markdown "$pkgdir/usr/share/doc/ruby-image_size/README.md"
+  install -Dm644 CHANGELOG.markdown "$pkgdir/usr/share/doc/ruby-image_size/CHANGELOG.md"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyviz_comms
+pkgver=3.0.6
+pkgrel=1
+pkgdesc="Bidirectional communication for the PyViz ecosystem"
+arch=(any)
+url="https://github.com/pyviz/pyviz_comms"
+license=(BSD-3-Clause)
+depends=(python-param jupyterlab)
+makedepends=(
+  python-build
+  python-installer
+  python-hatch-nodejs-version
+  python-hatch-jupyter-builder
+  python-wheel
+)
+source=("https://pypi.org/packages/source/p/pyviz_comms/pyviz_comms-$pkgver.tar.gz")
+sha512sums=('d1ed9a84a71e21ff958abb4c998123b5317dae4fba54fcfec2a6702238c8130cc34f7a40bd5f3e4ad84d164d50617e380a32192c719565d00511f894c0fb1b67')
+
+build() {
+  cd "pyviz_comms-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "pyviz_comms-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/python-pyviz_comms"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/python-pyviz_comms"
+}

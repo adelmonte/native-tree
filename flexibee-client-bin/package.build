@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=flexibee-client-bin
+pkgver=2026.3.1
+pkgrel=1
+pkgdesc="Accounting economic system for person and business usage. Client-only package."
+arch=(x86_64)
+url="http://www.flexibee.eu"
+license=(custom)
+depends=(
+  glibc
+  'java-environment=11'
+  fontconfig
+  libxrender
+  libxtst
+  ttf-dejavu
+  gtk3
+  libxi
+)
+source=("https://download.flexibee.eu/download/2026.3/${pkgver}/flexibee-client_${pkgver}_all.deb")
+sha256sums=('be009b2f36f628b8575e9a3a2ea339374a4e063db09cf6cbec2de5b44b7bf959')
+
+prepare() {
+  mkdir -p "flexibee-client-bin-$pkgver"
+  tar -vxzf data.tar.gz -C "./flexibee-client-bin-$pkgver"
+}
+
+package() {
+  cd "flexibee-client-bin-$pkgver"
+  install -d "$pkgdir/etc/flexibee"
+  install -d "$pkgdir/etc/default"
+  install -Dm644 ./etc/default/flexibee -t "$pkgdir/etc/default/"
+  install -d "$pkgdir/usr/bin"
+  install -Dm755 ./usr/bin/* -t "$pkgdir/usr/bin/"
+  install -d "$pkgdir/usr/share"
+  find ./usr/share/ -type d -exec install -d -m 755 {} "$pkgdir/{}" \;
+  find ./usr/share/ -type f -exec install -m 664 {} "$pkgdir/{}" \;
+}

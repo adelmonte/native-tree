@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-fudgeo
+pkgver=1.6.0
+pkgrel=1
+pkgdesc="OGC GeoPackage support via Python and SQLite"
+arch=(any)
+url="https://github.com/realiii/fudgeo"
+license=(MIT)
+depends=(python-bottleneck python-numpy)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("git+https://github.com/realiii/fudgeo.git#tag=v$pkgver")
+sha256sums=('f1473fcbc33d9454679ee157544141e5fcb7b6863b6cb1619a97f0d9f3b1d698')
+
+build() {
+  cd fudgeo
+  python -m build --no-isolation --wheel
+}
+
+package() {
+  cd fudgeo
+  python -m installer --destdir="$pkgdir" "dist/fudgeo-$pkgver"*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-fudgeo/"
+}

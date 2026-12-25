@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=jupyter-server-fileid
+pkgver=0.10.0
+pkgrel=1
+pkgdesc="A Jupyter Server extension providing an implementation of the File ID service"
+arch=(any)
+url="https://jupyter.org/"
+license=(BSD-3-Clause)
+depends=(
+  jupyter-server
+  python
+  python-click
+  python-jupyter-core
+  python-jupyter-events
+  python-tornado
+  python-traitlets
+)
+makedepends=(git python-build python-hatchling python-installer)
+source=("https://files.pythonhosted.org/packages/source/j/jupyter-server-fileid/jupyter_server_fileid-$pkgver.tar.gz")
+sha256sums=('1f505d8e651820e62ec4865397d2688f4fec174b472d039a5288d1c1ab857172')
+
+build() {
+  cd jupyter_server_fileid-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd jupyter_server_fileid-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

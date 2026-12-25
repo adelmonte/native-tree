@@ -1,0 +1,59 @@
+# Maintainer: adelmonte
+
+pkgname=r-ellmer
+pkgver=0.5.1
+pkgrel=1
+pkgdesc="Chat with Large Language Models"
+arch=(any)
+url="https://cran.r-project.org/package=ellmer"
+license=(MIT)
+depends=(
+  r
+  r-cli
+  'r-coro>=1.1.0'
+  r-glue
+  'r-httr2>=1.2.1'
+  r-jsonlite
+  'r-later>=1.4.0'
+  r-lifecycle
+  'r-promises>=1.3.1'
+  r-r6
+  'r-rlang>=1.1.0'
+  'r-s7>=0.2.0'
+  r-tibble
+  r-vctrs
+)
+makedepends=(gcc-fortran)
+optdepends=(
+  r-connectcreds
+  'r-curl>=6.0.1'
+  r-gargle
+  r-gitcreds
+  r-jose
+  r-knitr
+  r-magick
+  r-openssl
+  r-paws.common
+  r-png
+  r-rmarkdown
+  r-shiny
+  'r-shinychat>=0.2.0'
+  'r-testthat>=3.0.0'
+  'r-vcr>=2.0.0'
+  r-withr
+)
+source=("https://cran.r-project.org/src/contrib/ellmer_$pkgver.tar.gz")
+sha256sums=('5b6b2b3bdd90d3869a0cd56eda0b35842e20d4adf015282bfba14a81088dde0e')
+
+build() {
+  mkdir -p "$srcdir/build/"
+  R CMD INSTALL "ellmer_$pkgver.tar.gz" -l "$srcdir/build/"
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership "$srcdir/build/ellmer" "$pkgdir/usr/lib/R/library"
+  if [[ -f "$srcdir/build/ellmer/LICENSE" ]]; then
+    install -Dm644 "$srcdir/build/ellmer/LICENSE" "$pkgdir/usr/share/licenses/r-ellmer/LICENSE"
+  fi
+}

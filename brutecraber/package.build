@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=brutecraber
+pkgver=0.10.1
+pkgrel=1
+pkgdesc="Hash cracker"
+arch=(x86_64)
+url="https://github.com/Erikgavs/brutecraber"
+license=(GPL-3.0-only)
+depends=(glibc ocl-icd)
+makedepends=(git rust)
+source=("git+https://github.com/Erikgavs/brutecraber.git#commit=9f8b750d85d6b42f6d82396ff79d29d42eb804ce")
+sha256sums=('SKIP')
+
+prepare() {
+  cd brutecraber
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd brutecraber
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd brutecraber
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

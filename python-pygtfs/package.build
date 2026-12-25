@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-pygtfs
+pkgver=0.1.11
+pkgrel=1
+pkgdesc="Python module for GTFS"
+arch=(any)
+url="https://github.com/jarondl/pygtfs"
+license=(MIT)
+depends=(python python-docopt python-pytz python-sqlalchemy)
+makedepends=(python-setuptools python-setuptools-scm python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/p/pygtfs/pygtfs-$pkgver.tar.gz")
+sha256sums=('35a4868f304114ade6a8789b70a576810210a169fea996b2eca25ab23730c56e')
+
+build() {
+  cd pygtfs-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pygtfs-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

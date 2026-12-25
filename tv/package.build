@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=tv
+pkgver=0.7.0
+pkgrel=1
+pkgdesc="Format json into table view"
+arch=(x86_64)
+url="https://github.com/uzimaru0000/tv"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/uzimaru0000/tv.git#commit=e8e1202b96c40b4985c58b5aa2a713de0550354e")
+sha256sums=('SKIP')
+
+prepare() {
+  cd tv
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd tv
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd tv
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

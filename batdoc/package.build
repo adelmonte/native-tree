@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=batdoc
+pkgver=1.8.1
+pkgrel=1
+pkgdesc="cat(1) for doc, docx, xls, xlsx, pptx, pdf, and image files (OCR) -- renders to markdown with bat"
+arch=(x86_64)
+url="https://github.com/daemonp/batdoc"
+license=(MIT)
+depends=(gcc-libs glibc)
+makedepends=(cargo)
+source=("batdoc-$pkgver.tar.gz::https://github.com/daemonp/batdoc/archive/v$pkgver.tar.gz")
+b2sums=('b2fc43caee530bf6da0c7747e53441d7bbdbc725a16bd33b3272e30581a598b83676c927701f3b6d36ddfa205978c781147c6f3fa1e4d038c9e5e46cfe59d1f9')
+
+prepare() {
+  cd "batdoc-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "batdoc-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  cd "batdoc-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "batdoc-$pkgver"
+  install -Dm755 target/release/batdoc -t "$pkgdir/usr/bin/"
+  install -Dm644 target/man/batdoc.1 "$pkgdir/usr/share/man/man1/batdoc.1"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/batdoc/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/batdoc/README.md"
+}

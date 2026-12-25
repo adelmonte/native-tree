@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=setrixtui
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="Tetris Sand game in Ratatui"
+arch=(x86_64)
+url="https://github.com/Mjoyufull/setrixtui"
+license=(GPL-3.0)
+depends=(glibc libgcc)
+makedepends=(rust)
+source=("setrixtui-$pkgver.tgz::https://github.com/Mjoyufull/setrixtui/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('722e70fb1264ebe2185c0838a1a6b68051362441f27ee580e6682cbaec47dd2a')
+
+prepare() {
+  cd "Setrixtui-$pkgver/"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "Setrixtui-$pkgver/"
+  export CARGO_TARGET_DIR=target
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd "Setrixtui-$pkgver/"
+  install -Dm755 target/release/setrixtui "$pkgdir/usr/bin/setrixtui"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/setrixtui/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/setrixtui/LICENSE"
+}

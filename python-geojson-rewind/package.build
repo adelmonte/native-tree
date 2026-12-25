@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-geojson-rewind
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="🌍 A Python library for enforcing polygon ring winding order in GeoJSON"
+arch=(any)
+url="https://github.com/chris48s/geojson-rewind"
+license=(MIT)
+depends=(python-geojson)
+makedepends=(git python-setuptools python-poetry)
+source=("geojson-rewind-$pkgver.tar.gz::https://github.com/chris48s/geojson-rewind/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('1058d1ab0d35ce4231d87a773b777ee7b817817ed21a33c69c686447043f2a0f')
+
+build() {
+  cd "geojson-rewind-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "geojson-rewind-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/geojson-rewind"
+}

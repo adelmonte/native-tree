@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=gcan
+pkgver=1.1.1
+pkgrel=1
+pkgdesc="Analyze, filter, and prune Nix GC roots"
+arch=(x86_64)
+url="https://github.com/applicative-systems/gcan"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/applicative-systems/gcan.git#commit=ab8885e036bacf1047b11a6f82863a92e2bbb2d1")
+sha256sums=('SKIP')
+
+prepare() {
+  cd gcan
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd gcan
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd gcan
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

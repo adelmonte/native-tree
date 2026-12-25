@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=pdf-metadata-editor-bin
+pkgver=4.5.0
+pkgrel=1
+pkgdesc="A simple, cross-platform desktop application for viewing and editing PDF metadata"
+arch=(x86_64)
+url="https://github.com/zaro/pdf-metadata-editor"
+license=(MIT)
+depends=(
+  alsa-lib
+  gtk3
+  libx11
+  libxext
+  libxi
+  libxrender
+  libxtst
+  xdg-utils
+  hicolor-icon-theme
+)
+provides=(pdf-metadata-editor)
+conflicts=(pdf-metadata-editor)
+source=("https://github.com/zaro/pdf-metadata-editor/releases/download/v$pkgver/pdf-metadata-editor_$pkgver-1_amd64.deb")
+sha512sums=('739d432ab6fa2351502b257c226a1705847b6fc8604e75634fba6ed9427e8e08e3e1b1e094b91fdc723736844a3cc63cd5936d1c3ecb523ec0083032bf3a662c')
+
+package() {
+  bsdtar -xf data.tar.zst -C "$pkgdir"
+  install -d "$pkgdir/usr/bin"
+  ln -s '/opt/pdf-metadata-editor/bin/Pdf Metadata Editor' "$pkgdir/usr/bin/pdf-metadata-editor"
+  install -d "$pkgdir/usr/share/applications"
+  install -Dm644 \
+    "$pkgdir/opt/pdf-metadata-editor/lib/pdf-metadata-editor-Pdf_Metadata_Editor.desktop" \
+    "$pkgdir/usr/share/applications/pdf-metadata-editor.desktop"
+  install -d "$pkgdir/usr/share/pixmaps"
+  install -Dm644 "$pkgdir/opt/pdf-metadata-editor/lib/Pdf_Metadata_Editor.png" \
+    "$pkgdir/usr/share/pixmaps/pdf-metadata-editor.png"
+  sed -i 's|Exec=.*|Exec=/usr/bin/pdf-metadata-editor|' \
+    "$pkgdir/usr/share/applications/pdf-metadata-editor.desktop"
+  sed -i 's|Icon=.*|Icon=pdf-metadata-editor|' "$pkgdir/usr/share/applications/pdf-metadata-editor.desktop"
+  sed -i 's|Categories=.*|Categories=Office;|' "$pkgdir/usr/share/applications/pdf-metadata-editor.desktop"
+}

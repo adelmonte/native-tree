@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=chia-bin
+pkgver=2.7.6
+pkgrel=1
+pkgdesc="A new blockchain and smart transaction platform that is easier to use, more efficient, and secure. - Binary Release, Provides GUI"
+arch=(x86_64)
+url="https://www.chia.net/"
+license=(Apache)
+depends=(gtk3 libnotify nss libxtst xdg-utils python-atspi libdrm libxcb)
+optdepends=('cuda: GPU plotting and harvesting')
+provides=(chia chia-gui)
+conflicts=(chia chia-gui)
+options=('!strip')
+source=("https://github.com/Chia-Network/chia-blockchain/releases/download/${pkgver}/chia-blockchain_${pkgver}_amd64.deb")
+sha256sums=('c968647156f7bb413d9e74a62a7d65800f0b41c3c75e8d5efc01645e66175484')
+
+package() {
+  tar -xf data.tar.xz -C "$pkgdir"
+  rm -rf "$pkgdir/usr/share/doc"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/chia/resources/app.asar.unpacked/daemon/chia "$pkgdir/usr/bin/chia"
+  ln -s /opt/chia/chia-blockchain "$pkgdir/usr/bin/chiagui"
+}

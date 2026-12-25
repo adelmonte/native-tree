@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-zope-exceptions
+pkgver=6.1
+pkgrel=1
+pkgdesc="Generic exceptions and implementations for Zope"
+arch=(any)
+url="https://github.com/zopefoundation/zope.exceptions"
+license=(ZPL-2.1)
+depends=(python python-zope-interface)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/z/zope.exceptions/zope_exceptions-$pkgver.tar.gz")
+sha256sums=('fffd3c6995111051f4384ec77c5f40ca7a7ceb879c9c6c94bd98426bb59be3fc')
+
+build() {
+  cd zope_exceptions-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd zope_exceptions-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 COPYRIGHT.txt LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

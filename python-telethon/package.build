@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-telethon
+pkgver=1.46.0
+pkgrel=1
+pkgdesc="Full-featured Telegram client library for Python 3"
+arch=(any)
+url="https://telethon.dev"
+license=(MIT)
+depends=(python-pyaes python-rsa)
+makedepends=(python-hatchling python-build python-installer)
+optdepends=(
+  'python-cryptg: alternative crypto library'
+  'python-python-socks: socks proxy support'
+  'python-hachoir: parse media metadata for uploading'
+  'python-pillow: resize photos for uploading'
+  'python-isal: faster zlib and gzip compression'
+)
+source=("https://codeberg.org/Lonami/Telethon/archive/v$pkgver.tar.gz")
+sha256sums=('e305f926e5762e9a5bb1ec2c79c9ef8176015608a5ef97bb62661a98ade894ae')
+
+build() {
+  cd telethon
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd telethon
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-telethon/LICENSE"
+  chmod u=rwX,go=rX -R "$pkgdir"
+  rm -rf "$pkgdir/$(python -c 'import site; print(site.getsitepackages()[0])')/tests/"
+}

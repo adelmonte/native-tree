@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=natls
+pkgver=2.1.14
+pkgrel=1
+pkgdesc="'ls' replacement you never knew you needed"
+arch=(x86_64)
+url="https://github.com/willdoescode/nat"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/willdoescode/nat.git#commit=f328f4983fb542fcf7e4b480ef57b379f005d3eb")
+sha256sums=('SKIP')
+
+prepare() {
+  cd nat
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd nat
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd nat
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

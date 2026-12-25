@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-jaraco.collections
+pkgver=5.1.0
+pkgrel=1
+pkgdesc="Models and classes to supplement the stdlib 'collections' module."
+arch=(any)
+url="https://github.com/jaraco/jaraco.collections"
+license=(MIT)
+depends=(python python-jaraco.text)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools-scm
+  python-wheel
+  python-setuptools
+)
+conflicts=(python-jaraco)
+source=("https://files.pythonhosted.org/packages/source/j/jaraco.collections/jaraco_collections-$pkgver.tar.gz")
+sha256sums=('0e4829409d39ad18a40aa6754fee2767f4d9730c4ba66dc9df89f1d2756994c2')
+
+build() {
+  cd jaraco_collections-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd jaraco_collections-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

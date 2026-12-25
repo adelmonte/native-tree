@@ -1,0 +1,62 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=deepin-fcitx5configtool-plugin
+pkgver=6.1.0
+pkgrel=1
+pkgdesc='DDE Control Center plugin for Fcitx 5 configuration'
+arch=(x86_64)
+url="https://github.com/linuxdeepin/deepin-fcitx5configtool-plugin"
+license=('CC-BY-4.0' 'CC0-1.0' 'GPL-3.0-or-later')
+depends=(
+  'deepin-control-center'
+  'dtk6core'
+  'dtk6gui'
+  'dtk6widget'
+  'fcitx5'
+  'fcitx5-qt'
+  'glibc'
+  'icu'
+  'libgcc'
+  'libstdc++'
+  'polkit-qt6'
+  'qt6-base'
+  'qt6-declarative'
+  'systemd-libs'
+  'xkeyboard-config'
+)
+makedepends=(
+  'cmake'
+  'gettext'
+  'git'
+  'ninja'
+  'qt6-tools'
+)
+groups=('deepin')
+source=("git+https://github.com/linuxdeepin/deepin-fcitx5configtool-plugin.git#tag=$pkgver")
+sha512sums=('4a1e129c602b9c61d1ee1afeff029b681ecb6916d6fd167e1d190dcafa3ec075f621ab9907db079b5fa9a23f07ddce0b51402d99c62febdb7e5ee341e68b945d')
+
+prepare() {
+  cd deepin-fcitx5configtool-plugin
+  sed -i 's|/usr/bin/fcitx5-start|/usr/bin/fcitx5|' src/fcitx5helper/processmonitor.cpp
+
+  sed -i \
+    -e 's/set(CMAKE_CXX_STANDARD 17)/set(CMAKE_CXX_STANDARD 20)/' \
+    -e '/set(CMAKE_CXX_FLAGS "-g -Wall")/d' \
+    src/CMakeLists.txt \
+    src/dcc-fcitx5configtool/CMakeLists.txt \
+    src/dcc-fcitx5configtool-exec/CMakeLists.txt \
+    src/fcitx5helper/CMakeLists.txt
+}
+
+build() {
+  cmake -B build -S deepin-fcitx5configtool-plugin -GNinja \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCONFIGTOOL_EXEC_DIR=/usr/lib
+  ninja -C build
+}
+
+package() {
+  DESTDIR="$pkgdir" ninja -C build install
+}

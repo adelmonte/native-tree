@@ -9,11 +9,13 @@ license=('GPL-2.0-or-later' 'GPL-3.0-or-later' 'LGPL-2.0-or-later' 'LGPL-3.0-or-
          'GFDL-1.1-no-invariants-or-later')
 url="https://gitee.com/openkylin/kylin-burner"
 groups=('ukui')
+choices=('+doc: its documentation'
+         '+introspection: use from other languages, through GObject introspection')
 depends=('cairo' 'cdrtools' 'dconf' 'dvd+rw-tools' 'gdk-pixbuf2' 'glib2' 'glibc'
          'gst-plugins-base' 'gst-plugins-base-libs' 'gst-plugins-good' 'gstreamer' 'gtk3'
          'gvfs' 'hicolor-icon-theme' 'libburn' 'libcanberra' 'libice' 'libisofs' 'libnotify'
          'libsm' 'libxml2' 'pango' 'tinysparql' 'totem-pl-parser')
-makedepends=('git' 'glib2-devel' 'gobject-introspection' 'gtk-doc' 'intltool' 'yelp-tools')
+makedepends=('git' 'glib2-devel' $(pick introspection 'gobject-introspection') $(pick doc 'gtk-doc') 'intltool' 'yelp-tools')
 optdepends=('cdrdao: Alternative backend for copying and burning CDs'
             'dvdauthor: Video DVD creation'
             'libdvdcss: Reading encrypted video DVDs'
@@ -45,8 +47,8 @@ build() {
     --enable-cdrtools \
     --enable-libburnia \
     --enable-search \
-    --enable-introspection \
-    --enable-gtk-doc
+    $(pick introspection --enable-introspection --disable-introspection) \
+    $(pick doc --enable-gtk-doc --disable-gtk-doc)
   make
 }
 

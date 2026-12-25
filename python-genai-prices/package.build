@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=python-genai-prices
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Calculate prices for calling LLM inference APIs"
+arch=(any)
+url="https://github.com/pydantic/genai-prices"
+license=(MIT)
+depends=(python python-httpx2 python-pydantic)
+makedepends=(
+  git
+  python-build
+  python-hatchling
+  python-installer
+  python-uv-dynamic-versioning
+)
+optdepends=(
+  'python-pydantic-settings: command-line interface'
+  'python-rich: command-line interface'
+  'python-rich-argparse: command-line interface'
+)
+source=("https://files.pythonhosted.org/packages/source/g/genai-prices/genai_prices-$pkgver.tar.gz")
+sha256sums=('acf76956122ddb79c9e6a0fc4991955f79fe083b9cc4ba0f083b2af264744024')
+
+build() {
+  cd genai_prices-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd genai_prices-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

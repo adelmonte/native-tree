@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=joincap
+pkgver=0.11.0
+pkgrel=1
+pkgdesc="Merge multiple pcap files together, gracefully"
+arch=(x86_64)
+url="https://github.com/assafmo/joincap"
+license=(MIT)
+depends=(glibc libpcap)
+makedepends=(git go)
+source=("git+https://github.com/assafmo/joincap.git#commit=9ee7aaebd8e3c8586461a48181cd9dad31d1c7a1")
+sha256sums=('SKIP')
+
+prepare() {
+  cd joincap
+  go mod download -modcacherw
+}
+
+build() {
+  cd joincap
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd joincap
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

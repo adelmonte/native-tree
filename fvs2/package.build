@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=fvs2
+pkgver=0.11.0
+pkgrel=1
+pkgdesc="Standalone CLI for FVS v2"
+arch=(x86_64)
+url="https://github.com/fvs-lab/fvs2"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+source=(
+  "fvs2-$pkgver.tar.gz::https://github.com/fvs-lab/fvs2/archive/refs/tags/v$pkgver.tar.gz"
+  "core-0.1.3.tar.gz::https://github.com/fvs-lab/core/archive/refs/tags/v0.1.3.tar.gz"
+)
+sha256sums=(
+  '1dc0c1cf3343f7ef69f48f2f08bec31d4994f714f87a6c09f157be8e4144e7fa'
+  '070b9961fbb5b9ab8b51be4b8fe7c7c7119c97054be82cdd55889a68b2aacd59'
+)
+
+prepare() {
+  rm -f "$srcdir/core"
+  ln -s core-0.1.3 "$srcdir/core"
+  cd "$srcdir/fvs2-$pkgver"
+  go mod download -modcacherw
+  mkdir -p build
+}
+
+build() {
+  cd "fvs2-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  go build '-ldflags=-linkmode external' -o build/fvs2 ./cmd/fvs2
+}
+
+package() {
+  cd "fvs2-$pkgver"
+  install -Dm755 build/fvs2 "$pkgdir/usr/bin/fvs2"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/fvs2/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/fvs2/README.md"
+}

@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=falsec
+pkgver=0.1.9
+pkgrel=1
+pkgdesc="Interpreter and compiler for the FALSE language"
+arch=(x86_64)
+url="https://github.com/MixusMinimax/falsec"
+license=(MIT)
+depends=(gcc-libs glibc nasm binutils)
+makedepends=(cargo)
+source=("falsec-$pkgver.tar.gz::https://github.com/MixusMinimax/falsec/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('fd1c07218c1abf4d9b7f47f3bc91b7376f9df334f4f7ec678e4052e5fc5421d1314957ba02d66f65cbd0a558e04abdd900b39d9cfa6dd07b83722339b65c2ec2')
+
+prepare() {
+  cd "falsec-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "falsec-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "falsec-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "falsec-$pkgver"
+  install -Dm755 target/release/falsec -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/falsec/LICENSE"
+  install -Dm644 THIRD_PARTY_LICENSES "$pkgdir/usr/share/licenses/falsec/THIRD_PARTY_LICENSES"
+  install -Dm644 completion/falsec.bash "$pkgdir/usr/share/bash-completion/completions/falsec"
+  install -Dm644 completion/falsec.elv "$pkgdir/usr/share/elvish/lib/falsec.elv"
+  install -Dm644 completion/falsec.fish "$pkgdir/usr/share/fish/vendor_completions.d/falsec.fish"
+  install -Dm644 completion/falsec.zsh "$pkgdir/usr/share/zsh/site-functions/_falsec"
+}

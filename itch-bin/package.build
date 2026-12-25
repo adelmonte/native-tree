@@ -1,0 +1,61 @@
+# Maintainer: adelmonte
+
+pkgname=itch-bin
+pkgver=26.22.0
+pkgrel=1
+pkgdesc="🎮 The best way to play your itch.io games (binary release)"
+arch=(x86_64)
+url="https://github.com/itchio/itch"
+license=(MIT)
+depends=(
+  libglvnd-glx
+  alsa-lib
+  at-spi2-core
+  bash
+  cairo
+  dbus
+  expat
+  glib2
+  gtk3
+  libcups
+  libdrm
+  libx11
+  libxcb
+  libxcomposite
+  libxdamage
+  libxext
+  libxfixes
+  libxkbcommon
+  libxrandr
+  mesa
+  nspr
+  nss
+  pango
+)
+optdepends=('firejail: sandbox preference' 'wine: Windows games')
+provides=(itch)
+conflicts=(itch itch-setup)
+noextract=(itch-v26.22.0-linux-amd64.tar.gz)
+source=("https://github.com/itchio/itch/releases/download/v$pkgver/itch-v$pkgver-linux-amd64.tar.gz")
+sha256sums=('462408b2ef3dbebcd3c110040e0e58bd2ac8e12b0bd7995be87d393c6df0bda2')
+
+prepare() {
+  echo -e \
+    '[Desktop Entry]\nName=itch\nComment=The itch.io desktop app\nExec=/opt/itch/itch %U\nIcon=itch\nTerminal=false\nType=Application\nStartupWMClass=itch\nCategories=Game;
+MimeType=x-scheme-handler/itchio;x-scheme-handler/itch;' \
+    > itch.desktop
+  tar -xf "itch-v$pkgver-linux-amd64.tar.gz" --one-top-level="itch-$pkgver"
+}
+
+package() {
+  install -d "$pkgdir/opt/itch" "$pkgdir/usr/bin"
+  install -Dm644 itch.desktop -t "$pkgdir/usr/share/applications"
+  cd "itch-$pkgver"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/itch"
+  cd resources/app/src/static/images
+  install -Dm644 tray/itch.png -t "$pkgdir/usr/share/icons/hicolor/256x256/apps"
+  install -Dm644 window/itch/icon.png "$pkgdir/usr/share/icons/hicolor/128x128/apps/itch.png"
+  install -Dm644 window/itch/icon-32.png "$pkgdir/usr/share/icons/hicolor/32x32/apps/itch.png"
+  mv "$srcdir/itch-$pkgver/"* "$pkgdir/opt/itch"
+  ln -s /opt/itch/itch "$pkgdir/usr/bin"
+}

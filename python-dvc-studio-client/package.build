@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-dvc-studio-client
+pkgver=0.24.0
+pkgrel=1
+pkgdesc="Library to post data from DVC/DVCLive to Iterative Studio"
+arch=(any)
+url="https://github.com/treeverse/dvc-studio-client"
+license=(Apache-2.0)
+depends=(python python-dulwich python-gitpython python-requests python-voluptuous)
+makedepends=(python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/treeverse/dvc-studio-client.git#commit=f0cd16124cef2772e117cf35b4cf71bce128c089")
+sha256sums=('SKIP')
+
+build() {
+  cd dvc-studio-client
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd dvc-studio-client
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

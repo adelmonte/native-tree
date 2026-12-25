@@ -1,0 +1,57 @@
+# Maintainer: adelmonte
+
+pkgname=perl-test-roo
+pkgver=1.004
+pkgrel=1
+pkgdesc="Composable, reusable tests with roles and Moo"
+arch=(any)
+url="https://metacpan.org/release/DAGOLDEN/Test-Roo-1.004"
+license=(Apache-2.0)
+depends=(
+  'perl-moo>=1.000008'
+  perl-moox-types-mooselike
+  perl-strictures
+  perl-sub-install
+  perl-test-simple
+  'perl>=5.8.1'
+)
+makedepends=('perl-extutils-makemaker>=6.17')
+checkdepends=(
+  'perl-capture-tiny>=0.12'
+  perl-extutils-makemaker
+  perl-file-temp
+  perl-lib
+  perl-pathtools
+  perl-test-simple
+)
+optdepends=(
+  perl-bareword-filehandles
+  perl-cpan-meta
+  perl-indirect
+  perl-multidimensional
+)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/D/DA/DAGOLDEN/Test-Roo-$pkgver.tar.gz")
+sha256sums=('21129a3cecb507b00948e16cf15fcde5dc4db235aba84afd7f47d22013a9ded6')
+
+build() {
+  cd "Test-Roo-$pkgver"
+  unset PERL_MM_OPT PERL5LIB PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  perl Makefile.PL NO_PACKLIST=1 NO_PERLLOCAL=1
+  make
+}
+
+check() {
+  export PERL_MM_USE_DEFAULT=1
+  cd "Test-Roo-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  cd "Test-Roo-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+}

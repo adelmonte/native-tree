@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=syncthing-gtk
+pkgver=0.10.0
+pkgrel=1
+pkgdesc="GTK3 based GUI and notification area icon for Syncthing."
+arch=(any)
+url="https://github.com/syncthing-gtk/syncthing-gtk"
+license=(GPL2)
+depends=(
+  'syncthing>=2.0'
+  'gtk3>=3.12'
+  libnotify
+  python-bcrypt
+  python-cairo
+  python-dateutil
+  python-gobject
+  psmisc
+)
+makedepends=(python-setuptools git meson ninja)
+conflicts=(syncthing-gtk-git)
+source=("syncthing-gtk-$pkgver.tar.gz::https://github.com/syncthing-gtk/syncthing-gtk/archive/v$pkgver.tar.gz")
+sha256sums=('2ec7ff33d7d159f7edda2f381aba84cb50b0d11286f68eda318164c7fa6f9fad')
+
+build() {
+  buildbot-meson "$srcdir/build" "$srcdir/syncthing-gtk-$pkgver"
+  ninja -C "$srcdir/build"
+}
+
+package() {
+  DESTDIR="$pkgdir" ninja -C "$srcdir/build" install
+}

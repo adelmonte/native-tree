@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-diff-lcs
+pkgver=1.6.2
+pkgrel=1
+pkgdesc="Diff::LCS computes the difference between two Enumerable sequences using the McIlroy-Hunt longest common subsequence (LCS) algorithm"
+arch=(any)
+url="https://github.com/halostatue/diff-lcs"
+license=(MIT PerlArtistic GPL2)
+depends=(ruby)
+makedepends=(ruby-rdoc)
+options=('!emptydirs')
+source=("https://github.com/halostatue/diff-lcs/archive/v$pkgver/ruby-diff-lcs-$pkgver.tar.gz")
+b2sums=('f8276ad867e5a30f3f1cac446faec7cbe7eb67aa8e22b829db288859d50897f90c6fec57699e36524c21349c8f85c615bc8ca8141eeeb8d2f432d5b8165cf03a')
+
+build() {
+  cd diff-lcs-$pkgver
+  gem build diff-lcs.gemspec
+}
+
+package() {
+  cd diff-lcs-$pkgver
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin ./*.gem
+  rm "$pkgdir$gems/cache/"*.gem
+  install -Dm644 LICENCE.md -t "$pkgdir/usr/share/licenses/$pkgname"
+}

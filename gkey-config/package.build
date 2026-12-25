@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=gkey-config
+pkgver=1.11.0
+pkgrel=1
+pkgdesc="Configuration tool for the gaming keys of Logitech G keyboards (hid-lg-g15)"
+arch=(x86_64)
+url="https://github.com/Lordbooker/gkey-config"
+license=(GPL-2.0-only)
+depends=(qt6-base libevdev systemd-libs systemd)
+makedepends=(cmake qt6-tools)
+optdepends=(
+  'polkit: allow LED control from the configuration tool'
+  'qt6-wayland: native Wayland support'
+  'xdg-utils: open the profile and macro folders'
+  'qt6-translations: translated standard buttons in the configuration tool'
+)
+conflicts=(linux-g13-driver linux-g13-driver-git)
+source=("gkey-config-$pkgver.tar.gz::https://github.com/Lordbooker/gkey-config/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('8c6433974d7746994c3c802c1129535569bf2a7e3806b1c9befc59a771dab05f')
+
+build() {
+  cmake -S "gkey-config-$pkgver" -B build -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr \
+    -DBUILD_TESTS=OFF -DGKEY_VERSION="$pkgver"
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

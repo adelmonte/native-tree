@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=python-fast-simplification
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Fast quadric mesh simplification"
+arch=(x86_64)
+url="https://github.com/pyvista/fast-simplification"
+license=(MIT)
+depends=(glibc libgcc libstdc++ python python-numpy)
+makedepends=(
+  nanobind
+  python-build
+  python-installer
+  python-scikit-build-core
+  python-setuptools-scm
+  cmake
+)
+source=("https://files.pythonhosted.org/packages/source/f/fast-simplification/fast_simplification-$pkgver.tar.gz")
+sha256sums=('ed02ea6f4968ec98f963f2d3665dbafd0297ec12aea9e4d0a87c4b3c14d608a8')
+
+build() {
+  cmake -B build -S fast_simplification-$pkgver \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd fast_simplification-$pkgver
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

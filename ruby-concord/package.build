@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-concord
+pkgver=0.1.6
+pkgrel=1
+pkgdesc="Helper for object composition"
+arch=(any)
+url="https://github.com/mbj/concord"
+license=(MIT)
+depends=(ruby ruby-adamantium ruby-equalizer)
+makedepends=(rubygems ruby-rdoc)
+options=('!emptydirs')
+source=("https://github.com/mbj/concord/archive/v$pkgver.tar.gz")
+sha256sums=('755c0f4ff9b5e7895e7d06d50f50f235722ebc2f5a226bd21fa77204e17e5db8')
+
+build() {
+  cd "concord-$pkgver"
+  gem build concord.gemspec
+}
+
+package() {
+  cd "concord-$pkgver"
+  gem install --local --ignore-dependencies --no-user-install -i "$pkgdir/$(gem env gemdir)" -n \
+    "$pkgdir/usr/bin" "concord-$pkgver.gem"
+  rm -rf "$pkgdir/$(gem env gemdir)/cache"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ruby-concord/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ruby-concord/README.md"
+}

@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=perl-ical-parser
+pkgver=1.21
+pkgrel=1
+pkgdesc="Perl/CPAN Module iCal::Parser : Parse iCalendar files into a data structure"
+arch=(any)
+url="https://search.cpan.org/dist/iCal-Parser"
+license=(GPL PerlArtistic)
+depends=(
+  perl-freezethaw
+  perl-io-string
+  perl-datetime-format-ical
+  perl-text-vfile-asdata
+)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/R/RI/RIXED/iCal-Parser-$pkgver.tar.gz")
+sha256sums=('0d7939a644a8e67017ec7239d3d9604f3986bb9a4ff80be68fe7299ebfd2270c')
+
+build() {
+  cd iCal-Parser-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd iCal-Parser-$pkgver
+  make test
+}
+
+package() {
+  cd iCal-Parser-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

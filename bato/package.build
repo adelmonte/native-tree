@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=bato
+pkgver=0.3.1
+pkgrel=1
+pkgdesc="A program to send battery level notifications"
+arch=(x86_64)
+url="https://github.com/doums/bato"
+license=(MPL-2.0)
+depends=(glibc)
+makedepends=(rust cargo)
+source=("bato-$pkgver.tar.gz::https://github.com/doums/bato/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('d67851706442e7836d45e90d180d0d8a86cdde29f189d7550983cb14dbb571e9')
+
+prepare() {
+  cd "bato-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "bato-$pkgver"
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd "bato-$pkgver"
+  install -Dm755 "$srcdir/bato-$pkgver/target/release/bato" "$pkgdir/usr/bin/bato"
+  install -Dm644 "$srcdir/bato-$pkgver/bato.toml" "$pkgdir/usr/share/bato/bato.toml"
+}

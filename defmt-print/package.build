@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=defmt-print
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="Utility for decoding and printing defmt encoded logs to stdout"
+arch=(x86_64)
+url="https://defmt.ferrous-systems.com/"
+license=(Apache-2.0 MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/knurling-rs/defmt.git#commit=719491ca3529abd07205165b9b10e4d988552bc2")
+sha256sums=('SKIP')
+
+prepare() {
+  cd defmt
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd defmt
+  cargo build --release --locked --offline --bin defmt-print
+}
+
+package() {
+  cd defmt
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=perl-regexp-stringify
+pkgver=0.06
+pkgrel=1
+pkgdesc="Stringify a Regexp object"
+arch=(any)
+url="https://metacpan.org/release/Regexp-Stringify"
+license=(PerlArtistic GPL)
+depends=('perl>=5.10.1')
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/P/PE/PERLANCAR/Regexp-Stringify-$pkgver.tar.gz")
+sha512sums=('9bb186e52528306375e218b2dbd81c1a407cbbd83f6ab6a0028fcda7f731d5da9d8a651af70966ea5fa356481c8216971a5500a7acbee29743faa1d28d6003a7')
+
+build() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "$srcdir/Regexp-Stringify-$pkgver"
+  perl Makefile.PL
+  make
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Regexp-Stringify-$pkgver"
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=.
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=.
+  cd "Regexp-Stringify-$pkgver"
+  make install
+  find "$pkgdir" \( -name .packlist -o -name perllocal.pod \) -delete
+}

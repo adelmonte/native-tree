@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=sinit
+pkgver=1.1
+pkgrel=1
+pkgdesc="A simple suckless init"
+arch=(x86_64)
+url="https://core.suckless.org/sinit"
+license=(MIT)
+depends=(glibc)
+makedepends=(git)
+source=("sinit-$pkgver::git+https://git.suckless.org/sinit#tag=v$pkgver")
+b2sums=('266b800993c83c74bf8cd19ad124ee14d2653cf2bda77334756e7198180dc1e7d7f4053b6aafa515d4ac8510a3af4adce722ee6838a9a67bbf8bc85fb2fbe7e6')
+
+prepare() {
+  cd "sinit-$pkgver"
+  cp -f config.def.h config.h
+  sed -i 's|bin|usr/bin|g' config.h
+  sed -i 's/^\(CFLAGS\|LDFLAGS\)\s*= \(\S.*\)/\1 ?= \2/' config.mk
+  sed -i 's/\$(CC)\s*\$(LDFLAGS)/$(CC) $(CFLAGS) $(LDFLAGS)/' Makefile
+}
+
+build() {
+  cd "sinit-$pkgver"
+  make
+}
+
+package() {
+  cd "sinit-$pkgver"
+  make DESTDIR="$pkgdir" PREFIX=/usr install
+  install -Dm644 README "$pkgdir/usr/share/doc/sinit/README"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/sinit/LICENSE"
+}

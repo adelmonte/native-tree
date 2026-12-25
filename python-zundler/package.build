@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-zundler
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Bundle assets of distributed HTML docs into one self-contained HTML file"
+arch=(any)
+url="https://github.com/AdrianVollmer/Zundler"
+license=(MIT)
+depends=(python python-lxml python-magic python-sphinx)
+makedepends=(python-hatch-vcs python-hatchling git python-build python-installer)
+source=("git+https://github.com/AdrianVollmer/Zundler.git#commit=a17d6d8e91a462869b999e448d2ce443c88a97f6")
+sha256sums=('SKIP')
+
+build() {
+  cd Zundler
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd Zundler
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

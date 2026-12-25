@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=r-bsicons
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="Easily Work with 'Bootstrap' Icons"
+arch=(any)
+url="https://cran.r-project.org/package=bsicons"
+license=(MIT)
+depends=(r r-cli r-htmltools r-rlang)
+optdepends=(r-bslib r-processx r-testthat r-webshot2 r-withr)
+source=("https://cran.r-project.org/src/contrib/bsicons_$pkgver.tar.gz")
+b2sums=('62d5b626d3a5056e46e372c8b65900b74651a6ccdb4e0d2dbca3ec984e146319a56bf06a4049133a6e84e61c8e1b20de2d85e9bde84ae6b2b4e59fae94d2076f')
+
+build() {
+  mkdir -p "$srcdir/build"
+  R CMD INSTALL "bsicons_$pkgver.tar.gz" -l "$srcdir/build"
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/R/library"
+  cp -a --no-preserve=ownership "$srcdir/build/bsicons" "$pkgdir/usr/lib/R/library"
+  if [[ -f "$srcdir/build/bsicons/LICENSE" ]]; then
+    install -Dm644 "$srcdir/build/bsicons/LICENSE" "$pkgdir/usr/share/licenses/r-bsicons/LICENSE"
+  fi
+}

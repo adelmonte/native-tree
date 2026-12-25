@@ -8,6 +8,7 @@ pkgdesc='A multimedia framework based on the MPEG-4 Systems standard'
 arch=(x86_64)
 url=https://gpac.wp.imt.fr/
 license=(LGPL-2.1-only)
+choices=('x11: run on an X server too')
 depends=(
   alsa-lib
   curl
@@ -30,6 +31,7 @@ depends=(
   xvidcore
   xz
   zlib
+  $(pick x11 'libx11 libxext libxv')
 )
 makedepends=(git)
 optdepends=(
@@ -51,7 +53,7 @@ build() {
   export CFLAGS+=" -ffat-lto-objects"
   export CXXFLAGS+=" -ffat-lto-objects"
   cd gpac
-  ./configure --disable-x11 \
+  ./configure $(pick x11 '' --disable-x11) \
     --prefix=/usr \
     --mandir=/usr/share/man \
     --disable-oss-audio \

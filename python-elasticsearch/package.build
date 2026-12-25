@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-elasticsearch
+pkgver=9.5.1
+pkgrel=1
+pkgdesc="Official Python client for Elasticsearch"
+arch=(any)
+url="https://github.com/elastic/elasticsearch-py"
+license=(Apache-2.0)
+depends=(python python-dateutil python-elastic-transport python-typing_extensions)
+makedepends=(python-build python-hatchling python-installer python-wheel)
+optdepends=(
+  'python-aiohttp: support for asynchronous requests'
+  'python-numpy: support for Maximal Marginal Relevance (MMR) for search results'
+  'python-orjson: support for faster JSON serialization'
+  'python-pyarrow: support for Arrow deserialization'
+  'python-requests: support for synchronous requests'
+)
+source=("https://files.pythonhosted.org/packages/source/e/elasticsearch/elasticsearch-$pkgver.tar.gz")
+sha256sums=('98210cd96c256dd9936f58e1c762aba94da7db7d38d058bb0fbaf7e4b9567146')
+
+build() {
+  cd elasticsearch-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd elasticsearch-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE NOTICE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

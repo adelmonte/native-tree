@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-pgpy
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="Pretty Good Privacy for Python"
+arch=(any)
+url="https://github.com/SecurityInnovation/PGPy"
+license=(BSD-3-Clause)
+depends=(python python-cryptography python-pyasn1)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/p/PGPy/PGPy-$pkgver.tar.gz")
+sha256sums=('279c2e353f4c3a319f00bd9bd582456e420f8a3ac6de2b4e9731444746828383')
+
+build() {
+  cd PGPy-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd PGPy-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

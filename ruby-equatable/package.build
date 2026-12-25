@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-equatable
+pkgver=0.7.0
+pkgrel=1
+pkgdesc="Allows ruby objects to implement equality comparison"
+arch=(any)
+url="https://github.com/piotrmurach/equatable"
+license=(MIT)
+depends=(ruby)
+makedepends=(rubygems ruby-rdoc)
+options=('!emptydirs')
+source=("https://github.com/piotrmurach/equatable/archive/v$pkgver.tar.gz")
+sha256sums=('718b741565eb6d7ba75603cff9b3cf774e58398158596deefbb57fb9b14c0607')
+
+build() {
+  cd "equatable-$pkgver"
+  gem build equatable.gemspec
+}
+
+package() {
+  cd "equatable-$pkgver"
+  gem install --local --ignore-dependencies --no-user-install -i "$pkgdir/$(gem env gemdir)" -n \
+    "$pkgdir/usr/bin" "equatable-$pkgver.gem"
+  rm -rf "$pkgdir/$(gem env gemdir)/cache"
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/ruby-equatable/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ruby-equatable/README.md"
+}

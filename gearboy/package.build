@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=gearboy
+pkgver=3.8.24
+pkgrel=1
+pkgdesc="Game Boy / Gameboy Color emulator"
+arch=(x86_64)
+url="https://github.com/drhelius/Gearboy"
+license=(GPL3)
+depends=(sdl3)
+source=(
+  "https://github.com/drhelius/Gearboy/archive/refs/tags/$pkgver.tar.gz"
+  "gearboy.desktop"
+)
+sha256sums=(
+  '20c3d6406d2600f423e69abc50f9ebff28500c68f57df8a47b7c900c60ca2a63'
+  '2508710d17e920a5d179c3c4ac737e240aec766eb8d63347f11eda00d7123de9'
+)
+
+build() {
+  cd "Gearboy-$pkgver/platforms/linux"
+  make
+}
+
+package() {
+  cd "Gearboy-$pkgver"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/gearboy/LICENSE"
+  cd platforms
+  install -d "$pkgdir/opt/gearboy"
+  install -Dm755 linux/gearboy "$pkgdir/opt/gearboy"
+  install -Dm644 shared/gamecontrollerdb.txt "$pkgdir/opt/gearboy"
+  install -Dm644 macos/image.png "$pkgdir/usr/share/pixmaps/gearboy.png"
+  install -d "$pkgdir/opt/gearboy/shaders"
+  install -Dm644 shared/desktop/shaders/* -t "$pkgdir/opt/gearboy/shaders"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/gearboy/gearboy "$pkgdir/usr/bin/gearboy"
+  install -Dm644 "$srcdir/gearboy.desktop" "$pkgdir/usr/share/applications/gearboy.desktop"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=hashi-up
+pkgver=0.16.0
+pkgrel=1
+pkgdesc="Lightweight utility to install HashiCorp Consul, Nomad, or Vault on any remote Linux host"
+arch=(x86_64)
+url="https://github.com/jsiebens/hashi-up"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/jsiebens/hashi-up.git#commit=b062f5d9d4040b591f733a9e58e8977faad1ae88")
+sha256sums=('SKIP')
+
+prepare() {
+  cd hashi-up
+  go mod download -modcacherw
+}
+
+build() {
+  cd hashi-up
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd hashi-up
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

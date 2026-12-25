@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-schemdraw
+pkgver=0.23
+pkgrel=1
+pkgdesc="Electrical circuit schematic drawing"
+arch=(any)
+url="https://schemdraw.readthedocs.io"
+license=(MIT)
+depends=(python)
+makedepends=(git python-build python-installer python-wheel python-setuptools)
+optdepends=(
+  'python-matplotlib: for matplotlib backend'
+  'python-ziafont: for svg backend'
+  'python-ziamath: for svg backend'
+  'python-latex2mathml: for svg backend'
+)
+source=("https://files.pythonhosted.org/packages/source/s/schemdraw/schemdraw-$pkgver.tar.gz")
+sha256sums=('e71afd5ec84edfd9b707331c5bcb49ed7133af85bd17dae461de3fc260b0132f')
+
+build() {
+  cd schemdraw-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd schemdraw-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

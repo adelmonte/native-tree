@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=spitter
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="Self-documenting Cartesia speech CLI with websocket sessions"
+arch=(any)
+url="https://github.com/decent-tools-for-thought/spitter"
+license=(MIT)
+depends=(python ffmpeg)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=(
+  'pipewire: provide wpctl for audio sink inspection'
+  'libpulse: provide pactl for audio sink inspection fallback'
+)
+source=("spitter-$pkgver.tar.gz::https://github.com/decent-tools-for-thought/spitter/releases/download/v$pkgver/spitter-$pkgver.tar.gz")
+sha256sums=('c7bfc6ed68256f43e35c33f14c392aeca9e10da0cb18a735ba1c9af153b2aa18')
+
+build() {
+  cd "spitter-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "spitter-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/spitter/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/spitter/LICENSE"
+}

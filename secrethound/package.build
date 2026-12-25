@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=secrethound
+pkgver=1.3.3
+pkgrel=1
+pkgdesc="CLI tool designed to find secrets in JavaScript files, web pages, and other text sources"
+arch=(x86_64)
+url="https://github.com/rafabd1/SecretHound"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/rafabd1/SecretHound.git#commit=cb9f0ba810c626231bb4c854a60f5598d03c4bec")
+sha256sums=('SKIP')
+
+prepare() {
+  cd SecretHound
+  go mod download -modcacherw
+}
+
+build() {
+  cd SecretHound
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./...
+}
+
+package() {
+  cd SecretHound
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

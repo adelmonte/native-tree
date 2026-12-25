@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=ntfsprogs-plus
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="NTFS filesystem utilities."
+arch=(x86_64)
+url="https://github.com/ntfsprogs-plus/ntfsprogs-plus"
+license=(GPL-2.0-or-later LGPL-2.0-or-later)
+depends=(util-linux-libs hwinfo)
+makedepends=(libgcrypt)
+provides=(ntfsprogs ntfs-3g)
+conflicts=(ntfsprogs ntfs-3g ntfsprogs-plus-git)
+source=("ntfsprogs-plus.tar.gz::https://api.github.com/repos/ntfsprogs-plus/ntfsprogs-plus/tarball/refs/tags/$pkgver")
+sha256sums=('28f24aa673a81bf84d339cd0842dc7afd571bfa5345b6554fe3760ed6a71e343')
+
+prepare() {
+  rm -rf "$srcdir/ntfsprogs-plus.tar.gz" "$srcdir/ntfsprogs-plus"
+  mv "$srcdir/ntfsprogs-plus-"* "$srcdir/ntfsprogs-plus"
+  cd "$srcdir/ntfsprogs-plus"
+  ./autogen.sh
+}
+
+build() {
+  cd ntfsprogs-plus
+  ./configure --prefix=/usr --sbin=/usr/bin --includedir=/usr/include/ntfsprogs-plus \
+    --mandir=/usr/share/man --disable-ldconfig --enable-xattr-mappings --enable-posix-acls
+  make
+}
+
+package() {
+  cd ntfsprogs-plus
+  make DESTDIR="$pkgdir" rootbindir=/usr/bin rootsbindir=/usr/bin rootlibdir=/usr/lib install
+  install -d "$pkgdir/usr/share/licenses/ntfsprogs-plus"
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/ntfsprogs-plus/LICENSE"
+}

@@ -1,0 +1,63 @@
+# Maintainer: adelmonte
+
+pkgname=mongodb-compass-readonly-beta-bin
+pkgver=1.49.11.beta.1
+pkgrel=1
+pkgdesc="The official GUI for MongoDB - Readonly Edition - beta version - binary version"
+arch=(x86_64)
+url="https://www.mongodb.com/products/compass"
+license=(SSPL-1.0)
+depends=(
+  c-ares
+  dav1d
+  flac
+  fontconfig
+  freetype2
+  gcc-libs
+  glibc
+  gtk3
+  harfbuzz
+  icu
+  libdrm
+  libevent
+  libffi
+  libjpeg-turbo
+  libpng
+  libpulse
+  libwebp
+  libxml2
+  libxslt
+  minizip
+  nss
+  opus
+  zlib
+  krb5
+  libsecret
+)
+optdepends=(org.freedesktop.secrets)
+provides=('mongodb-compass-readonly-beta=1.49.11.beta.1')
+conflicts=(mongodb-compass-readonly-beta)
+source=("mongodb-compass-readonly-beta-bin-$pkgver.rpm::https://downloads.mongodb.com/compass/beta/mongodb-compass-readonly-beta-1.49.11-beta.1.x86_64.rpm")
+b2sums=('c81866f4fd8451bf8a066fe2cff54f223c96c94011506604e212da8f22d67472607d3af09147332e8fe3d6379dd3f3ded2c36ba3498727bacb009858f44a5b98')
+
+package() {
+  install -d "$pkgdir/usr/lib/"
+  cp -r usr/lib/mongodb-compass-readonly-beta/ "$pkgdir/usr/lib/mongodb-compass-readonly-beta/"
+  find "$pkgdir" -type d -exec chmod 755 {} +
+  find "$pkgdir" -type f -exec chmod 644 {} +
+  chmod +x "$pkgdir/usr/lib/mongodb-compass-readonly-beta/chrome_crashpad_handler"
+  chmod +x "$pkgdir/usr/lib/mongodb-compass-readonly-beta/chrome-sandbox"
+  chmod +x "$pkgdir/usr/lib/mongodb-compass-readonly-beta/MongoDB Compass Readonly Beta"
+  install -d "$pkgdir/usr/bin/"
+  ln -sf '/usr/lib/mongodb-compass-readonly-beta/MongoDB Compass Readonly Beta' \
+    "$pkgdir/usr/bin/mongodb-compass-readonly-beta"
+  install -Dm644 usr/share/applications/mongodb-compass-readonly-beta.desktop \
+    "$pkgdir/usr/share/applications/mongodb-compass-readonly-beta.desktop"
+  install -Dm644 usr/share/pixmaps/mongodb-compass-readonly-beta.png \
+    "$pkgdir/usr/share/pixmaps/mongodb-compass-readonly-beta.png"
+  install -d "$pkgdir/usr/share/licenses/mongodb-compass-readonly-beta-bin/"
+  ln -sf /usr/lib/mongodb-compass-readonly-beta/LICENSE \
+    "$pkgdir/usr/share/licenses/mongodb-compass-readonly-beta-bin/SSPL-1.0"
+  ln -sf /usr/lib/mongodb-compass-readonly-beta/LICENSES.chromium.html \
+    "$pkgdir/usr/share/licenses/mongodb-compass-readonly-beta-bin/LICENSES.chromium.html"
+}

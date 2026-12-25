@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=oranda
+pkgver=0.6.3
+pkgrel=1
+pkgdesc="generate beautiful landing pages for your projects"
+arch=(x86_64)
+url="https://github.com/axodotdev/oranda"
+license=(APACHE MIT)
+depends=(gcc-libs oniguruma tailwindcss)
+makedepends=(cargo)
+source=("oranda-$pkgver.tar.gz::https://github.com/axodotdev/oranda/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('de22d327b1f5ea674d16c50a7472d827c7f7a834bee747e1d15a4f82d3e6a42535c64657dac933035e46b3757785ee6f18fdd2f85c0caa6c16b80d10e322c967')
+
+prepare() {
+  cd "oranda-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "oranda-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export RUSTONIG_SYSTEM_LIBONIG=yes
+  export ORANDA_USE_TAILWIND_BINARY=true
+  cargo build --frozen --profile dist --all-features
+}
+
+package() {
+  cd "oranda-$pkgver"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/oranda"
+  install -Dm644 LICENSE-APACHE -t "$pkgdir/usr/share/licenses/oranda"
+  install -Dm644 LICENSE-MIT -t "$pkgdir/usr/share/licenses/oranda"
+  install -Dm755 target/dist/oranda -t "$pkgdir/usr/bin"
+}

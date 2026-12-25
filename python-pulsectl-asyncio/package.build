@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-pulsectl-asyncio
+pkgver=1.3.2
+pkgrel=1
+pkgdesc="Asyncio frontend for pulsectl, a Python bindings library for PulseAudio (libpulse)"
+arch=(any)
+url="https://github.com/mhthies/pulsectl-asyncio"
+license=(MIT)
+depends=('python>=3.6' 'python-pulsectl>=1:23.5.0' 'python-pulsectl<=1:24.12.0')
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("pulsectl-asyncio_$pkgver.tgz::https://github.com/mhthies/pulsectl-asyncio/archive/refs/tags/v$pkgver.tar.gz")
+sha512sums=('ffc553f855b7c9946f7a45f93d42db5b70adb1a64018b36352750cc942640129be030c97960ee9dc503127014bdeda4c56d4a5a55258a1b20391013efc5ebb57')
+
+build() {
+  cd "pulsectl-asyncio-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "pulsectl-asyncio-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-pulsectl-asyncio/LICENSE"
+}

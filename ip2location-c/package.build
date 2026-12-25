@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=ip2location-c
+pkgver=8.7.1
+pkgrel=1
+pkgdesc="Library to look up locations of host names and IP addresses"
+arch=(x86_64)
+url="https://www.ip2location.com/developers/c"
+license=(GPL-3.0-or-later LGPL-3.0-or-later)
+depends=(glibc)
+makedepends=(git autoconf automake libtool)
+source=("git+https://github.com/ip2location/IP2Location-C-Library.git#commit=3ad5935abd6b48d2e74f851ebba90585cb348b25")
+sha256sums=('SKIP')
+
+build() {
+  cd IP2Location-C-Library
+  autoreconf -fi
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd IP2Location-C-Library
+  make DESTDIR="$pkgdir" install
+}

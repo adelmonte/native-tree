@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-pentapy
+pkgver=1.4.1
+pkgrel=1
+pkgdesc="A Python toolbox for pentadiagonal linear systems"
+arch=(x86_64)
+url="https://github.com/GeoStat-Framework/pentapy"
+license=(MIT)
+depends=(python python-numpy)
+makedepends=(
+  cython
+  python-setuptools
+  python-setuptools-scm
+  git
+  python-build
+  python-installer
+)
+source=("git+https://github.com/GeoStat-Framework/pentapy.git#commit=72f2b3bfc5cab0a9dda318a4785094c173135d04")
+sha256sums=('SKIP')
+
+build() {
+  cd pentapy
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pentapy
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

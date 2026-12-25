@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=sleek
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="CLI tool for formatting SQL"
+arch=(x86_64)
+url="https://github.com/nrempel/sleek"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/nrempel/sleek.git#commit=1923b0618fd64f5aaab54dd2c3f6e94b72094104")
+sha256sums=('SKIP')
+
+prepare() {
+  cd sleek
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd sleek
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd sleek
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

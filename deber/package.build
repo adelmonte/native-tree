@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=deber
+pkgver=1.5.2
+pkgrel=1
+pkgdesc="Debian packaging with Docker"
+arch=(x86_64)
+url="https://github.com/dpvpro/deber"
+license=(MIT)
+depends=(docker)
+makedepends=(go)
+source=("deber-$pkgver.tar.gz::https://github.com/dpvpro/deber/archive/v$pkgver.tar.gz")
+sha256sums=('324353595f65483752e7aac4f7210b04e514beb5de4e30de17d9111dcc7e57ef')
+
+prepare() {
+  cd "deber-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "deber-$pkgver"
+  go build -buildmode=pie
+}
+
+package() {
+  cd "deber-$pkgver"
+  install -Dm755 deber "$pkgdir/usr/bin/deber"
+  install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/deber/LICENSE"
+}

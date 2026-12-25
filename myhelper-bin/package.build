@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=myhelper-bin
+pkgver=0.0.1
+pkgrel=1
+pkgdesc="🔥跨平台桌面效率工具 - 支持可上传、下载的插件市场"
+arch=(x86_64)
+url="https://github.com/MyHelperHub/MyHelper"
+license=(GPL-3.0)
+depends=(webkit2gtk-4.1)
+provides=(myhelper)
+conflicts=(myhelper)
+source=(
+  "LICENSE::https://raw.githubusercontent.com/MyHelperHub/MyHelper/refs/heads/main/LICENSE"
+  "myhelper-${pkgver}_amd64.deb::https://github.com/MyHelperHub/MyHelper/releases/download/v${pkgver}/myhelper_${pkgver}_amd64.deb"
+)
+sha256sums=(
+  '3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986'
+  '413213557351437fe9db4a93f1d0229f6cff3cdb320495b0bb657473ef129838'
+)
+
+build() {
+  mkdir -p build/
+  bsdtar -xf data.tar.gz -C build/
+}
+
+package() {
+  install -Dm755 "$srcdir/build/usr/bin/"* -t "$pkgdir/usr/bin/"
+  install -Dm644 "$srcdir/build/usr/share/applications/"*.desktop -t "$pkgdir/usr/share/applications"
+  cd "$srcdir/build/"
+  find usr/share/icons -type f -exec install -Dm644 {} "$pkgdir/{}" \;
+  install -Dm644 "$srcdir/LICENSE" -t "$pkgdir/usr/share/licenses/myhelper-bin"
+}

@@ -1,0 +1,60 @@
+# Maintainer: adelmonte
+
+pkgname=wayvr
+pkgver=26.12.0
+pkgrel=1
+pkgdesc="Your way to enjoy VR on Linux! Access your Wayland/X11 desktop from SteamVR/Monado (OpenVR+OpenXR support)"
+arch=(x86_64)
+url="https://github.com/wayvr-org/wayvr"
+license=(GPL-3.0-or-later)
+depends=(
+  glibc
+  libxkbcommon
+  libxkbcommon-x11
+  hicolor-icon-theme
+  libx11
+  libstdc++
+  libxcb
+  openssl
+  libxext
+  libxrandr
+  libgcc
+  dbus
+  libpipewire
+  libinput
+  alsa-lib
+  openxr
+  openvr
+  dav1d
+  xwayland-satellite
+)
+makedepends=(git cargo python3 cmake clang shaderc vulkan-headers)
+options=('!lto')
+source=("wayvr-$pkgver.tar.gz::https://github.com/wayvr-org/wayvr/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('934df197f9b4a4410da0db1e5a64b71502ef20625f113ac66d611c58fed9c1c9')
+
+prepare() {
+  cd "wayvr-$pkgver"
+  cd wayvr
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+  cd ../wayvrctl
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "wayvr-$pkgver"
+  cd wayvr
+  cargo build --frozen --release --all-features
+  cd ../wayvrctl
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd "wayvr-$pkgver"
+  install -Dm755 target/release/wayvr -t "$pkgdir/usr/bin/"
+  install -Dm755 target/release/wayvrctl -t "$pkgdir/usr/bin/"
+  cd wayvr
+  install -Dm644 wayvr.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm644 wayvr.png -t "$pkgdir/usr/share/icons/hicolor/128x128/apps/"
+  install -Dm644 wayvr.svg -t "$pkgdir/usr/share/icons/hicolor/scalable/apps/"
+}

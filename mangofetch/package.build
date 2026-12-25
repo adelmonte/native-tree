@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=mangofetch
+pkgver=0.8.2
+pkgrel=1
+pkgdesc="Tool for fetch everythin' in internet"
+arch=(x86_64)
+url="https://github.com/julesklord/mangofetch"
+license=(GPL-3.0)
+depends=(glibc libgcc xz)
+makedepends=(rust cargo)
+options=('!strip')
+source=("mangofetch-$pkgver.tgz::https://github.com/julesklord/mangofetch/archive/v$pkgver.tar.gz")
+sha256sums=('81839622718c0759637bed0906bf2ed20bb0731c574989292d9e2299a3852e78')
+
+prepare() {
+  cd "mangofetch-$pkgver"
+  cargo fetch --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "mangofetch-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --offline --release -p mangofetch
+}
+
+package() {
+  cd "mangofetch-$pkgver"
+  install -Dm755 target/release/mangofetch "$pkgdir/usr/bin/mangofetch"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/mangofetch/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/mangofetch/LICENSE"
+}

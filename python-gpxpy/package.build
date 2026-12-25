@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-gpxpy
+pkgver=1.6.2
+pkgrel=1
+pkgdesc="Python GPX (GPS eXchange format) file parser"
+arch=(any)
+url="https://github.com/tkrajina/gpxpy"
+license=(Apache-2.0)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=('python-lxml: faster XML parsing')
+source=("https://files.pythonhosted.org/packages/source/g/gpxpy/gpxpy-$pkgver.tar.gz")
+sha256sums=('a72c484b97ec42b80834353b029cc8ee1b79f0ffca1179b2210bb3baf26c01ae')
+
+build() {
+  cd gpxpy-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd gpxpy-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt NOTICE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

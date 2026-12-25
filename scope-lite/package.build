@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=scope-lite
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Migration path to C++ library extensions scope_exit, scope_fail, scope_success, unique_resource"
+arch=(x86_64)
+url="https://github.com/nonstd-lite/scope-lite"
+license=(BSL-1.0)
+depends=(glibc)
+makedepends=(cmake git)
+source=("git+https://github.com/nonstd-lite/scope-lite.git#commit=7ed8b06326671154335d72dcc2840c1ed9707df9")
+sha256sums=('SKIP')
+
+build() {
+  cmake -B build -S scope-lite \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

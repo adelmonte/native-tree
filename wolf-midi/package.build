@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=wolf-midi
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="A lightweight library for parsing MIDI"
+arch=(x86_64)
+url="https://github.com/wolfgitpr/wolf-midi"
+license=(Apache-2.0)
+makedepends=(cmake ninja)
+source=("wolf-midi-$pkgver.tar.gz::https://github.com/wolfgitpr/wolf-midi/archive/refs/tags/$pkgver.tar.gz")
+sha512sums=('6359707d2631bd2e6e3f2e34b6ca1da3718a312c09968323b1598e83085beae8417d0c8d465ce50550af6843c9c5f060f799ef6d5a78a013a08cfbaa84506cff')
+
+prepare() {
+  cd "wolf-midi-$pkgver"
+  cmake -Bbuild -GNinja -DCMAKE_INSTALL_PREFIX=/usr -DWOLF_MIDI_BUILD_STATIC=OFF -DWOLF_MIDI_BUILD_TESTS=OFF
+}
+
+build() {
+  cd "wolf-midi-$pkgver"
+  cmake --build build
+}
+
+package() {
+  cd "wolf-midi-$pkgver"
+  DESTDIR="$pkgdir" cmake --install build
+}

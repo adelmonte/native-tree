@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=textimg
+pkgver=3.2.4
+pkgrel=1
+pkgdesc="Command to convert from color text (ANSI or 256) to image."
+arch=(x86_64)
+url="https://github.com/jiro4989/textimg"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+optdepends=('noto-fonts-cjk: Default font used in linux')
+source=("textimg-$pkgver.tar.gz::https://github.com/jiro4989/textimg/archive/v$pkgver.tar.gz")
+sha256sums=('d4260c56b17dba718693cffd06e38195607e354fd1d6ef790384732dc1c3ffbe')
+
+prepare() {
+  cd "textimg-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "textimg-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  go build -ldflags -linkmode=external
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  cd "textimg-$pkgver"
+  go test -cover ./...
+}
+
+package() {
+  cd "textimg-$pkgver"
+  install -Dm755 textimg "$pkgdir/usr/bin/textimg"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/textimg/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/textimg/README.md"
+  install -d "$pkgdir/usr/share/doc/textimg/docs"
+  install -Dm644 docs/* -t "$pkgdir/usr/share/doc/textimg/docs/"
+  install -Dm644 completions/bash/textimg "$pkgdir/usr/share/bash-completion/completions/textimg"
+  install -Dm644 completions/zsh/_textimg "$pkgdir/usr/share/zsh/site-functions/_textimg"
+}

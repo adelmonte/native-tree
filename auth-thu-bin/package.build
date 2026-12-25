@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=auth-thu-bin
+pkgver=2.4.0
+pkgrel=1
+pkgdesc="A commandline Tunet (auth4/6.tsinghua.edu.cn, Tsinghua-IPv4) authentication tool"
+arch=(x86_64)
+url="https://github.com/z4yx/GoAuthing"
+license=(GPL-3.0-only)
+provides=(auth-thu)
+conflicts=(auth-thu)
+source=(
+  "auth-thu-bin-$pkgver::https://github.com/z4yx/GoAuthing/releases/download/v$pkgver/auth-thu.linux.x86_64"
+  "https://github.com/z4yx/GoAuthing/archive/v$pkgver.tar.gz"
+)
+sha256sums=(
+  'e016433751bf0b0a59658486c0b1c67aa1152e55f2f1aaca3947d3aae771870f'
+  'bd05ebe3849eec1318f4a37e5042538a5c71b1ea3baad92e52a38967fc4fd650'
+)
+
+package() {
+  install -Dm755 "auth-thu-bin-$pkgver" "$pkgdir/usr/bin/auth-thu"
+  cd "GoAuthing-$pkgver/docs/systemd"
+  sed -i 's|/usr/local/bin/auth-thu|/usr/bin/auth-thu|g' ./*/*.service
+  install -Dm644 user/*.service -t "$pkgdir/usr/lib/systemd/user"
+  install -Dm644 system/*.service -t "$pkgdir/usr/lib/systemd/system"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=tmuxp
+pkgver=1.84.0
+pkgrel=1
+pkgdesc="Tmux session manager built on libtmux"
+arch=(any)
+url="https://tmuxp.git-pull.com/en/latest/"
+license=(MIT)
+depends=(python python-colorama python-libtmux python-pyyaml python-typing_extensions)
+makedepends=(python-build python-installer python-hatchling python-shtab python-wheel)
+optdepends=(
+  'python-shtab: for workspace completion and import'
+  'ipython: for alternative CLI'
+  'python-prompt_toolkit: for alternative CLI'
+  'bpython: for alternative CLI'
+)
+source=("https://files.pythonhosted.org/packages/source/t/tmuxp/tmuxp-$pkgver.tar.gz")
+sha256sums=('eae5eb933e109d829f9f07a6eba10dba3a17e6387da3fe5dce329b5a5b021e83')
+
+build() {
+  cd tmuxp-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd tmuxp-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 docs/_static/img/tmuxp.svg "$pkgdir"/usr/share/icons/hicolor/scalable/apps/tmuxp.svg
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

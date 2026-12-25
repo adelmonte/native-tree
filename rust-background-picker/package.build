@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=rust-background-picker
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="A Rust crate for allowing a user to select a background from a directory tree"
+arch=(x86_64)
+url="https://crates.io/crates/background_picker"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(rust cargo)
+source=("rust-background-picker-$pkgver.tar.gz::https://crates.io/api/v1/crates/background-picker/$pkgver/download")
+sha256sums=('ff3aac44fcff622653166e6b96dd1d1cb8233c0bc79f74b79a3c578fc0473257')
+
+prepare() {
+  cd "background-picker-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "background-picker-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "background-picker-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "background-picker-$pkgver"
+  if [[ -f target/release/background-picker ]]; then
+    install -Dm755 target/release/background-picker -t "$pkgdir/usr/bin/"
+  fi
+  install -Dm644 target/release/deps/libbackground_picker-*.rlib -t \
+    "$pkgdir/usr/lib/rustlib/x86_64-unknown-linux-gnu/lib/"
+  install -Dm644 LICENSE* -t "$pkgdir/usr/share/licenses/rust-background-picker/"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/rust-background-picker/README.md"
+}

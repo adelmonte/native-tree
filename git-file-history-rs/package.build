@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=git-file-history-rs
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="TUI for browsing the Git history of a single file"
+arch=(x86_64)
+url="https://gitlab.com/wykwit/git-file-history"
+license=(MIT)
+depends=(git)
+makedepends=(cargo rust)
+provides=(git-file-history)
+source=("git-file-history-$pkgver.tar.gz::https://gitlab.com/wykwit/git-file-history/-/archive/v$pkgver/git-file-history-v$pkgver.tar.gz")
+sha256sums=('fc81be3acec8f3d3acc52c112ef4fb2b46f17ef79bc26dfad96e93eae46c1bab')
+
+prepare() {
+  cd "git-file-history-v$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "git-file-history-v$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --release --frozen --all-features
+}
+
+package() {
+  export CARGO_TARGET_DIR=target
+  cd "git-file-history-v$pkgver"
+  install -Dm755 target/release/git-file-history -t "$pkgdir/usr/bin/"
+  install -Dm644 ./LICENSE.txt -t "$pkgdir/usr/share/licenses/git-file-history-rs"
+  install -Dm644 ./README.md -t "$pkgdir/usr/share/doc/git-file-history-rs"
+}

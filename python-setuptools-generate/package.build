@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-setuptools-generate
+pkgver=0.0.6
+pkgrel=1
+pkgdesc="Generate shell completions and man page when building a python package"
+arch=(any)
+url="https://github.com/Freed-Wu/setuptools-generate"
+license=(GPL-3.0-only)
+depends=(python python-click help2man python-markdown-it-py python-shtab)
+makedepends=(python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/Freed-Wu/setuptools-generate.git#commit=eceea566011e3b083f05d550209cf2e2115912fd")
+sha256sums=('SKIP')
+
+build() {
+  cd setuptools-generate
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd setuptools-generate
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

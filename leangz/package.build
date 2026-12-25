@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=leangz
+pkgver=0.1.22.pre2
+pkgrel=1
+pkgdesc="Lean 4 .olean file (de)compressor"
+arch=(x86_64)
+url="https://github.com/digama0/leangz"
+license=(Apache-2.0)
+depends=(glibc zstd)
+makedepends=(pkgconf git rust)
+source=("git+https://github.com/Kha/leangz.git#commit=543152601882fd3ba703ed03b6ef0c4f55818a09")
+sha256sums=('SKIP')
+
+prepare() {
+  cd leangz
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd leangz
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd leangz
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

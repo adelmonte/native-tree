@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=codex-relay
+pkgver=0.6.1
+pkgrel=1
+pkgdesc="Responses API ↔  Chat Completions translation bridge for Codex CLI"
+arch=(x86_64)
+url="https://github.com/MetaFARS/codex-relay"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/MetaFARS/codex-relay.git#commit=4e97abc37dfc303501d79c6d8904fac54f166778")
+sha256sums=('SKIP')
+
+prepare() {
+  cd codex-relay
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd codex-relay
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd codex-relay
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

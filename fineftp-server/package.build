@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=fineftp-server
+pkgver=1.5.1
+pkgrel=1
+pkgdesc="FineFTP is a minimal FTP server library for Windows and Unix flavors"
+arch=(x86_64)
+url="https://github.com/eclipse-ecal/fineftp-server"
+license=(MIT)
+depends=(gcc-libs glibc)
+makedepends=(asio cmake gtest curl)
+source=("fineftp-server-$pkgver.tar.gz::https://github.com/eclipse-ecal/fineftp-server/archive/v$pkgver.tar.gz")
+sha256sums=('93b0f9ef7007136be1ba83b3d80b059b79a361fe0af8bbadbf6df1bacfcf203e')
+
+build() {
+  cmake -S "fineftp-server-$pkgver" -B build -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr \
+    -DBUILD_SHARED_LIBS=ON -DFINEFTP_SERVER_BUILD_SAMPLES=OFF -DFINEFTP_SERVER_BUILD_TESTS=ON \
+    -DFINEFTP_SERVER_USE_BUILTIN_ASIO=OFF -DFINEFTP_SERVER_USE_BUILTIN_GTEST=OFF \
+    -DCMAKE_MODULE_PATH="$PWD/fineftp-server-$pkgver/thirdparty/asio-module" \
+    -Dasio_INCLUDE_DIR=/usr/include
+  cmake --build build
+}
+
+check() {
+  ctest --test-dir build --output-on-failure --parallel 1
+}
+
+package() {
+  install -Dm644 "fineftp-server-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/fineftp-server/LICENSE"
+  DESTDIR="$pkgdir" cmake --install build
+}

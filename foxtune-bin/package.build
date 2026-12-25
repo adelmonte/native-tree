@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=foxtune-bin
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Open source ECU tuning for Speeduino and rusEFI"
+arch=(x86_64)
+url="https://github.com/N1kO23/FoxTune"
+license=(GPL-3.0-only)
+depends=(
+  at-spi2-core
+  cairo
+  fontconfig
+  gdk-pixbuf2
+  glib2
+  glibc
+  gtk3
+  harfbuzz
+  libepoxy
+  libgcc
+  libstdc++
+  pango
+  zlib
+)
+optdepends=('xdg-desktop-portal: file dialogs, with the backend for your desktop')
+provides=(foxtune)
+conflicts=(foxtune)
+options=('!strip')
+source=("https://github.com/N1kO23/FoxTune/releases/download/v$pkgver/foxtune-linux-x64-$pkgver.tar.gz")
+sha256sums=('20d4f4b2d9dfd0e2e651162605d4cc9658583605adac92b3012fec3c6c64d548')
+
+package() {
+  cd foxtune
+  install -d "$pkgdir/usr/lib/foxtune" "$pkgdir/usr/bin"
+  cp -a --no-preserve=ownership foxtune lib data "$pkgdir/usr/lib/foxtune/"
+  ln -s /usr/lib/foxtune/foxtune "$pkgdir/usr/bin/foxtune"
+  install -Dm644 data/com.foxtune.foxtune_app.desktop -t "$pkgdir/usr/share/applications"
+  install -Dm644 data/com.foxtune.foxtune_app.metainfo.xml -t "$pkgdir/usr/share/metainfo"
+  cp -a --no-preserve=ownership data/icons "$pkgdir/usr/share/"
+}

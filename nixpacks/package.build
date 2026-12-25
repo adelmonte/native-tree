@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+# Needs systemd to be built; whether its project builds without isn't known.
+
+pkgname=nixpacks
+pkgver=1.41.0
+pkgrel=1
+pkgdesc="App source + Nix packages + Docker = Image"
+arch=(x86_64)
+url="https://nixpacks.com"
+license=(MIT)
+depends=(gcc-libs glibc docker)
+makedepends=(cargo nix systemd)
+checkdepends=(go zig)
+optdepends=('go: support go projects' 'zig: support zig projects')
+options=('!lto')
+source=("https://github.com/railwayapp/nixpacks/archive/v$pkgver/nixpacks-$pkgver.tar.gz")
+sha256sums=('38b1c8a739a7585eb4aff071bd0e8f067ef35eca6af32acc3a2dec0799a78a83')
+
+prepare() {
+  cd "nixpacks-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "nixpacks-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  cd "nixpacks-$pkgver"
+  export CARGO_TARGET_DIR=target
+}
+
+package() {
+  cd "nixpacks-$pkgver"
+  install -Dm755 target/release/nixpacks -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/nixpacks/"
+}

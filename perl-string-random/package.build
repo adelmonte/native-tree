@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=perl-string-random
+pkgver=0.32
+pkgrel=1
+pkgdesc="Perl module to generate random strings based on a pattern"
+arch=(any)
+url="https://metacpan.org/pod/String::Random"
+license=(PerlArtistic GPL)
+depends=(perl perl-module-build)
+options=('!emptydirs')
+source=("http://cpan.metacpan.org/authors/id/S/SH/SHLOMIF/String-Random-$pkgver.tar.gz")
+sha256sums=('9d93c679a34ffa26d3b4fa0837caed1cd2e67d76572818b91e97dea734705246')
+
+build() {
+  cd "String-Random-$pkgver"
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  perl Build.PL INSTALLDIRS=vendor
+  ./Build
+}
+
+check() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "String-Random-$pkgver"
+  ./Build test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "String-Random-$pkgver"
+  ./Build install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

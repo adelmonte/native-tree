@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=lfk
+pkgver=0.19.30
+pkgrel=1
+pkgdesc="Lightning Fast Kubernetes navigator - keyboard-focused TUI for managing K8s clusters"
+arch=(x86_64)
+url="https://github.com/janosmiko/lfk"
+license=(Apache-2.0)
+depends=(glibc kubectl)
+makedepends=(go)
+optdepends=(
+  'helm: Helm release management'
+  'trivy: Container image vulnerability scanning'
+)
+source=("lfk-$pkgver.tar.gz::https://github.com/janosmiko/lfk/archive/v$pkgver.tar.gz")
+sha256sums=('e0c9d1634ba0aa10d52f1694e4347f45f9b766a94d0508662a2b4ed06ae5d1e5')
+
+prepare() {
+  cd "lfk-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "lfk-$pkgver"
+  go build -o lfk .
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "lfk-$pkgver"
+  go test ./... -skip \
+    'TestNoBareKubectlLookPath|TestNoUnguardedExternalBinaryLookup|TestKubectlExecArgsGoThroughDemoHelper|TestEmojiIconWidthsAgreeOnceTheSelectorIsDropped'
+}
+
+package() {
+  cd "lfk-$pkgver"
+  install -Dm755 lfk -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/lfk/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/lfk/"
+}

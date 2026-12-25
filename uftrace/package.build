@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=uftrace
+pkgver=0.20
+pkgrel=1
+pkgdesc="Function graph tracer for C/C++/Rust"
+arch=(x86_64)
+url="https://github.com/namhyung/uftrace"
+license=(GPL-2.0-only)
+depends=(glibc libstdc++ xz python ncurses capstone libelf libunwind libtraceevent)
+makedepends=(pkgconf pandoc make)
+options=('!lto' '!strip')
+source=("uftrace-$pkgver.tar.gz::https://github.com/namhyung/uftrace/archive/v$pkgver.tar.gz")
+sha256sums=('03189061130693b274a4d0af47c4a3135d4a496ca111b78233593bfcb3d3720f')
+
+build() {
+  cd "uftrace-$pkgver/"
+  ./configure --prefix=/usr
+  make
+}
+
+check() {
+  cd "uftrace-$pkgver/"
+  make unittest
+}
+
+package() {
+  cd "uftrace-$pkgver/"
+  make DESTDIR="$pkgdir" install
+  install -Dm644 README.md "$pkgdir/usr/share/doc/uftrace/README.md"
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/uftrace/LICENSE"
+}

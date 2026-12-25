@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=spigot
+pkgver=20240909.f158e08
+pkgrel=1
+pkgdesc="Command-line exact real calculator"
+arch=(x86_64)
+url="https://www.chiark.greenend.org.uk/~sgtatham/spigot/"
+license=(MIT)
+depends=(glibc gmp ncurses)
+makedepends=(cmake halibut perl)
+source=("https://www.chiark.greenend.org.uk/~sgtatham/spigot/spigot-$pkgver.tar.gz")
+sha256sums=('f2b7b8b9b0e0b138dcfd6ac4eb46fa79706b1842522894c45ddfd731d27bf673')
+
+build() {
+  cmake -B build -S spigot-$pkgver \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

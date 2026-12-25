@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=griels-quest
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="SDL2 port of a MSX1/MSX2 puzzle game (aka 'Griels Quest for the Sangraal')"
+arch=(x86_64)
+url="https://github.com/nevat/griels-quest"
+license=(GPL-3.0-only)
+depends=(sdl2_mixer sdl2_image)
+source=("griels-quest-$pkgver.tar.gz::https://github.com/nevat/griels-quest/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('b9132bbd35bfd78d15f23f91cdd2752bb1b4eb917549e41f32ff120f8063c234')
+
+prepare() {
+  sed -e 's/Exec=.*/Exec=griels-quest/;s/Icon=.*/Icon=griels-quest/' -i "griels-quest-$pkgver/griels.desktop"
+}
+
+build() {
+  make -C "griels-quest-$pkgver"
+}
+
+package() {
+  cd "griels-quest-$pkgver"
+  install -Dm755 griels "$pkgdir/usr/bin/griels-quest"
+  install -d "$pkgdir/usr/share/griels/"{music,fx,data,png}
+  install -Dm644 music/* -t "$pkgdir/usr/share/griels/music"
+  install -Dm644 fx/* -t "$pkgdir/usr/share/griels/fx"
+  install -Dm644 data/* -t "$pkgdir/usr/share/griels/data"
+  install -Dm644 png/* -t "$pkgdir/usr/share/griels/png"
+  install -Dm644 griels.desktop "$pkgdir/usr/share/applications/griels-quest.desktop"
+  install -Dm644 png/icon.png "$pkgdir/usr/share/pixmaps/griels-quest.png"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/griels-quest/README.md"
+}

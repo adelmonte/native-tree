@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-stravalib
+pkgver=2.6.0
+pkgrel=1
+pkgdesc="Python library for interacting with Strava v3 REST API"
+arch=(any)
+url="https://github.com/stravalib/stravalib"
+license=(Apache-2.0)
+depends=(
+  python
+  python-arrow
+  python-pint
+  python-pydantic
+  python-pytz
+  python-requests
+  python-responses
+)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/stravalib/stravalib.git#commit=412c3af1feb8a33f47d0246b501d2683a102663b")
+sha256sums=('SKIP')
+
+build() {
+  cd stravalib
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd stravalib
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

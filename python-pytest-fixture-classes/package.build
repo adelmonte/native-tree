@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-fixture-classes
+pkgver=2.0.1
+pkgrel=1
+pkgdesc="Typed factory fixtures for pytest with dependency injection and editor support"
+arch=(any)
+url="https://github.com/zmievsa/pytest-fixture-classes"
+license=(MIT)
+depends=(python python-pytest)
+makedepends=(git python-build python-hatchling python-installer)
+optdepends=('python-pytest-asyncio: async fixture support')
+source=("https://files.pythonhosted.org/packages/source/p/pytest-fixture-classes/pytest_fixture_classes-$pkgver.tar.gz")
+sha256sums=('cd9de8b3dfb0b259d9deefa32b4fe0b0a1ef58f20279c57fd3f6c3062cc50b52')
+
+build() {
+  cd pytest_fixture_classes-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pytest_fixture_classes-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

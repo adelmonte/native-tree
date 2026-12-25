@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-readme
+pkgver=3.4.2
+pkgrel=1
+pkgdesc="A cargo subcommand to generate README.md content from doc comments"
+arch=(x86_64)
+url="https://crates.io/crates/cargo-readme"
+license=(Apache-2.0 MIT)
+depends=(libgcc)
+makedepends=(cargo cargo-auditable)
+source=("cargo-readme-$pkgver.tar.gz::https://static.crates.io/crates/cargo-readme/$pkgver/download")
+sha512sums=('a1188dc94c8a1a7764fcde65e0015de06bf9127945da4415caa655b8245243faec2ad47d933f4afe39ba2b0efe01fa72a9fff9f5f842aafe85e7403099668bc9')
+
+prepare() {
+  cd "cargo-readme-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "cargo-readme-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export CFLAGS=' -ffat-lto-objects'
+  cargo auditable build --frozen --release
+}
+
+package() {
+  cd "cargo-readme-$pkgver"
+  install -Dm755 target/release/cargo-readme -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE-APACHE -t "$pkgdir/usr/share/licenses/cargo-readme/"
+  install -Dm644 LICENSE-MIT -t "$pkgdir/usr/share/licenses/cargo-readme/"
+}

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-fontpens
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="A collection of classes implementing the pen protocol for manipulating glyphs"
+arch=(any)
+url="https://github.com/robotools/fontPens"
+license=(BSD)
+depends=(python-fonttools)
+makedepends=(
+  python-build
+  python-installer
+  python-wheel
+  python-hatch-vcs
+  python-hatchling
+)
+source=("https://files.pythonhosted.org/packages/source/f/fontPens/fontpens-$pkgver.tar.gz")
+sha256sums=('4987bd820833ac25c1608752de2d95854f7b4247042b9e7e7cd7132ad0f72756')
+
+build() {
+  cd fontpens-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd fontpens-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

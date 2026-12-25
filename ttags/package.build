@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=ttags
+pkgver=0.4.2
+pkgrel=1
+pkgdesc="Generate tags using tree-sitter"
+arch=(x86_64)
+url="https://github.com/npezza93/ttags"
+license=(MIT)
+depends=(glibc)
+makedepends=(git rust)
+source=("git+https://github.com/npezza93/ttags.git#commit=b9c0b3feb76a5e8b253223a336ff8d5716d23409")
+sha256sums=('SKIP')
+
+prepare() {
+  cd ttags
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd ttags
+  cargo build --release --locked --offline
+}
+
+package() {
+  cd ttags
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

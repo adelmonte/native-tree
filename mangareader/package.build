@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=mangareader
+pkgver=2.5.1
+pkgrel=1
+pkgdesc="Manga Reader for local files"
+arch=(x86_64)
+url="https://github.com/g-fb/mangareader"
+license=(GPL-3.0-or-later)
+depends=(
+  hicolor-icon-theme
+  qt6-base
+  karchive
+  kcolorscheme
+  kconfig
+  kconfigwidgets
+  kcoreaddons
+  ki18n
+  kio
+  kxmlgui
+  gettext
+)
+makedepends=(cmake extra-cmake-modules ninja qt6-tools vulkan-headers)
+optdepends=('kimageformats: extra image formats support (jxl, avif, heif, ...)')
+source=("https://github.com/g-fb/mangareader/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('def520cc4f1930d440124d79a91b1c53249307dcc77af9d9704c91ba9b318ea2')
+
+build() {
+  cmake -S "mangareader-$pkgver" -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}
