@@ -8,6 +8,7 @@ arch=(x86_64)
 url='https://github.com/BuddiesOfBudgie/budgie-desktop'
 license=('GPL-2.0-or-later AND LGPL-2.1-or-later')
 groups=(budgie)
+choices=('systemd: report to systemd and its log')
 depends=(
 	accountsservice
 	alsa-lib
@@ -45,7 +46,7 @@ depends=(
 	python
 	python-gobject
 	python-psutil
-	python-systemd
+	$(pick systemd python-systemd)
 	slurp
 	swaybg
 	swayidle
@@ -79,6 +80,14 @@ source=(
 b2sums=('ab8fec0f4fc688d3267e14452051679dde42951e83b52bdb3336dae4b86f8b918175f34e8805f21377f5ab34687cb19887babbde0a614195a09aba2062230e5a'
         '3ff3664b2dc075a068e008a63d4558fe05d1d8a2b2e647d2b491169455b05d18e4970d46a9ffc83a500b4cb00d2048dbf0aea8ffdf8ea2f9262e7a554d25073d')
 validpgpkeys=(0E0D97562A4EC8BD8E329DCDAA7A2325E04B609B) # Joshua Strobl
+
+prepare() {
+	if ! with systemd; then
+		sed -i -e '/^from systemd.journal import JournalHandler$/d' -e 's/addHandler(JournalHandler())/addHandler(logging.StreamHandler())/' \
+			$pkgname/src/bridges/labwc/labwc_bridge.py
+		! grep -q JournalHandler $pkgname/src/bridges/labwc/labwc_bridge.py
+	fi
+}
 
 build() {
 	buildbot-meson $pkgname build

@@ -6,7 +6,7 @@
 pkgbase=systemd
 pkgname=(systemd systemd-libs systemd-resolvconf systemd-sysvcompat)
 pkgver=263
-pkgrel=2
+pkgrel=3
 arch=(x86_64)
 license=(LGPL-2.1-or-later)
 url='https://www.github.com/systemd/systemd'
@@ -201,7 +201,9 @@ package_systemd-resolvconf() {
 package_systemd-sysvcompat() {
     pkgdesc="Use systemd as the system's init (power commands, /usr/bin/init)"
     depends=("systemd=$pkgver")
-    conflicts=('init-sv-init')
+    # What each init's package here provides: one of them is the system's.
+    provides=('svc-manager' 'init-rc' 'init-udev' 'init-dbus' 'init-logind')
+    conflicts=('svc-manager')
 
     install -Dm644 build/man/init.1 -t "$pkgdir"/usr/share/man/man1
     install -Dm644 build/man/{halt,poweroff,reboot,shutdown}.8 -t "$pkgdir"/usr/share/man/man8

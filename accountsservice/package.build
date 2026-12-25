@@ -8,6 +8,8 @@ pkgdesc="D-Bus interface for user account query and manipulation"
 url="https://gitlab.freedesktop.org/accountsservice/accountsservice"
 arch=(x86_64)
 license=(GPL-3.0-or-later)
+choices=('systemd: work with systemd instead of elogind'
+         '+doc: its documentation')
 depends=(
   glib2
   glibc
@@ -16,14 +18,14 @@ depends=(
   libxcrypt
   polkit
   shadow
-  systemd-libs
+  $(pick systemd systemd-libs elogind)
 )
 makedepends=(
   docbook-xsl
   git
   glib2-devel
   gobject-introspection
-  gtk-doc
+  $(pick doc gtk-doc)
   meson
   vala
   xmlto
@@ -51,10 +53,10 @@ build() {
   local meson_options=(
     -D admin_group=wheel
     -D docbook=true
-    -D gtk_doc=true
+    -D $(pick doc gtk_doc=true gtk_doc=false)
   )
 
-  buildbot-meson $pkgname build "${meson_options[@]}"
+  buildbot-meson -D $(pick systemd elogind=false elogind=true) $pkgname build "${meson_options[@]}"
   meson compile -C build
 }
 
@@ -66,7 +68,7 @@ package() {
   depends+=(
     libcrypt.so
     libg{lib,object,io}-2.0.so
-    libsystemd.so
+    $(pick systemd libsystemd.so libelogind.so)
   )
   provides+=(libaccountsservice.so)
 
