@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=texlab
+pkgver=5.26.0
+pkgrel=1
+pkgdesc="A cross-platform implementation of the Language Server Protocol for LaTeX."
+arch=(x86_64)
+url="https://github.com/latex-lsp/texlab/"
+license=('MIT')
+depends=(
+  'glibc'
+  'libgcc'
+)
+makedepends=('cargo' 'npm')
+source=("${pkgname}-${pkgver}.tar.gz::https://github.com/latex-lsp/texlab/archive/v${pkgver}.tar.gz")
+b2sums=('249e36c45e06165d206ae255f3e0d4e09391061589d771011212cd8b8f49d445e9e02de8874fe23715969bf81bec835a6bb1035c9fcd0a626f3031423b92e160')
+
+prepare() {
+  cd "${srcdir}/${pkgname}-${pkgver}"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "${srcdir}/${pkgname}-${pkgver}"
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  cd "${srcdir}/${pkgname}-${pkgver}"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "${srcdir}/${pkgname}-${pkgver}"
+  install -Dm 755 "target/release/${pkgname}" "${pkgdir}/usr/bin/${pkgname}"
+  install -Dm 644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

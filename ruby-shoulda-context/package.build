@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-shoulda-context
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="Minitest & Test::Unit context framework"
+arch=(any)
+url="https://github.com/thoughtbot/shoulda-context"
+license=(MIT)
+depends=(ruby)
+makedepends=(git ruby-rdoc)
+options=('!emptydirs')
+source=(
+  "git+https://github.com/thoughtbot/shoulda-context.git#tag=v$pkgver"
+  "ruby-shoulda-context_exists.patch::https://github.com/thoughtbot/shoulda-context/commit/ee3aeb239ea69c9a855d64e8c1cfda87958c833d.patch"
+)
+b2sums=(
+  'b41df5851ac20d9226eb853872494b4e6d3dc7eadc56b465065ac3b072edd5e0bbee0ba7fe3c00b08ef7233faafa5bfd739aa7205b738db8158e2a9329a0059c'
+  '8b8210c86825dda93f9dd93711c374bd15bd9a9629d0b5d3f31802034beff71f11f3c46fd28455efa3a34e9bf2ab8274eea639710c570eedd5ccb23dd9e6918c'
+)
+
+prepare() {
+  cd shoulda-context
+  patch -Np1 -i "$srcdir/ruby-shoulda-context_exists.patch"
+}
+
+build() {
+  cd shoulda-context
+  gem build shoulda-context.gemspec
+}
+
+package() {
+  cd shoulda-context
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin ./*.gem
+  rm "$pkgdir$gems/cache/"*.gem
+}

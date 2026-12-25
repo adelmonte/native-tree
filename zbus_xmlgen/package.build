@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+_project_name=zbus
+_name=zbus-xmlgen
+pkgname=zbus_xmlgen
+pkgver=6.0.2
+pkgrel=1
+pkgdesc="D-Bus XML interface code generator"
+arch=(x86_64)
+url="https://github.com/dbus2/zbus"
+license=(MIT)
+depends=(
+  glibc
+  libgcc
+)
+makedepends=(rust)
+source=(
+  $url/archive/refs/tags/$pkgname-$pkgver.tar.gz
+)
+sha512sums=('8c382d58702c1b31857cb1006f4727565840e2bd7f3999f25186796c5693533f6ef5a32c1b181a9d8da000fe704c57064f481b8868ed30507e5f7cf898f93781')
+b2sums=('90bd92e10740d4c6f62766eb7883225be469855235e54cec46653583bc45ae9660800435c7fd542382b47785a82915b70eb94529fb4978d6f920b7daf2e82e64')
+
+prepare() {
+  cd $_project_name-$pkgname-$pkgver
+  cargo fetch --locked --target "$CARCH-unknown-linux-gnu"
+}
+
+build() {
+  cd $_project_name-$pkgname-$pkgver
+  cargo build --frozen --release --all-features --package $pkgname
+}
+
+check() {
+  cd $_project_name-$pkgname-$pkgver
+  cargo test --frozen --all-features --package $pkgname
+}
+
+package() {
+  install -vDm 755 $_project_name-$pkgname-$pkgver/target/release/$_name -t "$pkgdir/usr/bin/"
+  install -vDm 644 $_project_name-$pkgname-$pkgver/LICENSE-MIT "$pkgdir/usr/share/licenses/$pkgname/MIT.txt"
+}

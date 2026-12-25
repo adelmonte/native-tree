@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=xfce4-indicator-plugin
+pkgver=2.5.0
+pkgrel=1
+pkgdesc="Plugin to display information from applications in the Xfce4 panel"
+arch=(x86_64)
+url="https://docs.xfce.org/panel-plugins/xfce4-indicator-plugin/start"
+license=(GPL-2.0-or-later)
+depends=(hicolor-icon-theme libayatana-indicator xfce4-panel xdg-utils)
+makedepends=(git meson xfce4-dev-tools)
+source=("git+https://gitlab.xfce.org/panel-plugins/xfce4-indicator-plugin.git#tag=xfce4-indicator-plugin-$pkgver")
+sha256sums=('963a9c538883c2917b6e8814b6bb0280cbbf910d6af0e35d45d6f65b8ef8aec1')
+
+build() {
+  buildbot-meson $pkgname build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  cd $pkgname
+  install -Dm644 COPYING COPYING.LIB -t "$pkgdir/usr/share/licenses/$pkgname"
+}

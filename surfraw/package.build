@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=surfraw
+pkgver=2.3.0
+pkgrel=1
+pkgdesc="Shell Users' Revolutionary Front Rage Against the Web"
+arch=(any)
+url="https://gitlab.com/surfraw/Surfraw/"
+license=(custom)
+depends=(perl)
+backup=(etc/xdg/surfraw/conf etc/xdg/surfraw/bookmarks)
+source=("surfraw-$pkgver.tar.bz2::https://gitlab.com/surfraw/Surfraw/-/archive/surfraw-$pkgver/Surfraw-surfraw-$pkgver.tar.bz2")
+sha256sums=('1859bc0e54080ae710511d9420af2ef24823ca3a141d0fe248c7bf0f5f18e6c5')
+
+build() {
+  cd Surfraw-surfraw-$pkgver
+  autoreconf -fi
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd Surfraw-surfraw-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}

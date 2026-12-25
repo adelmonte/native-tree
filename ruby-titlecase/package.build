@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-titlecase
+pkgver=0.1.1+13+1d6b4f7
+pkgrel=1
+pkgdesc="Ruby version of John Gruber's TitleCase.pl"
+arch=(any)
+url="https://github.com/samsouder/titlecase"
+license=(MIT)
+depends=(ruby)
+makedepends=(git ruby-rdoc)
+options=('!emptydirs')
+source=("ruby-titlecase::git+https://github.com/samsouder/titlecase#commit=1d6b4f760ae753440db4e7ccf0e0ddba621bf25f")
+sha512sums=('SKIP')
+
+build() {
+  cd $pkgname
+  gem build titlecase.gemspec
+}
+
+package() {
+  cd $pkgname
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin ./*.gem
+  rm "$pkgdir$gems/cache/"*.gem
+}

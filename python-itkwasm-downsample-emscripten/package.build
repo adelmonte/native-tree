@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-itkwasm-downsample-emscripten
+pkgver=2.0.2
+pkgrel=1
+pkgdesc="Pipelines for downsampling images"
+arch=(any)
+url="https://pypi.org/project/itkwasm-downsample-emscripten"
+license=(Apache-2.0)
+depends=(python python-itkwasm)
+makedepends=(python-hatch-vcs python-hatchling python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/i/itkwasm_downsample_emscripten/itkwasm_downsample_emscripten-$pkgver.tar.gz")
+sha256sums=('5d7cae3e26a23fa50890e5e50bf5b38df448a1b7f3056ed24202db04557ecee4')
+
+build() {
+  cd itkwasm_downsample_emscripten-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd itkwasm_downsample_emscripten-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

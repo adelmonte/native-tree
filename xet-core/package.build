@@ -1,0 +1,66 @@
+# Maintainer: adelmonte
+
+pkgbase=xet-core
+pkgname=(python-hf-xet)
+pkgver=1.8.2
+pkgrel=1
+pkgdesc="xet client tech, used in Huggingface Hub"
+arch=(x86_64)
+url=https://github.com/huggingface/xet-core
+license=(Apache-2.0)
+makedepends=(
+  cargo
+  maturin
+  python-installer
+  openssl
+)
+source=($pkgbase-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz)
+b2sums=('42aba1b5784d6c7c31847959a2fddb7fdcfffda1c2ab00a18f6f000206269514a242856d522f952f492a362edbfd868bfdc0fddda93936a0b98daa286c43ff75')
+
+prepare() {
+  cd $pkgbase-$pkgver
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  # fix building with LTO
+  CFLAGS+=' -ffat-lto-objects'
+
+  # always use system openssl https://docs.rs/openssl/latest/openssl/
+  export OPENSSL_NO_VENDOR=1
+
+  cd $pkgbase-$pkgver
+  # there don't seem to be any useful tools for users...
+  #cargo build --frozen --release
+
+  # build Python bindings
+  cd hf_xet
+  local maturin_options=(
+    --locked
+    --release
+    --target "$(rustc --print host-tuple)"
+    --strip
+    # wheel compatibility tag - native linux ensures we don't bundle openssl libs
+    # https://github.com/PyO3/maturin/issues/2038
+    --compatibility linux
+    # use native-tls instead of native-tls-vendored
+    --features native-tls
+  )
+  maturin build "${maturin_options[@]}"
+}
+
+package_python-hf-xet() {
+  export OPENSSL_NO_VENDOR=1
+  depends=(
+    glibc
+    libgcc
+    openssl libssl.so libcrypto.so
+    python
+  )
+
+  cd $pkgbase-$pkgver
+  install -vDm 644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname/
+
+  cd hf_xet
+  python -m installer --destdir "$pkgdir" target/wheels/*.whl
+}

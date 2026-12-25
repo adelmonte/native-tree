@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgname=tomcat-native
+pkgver=2.0.17
+pkgrel=1
+pkgdesc='Optional component for Tomcat to use certain native resources for performance, compatibility'
+arch=(x86_64)
+url=https://tomcat.apache.org/native-doc/
+license=(Apache-2.0)
+depends=(
+  apr
+  openssl
+)
+makedepends=(
+  git
+  java-environment
+  python
+)
+options=(!emptydirs)
+source=(
+  git+https://github.com/apache/tomcat-native.git#tag=${pkgver}
+  tomcat-native-buildconf.patch
+)
+b2sums=('88894926bbe20ce71354c6e780116926ad72c12b2f58a344c58f9ff9b2adf0c0964fc3ef28dcd098e873842e9fd8be201b2299d885fa0a555f2e418e065545b5'
+        'd3603079626b908644331c193452088ef3ce89e92c775c60b232d16d04b8c49d40106d55c76f81c87daea93d335868140df0046c7102796d92b08431ac8749a4')
+
+prepare() {
+  cd tomcat-native/native
+  patch -Np2 -i ../../tomcat-native-buildconf.patch
+  automake --add-missing --copy --force-missing || true
+  ./buildconf \
+    --with-apr=/usr/share/apr-1
+}
+
+build() {
+  cd tomcat-native/native
+  ./configure \
+    --prefix=/usr \
+    --with-apr=/usr/bin/apr-1-config \
+    --with-java-home=/usr/lib/jvm/default \
+    --with-ssl=/usr
+  make
+}
+
+package() {
+  make DESTDIR="${pkgdir}" -C tomcat-native/native install
+}
+
+# vim: ts=2 sw=2 et:

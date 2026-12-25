@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=wireman
+pkgver=0.6.0
+pkgrel=1
+pkgdesc='A gRPC client for the terminal'
+arch=(x86_64)
+url="https://github.com/preiter93/wireman"
+license=('MIT')
+depends=(
+  'libgcc'
+)
+makedepends=('cargo')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
+sha512sums=('b32e31746bc2165826a9e572d5d4ecc8986d0ef3e5c6c804413a7262f0f99345396a688eb4785a5b29b605bad02124812d4ee46acfec033867a4068b347a9806')
+options=('!lto')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  cargo build --release --frozen
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm 755 "target/release/$pkgname" -t "$pkgdir/usr/bin"
+  install -Dm 644 README.md -t "$pkgdir/usr/share/doc/$pkgname"
+  install -Dm 644 LICENSE.md -t "$pkgdir/usr/share/licenses/$pkgname"
+}
+
+# vim: ts=2 sw=2 et:

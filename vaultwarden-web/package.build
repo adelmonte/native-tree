@@ -1,0 +1,57 @@
+# Maintainer: adelmonte
+
+pkgname=vaultwarden-web
+# note: upstream has build scripts in dani-garcia/bw_web_builds, and
+# keeps all code in vaultwarden/vw_web_builds
+pkgver=2026.10.1
+pkgrel=1
+pkgdesc='Bitwarden web vault with the patches to make it work with Vaultwarden'
+arch=(any)
+url=https://github.com/vaultwarden/vw_web_builds
+license=(GPL-3.0-only)
+depends=(vaultwarden)
+makedepends=(
+  git
+  nodejs-lts
+  npm
+)
+source=("$pkgname::git+$url#tag=v${pkgver}+0")
+sha512sums=('732a6515f442ed99e20cefe6030c2b8efcf189a6f3ce0c08c2ad7b783989a5095156aab04a95319db5c01206917a562711c7ef9acd52cb25e48a949163486037')
+b2sums=('696dc97192b80eb6d0d970a189aadf82c17ff80d3ba1223b56663169bc18abacb92fcee787f998408dceb04081b8700ed8d3dafd605f60f128c25ebda857c0e9')
+
+prepare() {
+  cd "$pkgname"
+
+  # https://www.electronjs.org/docs/latest/api/environment-variables#electron_skip_binary_download
+  export ELECTRON_SKIP_BINARY_DOWNLOAD=1
+
+  # upstream does not keep lockfiles in sync
+  npm install
+
+  npm ci
+}
+
+build() {
+  export ELECTRON_SKIP_BINARY_DOWNLOAD=1
+  cd "$pkgname/apps/web"
+
+  # https://nodejs.org/api/cli.html#--max-old-space-sizesize-in-megabytes
+  # Workaround for "JavaScript heap out of memory" on 32-bit systems
+  if [[ $(getconf LONG_BIT) -eq 32 ]]; then
+    npm pkg set scripts.build:oss='cross-env NODE_OPTIONS="--max-old-space-size=1536" webpack'
+  fi
+
+  npm run dist:oss:selfhost
+
+  # https://github.com/dani-garcia/bw_web_builds/blob/a84aca58170a60ac04a695851eeb6e70f577de09/scripts/build_web_vault.sh#L30-L33
+  printf '{"version":"%s"}' "$pkgver" > build/vw-version.json
+}
+
+package() {
+  export ELECTRON_SKIP_BINARY_DOWNLOAD=1
+  cd "$pkgname"
+
+  install -d "$pkgdir/usr/share/webapps/$pkgname"
+
+  cp -R ./apps/web/build/* "$pkgdir/usr/share/webapps/$pkgname"
+}

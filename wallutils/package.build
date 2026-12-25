@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=wallutils
+pkgver=5.14.6
+pkgrel=1
+pkgdesc='Utilities for handling resolutions, wallpapers and timed wallpapers'
+arch=(x86_64)
+url='https://github.com/xyproto/wallutils'
+license=(BSD-3-Clause)
+options=(!strip !lto)
+depends=(bash glibc libheif libx11 wayland)
+makedepends=(git go libxcursor libxmu libxpm upx xbitmaps xorgproto)
+optdepends=('feh: for setting the wallpaper for some window managers that runs under X'
+            'imagemagick: for supporting HEIF/HEIC (macOS wallpaper) files'
+            'nvidia-utils: for the vram utility'
+            'procps-ng: for the Labwc window manager'
+            'swaybg: for the Sway and Labwc window managers')
+source=("git+$url#tag=v$pkgver")
+b2sums=('bf80e285f8fd5d2ca50247f4d90d3f2a36681b2a68b9e4a63a54adf12bbe5780bc33a1e09c876de848cd652a2f1902d255c2af8abce9a93961d052dec3adb259')
+
+build() {
+  export CGO_CFLAGS="$CFLAGS"
+  make -C $pkgname
+}
+
+package() {
+  DESTDIR="$pkgdir" make -C $pkgname install install-man
+  find "$pkgdir/usr/bin/" -executable -type f -not -name heic-install -exec \
+    upx --best --lzma --no-progress --no-time -q {} >/dev/null \;
+  install -Dm644 $pkgname/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

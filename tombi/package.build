@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgname=tombi
+pkgver=1.12.1
+pkgrel=1
+pkgdesc='TOML Formatter / Linter / Language Server'
+arch=(x86_64)
+url=https://tombi-toml.github.io/tombi/
+license=(MIT)
+depends=(
+  glibc
+  libgcc
+)
+makedepends=(
+  git
+  cargo
+)
+options=(!lto)
+source=("git+https://github.com/tombi-toml/tombi.git#tag=v$pkgver")
+b2sums=('297dfc10f2eab8514c218a8a74cb4ad31187d72dce576a768c0f2d0922292fa009020ecf6f08ffd5360ac4a1ed7003561a645e1d7308de5673cf4dba2c7fa4a3')
+
+prepare() {
+  cd $pkgname
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd $pkgname
+  export CARGO_PROFILE_RELEASE_LTO=thin
+  export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
+  cargo build --release --frozen
+
+  mkdir -p "$srcdir"/completions
+  target/release/$pkgname completion bash > "$srcdir"/completions/$pkgname.bash
+  target/release/$pkgname completion zsh > "$srcdir"/completions/$pkgname.zsh
+  target/release/$pkgname completion fish > "$srcdir"/completions/$pkgname.fish
+}
+
+check() {
+  export CARGO_PROFILE_RELEASE_LTO=thin
+  export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
+  cd $pkgname
+  cargo test --frozen
+}
+
+package() {
+  cd $pkgname
+  install -Dt "$pkgdir"/usr/bin target/release/$pkgname
+  install -Dt "$pkgdir"/usr/share/licenses/$pkgname LICENSE
+
+  install -Dm644 "$srcdir"/completions/$pkgname.bash "$pkgdir"/usr/share/bash-completion/completions/$pkgname
+  install -Dm644 "$srcdir"/completions/$pkgname.zsh "$pkgdir"/usr/share/zsh/site-functions/_$pkgname
+  install -Dm644 "$srcdir"/completions/$pkgname.fish "$pkgdir"/usr/share/fish/vendor_completions.d/$pkgname.fish
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=xfce4-cpufreq-plugin
+pkgver=1.3.0
+pkgrel=1
+pkgdesc="CPU frequency and governor plugin for the Xfce4 panel"
+arch=(x86_64)
+url="https://docs.xfce.org/panel-plugins/xfce4-cpufreq-plugin/start"
+license=(GPL-2.0-or-later)
+depends=(xfce4-panel)
+makedepends=(git meson xfce4-dev-tools)
+source=("git+https://gitlab.xfce.org/panel-plugins/xfce4-cpufreq-plugin.git#tag=xfce4-cpufreq-plugin-$pkgver")
+sha256sums=('250037af285533e6cef705116ea6d8bc002af1c64ae6d5a1ab6dccbffa6e99da')
+
+build() {
+  buildbot-meson $pkgname build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  cd $pkgname
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=variety
+pkgver=0.9.3
+pkgrel=1
+pkgdesc='Changes the wallpaper on a regular interval using user-specified or automatically downloaded images.'
+arch=(any)
+url="https://peterlevi.com/variety/"
+license=('GPL-3.0-only')
+depends=('gtk3' 'imagemagick' 'libgexiv2' 'libnotify' 'python-beautifulsoup4' 'python-cairo'
+         'python-configobj' python-dbus 'python-gobject' 'python-httplib2' 'python-pillow'
+         'python-lxml' 'python-pycurl' 'python-requests')
+makedepends=('python-distutils-extra' 'python-build' 'python-installer' 'python-wheel' 'python-setuptools-gettext')
+optdepends=('xdg-user-dirs: set wallpaper for KDE Plasma'
+            'qt5-tools: set wallpaper for KDE Plasma')
+source=($pkgname-$pkgver.tar.gz::https://github.com/varietywalls/variety/archive/$pkgver.tar.gz
+    )
+sha256sums=('ffc161b36d991720828a695d3947d9b16438363ec4f87ee062fb1785f9b4bc19')
+
+build() {
+  cd "${srcdir}"/$pkgname-$pkgver
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "${srcdir}"/$pkgname-$pkgver
+
+  export XDG_RUNTIME_DIR="/tmp/${pkgname}"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

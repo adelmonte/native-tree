@@ -1,0 +1,56 @@
+# Maintainer: adelmonte
+
+pkgname=vandelay
+pkgver=2.0.3
+pkgrel=1
+pkgdesc='JMAP importer-exporter & backup tool'
+arch=(x86_64)
+url='https://github.com/stalwartlabs/vandelay'
+license=('Apache-2.0 OR MIT')
+depends=(glibc libgcc sqlite)
+makedepends=(git rust)
+options=(!lto)
+source=("$pkgname::git+$url#tag=v$pkgver")
+sha512sums=('4efc277798760022d2471e48bfaaf23f1666ea9631ebfdb281fbc0f1bd918cce5367a6f48edad5b68489ee1bb76a29a0effd570047546b3fd822858e91e4e8eb')
+b2sums=('09362da8f45883dd9015115dcefcec27de0c60ca882720bed0576cef7f30daf9a988db7b2d225dd9c1aae1c8876665ce278e058eec8ef11c94fd963ffc9004ac')
+
+prepare() {
+  cd "$pkgname"
+
+  # download dependencies
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd "$pkgname"
+
+  # unbundle sqlite
+  export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
+
+  # jitterentropy shouldn't be optimized
+  export CFLAGS="${CFLAGS/-O2/-O0}"
+
+  cargo build --frozen --release
+}
+
+check() {
+  export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
+  export CFLAGS="${CFLAGS/-O2/-O0}"
+  cd "$pkgname"
+
+  cargo test --frozen
+}
+
+package() {
+  cd "$pkgname"
+
+  # binary
+  install -vDm755 -t "$pkgdir/usr/bin" "target/release/$pkgname"
+
+  # documentation
+  install -vDm644 -t "$pkgdir/usr/share/doc/$pkgname" README.md
+  cp -vr assets "$pkgdir/usr/share/doc/$pkgname"
+
+  # license
+  install -vDm644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSES/*
+}

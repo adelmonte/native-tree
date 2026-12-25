@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=vehicle-command
+pkgver=0.3.4
+pkgrel=1
+pkgdesc="Tesla Vehicle Command SDK"
+arch=(x86_64)
+url="https://github.com/teslamotors/vehicle-command"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(git go)
+source=("git+https://github.com/teslamotors/vehicle-command#tag=v$pkgver")
+b2sums=('e98ad691557ea8afdc5f674e603ef26b8c6d6b962e5656a7fb079ba70e5f8fcd4ab4d46685d643ce43129c647e19c1c32403f3ef1c598d6ad6cb569fa0d7c94a')
+
+prepare() {
+  cd $pkgname
+  go mod download -modcacherw
+}
+
+build() {
+  cd $pkgname
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./cmd/...
+}
+
+package() {
+  cd $pkgname
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

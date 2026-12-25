@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-em-websocket
+pkgver=0.5.3
+pkgrel=1
+pkgdesc="EventMachine based WebSocket server"
+arch=(any)
+url="https://github.com/igrigorik/em-websocket"
+license=(MIT)
+depends=(ruby ruby-eventmachine ruby-http_parser.rb)
+options=('!emptydirs')
+source=("ruby-em-websocket-$pkgver.tar.gz::https://github.com/igrigorik/em-websocket/archive/v$pkgver.tar.gz")
+sha512sums=('28d5cf042899319f50ff0d3b140d75fb281b7e0635118a63df243151c4f442dbabf7dbe15b26b44167d925ed00819b01eeeef110107e4058d8a534f84913b232')
+
+build() {
+  cd em-websocket-$pkgver
+  gem build em-websocket.gemspec
+}
+
+package() {
+  cd em-websocket-$pkgver
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin ./*.gem
+  rm "$pkgdir$gems/cache/"*.gem
+  install -Dm644 LICENCE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

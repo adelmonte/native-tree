@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=xfce4-genmon-plugin
+pkgver=4.3.0
+pkgrel=1
+pkgdesc="plugin that monitors customizable programs stdout for the Xfce4 panel"
+arch=(x86_64)
+url="https://docs.xfce.org/panel-plugins/xfce4-genmon-plugin/start"
+license=(LGPL-2.1-only)
+depends=(xfce4-panel hicolor-icon-theme)
+makedepends=(git meson xfce4-dev-tools)
+source=("git+https://gitlab.xfce.org/panel-plugins/xfce4-genmon-plugin.git#tag=xfce4-genmon-plugin-$pkgver")
+sha256sums=('f4b2bd32cd4385c65b3a432191be467ed0e1fbad424cac5a7484a438e6062811')
+
+build() {
+  buildbot-meson $pkgname build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  cd $pkgname
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}

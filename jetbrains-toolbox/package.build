@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=jetbrains-toolbox
+pkgver=3.10.2.90612
+pkgrel=1
+pkgdesc="Installs and updates JetBrains' development environments (its own binary)"
+arch=(x86_64)
+url="https://www.jetbrains.com/toolbox-app/"
+license=(LicenseRef-JetBrains)
+depends=(glib2 libxslt libxss nss xcb-util-keysyms xdg-utils)
+optdepends=('org.freedesktop.secrets: keeping passwords in the keyring')
+options=('!strip' '!debug')
+source=("https://download.jetbrains.com/toolbox/jetbrains-toolbox-$pkgver.tar.gz")
+sha256sums=('c63fb5a1cf2e18b3b246d653709a87d58a182b47fda04d700ebde07bf8abf057')
+
+package() {
+  install -d "$pkgdir/opt" "$pkgdir/usr/bin"
+  cp -a jetbrains-toolbox-$pkgver "$pkgdir/opt/jetbrains-toolbox"
+  ln -s /opt/jetbrains-toolbox/bin/jetbrains-toolbox "$pkgdir/usr/bin/jetbrains-toolbox"
+  cd "$pkgdir/opt/jetbrains-toolbox/bin"
+  install -Dm644 jetbrains-toolbox.desktop -t "$pkgdir/usr/share/applications"
+  install -Dm644 toolbox-tray-color.png "$pkgdir/usr/share/pixmaps/jetbrains-toolbox.png"
+}

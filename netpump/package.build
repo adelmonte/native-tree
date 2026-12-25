@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=netpump
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Tiny websocket proxy tunnel"
+arch=(any)
+url="https://github.com/soylent/netpump"
+license=(MIT)
+depends=(ruby ruby-em-websocket ruby-base64 ruby-eventmachine-proxy)
+provides=(ruby-netpump weblink ruby-weblink)
+conflicts=(ruby-weblink weblink)
+options=('!emptydirs')
+source=("netpump-$pkgver.tar.gz::https://github.com/soylent/netpump/archive/v$pkgver.tar.gz")
+sha256sums=('e0897fad7465aa7f13d096e696df78896ac5c8d1335012b5aeed756d028e5433')
+
+prepare() {
+  cd "netpump-$pkgver"
+  sed --in-place --regexp-extended 's|~>|>=|g' netpump.gemspec
+}
+
+build() {
+  cd "netpump-$pkgver"
+  gem build netpump.gemspec
+  gem install --local --verbose --ignore-dependencies --build-root tmp_install "netpump-$pkgver.gem"
+  rm --recursive "tmp_install/$(gem env gemdir)/cache/" \
+    "tmp_install/$(gem env gemdir)/gems/netpump-$pkgver/vendor/" \
+    "tmp_install/$(gem env gemdir)/doc/netpump-$pkgver/ri/ext/"
+  find "tmp_install/$(gem env gemdir)/gems/" -type f \( -iname '*.o' -o -iname '*.c' -o -iname \
+    '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
+  find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
+    gem_make.out \) -delete
+}
+
+package() {
+  cd "netpump-$pkgver"
+  cp --archive tmp_install/* "$pkgdir"
+  install -Dm644 *.md --target-directory -t "$pkgdir/usr/share/doc/netpump"
+}

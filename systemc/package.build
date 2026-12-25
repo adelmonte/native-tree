@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=systemc
+pkgver=3.0.3
+pkgrel=1
+pkgdesc="Set of C++ classes and macros which provide an event-driven simulation interface for modeling and describing complex hardware systems"
+url="https://www.accellera.org/downloads/standards/systemc"
+arch=(x86_64)
+license=('Apache-2.0')
+depends=('glibc' 'libgcc' 'libstdc++')
+makedepends=('cmake' 'ninja' 'git')
+replaces=('systemc-cmake')
+source=("git+https://github.com/accellera-official/systemc.git#tag=$pkgver")
+sha512sums=('750e25b3a0fedfad58e17457114c44a6b7b7dea3858f881321ec43fabca81afcca6c504e1360cd2ada185b3491c652758e46d31a2f795c14df40b008e9ef7c3f')
+
+prepare() {
+  mkdir -p build
+  cd systemc
+  sed -i '/if(NOT CMAKE_BUILD_TYPE/,/^endif()/d' CMakeLists.txt
+  sed -i 's/-C "\$<CONFIG>"//' cmake/SystemCTesting.cmake
+}
+
+build() {
+  cd build
+  cmake -GNinja -DCMAKE_CXX_STANDARD=20 -DCMAKE_INSTALL_PREFIX=/usr ../systemc
+  ninja
+}
+
+check() {
+  cd build
+  ninja check
+}
+
+package() {
+  cd build
+  DESTDIR="$pkgdir" ninja install
+}

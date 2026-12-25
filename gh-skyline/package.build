@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=gh-skyline
+pkgver=0.1.7
+pkgrel=1
+pkgdesc="Generate 3D models of your GitHub contribution history"
+arch=(x86_64)
+url="https://github.com/github/gh-skyline"
+license=(MIT)
+depends=(github-cli openssl glibc ttf-mona-sans)
+makedepends=(go)
+source=("gh-skyline-$pkgver.tar.gz::https://github.com/github/gh-skyline/archive/v$pkgver.tar.gz")
+sha256sums=('d012d89cdf8f11c4b825f3ce695fdf6b93d7776f48a42119c124ec9e96305557')
+
+prepare() {
+  cd "gh-skyline-$pkgver"
+  mkdir -p build
+  go mod download -modcacherw
+}
+
+build() {
+  cd "gh-skyline-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export CGO_ENABLED=2
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o build/gh-skyline
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export CGO_ENABLED=2
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "gh-skyline-$pkgver"
+  go test
+}
+
+package() {
+  cd "gh-skyline-$pkgver"
+  install -Dm755 build/gh-skyline -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/gh-skyline"
+  install -Dm644 SUPPORT.md -t "$pkgdir/usr/share/doc/gh-skyline"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/gh-skyline"
+  install -Dm644 NOTICE -t "$pkgdir/usr/share/licenses/gh-skyline"
+}

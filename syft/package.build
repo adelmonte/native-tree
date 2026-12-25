@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgname=syft
+pkgver=1.57.2
+pkgrel=1
+pkgdesc="CLI tool and library for generating a Software Bill of Materials from container images and filesystems"
+arch=(x86_64)
+url="https://github.com/anchore/syft"
+license=('Apache-2.0')
+depends=(
+  'glibc'
+)
+makedepends=(
+  'git'
+  'go'
+)
+options=(!lto)
+source=("${pkgname}-${pkgver}.tar.gz::https://github.com/anchore/${pkgname}/archive/v${pkgver}.tar.gz")
+sha512sums=('83bd752a94eb1e5c7f80a96cb4065243429365d47fb2110d1f59e42ddae18c9551d3b11226d97c80df404263cf6e4725a160ae9c13cbec410c9255b6722a5a4b')
+b2sums=('e5973baeedf7f91fd3f46fc4aacbc3fff50d57104ca13d86e850765d5d208317840197857fe6318b1d5f5270ffe037ea9e9bfffc569217c8914ba763540ee3ad')
+
+build() {
+  cd "${pkgname}-${pkgver}"
+  export CGO_CPPFLAGS="${CPPFLAGS}"
+  export CGO_CFLAGS="${CFLAGS}"
+  export CGO_CXXFLAGS="${CXXFLAGS}"
+  export CGO_LDFLAGS="${LDFLAGS}"
+  export CGO_REQUIRED="1"
+
+  go build \
+    -o build/ \
+    -buildmode=pie \
+    -mod=readonly \
+    -ldflags "-compressdwarf=false -linkmode=external -X main.version=${pkgver}" \
+    ./...
+}
+
+check() {
+  cd "${pkgname}-${pkgver}"
+  build/syft --help
+}
+
+package() {
+  cd "${pkgname}-${pkgver}"
+  install -Dm755 build/syft "${pkgdir}/usr/bin/${pkgname}"
+
+  # install completions
+  install -d "${pkgdir}/usr/share/bash-completion/completions" \
+             "${pkgdir}/usr/share/zsh/site-functions" \
+             "${pkgdir}/usr/share/fish/vendor_completions.d"
+  "${pkgdir}/usr/bin/${pkgname}" completion zsh > "${pkgdir}/usr/share/zsh/site-functions/_${pkgname}"
+  "${pkgdir}/usr/bin/${pkgname}" completion fish > "${pkgdir}/usr/share/fish/vendor_completions.d/${pkgname}.fish"
+  "${pkgdir}/usr/bin/${pkgname}" completion bash > "${pkgdir}/usr/share/bash-completion/completions/${pkgname}"
+}

@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=timescaledb-tune
+pkgver=0.19.1
+pkgrel=1
+pkgdesc='A tool for tuning TimescaleDB for better performance'
+arch=(x86_64)
+url='https://github.com/timescale/timescaledb-tune'
+license=(Apache-2.0)
+depends=(glibc postgresql)
+makedepends=(git go)
+options=(!lto)
+source=("$pkgname::git+$url#tag=v$pkgver")
+sha512sums=('a1c9543727c8d421c8b2688e3dcb855a98684d77f53f3cef6182646e4d1e1d05018b5453fa747a975b23114c0fdca3a8163e7c698dbf9b03f78984bf310c5ae9')
+b2sums=('bef3063f47db174811b03a279602a12c1f164fcb11ec37837bc82b745944bfbdd07c3afc6952de536c0fac88cdb99ba0fcb14f8a4dee751f360539927cf3ca81')
+
+prepare() {
+  cd "$pkgname"
+
+  # create directory for build output
+  mkdir build
+
+  # download dependencies
+  go mod download
+}
+
+build() {
+  cd "$pkgname"
+
+  # set Go flags
+  export CGO_CPPFLAGS="${CPPFLAGS}"
+  export CGO_CFLAGS="${CFLAGS}"
+  export CGO_CXXFLAGS="${CXXFLAGS}"
+
+  go build -v \
+    -buildmode=pie \
+    -trimpath \
+    -mod=readonly \
+    -modcacherw \
+    -ldflags "-linkmode external -extldflags '${LDFLAGS}'" \
+    -o build \
+    ./cmd/...
+}
+
+package() {
+  install -Dm755 -t "$pkgdir/usr/bin" "$pkgname/build/$pkgname"
+}

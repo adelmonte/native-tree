@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=betterbird-bin
+pkgver=153.9.0
+pkgrel=1
+pkgdesc="Mail program from Thunderbird, with more features and fixes (its own binary)"
+arch=(x86_64)
+url="https://www.betterbird.eu"
+license=(MPL-2.0)
+depends=(alsa-lib dbus-glib gtk3 libxt ttf-font)
+optdepends=('libnotify: notifications'
+            'libpulse: sound')
+provides=("betterbird=$pkgver")
+conflicts=(betterbird)
+options=('!strip' '!debug')
+_build=bb15
+source=("https://www.betterbird.eu/downloads/LinuxArchive/betterbird-${pkgver}esr-$_build.en-US.linux-x86_64.tar.xz"
+        'betterbird.desktop'
+        'policies.json')
+sha256sums=('e00a463042cabc5b129669539302aa5ffa21b4d11705d3709e8959cd700f196e'
+            'f0d47b97e5c99f22a1bfef869821bfe8a80e3c63c0c3fcf6b9e11afc4d859d7a'
+            'e977c3d690224dd727d8761d2c0a66ba41bfd02ae0fd7850c4545d06b5a8e63c')
+
+package() {
+  install -d "$pkgdir/opt" "$pkgdir/usr/bin"
+  cp -a betterbird "$pkgdir/opt/"
+  ln -s /opt/betterbird/betterbird "$pkgdir/usr/bin/betterbird"
+  install -Dm644 betterbird.desktop -t "$pkgdir/usr/share/applications"
+  # native brings its updates.
+  install -Dm644 policies.json -t "$pkgdir/opt/betterbird/distribution"
+
+  local size
+  for size in 16 22 24 32 48 64 128 256; do
+    install -Dm644 betterbird/chrome/icons/default/default$size.png "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/betterbird.png"
+  done
+}

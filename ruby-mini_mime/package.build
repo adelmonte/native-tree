@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-mini_mime
+pkgver=1.1.5
+pkgrel=1
+pkgdesc="A lightweight mime type lookup toy"
+arch=(any)
+url="https://github.com/discourse/mini_mime"
+license=(MIT)
+depends=(ruby)
+options=('!emptydirs')
+source=("ruby-mini_mime-$pkgver.tar.gz::https://github.com/discourse/mini_mime/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('920dcec03f599d654bed03a465801d85a3c4d9691c97fd5dc67ace013c1ad60e')
+
+build() {
+  cd mini_mime-$pkgver
+  gem build mini_mime.gemspec
+}
+
+package() {
+  cd mini_mime-$pkgver
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin ./*.gem
+  rm "$pkgdir$gems/cache/"*.gem
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

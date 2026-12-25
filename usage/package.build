@@ -1,0 +1,57 @@
+# Maintainer: adelmonte
+
+pkgname='usage'
+pkgver=7.3.0
+pkgrel=1
+pkgdesc='A specification for CLIs'
+arch=(x86_64)
+url='https://github.com/jdx/usage'
+license=('MIT')
+makedepends=(
+  cargo
+)
+checkdepends=(
+  mise
+  nodejs
+)
+options=(
+  '!emptydirs'
+)
+source=("${url}/archive/v${pkgver}/${pkgname}-${pkgver}.tar.gz")
+sha512sums=('5a30c28f2df371c506d6c9759a5886a1ce3d56ba48805f459f91042808afad7669442903f6f08382a7c5a0b3dec98057ed9d2d48c439e5a347427b6b86624990')
+b2sums=('a730add72cdc6713c06a6a09031373603f3869241c15ee82862fcfafd14247edee2b5ce5c7a0c148d7a9aa3ee62f4829fcaa7118dac481784c530b177a688e2b')
+
+prepare() {
+  cd "${pkgname}-${pkgver}"
+
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "${pkgname}-${pkgver}"
+
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  cd "${pkgname}-${pkgver}"
+
+  mise trust ~/usage/src/usage-${pkgver}/mise.toml
+
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "${pkgname}-${pkgver}"
+
+  # package
+  install --verbose -D --mode=0755 "target/release/${pkgname}" --target-directory "${pkgdir}/usr/bin/"
+
+  # license
+  install --verbose -D --mode=0644 LICENSE --target-directory "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+
+  # docs
+  install --verbose -D --mode=0644 *.md --target-directory "${pkgdir}/usr/share/doc/${pkgname}"
+}
+
+# vim: tabstop=2 shiftwidth=2 expandtab:

@@ -1,0 +1,56 @@
+# Maintainer: adelmonte
+
+pkgname=zizmor
+pkgver=1.33.1
+pkgrel=1
+pkgdesc="A static analysis tool for GitHub Actions"
+url='https://github.com/zizmorcore/zizmor'
+arch=(x86_64)
+license=('MIT')
+depends=(
+  'glibc'
+  'jemalloc'
+  'libgcc'
+)
+makedepends=(
+  'cargo'
+)
+options=(!lto)
+source=(https://github.com/zizmorcore/${pkgname}/archive/v${pkgver}/${pkgname}-${pkgver}.tar.gz)
+sha256sums=('a31b5fe6252d58fac123731de4690bad14740ef61fc98689c4e9c91ce87b5a2c')
+b2sums=('3cda6f0059c57e22b8d385775cd2daecc439ad3e163b53a859cf57f08a68b1707c8b2a1c52909b143b4b6974bb36a5a84ee11b1fe5d955834e67ed88d6cd83b7')
+
+prepare() {
+  cd "${pkgname}-${pkgver}"
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd ${pkgname}-${pkgver}
+  export JEMALLOC_OVERRIDE=/usr/lib/libjemalloc.so
+  export CARGO_FEATURE_UNPREFIXED_MALLOC_ON_SUPPORTED_PLATFORMS=1
+  cargo build --frozen --release
+}
+
+check() {
+  cd ${pkgname}-${pkgver}
+  export JEMALLOC_OVERRIDE=/usr/lib/libjemalloc.so
+  export CARGO_FEATURE_UNPREFIXED_MALLOC_ON_SUPPORTED_PLATFORMS=1
+  cargo test --frozen -- --skip "e2e"
+  target/release/zizmor --help
+
+  target/release/zizmor --format plain crates/zizmor/tests/integration/test-data/template-injection.yml | \
+    grep -q 'code injection via template expansion'
+  target/release/zizmor --format plain crates/zizmor/tests/integration/test-data/cache-poisoning.yml | \
+    grep -q 'runtime artifacts potentially vulnerable to a cache poisoning attack'
+}
+
+package() {
+  cd ${pkgname}-${pkgver}
+  install -Dm 755 -t "${pkgdir}/usr/bin" \
+    target/release/zizmor
+
+  install -Dm 644 LICENSE -t "${pkgdir}/usr/share/licenses/${pkgname}"
+}
+
+# vim: ts=2 sw=2 et:

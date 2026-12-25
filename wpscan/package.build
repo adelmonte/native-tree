@@ -1,0 +1,74 @@
+# Maintainer: adelmonte
+
+pkgname=wpscan
+pkgver=4.2.0
+pkgrel=1
+epoch=1
+pkgdesc='Black box WordPress vulnerability scanner'
+url='https://wpscan.org'
+arch=(x86_64)
+license=('custom:WPScan')
+depends=(
+  curl
+  libxml2
+  libxslt
+  libyaml
+  ruby
+  ruby-bundler
+  ruby-erb
+)
+makedepends=(
+  findutils
+  coreutils
+)
+optdepends=(
+  metasploit
+)
+options=('!strip' '!emptydirs')
+install=wpscan.install
+source=(https://github.com/wpscanteam/wpscan/archive/v${pkgver}/${pkgname}-${pkgver}.tar.gz)
+sha512sums=('a225a86890839582fba320c504f57f392b21e9a064b1021992ad6a83b15ff38813998e280fd83546e0f47177ca2f172dae6288baac2880813885cc2317373572')
+b2sums=('44a92806af4a437f633df02e53d3189c0fa36aca68f989c9b4e88c07839cfd5559bbd493cdde19b2ef32c312adae4577f57c6f077b4c2e840c74cb6a6b220a1e')
+
+prepare() {
+  cd ${pkgname}-${pkgver}
+  sed -i '/bundler/ s|~>|>=|g' $pkgname.gemspec
+  bundle config build.nokogiri --use-system-libraries
+  bundle config set --local path vendor/bundle
+  bundle config set --local without development test
+  bundle config set --local force_ruby_platform true
+}
+
+build() {
+  cd ${pkgname}-${pkgver}
+  CFLAGS+=" -I/usr/include/libxml2"
+  bundle install -j"$(nproc)"
+  # reproducible builds: don't leak jobs count
+  sed '/BUNDLE_JOBS/d' -i .bundle/config
+}
+
+package() {
+  cd ${pkgname}-${pkgver}
+
+  install -d "${pkgdir}/opt/${pkgname}"
+  cp -ra --no-preserve=owner . "${pkgdir}/opt/${pkgname}"
+
+  install -d "${pkgdir}/usr/bin"
+  cat > "${pkgdir}/usr/bin/${pkgname}" << EOF
+#!/bin/sh
+BUNDLE_GEMFILE=/opt/${pkgname}/Gemfile bundle exec ruby /opt/wpscan/bin/wpscan "\$@"
+EOF
+  chmod 755 "${pkgdir}/usr/bin/${pkgname}"
+
+  install -Dm 644 LICENSE -t "${pkgdir}/usr/share/licenses/${pkgname}"
+  install -Dm 644 README.md -t "${pkgdir}/usr/share/doc/${pkgname}"
+
+  rm -rf "${pkgdir}"/opt/wpscan/spec
+  cd "${pkgdir}"/opt/wpscan/vendor/bundle/ruby/*
+  rm -rf cache gems/*/{ext,lib/*/*.so} \
+    extensions/*/*/*/{mkmf.log,gem_make.out}
+  # there are some insane world writable 777 dirs in sys-proctable
+  find . -type d -exec chmod 755 {} \;
+}
+
+# vim: ts=2 sw=2 et:

@@ -1,0 +1,79 @@
+# Maintainer: adelmonte
+
+pkgname='vcspull'
+pkgver=1.68.0
+pkgrel=1
+pkgdesc='Synchronize projects via yaml/json manifest. Built using `libvcs`'
+arch=(any)
+url='https://vcspull.git-pull.com/'
+license=('MIT')
+depends=(
+  python
+  python-colorama
+  python-libvcs
+  python-shtab
+  python-yaml
+)
+makedepends=(
+  python-build
+  python-hatchling
+  python-installer
+  python-poetry-core
+)
+checkdepends=(
+  git
+  python-docutils
+  python-pytest
+  python-pytest-asyncio
+  python-pytest-mock
+  python-pytest-rerunfailures
+  python-pytest-xdist
+  python-sphinx
+  python-syrupy
+)
+optdepends=(
+  'bash-completion: for command line completion in bash'
+)
+source=("https://github.com/vcs-python/vcspull/archive/v${pkgver}/${pkgname}-${pkgver}.tar.gz")
+sha512sums=('e43056c2a2decdd5dd447d5a4195dbc783cb29f185a95fc10b6fffce37ed8b3d1aef5f3bdf0677404e1b3f87871dfa8141e5498c15743776d53945bc4cbaac63')
+b2sums=('37eca2f35fbcd9dc4b66e6effc0118f7202d77f3d86e544bc6504524cda46a5c2c620ac10cc080650a41283b6ed7574283e18ec211449aa19540e2ff1fbb8bc4')
+
+build() {
+  cd "${pkgname}-${pkgver}"
+
+  local _site_packages="$(python -c "import site; print(site.getsitepackages()[0])")"
+
+  python -m build --wheel --skip-dependency-check --no-isolation
+  python -m installer --destdir=tmp_install dist/*.whl
+
+  export PYTHONPATH="tmp_install${_site_packages}:${PYTHONPATH}"
+}
+
+check() {
+  cd "${pkgname}-${pkgver}"
+  local _site_packages="$(python -c "import site; print(site.getsitepackages()[0])")"
+  export PYTHONPATH="tmp_install${_site_packages}:${PYTHONPATH}"
+
+  pytest -vv tests
+}
+
+package() {
+  cd "${pkgname}-${pkgver}"
+
+  cp --archive --verbose tmp_install/* "${pkgdir}"
+
+  install --verbose --directory --mode=0755 \
+      "${pkgdir}/usr/share/bash-completion/completions" \
+      "${pkgdir}/usr/share/zsh/site-functions" \
+      "${pkgdir}/etc/profile.d"
+
+  shtab --shell=bash --error-unimportable vcspull.cli.create_parser > "${pkgdir}/usr/share/bash-completion/completions/${pkgname}"
+  shtab --shell=zsh --error-unimportable vcspull.cli.create_parser > "${pkgdir}/usr/share/zsh/site-functions/_${pkgname}"
+  shtab --shell=tcsh --error-unimportable vcspull.cli.create_parser > "${pkgdir}/etc/profile.d/${pkgname}.completion.csh"
+
+  install --verbose -D --mode=0644 LICENSE --target-directory "${pkgdir}/usr/share/licenses/${pkgname}"
+  install --verbose -D --mode=0644 *.md CHANGES MIGRATION --target-directory "${pkgdir}/usr/share/doc/${pkgname}"
+  install --verbose -D --mode=0644 examples/* --target-directory "${pkgdir}/usr/share/doc/${pkgname}/examples"
+}
+
+# vim: tabstop=2 shiftwidth=2 expandtab:

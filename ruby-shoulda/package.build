@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-shoulda
+pkgver=5.0.0.rc1
+pkgrel=1
+pkgdesc="Makes tests easy on the fingers and the eyes"
+arch=(any)
+url="https://github.com/thoughtbot/shoulda"
+license=(MIT)
+depends=(ruby ruby-shoulda-context ruby-shoulda-matchers)
+makedepends=(rubygems ruby-rdoc)
+options=('!emptydirs')
+source=("https://github.com/thoughtbot/shoulda/archive/v$pkgver.tar.gz")
+sha256sums=('af81713778f40e3a3ef7b07a3c29515bfdf7c98f3e068e8491a3b62000a90d9e')
+
+build() {
+  cd "shoulda-$pkgver"
+  gem build shoulda.gemspec
+}
+
+package() {
+  cd "shoulda-$pkgver"
+  gem install --local --ignore-dependencies --no-user-install -i "$pkgdir/$(gem env gemdir)" -n \
+    "$pkgdir/usr/bin" "shoulda-$pkgver.gem"
+  rm -rf "$pkgdir/$(gem env gemdir)/cache"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ruby-shoulda/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ruby-shoulda/README.md"
+}

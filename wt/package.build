@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=wt
+pkgver=4.15.1
+pkgrel=1
+pkgdesc="a C++ library and application server for developing and deploying web applications"
+arch=(x86_64)
+url="http://www.webtoolkit.eu/"
+license=('GPL-2.0-only')
+depends=('boost-libs' 'libharu' 'graphicsmagick' 'pango' 'zlib' 'libgl' 'harfbuzz'
+         'qt5-base' 'libstdc++' 'glibc' 'libgcc')
+makedepends=('boost' 'cmake' 'postgresql-libs' 'fcgi' 'sqlite' 'mysql++' 'doxygen'
+             'graphviz' 'mesa' 'glu' 'ninja')
+optdepends=('openssl: for SSL support in built-in webserver'
+	    'fcgi: for FastCGI support'
+	    'postgresql-libs: for PostgreSQL Dbo support'
+        'mariadb-libs: for MySQL Dbo support'
+	    'sqlite: for Sqlite Dbo support'
+	    'mysql++: for the hangman example')
+backup=('etc/wt/wt_config.xml')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/emweb/wt/archive/${pkgver}.tar.gz")
+sha512sums=('a3dee8bd6fd76b29f284616bf45cb93df5a542b13c5a25887e9c4bf27bb9dea2a9d8a32608d0fbe74fca14a99369ab7452bc7d28a77a10b4a5f26fe25066cfd4')
+
+build() {
+  cd ${pkgname}-${pkgver}
+
+  cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so \
+      -Bbuild \
+      -GNinja \
+      -DCONNECTOR_HTTP=ON \
+      -DWT_WRASTERIMAGE_IMPLEMENTATION=GraphicsMagick \
+      -DCMAKE_INSTALL_PREFIX=/usr \
+      -DWEBUSER=http \
+      -DWEBGROUP=http \
+      -DUSE_SYSTEM_SQLITE3=ON \
+      -DINSTALL_EXAMPLES=ON \
+      -DBUILD_EXAMPLES=ON
+  ninja -C build
+}
+
+package() {
+  cd "$srcdir"/${pkgname}-${pkgver}
+
+  DESTDIR="$pkgdir" ninja -C build install
+}

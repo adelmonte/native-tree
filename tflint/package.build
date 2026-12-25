@@ -1,0 +1,81 @@
+# Maintainer: adelmonte
+
+pkgname=tflint
+pkgver=0.65.0
+pkgrel=1
+pkgdesc="A linter for Terraform code"
+arch=(x86_64)
+url="https://github.com/terraform-linters/tflint"
+license=('MPL-2.0')
+depends=(
+  glibc
+)
+makedepends=(
+  git
+  go
+)
+options=(!lto)
+source=(
+  "${pkgname}-${pkgver}::git+${url}#tag=v${pkgver}"
+  "git+https://github.com/hashicorp/terraform-aws-consul.git"
+  "git+https://github.com/terraform-aws-modules/terraform-aws-ec2-instance.git"
+)
+sha512sums=('febe0d90fd7fe70d5184ef8e28de37837abeaa24d99736ece91a1489ec5cbdcb580fb0e58ade57525314e6d44051f5790816eeb86cb95a5eb0ec17e42bb2e9c9'
+            'SKIP'
+            'SKIP')
+b2sums=('c7cc07b3a0028d7ed0b37d5aebbfffde408adb8e764ad499c884fd14c27114f1c87336a7f333a064ef0a56414ba62d25326846d70b4fb8ef221b23f0b1ce2394'
+        'SKIP'
+        'SKIP')
+
+prepare() {
+  cd "${pkgname}-${pkgver}"
+
+  git submodule init
+  git config submodule.terraform/test-fixtures/v0.15.0_module/.terraform/modules/consul.url "${srcdir}/terraform-aws-consul"
+  git config submodule.integrationtest/inspection/with_module_init/.terraform/modules/remote.url "${srcdir}/terraform-aws-ec2-instance"
+  git -c protocol.file.allow=always submodule update
+
+  GOFLAGS="-mod=readonly" go mod vendor -v
+}
+
+build() {
+  cd "${pkgname}-${pkgver}"
+
+  export CGO_CPPFLAGS="${CPPFLAGS}"
+  export CGO_CFLAGS="${CFLAGS}"
+  export CGO_CXXFLAGS="${CXXFLAGS}"
+  export CGO_LDFLAGS="${LDFLAGS}"
+  export GOFLAGS="-buildmode=pie -mod=vendor -modcacherw"
+  export GOPATH="$srcdir"
+
+  local ld_flags=" \
+    -compressdwarf=false \
+    -linkmode=external \
+  "
+
+  go build -ldflags "$ld_flags" -v -o "./out/${pkgname}"
+}
+
+check() {
+  export CGO_CPPFLAGS="${CPPFLAGS}"
+  export CGO_CFLAGS="${CFLAGS}"
+  export CGO_CXXFLAGS="${CXXFLAGS}"
+  export CGO_LDFLAGS="${LDFLAGS}"
+  export GOFLAGS="-buildmode=pie -mod=vendor -modcacherw"
+  export GOPATH="$srcdir"
+  cd "${pkgname}-${pkgver}"
+
+  export PATH="$(pwd)/out:$PATH"
+
+  go run ./plugin/stub-generator
+
+  # Skip base64gzip test, broken since go 1.27
+  # https://github.com/terraform-linters/tflint/issues/2678
+  go test -skip 'TestFunctions/base64gzip|TestBase64Gzip' ./...
+}
+
+package() {
+  cd "${pkgname}-${pkgver}"
+
+  install --verbose -D --mode=0755 "out/${pkgname}" "${pkgdir}/usr/bin/${pkgname}"
+}

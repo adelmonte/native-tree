@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-snowglobe
+pkgver=0.3.0.20200907
+pkgrel=1
+pkgdesc="Snowglobe is a gem that helps erect and destroy Rails applications for use in tests"
+arch=(any)
+url="https://github.com/mcmire/snowglobe"
+license=(MIT)
+depends=(ruby)
+options=('!emptydirs')
+source=(
+  "https://github.com/mcmire/snowglobe/archive/408ee4c08f823a4d9f89902fa0fa29aff7cafe6d/ruby-snowglobe-408ee4c08f823a4d9f89902fa0fa29aff7cafe6d.tar.gz"
+  "ruby-snowglobe-missing-requires.patch::https://github.com/mcmire/snowglobe/pull/5.patch"
+)
+sha256sums=(
+  '4683fed34e5915a5ee155c3fbd840a21e7fc50c00963e60afe35fbb50706f719'
+  '8472428e53a6863f1f13f43d0a670b4e32824b5f16b989b174a68462c889fe8d'
+)
+
+prepare() {
+  cd snowglobe-408ee4c08f823a4d9f89902fa0fa29aff7cafe6d
+  patch -Np1 -i "$srcdir/ruby-snowglobe-missing-requires.patch"
+}
+
+build() {
+  cd snowglobe-408ee4c08f823a4d9f89902fa0fa29aff7cafe6d
+  gem build snowglobe.gemspec
+}
+
+package() {
+  cd snowglobe-408ee4c08f823a4d9f89902fa0fa29aff7cafe6d
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin ./*.gem
+  rm "$pkgdir$gems/cache/"*.gem
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

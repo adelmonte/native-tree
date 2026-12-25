@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=tcpflow
+pkgver=1.7.0
+pkgrel=1
+pkgdesc="Captures data transmitted as part of TCP connections then stores the data conveniently"
+arch=(x86_64)
+url="https://github.com/simsong/tcpflow"
+license=('GPL-3.0-only')
+depends=('libpcap' 'cairo' 'fontconfig' 'openssl' 'sqlite' 'zlib')
+makedepends=('git' 'boost')
+source=("git+https://github.com/simsong/$pkgname.git#tag=v$pkgver"
+        # The pinned http-parser commit is on the maintainer's fork.
+        'tcpflow-http-parser::git+https://github.com/simsong/http-parser.git')
+sha512sums=('b296b901601dc915131ff70a09e4df8fd1a302ab2eee860424247f56f0541f078fbf061d3941eec1c83500e73bb0bb248b4338bdaa8db9c6edefff04af2c6c84'
+            'SKIP')
+
+prepare() {
+  cd $pkgname
+  git submodule init src/http-parser
+  git config submodule."src/http-parser".url "$srcdir/tcpflow-http-parser"
+  git -c protocol.file.allow=always submodule update src/http-parser
+
+  autoreconf -vi
+}
+
+build() {
+  cd $pkgname
+  ./configure --prefix=/usr --mandir=/usr/share/man
+  make
+}
+
+package() {
+  cd $pkgname
+  make DESTDIR="$pkgdir" install
+}

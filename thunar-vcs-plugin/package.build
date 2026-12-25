@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=thunar-vcs-plugin
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="SVN and GIT integration for Thunar"
+arch=(x86_64)
+url="https://docs.xfce.org/xfce/thunar/thunar-vcs-plugin"
+license=(GPL-2.0-or-later)
+depends=(thunar git subversion)
+makedepends=(meson xfce4-dev-tools)
+source=("git+https://gitlab.xfce.org/thunar-plugins/thunar-vcs-plugin.git#tag=thunar-vcs-plugin-$pkgver")
+sha256sums=('e1644766718e6d6bec8bb6d6bc2ff9ae2b0d672b913fc971b4033187863d850d')
+
+build() {
+  buildbot-meson $pkgname build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  cd $pkgname
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}

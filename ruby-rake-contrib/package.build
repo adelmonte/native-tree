@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-rake-contrib
+pkgver=1.0.0.20210616
+pkgrel=1
+pkgdesc="Additional libraries for Rake"
+arch=(any)
+url="https://github.com/ruby/rake-contrib"
+license=(MIT)
+depends=(ruby-rake)
+makedepends=(ruby-minitest ruby)
+options=('!emptydirs')
+source=("https://github.com/ruby/rake-contrib/archive/d23737377289b21ad51973297f7a298b604fac9d/ruby-rake-contrib-d23737377289b21ad51973297f7a298b604fac9d.tar.gz")
+sha256sums=('5d4e2bbd9d26180917162e86654d1c35f29a6f5e174aa02674bb05c321c04c58')
+
+build() {
+  cd rake-contrib-d23737377289b21ad51973297f7a298b604fac9d
+  gem build rake-contrib.gemspec
+}
+
+package() {
+  cd rake-contrib-d23737377289b21ad51973297f7a298b604fac9d
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin ./*.gem
+  rm "$pkgdir$gems/cache/"*.gem
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

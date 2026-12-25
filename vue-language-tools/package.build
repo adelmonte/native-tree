@@ -1,0 +1,57 @@
+# Maintainer: adelmonte
+
+pkgbase=vue-language-tools
+pkgname=vue-language-server
+pkgver=3.4.2
+pkgrel=1
+pkgdesc='Language server for Vue'
+arch=(any)
+url="https://github.com/vuejs/language-tools/tree/master/packages/language-server"
+license=(MIT)
+depends=(nodejs)
+makedepends=(git pnpm)
+checkdepends=(npm)
+optdepends=('typescript-language-server: provides a typescript lsp')
+provides=(vue-typescript-plugin)
+replaces=(vue-typescript-plugin)
+options=(!emptydirs)
+source=("$pkgbase::git+https://github.com/vuejs/language-tools.git#tag=v$pkgver")
+b2sums=('f16d9a7d6eaa1e49adbd40b37eac11b308cba9c58b8a7e583dbfbc83e0984f131d694571934d90382714e2e43433b1cf68bd3387139e1213213b3b9d2a2fd076')
+
+prepare() {
+	cd $pkgbase
+	pnpm install --frozen-lockfile
+}
+
+build() {
+	cd $pkgbase
+	COREPACK_ENABLE_STRICT=0 pnpm build
+}
+
+check() {
+	cd $pkgbase
+	COREPACK_ENABLE_STRICT=0 pnpm test
+}
+
+package() {
+	cd $pkgbase
+	local mod_dir=/usr/lib/node_modules/@vue/language-server
+
+	install -d \
+		"$pkgdir/usr/bin" \
+		"$pkgdir/usr/share/doc/$pkgname" \
+		"$pkgdir/usr/share/licenses/$pkgname" \
+		"$pkgdir/$mod_dir"
+
+	pnpm --filter @vue/language-server --prod deploy --legacy "$pkgdir/$mod_dir"
+	# fix broken symlink
+	ln -sfn $mod_dir "$pkgdir/$mod_dir/node_modules/.pnpm/node_modules/@vue/language-server"
+	# Remove $pkgdir prefixes from scripts in node_modules/.bin/
+	find "$pkgdir/$mod_dir/node_modules" -type f -path '*/.bin/*' -exec sed -i "s|$pkgdir||g" {} +
+	# unneeded file that breaks reproducibility
+	rm "$pkgdir/$mod_dir/node_modules/.modules.yaml"
+
+	ln -s $mod_dir/bin/$pkgname.js "$pkgdir"/usr/bin/$pkgname
+	ln -s $mod_dir/README.md "$pkgdir/usr/share/doc/$pkgname/"
+	ln -s $mod_dir/LICENSE "$pkgdir/usr/share/licenses/$pkgname/"
+}

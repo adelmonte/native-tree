@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=python-torii-boards
+pkgver=0.8.1
+pkgrel=1
+pkgdesc="Supplementary FPGA Board Files for Torii"
+arch=(any)
+url="https://github.com/shrine-maiden-heavy-industries/torii-boards"
+license=(BSD-2-Clause)
+depends=('python>=3.11' 'python<4.0' 'python-torii>=0.8.1' 'python-torii<1.0')
+makedepends=(
+  python-build
+  python-installer
+  python-pip
+  python-setuptools-scm
+  'python-setuptools>=66'
+  python-wheel
+)
+optdepends=(
+  'dfu-util: Board Programming'
+  'openfpgaloader: Board Programming'
+  'openocd: Board Programming'
+  'nextpnr-ice40: Lattice iCE40 FPGA support'
+  'nextpnr-ecp5: Lattice ECP5/ECP5G FPGA support'
+  'nextpnr-machxo2: Lattice machXO2/machXO3L FPGA support'
+)
+provides=('python-torii-boards=0.8.1')
+conflicts=(python-torii-boards-git python-torii-boards-nightly)
+source=("torii-boards-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/t/torii_boards/torii_boards-$pkgver.tar.gz")
+sha256sums=('272aa62bb3d77cbc977b002ff446acd981c4b4194c09f04d1edac5aa1a60bbf7')
+
+build() {
+  cd "torii_boards-$pkgver"
+  SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver" python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "torii_boards-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-torii-boards/LICENSE"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=unrtf
+pkgver=0.21.10
+pkgrel=1
+pkgdesc="Command-line program which converts RTF documents to other formats"
+arch=(x86_64)
+url="https://www.gnu.org/software/unrtf/unrtf.html"
+license=(GPL3)
+depends=(glibc)
+source=(
+  "https://ftp.gnu.org/gnu/unrtf/unrtf-$pkgver.tar.gz"
+  "https://ftp.gnu.org/gnu/unrtf/unrtf-$pkgver.tar.gz.sig"
+)
+sha256sums=('b49f20211fa69fff97d42d6e782a62d7e2da670b064951f14bbff968c93734ae' 'SKIP')
+validpgpkeys=('46EA854F5FC5F5A0A9D2BFE89175BF0B3EC83090')
+
+build() {
+  cd unrtf-$pkgver
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd unrtf-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}

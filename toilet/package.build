@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=toilet
+pkgver=0.3.r155.3eb9d58
+pkgrel=1
+pkgdesc="Free replacement for the FIGlet utility"
+arch=(x86_64)
+url="https://github.com/cacalabs/toilet"
+license=(WTFPL)
+depends=(libcaca)
+makedepends=(git)
+source=("git+https://github.com/cacalabs/toilet.git#commit=3eb9d58037afb0a1baec6dca82caa045fb2217c0")
+b2sums=('166f5145416ca3cd1b646be5f42c9bf14dd1353a81b3a2b2e3462dddab834bf0369d2329216246360b71570f0292a58ed3ec40e593bf222d125cd88634c98dd5')
+
+build() {
+  cd $pkgname
+  autoreconf -fi
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd $pkgname
+  make DESTDIR="$pkgdir" install
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}

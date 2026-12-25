@@ -1,0 +1,61 @@
+# Maintainer: adelmonte
+
+pkgname=vulkan-profiles
+pkgver=1.4.370.0
+pkgrel=1
+pkgdesc="Vulkan profiles tools"
+arch=(x86_64)
+url="https://github.com/KhronosGroup/Vulkan-Profiles"
+license=('Apache-2.0 AND CC-BY-4.0 AND BSL-1.0')
+groups=(vulkan-devel)
+depends=(
+	glibc
+	libgcc
+	libstdc++
+	jsoncpp
+	python
+	python-jsonschema
+	vulkan-headers
+)
+makedepends=(
+	cmake
+	git
+	ninja
+	python-vulkan-object
+	valijson
+	vulkan-utility-libraries
+)
+checkdepends=()
+source=("git+https://github.com/KhronosGroup/Vulkan-Profiles#tag=vulkan-sdk-$pkgver"
+        "fix-jsoncpp-detection.patch"
+	"fix-vulkan-object-detection.patch")
+b2sums=('8174ffc4a3c35f8e6c7ac3ff7da0b1f496b42f78d73f396f4b950e86584d51a01ef2f1989ac4facf7dafe90b7191fdb9b346c34c3ca8f5b3eb2a5f29fe6587b1'
+        'fab44ba742c8b2aa365c894e9af988dcf07ae489779f83d300bc4623daa6fc5ce7ec644edac77be79cbe517360b530aac5849ec2cfcde55b4e77a3f52cd59c5a'
+        '4b51f737f2983da97db1637bf95a4336b52938e040667539d7d3d05b22c035ddfc9fde99cb4cd650b24471a0ef194fd9a9f2506b3f6cd9c9e802a7b2b28b23b3')
+
+prepare() {
+	cd "Vulkan-Profiles"
+
+	git apply -3 ../fix-jsoncpp-detection.patch ../fix-vulkan-object-detection.patch
+}
+
+build() {
+	local cmake_options=(
+		-D CMAKE_BUILD_TYPE=Release
+		-D CMAKE_INSTALL_PREFIX=/usr
+		-D CMAKE_INSTALL_DATADIR=/usr/share
+		-D CMAKE_INSTALL_SYSCONFDIR=/etc
+		-D CMAKE_SKIP_INSTALL_RPATH=ON
+	)
+
+	cmake -S Vulkan-Profiles -B build -G Ninja "${cmake_options[@]}"
+	cmake --build build
+}
+
+check() {
+	ctest --test-dir build --output-on-failure --stop-on-failure
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --install build
+}

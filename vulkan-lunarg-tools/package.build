@@ -1,0 +1,84 @@
+# Maintainer: adelmonte
+
+pkgbase=vulkan-lunarg-tools
+pkgname=(
+  vulkan-extra-tools
+  vulkan-extra-layers
+)
+pkgver=1.4.370.0
+pkgrel=1
+pkgdesc="LunarG's Vulkan tools and utilities"
+url="https://www.lunarg.com/"
+arch=(x86_64)
+license=(Apache-2.0)
+depends=(
+  glibc
+  libgcc
+  libstdc++
+  vulkan-icd-loader
+)
+makedepends=(
+  cmake
+  git
+  jsoncpp
+  ninja
+  python
+  qt6-base
+  valijson
+  vulkan-headers
+  vulkan-utility-libraries
+)
+groups=(vulkan-devel)
+source=(
+  "LunarG-VulkanTools::git+https://github.com/LunarG/VulkanTools#tag=vulkan-sdk-$pkgver"
+)
+b2sums=('59eaada1c920cba65174a7407be3af434294c9740e4909b526e58ac721377cf87a8b17ef8a3bda39df94e060bab8e46959d904c6e25c831faebce0ead0db6890')
+
+build() {
+  local cmake_options=(
+    -D CMAKE_BUILD_TYPE=Release
+    -D CMAKE_INSTALL_PREFIX=/usr
+    -D CMAKE_INSTALL_SYSCONFDIR=/etc
+    -D CMAKE_SKIP_INSTALL_RPATH=ON
+  )
+
+  cmake -S LunarG-VulkanTools -B build -G Ninja "${cmake_options[@]}"
+  cmake --build build
+}
+
+_pick() {
+  local p="$1" f d; shift
+  for f; do
+    d="$srcdir/$p/${f#$pkgdir/}"
+    mkdir -p "$(dirname "$d")"
+    mv "$f" "$d"
+    rmdir -p --ignore-fail-on-non-empty "$(dirname "$f")"
+  done
+}
+
+package_vulkan-extra-tools() {
+  pkgdesc="Vulkan Configurator and Installation Analyzer"
+  depends+=(
+    jsoncpp
+    qt6-base
+  )
+
+  DESTDIR="$pkgdir" cmake --install build
+
+  _pick layers "$pkgdir"/usr/lib/libVkLayer*
+  _pick layers "$pkgdir"/usr/share/vulkan/explicit_layer.d
+
+  install -Dm644 LunarG-VulkanTools/vkconfig_gui/*.md \
+    -t "$pkgdir/usr/share/doc/$pkgname"
+}
+
+package_vulkan-extra-layers() {
+  pkgdesc="Extra layers for Vulkan development"
+
+  mv layers/* "$pkgdir"
+
+  install -Dm644 LunarG-VulkanTools/layersvt/*.md \
+    -t "$pkgdir/usr/share/doc/$pkgname"
+}
+
+# vim:set sw=2 sts=-1 et:

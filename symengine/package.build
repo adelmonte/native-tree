@@ -1,0 +1,61 @@
+# Maintainer: adelmonte
+
+pkgname=symengine
+pkgver=0.16.1
+pkgrel=1
+pkgdesc='Fast symbolic manipulation library, written in C++'
+url='http://sympy.org/'
+arch=(x86_64)
+license=(MIT)
+depends=(
+  flint
+  glibc
+  gmp
+  gmp-ecm
+  gperftools
+  libgcc
+  libmpc
+  libstdc++
+  llvm-libs
+  mpfr
+  primesieve
+)
+makedepends=(
+  boost
+  cereal
+  cmake
+  git
+  llvm
+)
+source=(
+  git+https://github.com/symengine/symengine#tag=v$pkgver
+)
+sha256sums=('45839e270ef0718fa8596a5ec652b169a32bf66abaee843c0076367b6c821698')
+
+build() {
+  cmake -B build -S $pkgname \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DBUILD_SHARED_LIBS=ON \
+    -DWITH_TCMALLOC=ON \
+    -DWITH_PTHREAD=ON \
+    -DWITH_SYMENGINE_THREAD_SAFE=ON \
+    -DWITH_ARB=ON \
+    -DWITH_ECM=ON \
+    -DWITH_LLVM=ON \
+    -DWITH_MPFR=ON \
+    -DWITH_MPC=ON \
+    -DWITH_PRIMESIEVE=ON \
+    -DWITH_BOOST=ON \
+    -DWITH_SYSTEM_CEREAL=ON \
+    -DWITH_LLVM_DYLIB=ON
+  cmake --build build
+}
+
+check() {
+  cmake --build build --target test
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 $pkgname/LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname
+}
