@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=python-starlink-pyast
+pkgver=4.2.0
+pkgrel=1
+pkgdesc="Python interface to the Starlink AST library"
+arch=(x86_64)
+url="http://starlink.eao.hawaii.edu/starlink/AST"
+license=(LGPL-3.0-or-later)
+depends=(python-numpy libyaml)
+makedepends=('python-setuptools-scm>=8.0' python-build python-installer)
+optdepends=(
+  'python-astropy: Support for starlink.Atl'
+  'python-matplotlib: Support for starlink.Atl and starlink.Grf'
+)
+source=("https://files.pythonhosted.org/packages/source/s/starlink_pyast/starlink_pyast-$pkgver.tar.gz")
+sha256sums=('a16d2e35a10a1175afca695fb503c3f5fb1db4a31b41f6e2c9df0a3c8efc733e')
+
+build() {
+  cd "starlink_pyast-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "starlink_pyast-$pkgver"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/python-starlink-pyast"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

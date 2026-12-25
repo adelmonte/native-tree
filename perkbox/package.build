@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=perkbox
+pkgver=0.7.0
+pkgrel=1
+pkgdesc="Local console-based password manager"
+arch=(x86_64)
+url="https://github.com/MRivSilv/perkbox"
+license=(MIT)
+depends=(xclip)
+makedepends=(go)
+source=("perkbox-$pkgver.tar.gz::https://github.com/MRivSilv/perkbox/archive/refs/tags/v$pkgver.tar.>")
+sha256sums=('9b619d9f59225c405c41ef381cd30832427275535675b90990d95ae9da4b6f03')
+
+prepare() {
+  cd "perkbox-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "perkbox-$pkgver"
+  go build -trimpath '-ldflags=-s -w' -o perkbox .
+}
+
+package() {
+  cd "perkbox-$pkgver"
+  install -Dm755 perkbox "$pkgdir/usr/bin/perkbox"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/perkbox/LICENSE"
+}

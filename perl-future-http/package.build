@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=perl-future-http
+pkgver=0.17
+pkgrel=1
+pkgdesc="Future::HTTP - provide the most appropriate HTTP client with a Future API"
+arch=(any)
+url="https://metacpan.org/release/Future-HTTP"
+license=(GPL PerlArtistic)
+depends=(perl perl-moo perl-future perl-http-message)
+makedepends=(perl-test-http-localserver)
+options=('!emptydirs' purge)
+source=("https://cpan.metacpan.org/authors/id/C/CO/CORION/Future-HTTP-$pkgver.tar.gz")
+sha256sums=('f76301d9b5acf2ddc80374db0f84b0b340bf1475e091fba73f9ab39d1f3c8cc2')
+
+build() {
+  cd "Future-HTTP-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  perl Makefile.PL
+  make
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "Future-HTTP-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_USE_DEFAULT=1
+  cd "Future-HTTP-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+}

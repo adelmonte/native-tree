@@ -1,0 +1,55 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=plex2jellyfin
+pkgver=0.1.16
+pkgrel=1
+pkgdesc="Migrate a Plex library to Jellyfin and keep new downloads clean"
+arch=(x86_64)
+url="https://github.com/Nomadcxx/plex2jellyfin"
+license=(GPL-3.0-or-later)
+depends=(systemd)
+makedepends=('go>=1.25')
+optdepends=(
+  'jellyfin-server: companion plugin feedback loop'
+  'ollama: optional AI rename assist'
+  'sonarr: TV download integration'
+  'radarr: movie download integration'
+)
+source=("plex2jellyfin-$pkgver.tar.gz::https://github.com/Nomadcxx/plex2jellyfin/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('7d01872bb50084505253577180ba35539b53956106d0615d84c62b6e044fe97e')
+
+prepare() {
+  cd "plex2jellyfin-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "plex2jellyfin-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  export CGO_ENABLED=0
+  go build -buildvcs=false -ldflags "-s -w -X main.version=$pkgver" -o plex2jellyfin ./cmd/plex2jellyfin
+  go build -buildvcs=false -ldflags "-s -w -X main.version=$pkgver" -o plex2jellyfin-daemon \
+    ./cmd/plex2jellyfin-daemon
+  go build -buildvcs=false -ldflags "-s -w -X main.version=$pkgver" -o plex2jellyfin-web \
+    ./cmd/plex2jellyfin-web
+  go build -buildvcs=false -ldflags "-s -w -X main.version=$pkgver" -o plex2jellyfin-installer ./cmd/installer
+}
+
+package() {
+  cd "plex2jellyfin-$pkgver"
+  install -Dm755 plex2jellyfin "$pkgdir/usr/bin/plex2jellyfin"
+  install -Dm755 plex2jellyfin-daemon "$pkgdir/usr/bin/plex2jellyfin-daemon"
+  install -Dm755 plex2jellyfin-web "$pkgdir/usr/bin/plex2jellyfin-web"
+  install -Dm755 plex2jellyfin-installer "$pkgdir/usr/bin/plex2jellyfin-installer"
+  install -Dm644 systemd/plex2jellyfin-daemon.service \
+    "$pkgdir/usr/lib/systemd/system/plex2jellyfin-daemon.service"
+  install -Dm644 systemd/plex2jellyfin-web.service "$pkgdir/usr/lib/systemd/system/plex2jellyfin-web.service"
+  install -Dm644 config.toml.example "$pkgdir/usr/share/doc/plex2jellyfin/config.toml.example"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/plex2jellyfin/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/plex2jellyfin/LICENSE"
+}

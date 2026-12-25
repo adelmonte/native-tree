@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=dxirc-fox
+pkgver=1.50.0
+pkgrel=1
+pkgdesc="A simple IRC client with FOX toolkit GUI only"
+arch=(x86_64)
+url="https://dxirc.org"
+license=(GPL)
+choices=('qt: a Qt window')
+depends=(fox lua openssl $(pick qt qt6-base))
+makedepends=(cmake ninja)
+conflicts=(dxirc dxirc-qt)
+source=("http://downloads.sourceforge.net/sourceforge/dxirc/dxirc-$pkgver.tar.gz")
+sha256sums=('84e6bb5fa89c8370feb80cdbe155c660237cae267bfb8c40f231cfb3b39b26ac')
+
+build() {
+  cmake -S "dxirc-$pkgver" -B build -G Ninja $(pick qt -DBUILD_QT=TRUE -DBUILD_QT=FALSE) -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

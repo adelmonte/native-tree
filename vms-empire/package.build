@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=vms-empire
+pkgver=1.18
+pkgrel=1
+pkgdesc="Empire is a simulation of a full-scale war between two emperors, the computer and you."
+arch=(x86_64)
+url="http://www.catb.org/~esr/vms-empire/"
+license=(GPL-2.0-or-later)
+depends=(glibc ncurses)
+makedepends=(xmlto)
+source=("http://www.catb.org/~esr/vms-empire/vms-empire-$pkgver.tar.gz")
+sha256sums=('2560a6ac64b88c29528ba302706362abccd41fef767e2a8cb64e7c07ec0c2909')
+
+prepare() {
+  cd "vms-empire-$pkgver"
+  sed -i 's/^install: empire.6 uninstall/install: empire.6/' Makefile
+  sed -i 's/^.*user_obj.*$/static &/' extern.h
+  sed -i 's/^.*comp_obj.*$/static &/' extern.h
+  sed -i 's/^.*automove.*$/static &/' extern.h
+  sed -i 's/^view_map_t .*$/static &/' extern.h
+  sed -i 's/^real_map_t .*$/static &/' extern.h
+  sed -i 's/^int [^(]*$/static &/' extern.h
+  sed -i 's/^long [^(]*$/static &/' extern.h
+  sed -i 's/^bool [^(]*$/static &/' extern.h
+  sed -i 's/^char [^(]*$/static &/' extern.h
+  sed -i 's/^piece_info_t [^(]*$/static &/' extern.h
+  sed -i 's/^city_info_t [^(]*$/static &/' extern.h
+}
+
+build() {
+  cd "vms-empire-$pkgver"
+  make PREFIX=/usr
+}
+
+package() {
+  cd "vms-empire-$pkgver"
+  make DESTDIR="$pkgdir/" install
+}

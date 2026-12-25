@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=scheme48
+pkgver=1.9.3
+pkgrel=1
+pkgdesc="Scheme interpreter for experimentation"
+arch=(x86_64)
+url="http://s48.org/"
+license=(custom)
+makedepends=(sh)
+source=("http://s48.org/1.9.2/scheme48-1.9.2.tgz")
+sha256sums=('9c4921a90e95daee067cd2e9cc0ffe09e118f4da01c0c0198e577c4f47759df4')
+
+build() {
+  cd "scheme48-$pkgver"
+  ./configure --prefix=/usr CFLAGS=-Wno-error=implicit-int
+  make
+}
+
+check() {
+  cd "scheme48-$pkgver"
+  make -k check
+}
+
+package() {
+  cd "scheme48-$pkgver"
+  make DESTDIR="$pkgdir/" install
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/scheme48/LICENSE"
+}

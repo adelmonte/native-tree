@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=libretro-bsnes
+pkgver=20261125.130453.gf9344df74b3a
+pkgrel=1
+epoch=1
+pkgdesc='Super Nintendo Entertainment System cores'
+arch=(x86_64)
+url=https://github.com/libretro/bsnes-libretro
+license=(GPL-3.0-only)
+groups=(libretro)
+depends=(
+  glibc
+  libgcc
+  libgomp
+  libretro-core-info
+  libstdc++
+)
+makedepends=(git)
+source=(
+  libretro-bsnes::git+https://github.com/libretro/bsnes-libretro.git#commit=${pkgver##*.g}
+  libretro-bsnes-flags.patch
+)
+b2sums=('eaeb4eb929f09844a3b8314ce629f0d63f2eab60a4b9e880e045eade6b0551030c873f3cd6cdf3d18d2fb84803af17a46d4270d3a34a547353cb7a3fec5d7ff6'
+        'd8d87b92fc0f6d4020333230580bb0e63c73e6833365868f8c71fced923dbbf9df4842d1e7b7fb6bd493ba1e22e53757ae6656a3bcc3408220a18b06f41ea81f')
+
+prepare() {
+  cd libretro-bsnes
+  patch -Np1 -i ../libretro-bsnes-flags.patch
+}
+
+build() {
+  make -C libretro-bsnes/bsnes target=libretro binary=library local=false platform=linux
+}
+
+package() {
+  install -Dm 644 libretro-bsnes/bsnes/out/bsnes_libretro.so -t "${pkgdir}"/usr/lib/libretro/
+}
+
+# vim: ts=2 sw=2 et:

@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=ipmiutil
+pkgver=3.1.9
+pkgrel=1
+pkgdesc="A simple program that lists results from the hardware detection library."
+arch=(x86_64)
+url="http://sourceforge.net/projects/ipmiutil/"
+license=(BSD)
+depends=(openssl)
+conflicts=(renameutils)
+options=('!emptydirs')
+source=("http://prdownloads.sourceforge.net/ipmiutil/ipmiutil-$pkgver.tar.gz")
+sha256sums=('5ae99bdd1296a8e25cea839784ec39ebca57b0e3701b2d440b8e02e22dc4bc95')
+
+build() {
+  cd "ipmiutil-$pkgver"
+  ./configure --enable-gpl --libdir=/usr/lib --bindir=/usr/bin
+  make
+}
+
+package() {
+  cd "ipmiutil-$pkgver"
+  make DESTDIR="$pkgdir" install
+  mv "$pkgdir/usr/sbin/"* "$pkgdir/usr/bin/"
+  rmdir "$pkgdir/usr/sbin/"
+  install -Dm644 "$srcdir/ipmiutil-$pkgver/COPYING" "$pkgdir/usr/share/licenses/ipmiutil/LICENSE"
+}

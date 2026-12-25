@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-jmp
+pkgver=0.0.4
+pkgrel=1
+pkgdesc="JMP is a Mixed Precision library for JAX"
+arch=(any)
+url="https://github.com/deepmind/jmp"
+license=(Apache-2.0)
+depends=(python python-numpy)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/j/jmp/jmp-$pkgver.tar.gz")
+sha256sums=('5dfeb0fd7c7a9f72a70fff0aab9d0cbfae32a809c02f4037ff3485ceb33e1730')
+
+build() {
+  cd jmp-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd jmp-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=stacks
+pkgver=2.68
+pkgrel=1
+pkgdesc="building loci from short-read sequences https://dx.doi.org/10.1111/mec.15253"
+arch=(x86_64)
+url="https://catchenlab.life.illinois.edu/stacks/"
+license=(GPL-3.0-or-later)
+depends=(gcc-libs r perl python)
+makedepends=(make gcc openmpi)
+optdepends=('openmpi: for parallel')
+source=("https://catchenlab.life.illinois.edu/stacks/source/stacks-$pkgver.tar.gz")
+sha256sums=('9dc51ea356d60eb4557b0b2d1a8854aafae492aed87f974e0249cc09aa5e7650')
+
+build() {
+  cd "stacks-$pkgver"
+  ./configure --prefix="$pkgdir/usr"
+  make all
+}
+
+package() {
+  cd "stacks-$pkgver"
+  make install
+  for pl_bin in ref_map.pl denovo_map.pl; do
+    sed -i s@/build/stacks/pkg/stacks/usr/bin/@/usr/bin/@ "$pkgdir/usr/bin/$pl_bin"
+  done
+}

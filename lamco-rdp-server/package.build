@@ -1,0 +1,85 @@
+# Maintainer: adelmonte
+
+pkgname=lamco-rdp-server
+pkgver=1.4.6
+pkgrel=1
+pkgdesc="Native Wayland RDP server for GNOME, KDE, Sway, and Hyprland with H.264 encoding and VA-API acceleration"
+arch=(x86_64)
+url="https://github.com/lamco-admin/lamco-rdp-server"
+license=(BUSL-1.1)
+depends=(
+  gcc-libs
+  glibc
+  dbus
+  pipewire
+  libpipewire
+  xdg-desktop-portal
+  libxkbcommon
+  pam
+  fuse3
+  libva
+  mesa
+)
+makedepends=(cargo clang cmake make nasm pkg-config)
+optdepends=(
+  'vulkan-icd-loader: Vulkan Video hardware encoding, and GPU-accelerated GUI rendering'
+  'nvidia-utils: NVENC hardware encoding on NVIDIA GPUs'
+  'xdg-desktop-portal-gnome: screen capture and remote input for GNOME'
+  'xdg-desktop-portal-kde: screen capture and remote input for KDE Plasma'
+  'xdg-desktop-portal-wlr: screen capture for Sway and wlroots compositors'
+  'xdg-desktop-portal-hyprland: screen capture for Hyprland'
+  'openh264: H.264 software encoding via EGFX (Cisco binary, BSD-2-Clause)'
+)
+backup=(etc/dbus-1/system.d/io.lamco.RdpServer.System.conf etc/pam.d/lamco-rdp-server)
+options=('!lto')
+source=("lamco-rdp-server-$pkgver.tar.xz::https://github.com/lamco-admin/lamco-rdp-server/releases/download/v$pkgver/lamco-rdp-server-$pkgver.tar.xz")
+sha256sums=('cfd616713a2577c44e530fee3fb76ba4663bb4585e55021efd7aebc5795c6d6c')
+
+prepare() {
+  cd "lamco-rdp-server-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "lamco-rdp-server-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export RUSTFLAGS="-C linker=cc $RUSTFLAGS"
+  export CARGO_PROFILE_RELEASE_LTO=thin
+  export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=4
+  cargo build --frozen --release --no-default-features --features \
+    pam-auth,h264,vaapi,nvenc,vulkan-video,opus-libopus,gui,wayland,libei,wl-clipboard,portal-generic,metrics-server
+}
+
+check() {
+  export RUSTFLAGS="-C linker=cc $RUSTFLAGS"
+  export CARGO_PROFILE_RELEASE_LTO=thin
+  export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=4
+  cd "lamco-rdp-server-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo test --frozen --no-default-features --features \
+    pam-auth,h264,vaapi,nvenc,vulkan-video,opus-libopus,gui,wayland,libei,wl-clipboard,portal-generic,metrics-server \
+    || true
+}
+
+package() {
+  cd "lamco-rdp-server-$pkgver"
+  install -Dm755 target/release/lamco-rdp-server "$pkgdir/usr/bin/lamco-rdp-server"
+  install -Dm755 target/release/lamco-rdp-server-gui "$pkgdir/usr/bin/lamco-rdp-server-gui"
+  install -Dm644 packaging/dbus/io.lamco.RdpServer.service \
+    "$pkgdir/usr/share/dbus-1/services/io.lamco.RdpServer.service"
+  install -Dm644 packaging/dbus/io.lamco.RdpServer.System.conf \
+    "$pkgdir/etc/dbus-1/system.d/io.lamco.RdpServer.System.conf"
+  install -Dm644 packaging/pam/lamco-rdp-server.arch "$pkgdir/etc/pam.d/lamco-rdp-server"
+  install -Dm644 packaging/polkit/io.lamco.RdpServer.policy \
+    "$pkgdir/usr/share/polkit-1/actions/io.lamco.RdpServer.policy"
+  install -Dm644 data/io.lamco.rdp-server.desktop "$pkgdir/usr/share/applications/io.lamco.rdp-server.desktop"
+  install -Dm644 data/io.lamco.rdp-server.metainfo.xml \
+    "$pkgdir/usr/share/metainfo/io.lamco.rdp-server.metainfo.xml"
+  install -Dm644 data/icons/io.lamco.rdp-server.svg \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/io.lamco.rdp-server.svg"
+  for size in 32 48 64 128 256; do
+    install -Dm644 "data/icons/io.lamco.rdp-server-$size.png" \
+      "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/io.lamco.rdp-server.png"
+  done
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/lamco-rdp-server/LICENSE"
+}

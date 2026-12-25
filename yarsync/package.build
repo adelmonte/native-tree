@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=yarsync
+pkgver=0.3.3
+pkgrel=1
+pkgdesc="Yet Another Rsync is a file synchronization and backup tool"
+arch=(any)
+url="https://github.com/ynikitenko/yarsync"
+license=(GPL3)
+depends=('python>=3.6' 'rsync>=3.1.0')
+makedepends=(
+  python-build
+  python-installer
+  python-wheel
+  rsync
+  python-pytest
+  python-pytest-mock
+)
+source=("yarsync-$pkgver.tar.gz::https://github.com/ynikitenko/yarsync/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('fd9fbe39b3d0a144f42914f47094d38091cf4f6299b51cb7ea48afdbf93eb768')
+
+build() {
+  cd "yarsync-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "yarsync-$pkgver"
+  python -m pytest
+}
+
+package() {
+  cd "yarsync-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  gzip docs/yarsync.1
+  install -Dm755 docs/yarsync.1.gz "$pkgdir/usr/share/man/man1/yarsync.1.gz"
+  install -Dm755 NEWS.rst README.rst docs/source/details.rst -t "$pkgdir/usr/share/doc/yarsync/"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-alien-zlib
+pkgver=0.02
+pkgrel=1
+pkgdesc="Find or build zlib"
+arch=(any)
+url="https://metacpan.org/dist/Alien-zlib"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(perl perl-alien-build)
+checkdepends=(perl-alien-build)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/Z/ZM/ZMUGHAL/Alien-zlib-$pkgver.tar.gz")
+sha256sums=('9315eaffee25ff9569a580723cd55f635ebf7502026626e4a7a9dd6ec48ac9ca')
+
+build() {
+  cd Alien-zlib-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Alien-zlib-$pkgver
+  make test
+}
+
+package() {
+  cd Alien-zlib-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

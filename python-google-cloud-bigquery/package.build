@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-google-cloud-bigquery
+pkgver=3.47.2
+pkgrel=1
+pkgdesc="Google BigQuery API client library"
+arch=(any)
+url="https://github.com/googleapis/google-cloud-python/tree/main/packages/google-cloud-bigquery"
+license=('Apache 2.0')
+depends=(
+  python
+  python-google-api-core
+  python-google-auth
+  python-google-cloud-core
+  python-google-resumable-media
+  python-packaging
+  python-dateutil
+  python-requests
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/g/google-cloud-bigquery/google_cloud_bigquery-$pkgver.tar.gz")
+sha256sums=('5d888b9b04bb8390b78ab4ea684033900988d5b88ae297175cfad0040f223cc1')
+
+build() {
+  cd google_cloud_bigquery-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd google_cloud_bigquery-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

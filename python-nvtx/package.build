@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-nvtx
+pkgver=0.2.17
+pkgrel=1
+pkgdesc="Python NVTX - Python code annotation library"
+arch=(x86_64)
+url="https://github.com/NVIDIA/NVTX"
+license=('Apache-2.0 WITH LLVM-exception')
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-wheel cython)
+source=("https://files.pythonhosted.org/packages/source/n/nvtx/nvtx-$pkgver.tar.gz")
+sha256sums=('b8509031d0a92ae17a6d1038348fe2274dbfea14c7083eb8d139dd6905228633')
+
+build() {
+  cd nvtx-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd nvtx-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

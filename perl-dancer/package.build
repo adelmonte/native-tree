@@ -1,0 +1,71 @@
+# Maintainer: adelmonte
+
+pkgname=perl-dancer
+pkgver=1.3521
+pkgrel=1
+pkgdesc="lightweight yet powerful web application framework"
+arch=(any)
+url="https://metacpan.org/release/Dancer"
+license=(PerlArtistic GPL)
+depends=(
+  'perl-data-dump>=0'
+  'perl-devel-hide>=0'
+  'perl-http-body>=0'
+  'perl-http-cookiejar>=0.008'
+  'perl-http-date>=0'
+  'perl-http-message>=0'
+  'perl-http-server-simple-psgi>=0'
+  'perl-hash-merge-simple>=0'
+  'perl-json>=2.90'
+  'perl-mime-types>=0'
+  'perl-module-runtime>=0'
+  'perl-plack>=0'
+  'perl-try-tiny>=0'
+  'perl-uri>=0'
+  'perl>=5.006'
+)
+checkdepends=('perl-test-longstring>=0' 'perl-test-nowarnings>=0')
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/Y/YA/YANICK/Dancer-$pkgver.tar.gz")
+sha512sums=('e6f8ddfd3ee5049821843ceda418bcc89cb976bb75ec21eff0879c612106484c035db536340efee2e00adde4f31d5de556d16ae5423924d4ca49129baac68707')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Dancer-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Dancer-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "Dancer-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

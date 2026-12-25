@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=perl-carp-repl
+pkgver=0.18
+pkgrel=1
+pkgdesc="read-eval-print-loop on die and/or warn"
+arch=(any)
+url="https://metacpan.org/release/ETHER/Carp-REPL-0.18"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(
+  perl
+  perl-data-dump-streamer
+  perl-devel-lexalias
+  perl-devel-repl
+  perl-devel-stacktrace-withlexicals
+  perl-lexical-persistence
+  perl-namespace-autoclean
+)
+makedepends=(perl-extutils-makemaker)
+checkdepends=(perl-test-expect perl-test-simple)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/E/ET/ETHER/Carp-REPL-$pkgver.tar.gz")
+sha256sums=('78afef4ebdd3fd3848c60839cabe0766a8cbf419a29e6a80246c5752fb17d1a7')
+
+build() {
+  cd "Carp-REPL-$pkgver"
+  unset PERL_MM_OPT PERL5LIB PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  perl Makefile.PL NO_PACKLIST=1 NO_PERLLOCAL=1
+  make
+}
+
+check() {
+  export PERL_MM_USE_DEFAULT=1
+  cd "Carp-REPL-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  cd "Carp-REPL-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+# Written without the patches others build it with: a build that fails may want one.
+
+pkgname=function2
+pkgver=4.2.5
+pkgrel=1
+pkgdesc="An improved drop-in replacement to std::function"
+arch=(any)
+url="https://naios.github.io/function2/"
+license=(BSL-1.0)
+makedepends=(cmake gtest)
+source=("function2-$pkgver.tar.gz::https://github.com/Naios/function2/archive/refs/tags/$pkgver.tar.gz")
+b2sums=('ac59253d7d52871045f83037a14f12844ea4e7da23ff5f867e3be03a0b31f9d3925de11685af6dbcac7e8bbd17ae730e9e06c6c04001af36dc9f3a74b931506e')
+
+build() {
+  cmake -B build -S function2-$pkgver \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd function2-$pkgver
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=xcaddy
+pkgver=0.4.7
+pkgrel=1
+pkgdesc="Build Caddy with plugins"
+arch=(x86_64)
+url="https://github.com/caddyserver/xcaddy"
+license=(Apache-2.0)
+depends=(go glibc)
+makedepends=(git)
+source=("git+https://github.com/caddyserver/xcaddy.git#commit=e0e8f68a0f4bef11bfd04c4fb3091052ad36132f")
+sha512sums=('SKIP')
+
+prepare() {
+  cd xcaddy
+  go mod download -modcacherw
+}
+
+build() {
+  cd xcaddy
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -modcacherw'
+  go build -o xcaddy cmd/xcaddy/main.go
+}
+
+package() {
+  export GOFLAGS='-buildmode=pie -trimpath -modcacherw'
+  cd xcaddy
+  install -Dm755 ./xcaddy "$pkgdir/usr/bin/xcaddy"
+}

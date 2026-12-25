@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=python-outdated
+pkgver=0.2.2
+pkgrel=1
+pkgdesc="Check if a version of a PyPI package is outdated"
+arch=(any)
+url="http://github.com/alexmojaki/outdated"
+license=(MIT)
+depends=(python python-setuptools python-littleutils python-requests)
+makedepends=(python-build python-installer python-wheel python-setuptools-scm)
+source=("https://files.pythonhosted.org/packages/source/o/outdated/outdated-$pkgver.tar.gz")
+sha256sums=('4b7fdec88e36711120d096d485fc4d5035e4e5ffbd907cf3a6ce2af43058b970')
+
+build() {
+  cd outdated-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd outdated-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

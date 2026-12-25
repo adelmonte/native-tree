@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=rkvm
+pkgver=0.7.1
+pkgrel=1
+pkgdesc="Virtual KVM switch for Linux machines"
+arch=(x86_64)
+url="https://github.com/htrefil/rkvm"
+license=(MIT)
+depends=('libevdev>=1.9.0')
+makedepends=(cargo clang pkgconf)
+optdepends=('openssl: certificate generation')
+options=('!lto')
+source=("rkvm-$pkgver.tar.gz::https://github.com/htrefil/rkvm/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('ccaec230e765e4b12c5055b6e4383debd5b91b93e70f8746c8fc5cd44db4086a')
+
+prepare() {
+  cd "rkvm-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "rkvm-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd "rkvm-$pkgver"
+  install -Dm755 target/release/rkvm-server "$pkgdir/usr/bin/rkvm-server"
+  install -Dm755 target/release/rkvm-client "$pkgdir/usr/bin/rkvm-client"
+  install -Dm755 target/release/rkvm-certificate-gen "$pkgdir/usr/bin/rkvm-certificate-gen"
+  rm -f "$pkgdir/etc/rkvm/server.example.toml"
+  rm -f "$pkgdir/etc/rkvm/client.example.toml"
+  install -Dm640 example/server.toml "$pkgdir/usr/share/rkvm/examples/server.toml"
+  install -Dm640 example/client.toml "$pkgdir/usr/share/rkvm/examples/client.toml"
+}

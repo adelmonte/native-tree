@@ -7,17 +7,23 @@ pkgdesc="Django middleware to compress responses using several algorithms"
 arch=(any)
 url="https://github.com/friedelwolff/django-compression-middleware"
 license=(MPL-2.0)
-depends=(python python-django python-zstandard python-brotli)
-makedepends=(python-setuptools python-build python-installer)
-source=("https://files.pythonhosted.org/packages/source/d/django-compression-middleware/django-compression-middleware-$pkgver.tar.gz")
-sha256sums=('0df50f12d774659abc8bbc88e4c794f2785a8f11f30b5bb267c314b85d941b73')
+depends=(python python-brotli python-django python-zstandard)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+checkdepends=(python-pytest)
+source=("python-django-compression-middleware::git+https://github.com/friedelwolff/django-compression-middleware#commit=282ede0484c4fa26fb5e8fcd504ce71faefb6ea5")
+sha256sums=('SKIP')
 
 build() {
-  cd django-compression-middleware-$pkgver
-  python -m build --wheel --no-isolation --skip-dependency-check
+  cd python-django-compression-middleware
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd python-django-compression-middleware
+  pytest
 }
 
 package() {
-  cd django-compression-middleware-$pkgver
+  cd python-django-compression-middleware
   python -m installer --destdir="$pkgdir" dist/*.whl
 }

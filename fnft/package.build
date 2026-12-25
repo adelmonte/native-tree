@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=fnft
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="A library for fast numerical computation of (inverse) nonlinear Fourier transforms"
+arch=(any)
+url="https://github.com/FastNFT/FNFT"
+license=(GPL2)
+makedepends=(gcc gcc-fortran cmake)
+source=("https://github.com/FastNFT/FNFT/archive/v$pkgver.tar.gz")
+sha256sums=('45fc8cb0608a43a9d883b0be1f0c9a59b2859487ab089b92cabf9d131a1f5a33')
+
+build() {
+  mkdir -p "$srcdir/build"
+  cd "$srcdir/build"
+  cmake "$srcdir/FNFT-$pkgver" -DENABLE_FFTW=ON -DBUILD_TESTS=OFF
+  make
+}
+
+package() {
+  cd build
+  make DESTDIR="$pkgdir/" install
+}

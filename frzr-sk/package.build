@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=frzr-sk
+pkgver=3.5.4
+pkgrel=1
+pkgdesc="A deployment and update system for read-only btrfs subvolume based operating systems"
+arch=(any)
+url="https://github.com/honjow/frzr"
+license=(MIT)
+depends=(btrfs-progs parted libnewt dosfstools jq util-linux dmidecode zstd xz aria2)
+makedepends=(fakeroot git)
+provides=(frzr)
+conflicts=(frzr)
+backup=(etc/frzr-sk.conf)
+source=("git+https://github.com/honjow/frzr#commit=ab6eb064abd963e203b7f3999b452e31385bf97f")
+sha256sums=('SKIP')
+
+package() {
+  install -d "$pkgdir/usr/bin"
+  install -d "$pkgdir/etc/systemd/system"
+  install -Dm755 "$srcdir/frzr/frzr-bootstrap" "$pkgdir/usr/bin"
+  install -Dm755 "$srcdir/frzr/frzr-deploy" "$pkgdir/usr/bin"
+  install -Dm755 "$srcdir/frzr/__frzr-deploy" "$pkgdir/usr/bin"
+  install -Dm755 "$srcdir/frzr/frzr-release" "$pkgdir/usr/bin"
+  install -Dm755 "$srcdir/frzr/frzr-unlock" "$pkgdir/usr/bin"
+  install -Dm755 "$srcdir/frzr/frzr-initramfs" "$pkgdir/usr/bin"
+  install -Dm755 "$srcdir/frzr/frzr-tweaks" "$pkgdir/usr/bin"
+  install -Dm644 "$srcdir/frzr/frzr-autoupdate.service" "$pkgdir/etc/systemd/system"
+  install -Dm644 "$srcdir/frzr/frzr-autoupdate.timer" "$pkgdir/etc/systemd/system"
+  install -d "$pkgdir/etc"
+  install -Dm644 "$srcdir/frzr/etc/"*.conf -t "$pkgdir/etc"
+  install -Dm644 "$srcdir/frzr/etc/"*.json -t "$pkgdir/etc"
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=pa-notify
+pkgver=1.7.0
+pkgrel=1
+pkgdesc="PulseAudio or PipeWire volume notification"
+arch=(x86_64)
+url="https://github.com/ikrivosheev/pa-notify"
+license=(MIT)
+depends=(libnotify libpulse)
+makedepends=(cmake)
+source=("pa-notify-$pkgver.tar.gz::https://github.com/ikrivosheev/pa-notify/archive/v$pkgver.tar.gz")
+sha256sums=('0a2b37001224fa9e575e888c2b092d02a1b2a44989958560d443649945ace87a')
+
+build() {
+  export CFLAGS=" $CPPFLAGS"
+  export CXXFLAGS=" $CPPFLAGS"
+  cmake -B build -S "pa-notify-$pkgver" -DCMAKE_INSTALL_PREFIX=/usr -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

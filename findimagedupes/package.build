@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=findimagedupes
+pkgver=2.20.1
+pkgrel=1
+pkgdesc="Tool to find visually similar or duplicate images"
+arch=(any)
+url="http://www.jhnc.org/findimagedupes/"
+license=(GPL3)
+depends=(perl-file-mimeinfo perl-inline-c graphicsmagick)
+makedepends=(perl sed)
+options=(zipman)
+source=("http://www.jhnc.org/findimagedupes/findimagedupes-$pkgver.tar.gz")
+sha256sums=('558a929ce0ff36daf446792d27f474b7e67cf8d444c40da60074f6ba73edf7fa')
+
+prepare() {
+  sed -i -e "s:DIRECTORY => '/usr/local/lib/findimagedupes':DIRECTORY => '/tmp':" findimagedupes
+}
+
+build() {
+  pod2man findimagedupes > findimagedupes.1
+}
+
+package() {
+  install -Dm755 findimagedupes "$pkgdir/usr/bin/findimagedupes"
+  install -Dm644 findimagedupes.1 "$pkgdir/usr/share/man/man1/findimagedupes.1"
+}

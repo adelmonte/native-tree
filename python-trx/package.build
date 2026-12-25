@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-trx
+pkgver=0.6.5
+pkgrel=1
+pkgdesc="tools for (T)ime (R)esolved (X)-ray techniques"
+arch=(any)
+url="https://github.com/marcocamma/trx"
+license=(MIT)
+depends=(
+  python
+  python-datastorage
+  python-fabio
+  python-matplotlib
+  python-numpy
+  python-pyfai
+  python-statsmodels
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/t/trx/trx-$pkgver.tar.gz")
+sha256sums=('7cbd7efc7fc040630988c7741dc3279d9909cf0324c6438a548a6e4577942cf5')
+
+build() {
+  cd trx-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd trx-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=shaha
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="Hash database builder and reverse lookup tool"
+arch=(x86_64)
+url="https://github.com/oritwoen/shaha"
+license=(MIT)
+depends=(gcc-libs glibc)
+makedepends=(git rust cmake)
+source=("git+https://github.com/oritwoen/shaha.git#commit=5dc42a11fa2fd64ff7e5c9ebb1e015a10259a8f4")
+sha256sums=('SKIP')
+
+prepare() {
+  cd shaha
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd shaha
+  export CFLAGS=' -ffat-lto-objects'
+  cargo build --release --locked --offline
+}
+
+check() {
+  export CFLAGS=' -ffat-lto-objects'
+  cd shaha
+  cargo test --locked --offline
+}
+
+package() {
+  cd shaha
+  install -Dm755 target/release/shaha "$pkgdir/usr/bin/shaha"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/shaha/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/shaha/README.md"
+}

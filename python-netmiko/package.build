@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-netmiko
+pkgver=4.8.0
+pkgrel=1
+pkgdesc="Multi-vendor library to simplify CLI connections to network devices"
+arch=(any)
+url="https://github.com/ktbyers/netmiko"
+license=(MIT)
+depends=(
+  python
+  python-paramiko
+  python-pyserial
+  python-textfsm
+  python-scp
+  python-yaml
+  python-ntc-templates
+  python-rich
+)
+makedepends=(python-build python-installer python-hatchling)
+source=("https://files.pythonhosted.org/packages/source/n/netmiko/netmiko-$pkgver.tar.gz")
+sha256sums=('6264cf8afcbd9c10efb832bacabb9a89370452d522f6c20532d2ad0fefcbdd69')
+
+build() {
+  cd "netmiko-$pkgver/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "netmiko-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 PKG-INFO "$pkgdir/usr/share/doc/python-netmiko/README.md"
+}

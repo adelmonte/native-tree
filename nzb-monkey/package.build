@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=nzb-monkey
+pkgver=v0.2.10
+pkgrel=1
+pkgdesc="A Reference implementation of how to handle a NZBLNK-URI, with support for SABnzbd, NZBGet and Synology Download Station"
+arch=(any)
+url="https://nzblnk.info/nzb-monkey/"
+license=(MIT)
+depends=(
+  python
+  python-pyperclip
+  python-requests
+  python-configobj
+  python-colorama
+  python-cryptography
+  xdg-utils
+)
+source=("https://github.com/nzblnk/nzb-monkey/releases/download/$pkgver/nzbmonkey-$pkgver-linux.tbz2")
+sha256sums=('f034473ca863fd2e0480881ed0cb31c16c04c0c38fb39b284e2abe52898ca629')
+
+prepare() {
+  sed -i "s+op.join(home, '.local/share/applications/')+'/usr/share/applications/'+g" \
+    "$srcdir/nzbmonkey-$pkgver-linux/nzblnkconfig.py"
+  sed -i "s+op.normpath(op.dirname(__file__))+'/opt/nzb-monkey'+g" \
+    "$srcdir/nzbmonkey-$pkgver-linux/nzblnkconfig.py"
+  sed -i "s+Popen(\\['xdg-open', cfg.filename\\])+pass+g" "$srcdir/nzbmonkey-$pkgver-linux/nzblnkconfig.py"
+}
+
+package() {
+  install -d "$pkgdir/opt/nzb-monkey"
+  touch "$pkgdir/opt/nzb-monkey/nzb-monkey.cfg"
+  cp -r "$srcdir/nzbmonkey-$pkgver-linux/"* "$pkgdir/opt/nzb-monkey"
+}

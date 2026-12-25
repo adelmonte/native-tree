@@ -1,25 +1,26 @@
 # Maintainer: adelmonte
 
 pkgname=python-sphinx-gallery
-pkgver=0.21.0
+pkgver=0.22.1
 pkgrel=1
-pkgdesc="Sphinx extension for automatic generation of an example gallery"
+pkgdesc="Sphinx extension to automatically generate an examples gallery"
 arch=(any)
-url="https://github.com/sphinx-gallery/sphinx-gallery"
+url="http://sphinx-gallery.github.io"
 license=(BSD-3-Clause)
-depends=(python python-pillow python-sphinx)
-makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
-source=("git+https://github.com/sphinx-gallery/sphinx-gallery.git#commit=eb1adbd18712e463e5d58ae0aac370492bff2366")
-sha256sums=('SKIP')
+depends=('python-sphinx>=6' python-pillow)
+makedepends=(python-setuptools-scm python-build python-installer)
+optdepends=(python-seaborn python-joblib python-pypandoc)
+source=("https://files.pythonhosted.org/packages/source/s/sphinx_gallery/sphinx_gallery-$pkgver.tar.gz")
+sha256sums=('15560a4c2dc0b4a4924c64e3bcb8c6dba7ddad6dcb77c50e255615e645eb18aa')
 
 build() {
-  cd sphinx-gallery
-  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
-  python -m build --wheel --no-isolation --skip-dependency-check
+  cd "sphinx_gallery-$pkgver"
+  python -m build --wheel --no-isolation
 }
 
 package() {
-  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
-  cd sphinx-gallery
+  cd "sphinx_gallery-$pkgver"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-sphinx-gallery"
+  install -Dm644 README.rst -t "$pkgdir/usr/share/doc/python-sphinx-gallery"
   python -m installer --destdir="$pkgdir" dist/*.whl
 }

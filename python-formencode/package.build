@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-formencode
+pkgver=2.1.1
+pkgrel=1
+pkgdesc="\"HTML form validation, generation, and conversion package\""
+arch=(any)
+url="https://www.formencode.org/"
+license=(MIT)
+depends=(python)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+  python-setuptools-scm
+)
+source=("https://files.pythonhosted.org/packages/source/f/FormEncode/formencode-$pkgver.tar.gz")
+sha256sums=('e17f16199d232e54f67912004f3ad333cdbbb81a1a1a10238acf09bab99f9199')
+
+build() {
+  cd formencode-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd formencode-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

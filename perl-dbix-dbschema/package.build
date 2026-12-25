@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=perl-dbix-dbschema
+pkgver=0.47
+pkgrel=1
+pkgdesc="Perl modile providing database-independent schema objects"
+arch=(any)
+url="https://metacpan.org/release/DBIx-DBSchema"
+license=(PerlArtistic GPL)
+depends=(perl perl-dbi)
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/I/IV/IVAN/DBIx-DBSchema-$pkgver.tar.gz")
+sha256sums=('eeee210dc14a8d63eb01ac2d66c67a1dc279f9289be96a61724c8951791c5212')
+
+build() {
+  cd "DBIx-DBSchema-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_MB_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd "DBIx-DBSchema-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_MB_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  make test
+}
+
+package() {
+  cd "DBIx-DBSchema-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_MB_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  make install DESTDIR="$pkgdir"
+  find "$pkgdir" \( -name .packlist -o -name perllocal.pod \) -delete
+}

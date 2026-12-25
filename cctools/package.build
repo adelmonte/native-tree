@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=cctools
+pkgver=1030.6.3+ge5dfc56
+pkgrel=1
+pkgdesc="Apple's cross-compiling toolchain ported to Linux"
+arch=(x86_64)
+url="https://github.com/tpoechtrager/cctools-port"
+license=(APSL-2.0)
+depends=(gcc-libs glibc libdispatch util-linux-libs)
+makedepends=(clang git llvm)
+optdepends=('xar: for bitcode bundle support' 'tapi-git: for SDKs with .tdb stubs')
+provides=(x86_64-apple-darwin-binutils)
+conflicts=(x86_64-apple-darwin-binutils)
+source=("git+https://github.com/tpoechtrager/cctools-port.git#commit=e5dfc5633cb9060a94d16b8d78a01eb0b3620021")
+sha256sums=('SKIP')
+
+build() {
+  cd cctools-port/cctools
+  ./autogen.sh
+  ./configure --prefix=/usr --target=x86_64-apple-darwin --with-llvm-config=/usr/bin/llvm-config \
+    --libexecdir=/usr/lib
+  make
+}
+
+package() {
+  cd cctools-port/cctools
+  make DESTDIR="$pkgdir" install
+}

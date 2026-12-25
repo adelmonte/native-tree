@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-property-manager
+pkgver=3.0
+pkgrel=1
+pkgdesc="Useful property variants for Python programming (required properties, writable properties, cached properties, etc)"
+arch=(any)
+url="https://property-manager.readthedocs.io"
+license=(MIT)
+depends=(python python-humanfriendly python-verboselogs)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/p/property-manager/property-manager-$pkgver.tar.gz")
+sha256sums=('93e76da9ae7af13cccc2cd1e3b47219950c56c125cd962aaed693894af267c54')
+
+build() {
+  cd property-manager-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd property-manager-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=specgram
+pkgver=0.9.3
+pkgrel=1
+pkgdesc="Small program that computes and plots spectrograms, either in a live window or to disk, with support for stdin input."
+arch=(x86_64)
+url="https://github.com/rimio/specgram"
+license=(MIT)
+depends=(sfml fftw)
+makedepends=(cmake gcc)
+conflicts=(specgram-git)
+source=("https://github.com/rimio/specgram/archive/v$pkgver.tar.gz")
+sha256sums=('f59ba563b243a013b519bfde7ea98d6c58dfc6769b5339c574a143a547b0bf4a')
+
+prepare() {
+  cd "specgram-$pkgver"
+  patch -Np1 -i ../../sfml3.patch
+}
+
+build() {
+  cd "specgram-$pkgver"
+  cmake . -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+  make
+}
+
+package() {
+  cd "specgram-$pkgver"
+  make DESTDIR="$pkgdir/" install
+}

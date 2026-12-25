@@ -1,0 +1,66 @@
+# Maintainer: adelmonte
+
+pkgname=mutt-slang
+pkgver=2.3.3
+pkgrel=1
+pkgdesc="Small but very powerful text-based mail client - slang version"
+arch=(x86_64)
+url="http://www.mutt.org/"
+license=(GPL2)
+choices=('+sasl: SASL logins'
+         '+gpg: GnuPG signatures and encryption'
+         '+sqlite: SQLite databases'
+         '+idn: domain names in other scripts')
+depends=(
+  glibc
+  libgpg-error
+  mime-types
+  slang
+  $(pick sqlite sqlite)
+  zlib
+  gdbm
+  libgdbm.so
+  $(pick gpg gpgme)
+  $(pick gpg libgpgme.so)
+  krb5
+  libgssapi_krb5.so
+  $(pick idn libidn2)
+  $(pick idn libidn2.so)
+  $(pick sasl libsasl)
+  $(pick sasl libsasl2.so)
+  openssl
+  libssl.so
+)
+makedepends=(docbook-xml docbook-xsl elinks git libxslt lynx)
+optdepends=(
+  'perl: for smime_keys'
+  'python: for experimental mutt_oath2.py'
+  'smtp-forwarder: to send mail'
+)
+provides=(mutt)
+conflicts=(mutt)
+backup=(etc/mutt/Muttrc)
+source=("git+https://gitlab.com/muttmua/mutt.git#tag=mutt-2-3-3-rel?signed")
+b2sums=('3b6dd82b4eb1cdf1bc944899c2c1ee801a80d8ef915108defa6fdb0669acb478f9905659bfe6a58243e2298328c7db046979bc61a055cc8ef725cbb1fd1f7a9f')
+validpgpkeys=('8975A9B33AA37910385C5308ADEF768480316BDA')
+
+prepare() {
+  cd mutt
+  autoreconf -fiv
+}
+
+build() {
+  cd mutt
+  ./configure --prefix=/usr --sysconfdir=/etc/mutt --enable-autocrypt --enable-compressed \
+    --enable-debug $(pick gpg --enable-gpgme --disable-gpgme) --enable-hcache --enable-imap --enable-pop --enable-sidebar \
+    --enable-smtp --with-slang=/usr --with-gdbm --with-gss=/usr $(pick idn --with-idn2 --without-idn2) $(pick sasl --with-sasl --without-sasl) \
+    $(pick sqlite --with-sqlite3 --without-sqlite3) --with-ssl=/usr
+  make
+}
+
+package() {
+  make DESTDIR="$pkgdir" install -C mutt
+  rm "$pkgdir/etc/mutt/Muttrc.dist"
+  rm "$pkgdir/etc/mutt/mime.types"{,.dist}
+  ln -s ../mime.types "$pkgdir/etc/mutt/mime.types"
+}

@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=vim-colorschemes
+pkgver=r215.fd8f122
+pkgrel=1
+pkgdesc="A very large collection of color schemes from vim.org"
+arch=(any)
+url="https://github.com/flazz/vim-colorschemes/"
+license=(vim GPL2 public-domain as-is)
+depends=(vim)
+makedepends=(git)
+conflicts=(vim-colorsamplerpack vim-solarized-git tomorrow-theme-vim-git)
+source=("git+https://github.com/flazz/vim-colorschemes.git#commit=fd8f122cef604330c96a6a6e434682dbdfb878c9")
+sha256sums=('SKIP')
+
+build() {
+  cd vim-colorschemes
+  find . -name '*.vim' -exec sed -i -e 's,\r,\n,g' {} \;
+}
+
+package() {
+  cd vim-colorschemes
+  install -d "$pkgdir/usr/share/vim/vimfiles/colors"
+  install -Dm644 colors/* -t "$pkgdir/usr/share/vim/vimfiles/colors/"
+  rm -r "$pkgdir/usr/share/vim/vimfiles/colors/"{blue.vim,delek.vim,desert.vim,torte.vim}
+}

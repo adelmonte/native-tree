@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=perl-tree-binary
+pkgver=1.09
+pkgrel=1
+pkgdesc="Perl package for OO binary tree"
+arch=(any)
+url="https://metacpan.org/release/Tree-Binary"
+license=(PerlArtistic GPL)
+depends=(perl)
+checkdepends=(perl-test-exception)
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/R/RS/RSAVAGE/Tree-Binary-$pkgver.tgz")
+sha256sums=('976e5e325b812d87a8210a79ea4d97a1f462a67d002b753f8667edf03fc797fc')
+
+build() {
+  cd "Tree-Binary-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_MB_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export MODULEBUILDRC=/dev/null
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd "Tree-Binary-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_MB_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export MODULEBUILDRC=/dev/null
+  make test
+}
+
+package() {
+  cd "Tree-Binary-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_MB_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export MODULEBUILDRC=/dev/null
+  make install DESTDIR="$pkgdir"
+  find "$pkgdir" \( -name .packlist -o -name perllocal.pod \) -delete
+}

@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-kernels
+pkgver=0.19.3
+pkgrel=1
+pkgdesc="Download compute kernels"
+arch=(x86_64)
+url="https://github.com/huggingface/kernels"
+license=(Apache-2.0)
+depends=(python python-huggingface-hub python-packaging python-pyyaml python-tomlkit)
+makedepends=(python-build python-installer rust)
+source=("https://files.pythonhosted.org/packages/source/k/kernels/kernels-$pkgver.tar.gz")
+sha256sums=('44afa1845a95e9ecd4d85dc755a8b22a5d50fe14f329467686e76d6f64a6c3b5')
+
+prepare() {
+  cd kernels-$pkgver
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd kernels-$pkgver
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd kernels-$pkgver
+  cargo test --locked --offline
+}
+
+package() {
+  cd kernels-$pkgver
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

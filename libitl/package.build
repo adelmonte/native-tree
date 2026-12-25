@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=libitl
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="Islamic Tools and Libraries (ITL)"
+arch=(x86_64)
+url="https://github.com/arabeyes-org/"
+license=(LGPL)
+depends=(glibc)
+makedepends=(cmake)
+source=("https://github.com/arabeyes-org/ITL/archive/v$pkgver.tar.gz")
+sha256sums=('0345b56a4bb222f7046a5b90b3db82128078d785ba65f9b187c61e7068a83789')
+
+build() {
+  cd "ITL-$pkgver"
+  sed -i s/STATIC/SHARED/g CMakeLists.txt
+  sed -i 's/include/include\/itl/g' CMakeLists.txt
+  printf '%s\n' "  set_target_properties(itl PROPERTIES VERSION $pkgver)" \
+    '  set_target_properties(itl PROPERTIES SOVERSION 0)' >> CMakeLists.txt
+  cmake -DCMAKE_INSTALL_PREFIX="$pkgdir/usr"
+}
+
+package() {
+  cd "ITL-$pkgver/"
+  make install
+}

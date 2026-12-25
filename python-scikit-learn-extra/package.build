@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-scikit-learn-extra
+pkgver=0.3.1
+pkgrel=1
+pkgdesc="Python module for machine learning that extends scikit-learn"
+arch=(x86_64)
+url="https://github.com/scikit-learn-contrib/scikit-learn-extra"
+license=(MIT)
+depends=(python python-scikit-learn python-matplotlib python-pytest)
+makedepends=(
+  python-build
+  python-installer
+  python-wheel
+  python-setuptools-scm
+  python-oldest-supported-numpy
+  cython
+)
+options=('!emptydirs')
+source=("scikit-learn-extra-$pkgver.tar.gz::https://github.com/scikit-learn-contrib/scikit-learn-extra/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('7e0c44ec2da5e501822555842f26b3255b328014c92e6325c46ef240674ff642')
+
+build() {
+  cd "scikit-learn-extra-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "scikit-learn-extra-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 "$srcdir/scikit-learn-extra-$pkgver/LICENSE" -t \
+    "$pkgdir/usr/share/licenses/python-scikit-learn-extra"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-lexical-var
+pkgver=0.010
+pkgrel=1
+pkgdesc="static variables without namespace pollution"
+arch=(any)
+url="http://search.cpan.org/dist/Lexical-Var/"
+license=(PerlArtistic GPL)
+depends=(perl perl-lexical-sealrequirehints)
+makedepends=(perl-module-build)
+options=('!emptydirs')
+source=("http://www.cpan.org/authors/id/Z/ZE/ZEFRAM/Lexical-Var-$pkgver.tar.gz")
+sha256sums=('26f7e63a19508d23588ddbda7a35bdf803424955badb05ddcbd3c75151e40a9a')
+
+build() {
+  cd "Lexical-Var-$pkgver"
+  perl Build.PL
+  ./Build
+}
+
+check() {
+  cd "Lexical-Var-$pkgver"
+  ./Build test
+}
+
+package() {
+  cd "Lexical-Var-$pkgver"
+  ./Build install --installdirs vendor --destdir "$pkgdir"
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

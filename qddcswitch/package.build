@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=qddcswitch
+pkgver=1.1.0.2
+pkgrel=1
+pkgdesc="A Simple Qt frontend for switching display inputs with ddcutil."
+arch=(x86_64)
+url="https://codeberg.org/Okxa/qddcswitch"
+license=(GPL3)
+depends=(qt5-base ddcutil)
+makedepends=(qt5-tools)
+source=("https://codeberg.org/Okxa/qddcswitch/archive/qddcswitch-$pkgver.tar.gz")
+sha256sums=('4a852197423d1cd3d69ecedc1dbba1c9084ed6b71357a43e984d13e8fe540587')
+
+build() {
+  cd qddcswitch
+  rm -rf build
+  mkdir -p build
+  cd build
+  qmake 'DEFINES+="APP_DATA_FOLDER=\"\\\"/usr/share\\\"\""' ../qddcswitch.pro
+  make
+}
+
+package() {
+  cd qddcswitch/build
+  install -Dm755 bin/qddcswitch "$pkgdir/usr/bin/qddcswitch"
+  install -Dm644 ../res/qddcswitch-icon.svg "$pkgdir/usr/share/pixmaps/qddcswitch.svg"
+  install -Dm644 ../res/qddcswitch-icon.png "$pkgdir/usr/share/pixmaps/qddcswitch.png"
+  desktop-file-install -m 644 --dir "$pkgdir/usr/share/applications/" ../packaging/qddcswitch.desktop
+  install -d bin/locale "$pkgdir/usr/share/qddcswitch/locale"
+  install -Dm644 bin/locale/* -t "$pkgdir/usr/share/qddcswitch/locale/"
+}

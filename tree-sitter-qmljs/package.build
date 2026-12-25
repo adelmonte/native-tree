@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=tree-sitter-qmljs
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="QML grammar for the tree-sitter parsing library"
+arch=(x86_64)
+url="https://github.com/yuja/tree-sitter-qmljs"
+license=(MIT)
+depends=(tree-sitter)
+makedepends=(git gcc)
+source=("git+https://github.com/yuja/tree-sitter-qmljs.git#commit=0bec4359a7eb2f6c9220cd57372d87d236f66d59")
+sha256sums=('SKIP')
+
+build() {
+  cd tree-sitter-qmljs
+  gcc ./src/parser.c ./src/scanner.c -fPIC -I./ --shared -o libtree-sitter-qmljs.so
+}
+
+package() {
+  cd tree-sitter-qmljs
+  install -d "$pkgdir/usr/lib/tree-sitter-qmljs"
+  install -Dm755 libtree-sitter-qmljs.so -t "$pkgdir/usr/lib/tree-sitter-qmljs/"
+  install -d "$pkgdir/usr/share/licenses/tree-sitter-qmljs"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/tree-sitter-qmljs/"
+}

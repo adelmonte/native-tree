@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-qiskit-optimization
+pkgver=0.7.0
+pkgrel=1
+pkgdesc="Qiskit Optimization: A library for optimization applications using quantum computing"
+arch=(any)
+url="https://github.com/qiskit-community/qiskit-optimization"
+license=(Apache-2.0)
+depends=(
+  python
+  python-qiskit
+  python-scipy
+  python-numpy
+  python-docplex
+  python-setuptools
+  python-networkx
+)
+makedepends=(python-build python-installer python-wheel)
+source=("https://files.pythonhosted.org/packages/source/q/qiskit-optimization/qiskit_optimization-$pkgver.tar.gz")
+sha256sums=('059e9329c647534965e68d8c52de1b02828635c525c210aa0730e486f9c5a686')
+
+build() {
+  cd qiskit_optimization-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd qiskit_optimization-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

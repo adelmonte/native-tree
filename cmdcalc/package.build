@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=cmdcalc
+pkgver=2.4
+pkgrel=1
+pkgdesc="A simple command-line calculator"
+arch=(x86_64)
+url="https://github.com/Benni3D/cmdcalc"
+license=(GPL3)
+depends=('readline>=8')
+source=("https://github.com/Benni3D/cmdcalc/archive/v$pkgver.tar.gz")
+sha256sums=('a81414fd09eab77728807b98555a5ffc0998f4e9991671291e1120e6f19da545')
+
+prepare() {
+  install -d "cmdcalc-$pkgver/build"
+}
+
+build() {
+  cd "cmdcalc-$pkgver/build"
+  cmake .. -DCMAKE_BUILD_TYPE=Release
+  make
+}
+
+package() {
+  cd "cmdcalc-$pkgver"
+  install -Dm755 build/cmdcalc2 "$pkgdir/usr/bin/cmdcalc"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/cmdcalc/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/cmdcalc/README.md"
+  install -Dm644 doc/man.1/cmdcalc.1 "$pkgdir/usr/share/man/man1/cmdcalc.1"
+}

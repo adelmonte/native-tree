@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyopencl
+pkgver=2026.1.5
+pkgrel=1
+pkgdesc="Python wrapper for OpenCL"
+arch=(x86_64)
+url="https://mathema.tician.de/software/pyopencl"
+license=(MIT)
+depends=(
+  python
+  python-numpy
+  python-platformdirs
+  python-pytools
+  python-typing-extensions
+)
+makedepends=(python-build python-installer cmake)
+source=("https://files.pythonhosted.org/packages/source/p/pyopencl/pyopencl-$pkgver.tar.gz")
+sha256sums=('e1fff9a20cf8ada95c85284164dec76efb0609402a18d5f7bbea413cb64e25d6')
+
+build() {
+  cmake -B build -S pyopencl-$pkgver \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd pyopencl-$pkgver
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

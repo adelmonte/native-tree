@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=timew-sync-client
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="Timewarrior Synchronization Client"
+arch=(x86_64)
+url="https://github.com/timewarrior-synchronize/timew-sync-client"
+license=(Apache)
+depends=(
+  python
+  python-jwt
+  python-jwcrypto
+  python-six
+  python-attrs
+  python-pluggy
+  python-iniconfig
+  python-requests
+  python-black
+  python-colorama
+)
+makedepends=(python-build python-installer python-wheel python-setuptools)
+checkdepends=(python-pytest)
+conflicts=(timew-sync-client-git)
+source=("https://github.com/timewarrior-synchronize/timew-sync-client/archive/refs/tags/v$pkgver.tar.gz")
+sha512sums=('52e6247ad64c49fe0b8439c74d88c1d3106ae4fa12438120ddadd6673f7191a06ccaac05bc3a559ca45fdbbc71142dd8b35fc2bb4a12a9221f9a26092545303f')
+
+build() {
+  cd "timew-sync-client-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "timew-sync-client-$pkgver"
+  pytest
+}
+
+package() {
+  cd "timew-sync-client-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  for _file in *.md; do
+    install -Dm644 "$_file" "$pkgdir/usr/share/doc/timew-sync-client/$(basename "$_file")"
+  done
+}

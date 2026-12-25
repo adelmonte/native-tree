@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-gql
+pkgver=4.4.0
+pkgrel=1
+pkgdesc="GraphQL client for Python"
+arch=(any)
+url="https://github.com/graphql-python/gql"
+license=(MIT)
+depends=(python python-graphql-core python-yarl python-tenacity python-anyio)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/g/gql/gql-$pkgver.tar.gz")
+sha256sums=('e54fe470d51347ceb46a04fc88c5553695d2d8c86b05bef13aeee8b8f2d5f61a')
+
+build() {
+  cd gql-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd gql-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

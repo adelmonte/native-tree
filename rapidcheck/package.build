@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=rapidcheck
+pkgver=r1056.ff6af6f
+pkgrel=1
+pkgdesc="QuickCheck clone for C++"
+arch=(x86_64)
+url="https://github.com/emil-e/rapidcheck"
+license=(BSD)
+makedepends=(cmake git)
+provides=(librapidcheck.so)
+options=('!lto')
+source=("git+https://github.com/emil-e/rapidcheck.git#commit=ff6af6fc683159deb51c543b065eba14dfcf329b")
+sha256sums=('f12e4e1d2b57b290780dbb9f05c75d3e42b9a71ee27b0eb55e71a7bdfd0b5f1e')
+
+build() {
+  cmake -B build -S $pkgname \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd $pkgname
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=ion-jl
+pkgver=0.1.14
+pkgrel=1
+pkgdesc="A CLI toolbox for Julia developers"
+arch=(x86_64)
+url="https://github.com/Roger-luo/Ion"
+license=(MIT)
+makedepends=(rust)
+provides=(ion)
+source=("https://github.com/Roger-luo/Ion/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('769f22ad159469f1a206970716c715c88f9eb1a430fba04efe19972eb5a70d9b')
+
+prepare() {
+  cd "Ion-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "Ion-$pkgver"
+  cargo build --offline --bin ion --release -F bin
+}
+
+package() {
+  install -Dm755 "$srcdir/Ion-$pkgver/target/release/ion" "$pkgdir/usr/bin/ion"
+}

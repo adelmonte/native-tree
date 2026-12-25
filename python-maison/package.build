@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-maison
+pkgver=2.0.2
+pkgrel=1
+pkgdesc="Read settings from config files"
+arch=(any)
+url="https://github.com/dbatten/maison"
+license=(MIT)
+depends=(python python-loguru python-platformdirs python-typer python-typing-extensions)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/m/maison/maison-$pkgver.tar.gz")
+sha256sums=('476f2bf414a20f5abf5a9856bd4db78b5a33c695654a0fc49c3c4abed78c2efc')
+
+build() {
+  cd maison-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd maison-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

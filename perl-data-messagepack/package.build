@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=perl-data-messagepack
+pkgver=1.02
+pkgrel=1
+pkgdesc="MessagePack serializing/deserializing"
+arch=(x86_64)
+url="https://metacpan.org/dist/Data-MessagePack"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(perl)
+makedepends=(perl-module-build-xsutil perl-module-build)
+checkdepends=(perl-test-requires)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/S/SY/SYOHEX/Data-MessagePack-$pkgver.tar.gz")
+sha256sums=('c33db44790aa8d254147882e2378dffe970ad60331350bde062d17953482b1b7')
+
+build() {
+  cd Data-MessagePack-$pkgver
+  perl Build.PL installdirs=vendor
+  ./Build
+}
+
+check() {
+  cd Data-MessagePack-$pkgver
+  ./Build test
+}
+
+package() {
+  cd Data-MessagePack-$pkgver
+  ./Build install destdir="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

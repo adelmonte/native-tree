@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=python-mayavi
+pkgver=4.9.0
+pkgrel=1
+pkgdesc="3D scientific data visualization library and application"
+arch=(any)
+url="https://github.com/enthought/mayavi"
+license=(BSD-3-Clause)
+depends=(
+  python
+  python-apptools
+  python-configobj
+  python-envisage
+  python-numpy
+  python-pyface
+  python-pygments
+  python-traits
+  python-traitsui
+  python-packaging
+  python-puremagic
+  vtk
+)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+  python-setuptools-scm
+)
+source=("https://files.pythonhosted.org/packages/source/m/mayavi/mayavi-$pkgver.tar.gz")
+sha256sums=('d12cfb362a658b0d99f088184abb6dca805d8accc437bd5e8131c221987783de')
+
+build() {
+  cd mayavi-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd mayavi-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt LICENSE_COLORBREWER.txt LICENSE_YORICK.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

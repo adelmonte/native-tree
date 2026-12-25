@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=qsixmixer
+pkgver=0.2.6
+pkgrel=1
+pkgdesc="Linux gui mixer for Focusrite Scarlett 6i6"
+arch=(x86_64)
+url="https://sourceforge.net/projects/qsismixer/"
+license=(GPL)
+depends=(qt5-base alsa-lib)
+source=("https://master.dl.sourceforge.net/project/qsismixer/qsismix.tar.gz")
+sha256sums=('167c1451044ca5f02d93a25acf3f3bd5bce8943d883b544b96b23bfa6c791a88')
+
+build() {
+  qmake
+  make
+}
+
+package() {
+  sed -i -e s/qsismix.png/audio-card/g qsismix.desktop
+  sed -i -e 's#/usr/local/bin/#/usr/bin/#g' Makefile
+  make INSTALL_ROOT="$pkgdir" install_bin
+  install -Dm644 "$srcdir/qsismix.desktop" "$pkgdir/usr/share/applications/qsixmix.desktop"
+}

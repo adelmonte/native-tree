@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-git-describeversion
+pkgver=1.015
+pkgrel=1
+pkgdesc="Use git-describe to show a repo's version"
+arch=(any)
+url="https://metacpan.org/dist/Git-DescribeVersion"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(perl)
+checkdepends=(perl-test-mockobject)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/R/RW/RWSTAUNER/Git-DescribeVersion-$pkgver.tar.gz")
+sha256sums=('624fc13c7e25a3b1b6f370c4ad5da9871ebd3be9e958d0d21716f791a2074d78')
+
+build() {
+  cd Git-DescribeVersion-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Git-DescribeVersion-$pkgver
+  make test
+}
+
+package() {
+  cd Git-DescribeVersion-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

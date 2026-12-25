@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-modelscope
+pkgver=1.40.1
+pkgrel=1
+pkgdesc="ModelScope: bring the notion of Model-as-a-Service to life."
+arch=(any)
+url="https://www.modelscope.cn/"
+license=(Apache)
+depends=(
+  python
+  python-filelock
+  'python-requests>=2.25'
+  python-setuptools
+  'python-tqdm>=4.64.0'
+  'python-urllib3>=1.26'
+  python-modelscope-hub
+  python-build
+)
+makedepends=(python-pip git)
+source=("git+https://github.com/modelscope/modelscope.git#commit=906b7938b4d33507385ce251be3bad4739100135")
+sha512sums=('SKIP')
+
+package() {
+  cd modelscope
+  make whl
+  pip install --verbose --disable-pip-version-check --no-warn-script-location --ignore-installed \
+    --no-compile --no-deps --root="$pkgdir" --prefix=/usr package/dist/*.whl
+}

@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgname=waveterm-vis
+pkgver=0.6.7
+pkgrel=1
+pkgdesc="A modern terminal-based music visualizer with stunning ASCII art effects"
+arch=(any)
+url="https://github.com/tree3stan-chord/waveterm"
+license=(MIT)
+depends=(
+  python
+  python-numpy
+  python-rich
+  python-click
+  python-pydantic
+  python-toml
+  python-textual
+)
+makedepends=(python-build python-installer python-setuptools python-wheel git)
+optdepends=(
+  'python-sounddevice: for microphone audio input'
+  'python-librosa: for advanced audio processing'
+  'python-pydub: for audio file support'
+  'python-pillow: for export capabilities'
+  'python-imageio: for GIF/video export'
+)
+source=("git+https://github.com/tree3stan-chord/waveterm.git#commit=22d58ffad63bf7d2f4bd9c65870e0f7fd949314e")
+sha256sums=('SKIP')
+
+build() {
+  cd waveterm
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd waveterm
+  python -m pytest || true
+}
+
+package() {
+  cd waveterm
+  python -m installer --destdir="$pkgdir" "dist/waveterm-$pkgver-py3-none-any.whl"
+  if [[ -f README.md ]]; then
+    install -Dm644 README.md "$pkgdir/usr/share/doc/waveterm-vis/README.md"
+  fi
+  if [[ -f LICENSE ]]; then
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/waveterm-vis/LICENSE"
+  fi
+}

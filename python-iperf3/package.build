@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-iperf3
+pkgver=0.1.11
+pkgrel=1
+pkgdesc="Python wrapper around iperf3"
+arch=(any)
+url="https://github.com/thiezn/iperf3-python"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/i/iperf3/iperf3-$pkgver.tar.gz")
+sha256sums=('d50eebbf2dcf445a173f98a82f9c433e0302d3dfb7987e1f21b86b35ef63ce26')
+
+build() {
+  cd iperf3-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd iperf3-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

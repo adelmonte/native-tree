@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=obs-plugin-aitum-multistream-git-hexsec
+pkgver=1.0.0.r0.gabcdef
+pkgrel=1
+pkgdesc="OBS Studio plugin for Aitum Multistream — stream to multiple platforms simultaneously (HexSec version)"
+arch=(x86_64)
+url="https://github.com/Aitum/obs-aitum-multistream"
+license=(GPL2)
+depends=('obs-studio>=30.0.0' qt6-base curl)
+makedepends=(cmake git gcc qt6-tools)
+provides=(obs-plugin-aitum-multistream)
+source=("git+https://github.com/Aitum/obs-aitum-multistream.git#commit=51126cd7405c6edff460f8ccde20947463ae747e")
+sha256sums=('SKIP')
+
+prepare() {
+  cd obs-aitum-multistream
+  sed -i /Qt::GuiPrivate/d CMakeLists.txt
+  sed -i \
+    '
+      s/obs_data_has_autoselect_value/obs_data_has_user_value/g;
+      s/obs_data_get_autoselect_int/obs_data_get_int/g;
+      s/obs_data_get_autoselect_double/obs_data_get_double/g;
+      s/obs_data_get_autoselect_string/obs_data_get_string/g
+    ' \
+    config-dialog.cpp
+  sed -i s/-Werror//g CMakeLists.txt
+  echo 'set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-deprecated-declarations")' >> CMakeLists.txt
+}
+
+build() {
+  cd obs-aitum-multistream
+  mkdir -p build
+  cd build
+  cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+    '-DCMAKE_CXX_FLAGS=-Wno-deprecated-declarations -Wno-error=deprecated-declarations' -Wno-dev
+  make
+}
+
+package() {
+  cd obs-aitum-multistream/build
+  install -Dm755 aitum-multistream.so "$pkgdir/usr/lib/obs-plugins/aitum-multistream.so"
+  install -Dm644 ../LICENSE "$pkgdir/usr/share/licenses/obs-plugin-aitum-multistream-git-hexsec/LICENSE"
+  install -d "$pkgdir/usr/share/obs/obs-plugins/aitum-multistream"
+  cp -r ../data/locale "$pkgdir/usr/share/obs/obs-plugins/aitum-multistream/locale"
+}

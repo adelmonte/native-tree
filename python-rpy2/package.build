@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-rpy2
+pkgver=3.6.9
+pkgrel=1
+pkgdesc="Python interface to the R language (embedded R)"
+arch=(any)
+url="https://rpy2.github.io"
+license=(GPL-2.0-or-later)
+depends=(python python-rpy2-rinterface python-rpy2-robjects)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/r/rpy2/rpy2-$pkgver.tar.gz")
+sha256sums=('f777e200e8749f73d34f860465dbc93d8878310d5c827f1115f547406bbc4258')
+
+build() {
+  cd rpy2-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd rpy2-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

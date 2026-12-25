@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-crccheck
+pkgver=1.3.1
+pkgrel=1
+pkgdesc="Calculation library for CRCs and checksums"
+arch=(any)
+url="https://github.com/MartinScharrer/crccheck"
+license=(MIT)
+depends=(python)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+  python-setuptools-scm
+)
+source=("https://files.pythonhosted.org/packages/source/c/crccheck/crccheck-$pkgver.tar.gz")
+sha256sums=('1544c0110bf0a697d875d4f29dc40d7079f9d4d402a9317383f55f90ca72563a')
+
+build() {
+  cd crccheck-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd crccheck-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

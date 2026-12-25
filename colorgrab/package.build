@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=colorgrab
+pkgver=0.4.0_pre.3
+pkgrel=1
+pkgdesc="A cross-platform color picker."
+arch=(x86_64)
+url="https://github.com/nielssp/colorgrab"
+license=(MIT)
+depends=(wxwidgets-gtk3)
+makedepends=(cmake)
+source=("https://github.com/nielssp/colorgrab/archive/refs/tags/v0.4.0-pre.3.tar.gz")
+sha256sums=('8fabf5cf85e5a89979691bf4e4985753afb2804b66190a3408dc2570c0bb82cb')
+
+build() {
+  cd colorgrab-0.4.0-pre.3
+  cmake ./ -DCMAKE_INSTALL_PREFIX=/usr
+  make
+}
+
+package() {
+  cd colorgrab-0.4.0-pre.3
+  install -Dm755 colorgrab "$pkgdir/usr/bin/colorgrab"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/colorgrab/LICENSE"
+  install -Dm644 pkg/arch/colorgrab.desktop "$pkgdir/usr/share/applications/colorgrab.desktop"
+  install -Dm644 img/scalable.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/colorgrab.svg"
+  for size in 16 32 48 64 128 256; do
+    install -Dm644 "img/${size}x$size.png" "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/colorgrab.png"
+  done
+}

@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=usbview
+pkgver=3.1
+pkgrel=1
+pkgdesc="Display the topology of devices on the USB bus"
+arch=(x86_64)
+url="http://www.kroah.com/linux/usb/"
+license=(GPL-2.0-only)
+depends=(gdk-pixbuf2 glib2 glibc gtk3 hicolor-icon-theme)
+makedepends=(imagemagick)
+source=("usbview-$pkgver.tar.gz::https://github.com/gregkh/usbview/archive/v$pkgver.tar.gz")
+sha256sums=('a227ecd382e8079046f89d0a3e5eb3c02ce3ecd8afea4912432ae422106c7aa0')
+
+build() {
+  cd usbview-$pkgver
+  NOCONFIGURE=1 ./autogen.sh
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd usbview-$pkgver
+  make DESTDIR="$pkgdir" install
+}

@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=python-sacred
+pkgver=0.8.7
+pkgrel=1
+pkgdesc="Sacred is a tool to configure, organize, log and reproduce computational experiments."
+arch=(any)
+url="https://github.com/IDSIA/sacred"
+license=(MIT)
+depends=(
+  python
+  python-docopt
+  python-wrapt
+  python-jsonpickle
+  python-munch
+  python-py
+  python-pbr
+  python-pytest
+  python-py-cpuinfo
+  python-gitpython
+)
+makedepends=(python-setuptools)
+optdepends=(python-numpy python-pymongo)
+source=("https://github.com/IDSIA/sacred/archive/$pkgver.tar.gz")
+sha256sums=('d5d1b4cfa9ee747a2e4954ee1d469c5468b169ca6c729b3c383810d24ce6c9fe')
+
+build() {
+  cd "sacred-$pkgver"
+  sed -i s/pkgutil.find_loader/importlib.util.find_spec/ sacred/utils.py
+  python setup.py build
+}
+
+package() {
+  cd "sacred-$pkgver"
+  python setup.py install --root="$pkgdir/" --optimize=1 --skip-build
+}

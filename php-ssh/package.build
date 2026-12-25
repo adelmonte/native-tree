@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=php-ssh
+pkgver=1.4.1
+pkgrel=1
+pkgdesc="An SSH2 extension for PHP"
+arch=(x86_64)
+url="http://pecl.php.net/package/ssh2"
+license=(PHP)
+depends=(php openssh)
+makedepends=(git)
+source=("php-ssh::git+https://github.com/php/pecl-networking-ssh2.git#commit=65c0da1b18373e2286d1569a176101583225a2c0")
+sha512sums=('SKIP')
+
+build() {
+  cd php-ssh
+  phpize
+  ./configure --prefix=/usr --with-ssh2
+  make
+}
+
+package() {
+  cd php-ssh
+  echo ';extension=ssh2.so' > ssh2.ini
+  install -Dm644 ssh2.ini "$pkgdir/etc/php/conf.d/ssh2.ini"
+  make install INSTALL_ROOT="$pkgdir/"
+}

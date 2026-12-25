@@ -1,0 +1,62 @@
+# Maintainer: adelmonte
+
+pkgname=perl-javascript-quickjs
+pkgver=0.21
+pkgrel=1
+pkgdesc="Run JavaScript via QuickJS in Perl"
+arch=(x86_64)
+url="https://metacpan.org/pod/JavaScript::QuickJS"
+license=(Artistic-1.0-Perl GPL-1.0-or-later)
+depends=(
+  perl-extutils-makemaker-cpanfile
+  perl-file-slurper
+  perl-file-which
+  perl-test-deep
+  perl-test-failwarnings
+  perl-test-fatal
+  perl-types-serialiser
+)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/F/FE/FELIPE/JavaScript-QuickJS-$pkgver.tar.gz")
+sha512sums=('4cc3488e506c2312b9f8b3410c09f9aed1d1ceeba5a115815256f2827b1e61246d6ff542cbe6d15d21b51f63c49e73c304815e9e3340516f15fb13c64d200b6d')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/JavaScript-QuickJS-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "JavaScript-QuickJS-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "JavaScript-QuickJS-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

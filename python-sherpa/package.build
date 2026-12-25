@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=python-sherpa
+pkgver=4.19.0
+pkgrel=1
+pkgdesc="Modeling and fitting package for scientific data analysis"
+arch=(x86_64)
+url="http://cxc.cfa.harvard.edu/contrib/sherpa"
+license=(GPL-3.0-or-later)
+depends=('python>=3.11' 'python-numpy>=1.21.0' fftw)
+makedepends=(meson-python python-build python-installer python-numpy)
+optdepends=(
+  'python-matplotlib: for visualisation'
+  'python-astropy: for visualisation'
+  'python-arviz: sherpa.sim.MCMC results'
+  'python-optimagic: sherpa.optmethods.optoptmagic'
+  'python-scipy: for the sherpa.optmethods.optscipy module'
+  'ds9: for interactive display and manipulation of 2-D images'
+  'xpa: for interactive display and manipulation of 2-D images'
+  'python-sherpa-doc: Documentation for Sherpa'
+)
+source=("https://files.pythonhosted.org/packages/source/s/sherpa/sherpa-$pkgver.tar.gz")
+sha256sums=('b40757234d5f61a1ef1d9b2373ef91ab19a7bf44160994ff59491732b34f2309')
+
+prepare() {
+  cd "sherpa-$pkgver"
+  sed -i "/'-Wno-format',/d" extern/wcssubs/wcssubs-*/meson.build
+}
+
+build() {
+  cd "sherpa-$pkgver"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd "sherpa-$pkgver"
+  install -Dm644 {README.md,CITATION} -t "$pkgdir/usr/share/doc/python-sherpa"
+  install -Dm644 notebooks/SherpaQuickStart.ipynb -t "$pkgdir/usr/share/doc/python-sherpa/notebooks"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

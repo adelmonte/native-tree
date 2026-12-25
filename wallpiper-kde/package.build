@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=wallpiper-kde
+pkgver=2.0.1
+pkgrel=1
+pkgdesc="KDE Plasma 6 portal for wallpiper"
+arch=(x86_64)
+url="https://github.com/shdwmtr/wallpiper"
+license=(MIT)
+depends=(libglvnd-glx wallpiper qt6-base qt6-declarative mesa libx11 libxrandr)
+makedepends=(git cmake extra-cmake-modules)
+source=("wallpiper-kde::git+https://github.com/shdwmtr/wallpiper.git#commit=1bc38e05c190e0ff088fb289fa1e4987da209a7c")
+sha256sums=('SKIP')
+
+build() {
+  cd wallpiper-kde
+  cmake -S programs/wallpiper-portal-kde/native -B build/kde -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build/kde --parallel
+}
+
+package() {
+  cd wallpiper-kde
+  DESTDIR="$pkgdir" cmake --install build/kde
+  install -d "$pkgdir/usr/share/plasma/wallpapers/dev.wallpiper.kde"
+  cp -r programs/wallpiper-portal-kde/extension/. "$pkgdir/usr/share/plasma/wallpapers/dev.wallpiper.kde/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/wallpiper-kde/LICENSE"
+}

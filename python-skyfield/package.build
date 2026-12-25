@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-skyfield
+pkgver=1.53
+pkgrel=1
+pkgdesc="Elegant astronomy for Python"
+arch=(any)
+url="https://rhodesmill.org/skyfield/"
+license=(MIT)
+depends=(
+  python-astropy
+  python-certifi
+  python-jplephem
+  python-pandas
+  python-sgp4
+  python-sympy
+)
+makedepends=(python-build python-installer python-wheel)
+source=("https://files.pythonhosted.org/packages/source/s/skyfield/skyfield-$pkgver.tar.gz")
+sha256sums=('24099855f3ba3906663ac1c10e650041e747680b986e807400eddedc0be4a8b4')
+
+build() {
+  cd "skyfield-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "skyfield-$pkgver"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-skyfield"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

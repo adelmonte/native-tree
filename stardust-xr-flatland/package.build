@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=stardust-xr-flatland
+pkgver=0.51.1
+pkgrel=1
+pkgdesc="3D window-manager like program for non-egocentric 2D app compaatibility"
+arch=(x86_64)
+url="https://github.com/StardustXR/flatland"
+license=(MIT)
+makedepends=(cargo git)
+source=("git+https://github.com/StardustXR/flatland.git#commit=a8596e7aad25df7f9ee5d040ef560269f026bf14")
+sha256sums=('SKIP')
+
+prepare() {
+  cd flatland
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd flatland
+  export CARGO_TARGET_DIR=target
+  export STARDUST_RES_PREFIXES=/usr/share/stardust-xr-flatland
+  cargo build --frozen --release --target x86_64-unknown-linux-gnu
+}
+
+package() {
+  cd flatland
+  install -Dm755 target/x86_64-unknown-linux-gnu/release/flatland "$pkgdir/usr/bin/flatland"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/stardust-xr-flatland/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/stardust-xr-flatland/README.md"
+  cp -r res "$pkgdir/usr/share/stardust-xr-flatland"
+}

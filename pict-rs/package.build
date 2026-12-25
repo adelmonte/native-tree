@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=pict-rs
+pkgver=0.5.25
+pkgrel=1
+pkgdesc="A simple image hosting service"
+arch=(x86_64)
+url="https://git.asonix.dog/asonix/pict-rs"
+license=(AGPL3)
+depends=(glibc gcc-libs imagemagick ffmpeg perl-image-exiftool)
+makedepends=(git rust protobuf)
+options=('!lto')
+source=("pict-rs::git+https://git.asonix.dog/asonix/pict-rs#commit=cd1a891ee3f806dfad7618478d78fce8fd89af16")
+b2sums=('SKIP')
+
+prepare() {
+  cd pict-rs
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd pict-rs
+  cargo build --frozen --release
+}
+
+check() {
+  cd pict-rs
+  cargo test --frozen
+}
+
+package() {
+  cd pict-rs
+  install -Dm755 target/release/pict-rs -t "$pkgdir/usr/bin"
+  install -Dm644 README.md ./*.toml -t "$pkgdir/usr/share/doc/pict-rs"
+  cp -r client-examples "$pkgdir/usr/share/doc/pict-rs"
+}

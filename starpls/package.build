@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=starpls
+pkgver=0.1.22
+pkgrel=1
+pkgdesc="An LSP implementation for Starlark"
+arch=(x86_64)
+url="https://github.com/withered-magic/starpls"
+license=('Apache-2.0 AND MIT')
+depends=(bazel)
+makedepends=(cargo git)
+source=("git+https://github.com/withered-magic/starpls#commit=7f266929e7422304e3fdfc9d1e97cca008731565")
+sha256sums=('SKIP')
+
+prepare() {
+  cd starpls
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd starpls
+  export REPOSITORY_NAME=starpls
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  cd starpls
+  install -Dm755 target/release/starpls -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE-MIT -t "$pkgdir/usr/share/licenses/starpls/LICENSE-MIT"
+  install -Dm644 LICENSE-APACHE -t "$pkgdir/usr/share/licenses/starpls/LICENSE-APACHE"
+}

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=gox
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="A simple, no-frills tool for Go cross compilation"
+arch=(x86_64)
+url="https://github.com/mitchellh/gox"
+license=(MPL2)
+depends=(glibc)
+makedepends=(go)
+source=("gox-$pkgver.tar.gz::https://github.com/mitchellh/gox/archive/v$pkgver.tar.gz")
+sha256sums=('25aab55a4ba75653931be2a2b95e29216b54bd8fecc7931bd416efe49a388229')
+
+prepare() {
+  cd gox-$pkgver
+  go mod download -modcacherw
+}
+
+build() {
+  cd gox-$pkgver
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ .
+}
+
+package() {
+  cd gox-$pkgver
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

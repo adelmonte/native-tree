@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=devpi-client
+pkgver=7.2.0
+pkgrel=1
+pkgdesc="Workflow commands for Python developers"
+arch=(any)
+url="https://doc.devpi.net/"
+license=(MIT)
+depends=(
+  check-manifest
+  devpi-common
+  python-build
+  python-iniconfig
+  python-pkginfo
+  python-platformdirs
+  python-pluggy
+)
+makedepends=(
+  python-installer
+  python-setuptools
+  python-wheel
+  python-setuptools-changelog-shortener
+)
+source=("https://files.pythonhosted.org/packages/source/d/devpi-client/devpi-client-$pkgver.tar.gz")
+sha256sums=('c143368458c3878ba7bee6a1d9b418e2e659571a3856614f58d76b8a28269d7b')
+
+build() {
+  cd "devpi-client-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "devpi-client-$pkgver"
+  PYTHONHASHSEED=0 python -m installer --destdir="$pkgdir" dist/*.whl
+  install -d "$pkgdir/usr/share/licenses/devpi-client/"
+  ln -s \
+    "$(python -c 'import site; print(site.getsitepackages()[0])')/devpi_client-$pkgver.dist-info/LICENSE" \
+    "$pkgdir/usr/share/licenses/devpi-client/"
+}

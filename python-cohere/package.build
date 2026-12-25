@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=python-cohere
+pkgver=7.4.0
+pkgrel=1
+pkgdesc="Python Library for Accessing the Cohere API"
+arch=(any)
+url="https://github.com/cohere-ai/cohere-python"
+license=(MIT)
+depends=(
+  python
+  python-fastavro
+  python-httpx
+  python-pydantic
+  python-pydantic-core
+  python-requests
+  python-tokenizers
+  python-typing_extensions
+)
+makedepends=(python-build python-installer python-poetry python-wheel)
+optdepends=(
+  'python-httpx-aiohttp: aiohttp client'
+  'python-oci: Oracle Cloud Infrastructure client'
+  'python-boto3: AWS client'
+  'python-botocore: AWS client'
+)
+source=("python-cohere-49637b8.tar.gz::https://github.com/cohere-ai/cohere-python/archive/49637b85621d173f2453cbb4f6afc33306c0f55c.tar.gz")
+b2sums=('dc5262f9175bd74f3acc09a9d8bbd8000e19e7d4305aba4d7cf51dbd79df637ef5c907b3c155c5ffa4efb954e14a47fa86f637aeee60bcce39f29500f6bc1ae8')
+
+build() {
+  cd cohere-python-49637b85621d173f2453cbb4f6afc33306c0f55c
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd cohere-python-49637b85621d173f2453cbb4f6afc33306c0f55c
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-cohere/"
+}

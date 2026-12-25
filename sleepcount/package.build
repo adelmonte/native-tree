@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=sleepcount
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="just as a simple 'sleep' CLI util but with options for countdown and HH:MM:SS target time"
+arch=(any)
+url="https://github.com/actionless/sleepcount"
+license=(GPL3)
+depends=(python)
+makedepends=(
+  python-wheel
+  python-hatchling
+  python-build
+  python-installer
+  python-setuptools
+  python-markdown-it-py
+)
+conflicts=(sleepcount-git)
+source=("sleepcount-$pkgver.tar.gz::https://github.com/actionless/sleepcount/archive/$pkgver.tar.gz")
+sha256sums=('d5a7ecca8c59a93626d0f6c15880f7a12b267609893370262917aa7f01fc04d3')
+
+build() {
+  cd "sleepcount-$pkgver"
+  if [[ -d ./dist ]]; then
+    rm -r ./dist
+  fi
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "sleepcount-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/sleepcount/LICENSE"
+  cp -r ./packaging/* "$pkgdir"
+}

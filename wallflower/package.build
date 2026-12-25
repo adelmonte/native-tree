@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=wallflower
+pkgver=0.0.2
+pkgrel=1
+pkgdesc="gui wallpaper manager for hyprland"
+arch=(x86_64)
+url="https://github.com/WarrenWu4/wallflower"
+license=(MIT)
+depends=(libglvnd-glx hyprland hyprpaper zenity libx11 mesa)
+makedepends=(git gcc make)
+options=('!strip')
+source=("git+https://github.com/WarrenWu4/wallflower.git#commit=afaa0a6f48739a06277bcd76e87656a408a32d3f")
+sha256sums=('SKIP')
+
+build() {
+  cd wallflower
+  make prod
+}
+
+package() {
+  cd wallflower
+  install -Dm755 build/prod/main "$pkgdir/usr/bin/wallflower"
+  install -d "$pkgdir/usr/share/wallflower"
+  cp -r resources/* "$pkgdir/usr/share/wallflower/"
+  install -Dm644 wallflower.desktop "$pkgdir/usr/share/applications/wallflower.desktop"
+  install -Dm644 wallflower.png "$pkgdir/usr/share/icons/hicolor/64x64/apps/wallflower.png"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/wallflower/LICENSE"
+}

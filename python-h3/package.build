@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-h3
+pkgver=4.5.1
+pkgrel=1
+pkgdesc="Uber's hierarchical hexagonal geospatial indexing system"
+arch=(x86_64)
+url="https://github.com/uber/h3-py"
+license=(Apache-2.0)
+depends=(python)
+makedepends=(python-build python-installer cmake)
+source=("https://files.pythonhosted.org/packages/source/h/h3/h3-$pkgver.tar.gz")
+sha256sums=('be7fd86fcf742d23c7e7e249b5a416b5cb36ecc2b2169c585f7d7a17df7f7e66')
+
+build() {
+  cmake -B build -S h3-$pkgver \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd h3-$pkgver
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

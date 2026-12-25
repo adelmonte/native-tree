@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=properdocs-theme-readthedocs
+pkgver=1.6.5
+pkgrel=1
+pkgdesc="'readthedocs' theme for ProperDocs, originally made for MkDocs"
+arch=(any)
+url="https://pypi.org/project/properdocs-theme-readthedocs"
+license=(BSD-2-Clause)
+depends=(properdocs python-babel)
+makedepends=(python-hatchling python-setuptools python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/p/properdocs_theme_readthedocs/properdocs_theme_readthedocs-$pkgver.tar.gz")
+sha256sums=('35fb78708b4c6598cd5a958e3b0800446cf5e1fa5ed1adabb6b37c6e78c25b93')
+
+build() {
+  cd "properdocs_theme_readthedocs-$pkgver"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd "properdocs_theme_readthedocs-$pkgver"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/properdocs-theme-readthedocs"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/properdocs-theme-readthedocs"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

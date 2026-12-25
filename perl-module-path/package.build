@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-module-path
+pkgver=0.19
+pkgrel=1
+pkgdesc="get the full path to a locally installed module"
+arch=(any)
+url="https://metacpan.org/dist/Module-Path"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(perl)
+checkdepends=(perl-devel-findperl)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/N/NE/NEILB/Module-Path-$pkgver.tar.gz")
+sha256sums=('b33179ce4dd73dfcde7d46808804b9ffbb11db0245fe455a7d001747562feaca')
+
+build() {
+  cd Module-Path-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Module-Path-$pkgver
+  make test
+}
+
+package() {
+  cd Module-Path-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

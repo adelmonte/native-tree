@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-http-proxy
+pkgver=0.304
+pkgrel=1
+pkgdesc="A pure Perl HTTP proxy"
+arch=(any)
+url="https://metacpan.org/dist/HTTP-Proxy"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(perl perl-libwww-perl perl-http-message perl-http-date perl-http-daemon)
+checkdepends=(perl-http-message perl-html-parser)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/B/BO/BOOK/HTTP-Proxy-$pkgver.tar.gz")
+sha256sums=('b05290534ec73625c21a0565fc35170890dab163843d95331c292c23f504c69d')
+
+build() {
+  cd HTTP-Proxy-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd HTTP-Proxy-$pkgver
+  make test
+}
+
+package() {
+  cd HTTP-Proxy-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

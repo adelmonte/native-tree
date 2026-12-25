@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=openeuphoria
+pkgver=4.1.0
+pkgrel=1
+pkgdesc="Fast interpreted or compiled general purpose programming language."
+arch=(x86_64)
+url="https://openeuphoria.org"
+license=('custom:"OpenEuphoria License"')
+conflicts=(euphoria)
+options=(staticlibs)
+source=("https://sourceforge.net/projects/rapideuphoria/files/Euphoria/$pkgver-beta2/euphoria-$pkgver-Linux-x64-57179171dbed.tar.gz/download")
+sha256sums=('ffefa1a8592dd95684c3693cd817bcc8f3da00004442cdcb50ea94342a55b155')
+
+package() {
+  cd "euphoria-$pkgver"*
+  install -d "$pkgdir/usr/share/openeuphoria/"
+  cp -r bin demo docs include source tests "$pkgdir/usr/share/openeuphoria/"
+  printf '%s\n' '[all]' '-d E64' '-eudir /usr/share/openeuphoria' \
+    '-i /usr/share/openeuphoria/include' '[translate]' '-arch ix86_64' '-gcc ' '-con ' \
+    '-com /usr/share/openeuphoria' '-lib-pic /usr/share/openeuphoria/bin/euso.a' \
+    '-lib /usr/share/openeuphoria/bin/eu.a' '[bind]' '-eub /usr/share/openeuphoria/bin/eub' > \
+    eu.cfg
+  install -Dm644 eu.cfg "$pkgdir/usr/share/openeuphoria/bin/eu.cfg"
+  install -Dm644 License.txt "$pkgdir/usr/share/licenses/openeuphoria/License.txt"
+}

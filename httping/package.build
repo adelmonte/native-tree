@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=httping
+pkgver=4.4.0
+pkgrel=1
+pkgdesc="A ping-like tool for HTTP requests"
+arch=(x86_64)
+url="https://www.vanheusden.com/httping/"
+license=(GPL-3.0-only)
+depends=(openssl ncurses fftw)
+makedepends=(cmake)
+source=("https://github.com/folkertvanheusden/HTTPing/archive/refs/tags/v$pkgver/httping-$pkgver.tar.gz")
+b2sums=('699f3367333d34460f8c28699b605ff2b02106af100feacb4b50391b79171126d0e77049292b6c15ca6ef374b0d10e51ecdd129f2697d5a6503a71c82472251b')
+
+build() {
+  cmake -B build -S HTTPing-$pkgver \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd HTTPing-$pkgver
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

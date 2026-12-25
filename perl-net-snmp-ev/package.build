@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=perl-net-snmp-ev
+pkgver=0.12
+pkgrel=1
+pkgdesc="EV event loop for Net-SNMP"
+arch=(any)
+url="https://metacpan.org/release/Net-SNMP-EV"
+license=(GPL PerlArtistic)
+depends=(perl-net-snmp perl-ev)
+options=('!emptydirs')
+source=("https://search.cpan.org/CPAN/authors/id/M/ML/MLEHMANN/Net-SNMP-EV-$pkgver.tar.gz")
+sha256sums=('cb5e7fb67c3aeabdd8582f24a9d25727cf4121d42c97d8908b8de09f048af417')
+
+build() {
+  cd "Net-SNMP-EV-$pkgver"
+  PERL_MM_USE_DEFAULT=1 perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+package() {
+  cd "Net-SNMP-EV-$pkgver"
+  make install DESTDIR="$pkgdir/"
+  find "$pkgdir" -name perllocal.pod -delete
+  find "$pkgdir" -name .packlist -delete
+}

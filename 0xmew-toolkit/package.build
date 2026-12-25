@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=0xmew-toolkit
+pkgver=3.6
+pkgrel=1
+pkgdesc="Advanced Network Attack Toolkit by 0xMew (ARP Spoof, Kill, SNI Spy)"
+arch=(any)
+url="https://github.com/0xMewhx/0xMew-toolkit"
+license=(MIT)
+depends=(
+  python
+  tcpdump
+  ethtool
+  macchanger
+  python-scapy
+  python-cryptography
+  nmap
+  aircrack-ng
+  wireless_tools
+)
+source=("0xmew-toolkit-$pkgver.tar.gz::https://github.com/0xMewhx/0xMew-toolkit/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('3b310c1836957ba0d7c9e257b2dff73a6451a8dc178da3bbebfb8d9522b9fc04')
+
+package() {
+  cd "0xMew-toolkit-$pkgver"
+  install -d "$pkgdir/opt/0xmew-toolkit"
+  install -Dm755 wow.py "$pkgdir/opt/0xmew-toolkit/wow.py"
+  install -d "$pkgdir/usr/bin"
+  echo '#!/bin/bash' > "$pkgdir/usr/bin/0xmew-toolkit"
+  echo 'if [ "$EUID" -ne 0 ]; then' >> "$pkgdir/usr/bin/0xmew-toolkit"
+  echo '    exec sudo /usr/bin/python /opt/0xmew-toolkit/wow.py "$@"' >> "$pkgdir/usr/bin/0xmew-toolkit"
+  echo else >> "$pkgdir/usr/bin/0xmew-toolkit"
+  echo '    exec /usr/bin/python /opt/0xmew-toolkit/wow.py "$@"' >> "$pkgdir/usr/bin/0xmew-toolkit"
+  echo fi >> "$pkgdir/usr/bin/0xmew-toolkit"
+  chmod 755 "$pkgdir/usr/bin/0xmew-toolkit"
+}

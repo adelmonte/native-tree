@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=libscrypt
+pkgver=1.22
+pkgrel=1
+pkgdesc="shared library that implements scrypt() functionality - a replacement for bcrypt()"
+arch=(x86_64)
+url="https://github.com/technion/libscrypt"
+license=(BSD)
+source=("libscrypt-$pkgver.tar.gz::https://github.com/technion/libscrypt/archive/v$pkgver.tar.gz")
+sha256sums=('a2d30ea16e6d288772791de68be56153965fe4fd4bcd787777618b8048708936')
+
+build() {
+  cd "libscrypt-$pkgver"
+  CFLAGS="$CFLAGS -fPIC" make
+}
+
+check() {
+  cd "libscrypt-$pkgver"
+  make check
+}
+
+package() {
+  cd "libscrypt-$pkgver"
+  make PREFIX=/usr DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/libscrypt/LICENSE"
+}

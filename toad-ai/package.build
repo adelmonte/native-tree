@@ -1,0 +1,59 @@
+# Maintainer: adelmonte
+
+pkgname=toad-ai
+pkgver=0.6.20
+pkgrel=1
+pkgdesc="A unified interface for AI in your terminal"
+arch=(any)
+url="https://github.com/batrachianai/toad"
+license=(AGPL-3.0-only)
+depends=(
+  python
+  python-requests
+  python-pygments
+  python-click
+  python-rich
+  python-httpx
+  python-psutil
+  python-textual
+  python-textual-serve
+  python-aiosqlite
+  python-pyperclip
+  python-watchdog
+  python-platformdirs
+  python-setproctitle
+  python-packaging
+  python-pathspec
+  python-typeguard
+  python-xdg-base-dirs
+  python-bashlex
+)
+makedepends=(
+  python-setuptools
+  python-wheel
+  python-build
+  python-installer
+  python-hatchling
+)
+provides=(toad)
+conflicts=(toad batrachianai-toad)
+source=("https://github.com/batrachianai/toad/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('a4b5c4524c3a8ed7120acc708469417d594203a2b1c25e24266a385bc61c6802c74281925a8ec015694ec909060233e9ba855b5e70381a3e5c7c7aba57654eb8')
+
+prepare() {
+  cd "toad-$pkgver"
+  sed -i -e 's|requires = \[.*\]|requires = \[\"hatchling\"]|g' ./pyproject.toml
+}
+
+build() {
+  cd "toad-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "toad-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/toad-ai/"
+  install -Dm644 CHANGELOG.md -t "$pkgdir/usr/share/doc/toad-ai/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/toad-ai/LICENSE"
+}

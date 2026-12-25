@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=perl-pod-readme
+pkgver=1.2.3
+pkgrel=1
+pkgdesc="Intelligently generate a README file from POD"
+arch=(any)
+url="https://metacpan.org/dist/Pod-Readme"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(
+  perl
+  perl-moo
+  perl-cpan-changes
+  perl-type-tiny
+  perl-path-tiny
+  perl-getopt-long-descriptive
+  perl-moox-handlesvia
+  perl-try-tiny
+  perl-file-slurp
+  perl-role-tiny
+  perl-class-method-modifiers
+  perl-namespace-autoclean
+)
+checkdepends=(perl-test-deep perl-test-kit perl-test-exception perl-io-string)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/R/RR/RRWO/Pod-Readme-v$pkgver.tar.gz")
+sha256sums=('d379f98976ebe5225d768ccb3a760e9b5673eb3f3d8ae8f57430ed9513f22857')
+
+build() {
+  cd Pod-Readme-v$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Pod-Readme-v$pkgver
+  make test
+}
+
+package() {
+  cd Pod-Readme-v$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

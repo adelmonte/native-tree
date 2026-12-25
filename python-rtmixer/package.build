@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-rtmixer
+pkgver=0.1.7
+pkgrel=1
+pkgdesc="Reliable low-latency audio playback and recording"
+arch=(x86_64)
+url="https://python-rtmixer.readthedocs.io/"
+license=(MIT)
+depends=(python python-cffi python-pa-ringbuffer python-sounddevice)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/r/rtmixer/rtmixer-$pkgver.tar.gz")
+sha256sums=('4427855f76b86d39f1238dfd5b1955378ace464e405c47da1089bcae65884e1c')
+
+build() {
+  cd rtmixer-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd rtmixer-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

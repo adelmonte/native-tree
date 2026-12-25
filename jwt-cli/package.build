@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=jwt-cli
+pkgver=6.2.0
+pkgrel=1
+pkgdesc="A super fast CLI tool to decode and encode JWTs"
+arch=(x86_64)
+url="https://github.com/mike-engel/jwt-cli"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo rust)
+options=('!lto')
+source=("jwt-cli-$pkgver.tar.gz::https://github.com/mike-engel/jwt-cli/archive/$pkgver.tar.gz")
+sha512sums=('f71eefb91dd01203b6d781c85b66a26bb39f621e151b041401c5ebf0c79f2905e4888af340cf1daba43d296a34d0e8ace8e9c7b288e24a4c662f5d282bb2152c')
+
+prepare() {
+  cd jwt-cli-$pkgver
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd jwt-cli-$pkgver
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd jwt-cli-$pkgver
+  cargo test --locked --offline
+}
+
+package() {
+  cd jwt-cli-$pkgver
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/$pkgname"
+}

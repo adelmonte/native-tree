@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=wmitime
+pkgver=0.5
+pkgrel=1
+pkgdesc="A dock app showing standard time, date and Internet time"
+arch=(x86_64)
+url="https://www.dockapps.net/wmitime"
+license=(GPL)
+depends=(libxpm)
+source=("https://www.dockapps.net/download/wmitime-$pkgver.tar.gz")
+sha256sums=('a183e208d8babf97e8a40e37e7a5a8b1e1371ca547d7896f314f808516f45e6d')
+
+prepare() {
+  cd dockapps-26db447
+  printf '%s\n' '	[Desktop Entry]' '	Encoding=UTF-8' '	Type=Application' '	Name=wmITime' \
+    '	GenericName=Clock' '	Comment=A dock app showing standard time, date and Internet time' \
+    '	Exec=wmitime' '	Icon=GNUstep3D' '	Terminal=false' '	StartupNotify=false' \
+    '	Categories=DockApp;WMAKER;' '	StartupWMClass=wmitime' '	X-Arch-Package=wmitime' > \
+    wmitime.desktop
+}
+
+build() {
+  cd dockapps-26db447
+  make
+}
+
+package() {
+  cd dockapps-26db447
+  install -Dm755 wmitime "$pkgdir/usr/bin/wmitime"
+  install -Dm644 wmitime.desktop "$pkgdir/usr/share/applications/wmitime.desktop"
+}

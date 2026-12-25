@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-novaclient
+pkgver=18.13.1
+pkgrel=1
+pkgdesc="Client library for OpenStack Compute API"
+arch=(any)
+url="https://docs.openstack.org/python-novaclient/latest"
+license=(Apache-2.0)
+depends=(
+  python
+  python-pbr
+  python-keystoneauth1
+  python-iso8601
+  python-oslo-i18n
+  python-oslo-serialization
+  python-oslo-utils
+  python-prettytable
+  python-stevedore
+)
+makedepends=(python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/p/python-novaclient/python_novaclient-$pkgver.tar.gz")
+sha256sums=('a9fe15f894ffb6b309ea5c282bd2c4bba929918c62736e6733a82ed915edd883')
+
+build() {
+  cd python_novaclient-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd python_novaclient-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

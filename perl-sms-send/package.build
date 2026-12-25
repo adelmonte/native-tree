@@ -1,0 +1,59 @@
+# Maintainer: adelmonte
+
+pkgname=perl-sms-send
+pkgver=1.07
+pkgrel=1
+pkgdesc="Perl/CPAN Module SMS::Send: Driver-based API for sending SMS messages"
+arch=(any)
+url="https://metacpan.org/release/SMS-Send"
+license=(PerlArtistic GPL)
+depends=(
+  'perl>=5.6.0'
+  'perl-class-adapter>=1.05'
+  'perl-module-pluggable>=3.7'
+  'perl-params-util>=1.00'
+)
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/E/ET/ETHER/SMS-Send-$pkgver.tar.gz")
+sha512sums=('e925de53c9fb45caf350322a64caabd63568cedae4e22141ceadc33392469cd88cdf2606c929a3a022f45956f5943d8126749c8063f5249f6c51a2f1fa118b01')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/SMS-Send-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "SMS-Send-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "SMS-Send-$pkgver"
+  make install
+  find "$pkgdir" \( -name .packlist -o -name perllocal.pod \) -delete
+}

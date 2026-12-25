@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=sysinfoviewer
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="SysMon — Clean, fast Linux system monitor with interactive visual disk usage analysis"
+arch=(x86_64)
+url="https://github.com/Magpiny/sysmon"
+license=(MIT)
+depends=(wxwidgets-gtk3 curl alsa-lib libdrm pciutils upower util-linux)
+makedepends=(cmake gcc git pkgconf boost)
+provides=(sysmon)
+conflicts=(sysmon)
+source=("sysmon::git+https://github.com/Magpiny/sysmon.git#commit=a98e8cfb3ea3f72aa5dc3884e1f7377e9bdab2bf")
+sha256sums=('SKIP')
+
+build() {
+  cd sysmon
+  cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DSYSMON_BUILD_TESTS=OFF
+  cmake --build build
+}
+
+package() {
+  cd sysmon
+  DESTDIR="$pkgdir" cmake --install build
+}

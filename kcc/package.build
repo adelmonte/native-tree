@@ -1,0 +1,51 @@
+# Maintainer: adelmonte
+
+pkgname=kcc
+pkgver=10.3.0
+pkgrel=1
+pkgdesc="Kindle Comic Converter converts comic files or folders to ePub or Panel View MOBI"
+arch=(any)
+url="https://github.com/ciromattia/kcc"
+license=(ISC)
+depends=(
+  'python>=3.12'
+  'pyside6>=6.5.1'
+  python-distro
+  'python-mozjpeg-lossless-optimization>=1.1.2'
+  'python-natsort>=8.4.0'
+  python-numpy
+  'python-pillow>=9.3.0'
+  'python-psutil>=7.2.2'
+  python-pymupdf
+  'python-requests>=2.31.0'
+  python-slugify
+)
+makedepends=(git python-setuptools)
+optdepends=(
+  'kindlegen>=2.9: for .mobi generation'
+  'p7zip: for zip/CBZ, rar/CBZ, 7z/CB7 support'
+)
+source=(
+  "kcc::git+https://github.com/ciromattia/kcc#commit=4b4860b976f7906506de10fee9618a4cfb7e91d2"
+  "kindlecomicconverter.desktop"
+)
+b2sums=(
+  'SKIP'
+  '7d190ac012f46b327c17a7fa35cf4bd13f80df2934250fe74b3b5b4ea9b667f53176a6a97b3e113b1048bd5c41815823b2b82bd30dfd22748c94e6991520d1d5'
+)
+
+build() {
+  cd kcc
+  python setup.py build
+}
+
+package() {
+  cd kcc
+  python setup.py install --root="$pkgdir/"
+  find "$pkgdir" -name requires.txt -delete
+  install -Dm644 "$srcdir/kindlecomicconverter.desktop" \
+    "$pkgdir/usr/share/applications/kindlecomicconverter.desktop"
+  install -Dm644 icons/comic2ebook.png "$pkgdir/usr/share/pixmaps/kcc.png"
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/kcc/LICENSE.txt"
+  install -Dm644 README.md "$pkgdir/usr/share/docs/kcc/README.md"
+}

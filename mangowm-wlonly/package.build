@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=mangowm-wlonly
+pkgver=0.19.21
+pkgrel=1
+pkgdesc="mangowm without scenefx"
+arch=(x86_64)
+url="https://github.com/mangowm/mango/tree/wl-only"
+license=(GPL-3.0)
+depends=(
+  libglvnd-glx
+  glibc
+  'wayland>=1.23.1'
+  'libinput>=1.27.1'
+  libdrm
+  pixman
+  libxkbcommon
+  pcre2
+  pango
+  cjson
+  libxcb
+  xorg-xwayland
+  wlroots0.20 libwlroots-0.20.so
+  libglvnd
+)
+makedepends=(git meson ninja 'wayland-protocols>=1.41')
+provides=(mangowm wayland-compositor)
+conflicts=(mangowm mangowm-git)
+source=("mangowm-wlonly::git+https://github.com/mangowm/mango.git#commit=3cd12213f38df194bcb6dbe10415fd19eca1fb80")
+sha256sums=('SKIP')
+
+build() {
+  buildbot-meson --wipe mangowm-wlonly build
+  ninja -C build
+}
+
+package() {
+  DESTDIR="$pkgdir/" ninja -C build install
+}

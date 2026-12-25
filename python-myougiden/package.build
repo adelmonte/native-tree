@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=python-myougiden
+pkgver=0.8.9
+pkgrel=1
+pkgdesc="A command-line, Japanese/English English/Japanese dictionary"
+arch=(any)
+url="https://pypi.python.org/pypi/myougiden"
+license=(GPLv3)
+depends=('python>=3.0' python-romkan python-termcolor)
+makedepends=(git)
+optdepends=('python-psutil: for Python ≤ 3.2' 'rsync: recommended')
+provides=(myougiden updatedb-myougiden)
+backup=(etc/myougiden/config.ini)
+source=("https://files.pythonhosted.org/packages/32/19/dcf6697149e9f421c88588fd20752cdc5fb50460470f0f523f5ffb64059c/myougiden-$pkgver.tar.gz")
+sha256sums=('3fbadd41fc00808447c88271ca65414f5b7f02e3186e037c576844a5abf0d36a')
+
+build() {
+  cd "myougiden-$pkgver"
+  python setup.py build
+}
+
+package() {
+  cd "myougiden-$pkgver"
+  python setup.py install --root="$pkgdir" --optimize=1
+  install -Dm644 README.md "$pkgdir/usr/share/doc/python-myougiden/README.md"
+}

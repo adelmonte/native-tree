@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-pulp-cli
+pkgver=0.41.2
+pkgrel=1
+pkgdesc="Command line interface to talk to pulpcore's REST API"
+arch=(any)
+url="https://github.com/pulp/pulp-cli"
+license=(GPL-2.0-or-later)
+depends=(python pulp-glue python-click python-pyyaml python-schema python-tomli-w)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/p/pulp-cli/pulp_cli-$pkgver.tar.gz")
+sha256sums=('7bd4fae69655b106a890ffe73ff69b3875969c82d7d2b36b6866e844a5013b3c')
+
+build() {
+  cd pulp_cli-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pulp_cli-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

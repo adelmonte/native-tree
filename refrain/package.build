@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=refrain
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="Discord Rich Presence for Apple Music on Linux"
+arch=(any)
+url="https://github.com/Rockykln/refrain"
+license=(LicenseRef-RefrainUseOnly)
+depends=('python>=3.11' 'python-pypresence>=4.6.2' python-dbus pyside6)
+makedepends=(git python-build python-installer python-hatchling python-wheel)
+optdepends=('python-gobject: enables MPRIS-server publication so Plasma media controls reach Refrain')
+source=("refrain::git+https://github.com/Rockykln/refrain.git#commit=a932a2698011dfd5c009c4a9b9265af800947efe")
+sha256sums=('SKIP')
+validpgpkeys=('92767CDB8C782F3E8584413FA7B8C833C5AF124E')
+
+build() {
+  cd refrain
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd refrain
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 src/refrain/assets/refrain.desktop "$pkgdir/usr/share/applications/refrain.desktop"
+  install -Dm644 src/refrain/assets/icons/refrain.svg \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/refrain.svg"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/refrain/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/refrain/README.md"
+}

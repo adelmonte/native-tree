@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=python-ghome-foyer-api
+pkgver=3.1.0
+pkgrel=1
+pkgdesc="Generated protobuf stubs for Google Home Foyer API"
+arch=(any)
+url="https://github.com/KapJI/ghome-foyer-api"
+license=(MIT)
+depends=(python python-grpcio python-protobuf)
+makedepends=(python-build python-installer python-hatchling python-hatch-vcs)
+source=("https://files.pythonhosted.org/packages/source/g/ghome-foyer-api/ghome_foyer_api-$pkgver.tar.gz")
+sha256sums=('926a3632dbe8c4c570780a3eb561251b3d4c1f5a471c981c90ac6eddfa351e66')
+
+build() {
+  cd ghome_foyer_api-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd ghome_foyer_api-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

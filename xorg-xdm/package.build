@@ -1,0 +1,67 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: xdm
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+# Written without the patches others build it with: a build that fails may want one.
+
+pkgname=xorg-xdm
+pkgver=1.1.17
+pkgrel=1
+pkgdesc="X Display Manager"
+arch=(x86_64)
+url="https://xorg.freedesktop.org/"
+license=(MIT)
+depends=(
+  pam
+  libxaw
+  libxinerama
+  xorg-xrdb
+  xorg-sessreg
+  libxft
+  systemd-libs
+  libxcrypt
+  libxt
+  libxpm
+  libxrender
+  libxau
+  libx11
+  libxext
+  libxmu
+  libxdmcp
+  sh
+  glibc
+)
+makedepends=(xorg-util-macros xtrans systemd)
+backup=(
+  etc/X11/xdm/Xaccess
+  etc/X11/xdm/Xresources
+  etc/X11/xdm/Xservers
+  etc/X11/xdm/xdm-config
+  etc/pam.d/xdm
+  etc/X11/xdm/Xsetup_0
+  etc/X11/xdm/Xsession
+)
+source=(
+  "https://xorg.freedesktop.org//releases/individual/app/xdm-$pkgver.tar.xz"
+  "https://xorg.freedesktop.org//releases/individual/app/xdm-$pkgver.tar.xz.sig"
+)
+sha512sums=(
+  '68499cdf73c9b6b48b974a724e5d045bb8333cfd17f1d7e36132e7aec51922c22260b361517c4f0d9fb7d28ce4909e0638e00180e93544bc7200d9bef55e822b'
+  'SKIP'
+)
+validpgpkeys=('4A193C06D35E7C670FA4EF0BA2FB9E081F2D130E')
+
+build() {
+  cd xdm-$pkgver
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd xdm-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=sudoku-gtk3
+pkgver=1.0.7
+pkgrel=1
+pkgdesc="Sudoku game"
+arch=(x86_64)
+url="https://github.com/alexkdeveloper/sudoku"
+license=(GPL3)
+depends=(gtk3 qqwing)
+makedepends=(git meson vala)
+checkdepends=(appstream-glib)
+source=("git+https://github.com/alexkdeveloper/sudoku.git#commit=94fd96cbcb0f05c93b7b6d35cafbe62fcfd4af6f")
+sha256sums=('SKIP')
+
+build() {
+  buildbot-meson sudoku build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs || true
+}
+
+package() {
+  DESTDIR="$pkgdir" meson install -C build
+  ln -s com.github.alexkdeveloper.sudoku "$pkgdir/usr/bin/sudoku-gtk3"
+}

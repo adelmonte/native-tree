@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=hfstospell
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="Helsinki Finite-State Transducer Technology (HFST) tools"
+arch=(x86_64)
+url="http://www.ling.helsinki.fi/kieliteknologia/tutkimus/hfst/"
+license=(APACHE)
+depends=(libxml++2.6 libarchive)
+options=('!libtool')
+source=("https://github.com/hfst/hfst-ospell/archive/v$pkgver.tar.gz")
+sha256sums=('b3a1dd97442d9023382f0851a858a2558876cecabf8c89d972769d68e9cd5742')
+
+prepare() {
+  cd "hfst-ospell-$pkgver"
+  sed 's|UnicodeString|icu::UnicodeString|g' -i office.cc
+  ./autogen.sh
+}
+
+build() {
+  cd "hfst-ospell-$pkgver"
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd "hfst-ospell-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

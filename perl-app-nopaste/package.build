@@ -1,0 +1,70 @@
+# Maintainer: adelmonte
+
+pkgname=perl-app-nopaste
+pkgver=1.013
+pkgrel=1
+pkgdesc="Easy access to any pastebin"
+arch=(any)
+url="https://metacpan.org/release/App-Nopaste"
+license=(PerlArtistic GPL)
+depends=(
+  'perl-browser-open>=0'
+  'perl-class-load>=0'
+  'perl-clipboard>=0'
+  'perl-getopt-long-descriptive>=0'
+  'perl-json-maybexs>=0'
+  'perl-module-pluggable>=0'
+  'perl-module-runtime>=0'
+  'perl-path-tiny>=0'
+  'perl-uri>=0'
+  'perl-www-mechanize>=0'
+  'perl-www-pastebin-pastebincom-create>=1.003'
+  'perl-libwww>=0'
+  'perl-namespace-clean>=0.19'
+  'perl>=5.8.3'
+)
+checkdepends=('perl-test-deep>=0' 'perl-test-fatal>=0')
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/E/ET/ETHER/App-Nopaste-$pkgver.tar.gz")
+sha512sums=('2b399c22600f5bd1a65e7407181fe8fd23f7f604c335f78a95e422ab7c1195469909fc1d9343eb0843f6b3d778426e51e79e38b0faf6b3e9e4cb8e3977444526')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/App-Nopaste-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "App-Nopaste-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "App-Nopaste-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

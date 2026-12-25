@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=python-whey
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="A simple Python wheel builder for simple projects"
+arch=(any)
+url="https://github.com/repo-helper/whey"
+license=(MIT)
+depends=(
+  python
+  python-attrs
+  python-click
+  python-consolekit
+  python-dist-meta
+  python-dom-toml
+  python-domdf-python-tools
+  python-handy-archives
+  python-natsort
+  python-packaging
+  python-pyproject-parser
+  python-shippinglabel
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/w/whey/whey-$pkgver.tar.gz")
+sha256sums=('97bd9f8dcceeb835e0fdc0e2a89eeba0d566e17f9abbed6ee0003c4b3b356cda')
+
+build() {
+  cd whey-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd whey-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

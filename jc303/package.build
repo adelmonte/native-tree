@@ -1,0 +1,113 @@
+# Maintainer: adelmonte
+
+pkgbase=jc303
+pkgname=(
+  jc303-common
+  jc303-lv2
+  jc303-vst3
+  jc303-clap
+)
+pkgver=0.14.1
+pkgrel=1
+pkgdesc='TB-303 clone'
+arch=(x86_64)
+url='https://midilab.co/jc303/'
+license=(GPL-3.0-only)
+groups=(pro-audio)
+_common_depends=(
+  fontconfig
+  freetype2
+  glibc
+  libgcc
+  libstdc++
+)
+makedepends=(
+  "${_common_depends[@]}"
+  git
+  cmake
+  libx11
+  libxrandr
+  libxinerama
+  libxcursor
+  alsa-lib
+  gtk3
+)
+options=(!lto)
+source=(
+  "$pkgbase::git+https://github.com/midilab/jc303#tag=v$pkgver"
+  disable-vst2.patch
+)
+sha512sums=('88862ed1e0abd8bad0c239197422be5f1aaae2579a43c7c164cbdcbb79439b22bdf742a0f7ed6fc9fffb9fb70a98bae3442d239ee44dfda2952d0b29c5ea7017'
+            'ed932be7181f8646a6b68d5832308f6a863627af8d9056c9b8836f9233af2b64c1ceb03c3ce4bebb924bbb910f33ec67bcabd4ccdd70bc8e8bb7a483ee459f76')
+b2sums=('395c3d8148e4f08b157e88959590bab5f6c20cdcae20520c67dd4949c5255f2b1e0d47d3b6f1f971010b42ba64231bf206163e47c768c634baed445c8a19ac3a'
+        'ef95de0c87e9b116ef476cd04c6da20927626643cb627f689365cb7fdd56396290037947b737e59e5cd150f16d2c6f8a36620e6462568c270b6780f8bd17b890')
+
+prepare() {
+  cd "$pkgbase"
+
+  # disable VST2
+  patch -p1 -i "$srcdir/disable-vst2.patch"
+}
+
+build() {
+  local cmake_options=(
+    -B build
+    -S "$pkgbase"
+    -W no-dev
+  )
+
+  cmake "${cmake_options[@]}"
+
+  cmake --build build
+}
+
+package_jc303-common() {
+  pkgdesc='Common files for JC303'
+
+  cd "$pkgbase"
+
+  # documentation
+  install -vDm644 -t "$pkgdir/usr/share/doc/$pkgbase" README.md
+  cp -vr img "$pkgdir/usr/share/doc/$pkgbase"
+
+  # license
+  install -vDm644 -t "$pkgdir/usr/share/licenses/$pkgbase" LICENSE
+}
+
+package_jc303-lv2() {
+  pkgdesc+=' - LV2 plugin'
+  groups+=(lv2-plugins)
+  depends=(
+    "${_common_depends[@]}"
+    "jc303-common=$pkgver"
+    pipewire-audio
+  )
+
+  install -vd "$pkgdir/usr/lib/lv2"
+  cp -vr build/JC303_artefacts/Release/LV2/* "$pkgdir/usr/lib/lv2"
+}
+
+package_jc303-vst3() {
+  pkgdesc+=' - VST3 plugin'
+  groups+=(vst3-plugins)
+  depends=(
+    "${_common_depends[@]}"
+    "jc303-common=$pkgver"
+    vst3-host
+  )
+
+  install -vd "$pkgdir/usr/lib/vst3"
+  cp -vr build/JC303_artefacts/Release/VST3/* "$pkgdir/usr/lib/vst3"
+}
+
+package_jc303-clap() {
+  pkgdesc+=' - CLAP plugin'
+  groups+=(clap-plugins)
+  depends=(
+    "${_common_depends[@]}"
+    "jc303-common=$pkgver"
+    clap-host
+  )
+
+  install -vDm644 -t "$pkgdir/usr/lib/clap" build/JC303_artefacts/Release/CLAP/*.clap
+}

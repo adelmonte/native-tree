@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=helmup-bin
+pkgver=0.1.6
+pkgrel=1
+pkgdesc="Check your helm chart dependencies for updates and apply them with an interactive selection."
+arch=(x86_64)
+url="https://github.com/rubengees/helmup"
+license=(MIT)
+source=(
+  "https://github.com/rubengees/helmup/releases/download/$pkgver/helmup-$pkgver-linux-amd64"
+  "https://raw.githubusercontent.com/rubengees/helmup/$pkgver/LICENSE.txt"
+)
+sha256sums=(
+  'f40fea2060dafac0ddea042b9b9e09e88aeb38ed0bc19187c9bc3d277f71e505'
+  'aeffcd08f73cd417d43bf33f4b988084794f55dc917ebf90e26acb455829d531'
+)
+
+build() {
+  chmod +x ./helmup-*
+  ./helmup-* completion bash > completion.bash
+  ./helmup-* completion fish > completion.fish
+  ./helmup-* completion zsh > completion.zsh
+}
+
+package() {
+  install -Dm755 helmup-* -t "$pkgdir/usr/bin/helmup"
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/helmup-bin/LICENSE.txt"
+  install -Dm644 completion.bash "$pkgdir/usr/share/bash-completion/completions/helmup"
+  install -Dm644 completion.fish "$pkgdir/usr/share/fish/completions/helmup.fish"
+  install -Dm644 completion.zsh "$pkgdir/usr/share/zsh/site-functions/_helmup-fmt"
+}

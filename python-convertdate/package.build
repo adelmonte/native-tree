@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=python-convertdate
+pkgver=2.4.0
+pkgrel=1
+pkgdesc="Converts between Gregorian dates and other calendar systems"
+arch=(any)
+url="https://pypi.org/project/convertdate"
+license=(MIT)
+depends=(python python-nspektr)
+makedepends=(python-build python-installer python-wheel python-setuptools)
+source=("https://files.pythonhosted.org/packages/source/c/convertdate/convertdate-$pkgver.tar.gz")
+sha256sums=('770c6b2195544d3e451e230b3f1c9b121ed02680b877f896306a04cf6f26b48f')
+
+prepare() {
+  cd "convertdate-$pkgver"
+  sed -ie '7s/>=60.5.0//' pyproject.toml
+}
+
+build() {
+  cd "convertdate-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "convertdate-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

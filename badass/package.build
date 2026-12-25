@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=badass
+pkgver=0.0beta7
+pkgrel=1
+pkgdesc="Advanced 6502 assembler with embedded lua."
+arch=(x86_64)
+url="https://github.com/sasq64/bass"
+license=(custom)
+makedepends=(cmake)
+source=("https://github.com/sasq64/bass/archive/beta7.tar.gz")
+sha256sums=('b8d6c5bdc4f49318e7d5394e244712d1cbbf79ef9b552de24ba99b85e384c4fd')
+
+build() {
+  cd bass-beta7
+  cmake -B _build -S . -G 'Unix Makefiles'
+  make -C _build
+}
+
+package() {
+  cd bass-beta7
+  install -d "$pkgdir/usr/bin"
+  install -Dm755 '' "$srcdir/bass-beta7/_build/bass" -t "$pkgdir/usr/bin/bass"
+  install -d "$pkgdir/usr/share/badass/docs"
+  (
+    cd "$srcdir/bass-beta7/docs"
+    find . -type f -exec install '' -m 644 -D '{}' "$pkgdir/usr/share/badass/docs/{}" \;
+  )
+  install -d "$pkgdir/usr/share/badass/asm"
+  (
+    cd "$srcdir/bass-beta7/asm"
+    find . -type f -exec install '' -m 644 -D '{}' "$pkgdir/usr/share/badass/asm/{}" \;
+  )
+  rm -f "$pkgdir/usr/share/badass/asm/a2600/dasm"
+  (
+    cd "$srcdir/bass-beta7/data"
+    find . -type f -exec install '' -m 644 -D '{}' "$pkgdir/usr/share/badass/asm/data/{}" \;
+  )
+  install -d "$pkgdir/usr/share/badass/vim"
+  (
+    cd "$srcdir/bass-beta7/vim"
+    find . -type f -exec install '' -m 644 -D '{}' "$pkgdir/usr/share/badass/vim/{}" \;
+  )
+}

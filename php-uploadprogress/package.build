@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=php-uploadprogress
+pkgver=2.0.2
+pkgrel=1
+pkgdesc="An extension to track progress of a file upload"
+arch=(x86_64)
+url="http://pecl.php.net/package/uploadprogress"
+license=(PHP)
+depends=(php)
+makedepends=(git autoconf)
+source=("uploadprogress::git+https://github.com/php/pecl-php-uploadprogress.git#commit=ee6d6b5dcbd39a7aedb6da886960fe7359fe2945")
+sha512sums=('SKIP')
+
+build() {
+  cd uploadprogress
+  phpize
+  ./configure
+  make
+}
+
+package() {
+  cd uploadprogress
+  echo ';extension=uploadprogress.so' > uploadprogress.ini
+  install -Dm644 uploadprogress.ini "$pkgdir/etc/php/conf.d/uploadprogress.ini"
+  make install INSTALL_ROOT="$pkgdir/"
+}

@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=charles
+pkgver=5.2.4
+pkgrel=1
+pkgdesc="Web debugging proxy application"
+arch=(x86_64)
+url="http://www.charlesproxy.com"
+license=(LicenseRef-Charles-EULA)
+depends=('java-runtime>=8' hicolor-icon-theme)
+conflicts=(charles-bin)
+source=("http://www.charlesproxy.com/assets/release/${pkgver}/charles-proxy-${pkgver}_x86_64.tar.gz")
+sha256sums=('d52fbfd2e0d0d266927ce024bcdf6f90408d0a194d40101e854fdf1bdf22c138')
+
+package() {
+  cd charles
+  install -Dm755 "$srcdir/charles/bin/charles" "$pkgdir/usr/bin/charles"
+  for fn in "$srcdir/charles/lib/"*.jar; do
+    install -Dm644 "$fn" "$pkgdir/usr/share/java/charles/$(basename "$fn")"
+  done
+  for dim in 16x16 32x32 64x64 128x128 256x256 512x512; do
+    install -Dm644 "$srcdir/charles/icon/$dim/apps/charles-proxy5.png" \
+      "$pkgdir/usr/share/icons/hicolor/$dim/apps/charles.png"
+    for mimetype in charles-proxy5-har.png charles-proxy5-pcap.png charles-proxy5-savedsession.png \
+      charles-proxy5-trace.png; do
+      install -Dm644 "$srcdir/charles/icon/$dim/mimetypes/$mimetype" \
+        "$pkgdir/usr/share/icons/hicolor/$dim/mimetypes/$mimetype"
+    done
+  done
+  install -Dm644 "$srcdir/charles/icon/128x128/apps/charles-proxy5.png" \
+    "$pkgdir/usr/share/icons/charles128.png"
+  install -Dm644 "$srcdir/charles/etc/charles-proxy5.desktop" \
+    "$pkgdir/usr/share/applications/charles-proxy5.desktop"
+  sed -i 's/Icon=\.\..\+/Icon=charles/' "$pkgdir/usr/share/applications/charles-proxy5.desktop"
+  sed -i 's/\^-/\/dev\/null/' "$pkgdir/usr/bin/charles"
+  sed -i \
+    's/\~\/\.charles\.config\"/$\{XDG\_CONFIG\_HOME\:\-\~\/\.config\/charles\}\"\/\.charles\.config/' \
+    "$pkgdir/usr/bin/charles"
+}

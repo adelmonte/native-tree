@@ -1,0 +1,51 @@
+# Maintainer: adelmonte
+
+pkgname=tracy
+pkgver=0.15.0
+pkgrel=1
+pkgdesc="Real-time, nanosecond resolution frame profiler"
+arch=(x86_64)
+url="https://github.com/wolfpld/tracy"
+license=(BSD-3-Clause)
+depends=(wayland libglvnd libxkbcommon freetype2 dbus hicolor-icon-theme pugixml)
+makedepends=(wayland-protocols pkgconf git cmake)
+optdepends=('xdg-desktop-portal: file dialogs')
+options=('!lto')
+source=("git+https://github.com/wolfpld/tracy#commit=f2a4f2529e7e71844c9e434b877770a21ecf7587")
+sha256sums=('SKIP')
+
+build() {
+  cd tracy
+  cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so -S capture -B capture/build -D CMAKE_BUILD_TYPE=Release
+  cmake --build capture/build
+  cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so -S csvexport -B csvexport/build -D CMAKE_BUILD_TYPE=Release
+  cmake --build csvexport/build
+  cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so -S import -B import/build -D CMAKE_BUILD_TYPE=Release
+  cmake --build import/build
+  cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so -S profiler -B profiler/build -D CMAKE_BUILD_TYPE=Release
+  cmake --build profiler/build
+  cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so -S update -B update/build -D CMAKE_BUILD_TYPE=Release
+  cmake --build update/build
+}
+
+package() {
+  cd tracy
+  install -Dm755 capture/build/tracy-capture "$pkgdir/usr/bin/tracy-capture"
+  install -Dm755 csvexport/build/tracy-csvexport "$pkgdir/usr/bin/tracy-csvexport"
+  install -Dm755 import/build/tracy-import-chrome "$pkgdir/usr/bin/tracy-import-chrome"
+  install -Dm755 import/build/tracy-import-fuchsia "$pkgdir/usr/bin/tracy-import-fuchsia"
+  install -Dm755 profiler/build/tracy-profiler "$pkgdir/usr/bin/tracy-profiler"
+  install -Dm755 update/build/tracy-update "$pkgdir/usr/bin/tracy-update"
+  install -d "$pkgdir/usr/include/Tracy/client"
+  install -d "$pkgdir/usr/include/Tracy/common"
+  install -d "$pkgdir/usr/include/Tracy/tracy"
+  cp -p public/client/*.{h,hpp} "$pkgdir/usr/include/Tracy/client/"
+  cp -p public/common/*.{h,hpp} "$pkgdir/usr/include/Tracy/common/"
+  cp -p public/tracy/*.{h,hpp} "$pkgdir/usr/include/Tracy/tracy/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/tracy/LICENSE"
+  install -Dm644 extra/desktop/tracy.desktop "$pkgdir/usr/share/applications/tracy.desktop"
+  install -Dm644 icon/icon.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/tracy.svg"
+  install -Dm644 extra/desktop/application-tracy.xml "$pkgdir//usr/share/mime/packages/application-tracy.xml"
+  install -Dm644 icon/application-tracy.svg \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/application-tracy.svg"
+}

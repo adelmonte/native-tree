@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=perl-meta
+pkgver=0.015
+pkgrel=1
+pkgdesc="perl meta-programming API"
+arch=(x86_64)
+url="https://metacpan.org/release/meta"
+license=(GPL PerlArtistic)
+depends=(perl)
+makedepends=(perl-module-build)
+options=('!emptydirs' purge)
+source=("https://cpan.metacpan.org/authors/id/P/PE/PEVANS/meta-$pkgver.tar.gz")
+sha256sums=('04eae3e0a124eb2479ebd9a167319f4db4d920be65e59e16ae0cd6cf7e59e6a5')
+
+build() {
+  cd "meta-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_MB_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  export MODULEBUILDRC=/dev/null
+  perl Build.PL
+  ./Build
+}
+
+check() {
+  export MODULEBUILDRC=/dev/null
+  cd "meta-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_MB_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  ./Build test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  cd "meta-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_MB_OPT PERL_LOCAL_LIB_ROOT
+  ./Build install --installdirs=vendor --destdir="$pkgdir"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-yaml-pp
+pkgver=0.43.0
+pkgrel=1
+pkgdesc="YAML 1.2 Processor"
+arch=(any)
+url="https://metacpan.org/dist/YAML-PP"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(perl)
+checkdepends=(perl-test-warnings)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/T/TI/TINITA/YAML-PP-v$pkgver.tar.gz")
+sha256sums=('f4a2a6d22b32a31e418debcbd04b843ba0997f9dea0fcc1f96b08b2f2ebcb2e7')
+
+build() {
+  cd YAML-PP-v$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd YAML-PP-v$pkgver
+  make test
+}
+
+package() {
+  cd YAML-PP-v$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

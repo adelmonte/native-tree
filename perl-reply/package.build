@@ -1,0 +1,67 @@
+# Maintainer: adelmonte
+
+pkgname=perl-reply
+pkgver=0.42
+pkgrel=1
+pkgdesc="read, eval, print, loop, yay!"
+arch=(any)
+url="https://metacpan.org/release/Reply"
+license=(PerlArtistic GPL)
+depends=(
+  'perl-config-ini-reader-ordered>=0'
+  'perl-devel-lexalias>=0'
+  'perl-eval-closure>=0.11'
+  'perl-file-homedir>=0'
+  'perl-module-runtime>=0'
+  'perl-package-stash>=0'
+  'perl-padwalker>=0'
+  'perl-try-tiny>=0'
+  'perl>=5.006'
+  perl-proc-invokeeditor
+  perl-app-nopaste
+)
+optdepends=(perl-term-readline-gnu)
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/D/DO/DOY/Reply-$pkgver.tar.gz")
+sha512sums=('d60a584b3cf676be97bbe199d965a488d6a869b1f6cd55d6b405da3f9c717cf63b4380408a72e6f1e06d3d32a90aa5633889a907d94da147e35804b9d0387662')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Reply-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Reply-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "Reply-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

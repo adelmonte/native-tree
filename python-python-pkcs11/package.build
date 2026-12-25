@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-python-pkcs11
+pkgver=0.10.1
+pkgrel=1
+pkgdesc="PKCS#11 support for Python"
+arch=(x86_64)
+url="https://python-pkcs11.readthedocs.io/en/latest/"
+license=(MIT)
+depends=(python python-asn1crypto)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+  python-setuptools-scm
+  cython
+)
+source=("https://files.pythonhosted.org/packages/source/p/python-pkcs11/python_pkcs11-$pkgver.tar.gz")
+sha256sums=('e0d7ccede3b3145a678d7c8c59b3c64dcebeb77c9146ad3394a4b1309c4ab2a2')
+
+build() {
+  cd python_pkcs11-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd python_pkcs11-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

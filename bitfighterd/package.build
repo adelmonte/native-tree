@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=bitfighterd
+pkgver=022
+pkgrel=1
+pkgdesc="A fast-paced team-based outer-space multi-player combat game - server and base program"
+arch=(x86_64)
+url="http://bitfighter.org/"
+license=(GPL)
+depends=(sqlite sdl2 libpng openal libvorbis libmodplug speex)
+makedepends=('cmake>=3.1.0' gcc glu)
+conflicts=(bitfighter)
+source=(
+  "http://bitfighter.org/files/bitfighter-$pkgver.tar.gz"
+  "http://bitfighter.org/files/classic_level_pack.zip"
+)
+sha256sums=(
+  'b853c9c4f15e88f13dea601f6bf224a40b96a3309a73064955233d03c5ca835f'
+  'd628a2b0af024a965b92877f321f2174d6309b7ce9236775af3bd86a67fcc72b'
+)
+
+build() {
+  export CFLAGS=" $CPPFLAGS"
+  export CXXFLAGS=" $CPPFLAGS"
+  cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so -B build -S "bitfighter-$pkgver" -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr -Wno-dev
+  make -C build bitfighterd
+  make -C build
+}
+
+package() {
+  cd "bitfighter-$pkgver"
+  install -d "$pkgdir/usr/share/bitfighterd" "$pkgdir/usr/bin"
+  install -d "$pkgdir/usr/share/bitfighter" "$pkgdir/usr/bin"
+  cp "$srcdir/classic_level_pack/"* resource/levels
+  cp -r resource/* "$pkgdir/usr/share/bitfighter"
+  install -Dm755 exe/bitfighterd "$pkgdir/usr/bin/bitfighterd"
+  install -Dm755 exe/bitfighter "$pkgdir/usr/bin/bitfighter"
+  install -Dm644 doc/README.txt "$pkgdir/usr/share/doc/bitfighterd/README"
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/bitfighterd/LICENSE"
+}

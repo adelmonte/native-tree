@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-protocol-websocket
+pkgver=0.26
+pkgrel=1
+pkgdesc="WebSocket protocol"
+arch=(any)
+url="https://metacpan.org/dist/Protocol-WebSocket"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(perl)
+makedepends=(perl-module-build-tiny)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/V/VT/VTI/Protocol-WebSocket-$pkgver.tar.gz")
+sha256sums=('5837d03711a7a3254f0afecb7e409e8b09376060c38a5b8295e8ee9af7575522')
+
+build() {
+  cd Protocol-WebSocket-$pkgver
+  perl Build.PL installdirs=vendor
+  ./Build
+}
+
+check() {
+  cd Protocol-WebSocket-$pkgver
+  ./Build test
+}
+
+package() {
+  cd Protocol-WebSocket-$pkgver
+  ./Build install destdir="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

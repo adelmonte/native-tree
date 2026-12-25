@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=vuze
+pkgver=5.7.6.0
+pkgrel=1
+pkgdesc="A feature-rich Java-based BitTorrent client (previously called 'Azureus')"
+arch=(x86_64)
+url="https://sourceforge.net/projects/azureus/"
+license=(GPL)
+depends=(desktop-file-utils java-runtime)
+optdepends=(
+  'vuze-plugin-countrylocator: Country flags for the "Peers" tab'
+  'vuze-plugin-mldht: The alternative Distributed Hash Table implementation (DHT) used by µTorrent'
+  'xulrunner192: Needed for the channels GUI'
+)
+options=('!strip')
+source=("https://downloads.sourceforge.net/azureus/vuze/Vuze_5760/Vuze_5760_linux.tar.bz2")
+sha256sums=('1c5995ed8a25bac4bf1cea012b583af92af04c15579ab686689bca13e6cad36c')
+
+package() {
+  cd vuze
+  install -d "$pkgdir/opt/vuze/"
+  install -d "$pkgdir/usr/bin/"
+  install -d "$pkgdir/usr/share/applications/"
+  install -d "$pkgdir/usr/share/licenses/vuze/"
+  install -d "$pkgdir/usr/share/pixmaps/"
+  mv vuze "$pkgdir/usr/bin/vuze"
+  ln -s vuze "$pkgdir/usr/bin/azureus"
+  mv swt/swt64.jar "$pkgdir/opt/vuze/swt.jar"
+  mv vuze.png "$pkgdir/usr/share/pixmaps/"
+  mv vuze.desktop "$pkgdir/usr/share/applications/"
+  for i in GPL.txt GPLv3.txt LICENSES.txt TOS.txt; do
+    mv "$i" "$pkgdir/usr/share/licenses/vuze/"
+  done
+  rm -r swt/
+  rm azureus
+  rm installer.log
+  rm README.txt
+  rm vuze.schemas
+  mv * "$pkgdir/opt/vuze/"
+  sed -i 's|#PROGRAM_DIR=.*|PROGRAM_DIR="/opt/vuze"|' "$pkgdir/usr/bin/vuze"
+  sed -r -e 's|Exec=vuze %f|Exec=vuze %U|' -e 's|(x-bittorrent)|\1;x-scheme-handler/magnet;|' -i \
+    "$pkgdir/usr/share/applications/vuze.desktop"
+}

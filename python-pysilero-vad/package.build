@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-pysilero-vad
+pkgver=3.4.1
+pkgrel=1
+pkgdesc="Pre-packaged voice activity detector using silero-vad"
+arch=(x86_64)
+url="http://github.com/rhasspy/pysilero-vad"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer cmake)
+source=("https://files.pythonhosted.org/packages/source/p/pysilero-vad/pysilero_vad-$pkgver.tar.gz")
+sha256sums=('23184a3919ca7367c3ac7ba40d1337e9b353d92dd5ed05cb548aa25befaa3dd7')
+
+build() {
+  cmake -B build -S pysilero_vad-$pkgver \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd pysilero_vad-$pkgver
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/$pkgname"
+}

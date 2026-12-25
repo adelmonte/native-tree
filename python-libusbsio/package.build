@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-libusbsio
+pkgver=2.2.1
+pkgrel=1
+pkgdesc="Python wrapper around NXP LIBUSBSIO library"
+arch=(any)
+url="https://www.nxp.com/libusbsio"
+license=(BSD-3-Clause)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/l/libusbsio/libusbsio-$pkgver.tar.gz")
+sha256sums=('65c7180d7f7717670d8c3c320f1a3f45d5c73bb13c6576790fc1a7818e380254')
+
+build() {
+  cd libusbsio-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd libusbsio-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE-hidapi-bsd.txt LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

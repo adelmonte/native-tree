@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=start-stop-daemon
+pkgver=1.23.11
+pkgrel=1
+pkgdesc="Start and stop system daemon programs"
+arch=(x86_64)
+url="https://packages.debian.org/source/sid/dpkg"
+license=(GPL-2.0-or-later)
+depends=(glibc)
+makedepends=(libmd perl)
+source=("http://deb.debian.org/debian/pool/main/d/dpkg/dpkg_$pkgver.tar.xz")
+sha256sums=('4baf0632157bfac430b7dc1fe8800ea0787dac91f8bb272404ae19d98e569dd3')
+
+build() {
+  cd "dpkg-$pkgver"
+  POD2MAN=/usr/bin/core_perl/pod2man ./configure --disable-dselect --disable-update-alternatives
+  (
+    cd lib
+    make
+  )
+  (
+    cd utils
+    make
+  )
+  (
+    cd man
+    make
+  )
+}
+
+package() {
+  cd "dpkg-$pkgver"
+  install -Dm755 utils/start-stop-daemon "$pkgdir/usr/bin/start-stop-daemon"
+  install -Dm644 man/start-stop-daemon.8 "$pkgdir/usr/share/man/man8/start-stop-daemon.8"
+}

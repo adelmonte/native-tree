@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=xmoto
+pkgver=0.6.3
+pkgrel=1
+pkgdesc="A challenging 2D motocross platform game, where physics play an important role."
+arch=(x86_64)
+url="http://xmoto.tuxfamily.org"
+license=(GPL)
+depends=(
+  curl
+  glu
+  libjpeg-turbo
+  libpng
+  libxdg-basedir
+  libxml2
+  lua
+  ode
+  sdl2_mixer
+  sdl2_net
+  sdl2_ttf
+  sqlite
+)
+makedepends=(cmake ninja git)
+source=("xmoto-$pkgver.tar.gz::https://github.com/xmoto/xmoto/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('64cb29934660456ec82cebdaa0d3d273a862e10760e8ee80443928d317242484')
+
+prepare() {
+  mkdir -p build
+}
+
+build() {
+  cd build
+  cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so "../xmoto-$pkgver" -GNinja -DCMAKE_INSTALL_PREFIX=/usr
+  ninja
+  ninja xmoto_pack
+}
+
+package() {
+  cd build
+  DESTDIR="$pkgdir" ninja install
+  install -d "$pkgdir//usr/share/man/man6"
+  gzip -c "$srcdir/xmoto-$pkgver/doc/xmoto.6" > "$pkgdir//usr/share/man/man6/xmoto.6.gz"
+}

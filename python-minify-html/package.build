@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-minify-html
+pkgver=0.18.1
+pkgrel=1
+pkgdesc="Extremely fast and smart HTML + JS + CSS minifier"
+arch=(x86_64)
+url="https://github.com/wilsonzlin/minify-html"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer rust)
+source=("https://files.pythonhosted.org/packages/source/m/minify-html/minify_html-$pkgver.tar.gz")
+sha256sums=('43998530ef537701f003a8e908b756d78eff303c86b041a95855e290518ba79c')
+
+prepare() {
+  cd minify_html-$pkgver
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd minify_html-$pkgver
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd minify_html-$pkgver
+  cargo test --locked --offline
+}
+
+package() {
+  cd minify_html-$pkgver
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

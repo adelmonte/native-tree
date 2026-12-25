@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-azure-keyvault-keys
+pkgver=4.12.0
+pkgrel=1
+pkgdesc="Microsoft Corporation Azure Key Vault Keys Client Library for Python"
+arch=(any)
+url="https://github.com/Azure/azure-sdk-for-python"
+license=(MIT)
+depends=(
+  python
+  python-isodate
+  python-azure-core
+  python-typing-extensions
+  python-cryptography
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/a/azure-keyvault-keys/azure_keyvault_keys-$pkgver.tar.gz")
+sha256sums=('23c046c4c8df6a1edfdaac6e0752aec2f883eae49e98405e8bf648e886247b0a')
+
+build() {
+  cd azure_keyvault_keys-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd azure_keyvault_keys-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

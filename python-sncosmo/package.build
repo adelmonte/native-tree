@@ -1,0 +1,52 @@
+# Maintainer: adelmonte
+
+pkgname=python-sncosmo
+pkgver=2.12.0
+pkgrel=1
+pkgdesc="Python library for supernova cosmology"
+arch=(x86_64)
+url="https://sncosmo.readthedocs.io"
+license=(BSD-3-Clause)
+depends=(
+  'python-scipy>=1.10.0'
+  'python-astropy>=5.0'
+  'python-extinction>=0.4.6'
+  'python-h5py>=3.11'
+  'python-yaml>=6.0.1'
+  'python-looseversion>=1.0.0'
+)
+makedepends=(
+  cython
+  python-setuptools
+  python-wheel
+  python-build
+  python-installer
+  python-numpy
+)
+optdepends=(
+  'python-matplotlib: For plotting functions'
+  'python-iminuit: For light curve fitting using the Minuit minimizer in sncosmo.fit_lc'
+  'python-emcee: For MCMC light curve parameter estimation in sncosmo.mcmc_lc'
+  'python-nestle: For nested sampling light curve parameter estimation in sncosmo.nest_lc'
+  'python-corner: For plotting results from the samplers sncosmo.mcmc_lc and sncosmo.nest_lc'
+  'python-sncosmo-doc: Documentation for SNCosmo'
+)
+source=("https://files.pythonhosted.org/packages/source/s/sncosmo/sncosmo-$pkgver.tar.gz")
+sha256sums=('0320170c84cf281063aae9364d89dd2436b7e0f81f2dd28e6f0f2284f07dbe58')
+
+prepare() {
+  cd "sncosmo-$pkgver"
+  sed -i /oldest-supported-numpy/d pyproject.toml
+}
+
+build() {
+  cd "sncosmo-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "sncosmo-$pkgver"
+  install -Dm644 LICENSE.rst -t "$pkgdir/usr/share/licenses/python-sncosmo"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/python-sncosmo"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

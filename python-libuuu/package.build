@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-libuuu
+pkgver=1.5.243
+pkgrel=1
+pkgdesc="A python wraper for libuuu"
+arch=(any)
+url="https://github.com/nxp-imx/mfgtools/tree/master/wrapper"
+license=(BSD-3-Clause)
+depends=(python)
+makedepends=(python-build python-installer cmake)
+source=("https://files.pythonhosted.org/packages/source/l/libuuu/libuuu-$pkgver.tar.gz")
+sha256sums=('93b0c556baa41f33cb8d931d5b22dd7dac32392c3e2fb062e2845d789a3a971c')
+
+build() {
+  cmake -B build -S libuuu-$pkgver \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd libuuu-$pkgver
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=python-curated-transformers
+pkgver=2.0.1
+pkgrel=1
+pkgdesc="A PyTorch library of transformer models and components"
+arch=(any)
+url="https://pypi.org/project/curated-transformers"
+license=(MIT)
+depends=(
+  python
+  python-fsspec
+  python-huggingface-hub
+  python-pytorch
+  python-pytest
+  python-safetensors
+  python-requests
+  python-typing_extensions
+  python-catalogue
+  python-curated-tokenizers
+  python-transformers
+  python-tokenizers
+)
+makedepends=(
+  python-hatchling
+  python-build
+  python-installer
+  python-wheel
+  python-setuptools
+  python-pytest-mypy
+)
+options=('!strip')
+source=("curated_transformers-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/c/curated_transformers/curated_transformers-$pkgver.tar.gz")
+sha256sums=('3348e639d9247bf222bcd90cefded05b37c5dc0e798b0af6957e37a4aafd0f1d')
+
+build() {
+  cd "curated_transformers-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "curated_transformers-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-curated-transformers/LICENSE"
+}

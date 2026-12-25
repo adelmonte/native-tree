@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=lvm-autosnap
+pkgver=0.0.2
+pkgrel=1
+pkgdesc="Create lvm snapshots during boot and automatically offer to restore your system if it stops booting."
+arch=(any)
+url="https://github.com/intentionally-left-nil/lvm-autosnap"
+license=(MIT)
+depends=(lvm2)
+backup=(etc/lvm-autosnap.env)
+source=("lvm-autosnap-$pkgver.tar.gz::https://github.com/intentionally-left-nil/lvm-autosnap/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('51220db141bdb1c65b569549796ff2c52304e4845c8c675605c0b190b8b77bc2')
+
+package() {
+  install -Dm755 "$srcdir/lvm-autosnap-$pkgver/cli.sh" "$pkgdir/usr/share/lvm-autosnap/cli.sh"
+  install -Dm755 "$srcdir/lvm-autosnap-$pkgver/config.sh" "$pkgdir/usr/share/lvm-autosnap/config.sh"
+  install -Dm755 "$srcdir/lvm-autosnap-$pkgver/core.sh" "$pkgdir/usr/share/lvm-autosnap/core.sh"
+  install -Dm755 "$srcdir/lvm-autosnap-$pkgver/lvm-wrapper.sh" "$pkgdir/usr/share/lvm-autosnap/lvm-wrapper.sh"
+  install -Dm755 "$srcdir/lvm-autosnap-$pkgver/lvol.sh" "$pkgdir/usr/share/lvm-autosnap/lvol.sh"
+  install -Dm755 "$srcdir/lvm-autosnap-$pkgver/util.sh" "$pkgdir/usr/share/lvm-autosnap/util.sh"
+  install -Dm755 "$srcdir/lvm-autosnap-$pkgver/lvm-autosnap" "$pkgdir/usr/bin/lvm-autosnap"
+  install -Dm644 "$srcdir/lvm-autosnap-$pkgver/lvm-autosnap.env" "$pkgdir/etc/lvm-autosnap.env"
+  install -Dm644 "$srcdir/lvm-autosnap-$pkgver/install-hook.sh" \
+    "$pkgdir/usr/lib/initcpio/install/lvm-autosnap"
+  install -Dm644 "$srcdir/lvm-autosnap-$pkgver/runtime-hook.sh" "$pkgdir/usr/lib/initcpio/hooks/lvm-autosnap"
+}

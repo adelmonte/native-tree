@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-mrcfile
+pkgver=1.5.4
+pkgrel=1
+pkgdesc="MRC file I/O library"
+arch=(any)
+url="https://github.com/ccpem/mrcfile"
+license=(BSD-3-Clause)
+depends=(python python-numpy)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/m/mrcfile/mrcfile-$pkgver.tar.gz")
+sha256sums=('8fa9eb2e237d87d99b301c61bf02854dd85a451db25eefcbe142c09b36d8d601')
+
+build() {
+  cd mrcfile-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd mrcfile-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

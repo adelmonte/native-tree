@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=perl-graph
+pkgver=0.9735
+pkgrel=1
+pkgdesc="graph data structures and algorithms"
+arch=(any)
+url="https://metacpan.org/release/Graph"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(perl perl-heap perl-set-object)
+options=('!emptydirs')
+source=("https://search.cpan.org/CPAN/authors/id/E/ET/ETJ/Graph-$pkgver.tar.gz")
+b2sums=('15ab82894117c17b758cc7ef1dbb1c52e2f430189081fb54b73aecb9ce311ef98749e92d583cb6d030ae62f81541a6e0b2ad029e88011cdcab15a5ca831b27ee')
+
+build() {
+  cd "Graph-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export MODULEBUILDRC=/dev/null
+  perl Makefile.PL
+  make
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export MODULEBUILDRC=/dev/null
+  cd "Graph-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  cd "Graph-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

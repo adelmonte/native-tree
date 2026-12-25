@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-timesched
+pkgver=1.9
+pkgrel=1
+pkgdesc="Python module providing a simple time event scheduler"
+arch=(any)
+url="https://github.com/bulletmark/timesched"
+license=(GPL-3.0-or-later)
+depends=('python>=3.6')
+makedepends=(
+  python-setuptools
+  python-build
+  python-installer
+  python-wheel
+  python-setuptools-scm
+)
+source=("python-timesched-$pkgver.tar.gz::https://github.com/bulletmark/timesched/archive/$pkgver.tar.gz")
+sha256sums=('98f35a2784726f3b76fe398f56e6319f7d809f5c3f9cf4c18d174fb4df7d2d27')
+
+build() {
+  cd "timesched-$pkgver"
+  SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver" python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "timesched-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=discord-rpc-cli
+pkgver=1.4.6
+pkgrel=1
+pkgdesc="A Discord RPC cli client written purely in Rust"
+arch=(x86_64)
+url="https://github.com/Rayrsn/Discord-RPC-cli"
+license=(GPL)
+makedepends=(cargo)
+source=("https://github.com/Rayrsn/Discord-RPC-cli/archive/refs/tags/V$pkgver.zip")
+sha256sums=('fe1f49d3a80b2314f2e800b9fce1be5008c156a22fa921ee748d7c669599add4')
+
+prepare() {
+  cd "Discord-RPC-cli-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "Discord-RPC-cli-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  cd "Discord-RPC-cli-$pkgver"
+  install -Dm755 target/release/discord-rpc-cli "$pkgdir/usr/bin/discord-rpc-cli"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/discord-rpc-cli/LICENSE"
+}

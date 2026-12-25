@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=gnurobbo
+pkgver=0.68
+pkgrel=1
+pkgdesc="A reimplementation of Janusz Pelc's Robbo, originally for the Atari XE/XL"
+arch=(x86_64)
+url="http://gnurobbo.sourceforge.net/"
+license=(GPL2, Custom)
+depends=(sdl_ttf sdl_mixer sdl_image)
+source=(
+  "http://downloads.sourceforge.net/gnurobbo/gnurobbo-$pkgver-source.tar.gz"
+  "gnurobbo.desktop"
+)
+sha256sums=(
+  '6c7e9e425655da02c2442d13b5fa8f542af62d2c8f253db2fb63470c5c0c3db8'
+  '20609a5ba89c43a4f770b889ffdfc10464205a81acb604476063bd0764e2a4f5'
+)
+
+build() {
+  cd "gnurobbo-$pkgver/gnurobbo"
+  sed -e 's|\-d|\-fcommon -Wno-error=format-security|g' -i Makefile
+  sed '/#define DEBUG_DUMP_VM_USAGE/d' -i game.c
+  make PACKAGE_DATA_DIR=/usr/share/gnurobbo
+}
+
+package() {
+  cd "gnurobbo-$pkgver/gnurobbo"
+  make PACKAGE_DATA_DIR="$pkgdir/usr/share/gnurobbo" BINDIR="$pkgdir/usr/bin" \
+    DOCDIR="$pkgdir/usr/share/doc/gnurobbo" install
+  install -d "$pkgdir/usr/share/gnurobbo/music"
+  install -Dm644 ChangeLog COPYING README -t "$pkgdir/usr/share/doc/gnurobbo/"
+  install -Dm644 icon32.png "$pkgdir/usr/share/pixmaps/gnurobbo.png"
+  install -Dm644 ../../gnurobbo.desktop "$pkgdir/usr/share/applications/gnurobbo.desktop"
+  install -d "$pkgdir/usr/share/licenses/gnurobbo"
+  cd "$pkgdir/usr/share/doc/gnurobbo"
+  mv LICENSE-* "$pkgdir/usr/share/licenses/gnurobbo/"
+}

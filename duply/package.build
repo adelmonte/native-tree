@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=duply
+pkgver=2.5.6
+pkgrel=1
+pkgdesc="A shell front end for duplicity. It manages backup job settings in profiles and allows to batch execute commands."
+arch=(any)
+url="https://duply.net/"
+license=(GPL2)
+depends=(duplicity)
+makedepends=(txt2man)
+source=("https://sourceforge.net/projects/ftplicity/files/duply%20%28simple%20duplicity%29/2.5.x/duply_$pkgver.tgz")
+sha256sums=('0d24a78df6dc81622e59a03ee21eddff41eaa43a17aa424ec866a9617e2bb4fd')
+
+package() {
+  install -Dm755 "$srcdir/duply_$pkgver/duply" "$pkgdir/usr/bin/duply"
+  install -d "$pkgdir/usr/share/man/man1"
+  "$pkgdir/usr/bin/duply" txt2man > "$pkgdir/usr/share/man/man1/duply.1"
+  install -d "$pkgdir/usr/lib/systemd/"{user,system}
+  cp "$srcdir/duply_$pkgver/systemd-unit.examples/user/"* "$pkgdir/usr/lib/systemd/user/"
+  cp "$srcdir/duply_$pkgver/systemd-unit.examples/system/"* "$pkgdir/usr/lib/systemd/system/"
+  install -Dm755 "$srcdir/duply_$pkgver/systemd-unit.examples/HOWTO.txt" \
+    "$pkgdir/usr/share/doc/duply/HOWTO.txt"
+  install -Dm755 "$srcdir/duply_$pkgver/"{INSTALL.txt,gpl-2.0.txt,CHANGELOG.txt} -t \
+    "$pkgdir/usr/share/doc/duply/"
+}

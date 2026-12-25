@@ -1,0 +1,76 @@
+# Maintainer: adelmonte
+
+pkgname=cdtool
+pkgver=2.1.8+debian8
+pkgrel=1
+pkgdesc="Control the audio functions of a CDROM drive from the command line. Contains 'cdplay', 'cdstop', 'cdeject' and many other tools."
+arch=(x86_64)
+url="https://packages.debian.org/sid/cdtool"
+license=(GPL2)
+depends=(bash glibc)
+provides=(
+  'cdplay=2.1.8+debian8'
+  'cdpause=2.1.8+debian8'
+  'cdstop=2.1.8+debian8'
+  'cdclose=2.1.8+debian8'
+  'cdeject=2.1.8+debian8'
+  'cdown=2.1.8+debian8'
+  'cdadd=2.1.8+debian8'
+  'cdir=2.1.8+debian8'
+  'cdinfo=2.1.8+debian8'
+  'cdreset=2.1.8+debian8'
+  'cdshuffle=2.1.8+debian8'
+  'cdloop=2.1.8+debian8'
+  'cdctrl=2.1.8+debian8'
+  'cdvolume=2.1.8+debian8'
+)
+conflicts=(
+  cdplay
+  cdpause
+  cdstop
+  cdclose
+  cdeject
+  cdown
+  cdadd
+  cdir
+  cdinfo
+  cdreset
+  cdshuffle
+  cdloop
+  cdctrl
+  cdvolume
+)
+source=(
+  "http://deb.debian.org/debian/pool/main/c/cdtool/cdtool_2.1.8-release.orig.tar.gz"
+  "http://deb.debian.org/debian/pool/main/c/cdtool/cdtool_2.1.8-release-8.debian.tar.xz"
+)
+sha256sums=(
+  '73de81ea2de2eae64b888e1b2739ef643ccea13c79790569f8e6278369976a21'
+  '92e97296ed7bb169232d6c13e1218384a85bdc09bd966c2aa9b6d1025cac68dd'
+)
+
+prepare() {
+  cd cdtool-2.1.8
+  for _patch in "$srcdir/debian/patches/"*.{diff,patch}; do
+    patch -Np1 --follow-symlinks -i "$_patch"
+  done
+}
+
+build() {
+  cd cdtool-2.1.8
+  export CFLAGS=' -Wno-unused-result -Wno-unused-but-set-variable -Wno-unused-variable'
+  ./configure --prefix=/usr --bindir=/usr/bin --sbindir=/usr/bin --mandir=/usr/share/man --enable-scsi
+  make
+}
+
+package() {
+  cd cdtool-2.1.8
+  make DESTDIR="$pkgdir" install
+  for _docfile in CHANGES CREDITS INSTALL README TODO; do
+    install -Dm644 "$_docfile" "$pkgdir/usr/share/doc/cdtool/$_docfile"
+  done
+  for _licensefile in COPYING; do
+    install -Dm644 "$_licensefile" "$pkgdir/usr/share/licenses/cdtool/$_licensefile"
+    ln -sr "$pkgdir/usr/share/licenses/cdtool/$_licensefile" "$pkgdir/usr/share/doc/cdtool/$_licensefile"
+  done
+}

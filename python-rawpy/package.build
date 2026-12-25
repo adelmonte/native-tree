@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-rawpy
+pkgver=0.28.0
+pkgrel=1
+pkgdesc="RAW image processing for Python, a wrapper for libraw"
+arch=(x86_64)
+url="https://github.com/letmaik/rawpy"
+license=(MIT)
+depends=(python python-numpy)
+makedepends=(python-build python-installer python-setuptools python-wheel cython)
+source=("https://files.pythonhosted.org/packages/source/r/rawpy/rawpy-$pkgver.tar.gz")
+sha256sums=('3176c865b786dfec4e54251759f98e5a00733035f1f256e8c09909c59b5353d2')
+
+build() {
+  cd rawpy-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd rawpy-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE LICENSE.LibRaw -t "$pkgdir/usr/share/licenses/$pkgname"
+}

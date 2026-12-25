@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-ctfbridge
+pkgver=0.8.10
+pkgrel=1
+pkgdesc="A Python library for interacting with multiple CTF platforms"
+arch=(any)
+url="https://github.com/bjornmorten/ctfbridge/"
+license=(MIT)
+depends=(
+  python
+  python-beautifulsoup4
+  python-pydantic
+  python-httpx
+  python-asyncssh
+  python-markdownify
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/c/ctfbridge/ctfbridge-$pkgver.tar.gz")
+sha256sums=('7adeca2e3f4b7c0222d2b33a8cd76b5877aaee1b5464749cda6051974a04652a')
+
+build() {
+  cd ctfbridge-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd ctfbridge-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

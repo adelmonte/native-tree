@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-mlflow-tracing
+pkgver=3.19.0
+pkgrel=1
+pkgdesc="MLflow Tracing SDK is an open-source, lightweight Python package that only includes the minimum set of dependencies and functionality to instrument yo"
+arch=(any)
+url="https://mlflow.org"
+license=(Apache-2.0)
+depends=(
+  python
+  python-cachetools
+  python-databricks-sdk
+  python-opentelemetry-api
+  python-opentelemetry-proto
+  python-opentelemetry-sdk
+  python-packaging
+  python-protobuf
+  python-pydantic
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/m/mlflow-tracing/mlflow_tracing-$pkgver.tar.gz")
+sha256sums=('d5b409d825bfa7132806656addacefae4e46911cdf7fdd9bf6a627a82004fc4a')
+
+build() {
+  cd mlflow_tracing-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd mlflow_tracing-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

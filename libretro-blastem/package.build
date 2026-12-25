@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=libretro-blastem
+pkgver=20261210.042034.gb910633a2564
+pkgrel=1
+pkgdesc='Sega Mega Drive core'
+arch=(x86_64)
+url=https://github.com/libretro/blastem
+license=(GPL-3.0-only)
+groups=(libretro)
+depends=(
+  glibc
+  libretro-core-info
+)
+makedepends=(git)
+source=(
+  libretro-blastem::git+https://github.com/libretro/blastem.git#commit=${pkgver##*.g}
+  libretro-blastem-flags.patch
+)
+b2sums=('827f0895e22214e72e01f2c2b168e7456bbda278200f3bc75c0edbbfc72ed0798e695d238fce2b23cca6b30f6f7cdb162d20768d5758cd7591d2d7add63cb217'
+        '1fc1d1a6ad3b904d97d413802d5aeec4d55d9b6bd097516b835e27d416118bee44add3125bf30ff3d5be479a998fb4e86caf41905917ca984197d5b61d16b9f9')
+
+prepare() {
+  cd libretro-blastem
+  patch -Np1 -i ../libretro-blastem-flags.patch
+}
+
+build() {
+  make -C libretro-blastem -f Makefile.libretro
+}
+
+package() {
+  install -Dm 644 libretro-blastem/blastem_libretro.so -t "${pkgdir}"/usr/lib/libretro/
+}
+
+# vim: ts=2 sw=2 et:

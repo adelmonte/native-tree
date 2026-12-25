@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=pipewire-web-remote
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="A remote control web interface for PipeWire audio systems"
+arch=(x86_64)
+url="https://github.com/oudeis01/pipewire-web-remote"
+license=(MIT)
+depends=(pipewire wireplumber)
+makedepends=(cargo pkgconf clang)
+source=("pipewire-web-remote-$pkgver.tar.gz::https://github.com/oudeis01/pipewire-web-remote/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('20bf5c086ac483cf9161be81ef47e1a1abcb1575ba88046710c134455feab94e')
+
+prepare() {
+  cd "pipewire-web-remote-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "pipewire-web-remote-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "pipewire-web-remote-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "pipewire-web-remote-$pkgver"
+  install -Dm755 target/release/pipewire-web-remote "$pkgdir/usr/bin/pipewire-web-remote"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/pipewire-web-remote/LICENSE"
+}

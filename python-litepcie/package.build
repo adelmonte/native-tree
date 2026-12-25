@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-litepcie
+pkgver=2025.08
+pkgrel=1
+pkgdesc="Small footprint and configurable PCIe core"
+arch=(any)
+url="https://github.com/enjoy-digital/litepcie"
+license=(BSD-2-Clause)
+depends=(python python-pyyaml python-migen python-litex)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("python-litepcie-$pkgver.tar.gz::https://github.com/enjoy-digital/litepcie/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('ac52405b7a036fa04a27eb257f5041f0b8224935befb6c6d440af3cc302a8a94')
+
+build() {
+  cd "litepcie-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "litepcie-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-litepcie/LICENSE"
+}

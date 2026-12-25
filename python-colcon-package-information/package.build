@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-colcon-package-information
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="Extension for colcon to output package information"
+arch=(any)
+url="https://github.com/colcon/colcon-package-information/"
+license=(Apache-2.0)
+depends=(python python-colcon-core python-packaging)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/c/colcon-package-information/colcon_package_information-$pkgver.tar.gz")
+sha256sums=('4e0143cc0288280b5fd75ada7c75f697857d694ff48a68da6fcc178b6ffb2726')
+
+build() {
+  cd colcon-package-information-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd colcon-package-information-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

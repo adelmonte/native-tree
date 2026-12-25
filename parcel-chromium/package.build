@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=parcel-chromium
+pkgver=1.0.8
+pkgrel=1
+pkgdesc="Chromium browser extension for zx2c4's pass (password manager)"
+arch=(any)
+url="https://github.com/parcel-pm/parcel"
+license=(ISC)
+depends=('parcel>=1.0.8')
+optdepends=('libarchive: inspect bundled host script with bsdtar')
+noextract=(parcel-chromium-1.0.8.crx)
+source=(
+  "parcel-chromium-$pkgver.crx::https://github.com/parcel-pm/parcel/releases/download/v$pkgver/parcel-chrome-$pkgver.crx"
+  "parcel-chromium-$pkgver.crx.asc::https://github.com/parcel-pm/parcel/releases/download/v$pkgver/parcel-chrome-$pkgver.crx.asc"
+)
+sha256sums=('aec8b3f98ed00f351292b0d5d96383b0825c2f8e04e79857249f00973d8d1e86' 'SKIP')
+validpgpkeys=(
+  '82ED663067C6017BAA4BC752EB670BF2B1131683'
+  'B0908ED59A96C9882BED9A942A51761511A30253'
+  '88FF14D6294AF4036B7F00FF676A3C09E2E47A72'
+  '56C3E775E72B0C8B1C0C1BD0B5DB77409B11B601'
+)
+
+prepare() {
+  printf '%s\n' '{' \
+    "    \"external_crx\": \"/usr/lib/parcel-chromium/parcel-chromium-$pkgver.crx\"," \
+    "    \"external_version\": \"$pkgver\"" '}' > ciifpadakeohfnnneflckhojbldkkllp.json
+}
+
+package() {
+  install -Dm644 ciifpadakeohfnnneflckhojbldkkllp.json -t "$pkgdir/usr/share/chromium/extensions/"
+  install -Dm644 "parcel-chromium-$pkgver.crx" -t "$pkgdir/usr/lib/parcel-chromium/"
+  install -d "$pkgdir/etc/chromium/native-messaging-hosts"
+  ln -sf /usr/lib/parcel/hosts/chrome/com.github.erayd.parcel.json \
+    "$pkgdir/etc/chromium/native-messaging-hosts"
+}

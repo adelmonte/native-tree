@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-google-cloud-storage
+pkgver=3.18.2
+pkgrel=1
+pkgdesc="Google Cloud Storage API client library"
+arch=(any)
+url="https://github.com/googleapis/google-cloud-python/tree/main/packages/google-cloud-storage"
+license=(Apache-2.0)
+depends=(
+  python
+  python-google-auth
+  python-google-api-core
+  python-google-cloud-core
+  python-google-resumable-media
+  python-requests
+  python-google-crc32c
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/g/google-cloud-storage/google_cloud_storage-$pkgver.tar.gz")
+sha256sums=('18ca009b2b2d620a392651b66417d52e8111a6a14ecfdf5374f237d3463bca14')
+
+build() {
+  cd google_cloud_storage-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd google_cloud_storage-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

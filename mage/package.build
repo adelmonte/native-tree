@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=mage
+pkgver=1.15.0
+pkgrel=1
+pkgdesc="A Make/rake-like build tool using Go"
+arch=(x86_64)
+url="https://magefile.org"
+license=(Apache)
+makedepends=(go)
+source=("mage-$pkgver.tar.gz::https://github.com/magefile/mage/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('3ce55e39d175d925c015b4dc773cea1fc4d3c64af9edcec6f9b7ab9388b751bf')
+
+prepare() {
+  cd mage-$pkgver
+  go mod download -modcacherw
+}
+
+build() {
+  cd mage-$pkgver
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ .
+}
+
+package() {
+  cd mage-$pkgver
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

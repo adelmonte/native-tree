@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=pep
+pkgver=0.0.4
+pkgrel=1
+pkgdesc="Lightweight system tray keep-awake tool using systemd-inhibit"
+arch=(any)
+url="https://github.com/stevendejongnl/pep"
+license=(MIT)
+depends=(python python-gobject libayatana-appindicator)
+makedepends=(python-build python-installer python-hatchling)
+source=("pep-$pkgver.tar.gz::https://github.com/stevendejongnl/pep/archive/v$pkgver.tar.gz")
+sha256sums=('ec2dae76908165f60567cfd6e0f73dede99a3cd1a43889b1c24745d8938afb07')
+
+build() {
+  cd "pep-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "pep-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 icons/pep-pill-full.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/pep-pill-full.svg"
+  install -Dm644 icons/pep-pill-empty.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/pep-pill-empty.svg"
+  install -Dm644 pep.service "$pkgdir/usr/lib/systemd/user/pep.service"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/pep/LICENSE"
+}

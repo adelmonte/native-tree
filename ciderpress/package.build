@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=ciderpress
+pkgver=4.1.1
+pkgrel=1
+pkgdesc="Apple II file and disk image utility"
+arch=(x86_64)
+url="https://a2ciderpress.com/"
+license=(GPL)
+depends=(zlib)
+source=("ciderpress-$pkgver.tar.gz::https://github.com/fadden/ciderpress/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('ee42da437961569ec27ab20e5812eb513b6db2f584c117d3ac9e4214d484f9ad')
+
+build() {
+  cd "ciderpress-$pkgver"
+  cd nufxlib
+  ./configure --prefix=/usr
+  make
+  cd ../diskimg
+  make
+  cd libhfs
+  make
+  cd ../../linux
+  make
+}
+
+package() {
+  cd "ciderpress-$pkgver"
+  cd linux
+  install -dm775 "$pkgdir/usr/bin"
+  install -Dm775 mdc "$pkgdir/usr/bin"
+  install -Dm775 iconv "$pkgdir/usr/bin/cider-iconv"
+  install -Dm775 sstasm "$pkgdir/usr/bin"
+  install -Dm775 mdc "$pkgdir/usr/bin"
+  install -Dm775 packddd "$pkgdir/usr/bin"
+  install -Dm775 makedisk "$pkgdir/usr/bin"
+  install -Dm775 getfile "$pkgdir/usr/bin"
+}

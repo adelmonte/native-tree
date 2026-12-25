@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=hunspell-ga
+pkgver=5.1
+pkgrel=1
+pkgdesc="Irish (Gaeilge) dictionary for Hunspell"
+arch=(any)
+url="https://github.com/kscanne/gaelspell"
+license=(GPL2 FDL1.2)
+depends=(hunspell)
+source=("hunspell-ga-$pkgver.zip::https://github.com/kscanne/gaelspell/releases/download/v$pkgver/hunspell-ga-$pkgver.zip")
+sha256sums=('8988e1d46b8f59e70bc2f86aec0055cdd0374661eeffe379835e07804f797f7f')
+
+package() {
+  install -d "$pkgdir/usr/share/hunspell"
+  cp -p ga_IE.aff "$pkgdir/usr/share/hunspell/ga_IE.aff"
+  cp -p ga_IE.dic "$pkgdir/usr/share/hunspell/ga_IE.dic"
+  install -d "$pkgdir/usr/share/myspell/dicts"
+  pushd "$pkgdir/usr/share/myspell/dicts" > /dev/null
+  for file in "$pkgdir/usr/share/hunspell/"*; do
+    ln -s "/usr/share/hunspell/$(basename "$file")" .
+  done
+  popd > /dev/null
+  install -d "$pkgdir/usr/share/doc/hunspell-ga"
+  install -Dm644 README_ga_IE.txt -t "$pkgdir/usr/share/doc/hunspell-ga/"
+}

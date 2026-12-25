@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=adebar
+pkgver=2.4.1
+pkgrel=1
+pkgdesc="Android DEvice Backup And Report, using Bash and ADB."
+arch=(any)
+url="https://codeberg.org/izzy/Adebar"
+license=(GPL2)
+depends=(bash android-tools)
+source=("https://codeberg.org/izzy/adebar/archive/v$pkgver.tar.gz")
+sha256sums=('96a4d5c636a93942278f28bccb4a6b9f025726023b74828c0b4336616ee72c0a')
+
+build() {
+  cd adebar
+  sed -i -e 's|\(BINDIR=\).*|\1"/usr/share/adebar"|' adebar-cli
+  sed -i -e 's|\(LIBDIR=\).*|\1"/usr/lib/adebar"|' adebar-cli
+  sed -i '/^\ \ USER_CONF=/c\ \ mkdir -p "$USER_CONF"' adebar-cli
+  gzip --best -f doc/*
+  gzip --best -f README.md
+}
+
+package() {
+  install -d "$pkgdir/usr/bin"
+  install -Dm755 "$srcdir/adebar/adebar-cli" "$pkgdir/usr/bin/adebar"
+  install -d "$pkgdir/usr/lib/adebar"
+  install -Dm644 "$srcdir/adebar/lib/"* -t "$pkgdir/usr/lib/adebar"
+  install -d "$pkgdir/usr/share/adebar/tools"
+  install -Dm755 "$srcdir/adebar/tools/"* -t "$pkgdir/usr/share/adebar/tools"
+  install -d "$pkgdir/usr/share/adebar/templates/default"
+  install -Dm755 "$srcdir/adebar/templates/default/"* -t "$pkgdir/usr/share/adebar/templates/default"
+  install -d "$pkgdir/usr/share/doc/adebar"
+  install -Dm644 "$srcdir/adebar/doc/"* -t "$pkgdir/usr/share/doc/adebar"
+  install -Dm644 "$srcdir/adebar/README.md.gz" "$pkgdir/usr/share/doc/adebar/README.md.gz"
+}

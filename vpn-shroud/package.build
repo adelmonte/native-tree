@@ -1,0 +1,55 @@
+# Maintainer: adelmonte
+
+pkgname=vpn-shroud
+pkgver=2.7.0
+pkgrel=1
+pkgdesc="A provider-agnostic VPN connection manager for Linux with kill switch, auto-reconnect, and system tray integration"
+arch=(x86_64)
+url="https://github.com/lousclues-labs/shroud"
+license=(GPL-3.0-or-later)
+depends=(networkmanager dbus gcc-libs glibc)
+makedepends=(rust)
+optdepends=(
+  'networkmanager-openvpn: OpenVPN support'
+  'networkmanager-wireguard: WireGuard support'
+  'iptables: kill switch (iptables backend)'
+  'nftables: kill switch (nftables backend, preferred)'
+)
+provides=(shroud)
+conflicts=(shroud)
+backup=(etc/sudoers.d/shroud)
+options=('!lto')
+source=("vpn-shroud-$pkgver.tar.gz::https://github.com/lousclues-labs/shroud/archive/v$pkgver.tar.gz")
+sha256sums=('90db360d0ba381f9ac53bfab585cba1659065b7897016a173a9c8436a6976e3b')
+
+prepare() {
+  cd "shroud-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "shroud-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  cd "shroud-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo test --frozen --release --lib
+}
+
+package() {
+  cd "shroud-$pkgver"
+  install -Dm755 target/release/shroud "$pkgdir/usr/bin/shroud"
+  install -Dm440 assets/sudoers.d/shroud "$pkgdir/etc/sudoers.d/shroud"
+  install -Dm644 autostart/shroud.desktop "$pkgdir/usr/share/applications/shroud.desktop"
+  install -Dm644 assets/shroud-headless.conf.example \
+    "$pkgdir/usr/share/doc/vpn-shroud/shroud-headless.conf.example"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/vpn-shroud/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/doc/vpn-shroud/LICENSE"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/vpn-shroud/CHANGELOG.md"
+  for doc in docs/*.md; do
+    install -Dm644 "$doc" "$pkgdir/usr/share/doc/vpn-shroud/docs/$(basename "$doc")"
+  done
+}

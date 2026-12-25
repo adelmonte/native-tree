@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=bgpstream
+pkgver=2.3.0
+pkgrel=1
+pkgdesc="An open-source software framework for live and historical BGP data analysis, supporting scientific research, operational monitoring, and post-event analysis"
+arch=(x86_64)
+url="https://bgpstream.caida.org"
+license=(GPL)
+depends=('libwandio>=1.0.3' librdkafka)
+makedepends=(sqlite3 git)
+optdepends=('sqlite3: sqlite data interface')
+source=("https://github.com/CAIDA/libbgpstream/releases/download/v$pkgver/libbgpstream-$pkgver.tar.gz")
+sha256sums=('c6be2c761ed216edc23a85409a5de3639172bc42db115c8574c2108ace7481a4')
+
+build() {
+  cd "libbgpstream-$pkgver"
+  sed -i '13436 i #define _GNU_SOURCE' configure
+  ./configure --prefix=/usr --with-sqlite
+  make
+}
+
+package() {
+  cd "libbgpstream-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

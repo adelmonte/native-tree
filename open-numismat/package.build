@@ -1,0 +1,60 @@
+# Maintainer: adelmonte
+
+pkgname=open-numismat
+pkgver=1.11.4
+pkgrel=1
+pkgdesc="Coin collecting software to organize and manage your own coin catalogue."
+arch=(any)
+url="http://opennumismat.github.io"
+license=(GPL3)
+depends=(
+  qt6-multimedia
+  qt6-webchannel
+  qt6-charts
+  qt6-webengine
+  pyside6
+  python-dateutil
+  python-jinja
+  python-lxml
+  python-openpyxl
+  python-pillow
+  python-imagehash
+  python-zxing-cpp
+  python-opencv
+)
+makedepends=(python-setuptools)
+optdepends=('python-pyodbc: import from CoinManage and Numizmatik_Ru')
+conflicts=(open-numismat-bin open-numismat-git)
+options=('!emptydirs' '!strip')
+noextract=(open-numismat_1.11.4_all.deb)
+source=(
+  "https://github.com/OpenNumismat/open-numismat/archive/refs/tags/$pkgver.tar.gz"
+  "https://github.com/OpenNumismat/open-numismat/releases/download/${pkgver}/open-numismat_${pkgver}_all.deb"
+  "https://github.com/OpenNumismat/YearCalculator/archive/refs/tags/0.3.tar.gz"
+  "https://github.com/OpenNumismat/ImageEditor/archive/refs/tags/0.6.tar.gz"
+)
+sha512sums=(
+  '3ca4c7a4ec53fe6d279e5f6a871fa9a87a3fab1964c4bc6e93f3cf37f22174ff920b85916841d477c2e305fe0bc1387ddd2297eab0a539b5d66db75bb2510661'
+  '4060d35dd0c94113d8b175be1c617c4d2b4e0faa9a7714ce39e1e30a2b07cfa82ac77a676f2305e47a4878f758549d3363657c1e6d885ed47d16f05a323da408'
+  '93800c7bd9baba4912c97e88403c59e36df96b2f1e48069ac9492041a244a8321f7bb82ca62d7a9e19b81a9e3936f57ee517437fff274cd5baa0d37a26fc7df9'
+  '305305beaf8432c73988d645713d96a86e9f7258e51c54514ec2258259bad90c3867dc6f618ac3169f68c00afdbe3a6c9a5a90fa6174da246127b5e3be8beb48'
+)
+
+build() {
+  ar x "$srcdir/open-numismat_${pkgver}_all.deb" data.tar.zst
+  tar -xf ./data.tar.zst ./opt/venvs/open-numismat/lib/python3.10/site-packages/OpenNumismat/private_keys.py
+  mv ./opt/venvs/open-numismat/lib/python3.10/site-packages/OpenNumismat/private_keys.py ./
+  cp -Tr YearCalculator-0.3 "./open-numismat-$pkgver/OpenNumismat/EditCoinDialog/YearCalculator"
+  cp -Tr ImageEditor-0.6 "./open-numismat-$pkgver/OpenNumismat/ImageEditor"
+  cd "open-numismat-$pkgver"
+  python setup.py build
+}
+
+package() {
+  cd "open-numismat-$pkgver"
+  python setup.py install --root="$pkgdir/" --optimize=1 --skip-build
+  mv "$srcdir/private_keys.py" \
+    "$pkgdir/$(python -c 'import site; print(site.getsitepackages()[0])')/OpenNumismat/"
+  install -Dm644 open-numismat.png "$pkgdir/usr/share/pixmaps/open-numismat.png"
+  install -Dm644 open-numismat.desktop "$pkgdir/usr/share/applications/open-numismat.desktop"
+}

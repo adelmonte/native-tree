@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-freesimplegui
+pkgver=5.3.0.post1
+pkgrel=1
+pkgdesc="The free-forever Python GUI framework"
+arch=(any)
+url="https://github.com/spyoungtech/FreeSimpleGui"
+license=(LGPL-3.0-or-later)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/f/FreeSimpleGUI/freesimplegui-$pkgver.tar.gz")
+sha256sums=('cfc5712c6803bdf6f03aaaa18b083a54a1a3f4254221af06bb08faa4a6aa9719')
+
+build() {
+  cd freesimplegui-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd freesimplegui-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 NOTICE license.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

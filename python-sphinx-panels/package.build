@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-sphinx-panels
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="A sphinx extension for creating panels in a grid layout"
+arch=(any)
+url="https://sphinx-panels.readthedocs.io"
+license=(MIT)
+depends=(python-sphinx python-importlib_resources)
+makedepends=(python-setuptools)
+optdepends=(
+  'python-sphinx_rtd_theme: themes'
+  'python-pydata-sphinx-theme: themes'
+  'python-sphinx-book-theme: themes'
+  'python-myst-parser: themes'
+  'python-pre-commit: code_style'
+  'python-sphinx-autobuild: live-dev'
+  'python-web-compile: live-dev'
+)
+source=("https://files.pythonhosted.org/packages/source/s/sphinx-panels/sphinx-panels-$pkgver.tar.gz")
+sha256sums=('d36dcd26358117e11888f7143db4ac2301ebe90873ac00627bf1fe526bf0f058')
+
+build() {
+  cd "sphinx-panels-$pkgver"
+  python setup.py build
+}
+
+package() {
+  cd "sphinx-panels-$pkgver"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-sphinx-panels"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/python-sphinx-panels"
+  python setup.py install --root="$pkgdir" --prefix=/usr --optimize=1
+}

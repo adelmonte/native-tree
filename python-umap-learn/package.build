@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-umap-learn
+pkgver=0.6.1
+pkgrel=1
+pkgdesc="Uniform Manifold Approximation and Projection"
+arch=(any)
+url="https://github.com/lmcinnes/umap"
+license=(BSD-3-Clause)
+depends=(python-pynndescent python-tqdm onetbb)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("umap-release-$pkgver.tar.gz::https://github.com/lmcinnes/umap/archive/release-$pkgver.tar.gz")
+sha512sums=('75dc586c1c7f28bdc66f5ce9d03cfee0bad981b95302e18ef00c37c0a830a9af03afb66ed1cd7270ed357efee2046f1e70edd4fcf973e0187e09e1caf5316533')
+
+build() {
+  cd "umap-release-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "umap-release-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/python-umap-learn"
+}

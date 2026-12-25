@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-barbicanclient
+pkgver=7.6.0
+pkgrel=1
+pkgdesc="Client Library for OpenStack Barbican Key Management API"
+arch=(any)
+url="https://docs.openstack.org/python-barbicanclient/latest/"
+license=(Apache-2.0)
+depends=(
+  python
+  python-pbr
+  python-requests
+  python-cliff
+  python-keystoneauth1
+  python-oslo-i18n
+  python-oslo-serialization
+  python-oslo-utils
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/p/python-barbicanclient/python_barbicanclient-$pkgver.tar.gz")
+sha256sums=('d2a79dfe49e0f7ab7412911b62147c7941dd9f9770323eb050a53c31b9322821')
+
+build() {
+  cd python_barbicanclient-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd python_barbicanclient-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

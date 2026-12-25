@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=caffeine-ng
+pkgver=4.3.2
+pkgrel=1
+pkgdesc="Status bar application able to temporarily inhibit the screensaver and sleep mode."
+arch=(any)
+url="https://codeberg.org/WhyNotHugo/caffeine-ng"
+license=(GPL-3.0-or-later)
+depends=(
+  python-gobject
+  python-xdg
+  python-dbus
+  python-click
+  python-ewmh
+  gtk3
+  libnotify
+  python-setproctitle
+  python-wheel
+  python-pulsectl
+  libindicator-gtk3
+  libayatana-appindicator
+)
+makedepends=(git meson scdoc)
+optdepends=('xfconf: Support for Xfce presentation mode.')
+provides=(caffeine caffeine-bzr caffeine-oneclick caffeine-systray)
+conflicts=(caffeine caffeine-bzr caffeine-oneclick caffeine-systray)
+source=("https://codeberg.org/WhyNotHugo/caffeine-ng/archive/v$pkgver.tar.gz")
+sha512sums=('96e9c65d1e9094ddc8f4fe59880280b0a3860b829d473e15a05fba9a3406bb1a1aaac55914ac7703064e15fc57a0e149c0217352512e9162af69a66d9149e8db')
+
+build() {
+  cd caffeine-ng
+  buildbot-meson . build
+  meson compile -C build
+}
+
+check() {
+  cd caffeine-ng
+  meson test --no-rebuild --print-errorlogs -C build
+}
+
+package() {
+  cd caffeine-ng
+  DESTDIR="$pkgdir" meson install --no-rebuild -C build
+}

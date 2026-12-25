@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=python-desitarget
+pkgver=3.3.0
+pkgrel=1
+pkgdesc="Scripts and packages for selecting DESI targets from photometric catalogs"
+arch=(any)
+url="https://github.com/desihub/desitarget"
+license=(custom)
+depends=(
+  python-setuptools
+  python-requests
+  python-pytz
+  python-astropy
+  python-healpy
+  python-numba
+  python-speclite
+  python-sqlalchemy
+  python-fitsio
+  python-photutils
+  python-specter
+  python-desimodel
+)
+source=("desitarget-$pkgver::https://github.com/desihub/desitarget/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('6e6ec478797b8570dc22bae675549299b0b2f9c82daf584d095fccf6a87a3174')
+
+prepare() {
+  cd "desitarget-$pkgver"
+  sed -e "s/^setup_keywords\\['use_2to3'\\]/#setup_keywords['use_2to3']/g" -i setup.py
+}
+
+build() {
+  cd "desitarget-$pkgver"
+  python setup.py build
+}
+
+package() {
+  cd "desitarget-$pkgver"
+  install -d "$pkgdir/usr"
+  install -d "$pkgdir/usr/share/licenses/python-desitarget"
+  install -Dm644 LICENSE.rst "$pkgdir/usr/share/licenses/python-desitarget/LICENSE.rst"
+  python setup.py install --root="$pkgdir"
+}

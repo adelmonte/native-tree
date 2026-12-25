@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=wombat
+pkgver=0.7.0
+pkgrel=1
+pkgdesc="High-precision scientific calculator with full unit support, powered by Numbat"
+arch=(any)
+url="https://github.com/archisman-panigrahi/wombat"
+license=(GPL-3.0-or-later)
+depends=(gtk4 libadwaita)
+makedepends=(rust cargo pkg-config git)
+options=('!lto')
+source=("git+https://github.com/archisman-panigrahi/wombat.git#commit=b86e5e8b890153fc8d6665a9b8c5fd81ae1da0a7")
+sha256sums=('SKIP')
+
+prepare() {
+  cd wombat
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd wombat
+  cargo build --offline --release
+}
+
+package() {
+  cd wombat
+  install -Dm755 target/release/wombat "$pkgdir/usr/bin/wombat"
+  install -Dm644 data/io.github.archisman_panigrahi.wombat.desktop \
+    "$pkgdir/usr/share/applications/io.github.archisman_panigrahi.wombat.desktop"
+  install -Dm644 data/io.github.archisman_panigrahi.wombat.metainfo.xml \
+    "$pkgdir/usr/share/metainfo/io.github.archisman_panigrahi.wombat.metainfo.xml"
+  install -Dm644 data/io.github.archisman_panigrahi.wombat.png \
+    "$pkgdir/usr/share/icons/hicolor/64x64/apps/io.github.archisman_panigrahi.wombat.png"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/wombat/LICENSE"
+}

@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=python-cramjam
+pkgver=2.15.1
+pkgrel=1
+pkgdesc=""
+arch=(x86_64)
+url="https://github.com/milesgranger/pyrus-cramjam"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer rust)
+source=("https://files.pythonhosted.org/packages/source/c/cramjam/cramjam-$pkgver.tar.gz")
+sha256sums=('24fb6788d6e4e1c087fe527dfe524eb06d32cd6f61e674183c5dba4f716aeecc')
+
+prepare() {
+  cd cramjam-$pkgver
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd cramjam-$pkgver
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd cramjam-$pkgver
+  cargo test --locked --offline
+}
+
+package() {
+  cd cramjam-$pkgver
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

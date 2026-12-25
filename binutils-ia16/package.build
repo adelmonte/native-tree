@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=binutils-ia16
+pkgver=20230531
+pkgrel=1
+pkgdesc="IA-16 (Intel 16-bit x86) port of GNU Binutils"
+arch=(x86_64)
+url="https://github.com/tkchia/binutils-ia16"
+license=(GPL)
+choices=('nls: other languages than English'
+         'readline: edit its prompt with readline')
+depends=(glibc zlib $(pick readline readline))
+makedepends=($(pick nls gettext))
+options=('!distcc' staticlibs)
+source=("https://github.com/tkchia/binutils-ia16/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('71e740f60b8a793156275384dfe7aa06f832f16c4b818217ea4673bfe130bf4d')
+
+build() {
+  mkdir -p build-binutils
+  cd build-binutils
+  unset CPPFLAGS
+  ../binutils-ia16-20230531/configure --prefix=/usr --target=ia16-elf --bindir=/usr/bin \
+    --libdir=/usr/lib/ia16-elf --disable-gdb --disable-libdecnumber $(pick readline --enable-readline --disable-readline) \
+    --disable-sim $(pick nls --enable-nls --disable-nls) --disable-werror --enable-ld=default --enable-gold=yes \
+    --enable-targets=ia16-elf --enable-x86-hpa-segelf=yes
+  make configure-host
+  make tooldir=/usr
+}
+
+package() {
+  cd build-binutils
+  make DESTDIR="$pkgdir/" install
+  rm -rf "$pkgdir/usr/share"
+}

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=brother-dcpl2510d
+pkgver=4.0.0_1
+pkgrel=1
+pkgdesc="LPR driver and CUPS wrapper for the Brother DCP-L2510D and DCP-L2512D printers"
+arch=(x86_64)
+url="https://support.brother.com/g/b/downloadtop.aspx?c=eu_ot&lang=en&prod=dcpl2512d_eu"
+license=(GPL2 custom:brother)
+depends=(cups)
+optdepends=('brscan4: scanner support.')
+source=("http://download.brother.com/welcome/dlf103515/dcpl2510dpdrv-4.0.0-1.i386.rpm")
+sha256sums=('aa427286f0e345aa2c29c96349cca05aee5cd37d3675bd8daad19d860a15fb1e')
+
+prepare() {
+  sed -i -e '75c\my $basedir = "/opt/brother/Printers/DCPL2510D";' \
+    "$srcdir/opt/brother/Printers/DCPL2510D/cupswrapper/lpdwrapper"
+}
+
+package() {
+  install -d "$pkgdir/usr/share/cups/model/Brother"
+  install -d "$pkgdir/usr/lib/cups/filter"
+  cp "$srcdir/opt/brother/Printers/DCPL2510D/cupswrapper/brother-DCPL2510D-cups-en.ppd" \
+    "$pkgdir/usr/share/cups/model/Brother"
+  cp "$srcdir/opt/brother/Printers/DCPL2510D/cupswrapper/lpdwrapper" \
+    "$pkgdir/usr/lib/cups/filter/brother_lpdwrapper_DCPL2510D"
+  install -d "$pkgdir/opt/brother/Printers/DCPL2510D/lpd/"
+  cp -r "$srcdir/opt/brother/Printers/DCPL2510D/inf" "$pkgdir/opt/brother/Printers/DCPL2510D/"
+  cp "$srcdir/opt/brother/Printers/DCPL2510D/lpd/lpdfilter" "$pkgdir/opt/brother/Printers/DCPL2510D/lpd/"
+  cp "$srcdir/opt/brother/Printers/DCPL2510D/lpd/x86_64/"* "$pkgdir/opt/brother/Printers/DCPL2510D/lpd/"
+  cp -r "$srcdir/var" "$pkgdir/"
+}

@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=xwallpaper
+pkgver=0.7.6
+pkgrel=1
+pkgdesc="Wallpaper setting utility for X"
+arch=(x86_64)
+url="https://github.com/stoeckmann/xwallpaper"
+license=(ISC)
+depends=(
+  glibc
+  libjpeg-turbo
+  libjpeg.so
+  libpixman-1.so
+  libpng
+  libseccomp
+  libseccomp.so
+  libxcb
+  libxpm
+  pixman
+  xcb-util
+  xcb-util-image
+)
+source=(
+  "https://github.com/stoeckmann/xwallpaper/releases/download/v$pkgver/xwallpaper-$pkgver.tar.xz"
+  "https://github.com/stoeckmann/xwallpaper/releases/download/v$pkgver/xwallpaper-$pkgver.tar.xz.asc"
+)
+b2sums=(
+  '3722e7382e104408f61c101f445cd7f741a0412dea328f1c6c01f3b85b3bdc1a4fc00b81283d88171e54833aabf51322a9a1b00fde72bea02496c2daa8d5db51'
+  'SKIP'
+)
+validpgpkeys=('CDB24BD3BDDCBCBBAE5CB6207DB470F35B0B8B18')
+
+build() {
+  cd xwallpaper-$pkgver
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd xwallpaper-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

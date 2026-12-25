@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-onnx
+pkgver=1.24.0
+pkgrel=1
+pkgdesc="Open Neural Network Exchange"
+arch=(x86_64)
+url="https://onnx.ai/"
+license=(Apache-2.0)
+depends=(python python-numpy python-protobuf python-ml-dtypes)
+makedepends=(python-build python-installer cmake)
+source=("https://files.pythonhosted.org/packages/source/o/onnx/onnx-$pkgver.tar.gz")
+sha256sums=('71c1e22aaca5228f64475bdc6b0ae95b71156967fcc0a0792df23ec186d46350')
+
+build() {
+  cmake -B build -S onnx-$pkgver \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd onnx-$pkgver
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

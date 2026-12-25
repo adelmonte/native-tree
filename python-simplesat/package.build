@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-simplesat
+pkgver=0.9.2
+pkgrel=1
+pkgdesc="Prototype for SAT-based dependency handling. This is a work in progress, do not expect any API not to change at this point"
+arch=(any)
+url="https://github.com/enthought/sat-solver"
+license=(BSD-3-Clause)
+depends=(python python-attrs python-okonomiyaki python-six)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/s/simplesat/simplesat-$pkgver.tar.gz")
+sha256sums=('8cb800d09289bdc051126e725949368f8ac25105d40865cb93aa20eae9d46a9c')
+
+build() {
+  cd simplesat-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd simplesat-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

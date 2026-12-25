@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-net-mac-vendor
+pkgver=1.268
+pkgrel=1
+pkgdesc="Net::MAC::Vendor - look up the vendor for a MAC"
+arch=(any)
+url="https://metacpan.org/release/Net-MAC-Vendor"
+license=(GPL PerlArtistic)
+depends=(perl-libwww perl-lwp-protocol-https perl-mojolicious)
+options=('!emptydirs')
+source=("http://cpan.metacpan.org/authors/id/E/ET/ETHER/Net-MAC-Vendor-$pkgver.tar.gz")
+sha256sums=('91347632ce841d2f48e4cf27fcbd442da02a9dc61e51815d4a56302ef9fdd397')
+
+build() {
+  cd "Net-MAC-Vendor-$pkgver"
+  perl Makefile.PL INSTALLDIRS=vendor
+  PERL_MM_USE_DEFAULT=1 perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd "Net-MAC-Vendor-$pkgver"
+  make test
+}
+
+package() {
+  cd "Net-MAC-Vendor-$pkgver"
+  make DESTDIR="$pkgdir" install
+  find "$pkgdir" \( -name .packlist -o -name '*.pod' \) -delete
+}

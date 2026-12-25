@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=perl-irc-utils
+pkgver=0.12
+pkgrel=1
+pkgdesc="Common utilities for IRC-related tasks"
+arch=(any)
+url="https://metacpan.org/dist/IRC-Utils"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(perl)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/H/HI/HINRIK/IRC-Utils-$pkgver.tar.gz")
+sha256sums=('c7d6311eb6c79e983833c9e6b4e8d426d07a9874d20f4bc641b313b99c9bc8a0')
+
+build() {
+  cd IRC-Utils-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd IRC-Utils-$pkgver
+  make test
+}
+
+package() {
+  cd IRC-Utils-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

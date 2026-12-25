@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=stardust-xr-armillary
+pkgver=0.51.1
+pkgrel=1
+pkgdesc="Turntable 3D model viewer for Stardust XR"
+arch=(x86_64)
+url="https://github.com/StardustXR/armillary"
+license=(MIT)
+makedepends=(cargo git)
+source=("git+https://github.com/StardustXR/armillary.git#commit=f0da2cb098c8c9d668fe562552fe1196af34cadf")
+sha256sums=('SKIP')
+
+prepare() {
+  cd armillary
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd armillary
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --target x86_64-unknown-linux-gnu
+}
+
+package() {
+  cd armillary
+  install -Dm755 target/x86_64-unknown-linux-gnu/release/armillary "$pkgdir/usr/bin/armillary"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/stardust-xr-armillary/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/stardust-xr-armillary/README.md"
+}

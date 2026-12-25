@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=friture
+pkgver=0.54
+pkgrel=1
+pkgdesc="An application to visualize and analyze live audio data in real-time."
+arch=(x86_64)
+url="https://friture.org/"
+license=(GPL-3.0-or-later)
+depends=(
+  python-appdirs
+  python-docutils
+  python-multipledispatch
+  python-numpy
+  python-pa-ringbuffer
+  python-pyqt5
+  python-pyrr
+  python-rtmixer
+  python-sounddevice
+)
+makedepends=(
+  cython
+  git
+  python-build
+  python-installer
+  python-setuptools-scm
+  python-wheel
+)
+optdepends=('jack: for JACK I/O support')
+source=("https://github.com/tlecomte/friture/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('414a39c594c9428998b6de0c7e452648a2b5a4d5dc182a96b27b8be3cca2ccea')
+
+build() {
+  cd "friture-$pkgver"
+  python -m build --wheel --no-isolation -x
+}
+
+package() {
+  cd "friture-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 resources/images/friture.iconset/icon_512x512.png "$pkgdir/usr/share/pixmaps/friture.png"
+  install -Dm644 appimage/friture.desktop "$pkgdir/usr/share/applications/friture.desktop"
+  sed -i 's|usr|/usr|g' "$pkgdir/usr/share/applications/friture.desktop"
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=u3d
+pkgver=1.4.5
+pkgrel=1
+pkgdesc="U3D is a format for 3D models that can be embedded into PDF and viewed in Adobe Acrobat/Reader"
+arch=(x86_64)
+url="https://github.com/ningfei/u3d"
+license=(Apache)
+depends=(libpng libjpeg)
+makedepends=(cmake)
+provides=(IDTFConverter u3dlib)
+source=("u3d.zip::https://github.com/ningfei/u3d/archive/master.zip")
+sha256sums=('9965f803a7dcda433caaf3de6489bdbb1905b52a9bd260ffc70302deb539b28b')
+
+build() {
+  cmake -S "$srcdir/u3d-master" -B build -DCMAKE_CXX_FLAGS=-std=gnu++11 \
+    -DCMAKE_INSTALL_PREFIX=/usr/ -DCMAKE_BUILD_TYPE=Release -DU3D_SHARE=ON
+  make -C build
+}
+
+package() {
+  make -C build DESTDIR="$pkgdir" install
+}

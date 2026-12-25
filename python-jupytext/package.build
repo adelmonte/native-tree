@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-jupytext
+pkgver=1.19.8
+pkgrel=1
+pkgdesc="Jupyter notebooks as Markdown documents, Julia, Python or R scripts"
+arch=(any)
+url="https://github.com/jupytext/jupytext"
+license=(MIT)
+depends=(
+  python
+  python-markdown-it-py
+  python-mdit-py-plugins
+  python-nbformat
+  python-packaging
+  python-pyyaml
+)
+makedepends=(python-build python-installer python-hatchling)
+source=("https://files.pythonhosted.org/packages/source/j/jupytext/jupytext-$pkgver.tar.gz")
+sha256sums=('ba399ad73f3e25800852c58c70abebf97f1ff3d737a7a967e52724ca2fc73716')
+
+build() {
+  cd jupytext-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd jupytext-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

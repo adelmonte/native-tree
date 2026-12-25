@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=python-atom
+pkgver=0.14.1
+pkgrel=1
+pkgdesc="Memory efficient Python objects"
+arch=(x86_64)
+url="https://github.com/nucleic/atom"
+license=(BSD-3-Clause)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/a/atom/atom-$pkgver.tar.gz")
+sha256sums=('2cce57acf950af5e0213f3ae4503aea3d311b4aadf482890e394a1e1cb204c08')
+
+build() {
+  cd atom-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd atom-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

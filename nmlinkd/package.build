@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=nmlinkd
+pkgver=0.5.1
+pkgrel=1
+pkgdesc="NetworkManager D-Bus bridge for netlink-based network stacks"
+arch=(x86_64)
+url="https://github.com/subz69/nmlinkd"
+license=(MIT)
+depends=(dbus)
+makedepends=(cargo)
+provides=(networkmanager)
+conflicts=(networkmanager)
+source=("nmlinkd-$pkgver.tar.gz::https://github.com/subz69/nmlinkd/archive/v$pkgver.tar.gz")
+sha256sums=('4e555a0d51ac81b7c126ca96eb3d266124b1a72f0f232f6012dcdea1b268233d')
+
+prepare() {
+  cd "nmlinkd-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "nmlinkd-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "nmlinkd-$pkgver"
+  install -Dm755 target/release/nmlinkd "$pkgdir/usr/bin/nmlinkd"
+  install -Dm644 dist/org.freedesktop.NetworkManager.conf \
+    "$pkgdir/usr/share/dbus-1/system.d/org.freedesktop.NetworkManager.conf"
+  install -Dm644 dist/org.freedesktop.NetworkManager.service \
+    "$pkgdir/usr/share/dbus-1/system-services/org.freedesktop.NetworkManager.service"
+  install -Dm644 dist/org.freedesktop.NetworkManager.policy \
+    "$pkgdir/usr/share/polkit-1/actions/org.freedesktop.NetworkManager.policy"
+  install -Dm644 dist/nmlinkd.conf.example "$pkgdir/usr/share/doc/nmlinkd/nmlinkd.conf.example"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/nmlinkd/LICENSE"
+}

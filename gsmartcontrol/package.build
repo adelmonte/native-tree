@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=gsmartcontrol
+pkgver=2.0.2
+pkgrel=1
+pkgdesc="A graphical user interface for the smartctl hard disk drive health inspection tool."
+arch=(x86_64)
+url="https://gsmartcontrol.sourceforge.io/home/"
+license=(GPL)
+depends=(smartmontools gtkmm3 xorg-xmessage hicolor-icon-theme)
+makedepends=(cmake)
+optdepends=(
+  'polkit: to run gsmartcontrol directly from menu'
+  'xterm: to update the drive database'
+)
+source=("gsmartcontrol-$pkgver.tar.gz::https://github.com/ashaduri/gsmartcontrol/archive/v$pkgver.tar.gz")
+sha256sums=('7cebd83fd34883d51e143389aa88f8173ea7b67c760b12b7de847f3c3c8cee34')
+
+build() {
+  cmake -B build -S gsmartcontrol-$pkgver \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd gsmartcontrol-$pkgver
+  install -Dm644 LICENSE.LGPL3.txt LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

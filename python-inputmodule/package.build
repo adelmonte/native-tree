@@ -1,0 +1,51 @@
+# Maintainer: adelmonte
+
+pkgname=python-inputmodule
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Python-based command line utility and library to control Framework Laptop 16 input modules"
+arch=(any)
+url="https://github.com/FrameworkComputer/inputmodule-rs"
+license=(MIT)
+depends=(
+  inputmodule-udev
+  'python>=3.7.0'
+  python-getkey
+  python-opencv
+  python-pillow
+  python-pygame
+  python-pyserial
+  tk
+)
+makedepends=(
+  imagemagick
+  python-build
+  python-hatchling
+  python-hatch-vcs
+  python-installer
+  python-wheel
+)
+provides=('ledmatrixctl=0.2.0' 'ledmatrixgui=0.2.0')
+source=("python-inputmodule-$pkgver.tar.gz::https://github.com/FrameworkComputer/inputmodule-rs/archive/d9f18afb31d00a294e7bbb7395e2226b213b6733.tar.gz")
+b2sums=('bf6dc302db4440c9de4109fe47e02fb8997d2b09eee8b9ea375daf74e9e79c42e07ba497e46cc5b53c7b82385689eb293a74f16f7268344ad8754adcb44f2cba')
+
+prepare() {
+  cd inputmodule-rs-d9f18afb31d00a294e7bbb7395e2226b213b6733/python/../res/
+  magick framework_startmenuicon.ico framework_startmenuicon.png
+}
+
+build() {
+  cd inputmodule-rs-d9f18afb31d00a294e7bbb7395e2226b213b6733/python/
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd inputmodule-rs-d9f18afb31d00a294e7bbb7395e2226b213b6733/python/
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -d "$pkgdir/usr/share/applications/"
+  printf '%s\n' '[Desktop Entry]' Name=ledmatrixgui Exec=ledmatrixgui Icon=ledmatrixgui \
+    Type=Application 'Categories=System;Utility;' > \
+    "$pkgdir/usr/share/applications/ledmatrixgui.desktop"
+  install -Dm644 ../res/framework_startmenuicon.png "$pkgdir/usr/share/pixmaps/ledmatrixgui.png"
+  install -Dm644 ../LICENSE "$pkgdir/usr/share/licenses/python-inputmodule/MIT"
+}

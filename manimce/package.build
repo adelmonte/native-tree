@@ -1,0 +1,78 @@
+# Maintainer: adelmonte
+
+pkgname=manim
+pkgver=0.30.0a1
+pkgrel=1
+pkgdesc="Animation engine for explanatory math videos (community edition)."
+arch=(any)
+url="https://github.com/ManimCommunity/manim"
+license=(MIT custom)
+depends=(
+  ffmpeg
+  python
+  python-beautifulsoup4
+  python-cairo
+  python-click
+  python-decorator
+  python-importlib-metadata
+  python-networkx
+  python-numpy
+  python-pillow
+  python-pygments
+  python-rich
+  python-scipy
+  python-tqdm
+  python-typing_extensions
+  python-watchdog
+  python-audioop-lts
+  python-av
+  python-cloup
+  python-glcontext
+  python-isosurfaces
+  python-manimpango
+  python-mapbox-earcut
+  python-moderngl
+  python-moderngl-window
+  python-pydub
+  python-screeninfo
+  python-skia-pathops
+  python-srt
+  python-svgelements
+)
+makedepends=(
+  python-build
+  python-hatchling
+  python-installer
+  python-poetry-core
+  python-setuptools
+  python-uv-build
+  python-wheel
+)
+optdepends=(
+  'ipython: Interactive Python shell'
+  'jupyterlab: Jupyter integration'
+  'python-dearpygui: Graphical frontend'
+  'python-grpcio-tools: WebGL renderer'
+  'python-typst: Support for TypstMobjects'
+  'texlive-core: LaTeX support'
+)
+conflicts=(python-manimlib)
+source=("https://github.com/ManimCommunity/manim/archive/refs/tags/v$pkgver.tar.gz")
+sha512sums=('971d1d29d72a846045fed467776e2858d01feec65e3b9fc4f9d9689744d26bba149175f67e4dc3b41dfb78ae127ba794b061d9758ab6360af946bc8d2040ddb6')
+
+prepare() {
+  cd "manim-$pkgver"
+  sed -i -E 's/"uv_build>=([0-9.]+),<[0-9.]+"/"uv_build>=\1"/' pyproject.toml
+}
+
+build() {
+  cd "manim-$pkgver"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd "manim-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/manim/LICENSE"
+  install -Dm644 LICENSE.community "$pkgdir/usr/share/licenses/manim/LICENSE.community"
+}

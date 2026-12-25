@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=qrcode-pretty
+pkgver=1.1.2
+pkgrel=1
+pkgdesc="A tool which generates pretty QR codes"
+arch=(any)
+url="https://github.com/mrinfinidy/qrcode-pretty"
+license=(MIT)
+depends=(python python-qrcode python-pillow)
+makedepends=(git python-build python-installer python-hatchling)
+source=("git+https://github.com/mrinfinidy/qrcode-pretty.git#commit=8014e989f6f5da3b3c3623df57f348935c0150dd")
+sha256sums=('SKIP')
+
+build() {
+  cd qrcode-pretty
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd qrcode-pretty
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 assets/default.png "$pkgdir/usr/share/qrcode-pretty/assets/default.png"
+  install -d "$pkgdir/usr/lib/qrcode-pretty"
+  mv "$pkgdir/usr/bin/qrcode-pretty" "$pkgdir/usr/lib/qrcode-pretty/qrcode-pretty-real"
+  printf '%s\n' '#!/bin/sh' \
+    'export DEFAULT_IMAGE="${DEFAULT_IMAGE:-/usr/share/qrcode-pretty/assets/default.png}"' \
+    'exec /usr/lib/qrcode-pretty/qrcode-pretty-real "$@"' > "$pkgdir/usr/bin/qrcode-pretty"
+  chmod 755 "$pkgdir/usr/bin/qrcode-pretty"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/qrcode-pretty/LICENSE"
+}

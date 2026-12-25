@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=python-pontos
+pkgver=26.9.2
+pkgrel=1
+pkgdesc="Common utilities and tools maintained by Greenbone AG"
+arch=(x86_64)
+url="https://github.com/greenbone/pontos/"
+license=(GPL-3.0-or-later)
+depends=(
+  python
+  python-colorful
+  python-httpx2
+  python-lxml
+  python-packaging
+  python-dateutil
+  python-rich
+  python-semver
+  python-shtab
+  python-tomlkit
+)
+makedepends=(python-build python-installer python-hatchling)
+source=("https://files.pythonhosted.org/packages/source/p/pontos/pontos-$pkgver.tar.gz")
+sha256sums=('049365fab6d491d292616f2931b3d27c1b37b1d413016211a77e56b7677ad380')
+
+build() {
+  cd pontos-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pontos-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

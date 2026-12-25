@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=wordwarvi
+pkgver=1.0.4
+pkgrel=1
+pkgdesc="Side-scrolling shoot 'em up '80s style arcade game"
+arch=(x86_64)
+url="http://smcameron.github.io/wordwarvi"
+license=(GPL2 custom)
+depends=(gtk2 portaudio libvorbis)
+source=(
+  "wordwarvi-$pkgver.tar.gz::https://github.com/smcameron/wordwarvi/archive/v$pkgver.tar.gz"
+  "wordwarvi.desktop"
+)
+sha256sums=(
+  '5500aa7f2c2b89ddf3d405a5fbf801b2a19ad60b1b83691cd894b7c12520b130'
+  '8ca18be18b0fa011797d3299753957b55a50ef6323c3ad0f52ee3245150b99f1'
+)
+
+build() {
+  cd "wordwarvi-$pkgver"
+  make
+}
+
+package() {
+  cd "wordwarvi-$pkgver"
+  make DESTDIR="$pkgdir" install
+  mv "$pkgdir/usr/games" "$pkgdir/usr/bin"
+  install -Dm644 sounds/Attribution.txt "$pkgdir/usr/share/licenses/wordwarvi/COPYING_SOUNDS"
+  install -Dm644 ../wordwarvi.desktop "$pkgdir/usr/share/applications/wordwarvi.desktop"
+  install -Dm644 icons/wordwarvi_icon_48x48.png "$pkgdir/usr/share/pixmaps/wordwarvi.png"
+  for _width in 16 22 32 48 64 128; do
+    install -Dm644 "icons/wordwarvi_icon_${_width}x$_width.png" \
+      "$pkgdir/usr/share/icons/hicolor/${_width}x$_width/apps/wordwarvi.png"
+  done
+}

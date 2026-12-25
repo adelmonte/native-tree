@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=python-uinput
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="Pythonic API to Linux uinput kernel module"
+arch=(x86_64)
+url="https://github.com/pyinput/python-uinput.git"
+license=(GPLv3)
+depends=(python glibc systemd-libs)
+makedepends=(python-build python-installer python-wheel python-setuptools git)
+options=('!emptydirs')
+source=("git+https://github.com/pyinput/python-uinput.git#commit=17c24a81038c7e38ac79569a4a63108b06aa1383")
+sha256sums=('SKIP')
+
+build() {
+  cd python-uinput
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd python-uinput
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/python-uinput/LICENSE"
+}

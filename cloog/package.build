@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=cloog
+pkgver=0.21.1
+pkgrel=1
+pkgdesc="Library that generates loops for scanning polyhedra"
+arch=(x86_64)
+url="http://www.bastoul.net/cloog/"
+license=(LGPL-2.1-or-later)
+depends=(osl libisl gmp)
+makedepends=(texlive-core texlive-bin texlive-plaingeneric)
+source=("https://github.com/periscop/cloog/releases/download/cloog-$pkgver/cloog-$pkgver.tar.gz")
+sha512sums=('bfb76bc69941ba0ddd81f1d52d807c02cd24e5baf3d8b774148712494e256709531e4ceb0402309ed2596a2a3ee951dc6bcc4e21502199942e2bd9dab705c9f2')
+
+prepare() {
+  cd "cloog-$pkgver"
+  sed -i 's/OSL_CPPFLAGS+="/OSL_CPPFLAGS="$OSL_CPPFLAGS/' configure
+}
+
+build() {
+  cd "cloog-$pkgver"
+  ./configure --prefix=/usr --with-cloog-int=gmp --with-isl=system --with-osl=system --with-osl-prefix=/usr
+  make
+}
+
+check() {
+  cd "cloog-$pkgver"
+  make check
+}
+
+package() {
+  cd "cloog-$pkgver"
+  DESTDIR="$pkgdir" make install
+}

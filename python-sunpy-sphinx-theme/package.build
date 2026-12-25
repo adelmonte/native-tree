@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-sunpy-sphinx-theme
+pkgver=2.5.0
+pkgrel=1
+pkgdesc="The sphinx theme for the SunPy website and documentation"
+arch=(any)
+url="https://github.com/sunpy/sunpy-sphinx-theme"
+license=(BSD-2-Clause)
+depends=(
+  'python-sphinx>=7.3.0'
+  python-pydata-sphinx-theme
+  'python-sphinxext-opengraph>=0.13'
+)
+makedepends=(python-setuptools-scm python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/s/sunpy_sphinx_theme/sunpy_sphinx_theme-$pkgver.tar.gz")
+sha256sums=('0b20bcef4c82ff9ad88f3b9ae9c05311049e1e2dc5c4530aecb572045d9fb4c9')
+
+build() {
+  cd "sunpy_sphinx_theme-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "sunpy_sphinx_theme-$pkgver"
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/python-sunpy-sphinx-theme"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/python-sunpy-sphinx-theme"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

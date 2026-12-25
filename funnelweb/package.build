@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=funnelweb
+pkgver=3.2.0
+pkgrel=1
+pkgdesc="A powerful literate-programming macro preprocessor."
+arch=(any)
+url="http://www.ross.net/funnelweb/"
+license=(GPL-2.0)
+source=("http://www.ross.net/funnelweb/download/funnelweb_v320/funnelweb_v320_source.tar.gz")
+sha256sums=('8f13cb6fd3f4d2563bb41bd13509550db14bd78a68da2a42cb4bbd2481f6107f')
+
+build() {
+  cd fw_src/source
+  export CFLAGS="$CFLAGS -std=gnu99"
+  gcc "$CFLAGS" "$LDFLAGS" -o fw *.c
+}
+
+package() {
+  cd fw_src/
+  install -d "$pkgdir/usr/"{bin,share/funnelweb,share/texmf/tex/funnelweb}
+  install -Dm755 source/fw "$pkgdir/usr/bin/fw"
+  install -Dm644 source/texhead.tex "$pkgdir/usr/share/texmf/tex/funnelweb/texhead.tex"
+  install -Dm644 admin/0readme.txt "$pkgdir/usr/share/doc/funnelweb/README"
+  cd "$pkgdir/usr/bin"
+  ln -s fw funnelweb
+}

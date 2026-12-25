@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-jsonschema-rs
+pkgver=0.67.0
+pkgrel=1
+pkgdesc="A high-performance JSON Schema validator for Python"
+arch=(x86_64)
+url="https://github.com/Stranger6667/jsonschema/tree/master/crates/jsonschema-py"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer rust)
+source=("https://files.pythonhosted.org/packages/source/j/jsonschema-rs/jsonschema_rs-$pkgver.tar.gz")
+sha256sums=('5019d138ef38490a432e74806afeda346778d95e740a1b1b884f1bd5dcb39714')
+
+prepare() {
+  cd jsonschema_rs-$pkgver
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd jsonschema_rs-$pkgver
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd jsonschema_rs-$pkgver
+  cargo test --locked --offline
+}
+
+package() {
+  cd jsonschema_rs-$pkgver
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+}

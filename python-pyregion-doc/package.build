@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyregion-doc
+pkgver=2.3.0
+pkgrel=1
+pkgdesc="Documentation for Python pyregion module"
+arch=(any)
+url="http://pyregion.readthedocs.io"
+license=(MIT)
+makedepends=(
+  'python-pyregion=2.3.0'
+  python-sphinx-automodapi
+  python-sphinx_rtd_theme
+  python-matplotlib
+)
+source=("https://files.pythonhosted.org/packages/source/p/pyregion/pyregion-$pkgver.tar.gz")
+sha256sums=('e8498711421173239689de523bb465245f5551a18a181cb4956d87f9c7464925')
+
+prepare() {
+  cd "pyregion-$pkgver"
+  sed -e '/docs.astropy.org/s#None#("http://docs.astropy.org/en/stable/", None)#' -e \
+    '/python.org/s#None#("https://docs.python.org/", None)#' -i docs/conf.py
+}
+
+build() {
+  cd "pyregion-$pkgver/docs"
+  make html
+}
+
+package() {
+  cd "pyregion-$pkgver/docs/_build"
+  install -d "$pkgdir/usr/share/doc/python-pyregion"
+  cp -a html "$pkgdir/usr/share/doc/python-pyregion"
+  install -Dm644 ../../LICENSE -t "$pkgdir/usr/share/licenses/python-pyregion-doc"
+}

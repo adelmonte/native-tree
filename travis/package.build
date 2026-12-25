@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=travis
+pkgver=210521
+pkgrel=1
+pkgdesc="Trajectory Analyzer and Visualizer"
+arch=(x86_64)
+url="http://www.travis-analyzer.de"
+license=(GPL3)
+depends=(gcc-libs)
+options=('!strip')
+source=("http://www.travis-analyzer.de/files/travis-src-$pkgver.tar.gz")
+sha256sums=('f085071c467957b79275f2a64325a465579e310833f827cf2333811f681f4330')
+
+prepare() {
+  cd "travis-src-$pkgver"
+  sed -i '/CFLAGS \+=/d' Makefile
+}
+
+build() {
+  cd "travis-src-$pkgver"
+  export CFLAGS="$CFLAGS -g -ansi -std=c++14 -fsigned-char -pthread -O3 -march=native"
+  make
+}
+
+package() {
+  cd "travis-src-$pkgver"
+  install -Dm755 exe/travis "$pkgdir/usr/bin/travis"
+}

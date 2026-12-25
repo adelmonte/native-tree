@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=onvif-gui
+pkgver=3.3.7
+pkgrel=1
+pkgdesc="A client side implementation of the ONVIF specification - GUI app"
+arch=(any)
+url="https://github.com/sr99622/libonvif"
+license=(Apache-2.0)
+depends=(
+  python-avio
+  python-kankakee
+  python-libonvif
+  python-loguru
+  python-numpy
+  python-opencv
+  python-pyqt6
+  qt6-base
+)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=(
+  "git+https://github.com/sr99622/libonvif.git#commit=f42ca6c0177df8d495b42cf2ed578fe2163ff151"
+  "onvif-gui.desktop"
+)
+sha256sums=(
+  '619f7fdf482917c55726e9eeec9a11d37b4cd44ad76ca7cad1509f12fb8201a5'
+  'cc12b8e873e66d6ddd839f0176e6d318cbdfb2e9caa51a7eb67b138a6c18b426'
+)
+
+build() {
+  cd libonvif/onvif-gui
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd libonvif/onvif-gui
+  install -Dm644 "$srcdir/onvif-gui.desktop" "$pkgdir/usr/share/applications/onvif-gui.desktop"
+  install -Dm644 onvif_gui/resources/onvif-gui.png \
+    "$pkgdir/usr/share/icons/hicolor/256x256/apps/onvif-gui.png"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

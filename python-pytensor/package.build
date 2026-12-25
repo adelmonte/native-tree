@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytensor
+pkgver=3.4.1
+pkgrel=1
+pkgdesc="Optimizing compiler for evaluating mathematical expressions on CPUs and GPUs"
+arch=(x86_64)
+url="https://github.com/pymc-devs/pytensor"
+license=(BSD-3-Clause)
+depends=(
+  python
+  python-setuptools
+  python-scipy
+  python-numpy
+  python-numba
+  python-filelock
+)
+makedepends=(python-build python-installer python-wheel cython)
+source=("https://files.pythonhosted.org/packages/source/p/pytensor/pytensor-$pkgver.tar.gz")
+sha256sums=('358d4378e4a844caffa690010d7da554cb1b09c615cfd734e8b0ce70617cfc48')
+
+build() {
+  cd pytensor-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pytensor-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

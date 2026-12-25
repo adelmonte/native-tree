@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=spongecrab
+pkgver=0.2.3
+pkgrel=1
+pkgdesc="Bringing powerful argument parsing to bash scripts"
+arch=(x86_64)
+url="https://github.com/ArielHorwitz/spongecrab"
+license=(Unlicense)
+makedepends=(git rust)
+source=("git+https://github.com/ArielHorwitz/spongecrab.git#commit=a9fc60ec59465894da44164574bacba4d4a45801")
+sha256sums=('SKIP')
+
+prepare() {
+  cd spongecrab
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd spongecrab
+  cargo build --offline --release --locked
+}
+
+check() {
+  cd spongecrab
+  cargo test --offline --locked
+}
+
+package() {
+  cd spongecrab
+  install -Dm755 ./target/release/spongecrab "$pkgdir/usr/bin/spongecrab"
+}

@@ -1,0 +1,53 @@
+# Maintainer: adelmonte
+
+# Written without the patches others build it with: a build that fails may want one.
+
+pkgname=timidity++
+pkgver=2.15.0
+pkgrel=1
+pkgdesc="A MIDI to WAVE converter and player"
+arch=(x86_64)
+url="http://timidity.sourceforge.net"
+license=(GPL-2.0-or-later)
+depends=(
+  glibc
+  alsa-lib
+  libasound.so
+  flac
+  libFLAC.so
+  jack
+  libjack.so
+  libao
+  libao.so
+  libogg
+  libogg.so
+  libvorbis
+  libvorbis.so
+  libvorbisenc.so
+)
+makedepends=(git libxaw tk xaw3d)
+optdepends=(
+  'ncurses: for the ncurses interface'
+  'tk: for the Tk interface'
+  'xaw3d: for the Xaw interface'
+)
+provides=(soundfont-synthesizer timidity)
+backup=(etc/timidity/timidity.cfg)
+options=('!lto')
+source=("timidity++::git+https://git.code.sf.net/p/timidity/git#tag=v$pkgver")
+b2sums=('94377c0a5863c134e44ee18ffb695e9c85d5549bb6afb1057640acdbbf379a6b4d3416541289cc6b395a49277db9bae821be5e272db8470b90ce41a4f1d07a15')
+
+build() {
+  cd $pkgname
+  NOCONFIGURE=1 ./autogen.sh
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd $pkgname
+  make DESTDIR="$pkgdir" install
+}

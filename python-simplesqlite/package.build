@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-simplesqlite
+pkgver=1.5.4
+pkgrel=1
+pkgdesc="SimpleSQLite is a Python library to simplify SQLite database operations: table creation, data insertion and get data as other data formats. Simple ORM"
+arch=(any)
+url="https://github.com/thombashi/SimpleSQLite"
+license=(MIT)
+depends=(
+  python
+  python-dataproperty
+  python-mbstrdecoder
+  python-pathvalidate
+  python-sqliteschema
+  python-tabledata
+  python-typepy
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/s/SimpleSQLite/simplesqlite-$pkgver.tar.gz")
+sha256sums=('7007d2abed75f2f9b0f1e544a9af2b6d0bd341d8b5519446708e6595ea092d4c')
+
+build() {
+  cd simplesqlite-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd simplesqlite-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

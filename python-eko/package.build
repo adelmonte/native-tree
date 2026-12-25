@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-eko
+pkgver=0.14.3
+pkgrel=1
+pkgdesc="Python module to solve the DGLAP equations in N-space in terms of Evolution Kernel Operators in x-space."
+arch=(any)
+url="https://eko.readthedocs.io/"
+license=(GPL-3)
+depends=('python>=3.9' python-numba python-numpy python-yaml python-lz4 python-scipy)
+makedepends=(
+  python-build
+  python-installer
+  python-wheel
+  python-poetry-core
+  python-poetry-dynamic-versioning
+)
+optdepends=(
+  'lhapdf: provides PDF files in the LHAPDF format'
+  'pineappl: grid generation for HEP'
+)
+source=("https://pypi.io/packages/source/e/eko/eko-$pkgver.tar.gz")
+sha256sums=('1c5829baefe88c8e1424a1ec963c0cfde4dc1a6abfa439db2a1a4aca9794ba8d')
+
+build() {
+  cd "eko-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "eko-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

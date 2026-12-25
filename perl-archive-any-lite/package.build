@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-archive-any-lite
+pkgver=0.11
+pkgrel=1
+pkgdesc="simple CPAN package extractor"
+arch=(any)
+url="https://metacpan.org/dist/Archive-Any-Lite"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(perl perl-archive-zip)
+makedepends=(perl-extutils-makemaker-cpanfile perl-test-useallmodules)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/I/IS/ISHIGAKI/Archive-Any-Lite-$pkgver.tar.gz")
+sha256sums=('15c188253993a4b66e5599f0789b1326f0a66c092bdbfac9313706d41c285170')
+
+build() {
+  cd Archive-Any-Lite-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Archive-Any-Lite-$pkgver
+  make test
+}
+
+package() {
+  cd Archive-Any-Lite-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

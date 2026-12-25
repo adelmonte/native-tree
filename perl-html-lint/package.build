@@ -1,0 +1,51 @@
+# Maintainer: adelmonte
+
+pkgname=perl-html-lint
+pkgver=2.32
+pkgrel=1
+pkgdesc="Perl module to check for HTML errors in a string or file"
+arch=(any)
+url="http://search.cpan.org/dist/HTML-Lint"
+license=(Artistic-2.0)
+depends=('perl>=5.6.2' 'perl-html-parser>=3.47' 'perl-html-tagset>=3.03')
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/P/PE/PETDANCE/HTML-Lint-$pkgver.tar.gz")
+sha256sums=('798dc4b64d46aedb2acf233b09e48fb1c24f25274adfdd888ce7b1ee6e176052')
+
+build() {
+  cd "HTML-Lint-$pkgver"
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export PERL5LIB=''
+  export PERL_LOCAL_LIB_ROOT=''
+  export MODULEBUILDRC=/dev/null
+  perl Makefile.PL
+  make
+}
+
+check() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export PERL5LIB=''
+  export PERL_LOCAL_LIB_ROOT=''
+  export MODULEBUILDRC=/dev/null
+  cd "HTML-Lint-$pkgver"
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export PERL5LIB=''
+  export PERL_LOCAL_LIB_ROOT=''
+  export MODULEBUILDRC=/dev/null
+  cd "HTML-Lint-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

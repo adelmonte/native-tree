@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=pam-fprint-grosshack
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="PAM module enabling simultaneous fingerprint (fprintd) and password authentication"
+arch=(x86_64)
+url="https://fprint.freedesktop.org/"
+license=(GPL)
+depends=(fprintd glib2 libfprint polkit dbus dbus-glib systemd)
+makedepends=(cmake meson pam_wrapper python-cairo python-dbus python-dbusmock git)
+source=("git+https://gitlab.com/mishakmak/pam-fprint-grosshack.git#commit=45b42524fb5783e1e555067743d7e0f70d27888a")
+sha256sums=('SKIP')
+
+build() {
+  cd pam-fprint-grosshack
+  buildbot-meson . build -D pam_modules_dir=/usr/lib/security
+  meson compile -C build
+}
+
+check() {
+  cd pam-fprint-grosshack
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  cd pam-fprint-grosshack
+  meson install -C build --destdir "$pkgdir"
+}

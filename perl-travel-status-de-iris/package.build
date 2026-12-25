@@ -1,0 +1,64 @@
+# Maintainer: adelmonte
+
+pkgname=perl-travel-status-de-iris
+pkgver=2.00
+pkgrel=1
+pkgdesc="Interface to IRIS based web departure monitors."
+arch=(any)
+url="https://metacpan.org/release/Travel-Status-DE-IRIS"
+license=(PerlArtistic GPL)
+depends=(
+  'perl-class-accessor>=0'
+  'perl-datetime>=0'
+  'perl-datetime-format-strptime>=0'
+  'perl-file-slurp>=9999.19'
+  'perl-gis-distance>=0'
+  'perl-json>=0'
+  'perl-lwp-protocol-https>=0'
+  'perl-list-compare>=0.29'
+  'perl-list-moreutils>=0'
+  'perl-list-utilsby>=0'
+  'perl-text-csv>=0'
+  'perl-text-levenshteinxs>=0'
+  'perl-xml-libxml>=0'
+  'perl-libwww>=0'
+  'perl>=5.14.2'
+)
+checkdepends=(
+  'perl-test-compile>=0'
+  'perl-test-fatal>=0'
+  'perl-test-number-delta>=0'
+  'perl-test-pod>=0'
+)
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/D/DE/DERF/Travel-Status-DE-IRIS-$pkgver.tar.gz")
+sha512sums=('59d814e6f58c307af4279e2130dcd3d6c55a577ce24fcc997da2d69c4c321e51f099271e6e090645ea3825d44eeb2f2b2371589e135ec4cebca62e1fb1e48fb7')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Travel-Status-DE-IRIS-$pkgver"
+    perl Build.PL
+    perl Build
+  )
+}
+
+check() {
+  cd "Travel-Status-DE-IRIS-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    perl Build test
+  )
+}
+
+package() {
+  cd "Travel-Status-DE-IRIS-$pkgver"
+  perl Build install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

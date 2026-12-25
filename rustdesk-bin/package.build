@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=rustdesk-bin
+pkgver=1.5.5
+pkgrel=1
+pkgdesc="Yet another remote desktop software, written in Rust. Works out of the box, no configuration required."
+arch=(x86_64)
+url="https://github.com/rustdesk/rustdesk"
+license=(AGPL-3.0-only)
+depends=(
+  gtk3
+  xdotool
+  libxcb
+  libxfixes
+  libpulse
+  libva
+  libvdpau
+  pam
+  gst-plugins-base
+  gst-plugin-pipewire
+)
+optdepends=('libappindicator-gtk3: tray icon' 'libayatana-appindicator: tray icon')
+provides=(rustdesk)
+conflicts=(rustdesk)
+options=('!lto' '!strip')
+source=("rustdesk-$pkgver-2-x86_64.pkg.tar.zst::https://github.com/rustdesk/rustdesk/releases/download/$pkgver/rustdesk-$pkgver-0-x86_64.pkg.tar.zst")
+sha256sums=('f77ae8e958b41cc395b74c5f64536761e961cb19c421642fae3fd443045a3501')
+
+package() {
+  install -d "$pkgdir/usr/share/" "$pkgdir/usr/lib/" "$pkgdir/usr/bin/"
+  cp -r "$srcdir/usr/share/rustdesk/" "$pkgdir/usr/share/"
+  cp -r "$srcdir/usr/share/icons/" "$pkgdir/usr/share/"
+  cp -r "$srcdir/usr/lib/rustdesk/" "$pkgdir/usr/lib/"
+  ln -s /usr/share/rustdesk/rustdesk "$pkgdir/usr/bin/rustdesk"
+  install -Dm644 "$srcdir/usr/share/rustdesk/files/rustdesk.desktop" \
+    "$pkgdir/usr/share/applications/rustdesk.desktop"
+  install -Dm644 "$srcdir/usr/share/rustdesk/files/rustdesk-link.desktop" \
+    "$pkgdir/usr/share/applications/rustdesk-link.desktop"
+  rm -r "$pkgdir/usr/share/rustdesk/files/"
+}

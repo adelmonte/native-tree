@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-duecredit
+pkgver=0.11.2
+pkgrel=1
+pkgdesc="Simple framework to embed references in code"
+arch=(any)
+url="https://github.com/duecredit/duecredit"
+license=(BSD-2-Clause)
+depends=(python python-citeproc-py python-looseversion python-requests)
+makedepends=(python-setuptools python-setuptools-scm python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/d/duecredit/duecredit-$pkgver.tar.gz")
+sha256sums=('7b5c1ae10927f9e02cf4d54e2c74a8aa00cd29c38d637defe3c948d3d8e9f33a')
+
+build() {
+  cd duecredit-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd duecredit-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

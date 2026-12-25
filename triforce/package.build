@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=triforce
+pkgver=0.3.2
+pkgrel=1
+pkgdesc="Triforce LV2 Plugin"
+arch=(x86_64)
+url="https://github.com/chadmed/triforce"
+license=(MIT)
+depends=(lv2 git)
+makedepends=(cargo)
+source=("triforce-$pkgver::git+https://github.com/chadmed/triforce.git#commit=c5e9cacb88e6d2bae476e5c2394ce022793c6d5c")
+sha256sums=('SKIP')
+
+prepare() {
+  cd "triforce-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "triforce-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  cd "triforce-$pkgver"
+  make
+  make DESTDIR="$pkgdir" LIBDIR=/usr/lib install
+}

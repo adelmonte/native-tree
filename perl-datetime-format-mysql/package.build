@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-datetime-format-mysql
+pkgver=0.08
+pkgrel=1
+pkgdesc="Parse and format MySQL dates and times"
+arch=(any)
+url="https://metacpan.org/dist/DateTime-Format-MySQL"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(perl perl-datetime perl-datetime-format-builder)
+makedepends=(perl-module-build)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/X/XM/XMIKEW/DateTime-Format-MySQL-$pkgver.tar.gz")
+sha256sums=('19cb70e98584655e354d2d6a8e71cc5ca902dddc3ac44416712f9163d122b9e8')
+
+build() {
+  cd DateTime-Format-MySQL-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd DateTime-Format-MySQL-$pkgver
+  make test
+}
+
+package() {
+  cd DateTime-Format-MySQL-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

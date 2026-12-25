@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=efistub-libre
+pkgver=261.2
+pkgrel=1
+pkgdesc="Systemd's EFI stubs collections without systemd"
+arch=(x86_64)
+url="https://github.com/systemd/systemd"
+license=(LGPL2.1)
+choices=('selinux: SELinux'
+         'audit: write to the audit log'
+         'doc: its documentation'
+         'man: its manual pages'
+         'pam: log in through PAM'
+         'zstd: Zstandard compression'
+         'curl: fetch things with curl'
+         'lvm: LVM and encrypted disks')
+makedepends=(clang git gperf lld meson ninja python python-jinja python-pyelftools $(pick doc gtk-doc) $(pick man scdoc))
+depends=($(pick selinux libselinux) $(pick audit audit) $(pick pam pam) $(pick zstd zstd) $(pick curl curl) $(pick lvm device-mapper))
+provides=(systemd-efi-stub)
+conflicts=(systemd-efi-stub)
+source=("git+https://github.com/systemd/systemd.git?shallow=1#commit=4925d9f07fc697efccd98a93046ff535b8832445")
+sha256sums=('SKIP')
+
+build() {
+  cd systemd
+  meson setup build -Defi=true -Dstandalone-binaries=true -Dnss-myhostname=false \
+    -Dnss-mymachines=disabled -Dnss-resolve=disabled -Dnss-systemd=false $(pick man -Dman=enabled -Dman=disabled) \
+    $(pick doc -Dhtml=enabled -Dhtml=disabled) -Dtests=false $(pick audit -Daudit=enabled -Daudit=disabled) -Dblkid=disabled -Dkmod=disabled \
+    $(pick lvm -Dlibcryptsetup=enabled -Dlibcryptsetup=disabled) $(pick curl -Dlibcurl=enabled -Dlibcurl=disabled) -Dp11kit=disabled $(pick pam -Dpam=enabled -Dpam=disabled) \
+    -Dmicrohttpd=disabled $(pick selinux -Dselinux=enabled -Dselinux=disabled) -Dxkbcommon=disabled $(pick zstd -Dzstd=enabled -Dzstd=disabled)
+  ninja -C build src/boot/linuxx64.efi.stub src/boot/addonx64.elf.stub
+}
+
+package() {
+  cd systemd
+  for stub in build/src/boot/linux*.efi.stub build/src/boot/addon*.elf.stub; do
+    if [[ -f "$stub" ]]; then
+      install -Dm755 "$stub" "$pkgdir/usr/lib/boot/efi/$(basename "$stub")"
+    fi
+  done
+}

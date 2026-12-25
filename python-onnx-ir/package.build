@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-onnx-ir
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="Efficient in-memory representation for ONNX"
+arch=(any)
+url="https://onnx.ai/ir-py"
+license=(Apache-2.0)
+depends=(
+  python
+  python-numpy
+  python-onnx
+  python-typing-extensions
+  python-ml-dtypes
+  python-sympy
+  python-packaging
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/o/onnx-ir/onnx_ir-$pkgver.tar.gz")
+sha256sums=('5d853d5d952f78d1d835526950bccad9e14395fefb9a98de2028d0c04a008fe5')
+
+build() {
+  cd onnx_ir-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd onnx_ir-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

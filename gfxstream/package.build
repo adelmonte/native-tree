@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+# Written without the patches others build it with: a build that fails may want one.
+
+pkgname=gfxstream
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="Graphics Streaming Kit (colloquially known as Gfxstream) is a code generator that makes it easier to serialize and forward graphics API calls from one place to another"
+arch=(x86_64)
+url="https://android.googlesource.com/platform/hardware/google/gfxstream/"
+license=(Apache-2.0)
+depends=(libaemu libglvnd mesa glu freeglut libdrm glm)
+makedepends=(meson git ninja clang vulkan-headers)
+source=("git+https://android.googlesource.com/platform/hardware/google/gfxstream#tag=v$pkgver-gfxstream-release")
+sha256sums=('6a97a1762a3851076f8e844fd812a9b7c569ca931b1197eca0a2c402583b42c8')
+
+build() {
+  buildbot-meson $pkgname build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  cd $pkgname
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

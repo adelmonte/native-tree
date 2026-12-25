@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=ocrmypdf
+pkgver=17.15.1
+pkgrel=1
+pkgdesc="A tool to add an OCR text layer to scanned PDF files, allowing them to be searched"
+arch=(any)
+url="https://github.com/ocrmypdf/OCRmyPDF"
+license=(MPL2)
+depends=(
+  'python>=3.9'
+  img2pdf
+  python-pillow
+  tesseract
+  ghostscript
+  unpaper
+  pngquant
+  'python-pikepdf>=10.15'
+  python-reportlab
+  python-pdfminer
+  python-tqdm
+  python-pluggy
+  python-rich
+  python-importlib_resources
+  python-packaging
+  python-deprecation
+  python-pydantic
+  python-uharfbuzz
+  python-fpdf2
+)
+makedepends=(python-hatch-vcs python-build python-installer python-wheel)
+optdepends=(
+  'jbig2enc: Better compression algorithm; results in smaller PDF files'
+  'python-pillow-heif: HEIF/HEIC image support'
+)
+source=("https://files.pythonhosted.org/packages/source/o/ocrmypdf/ocrmypdf-$pkgver.tar.gz")
+sha256sums=('fc3cd70ef14bd4b555cd96debb2aabebb657b0b46067f447c2165f6d0a3ebd18')
+
+build() {
+  cd "ocrmypdf-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "ocrmypdf-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ocrmypdf/LICENSE.rst"
+}

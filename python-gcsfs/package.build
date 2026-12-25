@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=python-gcsfs
+pkgver=2026.12.0
+pkgrel=1
+pkgdesc="Convenient Filesystem interface over GCS"
+arch=(any)
+url="https://github.com/fsspec/gcsfs"
+license=(BSD-3-Clause)
+depends=(
+  python
+  python-aiohttp
+  python-decorator
+  python-fsspec
+  python-google-auth-oauthlib
+  python-google-auth
+  python-google-cloud-storage-control
+  python-google-cloud-storage
+  python-proto-plus
+  python-requests
+)
+makedepends=(python-build python-installer python-hatchling python-hatch-vcs)
+source=("https://files.pythonhosted.org/packages/source/g/gcsfs/gcsfs-$pkgver.tar.gz")
+sha256sums=('94ef8ca91c5e9da34eb5c2272e121c63c47ac908fcb53dadd3c6bf0ede867ac2')
+
+build() {
+  cd gcsfs-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd gcsfs-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -3,21 +3,23 @@
 pkgname=openspecfun
 pkgver=0.5.7
 pkgrel=1
-pkgdesc="Collection of special mathematical functions"
+pkgdesc="collection of special mathematical functions"
 arch=(x86_64)
-url="https://github.com/JuliaMath/openspecfun"
-license=(MIT)
-depends=(glibc)
-makedepends=(gcc-fortran git)
-source=("git+https://github.com/JuliaMath/openspecfun.git#commit=e98d4f427a20af69cb6f592ff65634f00e97b638")
-sha256sums=('SKIP')
+url="https://github.com/JuliaLang/openspecfun"
+license=(custom:Faddeeva custom:Amos)
+depends=(glibc libgcc libgfortran)
+makedepends=(gcc-fortran)
+options=('!emptydirs')
+source=("openspecfun-$pkgver.tar.gz::https://github.com/JuliaLang/openspecfun/archive/v$pkgver.tar.gz")
+sha256sums=('6209413bc5291f4aad68903fc7851a18ddc94d3432ee0dd1b69e02dc370ece2a')
 
 build() {
-  cd openspecfun
-  make prefix=/usr
+  cd "openspecfun-$pkgver"
+  make prefix=/usr bindir=/usr/bin libdir=/usr/lib includedir=/usr/include
 }
 
 package() {
-  cd openspecfun
-  make prefix="$pkgdir/usr" install
+  cd "openspecfun-$pkgver"
+  make DESTDIR="$pkgdir" prefix=/usr bindir=/usr/bin libdir=/usr/lib includedir=/usr/include install
+  install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/openspecfun/LICENSE"
 }

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-importlib-resources
+pkgver=7.1.0
+pkgrel=1
+pkgdesc="Read resources from Python packages"
+arch=(any)
+url="https://github.com/python/importlib_resources"
+license=(Apache-2.0)
+depends=(python)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+  python-setuptools-scm
+)
+source=("https://files.pythonhosted.org/packages/source/i/importlib-resources/importlib_resources-$pkgver.tar.gz")
+sha256sums=('0722d4c6212489c530f2a145a34c0a7a3b4721bc96a15fada5930e2a0b760708')
+
+build() {
+  cd importlib_resources-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd importlib_resources-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

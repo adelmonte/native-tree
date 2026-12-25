@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=memtier_benchmark
+pkgver=2.5.1
+pkgrel=1
+pkgdesc="Redis and Memcached traffic generation and benchmarking tool"
+arch=(x86_64)
+url="https://github.com/redis/memtier_benchmark"
+license=(GPL2)
+depends=(zlib libmemcached bash-completion openssl)
+makedepends=(pcre libevent)
+source=("memtier_benchmark-$pkgver.tar.gz::https://github.com/redis/memtier_benchmark/archive/$pkgver.tar.gz")
+sha256sums=('9b34e17a0d1d7e70b152eb442c6362161b5b764ce2ea98e97b7c74815bdd90b7')
+
+prepare() {
+  cd "memtier_benchmark-$pkgver"
+  autoreconf -fiv
+}
+
+build() {
+  cd "memtier_benchmark-$pkgver"
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd "memtier_benchmark-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

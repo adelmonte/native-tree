@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=swaybeam
+pkgver=0.4.3
+pkgrel=1
+pkgdesc="Miracast source implementation for wlroots-based compositors written in Rust"
+arch=(x86_64)
+url="https://github.com/forkline/swaybeam"
+license=(MIT)
+depends=(glibc gstreamer gst-plugins-base gst-plugins-good gst-plugins-bad pipewire)
+makedepends=(cargo rust git)
+source=("git+https://github.com/forkline/swaybeam.git#commit=c51c966c6b5c01a3f4cffd5ab0fa954766ce0680")
+sha256sums=('SKIP')
+
+prepare() {
+  cd swaybeam
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd swaybeam
+  export CARGO_TARGET_DIR=target
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd swaybeam
+  install -Dm755 target/release/swaybeam "$pkgdir/usr/bin/swaybeam"
+}

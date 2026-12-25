@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-scikit-commpy
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="An open source toolkit implementing digital communications algorithms in Python"
+arch=(any)
+url="https://github.com/veeresht/CommPy"
+license=(BSD)
+depends=(python python-nose python-scipy python-numpy python-sympy python-matplotlib)
+makedepends=(python-setuptools)
+source=("python-scikit-commpy-$pkgver.tar.gz::https://github.com/veeresht/CommPy/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('7b6b345009b2a7d9248a1e6de68898d67102727dac3c92863b00e925bdb46398')
+
+prepare() {
+  ln -sf "$srcdir/CommPy-$pkgver" "$srcdir/python-scikit-commpy-$pkgver"
+}
+
+build() {
+  cd "python-scikit-commpy-$pkgver"
+  python setup.py build
+}
+
+package() {
+  cd "python-scikit-commpy-$pkgver"
+  python setup.py install --root="$pkgdir" --optimize=1 --skip-build
+  install -d "$pkgdir/usr/share/licenses/python-scikit-commpy"
+  cp "$srcdir/python-scikit-commpy-$pkgver/LICENSE.txt" \
+    "$pkgdir/usr/share/licenses/python-scikit-commpy/LICENSE"
+}

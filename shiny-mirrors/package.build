@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=shiny-mirrors
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="An alternative to reflector, written in Rust! A tool to find the best mirrors for you!"
+arch=(x86_64)
+url="https://gitlab.com/Arisa_Snowbell/shiny-mirrors"
+license=(GPL-3.0-only)
+depends=(gcc-libs glibc)
+makedepends=(cargo git)
+backup=(etc/shiny-mirrors.toml)
+options=('!lto')
+source=("git+https://gitlab.com/Arisa_Snowbell/shiny-mirrors.git#commit=fc34a4fa3d38b6c413e478b2295e9d34c8b97f87")
+sha256sums=('SKIP')
+validpgpkeys=('E2C998FA1F7B651E45B20CDC56AA2C2801F619D7')
+
+prepare() {
+  cd shiny-mirrors
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd shiny-mirrors
+  unset CARGO_TARGET_DIR
+  cargo build --frozen --release --no-default-features --features arch
+}
+
+package() {
+  cd shiny-mirrors
+  install -Dm755 target/release/shiny-mirrors -t "$pkgdir/usr/bin/"
+  install -Dm644 target/gen/_shiny-mirrors -t "$pkgdir/usr/share/zsh/site-functions/"
+  install -Dm644 target/gen/shiny-mirrors.bash "$pkgdir/usr/share/bash-completion/completions/shiny-mirrors"
+  install -Dm644 target/gen/shiny-mirrors.fish -t "$pkgdir/usr/share/fish/vendor_completions.d/"
+  install -Dm644 shiny-mirrors/man/shiny-mirrors.1 -t "$pkgdir/usr/share/man/man1/"
+  install -Dm644 conf/shiny-mirrors.toml -t "$pkgdir/etc/"
+}

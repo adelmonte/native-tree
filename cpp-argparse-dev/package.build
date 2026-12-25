@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=cpp-argparse-dev
+pkgver=1.11.0
+pkgrel=1
+pkgdesc="Python-like argument parser for C++ projects"
+arch=(any)
+url="https://github.com/rue-ryuzaki/argparse"
+license=(MIT)
+makedepends=(cmake gcc make)
+conflicts=(argparse)
+source=("https://github.com/rue-ryuzaki/argparse/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('034147f6d1a26392b20a58a0c08c4648f3fef1476e36007696a1e6efd244c6e0')
+
+build() {
+  cmake -B build -S "argparse-$pkgver" -DCMAKE_INSTALL_PREFIX=/usr -Wno-dev
+  cmake --build build
+}
+
+check() {
+  cd build
+  ctest --output-on-failure
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

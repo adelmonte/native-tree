@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=wezztershier
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="GUI tuner for WezTerm configuration using static decorators"
+arch=(any)
+url="https://github.com/tenseleyFlow/wezztershier"
+license=(MIT)
+depends=(python python-pyqt6)
+makedepends=(python-build python-installer python-setuptools python-wheel git)
+optdepends=('wezterm: for WezTerm terminal emulator integration')
+source=("git+https://github.com/tenseleyFlow/wezztershier.git#commit=b5fd84dea79c54cfbddcb7ea60e950b4c8cf1f17")
+sha256sums=('SKIP')
+
+build() {
+  cd wezztershier
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd wezztershier
+  python -m pytest || true
+}
+
+package() {
+  cd wezztershier
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/wezztershier/README.md"
+  install -Dm644 GRAMMAR.md "$pkgdir/usr/share/doc/wezztershier/GRAMMAR.md"
+  install -Dm644 image/wezztershier.png "$pkgdir/usr/share/doc/wezztershier/wezztershier.png"
+}

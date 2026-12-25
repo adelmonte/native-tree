@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=xbacklight-notify
+pkgver=1.1.2
+pkgrel=1
+pkgdesc="Xorg backlight notification daemon"
+arch=(x86_64)
+url="https://github.com/ikrivosheev/xbacklight-notify"
+license=(MIT)
+depends=(libnotify libxcb)
+makedepends=(cmake)
+source=("xbacklight-notify-$pkgver.tar.gz::https://github.com/ikrivosheev/xbacklight-notify/archive/v$pkgver.tar.gz")
+sha256sums=('3e5ca5b7079e71817b2f73a36e899c5000a8cea1d2454cdb156991e4ef1e8547')
+
+build() {
+  export CFLAGS=" $CPPFLAGS"
+  export CXXFLAGS=" $CPPFLAGS"
+  cmake -B build -S "xbacklight-notify-$pkgver" -DCMAKE_INSTALL_PREFIX=/usr -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

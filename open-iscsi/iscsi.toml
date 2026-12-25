@@ -1,0 +1,14 @@
+description = "Connects the iSCSI disks that are set to come by themselves"
+type = "oneshot"
+run = ["sh", "-c", '''
+iscsiadm -m node --loginall=automatic -W
+case $? in
+  # 21: there are none; 15: they were there already
+  0|15|21) ;;
+  *) exit 1 ;;
+esac
+''']
+stop = "sh -c 'iscsiadm -m node --logoutall=automatic; iscsiadm -m node --logoutall=manual'"
+needs = ["early", "iscsid"]
+wants = ["network"]
+after = ["iscsiuio"]

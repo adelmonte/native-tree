@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=python-desimodel
+pkgver=0.19.3
+pkgrel=1
+pkgdesc="Information about DESI hardware designs in machine readable formats"
+arch=(any)
+url="https://github.com/desihub/desispec"
+license=(BSD)
+depends=(
+  python-setuptools
+  python-requests
+  python-astropy
+  python-healpy
+  python-desiutil
+  python-scipy
+  python-pyyaml
+  python-numpy
+)
+source=("desimodel-$pkgver::https://github.com/desihub/desimodel/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('7f5e62171121bfc3a8a578fa6979b16d356cee3ed5ca8c90176f5e41df54beb3')
+
+prepare() {
+  cd "desimodel-$pkgver"
+  sed -e "s/^setup_keywords\\['use_2to3'\\]/#setup_keywords['use_2to3']/g" -i setup.py
+}
+
+build() {
+  cd "desimodel-$pkgver"
+  python setup.py build
+}
+
+package() {
+  cd "desimodel-$pkgver"
+  install -d "$pkgdir/usr"
+  install -d "$pkgdir/usr/share/licenses/python-desimodel"
+  install -Dm644 LICENSE.rst "$pkgdir/usr/share/licenses/python-desimodel/LICENSE.rst"
+  python setup.py install --root="$pkgdir"
+}

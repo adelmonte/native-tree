@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=python-reproject
+pkgver=0.21.0
+pkgrel=1
+pkgdesc="Reproject astronomical images"
+arch=(x86_64)
+url="https://reproject.readthedocs.io"
+license=('BSD 3-Clause')
+depends=(
+  python
+  python-dask
+  python-dask-image
+  python-zarr
+  python-fsspec
+  python-pillow
+  python-pyavm
+  python-numpy
+  python-astropy
+  python-astropy-healpix
+  python-scipy
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/r/reproject/reproject-$pkgver.tar.gz")
+sha256sums=('01ede715a1993c29431f52ff74189ef30f5e7b2e8b4dc88c1b002145a971dc1c')
+
+build() {
+  cd reproject-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd reproject-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

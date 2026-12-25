@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=antigravitaattori
+pkgver=0.0.3
+pkgrel=1
+pkgdesc="a multiplayer flying saucer racing game"
+arch=(x86_64)
+url="https://github.com/callaa/antigravitaattori"
+license=(GPL-2.0-only)
+depends=(libpng sdl12-compat libgl glu openal freealut)
+source=(
+  "https://github.com/callaa/antigravitaattori/archive/master.zip"
+  "antigrav.desktop"
+)
+sha256sums=(
+  'febe234468e160ecde158234d0dd1b7eed2a5ef3afbbdd139b2b0a1e6e11a422'
+  'd991a9ec51ef30c6234f91e6dff6f9cbf81b0cf1c2b66b5c2f1cfe6b3c315fbc'
+)
+
+prepare() {
+  cd antigravitaattori-master
+  sed -i 's/printf(help_msg);/printf("%s", help_msg);/' src/main.cpp
+}
+
+build() {
+  cd antigravitaattori-master
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd antigravitaattori-master
+  make exec_prefix="$pkgdir/usr" prefix="$pkgdir/usr" install
+  install -Dm644 "$srcdir/antigrav.desktop" "$pkgdir/usr/share/applications/antigrav.desktop"
+}

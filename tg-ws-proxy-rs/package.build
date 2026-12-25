@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=tg-ws-proxy-rs
+pkgver=2.3.3
+pkgrel=1
+pkgdesc="Telegram MTProto WebSocket Bridge Proxy in Rust"
+arch=(x86_64)
+url="https://github.com/valnesfjord/tg-ws-proxy-rs"
+license=(MIT)
+depends=(gcc-libs glibc)
+makedepends=(cargo git perl)
+provides=(tg-ws-proxy)
+conflicts=(tg-ws-proxy tg-ws-proxy-bin tg-ws-proxy-cli tg-ws-proxy-git)
+options=('!lto')
+source=("git+https://github.com/valnesfjord/tg-ws-proxy-rs.git#commit=0bc30c19c118e8aec17bd0ff6d830e5afdda0e71")
+sha256sums=('SKIP')
+
+prepare() {
+  cd tg-ws-proxy-rs
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd tg-ws-proxy-rs
+  export CC=gcc
+  export AR=ar
+  rm -rf target/
+  cargo build --frozen --release --target x86_64-unknown-linux-gnu
+}
+
+check() {
+  cd tg-ws-proxy-rs
+  export CC=gcc
+  export AR=ar
+  cargo test --frozen --target x86_64-unknown-linux-gnu
+}
+
+package() {
+  cd tg-ws-proxy-rs
+  install -Dm755 target/x86_64-unknown-linux-gnu/release/tg-ws-proxy "$pkgdir/usr/bin/tg-ws-proxy"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/tg-ws-proxy-rs/LICENSE"
+}

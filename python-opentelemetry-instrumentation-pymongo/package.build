@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-opentelemetry-instrumentation-pymongo
+pkgver=0.67b2
+pkgrel=1
+pkgdesc="OpenTelemetry pymongo instrumentation"
+arch=(any)
+url="https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-pymongo"
+license=(Apache-2.0)
+depends=(
+  python
+  python-opentelemetry-api
+  python-opentelemetry-instrumentation
+  python-opentelemetry-semantic-conventions
+)
+makedepends=(python-build python-installer python-hatchling)
+source=("https://files.pythonhosted.org/packages/source/o/opentelemetry-instrumentation-pymongo/opentelemetry_instrumentation_pymongo-$pkgver.tar.gz")
+sha256sums=('337b20f0a4d66927c05c63522172a7881d32206c44a755e612f5fae68887abc9')
+
+build() {
+  cd opentelemetry_instrumentation_pymongo-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd opentelemetry_instrumentation_pymongo-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

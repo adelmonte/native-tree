@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytkdocs
+pkgver=0.16.5
+pkgrel=1
+pkgdesc="Load Python objects documentation"
+arch=(any)
+url="https://mkdocstrings.github.io/pytkdocs"
+license=(ISC)
+depends=('python>=3.9' 'python-astunparse>=1.6' 'python-typing_extensions>=3.7')
+makedepends=(python-pdm-backend python-build python-installer)
+optdepends=('python-docstring-parser>=0.7: numpy-style')
+source=("https://files.pythonhosted.org/packages/source/p/pytkdocs/pytkdocs-$pkgver.tar.gz")
+sha256sums=('103cdb3f0298c392bc340ae9aa7cd8685b163ae2aec65660dd0018978ddf4fa7')
+
+prepare() {
+  cd "pytkdocs-$pkgver"
+  sed -i -e '$a use_directory_urls: false' mkdocs.yml
+}
+
+build() {
+  cd "pytkdocs-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "pytkdocs-$pkgver"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-pytkdocs"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/python-pytkdocs"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

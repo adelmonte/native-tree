@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-module-cpanfile
+pkgver=1.1004
+pkgrel=1
+pkgdesc="Parse cpanfile"
+arch=(any)
+url="https://metacpan.org/dist/Module-CPANfile"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(perl)
+checkdepends=(perl-file-pushd)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/M/MI/MIYAGAWA/Module-CPANfile-$pkgver.tar.gz")
+sha256sums=('88efbe2e9a642dceaa186430fedfcf999aaf0e06f6cced28a714b8e56b514921')
+
+build() {
+  cd Module-CPANfile-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Module-CPANfile-$pkgver
+  make test
+}
+
+package() {
+  cd Module-CPANfile-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

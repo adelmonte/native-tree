@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=python-flash-attention-rocm-triton
+pkgver=2.8.3
+pkgrel=1
+pkgdesc="Fast and memory-efficient exact attention. ROCm Triton version."
+arch=(any)
+url="https://github.com/Dao-AILab/flash-attention"
+license=(BSD-3-Clause)
+depends=(python-einops python-pytorch-rocm python-triton python-tqdm)
+makedepends=(
+  ninja
+  python-build
+  python-installer
+  python-packaging
+  python-psutil
+  python-setuptools
+  python-wheel
+  git
+)
+provides=(python-flash-attention python-flash-attention-rocm)
+conflicts=(python-flash-attention)
+source=("git+https://github.com/Dao-AILab/flash-attention#tag=v$pkgver")
+sha256sums=('1be6e9eb9daa3a0294c164031fd15d026bcabadd89c5210a760f9f5f9e121ffd')
+
+build() {
+  export BUILD_TARGET=rocm
+  export FLASH_ATTENTION_TRITON_AMD_ENABLE=TRUE
+  export FLASH_ATTENTION_SKIP_CK_BUILD=TRUE
+  cd flash-attention
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export BUILD_TARGET=rocm
+  export FLASH_ATTENTION_SKIP_CK_BUILD=TRUE
+  export FLASH_ATTENTION_TRITON_AMD_ENABLE=TRUE
+  cd flash-attention
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-flash-attention-rocm-triton/LICENSE"
+  python -m installer --compile-bytecode=1 --destdir="$pkgdir" "dist/flash_attn-$pkgver-"*.whl
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-boltons
+pkgver=26.2.0
+pkgrel=1
+pkgdesc="When they're not builtins, they're boltons"
+arch=(any)
+url="https://github.com/mahmoud/boltons"
+license=(BSD-3-Clause)
+depends=(python)
+makedepends=(python-build python-installer python-flit-core)
+source=("https://files.pythonhosted.org/packages/source/b/boltons/boltons-$pkgver.tar.gz")
+sha256sums=('d39cfd15c1a1c3bd4d705c82252fa9edb8e4f5e8cc039f8e39afac7b1b47e92c')
+
+build() {
+  cd boltons-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd boltons-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-biosig
+pkgver=3.9.7
+pkgrel=1
+pkgdesc="Python module for reading and writing routines for different biosignal data formats"
+arch=(x86_64)
+url="http://biosig.sourceforge.net/"
+license=(GPL)
+depends=(libbiosig python-numpy)
+makedepends=(python-setuptools)
+source=("https://sourceforge.net/projects/biosig/files/BioSig%20for%20C_C%2B%2B/src/biosig-$pkgver.src.tar.xz")
+sha256sums=('b71fa7b8a7cc4c7d2a0ea16d47042a4a66ba43698c744a3b71a69d6fcf1ccfa4')
+
+build() {
+  cd "biosig-$pkgver"
+  ./configure
+  cd biosig4c++/python
+  python setup.py build
+}
+
+package() {
+  cd "biosig-$pkgver/biosig4c++/python"
+  python setup.py install --root="$pkgdir/" --optimize=1 --skip-build
+}

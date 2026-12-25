@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-stsci.image
+pkgver=2.3.11
+pkgrel=1
+pkgdesc="Image array manipulation functions"
+arch=(x86_64)
+url="https://github.com/spacetelescope/stsci.image"
+license=(BSD-3-Clause)
+depends=('python-numpy>=1.14' python-scipy)
+makedepends=(python-setuptools-scm python-build python-installer python-numpy)
+optdepends=('python-stsci.image-doc: Documentation for STScI Image')
+source=("https://files.pythonhosted.org/packages/source/s/stsci_image/stsci_image-$pkgver.tar.gz")
+sha256sums=('0ba4b843a092bb9983c148a3d96d83bacac1b2996f4dc38193b73a98f0dd7873')
+
+build() {
+  cd "stsci_image-$pkgver"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd "stsci_image-$pkgver"
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/python-stsci.image"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

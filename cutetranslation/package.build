@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=cutetranslation
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="Linux 系统上基于 X11 的一款取词翻译软件,帮助用户翻译多种语言的文字。"
+arch=(x86_64)
+url="https://github.com/jiangzc/CuteTranslation"
+license=(GPL3)
+depends=(tidy nodejs qt5-multimedia gnome-screenshot qt5-declarative libxtst)
+makedepends=(git xcb-util qt5-base qt5-x11extras)
+source=(
+  "https://github.com/jiangzc/CuteTranslation/archive/v$pkgver.tar.gz"
+  "cutetranslation.desktop"
+)
+sha256sums=(
+  'e81606e0c77c4ccd79ac860c04473ad554359de0aa521ad9657e3e61ea99e458'
+  'b3da6cc5bfc33ec394a33e24eb1899ebad5725632ded6a8be8376fd4b511bab3'
+)
+
+build() {
+  cd "CuteTranslation-$pkgver"
+  mkdir -p build
+  cd build
+  qmake ../
+  make
+}
+
+package() {
+  cd "CuteTranslation-$pkgver"
+  cp ./build/CuteTranslation ./template
+  install -Dm644 ./template/CuteTranslation.svg "$pkgdir/usr/share/icons/CuteTranslation.svg"
+  install -Dm644 "$srcdir/cutetranslation.desktop" "$pkgdir/usr/share/applications/cutetranslation.desktop"
+  install -Dm755 ./template/* -t "$pkgdir/opt/CuteTranslation"
+}

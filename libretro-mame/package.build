@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=libretro-mame
+pkgver=20261009.123435.g5f5a07748ce5
+pkgrel=1
+arch=(x86_64)
+pkgdesc='MAME Arcade core'
+url=https://github.com/libretro/mame
+license=(custom)
+groups=(libretro)
+depends=(
+  alsa-lib
+  glibc
+  libretro-core-info
+  libgl
+  zlib
+)
+makedepends=(
+  git
+  libglvnd
+  python
+)
+source=(libretro-mame::git+https://github.com/libretro/mame.git#commit=${pkgver##*.g})
+b2sums=('812349e2e451e6888178bdc31037b5eafa2ac4ede26b7c565bd785573e5bd42c4791b1ecb9abdf62abf262431a6e5f46a5b58701fb110b7b11f0e01fb4207fde')
+
+build() {
+  cd libretro-mame
+  make PTR64=1 -f Makefile.libretro
+}
+
+package() {
+  install -Dm 644 libretro-mame/mame_libretro.so -t "${pkgdir}"/usr/lib/libretro/
+  install -Dm 644 libretro-mame/docs/LICENSE -t "${pkgdir}"/usr/share/licenses/libretro-mame/
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-ase
+pkgver=3.30.0
+pkgrel=1
+pkgdesc="Atomic Simulation Environment"
+arch=(any)
+url="https://ase-lib.org/"
+license=(LGPL-2.1-or-later)
+depends=(python python-numpy python-scipy python-matplotlib)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/a/ase/ase-$pkgver.tar.gz")
+sha256sums=('59e1b1e5aa208775a6eb845d4d163450015fa7390851f3e7b73dee020cd830ff')
+
+build() {
+  cd ase-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd ase-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 COPYING COPYING.LESSER LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

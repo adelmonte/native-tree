@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=perl-archive-any-create
+pkgver=0.03
+pkgrel=1
+pkgdesc="Abstract API to create archives (tar.gz and zip)"
+arch=(any)
+url="https://metacpan.org/dist/Archive-Any-Create"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(perl perl-archive-zip perl-exception-class perl-universal-require)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/M/MI/MIYAGAWA/Archive-Any-Create-$pkgver.tar.gz")
+sha256sums=('bdd18e6427559e489041c6e3d71cf91ff5b53d294264c232b1c58773c0f3c678')
+
+build() {
+  cd Archive-Any-Create-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Archive-Any-Create-$pkgver
+  make test
+}
+
+package() {
+  cd Archive-Any-Create-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

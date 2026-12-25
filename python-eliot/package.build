@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-eliot
+pkgver=1.19.1
+pkgrel=1
+pkgdesc="The logging system that tells you why it happened"
+arch=(any)
+url="https://github.com/itamarst/eliot"
+license=(Apache-2.0)
+depends=(python python-zope-interface python-pyrsistent python-boltons)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+  python-setuptools-scm
+)
+source=("https://files.pythonhosted.org/packages/source/e/eliot/eliot-$pkgver.tar.gz")
+sha256sums=('54e274cb05b497455053f054680e749d34bb8e6c640ec7e6d5ac8d6ee7ceea02')
+
+build() {
+  cd eliot-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd eliot-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

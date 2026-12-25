@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=frzr
+pkgver=0.18.1
+pkgrel=1
+pkgdesc="A deployment and update system for read-only btrfs subvolume based operating systems"
+arch=(any)
+url="https://github.com/chimeraos/frzr"
+license=(MIT)
+depends=(btrfs-progs parted libnewt dosfstools jq util-linux expect oras pv)
+source=("frzr-$pkgver.tar.gz::https://github.com/chimeraos/frzr/archive/$pkgver.tar.gz")
+sha256sums=('377d8b3f08aa5567add4588ae849628ec54b76099463bca8cd76febe7c31b357')
+
+package() {
+  install -d "$pkgdir/usr/bin"
+  install -d "$pkgdir/etc/systemd/system"
+  install -Dm755 "$srcdir/frzr-$pkgver/frzr-bootstrap" "$pkgdir/usr/bin"
+  install -Dm755 "$srcdir/frzr-$pkgver/frzr-deploy" "$pkgdir/usr/bin"
+  install -Dm755 "$srcdir/frzr-$pkgver/__frzr-deploy" "$pkgdir/usr/bin"
+  install -Dm755 "$srcdir/frzr-$pkgver/frzr-release" "$pkgdir/usr/bin"
+  install -Dm755 "$srcdir/frzr-$pkgver/frzr-unlock" "$pkgdir/usr/bin"
+  install -Dm755 "$srcdir/frzr-$pkgver/frzr-tweaks" "$pkgdir/usr/bin"
+  install -Dm644 "$srcdir/frzr-$pkgver/frzr-autoupdate.service" "$pkgdir/etc/systemd/system"
+  install -Dm644 "$srcdir/frzr-$pkgver/frzr-autoupdate.timer" "$pkgdir/etc/systemd/system"
+}

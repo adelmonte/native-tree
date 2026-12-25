@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=vengi-voxel
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="voxel editor with animation and scripting support"
+arch=(x86_64)
+url="https://vengi-voxel.github.io/vengi/"
+license=(MIT)
+depends=(sdl2 lua)
+makedepends=(git make cmake)
+source=("git+https://github.com/vengi-voxel/vengi.git#commit=e8d09475e1488f23e54831575a49c458e8cf3a63")
+sha256sums=('SKIP')
+
+build() {
+  cd vengi
+  mkdir -p build
+  cmake -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=RelWithDebInfo -DUSE_SANITIZERS=OFF
+  cmake --build build
+}
+
+package() {
+  cd vengi/build
+  make DESTDIR="$pkgdir" install
+}

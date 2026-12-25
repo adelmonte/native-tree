@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-loop
+pkgver=1.0.13
+pkgrel=1
+pkgdesc="Pytest plugin for looping test execution."
+arch=(any)
+url="https://github.com/anogowski/pytest-loop"
+license=(MPL-2.0)
+depends=('python>=3.7' 'python-pytest>=6')
+makedepends=(
+  python-hatchling
+  python-versioningit
+  python-wheel
+  python-build
+  python-installer
+)
+source=("https://files.pythonhosted.org/packages/source/p/pytest_loop/pytest_loop-$pkgver.tar.gz")
+sha256sums=('be396c0293c4a23e9c96b99f696ad0afd6ae5e4b23d4ca0724eda0660530e5a0')
+
+build() {
+  cd "pytest_loop-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "pytest_loop-$pkgver"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-pytest-loop"
+  install -Dm644 README.rst -t "$pkgdir/usr/share/doc/python-pytest-loop"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

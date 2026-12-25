@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=pipeswitchd
+pkgver=1.0.2
+pkgrel=1
+pkgdesc="Daemon for PipeWire that automatically links audio inputs and outputs based on regular expressions, similar to patchbay."
+arch=(any)
+url="https://github.com/Teascade/pipeswitch"
+license=(GPL3)
+depends=(pipewire)
+makedepends=(git rust)
+source=("pipeswitchd::git+https://github.com/Teascade/pipeswitch.git#commit=22706145d3d3c2088974a99da283aa4a031ad2f1")
+sha512sums=('SKIP')
+
+prepare() {
+  cd pipeswitchd
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd pipeswitchd
+  cargo build --offline --release
+}
+
+package() {
+  cd pipeswitchd
+  install -Dm755 "$srcdir/pipeswitchd/target/release/pipeswitchd" "$pkgdir/usr/bin/pipeswitchd"
+}

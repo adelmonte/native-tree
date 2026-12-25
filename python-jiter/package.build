@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=python-jiter
+pkgver=0.21.0
+pkgrel=1
+pkgdesc="Fast iterable JSON parser"
+arch=(x86_64)
+url="https://pydantic.dev/docs/jiter/"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer rust)
+source=("https://files.pythonhosted.org/packages/source/j/jiter/jiter-$pkgver.tar.gz")
+sha256sums=('7c16b3907517644790b72a5c1616096caf355a018ef4431273b15493ce0b1eb8')
+
+prepare() {
+  cd jiter-$pkgver
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd jiter-$pkgver
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd jiter-$pkgver
+  cargo test --locked --offline
+}
+
+package() {
+  cd jiter-$pkgver
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

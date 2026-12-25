@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=perl-anyevent-snmp
+pkgver=6.02
+pkgrel=1
+pkgdesc="Adaptor to integrate Net::SNMP into AnyEvent"
+arch=(any)
+url="http://search.cpan.org/perldoc?AnyEvent::SNMP"
+license=(PerlArtistic)
+depends=(perl-net-snmp perl-anyevent)
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/M/ML/MLEHMANN/AnyEvent-SNMP-$pkgver.tar.gz")
+sha256sums=('30059ddaf5024c1046e129e4d1321145e2d4c4ee49ab945ea781b9b98b251aa7')
+
+build() {
+  cd "AnyEvent-SNMP-$pkgver"
+  PERL_MM_USE_DEFAULT=1 perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+package() {
+  cd "AnyEvent-SNMP-$pkgver"
+  make install DESTDIR="$pkgdir/"
+  find "$pkgdir" -name perllocal.pod -delete
+  find "$pkgdir" -name .packlist -delete
+}

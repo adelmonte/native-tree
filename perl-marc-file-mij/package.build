@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgname=perl-marc-file-mij
+pkgver=0.04
+pkgrel=1
+pkgdesc="Read newline-delimited marc-in-json files"
+arch=(any)
+url="https://metacpan.org/release/MARC-File-MiJ"
+license=(PerlArtistic GPL)
+depends=('perl-json>=0' 'perl-marc-record>=0' 'perl-ex-monkeypatched>=0')
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/G/GM/GMCHARLT/MARC-File-MiJ-$pkgver.tar.gz")
+sha512sums=('53f4379c4b0886d7208c3b844e762affa0d18f8f292c12be3f8b24ebb1eb3858afa5434df5dc6552762b025b64791f978273ca05f537b1202d90d279a18e67e1')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/MARC-File-MiJ-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "MARC-File-MiJ-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "MARC-File-MiJ-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

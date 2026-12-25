@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=chroma
+pkgver=1.20
+pkgrel=1
+pkgdesc="Abstract puzzle game."
+arch=(x86_64)
+url="http://www.level7.org.uk/chroma/"
+license=(GPL)
+depends=(sdl_image ncurses freetype2)
+makedepends=(make gettext)
+source=(
+  "http://www.level7.org.uk/chroma/download/chroma-$pkgver.tar.bz2"
+  "chroma.desktop"
+)
+sha256sums=(
+  'bb38c17ffa3f25e64ad6db1f441fc91b509e8d718fa78c9de8abbbc91021160a'
+  '452bdaa4a65a15abb94c196bc40a16559e1cc9fe71f7f36b082489ab2c8987b5'
+)
+
+build() {
+  cd "chroma-$pkgver"
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd "chroma-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -Dm644 ../chroma.desktop "$pkgdir/usr/share/applications/chroma.desktop"
+}

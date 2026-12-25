@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=slime
+pkgver=2.32
+pkgrel=1
+pkgdesc="The Superior Lisp Interaction Mode for Emacs"
+arch=(any)
+url="http://common-lisp.net/project/slime"
+license=(GPL)
+depends=(emacs awk)
+makedepends=(texinfo texlive-core)
+optdepends=(
+  'awk: for recreating the documentation'
+  'texlive-core: for recreating the documentation'
+)
+source=("slime-$pkgver.tar.gz::https://github.com/slime/slime/archive/v$pkgver.tar.gz")
+sha256sums=('530f0780e62b517cb60f519416e08a7a5d46b370a2b0cf718f39e0cb580ce382')
+
+build() {
+  cd "slime-$pkgver"
+  make
+}
+
+package() {
+  cd "slime-$pkgver"
+  install -d "$pkgdir/usr/share/emacs/site-lisp/slime"
+  cp -r * "$pkgdir/usr/share/emacs/site-lisp/slime"
+  install -d "$pkgdir/usr/share/common-lisp/systems"
+  ln -s /usr/share/emacs/site-lisp/slime/swank.asd "$pkgdir/usr/share/common-lisp/systems/"
+  install -Dm644 README.md "$pkgdir/usr/share/licenses/slime/public_domain.txt"
+  cd doc
+  make infodir="$pkgdir/usr/share/info" install
+  rm "$pkgdir/usr/share/info/dir"
+  install -Dm644 slime-refcard.pdf "$pkgdir/usr/share/doc/slime/slime-refcard.pdf"
+}

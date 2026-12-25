@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-dask-sphinx-theme
+pkgver=4.0.0
+pkgrel=1
+pkgdesc="Sphinx theme for Dask documentation"
+arch=(any)
+url="https://github.com/dask/dask-sphinx-theme"
+license=(BSD-3-Clause)
+depends=(python-yaml python-numpydoc python-jsonschema python-sphinx-book-theme)
+makedepends=(python-hatchling python-hatch-vcs python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/d/dask_sphinx_theme/dask_sphinx_theme-$pkgver.tar.gz")
+sha256sums=('59594fba7b628372743a447bc5250495209c299d7bd9d29a018ab6f76f5ac9f2')
+
+build() {
+  cd "dask_sphinx_theme-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "dask_sphinx_theme-$pkgver"
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/python-dask-sphinx-theme"
+  install -Dm644 README.rst -t "$pkgdir/usr/share/doc/python-dask-sphinx-theme"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

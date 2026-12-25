@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-chirpstack-api
+pkgver=4.15.0
+pkgrel=1
+pkgdesc="ChirpStack gRPC API message and service wrappers for Python"
+arch=(any)
+url="https://pypi.org/project/chirpstack-api/"
+license=(MIT)
+depends=(python python-grpcio python-google-api-core)
+makedepends=(
+  python-build
+  python-installer
+  python-wheel
+  python-setuptools
+  python-grpcio-tools
+)
+source=("https://github.com/chirpstack/chirpstack/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('01d44c370dae3c0dd9ea41c7bfa1113739d6e2ff9e679e4df01a24ad22e5f771')
+
+build() {
+  cd "chirpstack-$pkgver/api/python"
+  sed 's/PROTOC_ARGS :=/PROTOC_ARGS := --experimental_editions/' -i Makefile
+  make pre-build common gw api integration stream
+  cd src
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "chirpstack-$pkgver/api/python/src"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

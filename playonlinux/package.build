@@ -1,0 +1,58 @@
+# Maintainer: adelmonte
+
+pkgname=playonlinux
+pkgver=4.4.r56.gfde00fe
+pkgrel=1
+pkgdesc="GUI for managing Windows programs under linux"
+arch=(x86_64)
+url="https://www.playonlinux.com/"
+license=(GPL)
+depends=(
+  wine
+  imagemagick
+  xterm
+  python-wxpython
+  cabextract
+  unzip
+  mesa-utils
+  gnupg
+  icoutils
+  xdg-user-dirs
+  libxmu
+  netcat
+  wget
+  p7zip
+  jq
+  perl
+  python-natsort
+  which
+  python-standard-pipes
+)
+makedepends=(git)
+options=('!strip')
+source=(
+  "playonlinux4::git+https://github.com/PlayOnLinux/POL-POM-4.git#commit=fde00fecf468ac05c54a14a85065a954b284f14d"
+  "PlayOnLinuxUrlHandler.desktop"
+)
+sha256sums=('SKIP' '38164fae73e7cc458a40d8a4ba640b69780e19d27dee9550cc093e85879bd8d4')
+
+package() {
+  cd playonlinux4
+  install -d "$pkgdir/usr/share/playonlinux4"
+  install -d "$pkgdir/usr/bin"
+  cp -r "$srcdir/playonlinux4/" "$pkgdir/usr/share/"
+  rm -rf "$pkgdir/usr/share/playonlinux4/.git"
+  echo '#!/bin/bash' > "$pkgdir/usr/bin/playonlinux4"
+  echo '/usr/share/playonlinux4/playonlinux "$@"' >> "$pkgdir/usr/bin/playonlinux4"
+  chmod +x "$pkgdir/usr/bin/playonlinux4"
+  sed -i s/wxversion.ensureMinimal/wxversion.select/g "$pkgdir/usr/share/playonlinux4/python/mainwindow.py"
+  install -Dm644 "$srcdir/playonlinux4/etc/PlayOnLinux.desktop" \
+    "$pkgdir/usr/share/applications/playonlinux4.desktop"
+  sed -i 's/ %F//g' "$pkgdir/usr/share/applications/playonlinux4.desktop"
+  sed -i s/playonlinux/playonlinux4/g "$pkgdir/usr/share/applications/playonlinux4.desktop"
+  sed -i 's/PlayOnLinux/PlayOnLinux 4/g' "$pkgdir/usr/share/applications/playonlinux4.desktop"
+  for size in 16 22 32; do
+    install -Dm644 "$srcdir/playonlinux4/etc/playonlinux$size.png" \
+      "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/playonlinux4.png"
+  done
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=bstring
+pkgver=1.1.1
+pkgrel=1
+pkgdesc="Better String Library"
+arch=(x86_64)
+url="https://mike.steinert.ca/bstring"
+license=(BSD-3-Clause)
+depends=(glibc)
+makedepends=(meson)
+source=("https://github.com/msteinert/bstring/releases/download/v$pkgver/bstring-$pkgver.tar.xz")
+sha256sums=('caaa9770c763dfc31a34e86d4afe50a9d3b3e6c43f9b410fa4f3130192ea47f1')
+
+build() {
+  cd "bstring-$pkgver"
+  meson setup -Dprefix=/usr build
+  meson compile -C build
+}
+
+package() {
+  cd "bstring-$pkgver"
+  install -d "$pkgdir/usr/"{include,lib/pkgconfig,share/licenses/bstring}
+  install -Dm644 "./build/bstring/libbstring.so.$pkgver" -t "$pkgdir/usr/lib/"
+  ln -s "libbstring.so.$pkgver" "$pkgdir/usr/lib/libbstring.so"
+  ln -s "libbstring.so.$pkgver" "$pkgdir/usr/lib/libbstring.so.1"
+  ln -s "libbstring.so.$pkgver" "$pkgdir/usr/lib/libbstring.so.1.1"
+  install -Dm644 ./bstring/{bstraux,bstrlib}.h -t "$pkgdir/usr/include/"
+  install -Dm644 ./build/meson-private/bstring.pc -t "$pkgdir/usr/lib/pkgconfig/"
+  install -Dm644 ./COPYING -t "$pkgdir/usr/share/licenses/bstring/"
+}

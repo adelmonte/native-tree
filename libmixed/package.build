@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=libmixed
+pkgver=2.3.1
+pkgrel=1
+pkgdesc="A real-time audio processing library"
+arch=(x86_64)
+url="https://github.com/shirakumo/libmixed"
+license=(zlib BSD)
+choices=('doc: its documentation')
+makedepends=($(pick doc gtk-doc))
+options=(staticlibs)
+source=("https://github.com/Shirakumo/libmixed/archive/$pkgver.tar.gz")
+sha256sums=('f74bafe105cda8ebd1d33a599b0d135d8333eb4e2ee284ff62512e66aaaa2ee1')
+
+prepare() {
+  mkdir -p "libmixed-$pkgver/build/"
+}
+
+build() {
+  cmake -S libmixed -B "libmixed-$pkgver/build" -DBUILD_EXAMPLES=OFF $(pick doc -DBUILD_DOCS=ON -DBUILD_DOCS=OFF)
+  cmake --build "libmixed-$pkgver/build"
+}
+
+check() {
+  cmake --build "libmixed-$pkgver/build" -t run_tests
+}
+
+package() {
+  cmake --install "libmixed-$pkgver/build" --prefix "$pkgdir/"
+}

@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=sngrep
+pkgver=1.10.1
+pkgrel=1
+pkgdesc="A tool for displaying SIP call message flows from a terminal"
+arch=(x86_64)
+url="https://github.com/irontec/sngrep"
+license=(GPL)
+choices=("+pcre: Perl's regular expressions")
+depends=(ncurses libpcap $(pick pcre pcre) gnutls)
+makedepends=(git sed)
+source=("sngrep::git+https://github.com/irontec/sngrep.git#commit=76b19854eea88bb0ca6df64f33fe8bec08130e6f")
+sha256sums=('SKIP')
+
+build() {
+  cd sngrep
+  ./bootstrap.sh
+  ./configure --enable-unicode --enable-eep --with-gnutls $(pick pcre --with-pcre --without-pcre) --enable-ipv6 --prefix=/usr
+  make
+}
+
+package() {
+  cd sngrep
+  make DESTDIR="$pkgdir/" install
+}

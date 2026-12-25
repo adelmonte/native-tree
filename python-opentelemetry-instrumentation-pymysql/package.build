@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-opentelemetry-instrumentation-pymysql
+pkgver=0.67b2
+pkgrel=1
+pkgdesc="OpenTelemetry PyMySQL instrumentation"
+arch=(any)
+url="https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-pymysql"
+license=(Apache-2.0)
+depends=(
+  python
+  python-opentelemetry-api
+  python-opentelemetry-instrumentation-dbapi
+  python-opentelemetry-instrumentation
+)
+makedepends=(python-build python-installer python-hatchling)
+source=("https://files.pythonhosted.org/packages/source/o/opentelemetry-instrumentation-pymysql/opentelemetry_instrumentation_pymysql-$pkgver.tar.gz")
+sha256sums=('68de40db87351ae153fe2b48c0301bfff83a0f27dff3fbf2840c3b8b6503031e')
+
+build() {
+  cd opentelemetry_instrumentation_pymysql-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd opentelemetry_instrumentation_pymysql-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

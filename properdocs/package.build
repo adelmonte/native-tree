@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=properdocs
+pkgver=1.6.7
+pkgrel=1
+pkgdesc="Project documentation with Markdown."
+arch=(any)
+url="https://properdocs.org"
+license=(BSD-2-Clause)
+depends=(
+  'python>=3.9'
+  'python-click>=7.0'
+  'python-jinja>=2.11.1'
+  'python-markupsafe>=2.0.1'
+  'python-markdown>=3.3.6'
+  'python-yaml>=5.1'
+  'python-watchdog>=2.0'
+  'python-ghp-import>=1.0'
+  'python-pyyaml-env-tag>=0.1'
+  'python-packaging>=20.5'
+  'python-pathspec>=0.11.1'
+  'python-platformdirs>=2.2.0'
+)
+makedepends=(python-hatchling python-build python-installer)
+optdepends=(
+  'python-babel: i18n support'
+  'python-properdocs-doc: Documentation for ProperDocs'
+)
+source=("https://files.pythonhosted.org/packages/source/p/properdocs/properdocs-$pkgver.tar.gz")
+sha256sums=('adc7b16e562890af0e098a7e5b02e3a81c20894a87d6a28d345c9300de73c26e')
+
+build() {
+  cd "properdocs-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "properdocs-$pkgver"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/properdocs"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/properdocs"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

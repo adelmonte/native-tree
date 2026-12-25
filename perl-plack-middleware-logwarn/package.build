@@ -1,0 +1,55 @@
+# Maintainer: adelmonte
+
+pkgname=perl-plack-middleware-logwarn
+pkgver=0.001002
+pkgrel=1
+pkgdesc="converts to warns to log messages"
+arch=(any)
+url="https://metacpan.org/release/Plack-Middleware-LogWarn"
+license=(PerlArtistic GPL)
+depends=('perl-plack>=0.9979')
+checkdepends=('perl-test-deep>=0.108')
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/M/MA/MAESTRO/Plack-Middleware-LogWarn-$pkgver.tar.gz")
+sha512sums=('c49ceeb9acb3dc5663f0f91a607dd0f0cc81b19372216717afc3609004d6173106bbb95c8fc7ccbf010a277265cb85657e663924b562c227cd28fae306f8b845')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Plack-Middleware-LogWarn-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Plack-Middleware-LogWarn-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "Plack-Middleware-LogWarn-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=kate-indexview-plugin
+pkgver=0.9.5
+pkgrel=1
+pkgdesc="A fork from Kate's SymbolViewer plugin with a couple of modifications"
+arch=(x86_64)
+url="https://github.com/loh-tar/KatePlugin-IndexView"
+license=(LGPL-2.0-or-later)
+depends=('kate>=24.02.0')
+makedepends=(cmake extra-cmake-modules)
+source=("kate-indexview-plugin-$pkgver.tar.gz::https://github.com/loh-tar/KatePlugin-IndexView/archive/v$pkgver.tar.gz")
+sha256sums=('f1b0056a9a059c1bef2ffbdda139062650b82f0b5048179fa272d398eb787dae')
+
+build() {
+  if [[ -d "$srcdir/build" ]]; then
+    rm -rf "$srcdir/build"
+  fi
+  mkdir -p "$srcdir/build"
+  cd "$srcdir/build"
+  cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DKDE_INSTALL_USE_QT_SYS_PATHS=ON \
+    "../KatePlugin-IndexView-$pkgver/"
+  make
+}
+
+package() {
+  cd build
+  make DESTDIR="$pkgdir" install
+}

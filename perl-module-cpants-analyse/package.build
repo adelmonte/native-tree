@@ -1,0 +1,72 @@
+# Maintainer: adelmonte
+
+pkgname=perl-module-cpants-analyse
+pkgver=1.03
+pkgrel=1
+pkgdesc="Generate Kwalitee ratings for a distribution"
+arch=(any)
+url="https://metacpan.org/release/Module-CPANTS-Analyse"
+license=(Artistic-1.0-Perl GPL-1.0-or-later)
+depends=(
+  'perl-archive-any-lite>=0.06'
+  'perl-array-diff>=0.04'
+  'perl-cpan-distnameinfo>=0.06'
+  'perl-class-accessor>=0.19'
+  'perl-data-binary>=0'
+  'perl-file-find-object>=0.2.1'
+  'perl-module-find>=0'
+  'perl-perl-prereqscanner-notquitelite>=0.9901'
+  'perl-software-license>=0.103012'
+  'perl>=5.8.1'
+)
+checkdepends=(
+  'perl-test-failwarnings>=0'
+  perl-extutils-makemaker-cpanfile
+  perl-algorithm-diff
+  perl-class-xsaccessor
+  perl-parse-distname
+)
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/I/IS/ISHIGAKI/Module-CPANTS-Analyse-$pkgver.tar.gz")
+sha512sums=('7ccb421c8a25f22e3e6bc686b243604e8de54b292fd80e014ae631e498654e88d7ba012d34982f56b14f4cd6384579ce50bfd1a31cda06659d75caadb9ab6e2b')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "Module-CPANTS-Analyse-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Module-CPANTS-Analyse-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "Module-CPANTS-Analyse-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

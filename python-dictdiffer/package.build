@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=python-dictdiffer
+pkgver=0.10.0
+pkgrel=1
+pkgdesc="Dictdiffer is a library that helps you to diff and patch dictionaries"
+arch=(any)
+url="https://github.com/inveniosoftware/dictdiffer"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer python-hatchling)
+source=("https://files.pythonhosted.org/packages/source/d/dictdiffer/dictdiffer-$pkgver.tar.gz")
+sha256sums=('0b912acf663949d73b820d3ed59362140a188ab742c94efe13c762dbd24cbbd3')
+
+build() {
+  cd dictdiffer-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd dictdiffer-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

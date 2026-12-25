@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-gvar
+pkgver=13.1.11
+pkgrel=1
+pkgdesc="Utilities for manipulating correlated Gaussian random variables"
+arch=(x86_64)
+url="https://github.com/gplepage/gvar"
+license=(GPL-3.0+)
+depends=(python python-numpy python-scipy python-mpmath)
+makedepends=(python-build python-installer python-setuptools python-wheel cython)
+source=("https://files.pythonhosted.org/packages/source/g/gvar/gvar-$pkgver.tar.gz")
+sha256sums=('287737c0786b3c440c9d0d62ab9bd0f1d6764cd7845a8f90489708892b8e6018')
+
+build() {
+  cd gvar-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd gvar-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

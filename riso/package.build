@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=riso
+pkgver=0.8.1
+pkgrel=1
+pkgdesc="Modular ricing framework: renders themes into the files a desktop reads"
+arch=(x86_64)
+url="https://github.com/eldios/riso"
+license=(MIT)
+depends=(git curl)
+makedepends=(cargo)
+optdepends=('mpvpaper: video wallpapers outside Omarchy')
+source=("riso::git+https://github.com/eldios/riso.git#commit=601b54688f1f4c829952cbfb571358f95b94d2df")
+sha256sums=('SKIP')
+validpgpkeys=('AA6BC7743F8F9AD84BBA15C72CCBF4B71EFFDD46')
+
+prepare() {
+  cd riso
+  cargo fetch --locked
+}
+
+build() {
+  cd riso
+  cargo build --release --frozen
+}
+
+check() {
+  cd riso
+  cargo test --release --frozen
+}
+
+package() {
+  cd riso
+  install -Dm755 target/release/riso "$pkgdir/usr/bin/riso"
+  install -Dm644 docs/riso.1 "$pkgdir/usr/share/man/man1/riso.1"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/riso/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/riso/README.md"
+  install -Dm644 NOTICE "$pkgdir/usr/share/licenses/riso/NOTICE"
+}

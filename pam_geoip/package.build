@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=pam_geoip
+pkgver=2.1.1
+pkgrel=1
+pkgdesc="A Pluggable Authentication Module (PAM) for GeoIP based access"
+arch=(x86_64)
+url="https://github.com/amishmm/pam_geoip"
+license=(LGPL)
+depends=(geoip2-database libmaxminddb)
+backup=(etc/security/geoip.conf)
+source=("pam_geoip-$pkgver.tar.gz::https://github.com/amishmm/pam_geoip/archive/v$pkgver.tar.gz")
+sha256sums=('92afce7c47ab7e5ff4c4064407ad6fafe8d4aeb34cc55b1f6b7d6befd9c3395c')
+
+build() {
+  cd "pam_geoip-$pkgver"
+  make
+}
+
+package() {
+  cd "pam_geoip-$pkgver"
+  install -Dm755 pam_geoip.so "$pkgdir/usr/lib/security/pam_geoip.so"
+  install -Dm644 geoip.conf "$pkgdir/etc/security/geoip.conf"
+  install -Dm644 geoip.conf.5 "$pkgdir/usr/share/man/man5/geoip.conf.5"
+  install -Dm644 pam_geoip.8 "$pkgdir/usr/share/man/man8/pam_geoip.8"
+}

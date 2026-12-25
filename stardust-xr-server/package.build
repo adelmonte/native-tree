@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=stardust-xr-server
+pkgver=0.51.1
+pkgrel=1
+pkgdesc="Usable Linux display server that reinvents human-computer interaction for all kinds of XR"
+arch=(x86_64)
+url="https://github.com/StardustXR/server"
+license=(GPL-2.0-only)
+depends=(libglvnd-glx vulkan-icd-loader mesa libx11 fontconfig libxkbcommon)
+makedepends=(git cargo cmake pkg-config)
+provides=(stardust-server)
+options=('!lto' '!strip')
+source=("git+https://github.com/StardustXR/server.git#commit=7d4373a298847c6fa31bdfba0392f2605a5b969f")
+sha256sums=('SKIP')
+
+prepare() {
+  cd server
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd server
+  cargo build --offline --release --target x86_64-unknown-linux-gnu
+}
+
+package() {
+  cd server
+  install -Dm755 target/x86_64-unknown-linux-gnu/release/stardust-xr-server \
+    "$pkgdir/usr/bin/stardust-xr-server"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/stardust-xr-server/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/stardust-xr-server/README.md"
+}

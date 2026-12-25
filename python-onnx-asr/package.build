@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-onnx-asr
+pkgver=0.12.0
+pkgrel=1
+pkgdesc="Lightweight Automatic Speech Recognition using ONNX models"
+arch=(x86_64)
+url="https://github.com/istupakov/onnx-asr"
+license=(MIT)
+depends=(python python-numpy onnxruntime)
+makedepends=(
+  python-hatch-vcs
+  python-hatchling
+  python-ml-dtypes
+  python-onnxscript
+  git
+  python-build
+  python-installer
+)
+source=("git+https://github.com/istupakov/onnx-asr.git#commit=b9e0ce0ae3223b3d24ce5a22a5e701a726ca35fc")
+sha256sums=('SKIP')
+
+build() {
+  cd onnx-asr
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd onnx-asr
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-watchgod
+pkgver=0.8.2
+pkgrel=1
+pkgdesc="Simple, modern file watching and code reload in python"
+arch=(any)
+url="https://github.com/samuelcolvin/watchfiles"
+license=(MIT)
+depends=(python python-anyio)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/w/watchgod/watchgod-$pkgver.tar.gz")
+sha256sums=('cb11ff66657befba94d828e3b622d5fb76f22fbda1376f355f3e6e51e97d9450')
+
+build() {
+  cd watchgod-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd watchgod-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

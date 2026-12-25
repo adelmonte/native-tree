@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=forge
+pkgver=1.0.8
+pkgrel=1
+epoch=2
+pkgdesc="High Performance Visualizations"
+arch=(x86_64)
+url="https://github.com/arrayfire/forge"
+license=(BSD)
+depends=(glfw freetype2 fontconfig glbinding)
+makedepends=(cmake graphviz git python glm boost ninja)
+options=('!buildflags')
+source=("forge-$pkgver.tar.gz::https://github.com/arrayfire/forge/archive/v$pkgver.tar.gz")
+sha512sums=('08e5eb89d80f7fa3310f0eb37481492b5c1dfff00b33c308169862d8b25cf93ad1d9c0db78667c0207a7f6f8ca4046c196bd3a987af839ea1864b49c738ee8e3')
+
+build() {
+  cmake -B build -S forge-$pkgver \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

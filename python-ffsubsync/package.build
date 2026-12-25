@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=python-ffsubsync
+pkgver=0.5.1
+pkgrel=1
+pkgdesc=""
+arch=(any)
+url="https://github.com/smacke/ffsubsync"
+license=(MIT)
+depends=(
+  python
+  python-auditok
+  python-chardet
+  python-charset-normalizer
+  python-faust-cchardet
+  python-ffmpeg-python
+  python-numpy
+  python-pysubs2
+  python-rich
+  python-srt
+  python-tqdm
+  python-typing-extensions
+  python-webrtcvad-wheels
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/f/ffsubsync/ffsubsync-$pkgver.tar.gz")
+sha256sums=('91a57724d95839f2e861758852e320789fb003c4f8c3432b3ecd928d9df65eb5')
+
+build() {
+  cd ffsubsync-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd ffsubsync-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

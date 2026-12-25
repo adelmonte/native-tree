@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=pasystray
+pkgver=0.8.2
+pkgrel=1
+pkgdesc="PulseAudio system tray (a replacement for padevchooser)"
+arch=(x86_64)
+url="https://github.com/christophgysin/pasystray"
+license=(LGPL-2.1-only)
+depends=(libpulse libnotify avahi libx11 gtk3)
+optdepends=(
+  'pulseaudio: To control a local pulseaudio instance'
+  'pavucontrol: Launch PulseAudio mixer from tray icon'
+  'paprefs: Launch PulseAudio preferences from tray icon'
+)
+source=("pasystray-$pkgver.tar.gz::https://github.com/christophgysin/pasystray/archive/$pkgver.tar.gz")
+sha512sums=('a4c2c257678c161ed2daf53249bc4acf50002cd8485ce031fe98d20540ec684011651fc0e5e66cd925131629630371a834660b0da69c53dbd14521ed268d13ef')
+
+build() {
+  cd pasystray-$pkgver
+  autoreconf -fi
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd pasystray-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

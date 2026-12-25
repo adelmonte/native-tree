@@ -1,0 +1,53 @@
+# Maintainer: adelmonte
+
+pkgname=perl-task-kensho-moduledev
+pkgver=0.41
+pkgrel=1
+pkgdesc="A Glimpse at an Enlightened Perl: Module Development"
+arch=(any)
+url="https://metacpan.org/release/ETHER/Task-Kensho-ModuleDev-0.41"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(
+  perl-code-tidyall
+  perl-cpan-uploader
+  perl-data-dumper-concise
+  perl-data-printer
+  perl-devel-confess
+  perl-devel-nytprof
+  perl-dist-zilla
+  perl-modern-perl
+  perl-module-build-tiny
+  perl-perl-critic
+  perl-pod-readme
+  perl-software-license
+  perl-tidy
+  'perl>=5.6.0'
+)
+makedepends=(perl-extutils-makemaker)
+checkdepends=(perl-extutils-makemaker perl-pathtools perl-test-simple 'perl>=5.6.0')
+optdepends=(perl-cpan-meta)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/E/ET/ETHER/Task-Kensho-ModuleDev-$pkgver.tar.gz")
+sha256sums=('319d55edbd578457410b7f8070620e94606ce09da20bbe9fb62c5b1000520e43')
+
+build() {
+  cd "Task-Kensho-ModuleDev-$pkgver"
+  unset PERL_MM_OPT PERL5LIB PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  perl Makefile.PL NO_PACKLIST=1 NO_PERLLOCAL=1
+  make
+}
+
+check() {
+  export PERL_MM_USE_DEFAULT=1
+  cd "Task-Kensho-ModuleDev-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  cd "Task-Kensho-ModuleDev-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+}

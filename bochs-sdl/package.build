@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=bochs-sdl
+pkgver=2.7
+pkgrel=1
+pkgdesc="A portable x86 PC emulation software package, including GUI debugger, with sdl support"
+arch=(x86_64)
+url="http://bochs.sourceforge.net/"
+license=(LGPL)
+choices=('+x11: run on an X server')
+depends=(gcc-libs $(pick x11 libxrandr) libxpm gtk2)
+provides=(bochs)
+conflicts=(bochs)
+source=("https://downloads.sourceforge.net/sourceforge/bochs/bochs-$pkgver.tar.gz")
+sha256sums=('a010ab1bfdc72ac5a08d2e2412cd471c0febd66af1d9349bc0d796879de5b17a')
+
+prepare() {
+  cd "bochs-$pkgver"
+  sed -i 's/2\.6\*|3\.\*)/2.6*|3.*|4.*)/' configure*
+}
+
+build() {
+  cd "bochs-$pkgver"
+  ./configure --prefix=/usr --without-wx $(pick x11 --with-x11 --without-x11) --with-x --with-term --disable-docbook \
+    --enable-cpu-level=6 --enable-fpu --enable-3dnow --enable-disasm --enable-smp --enable-x86-64 \
+    --enable-avx --enable-evex --enable-long-phy-address --enable-disasm --enable-pcidev \
+    --enable-usb --enable-debugger --with-sdl
+  sed -i 's/^LIBS = /LIBS = -lpthread/g' Makefile
+  make 1
+}
+
+package() {
+  cd "bochs-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -Dm644 .bochsrc "$pkgdir/etc/bochsrc-sample.txt"
+}

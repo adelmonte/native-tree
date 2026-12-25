@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=handlr-regex
+pkgver=0.13.0
+pkgrel=1
+pkgdesc="Powerful alternative to xdg-utils written in Rust"
+arch=(x86_64)
+url="https://github.com/Anomalocaridid/handlr-regex"
+license=(MIT)
+depends=(shared-mime-info)
+makedepends=(cargo rust)
+provides=(handlr)
+conflicts=(handlr)
+source=("handlr-regex-$pkgver.tar.gz::https://github.com/Anomalocaridid/handlr-regex/archive/v$pkgver.tar.gz")
+sha512sums=('e6188712ca11dac71e854131b1f14639974128d1a8f6b8c29d73762cdaf170277dbdb8825e00e458a9ab67c1f6c7630484d1f2a0ff1439de0beefb0291f3d706')
+
+prepare() {
+  cd handlr-regex-$pkgver
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd handlr-regex-$pkgver
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd handlr-regex-$pkgver
+  cargo test --locked --offline
+}
+
+package() {
+  cd handlr-regex-$pkgver
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,59 @@
+# Maintainer: adelmonte
+
+pkgname=perl-data-clean
+pkgver=0.508
+pkgrel=1
+pkgdesc="Clean data structure"
+arch=(any)
+url="https://metacpan.org/release/Data-Clean"
+license=(Artistic-1.0)
+depends=(
+  'perl-clone-pp>=0'
+  'perl-data-dmp>=0.242'
+  'perl-datetime>=0'
+  'perl-log-ger>=0.038'
+  'perl-string-linenumber>=0'
+  'perl-string-perlquote>=0'
+  'perl>=5.10.1'
+)
+checkdepends=('perl-test-exception>=0')
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/P/PE/PERLANCAR/Data-Clean-$pkgver.tar.gz")
+sha512sums=('3fd9896d5cc8f0d98f6bb7f2fd21d50a4954691f2b304a48de7955d0c003e7ff39194db9a136f0a013d78d7b993afbe6f0bb504c0da13c70f8a0587f8592658b')
+
+build() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "$srcdir/Data-Clean-$pkgver"
+  perl Makefile.PL
+  make
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Data-Clean-$pkgver"
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=.
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=.
+  cd "Data-Clean-$pkgver"
+  make install
+  find "$pkgdir" \( -name .packlist -o -name perllocal.pod \) -delete
+}

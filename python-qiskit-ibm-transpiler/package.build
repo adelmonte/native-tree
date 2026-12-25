@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-qiskit-ibm-transpiler
+pkgver=0.19.0
+pkgrel=1
+pkgdesc="A library to use the Qiskit Transpiler Service and the AI-powered transpiler passes"
+arch=(x86_64)
+url="https://github.com/Qiskit/qiskit-ibm-transpiler"
+license=(Apache-2.0)
+depends=(
+  python-backoff
+  python-networkx
+  python-pyaml
+  python-qiskit
+  python-qiskit-gym
+  python-qiskit-qasm3-import
+  python-requests
+)
+makedepends=(git python-build python-installer python-maturin)
+source=("qiskit-ibm-transpiler::git+https://github.com/Qiskit/qiskit-ibm-transpiler.git#tag=$pkgver")
+b2sums=('750e49160a632745b0d3e6cfb59322b1820ff5c644ef485b97ee7c854df283794fdcf0073e3ae601eef56e3b98b3f44ea1069e9bc259a97d97dc3da43d7396a7')
+
+build() {
+  cd qiskit-ibm-transpiler
+  PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 python -m build --wheel --no-isolation
+}
+
+package() {
+  cd qiskit-ibm-transpiler
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-qiskit-ibm-transpiler/LICENSE"
+}

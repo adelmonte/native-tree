@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=vblade
+pkgver=25
+pkgrel=1
+pkgdesc="Virtual EtherDrive(R) blade AoE target"
+arch=(x86_64)
+url="https://github.com/OpenAoE/vblade"
+license=(GPL2)
+depends=(bash)
+makedepends=(git)
+source=("git+https://github.com/OpenAoE/vblade.git#commit=5f1a0ba8b9815e3f08a3e2635a17f78bbf2a5b10")
+sha256sums=('SKIP')
+
+build() {
+  cd vblade
+  make
+}
+
+package() {
+  cd vblade
+  install -d "$pkgdir/usr/sbin"
+  install -d "$pkgdir/usr/share/man/man8"
+  make prefix="$pkgdir/usr" install
+  mv "$pkgdir/usr/sbin" "$pkgdir/usr/bin"
+  install -Dm644 ./contrib/persistence/vblade{,@}.service -t "$pkgdir/usr/lib/systemd/system/"
+  install -Dm644 ./contrib/persistence/vblade-generator -t "$pkgdir/usr/lib/systemd/system-generators/"
+  install -d "$pkgdir/etc/vblade.conf.d"
+}

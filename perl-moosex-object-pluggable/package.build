@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=perl-moosex-object-pluggable
+pkgver=0.0014
+pkgrel=1
+pkgdesc="Make your classes pluggable"
+arch=(any)
+url="https://metacpan.org/dist/MooseX-Object-Pluggable"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(
+  perl
+  perl-namespace-autoclean
+  perl-module-pluggable
+  perl-moose
+  perl-module-runtime
+  perl-try-tiny
+)
+makedepends=(perl-module-build-tiny)
+checkdepends=(perl-test-fatal perl-moose)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/E/ET/ETHER/MooseX-Object-Pluggable-$pkgver.tar.gz")
+sha256sums=('f3bf7cbbe83f59c2111463e0c7dc8e69fa53fb3a8903f36f36d3f886cc3e64e0')
+
+build() {
+  cd MooseX-Object-Pluggable-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd MooseX-Object-Pluggable-$pkgver
+  make test
+}
+
+package() {
+  cd MooseX-Object-Pluggable-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=spring-boot-cli
+pkgver=3.2.0
+pkgrel=1
+pkgdesc="Spring Boot CLI"
+arch=(any)
+url="https://spring.io/projects/spring-boot"
+license=(Apache)
+depends=(bash 'java-environment>=17')
+source=("https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-cli/$pkgver/spring-boot-cli-$pkgver-bin.tar.gz")
+sha256sums=('a959fcea5b7ef29b71a133cd26632bd1663b48067cf54238c28bad57483e7fc8')
+
+package() {
+  cd "spring-$pkgver"
+  install -d "$pkgdir/opt/spring-boot-cli"
+  cp -dr --preserve=mode -t "$pkgdir/opt/spring-boot-cli" bin lib legal
+  rm "$pkgdir/opt/spring-boot-cli/bin/spring.bat"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/spring-boot-cli/bin/spring "$pkgdir/usr/bin/spring"
+  install -Dm644 shell-completion/bash/spring -t "$pkgdir/usr/share/bash-completion/completions"
+  install -Dm644 shell-completion/zsh/_spring -t "$pkgdir/usr/share/zsh/site-functions"
+}

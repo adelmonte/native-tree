@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=python-jimaku-dl
+pkgver=0.1.6
+pkgrel=1
+pkgdesc="A Python package to download Japanese subtitles for anime from Jimaku.cc"
+arch=(any)
+url="https://github.com/ksyasuda/jimaku-dl"
+license=(GPL3)
+depends=(python fzf python-ffsubsync)
+makedepends=(python-wheel python-build python-installer python-pip)
+optdepends=('mpv: for playback functionality' 'python-ffsubsync: for syncing subtitles')
+source=("python-jimaku-dl-$pkgver.tar.gz::https://github.com/ksyasuda/jimaku-dl/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('ad1dbd1ac921451a7a7fd3283c0d2deb2ef6b94092a5c03df3670984708c73ee')
+
+build() {
+  cd "jimaku-dl-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "jimaku-dl-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-jimaku-dl/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/python-jimaku-dl/README.md"
+}

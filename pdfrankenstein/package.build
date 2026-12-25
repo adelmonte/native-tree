@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=pdfrankenstein
+pkgver=1
+pkgrel=1
+pkgdesc="PDF Annotator of Nightmares"
+arch=(x86_64)
+url="https://github.com/oxplot/pdfrankenstein"
+license=(BSD)
+depends=(inkscape qpdf poppler)
+makedepends=('go>=1.18' git)
+source=("git+https://github.com/oxplot/pdfrankenstein#commit=54630dfe114d7620238646a48db48feac040f3ac")
+sha512sums=('SKIP')
+
+prepare() {
+  cd pdfrankenstein
+  go mod download -modcacherw
+}
+
+build() {
+  cd pdfrankenstein
+  go build -o pdfrankenstein
+}
+
+package() {
+  cd pdfrankenstein
+  install -Dm755 pdfrankenstein "$pkgdir/usr/bin/pdfrankenstein"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/pdfrankenstein/LICENSE"
+  install -Dm644 pdfrankenstein.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm644 icon.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/pdfrankenstein.svg"
+}

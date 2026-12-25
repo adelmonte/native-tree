@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=clicue
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Live, contextual command guidance for zsh — a daemon behind a generated shim"
+arch=(x86_64)
+url="https://github.com/aaronsb/clicue"
+license=(MIT)
+depends=(zsh gcc-libs)
+makedepends=(cargo)
+optdepends=('man-db: glosses for system commands (whatis)')
+source=("clicue-$pkgver.tar.gz::https://github.com/aaronsb/clicue/archive/v$pkgver.tar.gz")
+sha256sums=('a8bb2137c29cb0098d43b30859b099fc32d9d841f33dc43b77b74c1170d92c06')
+
+prepare() {
+  cd "clicue-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "clicue-$pkgver"
+  cargo build --frozen --release -p clicue
+}
+
+check() {
+  cd "clicue-$pkgver"
+  cargo test --frozen --release -p clicue --lib
+}
+
+package() {
+  cd "clicue-$pkgver"
+  install -Dm755 target/release/clicue "$pkgdir/usr/bin/clicue"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/clicue/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/clicue/README.md"
+}

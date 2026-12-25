@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=judoassistant
+pkgver=0.7.0
+pkgrel=1
+pkgdesc="Judo Tournament Software Suite"
+arch=(x86_64)
+url="https://judoassistant.com"
+license=(MIT)
+depends=(boost-libs qt5-base zstd noto-fonts openssl)
+makedepends=(boost meson ninja)
+source=("https://github.com/judoassistant/judoassistant/releases/download/v$pkgver-beta/judoassistant-$pkgver.tar.xz")
+sha256sums=('3ef00c4f90072a5b12c7a249a4915a0f4a54587a61fa55dcfeefbeada8550676')
+
+build() {
+  cd "judoassistant-$pkgver"
+  meson build --buildtype=release -Dprefix=/usr -Dweb=false
+  ninja -C build
+}
+
+package() {
+  cd "judoassistant-$pkgver/build"
+  DESTDIR="$pkgdir" ninja install
+}

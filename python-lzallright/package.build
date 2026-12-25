@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=python-lzallright
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="A Python 3.11+ LZO compression library in safe Rust, ported from LZ👌 (lzokay)"
+arch=(x86_64)
+url="https://vlaci.github.io/lzallright"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer rust)
+source=("https://files.pythonhosted.org/packages/source/l/lzallright/lzallright-$pkgver.tar.gz")
+sha256sums=('51a5c0c8ae9944d0b8f46ac13c14a98af0cc8a8aaa3f6bee3c6b0a66e01a4cec')
+
+prepare() {
+  cd lzallright-$pkgver
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd lzallright-$pkgver
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd lzallright-$pkgver
+  cargo test --locked --offline
+}
+
+package() {
+  cd lzallright-$pkgver
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

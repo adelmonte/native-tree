@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-symfc
+pkgver=1.7.3
+pkgrel=1
+pkgdesc="Generate symmetrized force constants"
+arch=(any)
+url="https://github.com/symfc/symfc"
+license=(BSD)
+depends=(python-numpy spglib python-scipy)
+makedepends=(python python-setuptools python-setuptools-scm python-build python-pip git)
+source=("git+https://github.com/symfc/symfc.git#commit=4e646d9f385bf61a0c455302651b91692573792e")
+sha256sums=('SKIP')
+
+build() {
+  cd symfc
+  rm -rf dist
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd symfc
+  PIP_CONFIG_FILE=/dev/null pip install --isolated --root="$pkgdir" --ignore-installed --no-deps dist/*.whl
+}

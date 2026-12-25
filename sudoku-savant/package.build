@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=sudoku-savant
+pkgver=1.3
+pkgrel=1
+pkgdesc="A GUI application to solve and generate sudoku puzzles through logical means"
+arch=(x86_64)
+url="http://sourceforge.net/projects/sudoku-savant/"
+license=(GPL)
+depends=(gtk2)
+source=("https://sourceforge.net/projects/sudoku-savant/files/sudoku-savant/sudoku-savant-$pkgver/sudoku-savant-$pkgver.tar.bz2")
+sha256sums=('d84f3a2c3c7b66af4c57e2f662ef97865afc440a04986b13b5cbdeb65a8d04e2')
+
+prepare() {
+  cd "sudoku-savant-$pkgver"
+  sed -i 's|$(datadir)/app|$(DESTDIR)$(datadir)/app|' Makefile.in
+  sed -i 's|$(datadir)/pixmaps|$(DESTDIR)$(datadir)/pixmaps|' Makefile.in
+  sed -i 's|sudoku.desktop|sudoku-savant.desktop|' Makefile.in
+  sed -i 's|GNOME;GTK;Application;Game;|Game;|' sudoku-savant.desktop.in
+}
+
+build() {
+  cd "sudoku-savant-$pkgver"
+  CXXFLAGS=-D_GLIBCXX_USE_CXX11_ABI=0 ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd "sudoku-savant-$pkgver"
+  install -d "$pkgdir/usr/share/pixmaps"
+  make DESTDIR="$pkgdir/" install
+}

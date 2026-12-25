@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-ecos
+pkgver=2.0.14
+pkgrel=1
+pkgdesc="This is the Python package for ECOS: Embedded Cone Solver. See Github page for more information"
+arch=(x86_64)
+url="http://github.com/embotech/ecos"
+license=(GPLv3)
+depends=(python python-numpy python-scipy)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/e/ecos/ecos-$pkgver.tar.gz")
+sha256sums=('64b3201c0e0a7f0129050557c4ac50b00031e80a10534506dba1200c8dc1efe4')
+
+build() {
+  cd ecos-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd ecos-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

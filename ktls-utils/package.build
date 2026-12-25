@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=ktls-utils
+pkgver=1.5.0
+pkgrel=1
+pkgdesc="TLS Handshake Daemon (tlshd) for NFSv4, NVMe-oF, and other in-kernel TLS consumers"
+arch=(x86_64)
+url="https://github.com/linux-nfs/ktls-utils"
+license=(GPL-2.0-only)
+depends=(glib2 gnutls keyutils libnl libyaml)
+makedepends=(gcc git make pkg-config)
+provides=('tlshd=1.5.0')
+backup=(etc/tlshd/config)
+source=("git+https://github.com/linux-nfs/ktls-utils#tag=ktls-utils-$pkgver?signed")
+sha256sums=('af913304fc17a7e3d438f903703f22c8f8058e463225db4806857974dcb41e25')
+validpgpkeys=('28B2E5B01286DF243CF23EFE336AB3336F667F97')
+
+prepare() {
+  cd ktls-utils
+  autoreconf -f -i
+}
+
+build() {
+  cd ktls-utils
+  ./configure --prefix=/usr --sbindir=/usr/bin --sysconfdir=/etc --with-systemd --enable-session-tags
+  make
+}
+
+package() {
+  cd ktls-utils
+  make DESTDIR="$pkgdir" install
+  sed -i s,/usr/sbin/,/usr/bin/,g "$pkgdir/usr/lib/systemd/system/tlshd.service"
+  sed -i s,/usr/sbin/,/usr/bin/,g "$pkgdir/usr/share/man/man8/tlshd.8"
+  install -d "$pkgdir/usr/lib/systemd/system/tlshd.service.d"
+  printf '%s\n' '[Install]' WantedBy=nfs-server.service WantedBy=nfsv4-server.service > \
+    "$pkgdir/usr/lib/systemd/system/tlshd.service.d/20-nfsserver.conf"
+  printf '%s\n' '[Service]' 'ExecReload=/usr/bin/kill -HUP $MAINPID' > \
+    "$pkgdir/usr/lib/systemd/system/tlshd.service.d/20-reload.conf"
+}

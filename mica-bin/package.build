@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=mica-bin
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="Use your Android phone as a microphone"
+arch=(x86_64)
+url="https://github.com/acaimingus/Mica"
+license=(MIT)
+depends=(avahi pipewire)
+optdepends=('systemd: Automatic service startup')
+provides=(mica mica-listener mica-pairing)
+conflicts=(micalistener)
+noextract=(mica-bin-listener-2.0.0_1 mica-bin-pairing-2.0.0_1)
+source=(
+  "mica-bin-listener-${pkgver}_1::https://github.com/acaimingus/Mica/releases/download/${pkgver}/mica-listener"
+  "mica-bin-pairing-${pkgver}_1::https://github.com/acaimingus/Mica/releases/download/${pkgver}/mica-pairing"
+  "micalistener.service::https://github.com/acaimingus/Mica/raw/refs/heads/main/Packaging/Debian/usr/lib/systemd/user/micalistener.service"
+  "MicaListener.desktop"
+)
+sha256sums=(
+  '9d5e591c36671428a25d8d69857a261ccbd65ebf3b69755f8dba6a0aa9f3ff03'
+  '9d56f73366b36e3d9889c004f3f2e6fbff0f1b9a9c45bcd447803ba6f5ea128f'
+  '93f41dea2c95a51d7ee412f377b3ea7aa01d171da3227a6f2ebd3c667d7de7ee'
+  'ccad0d61376365af60bd81ed1bd4d56c057d9959ffe341a98f7022990059048c'
+)
+
+package() {
+  install -Dm755 "$srcdir/mica-bin-listener-${pkgver}_1" "$pkgdir/usr/bin/mica-listener"
+  install -Dm755 "$srcdir/mica-bin-pairing-${pkgver}_1" "$pkgdir/usr/bin/mica-pairing"
+  install -Dm644 "$srcdir/MicaListener.desktop" "$pkgdir/usr/share/applications/MicaListener.desktop"
+  install -Dm644 "$srcdir/micalistener.service" "$pkgdir/usr/lib/systemd/user/micalistener.service"
+}

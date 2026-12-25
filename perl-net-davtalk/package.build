@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=perl-net-davtalk
+pkgver=0.26
+pkgrel=1
+pkgdesc="Interface to talk to DAV servers"
+arch=(any)
+url="https://metacpan.org/dist/Net-DAVTalk"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(
+  perl
+  perl-uri
+  perl-json
+  perl-tie-datauuid
+  perl-datetime-format-iso8601
+  perl-json-xs
+  perl-xml-spice
+  perl-xml-fast
+)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/B/BR/BRONG/Net-DAVTalk-$pkgver.tar.gz")
+sha256sums=('d5571bc1946a777ddecf35f730edda211643fe50f1f3c911a2cf86e1186f247d')
+
+build() {
+  cd Net-DAVTalk-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Net-DAVTalk-$pkgver
+  make test
+}
+
+package() {
+  cd Net-DAVTalk-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

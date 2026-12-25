@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-io-socket-timeout
+pkgver=0.32
+pkgrel=1
+pkgdesc="IO::Socket with read/write timeout"
+arch=(any)
+url="https://metacpan.org/dist/IO-Socket-Timeout"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(perl perl-perlio-via-timeout)
+makedepends=(perl-test-tcp perl-module-build-tiny)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/D/DA/DAMS/IO-Socket-Timeout-$pkgver.tar.gz")
+sha256sums=('edf915d6cc66bee43503aa6dc2b373366f38eaff701582183dad10cb8adf2972')
+
+build() {
+  cd IO-Socket-Timeout-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd IO-Socket-Timeout-$pkgver
+  make test
+}
+
+package() {
+  cd IO-Socket-Timeout-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

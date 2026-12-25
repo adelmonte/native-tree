@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=kdenetwork-filesharing
+pkgver=26.12.0
+pkgrel=1
+pkgdesc='Properties dialog plugin to share a directory with the local network'
+url='https://apps.kde.org/kdenetwork_filesharing/'
+arch=(x86_64)
+license=(GPL-2.0-or-later LGPL-2.0-or-later)
+depends=(glibc
+         kauth
+         kcoreaddons
+         ki18n
+         kio
+         kirigami
+         kwidgetsaddons
+         libstdc++
+         qcoro
+         qt6-base
+         qt6-declarative
+         samba)
+makedepends=(extra-cmake-modules)
+groups=(kde-applications
+        kde-network)
+source=(https://download.kde.org/stable/release-service/$pkgver/src/$pkgname-$pkgver.tar.xz{,.sig})
+sha256sums=('a25500787d74b28b8503d048413660b1fd0b7a246bd6cbaf21aa773e007ba6e6'
+            'SKIP')
+validpgpkeys=(CA262C6C83DE4D2FB28A332A3A6A4DB839EAA6D7  # Albert Astals Cid
+              F23275E4BF10AFC1DF6914A6DBD2CE893E2D1C87  # Christoph Feck
+              D81C0CB38EB725EF6691C385BB463350D6EF31EF) # Heiko Becker
+
+build() {
+  cmake -B build -S $pkgname-$pkgver \
+    -DBUILD_TESTING=OFF
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

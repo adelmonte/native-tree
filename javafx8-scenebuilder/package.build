@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=javafx8-scenebuilder
+pkgver=8.5.0
+pkgrel=1
+pkgdesc="Scene Builder is an open source tool that allows for drag and drop design of JavaFX user interfaces, for java 8."
+arch=(x86_64)
+url="http://gluonhq.com/labs/scene-builder/"
+license=('BSD License')
+source=("scenebuilder-$pkgver-x86_64.deb::http://download.gluonhq.com/scenebuilder/$pkgver/install/linux/scenebuilder-$pkgver.deb")
+sha256sums=('a6d695c1d3d21ef5ceca39db759e6b76e3fd007bb690c493b68f3c60ff07ec1e')
+
+build() {
+  tar -xf data.tar.xz
+  mv "$srcdir/opt/SceneBuilder" "$srcdir/opt/SceneBuilder-8"
+  mv "$srcdir/opt/SceneBuilder-8/SceneBuilder.png" "$srcdir/opt/SceneBuilder-8/SceneBuilder-8.png"
+  echo \
+    "[Desktop Entry]
+Name=Scene Builder $pkgver
+Comment=Gluon Scene Builder for Java 8.
+Exec=/opt/SceneBuilder-8/SceneBuilder
+Icon=/opt/SceneBuilder-8/SceneBuilder-8.png
+Terminal=false
+Type=Application
+Categories=Development;GTK;" \
+    > "$srcdir/opt/SceneBuilder-8/SceneBuilder-8.desktop"
+}
+
+package() {
+  cp -rf "$srcdir/opt" "$pkgdir"
+  install -d "$pkgdir/usr/share/applications/"
+  install -d "$pkgdir/usr/share/pixmaps/"
+  install -d "$pkgdir/usr/bin/"
+  ln -s /opt/SceneBuilder-8/SceneBuilder "$pkgdir/usr/bin/javafx8-scenebuilder"
+  install -Dm644 "$srcdir/opt/SceneBuilder-8/SceneBuilder-8.desktop" -t "$pkgdir/usr/share/applications/"
+  install -Dm644 "$srcdir/opt/SceneBuilder-8/SceneBuilder-8.png" -t "$pkgdir/usr/share/pixmaps/"
+}

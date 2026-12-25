@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=idlex
+pkgver=1.22
+pkgrel=1
+pkgdesc="Extensions to IDLE, the Python IDE"
+arch=(any)
+url="http://idlex.sourceforge.net/"
+license=(NCSA)
+depends=('python<=3.11' tk)
+makedepends=(python-setuptools)
+options=('!emptydirs')
+source=(
+  "https://downloads.sourceforge.net/project/idlex/idlex-$pkgver.zip"
+  "idlex.desktop"
+)
+sha256sums=(
+  '7f4fa24307db98e08dea7619fcd4f2b13cc6e0fb1e2d70302f9ba572c36c5d89'
+  'a690ba67b8c48bb2318d86c07ed5bb5b37c860f058b33c520bf79927f4db4e53'
+)
+
+build() {
+  cd "idlex-$pkgver"
+  python setup.py build
+}
+
+package() {
+  pushd "idlex-$pkgver" > /dev/null
+  python setup.py install --root="$pkgdir/" --optimize=1 --skip-build
+  install -Dm644 idlexlib/idlefork/idlelib/Icons/idle_48.png "$pkgdir/usr/share/pixmaps/idlex.png"
+  popd > /dev/null
+  install -Dm644 idlex.desktop "$pkgdir/usr/share/applications/idlex.desktop"
+}

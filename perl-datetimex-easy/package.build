@@ -1,0 +1,64 @@
+# Maintainer: adelmonte
+
+pkgname=perl-datetimex-easy
+pkgver=0.092
+pkgrel=1
+pkgdesc="Parse a date/time string using the best method available"
+arch=(any)
+url="https://metacpan.org/release/DateTimeX-Easy"
+license=(PerlArtistic GPL)
+depends=(
+  'perl-datetime>=0'
+  'perl-datetime-format-datemanip>=0'
+  'perl-datetime-format-flexible>=0'
+  'perl-datetime-format-ical>=0'
+  'perl-datetime-format-natural>=0'
+  'perl-datetime-timezone>=2.63'
+  'perl-timedate>=0'
+  'perl-yaml>=0'
+)
+checkdepends=('perl-test-most>=0')
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/J/JJ/JJNAPIORK/DateTimeX-Easy-$pkgver.tar.gz")
+sha512sums=('c04995b981d73c449c63005e7c30ac537eaea8f12b99972a9df40d53fcf96362b9bbc588f9c3b450cfa2c4a0a1b6ccbbea0f48cbfc65ad377d357c4d9be5f354')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/DateTimeX-Easy-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "DateTimeX-Easy-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "DateTimeX-Easy-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

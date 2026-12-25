@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-scikit-optimize
+pkgver=0.10.2
+pkgrel=1
+pkgdesc="Sequential model-based optimization toolbox"
+arch=(any)
+url="https://scikit-optimize.readthedocs.io/en/latest/contents.html"
+license=(BSD-3-Clause)
+depends=(
+  python
+  python-joblib
+  python-pyaml
+  python-numpy
+  python-scipy
+  python-scikit-learn
+  python-packaging
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/s/scikit-optimize/scikit_optimize-$pkgver.tar.gz")
+sha256sums=('00a3d91bf9015e292b6e7aaefe7e6cb95e8d25ce19adafd2cd88849e1a0b0da0')
+
+build() {
+  cd scikit_optimize-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd scikit_optimize-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

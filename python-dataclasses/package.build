@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-dataclasses
+pkgver=0.8
+pkgrel=1
+pkgdesc="A backport of the dataclasses module for Python 3.6"
+arch=(any)
+url="https://github.com/ericvsmith/dataclasses"
+license=(Apache-2.0)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/d/dataclasses/dataclasses-$pkgver.tar.gz")
+sha256sums=('8479067f342acf957dc82ec415d355ab5edb7e7646b90dc6e2fd1d96ad084c97')
+
+build() {
+  cd dataclasses-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd dataclasses-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

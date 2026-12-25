@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgname=perl-role-basic
+pkgver=0.13
+pkgrel=1
+pkgdesc="Just roles. Nothing else."
+arch=(any)
+url="http://search.cpan.org/~ovid/Role-Basic-0.13"
+license=(GPL PerlArtistic)
+depends=(perl)
+makedepends=(perl-module-build)
+checkdepends=(perl-test-simple)
+options=('!emptydirs' purge)
+source=("http://search.cpan.org/CPAN/authors/id/O/OV/OVID/Role-Basic-$pkgver.tar.gz")
+sha256sums=('38a0959ef9f193ff76e72c325a9e9211bc4868689bd0e2b005778f53f8b6f36a')
+
+build() {
+  cd "Role-Basic-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  if [[ -f Build.PL ]]; then
+    perl Build.PL
+    ./Build
+  else
+    perl Makefile.PL
+    make
+  fi
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "Role-Basic-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  if [[ -f Build.PL ]]; then
+    ./Build test
+  else
+    make test
+  fi
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_USE_DEFAULT=1
+  cd "Role-Basic-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  if [[ -f Build.PL ]]; then
+    ./Build install --installdirs=vendor --destdir="$pkgdir"
+  else
+    make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+  fi
+}

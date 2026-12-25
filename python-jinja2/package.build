@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-jinja2
+pkgver=3.1.6
+pkgrel=1
+pkgdesc="A very fast and expressive template engine"
+arch=(any)
+url="https://github.com/pallets/jinja/"
+license=(BSD-3-Clause)
+depends=(python python-markupsafe)
+makedepends=(python-build python-installer python-flit-core)
+source=("https://files.pythonhosted.org/packages/source/j/Jinja2/jinja2-$pkgver.tar.gz")
+sha256sums=('0137fb05990d35f1275a587e9aee6d56da821fc83491a0fb838183be43f66d6d')
+
+build() {
+  cd jinja2-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd jinja2-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

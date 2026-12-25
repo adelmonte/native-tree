@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=freesweep
+pkgver=1.0.2
+pkgrel=1
+pkgdesc="a console minesweeper-style game written in C for *nix"
+arch=(x86_64)
+url="https://github.com/rwestlund/freesweep"
+license=(GPL)
+depends=(ncurses)
+backup=(etc/sweeprc var/games/freesweep/sweeptimes)
+source=("freesweep-$pkgver.tar.gz::https://github.com/rwestlund/freesweep/archive/v$pkgver.tar.gz")
+sha512sums=('1695bb29efbaed5e6baf5faadcbd685e8e6b4ccb5d52567a833b5f5eeb69200fc220579fea7d6907bffc92a06e9b220bca494e8597394820a421f81f0af1d3aa')
+
+prepare() {
+  cd "freesweep-$pkgver"
+  ln -sf /usr/share/libtool/build-aux/config.sub .
+  ln -sf /usr/share/libtool/build-aux/config.guess .
+  sed -i "s/0.8/$pkgver/" sweeprc
+  sed -i 's@mkstr(SCORESDIR)@"/var/games/freesweep"@' pbests.c
+  sed -Ei "s/^VERSION\\s*=\\s*1\\.0\\.1\$/VERSION = $pkgver/" Makefile.in
+}
+
+build() {
+  cd "freesweep-$pkgver"
+  ./configure --with-prefsdir=/etc --with-scoresdir=/var/games/freesweep
+  make
+  touch sweeptimes
+}
+
+package() {
+  cd "freesweep-$pkgver"
+  install -d "$pkgdir/usr/bin"
+  install -Dm755 freesweep -t "$pkgdir/usr/bin/"
+  install -d "$pkgdir/etc"
+  install -Dm644 sweeprc -t "$pkgdir/etc/"
+  install -d "$pkgdir/usr/share/man/man6"
+  install -Dm644 freesweep.6 -t "$pkgdir/usr/share/man/man6/"
+  install -d "$pkgdir/usr/share/doc/freesweep"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/freesweep/"
+  install -Dm644 TODO -t "$pkgdir/usr/share/doc/freesweep/"
+  install -dm775 "$pkgdir/var/games"
+  install -dm775 "$pkgdir//var/games/freesweep"
+  install -Dm664 sweeptimes -t "$pkgdir//var/games/freesweep/"
+}

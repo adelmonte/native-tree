@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-migen
+pkgver=0.10.0
+pkgrel=1
+pkgdesc="Python toolbox for building complex digital hardware"
+arch=(any)
+url="https://git.m-labs.hk/M-Labs/migen"
+license=(BSD-2-Clause)
+depends=(python python-colorama)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/m/migen/migen-$pkgver.tar.gz")
+sha256sums=('f8294a475456e46ffa9b2fba2ae99839fed77c1217264f8a7d536dd1b58c916d')
+
+build() {
+  cd migen-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd migen-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

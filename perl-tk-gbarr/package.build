@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=perl-tk-gbarr
+pkgver=2.08
+pkgrel=1
+pkgdesc="Perl/CPAN Module Tk::TFrame,Cloth,NumEntry,NumEntryPlain,FireButton"
+arch=(any)
+url="http://metacpan.org/release/Tk-GBARR"
+license=(GPL PerlArtistic)
+depends=(perl-tk)
+provides=(perl-tk-tframe)
+conflicts=(perl-tk-tframe)
+options=('!emptydirs')
+source=("http://cpan.metacpan.org/authors/id/S/SR/SREZIC/Tk-GBARR-$pkgver.tar.gz")
+sha256sums=('3260d0e596c995e8126e62b88f8085c20a349bae0e9c6b2a2e69e6d792ae4e2f')
+
+prepare() {
+  cd "Tk-GBARR-$pkgver"
+  sed -i -e '/PM =>/d' Makefile.PL
+}
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "Tk-GBARR-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Tk-GBARR-$pkgver"
+  make install DESTDIR="$pkgdir/"
+  find "$pkgdir" -name perllocal.pod -delete
+  find "$pkgdir" -name .packlist -delete
+}

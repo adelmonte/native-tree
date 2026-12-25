@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=intel-oneapi-dev-utilities
+pkgver=2026.2.1_32
+_pkgver=$(echo $pkgver | sed 's/_/-/')
+_majmin=$(echo $pkgver | cut -d. -f1,2)
+pkgrel=1
+pkgdesc="Intel oneAPI Dev Utilities"
+arch=(x86_64)
+url='https://software.intel.com/content/www/us/en/develop/tools/oneapi.html'
+license=("LicenseRef-Intel-EULA-Developer-Tools")
+source=("https://apt.repos.intel.com/oneapi/pool/main/${pkgname}-${_majmin}-${_pkgver}_amd64.deb"
+        "https://apt.repos.intel.com/oneapi/pool/main/${pkgname}-eclipse-cfg-${_majmin}-${_pkgver}_all.deb")
+b2sums=('b3cfc19736645f2e0a6611bbb7aa33d0de71b4422cafb511f9d6b4b109c7c0cf4b8d881efd9fac6d40ea0e3473b67c34c99110c21fae0b0d0ac83924f1d26c29'
+        '7cf57c33e9bfcdc22ec6b275d97d9b8c6420b416f336257025fc93a001134543e148943eaf13f07715b338571d85b64c978a8bd6842a4199307d608cd4587c24')
+depends=('intel-oneapi-common')
+provides=("${pkgname}-eclipse-cfg")
+conflicts=('intel-oneapi-basekit')
+
+noextract=(
+	"${pkgname}-${_majmin}-${_pkgver}_amd64.deb"
+	"${pkgname}-eclipse-cfg-${_majmin}-${_pkgver}_all.deb"
+)
+
+package() {
+  cd "${srcdir}"
+  ar x ${pkgname}-${_majmin}-${_pkgver}_amd64.deb
+  tar xvf data.tar.xz -C "${pkgdir}"
+  rm data.tar.xz
+
+  ar x ${pkgname}-eclipse-cfg-${_majmin}-${_pkgver}_all.deb
+  tar xvf data.tar.xz -C "${pkgdir}"
+  rm data.tar.xz
+
+  local _dev_path='/opt/intel/oneapi/dev-utilities'
+  ln -s "${_dev_path}/${_majmin}" "${pkgdir}/${_dev_path}/latest"
+
+  install -d "${pkgdir}"/usr/share/licenses/"${pkgname}"
+  ln -s /usr/share/licenses/intel-oneapi "${pkgdir}"/usr/share/licenses/"${pkgname}"/oneapi
+}

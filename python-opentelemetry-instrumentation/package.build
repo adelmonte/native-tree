@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-opentelemetry-instrumentation
+pkgver=0.67b2
+pkgrel=1
+pkgdesc="Instrumentation Tools & Auto Instrumentation for OpenTelemetry Python"
+arch=(any)
+url="https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/opentelemetry-instrumentation"
+license=(Apache-2.0)
+depends=(
+  python
+  python-opentelemetry-api
+  python-opentelemetry-semantic-conventions
+  python-packaging
+  python-wrapt
+)
+makedepends=(python-build python-installer python-hatchling)
+source=("https://files.pythonhosted.org/packages/source/o/opentelemetry-instrumentation/opentelemetry_instrumentation-$pkgver.tar.gz")
+sha256sums=('8fc455d16876dedab0289262dcc98af304641fcffcbd76065f8aafa396fe9cd8')
+
+build() {
+  cd opentelemetry_instrumentation-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd opentelemetry_instrumentation-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

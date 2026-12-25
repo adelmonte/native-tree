@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-django-import-export
+pkgver=4.4.5
+pkgrel=1
+pkgdesc="Django application and library for importing and exporting data with admin integration"
+arch=(any)
+url="https://github.com/django-import-export/django-import-export"
+license=(BSD-2-Clause)
+depends=(python python-diff-match-patch python-django python-tablib)
+makedepends=(python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/django-import-export/django-import-export.git#commit=51a7391800ebd69fd53b28675a9ba0c8d0294400")
+sha256sums=('SKIP')
+
+build() {
+  cd django-import-export
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd django-import-export
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

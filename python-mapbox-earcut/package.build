@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-mapbox-earcut
+pkgver=2.1.0
+pkgrel=1
+pkgdesc="Python bindings for the mapbox earcut C++ polygon triangulation library"
+arch=(x86_64)
+url="https://github.com/skogler/mapbox_earcut_python"
+license=(ISC)
+depends=(python python-numpy)
+makedepends=(python-build python-installer cmake)
+source=("https://files.pythonhosted.org/packages/source/m/mapbox-earcut/mapbox_earcut-$pkgver.tar.gz")
+sha256sums=('fb0c1e43581a635bbaabf4a5149009014d370c515816c4d5a7d8118477f28d48')
+
+build() {
+  cmake -B build -S mapbox_earcut-$pkgver \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd mapbox_earcut-$pkgver
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/$pkgname"
+}

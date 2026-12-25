@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-trx-python
+pkgver=0.3
+pkgrel=1
+pkgdesc="Python implementation of the TRX file format"
+arch=(x86_64)
+url="https://github.com/tee-ar-ex/trx-python"
+license=(BSD-2-Clause)
+depends=(python python-deepdiff python-nibabel python-numpy)
+makedepends=(
+  cython
+  python-setuptools
+  python-setuptools-scm
+  git
+  python-build
+  python-installer
+)
+source=("git+https://github.com/tee-ar-ex/trx-python.git#commit=30dd0f4dae29304a16dbf6eae49a10a1b4ec4e87")
+sha256sums=('SKIP')
+
+build() {
+  cd trx-python
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd trx-python
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-libsass
+pkgver=0.23.0
+pkgrel=1
+pkgdesc="Sass for Python: A straightforward binding of libsass for Python"
+arch=(x86_64)
+url="https://sass.github.io/libsass-python/"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/l/libsass/libsass-$pkgver.tar.gz")
+sha256sums=('6f209955ede26684e76912caf329f4ccb57e4a043fd77fe0e7348dd9574f1880')
+
+build() {
+  cd libsass-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd libsass-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

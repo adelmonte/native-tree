@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-curl-cffi
+pkgver=0.17.1
+pkgrel=1
+pkgdesc="libcurl ffi bindings for Python, with impersonation support"
+arch=(x86_64)
+url="https://github.com/lexiforest/curl_cffi"
+license=(MIT)
+depends=(python python-cffi python-certifi)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/c/curl-cffi/curl_cffi-$pkgver.tar.gz")
+sha256sums=('ff04c638ce020e3b2925184f83aa7ef8039557b94c0e3dacf39cc6040a59f254')
+
+build() {
+  cd curl_cffi-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd curl_cffi-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

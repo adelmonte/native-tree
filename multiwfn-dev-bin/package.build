@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=multiwfn-dev-bin
+pkgver=2026.12.24
+pkgrel=1
+pkgdesc="A program for realizing electronic wavefunction analysis, dev binary version"
+arch=(x86_64)
+url="http://sobereva.com/multiwfn"
+license=(custom)
+depends=(openmotif libglvnd)
+provides=(multiwfn)
+conflicts=(multiwfn-bin)
+backup=(etc/Multiwfn/settings.ini)
+source=("http://sobereva.com/multiwfn/misc/Multiwfn_${pkgver}_bin_Linux.zip")
+sha256sums=('2afa95e680213c2d02c3be8142bcc2e3b241d45ed89cc20388e5f9eb7cd05119')
+
+package() {
+  export LC_ALL=zh_CN.UTF-8
+  install -d "$pkgdir/opt/multiwfn-dev-bin"
+  install -d "$pkgdir/usr/bin"
+  install -d "$pkgdir/etc/Multiwfn"
+  install -d "$pkgdir/usr/share/licenses/multiwfn-dev-bin"
+  cp -a "$srcdir/Multiwfn_${pkgver}_bin_Linux/"* "$pkgdir/opt/multiwfn-dev-bin"
+  mv "$pkgdir/opt/multiwfn-dev-bin/settings.ini" "$pkgdir/etc/Multiwfn/"
+  chmod +x "$pkgdir/opt/multiwfn-dev-bin/Multiwfn"
+  printf '%s\n' 'export OMP_STACKSIZE=200M' 'export Multiwfnpath=/etc/Multiwfn' \
+    'ulimit -s unlimited' '/opt/multiwfn-dev-bin/Multiwfn "$@"' > "$pkgdir/usr/bin/Multiwfn"
+  chmod +x "$pkgdir/usr/bin/Multiwfn"
+  ln -s /usr/bin/Multiwfn "$pkgdir/usr/bin/multiwfn"
+  cp -a "$srcdir/Multiwfn_${pkgver}_bin_Linux/LICENSE.txt" \
+    "$pkgdir/usr/share/licenses/multiwfn-dev-bin/LICENSE"
+}

@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=montage
+pkgver=6.1
+pkgrel=1
+pkgdesc="An astronomical image mosaic engine"
+arch=(x86_64)
+url="http://montage.ipac.caltech.edu/"
+license=(custom)
+source=("https://github.com/Caltech-IPAC/Montage/archive/a8bde0b.tar.gz")
+sha256sums=('d41edc915f36552b1fde58ae8153c881ac381dac3dd21f44628b42873a954856')
+
+build() {
+  cd Montage-a8bde0beff7bf0625fa9eb8ce12397e4527ee05f
+  ./configure --prefix=/usr
+  sed -i '17i #include <string.h>' grid/Pegasus/mPresentation.c
+  make
+}
+
+package() {
+  cd Montage-a8bde0beff7bf0625fa9eb8ce12397e4527ee05f
+  install -d "$pkgdir/usr/bin"
+  install -Dm755 bin/* -t "$pkgdir/usr/bin"
+  rm "$pkgdir/usr/bin/HPXcvt"
+  install -d "$pkgdir/usr/share/licenses/montage"
+  install -Dm644 "$srcdir/Montage-a8bde0beff7bf0625fa9eb8ce12397e4527ee05f/LICENSE" \
+    "$pkgdir/usr/share/licenses/montage/LICENSE"
+}

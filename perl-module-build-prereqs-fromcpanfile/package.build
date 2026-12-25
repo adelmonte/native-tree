@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=perl-module-build-prereqs-fromcpanfile
+pkgver=0.02
+pkgrel=1
+pkgdesc="construct prereq parameters of Module::Build from cpanfile"
+arch=(any)
+url="https://metacpan.org/release/Module-Build-Prereqs-FromCPANfile"
+license=(GPL PerlArtistic)
+depends=(perl perl-module-cpanfile)
+makedepends=(perl-module-build)
+options=('!emptydirs' purge)
+source=("https://cpan.metacpan.org/authors/id/T/TO/TOSHIOITO/Module-Build-Prereqs-FromCPANfile-$pkgver.tar.gz")
+sha256sums=('94d17867bea8e04bf8a636bcbfb78c5d432cb8fbc0e046b88445c3983e089e29')
+
+build() {
+  cd "Module-Build-Prereqs-FromCPANfile-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_MB_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  export MODULEBUILDRC=/dev/null
+  perl Build.PL
+  ./Build
+}
+
+check() {
+  export MODULEBUILDRC=/dev/null
+  cd "Module-Build-Prereqs-FromCPANfile-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_MB_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  ./Build test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  cd "Module-Build-Prereqs-FromCPANfile-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_MB_OPT PERL_LOCAL_LIB_ROOT
+  ./Build install --installdirs=vendor --destdir="$pkgdir"
+}

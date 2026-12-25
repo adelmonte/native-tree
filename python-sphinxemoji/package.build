@@ -3,21 +3,23 @@
 pkgname=python-sphinxemoji
 pkgver=0.3.2
 pkgrel=1
-pkgdesc="Extension to use emoji codes in your Sphinx documentation"
+pkgdesc="An extension to use emoji codes in your Sphinx documentation"
 arch=(any)
-url="https://github.com/sphinx-contrib/emojicodes"
-license=(MIT)
-depends=(python python-sphinx python-setuptools)
-makedepends=(git python-build python-installer)
-source=("git+https://github.com/sphinx-contrib/emojicodes.git#commit=cb2f29e1a8a5245621ba081043416b2862ff2a5e")
-sha256sums=('SKIP')
+url="https://sphinxemojicodes.readthedocs.io"
+license=(BSD-3-Clause)
+depends=('python-sphinx>=5.0')
+makedepends=(python-setuptools python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/s/sphinxemoji/sphinxemoji-$pkgver.tar.gz")
+sha256sums=('814da89a9a7603b7e4d85c487c7381656fa83632f20065e5ed782ab1dbbb5083')
 
 build() {
-  cd emojicodes
-  python -m build --wheel --no-isolation --skip-dependency-check
+  cd "sphinxemoji-$pkgver"
+  python -m build --wheel --no-isolation
 }
 
 package() {
-  cd emojicodes
+  cd "sphinxemoji-$pkgver"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-sphinxemoji"
+  install -Dm644 README.rst -t "$pkgdir/usr/share/doc/python-sphinxemoji"
   python -m installer --destdir="$pkgdir" dist/*.whl
 }

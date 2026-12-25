@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-xdgenvpy
+pkgver=3.0.0
+pkgrel=1
+pkgdesc="Another XDG Base Directory Specification utility"
+arch=(any)
+url="https://gitlab.com/deliberist/xdgenvpy"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/x/xdgenvpy/xdgenvpy-$pkgver.tar.gz")
+sha256sums=('c03ff979fa8002618d1e4f777bd62797d629e0dc599cf23d4dc6f536c64bc340')
+
+build() {
+  cd xdgenvpy-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd xdgenvpy-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/$pkgname"
+}

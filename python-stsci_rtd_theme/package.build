@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-stsci_rtd_theme
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="STScI Branded Sphinx theme"
+arch=(any)
+url="https://github.com/spacetelescope/stsci_rtd_theme"
+license=(BSD-3-Clause)
+depends=('python-sphinx>=1.3' python-sphinx_rtd_theme)
+makedepends=(python-setuptools-scm python-wheel python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/s/stsci_rtd_theme/stsci_rtd_theme-$pkgver.tar.gz")
+sha256sums=('d2e3bd8944114ca34f8e1dcf27efdb071ac2c1f987a6b115bc53a71648aff74e')
+
+build() {
+  cd "stsci_rtd_theme-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "stsci_rtd_theme-$pkgver"
+  install -Dm644 LICENSE* -t "$pkgdir/usr/share/licenses/python-stsci_rtd_theme"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/python-stsci_rtd_theme"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

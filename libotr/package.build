@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+# Written without the patches others build it with: a build that fails may want one.
+
+pkgname=libotr
+pkgver=4.1.1
+pkgrel=1
+pkgdesc="Off-the-Record Messaging Library and Toolkit"
+arch=(x86_64)
+url="https://otr.cypherpunks.ca/"
+license=(GPL-2.0-only LGPL-2.1-only)
+depends=(glibc libgcrypt)
+source=(
+  "https://otr.cypherpunks.ca/libotr-$pkgver.tar.gz"
+  "https://otr.cypherpunks.ca/libotr-$pkgver.tar.gz.asc"
+)
+sha256sums=('8b3b182424251067a952fb4e6c7b95a21e644fbb27fbd5f8af2b2ed87ca419f5' 'SKIP')
+validpgpkeys=('22DF3305DF56667CE15784FCF24DE08F42C2ABAD')
+
+build() {
+  cd libotr-$pkgver
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd libotr-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -Dm644 COPYING.LIB COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}

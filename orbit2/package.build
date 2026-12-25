@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=orbit2
+pkgver=2.14.19
+pkgrel=1
+pkgdesc="Thin/fast CORBA ORB"
+arch=(x86_64)
+url="https://gitlab.gnome.org/Archive/orbit2"
+license=(LGPL GPL)
+choices=('+doc: its documentation')
+depends=(libidl2)
+makedepends=($(pick doc gtk-doc) gnome-common)
+options=('!makeflags' staticlibs)
+source=("https://gitlab.gnome.org/GNOME/orbit2/-/archive/144be2e9860286c83f009e7689250e0af977cc5e/orbit2-144be2e9860286c83f009e7689250e0af977cc5e.tar.bz2")
+sha256sums=('03e71752a6e0212af11d9c32aa40a22679157b4597b1f5e2c25399e0b78c7a55')
+
+prepare() {
+  cd orbit2-144be2e9860286c83f009e7689250e0af977cc5e
+  export CFLAGS=-fpermissive
+  ./autogen.sh --prefix=/usr --disable-static $(pick doc --enable-gtk-doc --disable-gtk-doc)
+}
+
+build() {
+  export CFLAGS=-fpermissive
+  cd orbit2-144be2e9860286c83f009e7689250e0af977cc5e
+  make
+}
+
+package() {
+  cd orbit2-144be2e9860286c83f009e7689250e0af977cc5e
+  make DESTDIR="$pkgdir" install
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/orbit2/LICENSE"
+}

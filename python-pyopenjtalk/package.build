@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyopenjtalk
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="A python wrapper for OpenJTalk"
+arch=(x86_64)
+url="https://pypi.org/project/pyopenjtalk"
+license=(MIT)
+depends=(gcc-libs glibc python python-importlib_resources python-tqdm python-marine)
+makedepends=(
+  cmake
+  cython
+  python-flake8
+  python-build
+  python-installer
+  python-wheel
+  python-setuptools
+  python-setuptools-scm
+  python-cmake
+)
+options=('!strip')
+source=("pyopenjtalk-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/p/pyopenjtalk/pyopenjtalk-$pkgver.tar.gz")
+sha256sums=('d5ada46f7fc2b52c1c79c273eb9668ff6ad7ab276a8db9d8be119ef93440f0dc')
+
+build() {
+  cd "pyopenjtalk-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "pyopenjtalk-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/python-pyopenjtalk/"
+}

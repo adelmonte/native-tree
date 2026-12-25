@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-tablib
+pkgver=3.10.0
+pkgrel=1
+pkgdesc="Format agnostic tabular data library (XLS, JSON, YAML, CSV, etc.)"
+arch=(any)
+url="https://tablib.readthedocs.io"
+license=(MIT)
+depends=(python)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+  python-setuptools-scm
+)
+source=("https://files.pythonhosted.org/packages/source/t/tablib/tablib-$pkgver.tar.gz")
+sha256sums=('781cfa9a42de8f33c52aff857fd0a04e483de4fd1c53eaaa9a6aeac62bad11de')
+
+build() {
+  cd tablib-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd tablib-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

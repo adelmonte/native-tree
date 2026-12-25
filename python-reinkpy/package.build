@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-reinkpy
+pkgver=2.261020.0
+pkgrel=1
+pkgdesc="Waste ink counter resetter for some (EPSON) printers"
+arch=(any)
+url="https://codeberg.org/atufi/reinkpy"
+license=(AGPL-3.0-or-later)
+depends=(python python-pyusb python-asciimatics python-pysnmp python-zeroconf)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://codeberg.org/atufi/reinkpy.git#commit=56af2c8277059f3ddccd9e4b9b51cfac65569531")
+sha256sums=('SKIP')
+
+build() {
+  cd reinkpy
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd reinkpy
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

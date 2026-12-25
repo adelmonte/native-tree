@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-opentelemetry-semantic-conventions
+pkgver=0.67b2
+pkgrel=1
+pkgdesc="OpenTelemetry Semantic Conventions"
+arch=(any)
+url="https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-semantic-conventions"
+license=(Apache-2.0)
+depends=(python python-opentelemetry-api python-typing-extensions)
+makedepends=(python-build python-installer python-hatchling)
+source=("https://files.pythonhosted.org/packages/source/o/opentelemetry-semantic-conventions/opentelemetry_semantic_conventions-$pkgver.tar.gz")
+sha256sums=('cdde2abfd9599c97a4bcf297a1554806e5b006f86e5213897ec6c14505bc4f90')
+
+build() {
+  cd opentelemetry_semantic_conventions-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd opentelemetry_semantic_conventions-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

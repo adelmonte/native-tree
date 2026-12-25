@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=wmsysmon
+pkgver=0.8.1
+pkgrel=1
+pkgdesc="A WindowMaker dock applet for system monitoring."
+arch=(x86_64)
+url="https://github.com/voyageur/wmsysmon"
+license=(GPL)
+depends=(libxpm libdockapp)
+source=("https://github.com/voyageur/wmsysmon/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('5a29dd3fdd2e34dbd2d8f5055cc37c953c2c0926ab8755878dce22c515aff950')
+
+build() {
+  cd "wmsysmon-$pkgver/src"
+  make
+}
+
+package() {
+  cd "wmsysmon-$pkgver/src"
+  make DESTDIR="$pkgdir" install
+  if [[ -f README ]]; then
+    install -Dm644 README "$pkgdir/usr/share/doc/wmsysmon/README"
+  fi
+  if [[ -f CHANGES ]]; then
+    install -Dm644 CHANGES "$pkgdir/usr/share/doc/wmsysmon/CHANGES"
+  fi
+  if [[ -f COPYING ]]; then
+    install -Dm644 COPYING "$pkgdir/usr/share/doc/wmsysmon/COPYING"
+  fi
+}

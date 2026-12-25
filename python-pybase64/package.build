@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-pybase64
+pkgver=1.5.4
+pkgrel=1
+pkgdesc="Fast Base64 encoding/decoding"
+arch=(x86_64)
+url="https://github.com/mayeut/pybase64"
+license=(BSD-2-Clause)
+depends=(python)
+makedepends=(python-build python-installer cmake)
+source=("https://files.pythonhosted.org/packages/source/p/pybase64/pybase64-$pkgver.tar.gz")
+sha256sums=('b22859ca3348b4df69b06b0bd058e344a26bc48c105d354b9381e8820ffa6af0')
+
+build() {
+  cmake -B build -S pybase64-$pkgver \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd pybase64-$pkgver
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

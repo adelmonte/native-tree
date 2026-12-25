@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=python-museval
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="Source separation evaluation tools for Python"
+arch=(any)
+url="https://github.com/sigsep/sigsep-mus-eval"
+license=(MIT)
+depends=(
+  python
+  python-jsonschema
+  python-musdb
+  python-numpy
+  python-pandas
+  python-scipy
+  python-simplejson
+  python-soundfile
+  ffmpeg
+  python-ffmpeg-python
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+checkdepends=(python-pytest)
+source=("python-museval-$pkgver.tar.gz::https://github.com/sigsep/sigsep-mus-eval/archive/b2a2246f343eeb3c17dd69882db3eb73b6714617.tar.gz")
+sha512sums=('006cbb65d381247734800548cd5d4d235ccd0544114e6540a56575949ae54112180b40c86e1d64e6f4ec4998beb6011a7ad224525eb2fe870408671b311ab929')
+
+build() {
+  cd sigsep-mus-eval-b2a2246f343eeb3c17dd69882db3eb73b6714617
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd sigsep-mus-eval-b2a2246f343eeb3c17dd69882db3eb73b6714617
+  python -m pytest tests/
+}
+
+package() {
+  cd sigsep-mus-eval-b2a2246f343eeb3c17dd69882db3eb73b6714617
+  python -I -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-museval"
+}

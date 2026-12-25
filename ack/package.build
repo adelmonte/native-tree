@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=ack
+pkgver=3.10.0
+pkgrel=1
+pkgdesc="A Perl-based grep replacement, aimed at programmers with large trees of heterogeneous source code"
+arch=(any)
+url="http://beyondgrep.com/"
+license=(GPL PerlArtistic)
+depends=(perl-file-next)
+checkdepends=(perl-yaml-pp)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/P/PE/PETDANCE/ack-v$pkgver.tar.gz")
+sha256sums=('65e83cfb38a71fca725e9a14a8201ee871e629fc6b10231e1303dd3501ba563a')
+
+build() {
+  cd "ack-v$pkgver"
+  PERL_MM_USE_DEFAULT=1 perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd "ack-v$pkgver"
+  make test
+}
+
+package() {
+  cd "ack-v$pkgver"
+  make DESTDIR="$pkgdir" install
+}

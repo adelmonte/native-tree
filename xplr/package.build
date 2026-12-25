@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=xplr
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="A hackable, minimal, fast TUI file explorer"
+arch=(x86_64)
+url="https://github.com/sayanarijit/xplr"
+license=(MIT)
+depends=(gcc-libs hicolor-icon-theme luajit)
+makedepends=(cargo rust)
+options=('!lto')
+source=(
+  "xplr-$pkgver.tar.gz::https://github.com/sayanarijit/xplr/archive/v$pkgver.tar.gz"
+  "xplr-$pkgver.tar.gz.asc::https://github.com/sayanarijit/xplr/releases/download/v$pkgver/source.tar.gz.asc"
+)
+sha512sums=(
+  'f2cc6df334b3c3dfbfe47cfb3c808fad3710e5c65b6289df8f86c56b57e6792d0289a41ea2fd9bb0da78deed22c70379938b0d8ee08ebae5c9833e6967628a8b'
+  'SKIP'
+)
+validpgpkeys=('D59CA14710C17C6B24717AF90F8EF5258DC38077')
+
+prepare() {
+  cd xplr-$pkgver
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd xplr-$pkgver
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd xplr-$pkgver
+  cargo test --locked --offline
+}
+
+package() {
+  cd xplr-$pkgver
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 assets/desktop/xplr.desktop "$pkgdir"/usr/share/applications/xplr.desktop
+  install -Dm644 assets/icon/xplr.svg "$pkgdir"/usr/share/icons/hicolor/scalable/apps/xplr.svg
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

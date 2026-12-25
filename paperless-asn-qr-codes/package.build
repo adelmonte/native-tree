@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=paperless-asn-qr-codes
+pkgver=0.5.3
+pkgrel=1
+pkgdesc="Command line utility for generating ASN labels for paperless with both a human-readable representation, as well as a QR code for machine consumption"
+arch=(any)
+url="https://github.com/entropia/paperless-asn-qr-codes"
+license=(GPL-3.0-only)
+depends=(python python-reportlab python-reportlab-qrcode)
+makedepends=(python-hatch-vcs python-hatchling git python-build python-installer)
+source=("git+https://github.com/entropia/paperless-asn-qr-codes.git#commit=fcb2ac49fc3395e0361ed3eabf2ae795f52636d2")
+sha256sums=('SKIP')
+
+build() {
+  cd paperless-asn-qr-codes
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd paperless-asn-qr-codes
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

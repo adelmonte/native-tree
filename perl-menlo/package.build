@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgname=perl-menlo
+pkgver=1.9019
+pkgrel=1
+pkgdesc="A CPAN client"
+arch=(any)
+url="https://metacpan.org/dist/Menlo"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(
+  perl
+  perl-string-shellquote
+  perl-win32-shellquote
+  perl-capture-tiny
+  perl-file-pushd
+  perl-cpan-meta-check
+  perl-class-tiny
+  perl-local-lib
+  perl-file-which
+  perl-parse-pmfile
+  perl-cpan-common-index
+  perl-extutils-installpaths
+  perl-module-cpanfile
+  perl-extutils-config
+  perl-cpan-distnameinfo
+  perl-http-tinyish
+  perl-uri
+  perl-extutils-helpers
+)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/M/MI/MIYAGAWA/Menlo-$pkgver.tar.gz")
+sha256sums=('3b573f68e7b3a36a87c860be258599330fac248b518854dfb5657ac483dca565')
+
+build() {
+  cd Menlo-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Menlo-$pkgver
+  make test
+}
+
+package() {
+  cd Menlo-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

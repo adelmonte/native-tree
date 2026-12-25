@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=pktools
+pkgver=2.6.7.6
+pkgrel=1
+pkgdesc="suite of utilities for image processing with a focus on remote sensing applications"
+arch=(x86_64)
+url="http://pktools.nongnu.org"
+license=(GPL3)
+depends=(armadillo gdal gsl)
+makedepends=(cmake)
+source=("https://download-mirror.savannah.gnu.org/releases/pktools/PKTOOLS-$pkgver.tar.gz")
+sha256sums=('04827d08b25eaf62418cf2fd4ddb842f1f34ca783cc7f73fcee40b47d6816dfc')
+
+prepare() {
+  mkdir -p "$srcdir/PKTOOLS-$pkgver/build"
+}
+
+build() {
+  cd "PKTOOLS-$pkgver/build"
+  cmake -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DGSL_EXE_LINKER_FLAGS= ..
+  make
+}
+
+package() {
+  cd "PKTOOLS-$pkgver/build"
+  make DESTDIR="$pkgdir" install
+}

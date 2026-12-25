@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=crypt
+pkgver=r12.1b95a9d
+pkgrel=1
+pkgdesc="A public-domain replacement for the UNIX \"crypt\" command"
+arch=(x86_64)
+url="https://github.com/freebsd/freebsd/tree/master/usr.bin/enigma"
+license=(unknown)
+source=(
+  "https://raw.githubusercontent.com/freebsd/freebsd/master/usr.bin/enigma/enigma.1"
+  "https://raw.githubusercontent.com/freebsd/freebsd/master/usr.bin/enigma/enigma.c"
+)
+sha256sums=(
+  '8fa8256ef53ed9c69a0510fbf73b95e3757d699eb69c7def4a79a4c0ff0f48e3'
+  '3b6dd30af626a15561bb27714a468bc5a4a8c00bbf5834243298007926f64856'
+)
+
+prepare() {
+  sed -i '/FBSDID/d;45,48d;/<unistd.h>/a\
+#include <crypt.h>' enigma.c
+}
+
+build() {
+  gcc enigma.c -o crypt -lcrypt -g -Wall -O3
+}
+
+package() {
+  install -Dm755 ./crypt "$pkgdir/usr/bin/crypt"
+  install -Dm644 ./enigma.1 "$pkgdir/usr/share/man/man1/crypt.1"
+  install -Dm644 ./enigma.1 "$pkgdir/usr/share/man/man1/enigma.1"
+}

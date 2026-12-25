@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-pytest-golden
+pkgver=1.0.2
+pkgrel=1
+pkgdesc="Plugin for pytest that offloads expected outputs to data files"
+arch=(any)
+url="https://github.com/oprypin/pytest-golden"
+license=(MIT)
+depends=(
+  'python-pytest>=6.2.5'
+  'python-ruamel-yaml>=0.16.12'
+  'python-testfixtures>=6.15.0'
+)
+makedepends=(python-hatchling python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/p/pytest_golden/pytest_golden-$pkgver.tar.gz")
+sha256sums=('c3ab1c3935e87a35944945c73210a8859dcfb71f9ca5900abca2500f05402b41')
+
+build() {
+  cd "pytest_golden-$pkgver"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd "pytest_golden-$pkgver"
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/python-pytest-golden"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/python-pytest-golden"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

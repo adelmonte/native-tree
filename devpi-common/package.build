@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=devpi-common
+pkgver=4.1.0
+pkgrel=1
+pkgdesc="Utilities jointly used by devpi-server and devpi-client"
+arch=(any)
+url="https://github.com/devpi/devpi"
+license=(MIT)
+depends=(python-lazy python-packaging-legacy python-requests)
+makedepends=(
+  python-setuptools
+  python-build
+  python-installer
+  python-wheel
+  python-setuptools-changelog-shortener
+)
+checkdepends=(python-pytest)
+source=("https://files.pythonhosted.org/packages/source/d/devpi-common/devpi-common-$pkgver.tar.gz")
+sha256sums=('58d7f761e3fe7fdfe449c4a6a9e2350d4ddfbeb66cb0f6d208025142943030d3')
+
+build() {
+  cd "devpi-common-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "devpi-common-$pkgver"
+  PYTHONPATH=./ pytest -x -c /dev/null
+}
+
+package() {
+  cd "devpi-common-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -d "$pkgdir/usr/share/licenses/devpi-common/"
+  ln -s \
+    "$(python -c 'import site; print(site.getsitepackages()[0])')/devpi_common-$pkgver.dist-info/LICENSE" \
+    "$pkgdir/usr/share/licenses/devpi-common/"
+}

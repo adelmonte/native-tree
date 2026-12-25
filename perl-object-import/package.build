@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=perl-object-import
+pkgver=1.006
+pkgrel=1
+pkgdesc="Perl Object::Import CPAN module"
+arch=(any)
+url="http://metacpan.org/release/Object-Import"
+license=(GPL PerlArtistic)
+depends=(perl perl-mro-compat)
+options=('!emptydirs' purge)
+source=("https://cpan.metacpan.org/authors/id/C/CO/CORION/Object-Import-$pkgver.tar.gz")
+sha256sums=('2b7e6cf57d58f29be0175df139c7ce6c8a5f6ae420f56551d719ebfbcc6bd533')
+
+build() {
+  cd "Object-Import-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  perl Makefile.PL
+  make
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "Object-Import-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_USE_DEFAULT=1
+  cd "Object-Import-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+}

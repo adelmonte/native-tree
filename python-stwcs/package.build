@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-stwcs
+pkgver=1.7.7
+pkgrel=1
+pkgdesc="WCS based distortion models and coordinate transformation"
+arch=(any)
+url="https://stwcs.readthedocs.io"
+license=(BSD-3-Clause)
+depends=(
+  'python>=3.8'
+  'python-astropy>=6.0'
+  'python-stsci.tools>=3.6'
+  python-requests
+  python-lxml
+)
+makedepends=(python-setuptools-scm python-build python-installer)
+optdepends=('python-stwcs-doc: Documentation for STWCS')
+source=("https://files.pythonhosted.org/packages/source/s/stwcs/stwcs-$pkgver.tar.gz")
+sha256sums=('e4f78a804dcb1a99b06e09e81064d93522fd813be0588c1380d030d3f2e85b0f')
+
+build() {
+  cd "stwcs-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "stwcs-$pkgver"
+  install -Dm644 README.rst -t "$pkgdir/usr/share/doc/python-stwcs"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

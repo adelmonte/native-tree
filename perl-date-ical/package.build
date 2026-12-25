@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=perl-date-ical
+pkgver=2.682
+pkgrel=1
+pkgdesc="Perl extension for ICalendar date objects"
+arch=(any)
+url="https://metacpan.org/dist/Date-ICal"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(perl perl-date-leapyear)
+options=('!emptydirs')
+source=("perl-date-ical-$pkgver.tar.gz::https://cpan.metacpan.org/authors/id/S/SK/SKIM/Date-ICal-$pkgver.tar.gz")
+sha256sums=('9e876e9007bb7c3c4852ab76c90f055c9d0735b5ac494ca087be4f7e38955d2d')
+
+build() {
+  cd "Date-ICal-$pkgver"
+  unset PERL_MM_OPT PERL5LIB PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  perl Makefile.PL NO_PACKLIST=1 NO_PERLLOCAL=1
+  make
+}
+
+check() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "Date-ICal-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "Date-ICal-$pkgver"
+  unset PERL5LIB PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+}

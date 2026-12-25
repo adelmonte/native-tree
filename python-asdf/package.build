@@ -1,36 +1,43 @@
 # Maintainer: adelmonte
 
 pkgname=python-asdf
-pkgver=5.2.0
+pkgver=6.0.0
 pkgrel=1
-pkgdesc="Python tools to handle ASDF files"
-arch=(x86_64)
-url="https://github.com/asdf-format/asdf"
+pkgdesc="A Python tool for reading and writing Advanced Scientific Data Format (ASDF) files"
+arch=(any)
+url="https://asdf.readthedocs.io"
 license=(BSD-3-Clause)
 depends=(
-  python
-  python-asdf-standard
-  python-asdf-transform-schemas
-  python-importlib-metadata
-  python-jmespath
-  python-numpy
-  python-packaging
-  python-pyyaml
-  python-semantic-version
-  python-attrs
+  'python>=3.11'
+  'python-numpy>=1.22'
+  'python-jmespath>=0.6.2'
+  'python-attrs>=22.2.0'
+  'python-packaging>=19'
+  'python-importlib-metadata>=4.11.4'
+  'python-yaml>=6.0'
+  'python-semantic-version>=2.8'
+  'python-typing_extensions>=4.16'
+  'python-asdf-standard>=1.1.0'
 )
-makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
-source=("git+https://github.com/asdf-format/asdf.git#commit=f757db772aa98bf27e6299bc84e9b4889e3b9424")
-sha256sums=('SKIP')
+makedepends=('python-setuptools-scm>=8' python-build python-installer)
+optdepends=(
+  'python-astropy: Support for units, time, transform, wcs, or running the tests'
+  'python-fsspec>=2022.8.2: for urls provided to asdf.open'
+  'python-lz4>=0.10: Support for lz4 compression'
+  'python-asdf-doc: Documentation for Python-ASDF'
+  'python-pytest-astropy: For testing'
+)
+source=("https://files.pythonhosted.org/packages/source/a/asdf/asdf-$pkgver.tar.gz")
+sha256sums=('c78c59dc7e5ec93b23479ee0b45193d1ea5a9661b8a1512a4f5a4daeeceeb7c1')
 
 build() {
-  cd asdf
-  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
-  python -m build --wheel --no-isolation --skip-dependency-check
+  cd "asdf-$pkgver"
+  python -m build --wheel --no-isolation
 }
 
 package() {
-  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
-  cd asdf
+  cd "asdf-$pkgver"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-asdf"
+  install -Dm644 README.rst -t "$pkgdir/usr/share/doc/python-asdf"
   python -m installer --destdir="$pkgdir" dist/*.whl
 }

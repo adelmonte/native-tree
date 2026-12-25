@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=perl-perlx-maybe-xs
+pkgver=1.001
+pkgrel=1
+pkgdesc="Perl PerlX::Maybe::XS CPAN module"
+arch=(x86_64)
+url="https://metacpan.org/release/PerlX-Maybe-XS"
+license=(GPL PerlArtistic)
+depends=(perl)
+options=('!emptydirs' purge)
+source=("https://cpan.metacpan.org/authors/id/T/TO/TOBYINK/PerlX-Maybe-XS-$pkgver.tar.gz")
+sha256sums=('48ef97f06949e65277d1a0ac269fbc543b2cb08bd613f020de2098bed6a40bb6')
+
+build() {
+  cd "PerlX-Maybe-XS-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  perl Makefile.PL
+  make
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  cd "PerlX-Maybe-XS-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_USE_DEFAULT=1
+  cd "PerlX-Maybe-XS-$pkgver"
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+}

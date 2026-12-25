@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-exscript
+pkgver=2.6.30
+pkgrel=1
+pkgdesc="A Python module making Telnet and SSH easy"
+arch=(any)
+url="https://github.com/knipknap/exscript"
+license=(MIT)
+depends=(python python-configparser python-pycryptodomex python-paramiko)
+makedepends=(git python-setuptools)
+source=("exscript::git+https://github.com/knipknap/exscript.git#commit=9d5b035f3de4237dc6ecb7437b3ebd0c162bb6ec")
+sha256sums=('SKIP')
+
+prepare() {
+  cd exscript
+  find . -type f -name '*.py' -exec sed -i \
+    '/from future import standard_library/d;/standard_library\.install_aliases()/d' {} +
+  sed -i '/^future$/d' requirements.txt
+  sed -i "s/'future', //" setup.py
+  sed -i '/^    future$/d' tox.ini
+}
+
+build() {
+  cd exscript
+  sed -i "s/DEVELOPMENT/$pkgver/" ./Exscript/version.py
+  python setup.py build
+}
+
+package() {
+  cd exscript
+  python setup.py install --root="$pkgdir" --optimize=1
+}

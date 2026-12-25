@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-threejs_materials
+pkgver=1.2.5
+pkgrel=1
+pkgdesc="A db to maintain materialx definitions"
+arch=(any)
+url="https://github.com/bernhard-42/threejs-materials"
+license=(Apache-2.0)
+depends=(materialx python-requests openexr python-pillow python-pygltflib python-numpy)
+makedepends=(git make python-build python-installer python-wheel)
+source=("git+https://github.com/bernhard-42/threejs-materials#tag=v$pkgver")
+b2sums=('47535b5afdf28af6dabbab0b9d82d92bed2d2dc3aa42cde6ba8b94df586efa4372989068a747a926c0ba1eca7a05363d2a8d423916777143fd21dba246d83f5c')
+
+build() {
+  cd threejs-materials
+  make dist
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd threejs-materials
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

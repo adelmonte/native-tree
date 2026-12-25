@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-abi3info
+pkgver=2026.9.25
+pkgrel=1
+pkgdesc="A library for abi3 and other CPython API information"
+arch=(any)
+url="https://pypi.org/project/abi3info/"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer python-flit-core)
+source=("https://files.pythonhosted.org/packages/source/a/abi3info/abi3info-$pkgver.tar.gz")
+sha256sums=('bfca7d2845517c15cee1ae5c4be0d4803070ac6837e9b0c4da1317b72b64dbc9')
+
+build() {
+  cd abi3info-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd abi3info-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

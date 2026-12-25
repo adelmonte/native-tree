@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-inputs
+pkgver=0.5
+pkgrel=1
+pkgdesc="Cross-platform Python support for keyboards, mice and gamepads"
+arch=(any)
+url="https://github.com/zeth/inputs"
+license=(BSD-3-Clause)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/i/inputs/inputs-$pkgver.tar.gz")
+sha256sums=('a31d5b96a3525f1232f326be9e7ce8ccaf873c6b1fb84d9f3c9bc3d79b23eae4')
+
+build() {
+  cd inputs-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd inputs-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

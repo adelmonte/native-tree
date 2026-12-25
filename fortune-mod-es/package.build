@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=fortune-mod-es
+pkgver=1.36
+pkgrel=1
+pkgdesc="Fortune Cookies in Spanish, from the Debian project"
+arch=(any)
+url="https://packages.debian.org/source/sid/fortunes-es"
+license=(custom)
+depends=(fortune-mod)
+makedepends=(recode)
+source=("http://ftp.es.debian.org/debian/pool/main/f/fortunes-es/fortunes-es_$pkgver+nmu1.tar.xz")
+sha256sums=('066af67f6295666ccf7deeca0159416dcf3f8dbf825553cab13e461e3458345a')
+
+package() {
+  cd "fortunes-es-$pkgver+nmu1"
+  make COOKIEDIR="$pkgdir/usr/share/fortune/" STRFILE=/usr/bin/strfile install-utf8
+  cd "$pkgdir/usr/share/fortune/"
+  rm *.u8 off/*.u8
+  for f in *.fortunes* off/*.fortunes*; do
+    mv "$f" "${f/.fortunes}"
+  done
+  cd "$srcdir/fortunes-es-$pkgver+nmu1"
+  install -Dm644 debian/copyright "$pkgdir/pkg/usr/share/licenses/fortune-mod-es/LICENSE"
+}

@@ -1,0 +1,57 @@
+# Maintainer: adelmonte
+
+pkgname=perl-astro-fits-cfitsio
+pkgver=1.18
+pkgrel=1
+pkgdesc="Perl extension for using the cfitsio library"
+arch=(x86_64)
+url="https://metacpan.org/dist/Astro-FITS-CFITSIO"
+license=(Artistic-1.0-Perl GPL-1.0-or-later)
+depends=(perl glibc cfitsio)
+makedepends=(perl-alien-cfitsio)
+checkdepends=('perl-test-simple>=1.302200')
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/P/PR/PRATZLAFF/Astro-FITS-CFITSIO-$pkgver.tar.gz")
+sha512sums=('25eeac3d50af1e8866967edf26ba0c7d4560e5a414775588efa7587ccef4756937a23e2f2370eaa8211b5626db583b732b9be7e6e54debe86e174ac978d35bb4')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Astro-FITS-CFITSIO-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Astro-FITS-CFITSIO-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "Astro-FITS-CFITSIO-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+  chmod 755 "$pkgdir/usr/lib/perl"*/*/vendor_perl/auto/Astro/FITS/CFITSIO/CFITSIO.so
+}

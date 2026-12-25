@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=tclxml
+pkgver=3.3.1
+pkgrel=1
+pkgdesc="XML support for the Tcl scripting language"
+arch=(x86_64)
+url="https://github.com/flightaware/TclXML"
+license=(custom:BSD)
+depends=(libxslt bash)
+optdepends=(
+  'tcl: technically not needed, but you want it if you want this package'
+  'tcllib: technically not needed, but you want it if you want this package'
+)
+source=("https://github.com/flightaware/TclXML/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('54151df9d350d0fc60d41f7d014a5515a4fb7d95190deaae1a07f60436bf84c4')
+
+build() {
+  cd "TclXML-$pkgver"
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd "TclXML-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/tclxml/LICENSE"
+  install -d "$pkgdir/usr/share/doc/tclxml"
+  cp -r doc/* "$pkgdir/usr/share/doc/tclxml"
+  rmdir "$pkgdir/usr/bin"
+}

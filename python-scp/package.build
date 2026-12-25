@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-scp
+pkgver=0.16.2
+pkgrel=1
+pkgdesc="scp module for paramiko"
+arch=(any)
+url="https://github.com/jbardin/scp.py"
+license=(LGPL-2.1-or-later)
+depends=(python python-paramiko)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/s/scp/scp-$pkgver.tar.gz")
+sha256sums=('d049f9aa77db4042c44b922cecabe97ef0716fb334a95701d68d1c7991684fc2')
+
+build() {
+  cd scp-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd scp-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

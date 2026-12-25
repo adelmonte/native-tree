@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-bluetooth-adapters
+pkgver=2.4.0
+pkgrel=1
+pkgdesc="Tools to enumerate and find Bluetooth Adapters"
+arch=(any)
+url="https://github.com/bluetooth-devices/bluetooth-adapters"
+license=(Apache-2.0)
+depends=(
+  python
+  python-aiooui
+  python-bleak
+  python-dbus-fast
+  python-uart-devices
+  python-usb-devices
+)
+makedepends=(python-build python-installer python-poetry-core)
+source=("https://files.pythonhosted.org/packages/source/b/bluetooth-adapters/bluetooth_adapters-$pkgver.tar.gz")
+sha256sums=('e8a61935a867deb8af981e986bdf504c4398895ff254eac626790184a4fdd1e3')
+
+build() {
+  cd bluetooth_adapters-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd bluetooth_adapters-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

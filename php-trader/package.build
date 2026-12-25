@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=php-trader
+pkgver=0.5.1
+pkgrel=1
+pkgdesc="Technical Analysis for traders"
+arch=(x86_64)
+url="http://pecl.php.net/package/trader"
+license=('BSD 2-clause')
+depends=('php>=5.3')
+backup=(etc/php/conf.d/trader.ini)
+source=("https://pecl.php.net/get/trader-$pkgver.tgz")
+sha512sums=('f96356959759b2cda43367f3892c90b19f15e474821388ca99ecd68b8655cae44f040482671eb9cd035f7fe88ffdd6dabdff611fa95c71c0d67fa3e191ae8dbc')
+
+build() {
+  cd "trader-$pkgver"
+  phpize
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd "trader-$pkgver"
+  make INSTALL_ROOT="$pkgdir" install
+  echo ';extension=trader.so' > trader.ini
+  install -Dm644 trader.ini "$pkgdir/etc/php/conf.d/trader.ini"
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-streamlit-webrtc
+pkgver=0.77.0
+pkgrel=1
+pkgdesc="Real-time video and audio streams over the network, with Streamlit"
+arch=(any)
+url="https://github.com/whitphx/streamlit-webrtc"
+license=(MIT)
+depends=(python python-aioice python-aiortc python-av python-packaging python-streamlit)
+makedepends=(
+  python-build
+  python-hatch-vcs
+  python-hatchling
+  python-installer
+  python-wheel
+)
+source=("https://files.pythonhosted.org/packages/source/s/streamlit_webrtc/streamlit_webrtc-$pkgver.tar.gz")
+sha256sums=('2cb90e8c4ab9c4190c21e7e7cd3ac510f9fc541b2fca4c783e134fc85ccc5ccd')
+
+build() {
+  cd "streamlit_webrtc-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "streamlit_webrtc-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-streamlit-webrtc/"
+}

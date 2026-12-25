@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=cwebx
+pkgver=3.52
+pkgrel=1
+pkgdesc="The CWEBx system for Structured Software Documentation (Literate Programming) in C."
+arch=(any)
+url="http://wwwmathlabo.univ-poitiers.fr/~maavl/CWEBx/"
+license=(MIT)
+depends=(texlive-core)
+source=("http://wwwmathlabo.univ-poitiers.fr/~maavl/CWEBx/cweb-x$pkgver.tgz")
+sha256sums=('92e57b4414388743bd0b91d81c91bea4645a8b04c8f744754b0855e90934186b')
+
+build() {
+  cd "cweb-x$pkgver"
+  ./configure --prefix=/usr
+  make
+}
+
+check() {
+  cd "cweb-x$pkgver"
+  make -k check
+}
+
+package() {
+  cd "cweb-x$pkgver"
+  install -d "$pkgdir/usr/"{share/doc/cwebx,share/man/man1,share/texmf/tex/cwebx}
+  install -Dm755 cweavex "$pkgdir/usr/bin/cweavex"
+  install -Dm755 ctanglex "$pkgdir/usr/bin/ctanglex"
+  install -Dm755 ctanglex "$pkgdir/usr/bin/ctanglex"
+  install -Dm644 README "$pkgdir/usr/share/doc/cwebx/README"
+  install -Dm644 cweave.dvi "$pkgdir/usr/share/doc/cwebx/cweave.dvi"
+  install -Dm644 ctangle.dvi "$pkgdir/usr/share/doc/cwebx/ctangle.dvi"
+  install -Dm644 common.dvi "$pkgdir/usr/share/doc/cwebx/common.dvi"
+  install -Dm644 manual.dvi "$pkgdir/usr/share/doc/cwebx/manual.dvi"
+  install -Dm644 man1/cweb.1 "$pkgdir/usr/share/man/man1/cwebx.1"
+  install -Dm644 cwebcmac.tex "$pkgdir/usr/share/texmf/tex/cwebx/cwebcmac.tex"
+  install -Dm644 cwebhmac.tex "$pkgdir/usr/share/texmf/tex/cwebx/cwebhmac.tex"
+  install -Dm644 cwebxmac.tex "$pkgdir/usr/share/texmf/tex/cwebx/cwebxmac.tex"
+  cp -r --no-preserve=ownership,mode examples "$pkgdir/usr/share/doc/cwebx/examples"
+  install -Dm644 cwebxmac.tex "$pkgdir/usr/share/texmf/tex/cwebx/cwebxmac.tex"
+}

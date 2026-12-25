@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-stix2-patterns
+pkgver=2.1.2
+pkgrel=1
+pkgdesc="Validate STIX 2 Patterns"
+arch=(any)
+url="https://github.com/oasis-open/cti-pattern-validator"
+license=(BSD-3-Clause)
+depends=(python python-antlr4-python3-runtime)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/s/stix2-patterns/stix2_patterns-$pkgver.tar.gz")
+sha256sums=('b2059d36c1fd87740f3facc22a4147cde1e2b0acb8d5e4c08fbf04b1dc553185')
+
+build() {
+  cd stix2_patterns-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd stix2_patterns-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

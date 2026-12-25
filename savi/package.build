@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=savi
+pkgver=1.6.0
+pkgrel=1
+pkgdesc="SaVi simulates satellite orbits and coverage, in two and three dimensions. SaVi lets you explore satellite constellations."
+arch=(x86_64)
+url="https://savi.sourceforge.io/"
+license=('custom:The National Science and Technology Research Center for Computation and Visualization of Geometric Structures (The Geometry Center) University of Minnesota')
+depends=(tcl tk)
+optdepends=(lynx gifsicle geomview netpbm zlib)
+conflicts=(savi-dev)
+source=("https://savi.sourceforge.io/download/savi$pkgver-release.tar.gz")
+sha256sums=('3aa7385ee6ed2e52ed07689afa433e13b199705f37a0579be62ae6cae2c955db')
+
+build() {
+  cd "savi$pkgver"
+  ./configure --prefix=/usr --libexecdir=/usr/lib/savi
+  make ARCH=linux
+}
+
+package() {
+  install -d "$pkgdir/opt" "$pkgdir/usr/bin/"
+  cp -r "savi$pkgver" "$pkgdir/opt"
+  cp "$pkgdir/opt/savi$pkgver/savi" "$pkgdir/usr/bin/savi"
+  cd "$pkgdir/usr/bin"
+  sed -i "s/SAVI=\$(cd.*/SAVI=\\/opt\\/savi$pkgver/g" savi
+}

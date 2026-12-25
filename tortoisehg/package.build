@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=tortoisehg
+pkgver=7.2.6
+pkgrel=1
+pkgdesc="Graphical tools for Mercurial"
+arch=(any)
+url="https://foss.heptapod.net/mercurial/tortoisehg/thg"
+license=(GPL)
+depends=(
+  python
+  'mercurial>=6.0'
+  python-qscintilla-qt6
+  python-iniparse
+  qt6-svg
+  python-pyqt6
+)
+makedepends=(python-build python-installer python-wheel python-setuptools)
+optdepends=(
+  'python-pygments: syntax highlighting'
+  'python-nautilus: Python binding for Nautilus components'
+)
+source=("https://www.mercurial-scm.org/release/tortoisehg/targz/tortoisehg-$pkgver.tar.gz")
+sha256sums=('a9fb42e38b0f5f6162773fd5bcfcd414770ebbc304c4cd24da4725cc68dcba4f')
+
+build() {
+  cd "tortoisehg-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "tortoisehg-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 contrib/mergetools.rc "$pkgdir/etc/mercurial/hgrc.d/thgmergetools.rc"
+  install -Dm644 contrib/thg.desktop "$pkgdir/usr/share/applications/thg.desktop"
+  install -Dm644 icons/svg/thg_logo.svg "$pkgdir/usr/share/pixmaps/thg_logo.svg"
+  cd "$pkgdir/usr/lib/"
+  rm -f python*/site-packages/hgext3rd/__init__.py
+  rm -f python*/site-packages/hgext3rd/__init__.pyc
+  rm -rf python*/site-packages/hgext3rd/__pycache__/
+}

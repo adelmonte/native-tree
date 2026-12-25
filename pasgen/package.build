@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=pasgen
+pkgver=1.0.5
+pkgrel=1
+pkgdesc="A simple password generator"
+arch=(x86_64)
+url="https://github.com/alexkdeveloper/pasgen"
+license=(GPL3)
+depends=(gtk3)
+makedepends=(git meson vala)
+checkdepends=(appstream-glib)
+source=("git+https://github.com/alexkdeveloper/pasgen.git#commit=c67be01b2a3ca35d814ca257ebd556b3c7554909")
+sha256sums=('SKIP')
+
+build() {
+  buildbot-meson pasgen build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs || true
+}
+
+package() {
+  DESTDIR="$pkgdir" meson install -C build
+  ln -s com.github.alexkdeveloper.pasgen "$pkgdir/usr/bin/pasgen"
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=swaystatus
+pkgver=0.18.4
+pkgrel=1
+pkgdesc="Generate a status line for swaybar"
+arch=(any)
+url="https://github.com/jmcantrell/swaystatus"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer python-wheel python-uv-build)
+source=("https://files.pythonhosted.org/packages/source/s/swaystatus/swaystatus-$pkgver.tar.gz")
+sha256sums=('03ef7462d2bbce452b42ada3cf4da1af2cbec72445b707b3b56d5de29d396d12')
+
+build() {
+  cd "swaystatus-$pkgver"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd "swaystatus-$pkgver"
+  install -Dm644 ./LICENSE -t "$pkgdir/usr/share/licenses/swaystatus"
+  python -m installer --compile-bytecode=1 --destdir="$pkgdir" ./dist/*.whl
+}

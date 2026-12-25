@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=blightmud
+pkgver=5.7.1
+pkgrel=1
+pkgdesc="A terminal mud client written in rust"
+arch=(x86_64)
+url="https://github.com/blightmud/blightmud"
+license=(GPL)
+depends=(gcc-libs openssl alsa-lib)
+makedepends=(cargo)
+source=("blightmud-$pkgver.tar.gz::https://github.com/Blightmud/Blightmud/archive/v$pkgver.tar.gz")
+sha256sums=('ae0acf29cb617a0a097c31765bc8ce61ff738f47895b174c72d5d52a1f00999c')
+
+prepare() {
+  mv "Blightmud-$pkgver" "blightmud-$pkgver"
+  cd "$srcdir"/"blightmud-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "blightmud-$pkgver"
+  unset CFLAGS CXXFLAGS
+  cargo build --offline --release --locked --target-dir=target
+}
+
+package() {
+  cd "blightmud-$pkgver"
+  install -Dm755 "$srcdir/blightmud-$pkgver/target/release/blightmud" "$pkgdir/usr/bin/blightmud"
+  install -Dm644 resources/lua/types/blightmud.d.lua "$pkgdir/usr/share/blightmud/lua/types/blightmud.d.lua"
+  install -Dm644 resources/lua/types/luarc.json "$pkgdir/usr/share/blightmud/luarc.json"
+}

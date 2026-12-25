@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-cloudscraper
+pkgver=1.2.71
+pkgrel=1
+pkgdesc="A Python module to bypass Cloudflare's anti-bot page"
+arch=(any)
+url="https://github.com/venomous/cloudscraper"
+license=(MIT)
+depends=(python python-pyparsing python-requests python-requests-toolbelt)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/c/cloudscraper/cloudscraper-$pkgver.tar.gz")
+sha256sums=('429c6e8aa6916d5bad5c8a5eac50f3ea53c9ac22616f6cb21b18dcc71517d0d3')
+
+build() {
+  cd cloudscraper-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd cloudscraper-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

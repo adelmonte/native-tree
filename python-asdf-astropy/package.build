@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-asdf-astropy
+pkgver=0.12.0
+pkgrel=1
+pkgdesc="ASDF serialization support for astropy"
+arch=(any)
+url="https://asdf-astropy.readthedocs.io"
+license=(BSD-3-Clause)
+depends=(
+  'python>=3.11'
+  'python-astropy>=6.1'
+  'python-asdf>=3.3.0'
+  'python-asdf_coordinates_schemas>=0.5'
+  'python-asdf_transform_schemas>=0.6'
+  'python-packaging>=19'
+)
+makedepends=(python-setuptools-scm python-build python-installer)
+optdepends=('python-asdf-astropy-doc: Documentation for Python ASDF-AstroPy')
+source=("https://files.pythonhosted.org/packages/source/a/asdf_astropy/asdf_astropy-$pkgver.tar.gz")
+sha256sums=('76a3be9ecb17edfad6f34a56d4893c68839b51eef1c7da0372e31db17972c5f6')
+
+build() {
+  cd "asdf_astropy-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "asdf_astropy-$pkgver"
+  install -Dm644 LICENSE.rst -t "$pkgdir/usr/share/licenses/python-asdf-astropy"
+  install -Dm644 licenses/* -t "$pkgdir/usr/share/licenses/python-asdf-astropy"
+  install -Dm644 README.rst -t "$pkgdir/usr/share/doc/python-asdf-astropy"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=secure-vault-linuxfs-bin
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="secure-vault encrypted-vault FUSE daemon (rclone-crypt compatible, Google Drive backend) — prebuilt binary"
+arch=(x86_64)
+url="https://github.com/GreyWizardPublic/secure-vault"
+license=(custom)
+depends=(fuse3 openssl)
+provides=(secure-vault-linuxfs)
+conflicts=(secure-vault-linuxfs)
+options=('!strip')
+source=("https://github.com/GreyWizardPublic/secure-vault-linuxfs-releases/releases/download/linuxfs-v$pkgver/secure-vault-linuxfs-$pkgver-x86_64.tar.gz")
+sha256sums=('36c4d6c8759cc2c06adb9fa4d23b7d031268fb338b2c97357ebfcef009b9ef1f')
+
+package() {
+  cd "secure-vault-linuxfs-$pkgver-x86_64"
+  install -Dm755 secure-vault-linuxfs "$pkgdir/usr/bin/secure-vault-linuxfs"
+  install -Dm644 secure-vault.sysusers "$pkgdir/usr/lib/sysusers.d/secure-vault.conf"
+  install -Dm644 secure-vault.tmpfiles "$pkgdir/usr/lib/tmpfiles.d/secure-vault.conf"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/secure-vault-linuxfs-bin/README.md"
+  install -Dm644 examples/local-vault.toml \
+    "$pkgdir/usr/share/doc/secure-vault-linuxfs-bin/examples/local-vault.toml"
+  install -Dm644 examples/drive-vault.toml \
+    "$pkgdir/usr/share/doc/secure-vault-linuxfs-bin/examples/drive-vault.toml"
+  install -Dm644 EULA.txt "$pkgdir/usr/share/licenses/secure-vault-linuxfs-bin/LICENSE"
+  install -Dm644 COPYRIGHT "$pkgdir/usr/share/licenses/secure-vault-linuxfs-bin/COPYRIGHT"
+  install -Dm644 THIRD_PARTY_NOTICES.md \
+    "$pkgdir/usr/share/licenses/secure-vault-linuxfs-bin/THIRD_PARTY_NOTICES.md"
+}

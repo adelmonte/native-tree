@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-deep_merge
+pkgver=1.2.2
+pkgrel=1
+pkgdesc="Recursively merge Ruby hashes"
+arch=(any)
+url="https://github.com/danielsdeleo/deep_merge"
+license=(MIT)
+depends=(ruby)
+makedepends=(ruby-rdoc)
+options=('!emptydirs')
+source=("https://github.com/danielsdeleo/deep_merge/archive/$pkgver/ruby-deep_merge-$pkgver.tar.gz")
+sha512sums=('35d3d9e23b77ab2cabeac3ea65ebda3ad5373441bfb6ed376786c20f8f0cea58755273e08d02799099ee483d2ee7de804977c82cd4e499ba0f202003d5a6f757')
+
+build() {
+  cd deep_merge-$pkgver
+  gem build deep_merge.gemspec
+}
+
+package() {
+  cd deep_merge-$pkgver
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin ./*.gem
+  rm "$pkgdir$gems/cache/"*.gem
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

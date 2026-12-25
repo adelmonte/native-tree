@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-aiooss2
+pkgver=0.2.11
+pkgrel=1
+pkgdesc="Async client for aliyun OSS(Object Storage Service) using oss2 and aiohttp/asyncio"
+arch=(any)
+url="https://github.com/karajan1001/aiooss2"
+license=(Apache-2.0)
+depends=(python python-aiohttp python-oss2)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+  python-setuptools-scm
+)
+source=("https://files.pythonhosted.org/packages/source/a/aiooss2/aiooss2-$pkgver.tar.gz")
+sha256sums=('6409e0f7ab66bed364a1c9639b657437175534de160f330d0103a445a2e89a59')
+
+build() {
+  cd aiooss2-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd aiooss2-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

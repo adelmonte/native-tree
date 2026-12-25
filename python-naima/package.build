@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=python-naima
+pkgver=0.11.0
+pkgrel=1
+pkgdesc="Derivation of non-thermal particle distributions through MCMC spectral fitting"
+arch=(any)
+url="https://naima.readthedocs.io"
+license=(BSD-3-Clause)
+depends=(
+  'python>=3.11'
+  'python-astropy>=6.1'
+  'python-h5py>=3.14.0'
+  'python-emcee>=3.0'
+  'python-corner>=2.0'
+  'python-scipy>=1.15.3'
+  'python-matplotlib>=3.10.0'
+  'python-yaml>=6.0.2'
+)
+makedepends=(python-hatch-vcs python-build python-installer)
+optdepends=(
+  'python-sherpa: For using Sherpa models'
+  'python-naima-doc: Documentation for Naima'
+)
+source=("https://files.pythonhosted.org/packages/source/n/naima/naima-$pkgver.tar.gz")
+sha256sums=('f392c4ac1aa5b28890c6b6ba0ba6668e052b53b3bce4691ecda85b60bce9428e')
+
+build() {
+  cd "naima-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "naima-$pkgver"
+  install -Dm644 LICENSE.rst -t "$pkgdir/usr/share/licenses/python-naima"
+  install -Dm644 README.rst -t "$pkgdir/usr/share/doc/python-naima"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=ticli
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="A modern cli for tikv."
+arch=(x86_64)
+url="https://github.com/hackathon-2022-ticli/ticli"
+license=(MIT APACHE)
+makedepends=(rust cargo)
+conflicts=(ticli-git ticli-bin)
+source=("ticli-$pkgver.tar.gz::https://github.com/hackathon-2022-ticli/ticli/archive/v$pkgver.tar.gz")
+sha256sums=('dc0db8f6d10a1ad1108ace14e83b85d716961b85918deeaacdff77ce61d2ad44')
+
+prepare() {
+  cd "ticli-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "ticli-$pkgver"
+  cargo build --offline --release --locked
+}
+
+package() {
+  cd "ticli-$pkgver"
+  install -Dm755 target/release/ticli "$pkgdir/usr/bin/ticli"
+  install -Dm644 completions/fish/ticli.fish "$pkgdir/usr/share/fish/vendor_completions.d/ticli.fish"
+  install -Dm644 completions/zsh/_ticli "$pkgdir/usr/share/zsh/site-functions/_ticli"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ticli/README.md"
+  install -Dm644 LICENSE-MIT "$pkgdir/usr/share/licenses/ticli/LICENSE-MIT"
+  install -Dm644 LICENSE-APACHE "$pkgdir/usr/share/licenses/ticli/LICENSE-APACHE"
+}

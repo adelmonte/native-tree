@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-oss2
+pkgver=2.19.1
+pkgrel=1
+pkgdesc="Aliyun OSS (Object Storage Service) SDK"
+arch=(any)
+url="http://oss.aliyun.com"
+license=(MIT)
+depends=(
+  python
+  python-requests
+  python-crcmod
+  python-pycryptodome
+  python-aliyun-python-sdk-kms
+  python-aliyun-python-sdk-core
+  python-six
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/o/oss2/oss2-$pkgver.tar.gz")
+sha256sums=('a8ab9ee7eb99e88a7e1382edc6ea641d219d585a7e074e3776e9dec9473e59c1')
+
+build() {
+  cd oss2-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd oss2-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

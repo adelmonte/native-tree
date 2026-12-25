@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=hoverclock-qt-bin
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="Hoverclock QT - A simple floating clock for Linux"
+arch=(x86_64)
+url="https://github.com/kostoskistefan/hoverclock-qt"
+license=(GPL3)
+provides=(hoverclock-qt)
+conflicts=(hoverclock-appimage hoverclock)
+options=('!strip')
+source=(
+  "Hoverclock-QT.zip::https://github.com/kostoskistefan/hoverclock-qt/releases/download/v$pkgver/Hoverclock-QT.zip"
+  "https://raw.githubusercontent.com/kostoskistefan/hoverclock/main/LICENSE"
+)
+sha256sums=(
+  '9c06a65e8e556877cdef10f158740954c5868a5f54481b3ca01c82389ac09365'
+  '3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986'
+)
+
+package() {
+  install -d "$pkgdir/opt/hoverclock-qt/"
+  chmod 755 "$srcdir/hoverclock-qt.sh"
+  chmod 755 "$srcdir/bin/hoverclock-qt"
+  cp -R "$srcdir/"{bin,icons,lib,plugins,hoverclock-qt.sh} "$pkgdir/opt/hoverclock-qt/"
+  install -Dm644 "$srcdir/hoverclock-qt.desktop" "$pkgdir/usr/share/applications/hoverclock-qt.desktop"
+  install -Dm644 "$srcdir/icons/hoverclock-qt.svg" \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/hoverclock-qt.svg"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/hoverclock-qt/hoverclock-qt.sh "$pkgdir/usr/bin/hoverclock-qt"
+  install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/hoverclock-qt/LICENSE"
+}

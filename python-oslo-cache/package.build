@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=python-oslo-cache
+pkgver=3.12.0
+pkgrel=1
+pkgdesc="An oslo.config enabled dogpile.cache"
+arch=(any)
+url="https://opendev.org/openstack/oslo.cache"
+license=(Apache-2.0)
+depends=(
+  python
+  python-pbr
+  python-dogpile.cache
+  python-oslo-config
+  python-oslo-i18n
+  python-oslo-log
+  python-oslo-utils
+  python-pymongo
+  python-eventlet
+  python-memcached
+  python-oslotest
+  python-testtools
+  python-oslo-serialization
+  python-pymemcache
+  python-binary-memcached
+  python-etcd3gw
+  python-debtcollector
+)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+  git
+  python-sphinxcontrib-apidoc
+)
+source=("python-oslo-cache-$pkgver::git+https://opendev.org/openstack/oslo.cache.git#tag=$pkgver")
+b2sums=('6f5cd4cb3f05774830ae5728675a5131cc0d03f47597d2a9c9625e43fa16a79a14dc4b7335c2a529c75d28127c51e26c488564600e19e81ce416eed51cf7123d')
+
+build() {
+  cd "python-oslo-cache-$pkgver"
+  PBR_VERSION="$pkgver" python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "python-oslo-cache-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.rst -t "$pkgdir/usr/share/python-oslo-cache/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-oslo-cache/"
+}

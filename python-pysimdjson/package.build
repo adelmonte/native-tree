@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-pysimdjson
+pkgver=8.0.0
+pkgrel=1
+pkgdesc="Python bindings for the simdjson project, a SIMD-accelerated JSON parser"
+arch=(x86_64)
+url="https://github.com/tktech/pysimdjson"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-wheel cython)
+source=("https://files.pythonhosted.org/packages/source/p/pysimdjson/pysimdjson-$pkgver.tar.gz")
+sha256sums=('e5669f38c3d91017361d708654c5a58130a91102dd56f001bfa4dc0f923edd00')
+
+build() {
+  cd pysimdjson-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pysimdjson-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

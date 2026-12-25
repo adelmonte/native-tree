@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=perl-alien-patch
+pkgver=0.15
+pkgrel=1
+pkgdesc="Find or build patch"
+arch=(any)
+url="https://metacpan.org/dist/Alien-patch"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(perl perl-alien-build)
+makedepends=(perl-file-chdir)
+checkdepends=(perl-alien-build)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/P/PL/PLICEASE/Alien-patch-$pkgver.tar.gz")
+sha256sums=('fed67225b2d96a66692f7d2f43e0d34729214529db1d6b13b0dca4620aae00d0')
+
+build() {
+  cd Alien-patch-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Alien-patch-$pkgver
+  make test
+}
+
+package() {
+  cd Alien-patch-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

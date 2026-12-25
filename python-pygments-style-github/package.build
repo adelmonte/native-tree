@@ -3,21 +3,23 @@
 pkgname=python-pygments-style-github
 pkgver=0.4
 pkgrel=1
-pkgdesc="Port of the github color scheme for pygments"
+pkgdesc="A port of the github color scheme for pygments"
 arch=(any)
 url="https://github.com/hugomaiavieira/pygments-style-github"
-license=(BSD-3-Clause)
-depends=(python python-pygments)
-makedepends=(python-setuptools python-build python-installer)
+license=(BSD)
+depends=('python-pygments>=1.4')
+makedepends=(python-setuptools)
 source=("https://files.pythonhosted.org/packages/source/p/pygments-style-github/pygments-style-github-$pkgver.tar.gz")
 sha256sums=('0fcabd23147d54c86240f621678c53c998a7defaa0d276911c1f2def0a45f4a7')
 
 build() {
-  cd pygments-style-github-$pkgver
-  python -m build --wheel --no-isolation --skip-dependency-check
+  cd "pygments-style-github-$pkgver"
+  python setup.py build
 }
 
 package() {
-  cd pygments-style-github-$pkgver
-  python -m installer --destdir="$pkgdir" dist/*.whl
+  cd "pygments-style-github-$pkgver"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-pygments-style-github"
+  install -Dm644 README.rst -t "$pkgdir/usr/share/doc/python-pygments-style-github"
+  python setup.py install --root="$pkgdir" --prefix=/usr --optimize=1
 }

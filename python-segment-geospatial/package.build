@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-segment-geospatial
+pkgver=0.12.6
+pkgrel=1
+pkgdesc="A Python package for segmenting geospatial data with the Segment Anything Model (SAM)"
+arch=(any)
+url="https://github.com/opengeos/segment-geospatial"
+license=(MIT)
+depends=(
+  python
+  python-segment-anything-py
+  python-rasterio
+  python-rioxarray
+  python-scikit-image
+  python-scikit-learn
+)
+makedepends=(git python-setuptools)
+source=("git+https://github.com/opengeos/segment-geospatial.git#commit=9b55c6a5e7eb0e51416af3b1e13953bb740aad66")
+sha256sums=('SKIP')
+
+build() {
+  cd segment-geospatial
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd segment-geospatial
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/segment-geospatial"
+}

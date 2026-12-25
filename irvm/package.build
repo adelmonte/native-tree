@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=irvm
+pkgver=0.0.4
+pkgrel=1
+pkgdesc="virtual machine for Andrew W. Appel's tree intermediate representation"
+arch=(x86_64)
+url="https://github.com/pablooliveira/irvm"
+license=(GPL)
+depends=(glibc)
+makedepends=(autoconf automake 'bison>=2.7' flex)
+source=("https://github.com/pablooliveira/irvm/archive/v$pkgver.tar.gz")
+sha256sums=('eb63d4497237d686ca44f8909fce01f6c906c637aa35ba248526ea521648d635')
+
+build() {
+  cd "irvm-$pkgver"
+  autoreconf -f -i
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd "irvm-$pkgver"
+  make DESTDIR="$pkgdir/" install
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/irvm/COPYING"
+}

@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=python-pvextractor
+pkgver=0.5
+pkgrel=1
+pkgdesc="Position-velocity diagram extractor"
+arch=(any)
+url="https://pvextractor.readthedocs.org"
+license=(BSD-3-Clause)
+depends=(
+  python
+  python-astropy
+  python-numpy
+  python-scipy
+  python-packaging
+  python-radio-beam
+  python-setuptools
+  python-matplotlib
+  python-qtpy
+  python-spectral-cube
+)
+makedepends=(python-build python-installer python-wheel)
+source=("https://files.pythonhosted.org/packages/source/p/pvextractor/pvextractor-$pkgver.tar.gz")
+sha256sums=('04019430bca5e66af762dd21f230dd292c87c5934a64774912c18da70a071ea2')
+
+build() {
+  cd pvextractor-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd pvextractor-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=helm-secrets
+pkgver=4.7.11
+pkgrel=1
+pkgdesc="Helm plugin to manage secrets with Git workflow and store them anywhere"
+arch=(any)
+url="https://github.com/jkroepke/helm-secrets"
+license=(Apache-2.0)
+depends=(bash helm)
+optdepends=('sops: secret driver' 'vault: secret driver')
+source=("https://github.com/jkroepke/helm-secrets/archive/v$pkgver/helm-secrets-$pkgver.tar.gz")
+sha256sums=('6bffc6c0488fa11abb794824374727a26883ad3a1693a3754441ab57249c5879')
+
+package() {
+  cd "helm-secrets-$pkgver"
+  for plugin in cli getter post-renderer; do
+    install -Dm644 "plugins/helm-secrets-$plugin/plugin.yaml" -t \
+      "$pkgdir/usr/lib/helm/plugins/secrets-$plugin"
+    cp -ar scripts/ -t "$pkgdir/usr/lib/helm/plugins/secrets-$plugin"
+  done
+  install -Dm644 docs/*.md -t "$pkgdir/usr/share/doc/helm-secrets/"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/helm-secrets/README.md"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/helm-secrets/CHANGELOG.md"
+}

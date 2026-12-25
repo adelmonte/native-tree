@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-io-interface
+pkgver=1.09
+pkgrel=1
+pkgdesc="Access and modify network interface card configuration"
+arch=(x86_64)
+url="https://metacpan.org/dist/IO-Interface"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(perl)
+makedepends=(perl-module-build)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/L/LD/LDS/IO-Interface-$pkgver.tar.gz")
+sha256sums=('e63e81c52eb1e0e60ec2d983f5552d2493e117179925c96757f23c4bd9fa713a')
+
+build() {
+  cd IO-Interface-$pkgver
+  perl Build.PL installdirs=vendor
+  ./Build
+}
+
+check() {
+  cd IO-Interface-$pkgver
+  ./Build test
+}
+
+package() {
+  cd IO-Interface-$pkgver
+  ./Build install destdir="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=perl-perl6-form
+pkgver=0.090
+pkgrel=1
+pkgdesc="Perl6::Form - Implements the Perl 6 'form' built-in"
+arch=(any)
+url="https://metacpan.org/dist/Perl6-Form"
+license=(GPL PerlArtistic)
+depends=(perl-perl6-export)
+makedepends=(perl)
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/D/DC/DCONWAY/Perl6-Form-$pkgver.tar.gz")
+sha256sums=('c60a3433aa70853008e49068f80cc33656e774221c1de568736bdfb567b01c74')
+
+build() {
+  cd "Perl6-Form-$pkgver"
+  if [[ -f Makefile.PL ]]; then
+    perl Makefile.PL
+    make
+  else
+    perl Build.PL
+    ./Build
+  fi
+}
+
+check() {
+  cd "Perl6-Form-$pkgver"
+  if [[ -f Makefile.PL ]]; then
+    make test
+  else
+    ./Build test
+  fi
+}
+
+package() {
+  cd "Perl6-Form-$pkgver"
+  if [[ -f Makefile.PL ]]; then
+    make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+  else
+    ./Build install --installdirs=vendor --destdir="$pkgdir"
+  fi
+}

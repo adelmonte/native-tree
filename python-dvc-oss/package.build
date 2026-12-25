@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-dvc-oss
+pkgver=3.0.0
+pkgrel=1
+pkgdesc="Alibaba OSS plugin for dvc"
+arch=(any)
+url="https://pypi.org/project/dvc-oss/"
+license=(Apache-2.0)
+depends=(python python-dvc-objects python-ossfs)
+makedepends=(python-setuptools python-setuptools-scm python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/d/dvc-oss/dvc-oss-$pkgver.tar.gz")
+sha256sums=('1047f734022fcd2b96d32b06bf6e0921cd0a65810f7fc1e9b0fac29a147b6a9a')
+
+build() {
+  cd dvc-oss-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd dvc-oss-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

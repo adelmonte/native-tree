@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=python-avio
+pkgver=3.2.9
+pkgrel=1
+pkgdesc="A python module for processing media streams"
+arch=(x86_64)
+url="https://github.com/sr99622/libavio"
+license=(Apache-2.0)
+depends=(python)
+makedepends=(python-build python-installer cmake)
+source=("https://files.pythonhosted.org/packages/source/a/avio/avio-$pkgver.tar.gz")
+sha256sums=('b44b07094445887dad65962572b04e83664a4a75f3d3ad2b0db4c7f3c8397324')
+
+build() {
+  cmake -B build -S avio-$pkgver \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd avio-$pkgver
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

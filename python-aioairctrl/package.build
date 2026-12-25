@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-aioairctrl
+pkgver=0.3.1
+pkgrel=1
+pkgdesc="Library for controlling Philips air purifiers (using encrypted CoAP)"
+arch=(any)
+url="https://github.com/kongo09/aioairctrl"
+license=(MIT)
+depends=(python python-aiocoap python-pycryptodomex)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/kongo09/aioairctrl.git#commit=cc280461366437be25b05a00952f647ecd974aff")
+sha256sums=('SKIP')
+
+build() {
+  cd aioairctrl
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd aioairctrl
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

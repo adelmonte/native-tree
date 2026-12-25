@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=oled_shmoled
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="OLED displays don't have backlights but it'd be nice if we could pretend they do on Linux!"
+arch=(x86_64)
+url="https://github.com/NickGeek/oled-shmoled"
+license=(GPL3)
+depends=(gcc-libs)
+makedepends=(rust)
+source=("oled_shmoled-$pkgver.tar.gz::https://static.crates.io/crates/oled_shmoled/oled_shmoled-$pkgver.crate")
+sha256sums=('8b410b20872ef9f11b7ca64d0a8ba9beae49287f7e9263a8725289dcd53b4e74')
+
+prepare() {
+  cd "oled_shmoled-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "oled_shmoled-$pkgver"
+  cargo build --offline --release --locked --all-features --target-dir=target
+}
+
+check() {
+  cd "oled_shmoled-$pkgver"
+  cargo test --offline --release --locked --target-dir=target
+}
+
+package() {
+  cd "oled_shmoled-$pkgver"
+  install -Dm755 target/release/oled_shmoled -t "$pkgdir/usr/bin"
+  install -Dm644 LICENCE.md "$pkgdir/usr/share/licenses/oled_shmoled/LICENSE"
+}

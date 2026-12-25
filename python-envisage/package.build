@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-envisage
+pkgver=8.0.1
+pkgrel=1
+pkgdesc="Extensible application framework"
+arch=(any)
+url="https://github.com/enthought/envisage"
+license=(BSD-3-Clause)
+depends=(python python-apptools python-pyface python-traits python-traitsui)
+makedepends=(python-build python-installer python-uv-build)
+source=("https://files.pythonhosted.org/packages/source/e/envisage/envisage-$pkgver.tar.gz")
+sha256sums=('b0f55d99498e791362a0f918f51d7f1b52c9f00ae38888470545729d6195ac78')
+
+build() {
+  cd envisage-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd envisage-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

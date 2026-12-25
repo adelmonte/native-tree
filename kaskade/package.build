@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=kaskade
+pkgver=4.0.7
+pkgrel=1
+pkgdesc="A text user interface for Kafka. Interact and consume topics from your terminal in style!"
+arch=(any)
+url="https://github.com/sauljabin/kaskade"
+license=(MIT)
+depends=(
+  'python>=3.10'
+  python-click
+  'python-cloup>=3.0'
+  'python-confluent-kafka>=2.13'
+  python-fastavro
+  python-protobuf
+  python-rich
+  'python-textual>=8.0'
+)
+makedepends=(python-build python-installer 'python-poetry-core>=2.0.0')
+provides=('python-kaskade=4.0.7')
+conflicts=(python-kaskade)
+source=("https://github.com/sauljabin/kaskade/releases/download/v$pkgver/kaskade-$pkgver.tar.gz")
+sha256sums=('cd907eb673d733ba27f4f89b649ad6bf19cd829745ae0dd8879989eb5a6bcc36')
+
+build() {
+  cd "kaskade-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "kaskade-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  rm -f "$pkgdir$(python -c 'import site; print(site.getsitepackages()[0])')/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/kaskade/README.md"
+  install -d "$pkgdir/usr/share/licenses/kaskade"
+  ln -sf \
+    "$(python -c 'import site; print(site.getsitepackages()[0])')/kaskade-$pkgver.dist-info/licenses/LICENSE" \
+    "$pkgdir/usr/share/licenses/kaskade/LICENSE"
+}

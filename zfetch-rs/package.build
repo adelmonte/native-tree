@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=zfetch-rs
+pkgver=3.0.1
+pkgrel=1
+pkgdesc="A fast & pretty system fetch tool written in rust"
+arch=(x86_64)
+url="https://github.com/ferret-linux/zfetch-rs"
+license=(MIT)
+depends=(glibc gcc-libs)
+makedepends=(cargo git)
+optdepends=('hwdata: GPU names from the PCI ID database')
+provides=(zfetch)
+conflicts=(zfetch)
+source=("zfetch-rs::git+https://github.com/ferret-linux/zfetch-rs.git#commit=f6712d432028c0616390a99183c15000b3be7541")
+sha256sums=('SKIP')
+
+prepare() {
+  cd zfetch-rs
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd zfetch-rs
+  export CARGO_TARGET_DIR=target
+  cargo build --offline --locked --release
+}
+
+package() {
+  cd zfetch-rs
+  install -Dm755 target/release/zfetch "$pkgdir/usr/bin/zfetch"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/zfetch-rs/LICENSE"
+  install -Dm644 THIRD_PARTY_LICENSES "$pkgdir/usr/share/licenses/zfetch-rs/THIRD_PARTY_LICENSES"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/zfetch-rs/README.md"
+}

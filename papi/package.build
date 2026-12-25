@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=papi
+pkgver=7.2.0
+pkgrel=1
+pkgdesc="Performance Application Programming Interface"
+arch=(x86_64)
+url="http://icl.cs.utk.edu/papi"
+license=(BSD-3-Clause)
+depends=(glibc gcc-fortran)
+makedepends=(bash)
+optdepends=(python)
+provides=(libpfm)
+conflicts=(libpfm)
+options=(staticlibs)
+source=("http://icl.cs.utk.edu/projects/papi/downloads/papi-$pkgver.tar.gz")
+sha256sums=('a9bff89ccf39915d729e08ae0a0c6a71ce0ebbe98411e9a2eb3c83c8db0af39c')
+
+prepare() {
+  sed -i 's@#! /bin/sh@#!/bin/bash@g' "papi-$pkgver/src/configure"
+}
+
+build() {
+  cd "papi-$pkgver/src"
+  export CFLAGS="-fPIC -std=gnu17 $CFLAGS"
+  ./configure --prefix=/usr --with-static-lib=yes --with-shared-lib=yes --mandir=/usr/share/man \
+    --with-perf-events
+  make
+}
+
+check() {
+  export CFLAGS="-fPIC -std=gnu17 $CFLAGS"
+  cd "papi-$pkgver/src"
+  make test
+}
+
+package() {
+  cd "papi-$pkgver/src"
+  install -d "$pkgdir/usr/bin"
+  make DESTDIR="$pkgdir" install
+  chmod 644 "$pkgdir/usr/share/papi/papi_events.csv"
+  install -Dm644 "$srcdir/papi-$pkgver/LICENSE.txt" "$pkgdir/usr/share/licenses/papi/LICENSE"
+}

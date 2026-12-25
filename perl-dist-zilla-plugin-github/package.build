@@ -1,0 +1,66 @@
+# Maintainer: adelmonte
+
+pkgname=perl-dist-zilla-plugin-github
+pkgver=0.49
+pkgrel=1
+pkgdesc="Plugins to integrate Dist::Zilla with GitHub"
+arch=(any)
+url="https://metacpan.org/release/Dist-Zilla-Plugin-GitHub"
+license=(PerlArtistic GPL)
+depends=(
+  'perl-class-load>=0'
+  'perl-dist-zilla>=0'
+  'perl-git-wrapper>=0'
+  'perl-io-socket-ssl>=1.56'
+  'perl-json-maybexs>=0'
+  'perl-moose>=0'
+  'perl-net-ssleay>=1.49'
+  'perl-path-tiny>=0'
+  'perl-try-tiny>=0'
+  'perl>=5.010'
+)
+checkdepends=('perl-test-deep>=0' 'perl-test-deep-json>=0' 'perl-test-fatal>=0')
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/E/ET/ETHER/Dist-Zilla-Plugin-GitHub-$pkgver.tar.gz")
+sha512sums=('ce1cd91b620038826958ef8c3bd4f879d262e102f1c904a2cc1905236b120c6865195ca22bbde05f23dec3525f4f2bcf056b7fa05ec7bb1c0a722728e7462b9d')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Dist-Zilla-Plugin-GitHub-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Dist-Zilla-Plugin-GitHub-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "Dist-Zilla-Plugin-GitHub-$pkgver"
+  make install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=perl-dist-zilla-plugin-test-perl-critic
+pkgver=3.005
+pkgrel=1
+pkgdesc="Tests to check your code against best practices"
+arch=(any)
+url="https://metacpan.org/release/Dist-Zilla-Plugin-Test-Perl-Critic"
+license=(PerlArtistic GPL)
+depends=(
+  'perl-data-section>=0.004'
+  'perl-dist-zilla>=0'
+  'perl-moose>=0'
+  'perl-path-tiny>=0'
+  'perl-sub-exporter-formethods>=0'
+  'perl-namespace-autoclean>=0'
+  'perl>=5.008'
+)
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/E/ET/ETHER/Dist-Zilla-Plugin-Test-Perl-Critic-$pkgver.tar.gz")
+sha512sums=('2cb43dbc06b20e5b307795ddd2c532f598105a9f04b336aefcf12a38480b16a27530d5dd205ceb866147a87e57009658a12338b70643c81518a4ad0df166735c')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Dist-Zilla-Plugin-Test-Perl-Critic-$pkgver"
+    perl Build.PL
+    perl Build
+  )
+}
+
+check() {
+  cd "Dist-Zilla-Plugin-Test-Perl-Critic-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    perl Build test
+  )
+}
+
+package() {
+  cd "Dist-Zilla-Plugin-Test-Perl-Critic-$pkgver"
+  perl Build install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

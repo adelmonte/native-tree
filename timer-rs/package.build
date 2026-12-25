@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=timer-rs
+pkgver=0.11.5
+pkgrel=1
+pkgdesc="Simple countdown terminal alarm"
+arch=(x86_64)
+url="https://github.com/pando85/timer"
+license=(GPL)
+depends=(gcc-libs alsa-lib)
+makedepends=(cargo pkgconf git)
+source=("git+https://github.com/pando85/timer.git#commit=1684c12b75ec5e09bb0664643f3437414045bc91")
+sha512sums=('SKIP')
+validpgpkeys=('CD1DB60B2C8465FD50028EF6D381D73787B45B3E')
+
+prepare() {
+  cd timer
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd timer
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd timer
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd timer
+  install -Dm755 target/release/timer -t "$pkgdir/usr/bin/"
+}

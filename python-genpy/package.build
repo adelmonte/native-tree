@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-genpy
+pkgver=2022.1
+pkgrel=1
+pkgdesc="AST-based generation of Python source code"
+arch=(any)
+url="http://documen.tician.de/genpy/"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/g/genpy/genpy-$pkgver.tar.gz")
+sha256sums=('14665b4255206c98e7ba20da292fef565ada315985175700424ed2dda3d65f1e')
+
+build() {
+  cd genpy-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd genpy-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

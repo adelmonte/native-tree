@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=whysynth
+pkgver=20170701
+pkgrel=1
+pkgdesc="A versatile softsynth plugin for the DSSI Soft Synth Interface"
+arch=(x86_64)
+url="http://www.smbolton.com/whysynth.html"
+license=(GPL)
+depends=(alsa-lib liblo gtk2 fftw)
+makedepends=(dssi ladspa)
+conflicts=(whysynth-git)
+source=("http://www.smbolton.com/whysynth/whysynth-$pkgver.tar.bz2")
+sha256sums=('a602d685a6bf48b01a82e1c077a50fe3d115805865ecfe49f531d8bd20b00b0b')
+
+build() {
+  cd "whysynth-$pkgver"
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd "whysynth-$pkgver"
+  make DESTDIR="$pkgdir" install
+  find "$pkgdir/usr/lib" -name '*.la' -exec rm {} \;
+}

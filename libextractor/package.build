@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=libextractor
+pkgver=1.21
+pkgrel=1
+pkgdesc="A library used to extract meta-data from files of arbitrary type"
+arch=(x86_64)
+license=('GPL-3.0-or-later')
+url="https://www.gnu.org/software/libextractor/"
+depends=('libltdl')
+makedepends=('exiv2' 'ffmpeg' 'file' 'flac' 'gst-plugins-base-libs' 'libgsf' 'libmpeg2' 'libvorbis'
+             'poppler' 'libsmf' 'giflib')
+optdepends=('exiv2: metadata support'
+            'ffmpeg: previewopus/thumbnailffmpeg support'
+            'file: mime support'
+            'flac: flac support'
+            'giflib: GIF support'
+            'gst-plugins-base-libs: gstreamer support'
+            'libarchive: archive support'
+            'libgsf: (optional) for ODF support'
+            'libmpeg2: mpeg support'
+            'libvorbis: ogg/vorbis support'
+            'poppler: pdf support'
+            'libsmf: midi support')
+validpgpkeys=('19647543F7861D3BF4E64FF7BF60708B48426C7E'
+              'D8423BCB326C7907033929C7939E6BE1E29FC3CC')
+source=("https://ftp.gnu.org/gnu/libextractor/${pkgname}-${pkgver}.tar.gz"{,.sig})
+sha512sums=('c6248f35d0f7dea1a94350f9b4db3c9e997e44bda883651b9eeb0e34340018a1ad066d9315449be82f5e07f0ffc0a2f2bc83060cf40ff35e5a00f13e2e1ac6d4'
+            'SKIP')
+
+build() {
+  cd $pkgname-$pkgver
+  ./configure --prefix=/usr --enable-shared --disable-static
+  make
+}
+
+package() {
+  cd $pkgname-$pkgver
+  make DESTDIR="$pkgdir" install
+  rm "$pkgdir"/usr/share/info/dir
+}

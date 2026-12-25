@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=winpodx
+pkgver=0.13.0
+pkgrel=1
+pkgdesc="Windows app integration for Linux desktop (Podman/FreeRDP RemoteApp)"
+arch=(any)
+url="https://github.com/kernalix7/winpodx"
+license=(MIT Apache-2.0 OFL-1.1)
+depends=(python freerdp)
+makedepends=(python-build python-installer python-hatchling python-wheel)
+optdepends=(
+  'podman: default container backend'
+  'docker: alternative container backend'
+  'pyside6: Qt6 GUI and system tray'
+)
+source=("winpodx-$pkgver.tar.gz::https://github.com/kernalix7/winpodx/archive/v$pkgver.tar.gz")
+sha256sums=('c748b72ed106954adbd56448cee3589354d610be102c82a7ddd0d261e6624a21')
+
+build() {
+  cd "winpodx-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "winpodx-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/winpodx/LICENSE"
+  install -Dm644 THIRD_PARTY_LICENSES.md "$pkgdir/usr/share/licenses/winpodx/THIRD_PARTY_LICENSES.md"
+  install -Dm644 src/winpodx/gui/fonts/LICENSE-Selawik.txt \
+    "$pkgdir/usr/share/licenses/winpodx/LICENSE-Selawik.txt"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/winpodx/README.md"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/winpodx/CHANGELOG.md"
+  install -Dm644 data/winpodx.desktop "$pkgdir/usr/share/applications/winpodx.desktop"
+  install -Dm644 data/winpodx-icon.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/winpodx.svg"
+  install -Dm644 data/org.winpodx.WinPodX.metainfo.xml \
+    "$pkgdir/usr/share/metainfo/org.winpodx.WinPodX.metainfo.xml"
+  install -Dm644 data/winpodx.toml.example "$pkgdir/usr/share/winpodx/winpodx.toml.example"
+  install -Dm755 packaging/scripts/postrm-common.sh "$pkgdir/usr/share/winpodx/packaging/postrm-common.sh"
+  install -Dm755 uninstall.sh "$pkgdir/usr/share/winpodx/uninstall.sh"
+}

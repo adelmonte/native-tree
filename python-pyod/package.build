@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyod
+pkgver=3.6.10
+pkgrel=1
+pkgdesc="A Python library for anomaly detection across tabular, time series, graph, text, image, and audio data. 61 detectors, benchmark-backed ADEngine orches"
+arch=(any)
+url="https://github.com/yzhao062/pyod"
+license=(BSD-2-Clause)
+depends=(
+  python
+  python-joblib
+  python-matplotlib
+  python-numpy
+  python-numba
+  python-scipy
+  python-scikit-learn
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/p/pyod/pyod-$pkgver.tar.gz")
+sha256sums=('3c77320103cb23bebb8459cc0719bf65f090335e68af5d90a6952ebf3f351eeb')
+
+build() {
+  cd pyod-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pyod-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

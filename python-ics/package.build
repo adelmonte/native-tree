@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-ics
+pkgver=0.7.3
+pkgrel=1
+pkgdesc="Python icalendar (rfc5545) parser"
+arch=(any)
+url="http://github.com/C4ptainCrunch/ics.py"
+license=(Apache-2.0)
+depends=(python python-dateutil python-arrow python-six python-tatsu python-attrs)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/i/ics/ics-$pkgver.tar.gz")
+sha256sums=('2dcd6876e8c913d40db76f1f1ca47bccd1c162178c73f69fbbedca1b844eface')
+
+build() {
+  cd ics-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd ics-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.rst -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-jupyter-server-proxy
+pkgver=4.6.1
+pkgrel=1
+pkgdesc="A Jupyter server extension to run additional processes and proxy to them that comes bundled JupyterLab extension to launch pre-defined processes"
+arch=(any)
+url="https://github.com/jupyterhub/jupyter-server-proxy"
+license=(BSD-3-Clause)
+depends=(
+  python
+  python-aiohttp
+  jupyter-server
+  python-simpervisor
+  python-tornado
+  python-traitlets
+)
+makedepends=(python-build python-installer python-hatchling)
+source=("https://files.pythonhosted.org/packages/source/j/jupyter-server-proxy/jupyter_server_proxy-$pkgver.tar.gz")
+sha256sums=('29bb49d932908f32fd39304ad60d28c1c328b812b427fb65282fec3c400a3487')
+
+build() {
+  cd jupyter_server_proxy-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd jupyter_server_proxy-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=pgroll
+pkgver=0.16.3
+pkgrel=1
+pkgdesc="PostgreSQL zero-downtime migrations made easy"
+arch=(x86_64)
+url="https://github.com/xataio/pgroll"
+license=(Apache-2.0)
+depends=(glibc libpg_query xxhash)
+makedepends=(git go)
+source=("git+https://github.com/xataio/pgroll.git#commit=777a5350e09012b29d26b9611122046d8a96fc1c")
+sha256sums=('SKIP')
+
+prepare() {
+  cd pgroll
+  go mod download -modcacherw
+}
+
+build() {
+  cd pgroll
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external -X github.com/xataio/pgroll/cmd.Version=$pkgver" -o bin.out/ ./...
+}
+
+package() {
+  cd pgroll
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+}

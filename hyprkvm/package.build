@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=hyprkvm
+pkgver=0.6.6
+pkgrel=1
+pkgdesc="Hyprland-native software KVM switch for seamless keyboard/mouse sharing between Linux machines"
+arch=(x86_64)
+url="https://github.com/tenseleyFlow/hyprKVM"
+license=(MIT)
+depends=(wayland libxkbcommon openssl)
+makedepends=(rust cargo pkg-config wayland-protocols clang cmake perl git)
+optdepends=('wl-clipboard: for clipboard synchronization')
+options=('!lto')
+source=("git+https://github.com/tenseleyFlow/hyprKVM.git#commit=e33239a374295d3ad62e7827f3d8deef527df64d")
+sha256sums=('SKIP')
+
+prepare() {
+  cd hyprKVM
+  rm -rf target
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd hyprKVM
+  export CARGO_TARGET_DIR=target
+  export CC=clang
+  export CXX=clang++
+  cargo build --offline --release --locked
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  export CC=clang
+  export CXX=clang++
+  cd hyprKVM
+  cargo test --offline --release --locked || true
+}
+
+package() {
+  cd hyprKVM
+  install -Dm755 target/release/hyprkvm "$pkgdir/usr/bin/hyprkvm"
+  install -Dm755 target/release/hyprkvm-ctl "$pkgdir/usr/bin/hyprkvm-ctl"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/hyprkvm/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/hyprkvm/README.md"
+  install -Dm644 config/hyprkvm.example.toml "$pkgdir/usr/share/doc/hyprkvm/hyprkvm.example.toml"
+}

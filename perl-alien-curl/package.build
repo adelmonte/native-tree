@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=perl-alien-curl
+pkgver=0.11
+pkgrel=1
+pkgdesc="Discover or download and install curl + libcurl"
+arch=(any)
+url="https://metacpan.org/dist/Alien-curl"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(perl perl-alien-build)
+makedepends=(perl-env-shellwords perl-ffi-checklib)
+checkdepends=(perl-alien-build)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/P/PL/PLICEASE/Alien-curl-$pkgver.tar.gz")
+sha256sums=('857515098cfe6e99716180cb38be18ecf13f3106a1e814fbc8e2bb8765b4ccd3')
+
+build() {
+  cd Alien-curl-$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Alien-curl-$pkgver
+  make test
+}
+
+package() {
+  cd Alien-curl-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

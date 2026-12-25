@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=termus
+pkgver=1.0.4
+pkgrel=1
+pkgdesc="Small, fast terminal music player"
+arch=(x86_64)
+url="https://github.com/ming2k/termus"
+license=(GPL3)
+depends=(ncurses glibc)
+makedepends=(git autoconf automake make pkg-config gcc)
+source=("git+https://github.com/ming2k/termus.git#commit=4d3f1e8c87ede30d574e4f5f982b0ec139311782")
+sha256sums=('SKIP')
+
+prepare() {
+  cd termus
+  autoreconf --force --install --verbose
+}
+
+build() {
+  cd termus
+  mkdir -p build
+  cd build
+  ../configure --prefix=/usr
+  make
+}
+
+package() {
+  cd termus/build
+  make DESTDIR="$pkgdir" install
+}

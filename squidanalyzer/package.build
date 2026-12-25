@@ -1,0 +1,52 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=squidanalyzer
+pkgver=6.7b
+pkgrel=1
+pkgdesc="Squid proxy native log analyser and reports generator"
+arch=(any)
+url="http://squidanalyzer.darold.net/"
+license=(GPL)
+depends=(perl)
+backup=(
+  etc/squidanalyzer/excluded
+  etc/squidanalyzer/included
+  etc/squidanalyzer/network-aliases
+  etc/squidanalyzer/squidanalyzer.conf
+  etc/squidanalyzer/url-aliases
+  etc/squidanalyzer/user-aliases
+)
+options=('!emptydirs' purge)
+source=("squidanalyzer-$pkgver-e55c24b.tar.gz::https://github.com/darold/squidanalyzer/archive/e55c24b.tar.gz")
+sha256sums=('96738907429c57cf1e33df19d58c94ab96f7a9635b050f222347b4da73366da9')
+
+build() {
+  cd squidanalyzer-e55c24b*
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  perl Makefile.PL INSTALLDIRS=vendor QUIET=1 LOGFILE=/var/log/squid/access.log BINDIR=/usr/bin \
+    CONFDIR=/etc/squidanalyzer HTMLDIR=/srv/http/squidanalyzer BASEURL=/squidanalyzer \
+    MANDIR=/usr/share/man/man3 DOCDIR=/usr/share/doc/squidanalyzer DESTDIR="$pkgdir"
+  make
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  cd squidanalyzer-e55c24b*
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_USE_DEFAULT=1
+  cd squidanalyzer-e55c24b*
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="$pkgdir"
+  install -Dm644 ../squidanalyzer.{service,timer} -t "$pkgdir/usr/lib/systemd/system"
+}

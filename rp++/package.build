@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=rp++
+pkgver=2.1.5
+pkgrel=1
+pkgdesc="A fast C++ ROP gadget finder for PE/ELF/Mach-O x86/x64/ARM binaries."
+arch=(x86_64)
+url="https://github.com/0vercl0k/rp"
+license=(MIT)
+depends=(gcc-libs glibc)
+makedepends=(cmake ninja git)
+source=("rp++::git+https://github.com/0vercl0k/rp.git#commit=0b39cac50be0ba6f824c70165e8bd59b5bef10f6")
+sha256sums=('SKIP')
+
+build() {
+  cd rp++
+  cmake -B build -S src -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr -GNinja -Wno-dev
+  cmake --build build
+}
+
+package() {
+  cd rp++
+  install -Dm755 build/rp-lin "$pkgdir/usr/bin/rp"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/rp++/LICENSE"
+}

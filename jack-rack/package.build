@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=jack-rack
+pkgver=1.5.0
+pkgrel=1
+pkgdesc="Effects rack for JACK"
+arch=(x86_64)
+url="http://jack-rack.sourceforge.net"
+license=(GPL-2.0-or-later)
+depends=(jack gtk2 libxml2 ladspa)
+optdepends=(
+  'lash: JACK session support'
+  'ladish: JACK session support'
+  'raptor1: LRDF support'
+  'liblrdf: LRDF support'
+  'python2: ecarack'
+)
+source=("http://downloads.sourceforge.net/sourceforge/jack-rack/jack-rack/jack-rack-$pkgver.tar.gz")
+sha256sums=('ac4a7b93373052b18d67d5e3b638240795a6ca307a494d0fe7d0c58681e71202')
+
+build() {
+  cd "jack-rack-$pkgver"
+  ./autogen.sh
+  ./configure --prefix=/usr --enable-lash
+  make 'LDFLAGS=-ldl -lm'
+}
+
+package() {
+  cd "jack-rack-$pkgver"
+  make DESTDIR="$pkgdir" install
+  sed -i 's/#!\/usr\/bin\/python/#!\/usr\/bin\/python2/' "$pkgdir/usr/bin/ecarack"
+}

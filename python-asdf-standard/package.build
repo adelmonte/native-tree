@@ -3,23 +3,27 @@
 pkgname=python-asdf-standard
 pkgver=1.5.0
 pkgrel=1
-pkgdesc="Standards document describing ASDF"
+pkgdesc="Standards document describing ASDF, Advanced Scientific Data Format"
 arch=(any)
-url="https://github.com/asdf-format/asdf-standard"
+url="https://asdf-standard.readthedocs.io"
 license=(BSD-3-Clause)
-depends=(python)
+depends=('python>=3.10')
 makedepends=(python-setuptools-scm python-build python-installer)
+optdepends=(
+  'python-sphinx-asdf: For doc building (circular dep avoided)'
+  'graphviz: For doc building'
+)
 source=("https://files.pythonhosted.org/packages/source/a/asdf_standard/asdf_standard-$pkgver.tar.gz")
 sha256sums=('5942caf7d143f39f72f634484373c7f40ce48571d1db3c271e13858e33fe5966')
 
 build() {
-  cd asdf_standard-$pkgver
-  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
-  python -m build --wheel --no-isolation --skip-dependency-check
+  cd "asdf_standard-$pkgver"
+  python -m build --wheel --no-isolation
 }
 
 package() {
-  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
-  cd asdf_standard-$pkgver
+  cd "asdf_standard-$pkgver"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-asdf-standard"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/python-asdf-standard"
   python -m installer --destdir="$pkgdir" dist/*.whl
 }

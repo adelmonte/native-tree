@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=python-logbook
+pkgver=1.10.1
+pkgrel=1
+pkgdesc="A logging replacement for Python"
+arch=(x86_64)
+url="https://github.com/getlogbook/logbook"
+license=(BSD-3-Clause)
+depends=(python python-typing-extensions)
+makedepends=(python-build python-installer rust)
+source=("https://files.pythonhosted.org/packages/source/l/Logbook/logbook-$pkgver.tar.gz")
+sha256sums=('7fdf8d09d60c9eaa4d8d27b37363b4ce277d019f4cae5c259ea03040f7b634b7')
+
+prepare() {
+  cd logbook-$pkgver
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd logbook-$pkgver
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd logbook-$pkgver
+  cargo test --locked --offline
+}
+
+package() {
+  cd logbook-$pkgver
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

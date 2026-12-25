@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=mkdocstrings-crystal
+pkgver=0.3.8
+pkgrel=1
+pkgdesc="Crystal language doc generator for mkdocstrings"
+arch=(any)
+url="https://mkdocstrings.github.io/crystal"
+license=(MIT)
+depends=(
+  'python>=3.9'
+  'python-jinja>=2.11.2'
+  'python-markdown-callouts>=0.1.0'
+  'python-markupsafe>=1.1.1'
+  'mkdocs-autorefs>=0.3.1'
+  'mkdocstrings>=0.30.0'
+)
+makedepends=(python-hatchling python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/m/mkdocstrings_crystal/mkdocstrings_crystal-$pkgver.tar.gz")
+sha256sums=('c44511f36524bd9bf4da60cdfda793fdcaffd32bf525ac6a825bf7e35bdc71a0')
+
+build() {
+  cd "mkdocstrings_crystal-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "mkdocstrings_crystal-$pkgver"
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/mkdocstrings-crystal"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/mkdocstrings-crystal"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

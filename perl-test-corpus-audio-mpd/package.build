@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=perl-test-corpus-audio-mpd
+pkgver=1.120990
+pkgrel=1
+pkgdesc="automate launching of fake mdp for testing purposes"
+arch=(any)
+url="http://search.cpan.org/dist/Test-Corpus-Audio-MPD"
+license=(PerlArtistic GPL)
+depends=(
+  'perl-file-sharedir>=1.00'
+  perl-file-sharedir-pathclass
+  perl-path-class
+  perl-readonly
+)
+makedepends=(perl-module-build)
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/J/JQ/JQUELIN/Test-Corpus-Audio-MPD-$pkgver.tar.gz")
+sha256sums=('dedba59ad19b19890b94cc6da3b9f61c768a98891c49d3e4cbefeb11c7e91805')
+
+build() {
+  cd "Test-Corpus-Audio-MPD-$pkgver"
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  perl Build.PL
+  perl Build
+}
+
+check() {
+  cd "Test-Corpus-Audio-MPD-$pkgver"
+  perl Build test
+}
+
+package() {
+  cd "Test-Corpus-Audio-MPD-$pkgver"
+  perl Build install
+}

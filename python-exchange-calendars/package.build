@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=python-exchange-calendars
+pkgver=4.13.4
+pkgrel=1
+pkgdesc="Calendars for securities exchanges"
+arch=(any)
+url="https://github.com/gerrymanoim/exchange_calendars"
+license=(Apache-2.0)
+depends=(
+  python
+  python-numpy
+  python-pandas
+  python-pyluach
+  python-dateutil
+  python-toolz
+  python-tzdata
+  python-korean-lunar-calendar
+)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+  python-setuptools-scm
+)
+source=("https://files.pythonhosted.org/packages/source/e/exchange_calendars/exchange_calendars-$pkgver.tar.gz")
+sha256sums=('bab833c4f9c4fc8c31506d32741c2855be6413ea639d6a65bb3308b84bc4fd10')
+
+build() {
+  cd exchange_calendars-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd exchange_calendars-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

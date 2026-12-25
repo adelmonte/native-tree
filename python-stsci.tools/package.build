@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=python-stsci.tools
+pkgver=4.3.0
+pkgrel=1
+pkgdesc="Collection of STScI utility functions"
+arch=(any)
+url="https://stscitools.readthedocs.io"
+license=(BSD-3-Clause)
+depends=('python-astropy>=5.0.4' python-packaging)
+makedepends=(python-setuptools-scm python-build python-installer)
+optdepends=('python-stsci.tools-doc: Documentation for STScI Tools')
+provides=('python-stscitools=4.3.0')
+conflicts=(python-stscitools)
+source=("https://files.pythonhosted.org/packages/source/s/stsci_tools/stsci_tools-$pkgver.tar.gz")
+sha256sums=('5e4ab234ae2d9e4065c203b79b2bc812e4427039b7b9693ad96101ceaffdafee')
+
+build() {
+  cd "stsci_tools-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "stsci_tools-$pkgver"
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/python-stsci.tools"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/python-stsci.tools"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

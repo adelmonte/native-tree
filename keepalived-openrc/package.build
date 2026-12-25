@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=keepalived-openrc
+pkgver=2.4.3
+pkgrel=1
+pkgdesc="keepalived bundled as an openrc based service"
+arch=(x86_64)
+url="https://codeberg.org/dradux/keepalived-openrc"
+license=(GPL3)
+depends=(openrc)
+makedepends=(gcc openssl libnl net-snmp)
+source=("keepalived-$pkgver.tar.gz::https://www.keepalived.org/software/keepalived-$pkgver.tar.gz")
+sha256sums=('a0faef8e401c143487b131b526df7541c1e33d9b8814642fa9dfe8bb250a9632')
+
+build() {
+  cd "keepalived-$pkgver"
+  ./configure --prefix="/usr/local/keepalived-$pkgver"
+  make
+}
+
+check() {
+  cd "keepalived-$pkgver"
+  make -k check
+}
+
+package() {
+  cd "keepalived-$pkgver"
+  make DESTDIR="$pkgdir/" install
+  sed -i -- 's|command="/bin/$SVCNAME"|command="/usr/bin/$SVCNAME"|g' keepalived/etc/openrc/keepalived
+  sed -i -- \
+    's|command_args="$KEEPALIVED_OPTS"|command_args="-f /etc/keepalived/keepalived.conf"|g' \
+    keepalived/etc/openrc/keepalived
+  rm -rf "$pkgdir/no"
+  rm -rf "$pkgdir/usr/local/keepalived-$pkgver/share/man/man1/"
+  install -d "$pkgdir/usr/share/man/"
+  cp -R "$pkgdir/usr/local/keepalived-$pkgver/share/man/" "$pkgdir/usr/share/"
+  install -Dm644 keepalived/etc/keepalived/keepalived.conf.sample -t "$pkgdir/etc/keepalived/"
+  rm -rf "$pkgdir/etc/keepalived/samples"
+  install -Dm755 "$pkgdir/usr/local/keepalived-$pkgver/sbin/keepalived" -t "$pkgdir/usr/bin"
+  install -Dm755 keepalived/etc/openrc/keepalived -t "$pkgdir/etc/init.d/"
+  rm -rf "$pkgdir/usr/local"
+}

@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=aften
+pkgver=0.0.8
+pkgrel=1
+pkgdesc="Audio encoder which generates compressed audio streams based on ATSC A/52 specification."
+arch=(x86_64)
+url="http://aften.sourceforge.net"
+license=(GPL)
+depends=(glibc)
+makedepends=(cmake)
+source=("http://downloads.sourceforge.net/aften/aften-$pkgver.tar.bz2")
+sha256sums=('87cc847233bb92fbd5bed49e2cdd6932bb58504aeaefbfd20ecfbeb9532f0c0a')
+
+prepare() {
+  mkdir -p build
+}
+
+build() {
+  cd build
+  cmake "../aften-$pkgver" -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr -DSHARED=ON \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+  make
+}
+
+package() {
+  make -C build DESTDIR="$pkgdir" install
+}

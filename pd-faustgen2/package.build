@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=pd-faustgen2
+pkgver=2.2.0
+pkgrel=1
+pkgdesc="The FAUST compiler embedded in a Pd external"
+arch=(x86_64)
+url="https://github.com/agraef/pd-faustgen"
+license=(MIT)
+depends=(pd llvm-libs)
+makedepends=(faust cmake llvm)
+source=("https://github.com/agraef/pd-faustgen/releases/download/$pkgver/pd-faustgen2-$pkgver.tar.gz")
+sha256sums=('95fbc1ddba5d7a97a9898d5f37a6bf8bfe794e0b424ad46fbc1c29eac170ecc2')
+
+build() {
+  cd "pd-faustgen2-$pkgver"
+  mkdir -p build
+  cd build
+  cmake .. -DCMAKE_INSTALL_PREFIX=/usr -DINSTALLED_FAUST=ON -DSTATIC_FAUST=OFF
+  make
+}
+
+package() {
+  cd "pd-faustgen2-$pkgver/build"
+  make install DESTDIR="$pkgdir"
+}

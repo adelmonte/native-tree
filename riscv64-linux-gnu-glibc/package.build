@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=riscv64-linux-gnu-glibc
+pkgver=2.44
+pkgrel=1
+pkgdesc="GNU C Library RISCV target"
+arch=(any)
+url="https://www.gnu.org/software/libc/"
+license=(GPL-2.0-or-later LGPL-2.1-or-later)
+depends=(riscv64-linux-gnu-gcc riscv64-linux-gnu-linux-api-headers)
+makedepends=(python)
+options=('!buildflags' '!strip' staticlibs)
+source=(
+  "https://ftp.gnu.org/gnu/libc/glibc-$pkgver.tar.xz"
+  "https://ftp.gnu.org/gnu/libc/glibc-$pkgver.tar.xz.sig"
+)
+b2sums=(
+  'f943e302ad4e44a204e4c5d85460653bec030717c2a502f16764d74bd6d87c280e126f37820b96ec726aff611a8c4e0dba95a7b4d72907adcb0aa88d304e4823'
+  'SKIP'
+)
+validpgpkeys=(
+  '7273542B39962DF7B299931416792B4EA25340F8'
+  'BC7C7372637EC10C57D7AA6579C43DFBF1CF2187'
+  '35B17DF5752577CA0C541CEB94BFDF4484AD142F'
+)
+
+build() {
+  cd glibc-$pkgver
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd glibc-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -Dm644 COPYING.LESSERv2 COPYING.LIB LICENSES -t "$pkgdir/usr/share/licenses/$pkgname"
+}

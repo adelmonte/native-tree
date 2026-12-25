@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-ptools
+pkgver=1.5.0
+pkgrel=1
+pkgdesc="Extra methods (power tools) for the File class for Ruby"
+arch=(any)
+url="https://github.com/djberg96/ptools"
+license=(Apache-2.0)
+depends=(ruby)
+makedepends=(ruby-rdoc)
+options=('!emptydirs')
+source=("https://github.com/djberg96/ptools/archive/ptools-$pkgver.tar.gz")
+sha256sums=('0d7cf58686cec856543fa489242d53b4f9fdf87a9e3109758702129488ce0009')
+
+build() {
+  cd ptools-ptools-$pkgver
+  gem build ptools.gemspec
+}
+
+package() {
+  cd ptools-ptools-$pkgver
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin ./*.gem
+  rm "$pkgdir$gems/cache/"*.gem
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

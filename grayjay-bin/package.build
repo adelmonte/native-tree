@@ -1,0 +1,51 @@
+# Maintainer: adelmonte
+
+pkgname=grayjay-bin
+pkgver=29
+pkgrel=1
+pkgdesc="Grayjay Desktop - follow creators, not platforms (privacy- and freedom-respecting client for YouTube, Rumble, Twitch, Spotify etc)"
+arch=(x86_64)
+url="https://grayjay.app/desktop/"
+license=(custom:FUTO-SFL-1.1)
+depends=(
+  gtk3
+  libnotify
+  nss
+  libxss
+  libxtst
+  xdg-utils
+  at-spi2-core
+  libsecret
+  libappindicator-gtk3
+)
+provides=(grayjay)
+conflicts=(grayjay grayjay-git)
+options=('!strip')
+source=(
+  "Grayjay.Desktop-linux-x64-v$pkgver.zip::https://updater.grayjay.app/Apps/Grayjay.Desktop/$pkgver/Grayjay.Desktop-linux-x64-v$pkgver.zip"
+  "Grayjay-$pkgver-LICENSE.md::https://raw.githubusercontent.com/futo-org/Grayjay.Desktop/5cd07f79a7c9f64cd5eca174bdae36b04d1064c9/LICENSE.md"
+)
+sha256sums=(
+  'a18c23ed5ead21876184cf9760ba306c8bf48f58b8ea47de084a6bd591f2cc5e'
+  '4d8522558ced82190b4b7e2d86d0955e4dc910d0fbb8eb2f01eed7cacd4f94ef'
+)
+
+package() {
+  cd Grayjay.Desktop-linux-x64-v29
+  install -d "$pkgdir/usr/share/grayjay"
+  install -d "$pkgdir/usr/bin"
+  install -d "$pkgdir/usr/share/applications"
+  install -d "$pkgdir/usr/share/icons/hicolor/512x512/apps"
+  printf '%s\n' '#!/bin/sh' 'cd /usr/share/grayjay || exit 1' 'exec ./Grayjay "$@"' > \
+    "$pkgdir/usr/bin/grayjay"
+  chmod 755 "$pkgdir/usr/bin/grayjay"
+  cp -a . "$pkgdir/usr/share/grayjay/"
+  rm -f \
+    "$pkgdir/usr/share/grayjay/"{Portable,FUTO.Updater.Client,UpdaterConfig.json,UpdaterOSConfig.json,UpdaterVersion.json}
+  install -Dm644 "$srcdir/Grayjay-29-LICENSE.md" "$pkgdir/usr/share/licenses/grayjay-bin/LICENSE.md"
+  printf '%s\n' '[Desktop Entry]' Name=Grayjay \
+    'Comment=Privacy-respecting client for YouTube, Rumble, Twitch, Spotify etc' \
+    Exec=/usr/bin/grayjay Icon=grayjay Terminal=false Type=Application \
+    'Categories=Network;Video;AudioVideo;' > "$pkgdir/usr/share/applications/grayjay.desktop"
+  install -Dm644 grayjay.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/grayjay.png"
+}

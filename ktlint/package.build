@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=ktlint
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="An anti-bikeshedding Kotlin linter with built-in formatter"
+arch=(any)
+url="https://ktlint.github.io/ktlint"
+license=('MIT')
+depends=('java-runtime>=8')
+makedepends=('jdk21-openjdk' 'git' 'gradle')
+source=("git+https://github.com/pinterest/ktlint.git#tag=${pkgver}")
+validpgpkeys=(ADBC987D1A7B91DB6B0AAA81995EFBF4A3D20BEB)
+sha256sums=('975ea432de5d589930ac6d217ecad4e61d35edda2bdfc416e2c554320e67b1cf')
+
+build() {
+  cd "ktlint"
+  gradle --no-configuration-cache --no-scan --no-daemon --console plain -Pktlint.publication.signing.enable=false ktlintCliFiles
+}
+
+package() {
+  install -D -m755 "${srcdir}/ktlint/ktlint-cli/build/run/ktlint" "${pkgdir}/usr/bin/ktlint"
+  install -D -m644 "${srcdir}/ktlint/LICENSE" "${pkgdir}/usr/share/licenses/ktlint/LICENSE"
+}

@@ -1,0 +1,56 @@
+# Maintainer: adelmonte
+
+pkgname=perl-cache-memcached-fast-safe
+pkgver=0.06
+pkgrel=1
+pkgdesc="Cache::Memcached::Fast with sanitizing keys and fork-safe"
+arch=(any)
+url="https://metacpan.org/pod/Cache::Memcached::Fast::Safe"
+license=(PerlArtistic GPL)
+depends=(perl-cache-memcached-fast perl-digest-sha perl-posix-atfork)
+makedepends=(perl-module-build-tiny)
+checkdepends=(perl-test-tcp perl-test-skip-unlessexistsexecutable perl-proc-guard)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/K/KA/KAZEBURO/Cache-Memcached-Fast-Safe-$pkgver.tar.gz")
+sha512sums=('1dabc9ea7b846570d04460a9e3e22b06d1561975c41da490aeaa938b6d977ac58ae8523b99317ef11d6849d301db5b3f202bc38758c32152681af74b98cd52a6')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Cache-Memcached-Fast-Safe-$pkgver"
+    perl Build.PL
+    ./Build
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Cache-Memcached-Fast-Safe-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    ./Build test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "Cache-Memcached-Fast-Safe-$pkgver"
+  ./Build install
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

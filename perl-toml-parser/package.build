@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=perl-toml-parser
+pkgver=0.91
+pkgrel=1
+pkgdesc="simple toml parser"
+arch=(any)
+url="https://metacpan.org/dist/TOML-Parser"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(perl perl-types-serialiser)
+makedepends=(perl-module-build-tiny)
+checkdepends=(perl-test-deep perl-test-deep-fuzzy)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/K/KA/KARUPA/TOML-Parser-$pkgver.tar.gz")
+sha256sums=('2a8513b904e377e0cae726910be676f4ff96bd960001c358dd66dc7c37aa9a8e')
+
+build() {
+  cd TOML-Parser-$pkgver
+  perl Build.PL installdirs=vendor
+  ./Build
+}
+
+check() {
+  cd TOML-Parser-$pkgver
+  ./Build test
+}
+
+package() {
+  cd TOML-Parser-$pkgver
+  ./Build install destdir="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

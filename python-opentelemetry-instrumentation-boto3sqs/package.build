@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-opentelemetry-instrumentation-boto3sqs
+pkgver=0.67b2
+pkgrel=1
+pkgdesc="Boto3 SQS service tracing for OpenTelemetry"
+arch=(any)
+url="https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-boto3sqs"
+license=(Apache-2.0)
+depends=(
+  python
+  python-opentelemetry-api
+  python-opentelemetry-instrumentation
+  python-opentelemetry-semantic-conventions
+  python-wrapt
+)
+makedepends=(python-build python-installer python-hatchling)
+source=("https://files.pythonhosted.org/packages/source/o/opentelemetry-instrumentation-boto3sqs/opentelemetry_instrumentation_boto3sqs-$pkgver.tar.gz")
+sha256sums=('44e7151f63eb02a1d131aa85f1482f06725c71621592f05b5acfc988c15df9d3')
+
+build() {
+  cd opentelemetry_instrumentation_boto3sqs-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd opentelemetry_instrumentation_boto3sqs-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

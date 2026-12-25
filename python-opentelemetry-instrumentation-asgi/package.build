@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-opentelemetry-instrumentation-asgi
+pkgver=0.67b2
+pkgrel=1
+pkgdesc="ASGI instrumentation for OpenTelemetry"
+arch=(any)
+url="https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-asgi"
+license=(Apache-2.0)
+depends=(
+  python
+  python-asgiref
+  python-opentelemetry-api
+  python-opentelemetry-instrumentation
+  python-opentelemetry-semantic-conventions
+  python-opentelemetry-util-http
+)
+makedepends=(python-build python-installer python-hatchling)
+source=("https://files.pythonhosted.org/packages/source/o/opentelemetry-instrumentation-asgi/opentelemetry_instrumentation_asgi-$pkgver.tar.gz")
+sha256sums=('a701d61fea54e4ff3c9a81c20aa57c8410f9e8074ff71aabb1ebb3b3c2ba405d')
+
+build() {
+  cd opentelemetry_instrumentation_asgi-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd opentelemetry_instrumentation_asgi-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

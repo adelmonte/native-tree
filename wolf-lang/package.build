@@ -1,0 +1,53 @@
+# Maintainer: adelmonte
+
+pkgname=wolf-lang
+pkgver=0.2.48
+pkgrel=1
+pkgdesc="The wolf systems language: the wolfgang compiler, its runtime and the C importer"
+arch=(x86_64)
+url="https://github.com/wolffe-lang/wolf-lang"
+license=(GPL-3.0-or-later)
+depends=(sh gcc gcc-libs glibc)
+makedepends=(rust cargo git)
+optdepends=(
+  'lld: faster linking — wolf prefers ld.lld and says so when it is absent'
+  'clang: for `import c` beyond the headers gcc ships'
+  'lupin: the reference interpreter wolf is differentially tested against'
+)
+conflicts=(wolf-lang-bin wolf)
+source=(
+  "git+https://github.com/wolffe-lang/wolf-lang.git#commit=0962f61a369908a77fffa76163e9b9538c5e3355"
+  "wolf-std::git+https://github.com/wolffe-lang/wolf-std.git#commit=20e8daba49745fa56d92bfd3d6a3c76de0457f4d"
+)
+sha256sums=('SKIP' 'SKIP')
+
+prepare() {
+  cd wolf-lang
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd wolf-lang
+  export CARGO_TARGET_DIR=target
+  export CARGO_NET_OFFLINE=true
+  export RUSTFLAGS="$RUSTFLAGS --remap-path-prefix=$srcdir=/usr/src/wolf-lang"
+  export WOLF_DIST_STD_SRC="$srcdir/wolf-std"
+  cargo xtask --offline dist
+}
+
+package() {
+  cd "wolf-lang/target/dist/wolf-$pkgver-$(rustc --print host-tuple)"
+  install -Dm755 wolf "$pkgdir/usr/lib/wolf-lang/wolf"
+  install -Dm755 wolf-cimport-worker "$pkgdir/usr/lib/wolf-lang/wolf-cimport-worker"
+  install -Dm644 libwolf_rt.a "$pkgdir/usr/lib/wolf-lang/libwolf_rt.a"
+  if [[ -f libwolf_rt_none.a ]]; then
+    install -Dm644 libwolf_rt_none.a "$pkgdir/usr/lib/wolf-lang/libwolf_rt_none.a"
+  fi
+  cp -a std "$pkgdir/usr/lib/wolf-lang/std"
+  install -d "$pkgdir/usr/bin"
+  printf '#!/bin/sh\nexec /usr/lib/%s/wolf "$@"\n' wolf-lang > "$pkgdir/usr/bin/wolf"
+  chmod 755 "$pkgdir/usr/bin/wolf"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/wolf-lang/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/wolf-lang/LICENSE"
+  install -Dm644 LICENSE-EXCEPTION "$pkgdir/usr/share/licenses/wolf-lang/LICENSE-EXCEPTION"
+}
