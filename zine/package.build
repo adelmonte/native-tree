@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=zine
+pkgver=0.14.1
+pkgrel=1
+pkgdesc="Fast, Scalable, Flexible Static Site Generator (SSG)"
+arch=(x86_64)
+url="https://zine-ssg.io"
+license=(MIT)
+depends=(glibc)
+makedepends=(git 'zig>=0.17')
+source=("zine::git+https://github.com/kristoff-it/zine.git#tag=v$pkgver")
+b2sums=('51c158991a3982f20a5ca0af634ab271c8f0dea1172ec7962d1e16a9caca954ccb55bf22dd11dd08bbc0323eef3fcbc2a923fdffd9959f040dc8e67e0ac61ea1')
+
+build() {
+  cd zine
+  DESTDIR=build zig build --summary all --prefix /usr --search-prefix /usr --verbose \
+    -Dtarget=native-linux.6.15-gnu.2.41 -Dcpu=baseline -Doptimize=ReleaseSafe
+  find build -type f -name '*.zig' -delete
+}
+
+package() {
+  cd zine
+  cp -aT --no-preserve=ownership build "$pkgdir"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/zine"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/zine"
+}

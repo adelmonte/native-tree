@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=c-evo-map_gen
+pkgver=1.1.1
+pkgrel=1
+pkgdesc="External Random Map Generator for C-evo"
+arch=(x86_64)
+url="http://www.c-evo.org/bb/viewtopic.php?f=6&t=177"
+license=(GPL3)
+depends=(glibc)
+makedepends=(dos2unix)
+source=("c-evo-map_gen.zip::http://www.c-evo.org/bb/download/file.php?id=162")
+sha256sums=('0824cb3a2081b11dde81f51cc7bfe892088a4967b008c7c5c7bb580f4c66d503')
+
+prepare() {
+  rm -fr "c-evo-map_gen-$pkgver"
+  mv "map_gen-$pkgver" "c-evo-map_gen-$pkgver"
+  cd "c-evo-map_gen-$pkgver"
+  find . -type f -print0 | xargs -0 dos2unix -k -q
+  find doc -type f -print0 | xargs -0 dos2unix -k -q
+  find examples -type f -print0 | xargs -0 dos2unix -k -q
+  cd src
+  sed -i 80,88d map_gen/scn_fjor.c
+  sed -i 's/cc/cc ${LDFLAGS}/' map_gen/build
+  sed -i 's/echo/#/' map_gen/build
+}
+
+build() {
+  cd "c-evo-map_gen-$pkgver/src"
+  ./build
+  cd ../
+  cp src/bin/map_gen c-evo-map_gen
+}
+
+package() {
+  cd "c-evo-map_gen-$pkgver"
+  install -Dm755 c-evo-map_gen -t "$pkgdir/usr/bin"
+  install -Dm644 map_gen.ini -t "$pkgdir/usr/share/c-evo-map_gen"
+  install -Dm644 examples/* -t "$pkgdir/usr/share/c-evo-map_gen/examples"
+  install -Dm644 *.txt -t "$pkgdir/usr/share/doc/c-evo-map_gen"
+  install -Dm644 doc/* -t "$pkgdir/usr/share/doc/c-evo-map_gen"
+}

@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=libfprint-goodix53x5
+pkgver=1.94.10
+pkgrel=1
+pkgdesc="libfprint with Goodix HTK32 (27c6:5335/5385/5395) driver - Dell XPS 13 9305 / XPS 13 7390 / XPS 15 9570"
+arch=(x86_64)
+url="https://github.com/AndyHazz/goodix53x5-libfprint"
+license=(LGPL-2.1-or-later)
+choices=('doc: its documentation'
+         'introspection: use from other languages, through GObject introspection')
+depends=(libusb libgusb pixman cairo glib2 nss libjpeg-turbo openssl opencv)
+makedepends=(git meson ninja gcc pkgconf glib2-devel gtk-doc gobject-introspection)
+optdepends=('fprintd: fingerprint authentication daemon')
+provides=(libfprint libfprint-2 libfprint-2.so)
+conflicts=(libfprint libfprint-2)
+source=(
+  "git+https://gitlab.freedesktop.org/libfprint/libfprint.git#commit=0c97a47d8ef405cd577b87058c1e89cae9d242e7"
+  "git+https://github.com/AndyHazz/goodix53x5-libfprint.git#commit=d37cf8cb002db8030b97badd044ffef4f36ff347"
+)
+sha256sums=('SKIP' 'SKIP')
+
+prepare() {
+  cd libfprint
+  cp -r "$srcdir/goodix53x5-libfprint/drivers/goodix53x5" libfprint/drivers/
+  cp -r "$srcdir/goodix53x5-libfprint/sigfm" libfprint/
+  patch -p1 -i "$srcdir/goodix53x5-libfprint/meson-integration.patch"
+}
+
+build() {
+  cd libfprint
+  meson setup builddir --prefix=/usr -Dinstalled-tests=false $(pick doc -Ddoc=true -Ddoc=false) $(pick introspection -Dintrospection=true -Dintrospection=false)
+  ninja -C builddir
+}
+
+package() {
+  cd libfprint
+  DESTDIR="$pkgdir" ninja -C builddir install
+}

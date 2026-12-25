@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=bread-of-life-bin
+pkgver=0.6.1
+pkgrel=1
+pkgdesc="A warm, offline-first Bible homebase — reading, journalling, and an answered-prayer log you can look back on"
+arch=(x86_64)
+url="https://github.com/matt-shearing/bread-of-life"
+license=(MIT)
+depends=(webkit2gtk-4.1 gtk3 alsa-lib gst-plugins-good)
+provides=('bread-of-life=0.6.1')
+conflicts=(bread-of-life)
+options=('!strip')
+noextract=(bread-of-life-0.6.1.deb)
+source=(
+  "bread-of-life-${pkgver}.deb::https://github.com/matt-shearing/bread-of-life/releases/download/v${pkgver}/Bread.of.Life_${pkgver}_amd64.deb"
+  "LICENSE-$pkgver::https://raw.githubusercontent.com/matt-shearing/bread-of-life/v$pkgver/LICENSE"
+)
+sha256sums=(
+  '481ad2a3bf7d1bb25ab594c4bd3ba992507c854c0f0256bbc92a3ae749b14936'
+  'c2f7088783011edc2e0e390ca43e79f894fef1bb3ad356b79665b2dd227f82c9'
+)
+
+package() {
+  bsdtar -xOf "bread-of-life-$pkgver.deb" data.tar.gz | bsdtar -xf - -C "$pkgdir"
+  mv "$pkgdir/usr/share/applications/Bread of Life.desktop" \
+    "$pkgdir/usr/share/applications/bread-of-life.desktop"
+  install -Dm644 "LICENSE-$pkgver" "$pkgdir/usr/share/licenses/bread-of-life-bin/LICENSE"
+}

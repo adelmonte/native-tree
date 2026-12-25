@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=ahk_x11
+pkgver=1.0.7
+pkgrel=1
+pkgdesc="AutoHotkey for Linux (X11-based systems)"
+arch=(x86_64)
+url="https://github.com/phil294/AHK_X11"
+license=(GPL-2.0-or-later)
+depends=(gtk3 libnotify libxkbcommon libxinerama libxtst gc)
+makedepends=(crystal shards gcc gobject-introspection)
+source=(
+  "AHK_X11-$pkgver.tar.gz::https://github.com/phil294/AHK_X11/archive/refs/tags/$pkgver.tar.gz"
+  "AHK_X11-$pkgver-xdotool-7b63eb46631815fd4a10e1fd78a37213250d1193.tar.gz::https://github.com/jordansissel/xdotool/archive/7b63eb46631815fd4a10e1fd78a37213250d1193.tar.gz"
+)
+sha256sums=(
+  '910e391bcf6918d9c2da1ccae95ff42185092e275400583a107ac6db1b4f2916'
+  '0315b2d13a39c0c203e6685bb359006f74386f54ccda9e7b24ac2a7131d77827'
+)
+
+prepare() {
+  cd "AHK_X11-$pkgver"
+  mv --no-target-directory "$srcdir/xdotool-7b63eb46631815fd4a10e1fd78a37213250d1193" ./xdotool
+}
+
+build() {
+  cd "AHK_X11-$pkgver"
+  export SHARDS_CACHE_PATH="$srcdir/.cache/shards"
+  make bin/ahk_x11
+}
+
+package() {
+  export SHARDS_CACHE_PATH="$srcdir/.cache/shards"
+  cd "AHK_X11-$pkgver"
+  DESTDIR="$pkgdir" make install
+}

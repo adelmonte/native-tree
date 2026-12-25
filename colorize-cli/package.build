@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=colorize-cli
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Colorize text in the terminal using named colors, HEX, or 256-color indexes"
+arch=(x86_64)
+url="https://github.com/user14923929/colorize-cli"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cmake ninja)
+source=("colorize-cli-$pkgver.tar.gz::https://github.com/user14923929/colorize-cli/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('0a317c5fdf76ebc635caad28975d33bdfba407b6a9f286bd240d98f97d51883e')
+
+build() {
+  cmake -S "$(find . -mindepth 1 -maxdepth 1 -type d | head -n 1)" -B build -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+check() {
+  ctest --test-dir build --output-on-failure
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 "colorize-cli-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/colorize-cli/LICENSE"
+  install -Dm644 "colorize-cli-$pkgver/README.md" "$pkgdir/usr/share/doc/colorize-cli/README.md"
+}

@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=imgui-full
+pkgver=1.92.9b
+pkgrel=1
+pkgdesc="Bloat-free Graphical User interface for C++"
+arch=(x86_64)
+url="https://github.com/ocornut/imgui"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cmake glu freeglut sdl3 glfw vulkan-headers vulkan-icd-loader)
+provides=(imgui)
+conflicts=(imgui)
+source=(
+  "imgui-$pkgver.tar.gz::https://codeload.github.com/ocornut/imgui/tar.gz/v$pkgver"
+  "CMakeLists.v$pkgver-2.txt::https://raw.githubusercontent.com/microsoft/vcpkg/b02e341c927f16d991edbd915d8ea43eac52096c/ports/imgui/CMakeLists.txt"
+  "imgui-config.v$pkgver-2.cmake.in::https://raw.githubusercontent.com/microsoft/vcpkg/b02e341c927f16d991edbd915d8ea43eac52096c/ports/imgui/imgui-config.cmake.in"
+)
+sha256sums=(
+  '21d8a0a565e85dce943e375db00812c2f3f0ab21f3f0f7964e364a63422d7f99'
+  '257e81df093db871165b6ad2f072a613fb84de69e3e45d21d09036a9c840624b'
+  '5da843cca9f52801645959f6318ebcb867837b1523924dc535d9f418abb19ae8'
+)
+
+prepare() {
+  cp "CMakeLists.v$pkgver-2.txt" "imgui-$pkgver/CMakeLists.txt"
+  cp "imgui-config.v$pkgver-2.cmake.in" "imgui-$pkgver/imgui-config.cmake.in"
+}
+
+build() {
+  cd "imgui-$pkgver"
+  cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_SHARED_LIBS=ON -DIMGUI_BUILD_GLFW_BINDING=ON \
+    -DIMGUI_BUILD_GLUT_BINDING=ON -DIMGUI_BUILD_SDL3_BINDING=ON \
+    -DIMGUI_BUILD_SDL3_RENDERER_BINDING=ON -DIMGUI_BUILD_SDLGPU3_BINDING=ON \
+    -DIMGUI_BUILD_VULKAN_BINDING=ON -DIMGUI_BUILD_OPENGL2_BINDING=ON \
+    -DIMGUI_BUILD_OPENGL3_BINDING=ON -S. -B cmake-build-shared
+  cmake --build cmake-build-shared
+}
+
+package() {
+  cd "imgui-$pkgver"
+  make -C cmake-build-shared DESTDIR="$pkgdir" install
+}

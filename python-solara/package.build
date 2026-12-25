@@ -1,0 +1,65 @@
+# Maintainer: adelmonte
+
+pkgname=python-solara
+pkgver=1.55.0
+pkgrel=1
+pkgdesc="A pure Python, React-style web framework"
+arch=(any)
+url="https://solara.dev"
+license=(MIT)
+depends=(
+  python
+  'python-click>=7.1.0'
+  python-filelock
+  python-ipykernel
+  python-jinja
+  python-jupyter-client
+  python-jupyter-core
+  python-jupyter-events
+  python-rich-click
+  python-humanize
+  'python-ipyvue>=1.9.0'
+  'python-ipyvuetify>=1.6.10'
+  'python-ipywidgets>=7.7'
+  'python-reacton>=1.9'
+  python-requests
+  jupyter-nbformat
+  python-markdown
+  python-markupsafe
+  pymdown-extensions
+  python-starlette
+  uvicorn
+  python-watchdog
+  python-watchfiles
+  python-websockets
+  python-cachetools
+)
+makedepends=(python-installer python-wheel)
+noextract=(
+  solara-1.55.0-py3-none-any.whl
+  solara_ui-1.55.0-py3-none-any.whl
+  solara_server-1.55.0-py3-none-any.whl
+)
+source=(
+  "https://files.pythonhosted.org/packages/py3/s/solara/solara-$pkgver-py3-none-any.whl"
+  "https://files.pythonhosted.org/packages/py3/s/solara-server/solara_server-$pkgver-py3-none-any.whl"
+  "https://files.pythonhosted.org/packages/py3/s/solara_ui/solara_ui-$pkgver-py3-none-any.whl"
+)
+sha256sums=(
+  'c5c4b564a9498672cee2fe82d02ee7dbe154e287ed9d50f776d63c963611c44c'
+  '793a84ba027bed334b42415718c5663db88fbfc76ff096b0cd7a2f6d78365664'
+  'd298290440ace8bd7dc0ed0d0275c303c8ac07b2b3f9e0ad2738480798ddc09c'
+)
+
+package() {
+  python -m installer --destdir="$pkgdir" "solara-$pkgver-py3-none-any.whl"
+  install -d "$pkgdir/usr/share/licenses/python-solara/"
+  mv \
+    "$pkgdir/usr/lib/$(python -c 'from sys import version_info as vi; print(f"python{vi.major}.{vi.minor}")')/site-packages/LICENSE" \
+    "$pkgdir/usr/share/licenses/python-solara/"
+  python -m installer --destdir="$pkgdir" "solara_ui-$pkgver-py3-none-any.whl"
+  rm -rf \
+    "$pkgdir/usr/lib/$(python -c 'from sys import version_info as vi; print(f"python{vi.major}.{vi.minor}")')/site-packages/prefix"
+  python -m installer --destdir="$pkgdir" "solara_server-$pkgver-py3-none-any.whl"
+  rm "$pkgdir/usr/lib/$(python -c 'from sys import version_info as vi; print(f"python{vi.major}.{vi.minor}")')/site-packages/LICENSE"
+}

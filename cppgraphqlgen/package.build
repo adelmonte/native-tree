@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=cppgraphqlgen
+pkgver=4.5.0
+pkgrel=1
+pkgdesc="Set of GraphQL libraries and tools"
+arch=(x86_64)
+url="https://github.com/microsoft/cppgraphqlgen"
+license=(MIT)
+depends=(boost-libs pegtl)
+makedepends=(cmake rapidjson)
+source=("https://codeload.github.com/microsoft/cppgraphqlgen/tar.gz/v$pkgver")
+sha256sums=('46b5277d681c04f6cd30e6fb90aba378b9edb535c6d0e9dca93356648fdef438')
+
+build() {
+  cd "cppgraphqlgen-$pkgver"
+  mkdir -p build
+  cd build
+  cmake -DCMAKE_INSTALL_PREFIX=/usr -DGRAPHQL_INSTALL_TOOLS_DIR=/usr/lib/ -DCMAKE_BUILD_TYPE=None \
+    -DBUILD_SHARED_LIBS=ON -Wno-dev ..
+  make
+}
+
+package() {
+  cd "cppgraphqlgen-$pkgver"
+  cd build
+  make DESTDIR="$pkgdir/" install
+}

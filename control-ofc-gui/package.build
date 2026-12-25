@@ -1,0 +1,62 @@
+# Maintainer: adelmonte
+
+pkgname=control-ofc-gui
+pkgver=2.33.0
+pkgrel=1
+pkgdesc="PySide6 desktop GUI for the Control-OFC fan control daemon"
+arch=(any)
+url="https://github.com/Plan-B-Development/control-ofc-gui"
+license=(MIT OFL-1.1)
+depends=(
+  'control-ofc-daemon>=2.11.0'
+  python
+  pyside6
+  python-httpx
+  python-pyqtgraph
+  python-numpy
+  python-colorama
+  hicolor-icon-theme
+)
+makedepends=(python-build python-installer python-wheel python-setuptools scdoc)
+source=("control-ofc-gui-$pkgver.tar.gz::https://github.com/Plan-B-Development/control-ofc-gui/archive/v$pkgver.tar.gz")
+sha256sums=('766a5e670b5b1a3bb47011b478d9cb40c0af5b988ceab0331ea4d30a689942a1')
+
+build() {
+  cd "control-ofc-gui-$pkgver"
+  python -m build --wheel --no-isolation
+  scdoc < man/control-ofc-gui.1.scd > control-ofc-gui.1
+}
+
+check() {
+  cd "control-ofc-gui-$pkgver"
+  python -m compileall -q src/
+}
+
+package() {
+  cd "control-ofc-gui-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 packaging/control-ofc-gui.desktop "$pkgdir/usr/share/applications/control-ofc-gui.desktop"
+  install -Dm644 assets/branding/app_icon/app_icon.svg \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/control-ofc.svg"
+  install -Dm644 assets/branding/app_icon/app_icon.svg \
+    "$pkgdir/usr/share/control-ofc-gui/assets/branding/app_icon/app_icon.svg"
+  install -Dm644 control-ofc-gui.1 "$pkgdir/usr/share/man/man1/control-ofc-gui.1"
+  install -Dm644 completions/control-ofc-gui.bash \
+    "$pkgdir/usr/share/bash-completion/completions/control-ofc-gui"
+  install -Dm644 completions/_control-ofc-gui "$pkgdir/usr/share/zsh/site-functions/_control-ofc-gui"
+  install -Dm644 completions/control-ofc-gui.fish \
+    "$pkgdir/usr/share/fish/vendor_completions.d/control-ofc-gui.fish"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/control-ofc-gui/README.md"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/control-ofc-gui/CHANGELOG.md"
+  for guide in manual/*.md; do
+    install -Dm644 "$guide" "$pkgdir/usr/share/doc/control-ofc-gui/manual/$(basename "$guide")"
+  done
+  for refdoc in docs/19_*.md docs/20_*.md docs/21_*.md docs/22_*.md docs/23_*.md; do
+    install -Dm644 "$refdoc" "$pkgdir/usr/share/doc/control-ofc-gui/docs/$(basename "$refdoc")"
+  done
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/control-ofc-gui/LICENSE"
+  install -Dm644 src/control_ofc/ui/fonts/OFL-DMSans.txt \
+    "$pkgdir/usr/share/licenses/control-ofc-gui/OFL-DMSans.txt"
+  install -Dm644 src/control_ofc/ui/fonts/OFL-SpaceGrotesk.txt \
+    "$pkgdir/usr/share/licenses/control-ofc-gui/OFL-SpaceGrotesk.txt"
+}

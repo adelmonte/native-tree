@@ -4,45 +4,18 @@ pkgname=libgdata
 pkgver=0.18.1
 pkgrel=1
 pkgdesc="GLib-based library for accessing online service APIs using the GData protocol"
-url="https://wiki.gnome.org/Projects/libgdata"
 arch=(x86_64)
+url="https://wiki.gnome.org/Projects/libgdata"
 license=(LGPL-2.1-or-later)
 choices=('+doc: its documentation')
-depends=(
-  gcr
-  glib2
-  glibc
-  json-glib
-  libgcc
-  libgoa
-  libsoup
-  libxml2
-)
-makedepends=(
-  git
-  glib2-devel
-  gobject-introspection
-  $(pick doc gtk-doc)
-  meson
-  vala
-)
+depends=(gcr glib2 glibc json-glib libgcc libgoa libsoup libxml2 libsoup-2.4.so)
+makedepends=(git glib2-devel gobject-introspection $(pick doc gtk-doc) meson vala)
+provides=(libgdata.so)
 source=("git+https://gitlab.gnome.org/Archive/libgdata.git#tag=$pkgver")
 b2sums=('6d1304109657a56640404b491fc712b22e673a3ec96bcff7198735e072973bca58f806f45f4de44eec840f2dae7f6d7e85b2eaa61f71a988e827ec1c468aaad3')
 
-prepare() {
-  cd libgdata
-}
-
 build() {
-  local meson_options=(
-    # needs uhttpmock with libsoup 2
-    -D always_build_tests=false
-
-    -D $(pick doc gtk_doc=true gtk_doc=false)
-    -D man=true
-  )
-
-  buildbot-meson libgdata build "${meson_options[@]}"
+  buildbot-meson libgdata build -D always_build_tests=false -D $(pick doc gtk_doc=true gtk_doc=false) -D man=true
   meson compile -C build
 }
 
@@ -51,10 +24,5 @@ check() {
 }
 
 package() {
-  depends+=(libsoup-2.4.so)
-  provides+=(libgdata.so)
-
   meson install -C build --destdir "$pkgdir"
 }
-
-# vim:set sw=2 sts=-1 et:

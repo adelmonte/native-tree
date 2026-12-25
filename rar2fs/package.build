@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=rar2fs
+pkgver=1.29.7
+pkgrel=1
+pkgdesc="Fuse file system for reading Rar archives"
+arch=(x86_64)
+url="https://hasse69.github.io/rar2fs/"
+license=(GPL-3.0-only)
+depends=(fuse2 glibc libgcc libstdc++)
+makedepends=(autoconf automake)
+source=(
+  "rar2fs-v$pkgver.tar.gz::https://github.com/hasse69/rar2fs/archive/refs/tags/v$pkgver.tar.gz"
+  "http://www.rarlab.com/rar/unrarsrc-7.0.9.tar.gz"
+)
+sha512sums=(
+  '938d86a7594f0d7d3cac9ccde28b02c39ca0540db5129af61976910a569881d87e0647126618a65a5afad5abc04d5eb5187cd007e64e89db2d24de517aeb0025'
+  '4dff760bd69275dcd9bacac7a8fa9a6e68e2d047ea3775abc16a80d9a6e277b686153faafb1b711582d86eabfdf3254c601d9f585b28104dbd85ece4868876ed'
+)
+
+build() {
+  cd unrar
+  make lib
+  cd "$srcdir/rar2fs-$pkgver"
+  autoreconf -vfi
+  ./configure --prefix=/usr --sbindir=/usr/bin --with-unrar=../unrar
+  make
+}
+
+package() {
+  cd "rar2fs-$pkgver"
+  make install DESTDIR="$pkgdir"
+  install -Dm644 AUTHORS ChangeLog COPYING NEWS rarconfig.example README -t "$pkgdir/usr/share/doc/rar2fs"
+}

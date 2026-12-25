@@ -9,6 +9,7 @@ url="https://thriftpy2.readthedocs.io"
 license=(MIT)
 depends=(python python-ply python-six python-tornado)
 makedepends=(cython python-build python-installer python-setuptools python-wheel)
+checkdepends=(python-pytest python-pytest-asyncio python-pytest-reraise python-tornado)
 options=('!emptydirs')
 source=("https://files.pythonhosted.org/packages/source/t/thriftpy2/thriftpy2-$pkgver.tar.gz")
 sha256sums=('cefcb2f6f8b12c00054c6f942dd2323a53b48b8b6862312d03b677dcf0d4a6da')
@@ -16,6 +17,11 @@ sha256sums=('cefcb2f6f8b12c00054c6f942dd2323a53b48b8b6862312d03b677dcf0d4a6da')
 build() {
   cd "thriftpy2-$pkgver"
   python -m build -wn
+}
+
+check() {
+  cd "thriftpy2-$pkgver/tests"
+  PYTHONPATH="$PWD/../build/lib.linux-x86_64-cpython-$(python -c 'import sys; print("".join(map(str, sys.version_info[:2])))')" pytest
 }
 
 package() {

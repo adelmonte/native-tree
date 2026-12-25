@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=teyjus
+pkgver=2.1.1
+pkgrel=1
+pkgdesc="An efficient implementation of the higher-order logic programming language λProlog"
+arch=(x86_64)
+url="http://teyjus.cs.umn.edu/"
+license=(GPL-3.0-only)
+depends=(glibc)
+makedepends=(ocaml omake flex bison)
+source=("https://github.com/teyjus/teyjus/archive/v$pkgver.tar.gz")
+sha256sums=('a8fafe8ab7cd857a3f46ab8e4a7f76f9f3fac2169fdb72f95b84d1d0bcdf66f9')
+
+prepare() {
+  patch -p1 -d "teyjus-$pkgver" -i ../0001-Fix-build.patch
+}
+
+build() {
+  make -C "teyjus-$pkgver" all
+}
+
+check() {
+  make -C "teyjus-$pkgver" test
+}
+
+package() {
+  cd "teyjus-$pkgver"
+  dune install --release --prefix="$pkgdir/usr"
+}

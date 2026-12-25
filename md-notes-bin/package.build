@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=md-notes-bin
+pkgver=0.3.2
+pkgrel=1
+pkgdesc="Turns folders of markdown files into a notes application in the browser"
+arch=(x86_64)
+url="https://github.com/davison/md-notes"
+license=(MIT)
+depends=(ripgrep)
+optdepends=('xdg-utils: mdn open launches a browser')
+provides=('md-notes=0.3.2')
+conflicts=(md-notes)
+options=('!strip')
+source=(
+  "md-notes-$pkgver-LICENSE::https://raw.githubusercontent.com/davison/md-notes/v$pkgver/LICENSE"
+  "md-notes-$pkgver-mdn.service::https://raw.githubusercontent.com/davison/md-notes/v$pkgver/contrib/mdn.service"
+  "md-notes-$pkgver-mdn.1::https://raw.githubusercontent.com/davison/md-notes/v$pkgver/contrib/mdn.1"
+  "md-notes-$pkgver-mdn::https://github.com/davison/md-notes/releases/download/v$pkgver/mdn-v$pkgver-linux-amd64"
+)
+sha256sums=(
+  '77c8ed0935bc59cf1ec2619e1884eccea49ebef7dcf3d53ae94f685fdcdf9747'
+  '113a4bd6576843bbf834de8a7abadbd46ad8260b9d95767919b92851defb225c'
+  '5bc17d11efb609ca2d6c0e757458574c474bfcbc6c8d9c731768820a4edeaf79'
+  '58c308fec82a6981d7c33794818b4a31acb8eeca41a9268088a62fca50af5d22'
+)
+
+package() {
+  install -Dm755 "$srcdir/md-notes-$pkgver-mdn" "$pkgdir/usr/bin/mdn"
+  install -Dm644 "$srcdir/md-notes-$pkgver-LICENSE" "$pkgdir/usr/share/licenses/md-notes-bin/LICENSE"
+  install -d "$pkgdir/usr/share/man/man1"
+  sed -e "s/@VERSION@/$pkgver/g" -e "s/@DATE@/$(date -u -d "@$SOURCE_DATE_EPOCH" +%Y-%m-%d)/g" \
+    "$srcdir/md-notes-$pkgver-mdn.1" > "$pkgdir/usr/share/man/man1/mdn.1"
+  chmod 644 "$pkgdir/usr/share/man/man1/mdn.1"
+}

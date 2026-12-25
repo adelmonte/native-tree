@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=lamina
+pkgver=1.1.1_Beta
+pkgrel=1
+pkgdesc="A procedural programming language focusing on precise mathematical computation"
+arch=(x86_64)
+url="https://github.com/Lamina-dev/Lamina"
+license=(LGPL-2.1)
+depends=(glibc libuv)
+makedepends=(cmake)
+source=(
+  "lamina-1.1.1-Beta.tar.gz::https://github.com/Lamina-dev/Lamina/archive/refs/tags/v1.1.1-Beta.tar.gz"
+  "libuv-1.51.0.tar.gz::https://github.com/libuv/libuv/archive/refs/tags/v1.51.0.tar.gz"
+)
+sha256sums=(
+  '05b4e12f2cb3504f30e980ec0f355f157e4de1472c002e7d3478842440e71afd'
+  '27e55cf7083913bfb6826ca78cde9de7647cded648d35f24163f2d31bb9f51cd'
+)
+
+prepare() {
+  rm -r Lamina-1.1.1-Beta/external/libuv
+  mv libuv-1.51.0 Lamina-1.1.1-Beta/external/libuv
+}
+
+build() {
+  mkdir -p build
+  cmake -B build -S Lamina-1.1.1-Beta -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --build build --target install
+  rm "$pkgdir/usr/lib/libuv.so"* "$pkgdir/usr/lib/libuv.a"
+  rm "$pkgdir/usr/include/uv.h" -r "$pkgdir/usr/include/uv"
+  rm -r "$pkgdir/usr/share/doc"
+  rm -r "$pkgdir/usr/lib/cmake"
+  rm -r "$pkgdir/usr/lib/pkgconfig"
+  install -Dm644 Lamina-1.1.1-Beta/LICENSE -t "$pkgdir/usr/share/licenses/lamina"
+}

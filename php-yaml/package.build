@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=php-yaml
+pkgver=2.3.0
+pkgrel=1
+pkgdesc="Support for YAML 1.1 (YAML Ain't Markup Language) serialization using the LibYAML library."
+arch=(x86_64)
+url="http://bd808.com/pecl-file_formats-yaml/"
+license=(MIT)
+depends=(php libyaml)
+backup=(etc/php/conf.d/yaml.ini)
+source=("http://pecl.php.net/get/yaml-$pkgver.tgz")
+sha256sums=('bc8404807a3a4dc896b310af21a7f8063aa238424ff77f27eb6ffa88b5874b8a')
+
+build() {
+  cd "yaml-$pkgver"
+  phpize
+  ./configure
+  make
+}
+
+package() {
+  cd "yaml-$pkgver"
+  install -d "$pkgdir/etc/php/conf.d/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/php-yaml/LICENSE"
+  echo extension=yaml.so > "$pkgdir/etc/php/conf.d/yaml.ini"
+  chmod 0644 "$pkgdir/etc/php/conf.d/yaml.ini"
+  install -Dm755 .libs/yaml.so "$pkgdir$(php-config --extension-dir)/yaml.so"
+}

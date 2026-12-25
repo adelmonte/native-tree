@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=mcp-devtools
+pkgver=0.59.58
+pkgrel=1
+pkgdesc="A modular MCP server that provides commonly used developer tools for AI coding agents"
+arch=(x86_64)
+url="https://github.com/sammcj/mcp-devtools"
+license=(Apache-2.0)
+makedepends=(git go)
+source=("git+https://github.com/sammcj/mcp-devtools.git#tag=v$pkgver")
+sha256sums=('bf26cb6c371b2c9e2d96acb400315c301f2691e1c92d88f514be9140cbe6a0a4')
+
+prepare() {
+  cd mcp-devtools
+  go mod vendor
+}
+
+build() {
+  cd mcp-devtools
+  go build -v -trimpath -mod=vendor -buildmode=pie \
+    -ldflags="
+			-linkmode external
+			-extldflags \"$LDFLAGS\"
+			-X main.Version=\"$pkgver\"
+			-X main.Commit=\"$(git rev-parse --short HEAD)\"
+			-X main.BuildDate=\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"
+		"
+}
+
+package() {
+  cd mcp-devtools
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/mcp-devtools"
+  install -Dm755 mcp-devtools -t "$pkgdir/usr/bin"
+}

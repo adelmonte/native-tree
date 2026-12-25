@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=brickadia-launcher
+pkgver=1.5
+pkgrel=1
+pkgdesc="A multiplayer 3D brick building game."
+arch=(x86_64)
+url="https://brickadia.com"
+license=(unknown)
+depends=(
+  libglvnd-glx
+  glibc
+  gcc-libs
+  bash
+  hicolor-icon-theme
+  fontconfig
+  freetype2
+  libgl
+  dbus
+  libxkbcommon-x11
+  xcb-util-keysyms
+  xcb-util-renderutil
+  xcb-util-image
+  xcb-util-wm
+)
+options=('!strip')
+noextract=(brickadia-launcher-1.5.deb)
+source=("brickadia-launcher-$pkgver.deb::https://static.brickadia.com/launcher/$pkgver/brickadia-launcher.deb")
+sha256sums=('a94938152847599b120c397d1762761b02758ec365ed2f3bbc94d50d750eb400')
+
+prepare() {
+  ar p "brickadia-launcher-$pkgver.deb" data.tar.xz | tar -Jx
+}
+
+package() {
+  install -Dm755 "$srcdir/usr/bin/brickadia" -t "$pkgdir/usr/bin"
+  install -Dm755 "$srcdir/usr/share/applications/brickadia-launcher"*.desktop -t \
+    "$pkgdir/usr/share/applications"
+  install -Dm755 "$srcdir/usr/share/icons/hicolor/256x256/apps/brickadia-launcher"*.png -t \
+    "$pkgdir/usr/share/icons/hicolor/256x256/apps"
+  install -d "$pkgdir/usr/lib/"
+  cp -dr --no-preserve=ownership -t "$pkgdir/usr/lib/" "$srcdir/usr/lib/brickadia-launcher"
+  install -d "$pkgdir/usr/share/licenses/"
+  cp -dr --no-preserve=ownership -t "$pkgdir/usr/share/licenses/" \
+    "$srcdir/usr/share/licenses/brickadia-launcher"
+}

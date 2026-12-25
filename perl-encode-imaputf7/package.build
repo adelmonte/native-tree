@@ -1,31 +1,45 @@
 # Maintainer: adelmonte
 
-pkgname=perl-encode-imaputf7
+pkgname='perl-encode-imaputf7'
 pkgver=1.07
 pkgrel=1
-pkgdesc="modification of UTF-7 encoding for IMAP"
+pkgdesc='Modification of UTF-7 encoding for IMAP'
 arch=(any)
-url="https://metacpan.org/dist/Encode-IMAPUTF7"
-license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
-depends=(perl)
-checkdepends=(perl-test-nowarnings)
-options=('!emptydirs')
-source=("https://cpan.metacpan.org/authors/id/R/RJ/RJBS/Encode-IMAPUTF7-$pkgver.tar.gz")
-sha256sums=('52352b8ac0843b932f2a3c4abf817d3ce5a1b71274e1ad9d4e4eb094eb0f1d1c')
+url='https://search.cpan.org/dist/Encode-IMAPUTF7'
+license=('GPL-1.0-or-later')
+checkdepends=(
+  perl-test-nowarnings
+)
+options=(
+  '!emptydirs'
+  purge
+)
+source=(
+  "https://cpan.metacpan.org/authors/id/R/RJ/RJBS/Encode-IMAPUTF7-${pkgver}.tar.gz"
+)
+b2sums=('bcaae4de251674000b68c02d5ecfbc1ddace32a49c1430960d7a660fcf1d963ca25f092bc1f54adf5b2a3271b717042dfe239c7593a0b7a7df97a35c110c2130')
 
 build() {
-  cd Encode-IMAPUTF7-$pkgver
-  perl Makefile.PL INSTALLDIRS=vendor
+  cd Encode-IMAPUTF7-${pkgver}
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1 PERL_AUTOINSTALL=--skipdeps
+  /usr/bin/perl Makefile.PL
   make
 }
 
 check() {
-  cd Encode-IMAPUTF7-$pkgver
+  export PERL_AUTOINSTALL=--skipdeps
+  cd Encode-IMAPUTF7-${pkgver}
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  export PERL_MM_USE_DEFAULT=1
   make test
 }
 
 package() {
-  cd Encode-IMAPUTF7-$pkgver
-  make install DESTDIR="$pkgdir"
-  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+  export PERL_MM_USE_DEFAULT=1
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_USE_DEFAULT=1
+  cd Encode-IMAPUTF7-${pkgver}
+  unset PERL5LIB PERL_MM_OPT PERL_LOCAL_LIB_ROOT
+  make install INSTALLDIRS=vendor DESTDIR="${pkgdir}"
 }

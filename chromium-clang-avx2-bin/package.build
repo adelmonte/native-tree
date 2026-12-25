@@ -1,0 +1,57 @@
+# Maintainer: adelmonte
+
+pkgname=chromium-clang-avx2-bin
+pkgver=159.0.8134.0
+pkgrel=1
+pkgdesc="Chromium unstable compiled w/ Clang, PGO, ThinLTO, AVX2 (No Sync, WebRTC, Widevine)"
+arch=(x86_64)
+url="https://github.com/RobRich999/Chromium_Clang"
+license=(BSD)
+depends=(
+  libglvnd-glx
+  alsa-lib
+  at-spi2-core
+  cairo
+  expat
+  glib2
+  gtk3
+  libdrm
+  libx11
+  libxcb
+  libxcomposite
+  libxdamage
+  libxext
+  libxfixes
+  libxkbcommon
+  libxrandr
+  mesa
+  nspr
+  nss
+  pango
+)
+makedepends=(rpm-tools)
+provides=(chromium chromium-browser-unstable)
+conflicts=(chromium chromium-browser-unstable)
+source=("https://github.com/RobRich999/Chromium_Clang/releases/download/v$pkgver-r1731901-linux64-rpm-avx2/chromium-browser-unstable-$pkgver-1.x86_64.rpm")
+sha256sums=('df5476b5ec5a0744bab2673a23206a3fa609c7831da4869c698abf9a288aed71')
+
+prepare() {
+  rpm2cpio "chromium-browser-unstable-$pkgver-1.x86_64.rpm" | cpio -idmv
+}
+
+package() {
+  for dir in opt usr etc; do
+    if [[ -d "$dir" ]]; then
+      install -d "$pkgdir/$dir"
+      cp -a "$dir/"* "$pkgdir/$dir/"
+    fi
+  done
+  if [[ -f "$pkgdir/usr/share/applications/chromium-browser-unstable.desktop" ]]; then
+    sed -i 's/^Name=.*/Name=Chromium Clang AVX2/' \
+      "$pkgdir/usr/share/applications/chromium-browser-unstable.desktop"
+    sed -i 's/^Icon=.*/Icon=chromium/' "$pkgdir/usr/share/applications/chromium-browser-unstable.desktop"
+    mv "$pkgdir/usr/share/applications/chromium-browser-unstable.desktop" \
+      "$pkgdir/usr/share/applications/chromium-clang-avx2-bin.desktop"
+  fi
+  chmod -R u=rwX,go=rX "$pkgdir/"
+}

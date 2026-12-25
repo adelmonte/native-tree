@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=zuno
+pkgver=1.6.0
+pkgrel=1
+pkgdesc="YouTube Music as a focused desktop app — tabs, offline downloads, synced lyrics"
+arch=(x86_64)
+url="https://github.com/noFAYZ/zuno"
+license=(Apache-2.0)
+depends=(
+  webkit2gtk-4.1
+  gtk3
+  libayatana-appindicator
+  gst-plugins-base
+  gst-plugins-good
+  gst-libav
+  alsa-lib
+  dbus
+)
+optdepends=(
+  'gst-plugins-bad: extra container and codec support'
+  'gst-plugins-ugly: extra codec support'
+  'xdg-utils: opening links and the log file from inside the app'
+  'libnotify: desktop notifications'
+)
+conflicts=(zuno-bin)
+options=('!emptydirs' '!strip')
+source=("zuno-${pkgver}.deb::https://github.com/noFAYZ/zuno/releases/download/v${pkgver}/Zuno_${pkgver}_amd64.deb")
+sha256sums=('60cc49af41a4a57d8583b011ce057ab3d85075657df2163644dc2e30b81ae0a6')
+
+package() {
+  bsdtar -O -xf "zuno-$pkgver.deb" data.tar.gz | bsdtar -C "$pkgdir" -xf -
+  install -Dm644 "$pkgdir/usr/share/applications/Zuno.desktop" "$pkgdir/usr/share/applications/zuno.desktop"
+  rm -f "$pkgdir/usr/share/applications/Zuno.desktop"
+}

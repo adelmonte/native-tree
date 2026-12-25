@@ -10,6 +10,7 @@ url="https://github.com/Martchus/reflective-rapidjson"
 license=(GPL-2.0-or-later)
 depends=(c++utilities glibc libgcc libstdc++ rapidjson llvm-libs clang)
 makedepends=(cmake clang-tools-extra doxygen graphviz llvm ninja)
+checkdepends=(cppunit boost)
 source=("reflective-rapidjson-$pkgver.tar.gz::https://github.com/Martchus/reflective-rapidjson/archive/v$pkgver.tar.gz")
 sha256sums=('4402950a92ddb4befe94782a00a37bd36a340ddd8eecd41e6c76bd1a1ae59ca0')
 
@@ -17,6 +18,11 @@ build() {
   cmake -B build -S "reflective-rapidjson-$pkgver" -G Ninja -D CMAKE_BUILD_TYPE=Release -D \
     CMAKE_INSTALL_PREFIX=/usr -D BUILD_SHARED_LIBS=ON
   cmake --build build --target all apidoc
+}
+
+check() {
+  cmake --build build --target tests
+  ctest --test-dir build --output-on-failure --parallel "$(nproc)"
 }
 
 package_reflective-rapidjson() {

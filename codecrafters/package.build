@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=codecrafters
+pkgver=54
+pkgrel=1
+pkgdesc="CLI to interact with codecrafters.io"
+arch=(x86_64)
+url="https://github.com/codecrafters-io/cli"
+license=(MIT)
+depends=(git glibc)
+makedepends=(go)
+source=("codecrafters-$pkgver::git+https://github.com/codecrafters-io/cli#tag=v$pkgver")
+sha256sums=('f35f36e078b527c588b88e0c5dd98b14045adf42ecc42e3cf75c9ddc61d8dc5a')
+
+prepare() {
+  cd codecrafters-54
+  go mod download -modcacherw
+}
+
+build() {
+  cd codecrafters-54
+  go build -trimpath -buildmode=pie -mod=readonly -modcacherw -ldflags \
+    "-linkmode external -extldflags \"$LDFLAGS\"
+			-X github.com/codecrafters-io/cli/internal/utils.Version=54
+			-X github.com/codecrafters-io/cli/internal/utils.Commit=$(git rev-parse HEAD)" \
+    -o codecrafters cmd/codecrafters/main.go
+}
+
+package() {
+  cd codecrafters-54
+  install -Dm755 codecrafters -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/codecrafters/"
+}

@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgname=thorium-browser-avx2-bin
+pkgver=138.0.7204.303
+pkgrel=1
+pkgdesc="Thorium browser AVX2 build (RPM binary) – Chromium fork focused on performance and security"
+arch=(x86_64)
+url="https://github.com/Alex313031/Thorium"
+license=(BSD-3-Clause)
+depends=(
+  libglvnd-glx
+  alsa-lib
+  at-spi2-core
+  cairo
+  dbus
+  libcups
+  libnotify
+  libxcomposite
+  libxkbcommon
+  libxrandr
+  mesa
+  nspr
+  nss
+  pango
+)
+makedepends=(rpm-tools cpio)
+provides=(thorium-browser)
+conflicts=(thorium-browser)
+noextract=(thorium-browser_138.0.7204.303_AVX2.rpm)
+source=("https://github.com/Alex313031/thorium/releases/download/M${pkgver}/thorium-browser_${pkgver}_AVX2.rpm")
+sha256sums=('53943adc878f2244fe85c7e7096a53d5e82359fa4196a78702a12d101278237b')
+
+package() {
+  rpm2cpio "thorium-browser_${pkgver}_AVX2.rpm" | cpio -idmv
+  install -d "$pkgdir/opt/thorium-browser-avx2"
+  cp -r opt/chromium.org/thorium/* "$pkgdir/opt/thorium-browser-avx2/"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/thorium-browser-avx2/thorium-browser "$pkgdir/usr/bin/thorium-browser-avx2"
+  chmod 4755 "$pkgdir/opt/thorium-browser-avx2/chrome-sandbox"
+  install -Dm644 usr/share/applications/thorium-browser.desktop \
+    "$pkgdir/usr/share/applications/thorium-browser-avx2.desktop"
+  sed -i -e 's|Exec=.*|Exec=/usr/bin/thorium-browser-avx2 %U|' -e \
+    's|Icon=.*|Icon=thorium-browser-avx2|' -e 's|Name=.*|Name=Thorium Browser AVX2|' \
+    "$pkgdir/usr/share/applications/thorium-browser-avx2.desktop"
+  for size in 16 24 32 48 64 128 256; do
+    install -Dm644 "opt/chromium.org/thorium/product_logo_$size.png" \
+      "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/thorium-browser-avx2.png"
+  done
+}

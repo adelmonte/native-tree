@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+# Needs systemd to be built; whether its project builds without isn't known.
+
+pkgname=libfprint-tod
+pkgver=1.95.2+tod1
+pkgrel=1
+pkgdesc="Library for fingerprint readers - TOD version"
+arch=(x86_64)
+url="https://fprint.freedesktop.org/"
+license=(LGPL-2.1-or-later)
+depends=(libgcc glib2 glibc libgudev libgusb openssl pixman)
+makedepends=(
+  git
+  glib2-devel
+  gobject-introspection
+  gtk-doc
+  meson
+  python-cairo
+  python-gobject
+  systemd
+)
+provides=(libfprint libfprint-2.so libfprint-2-tod.so)
+conflicts=(libfprint)
+options=('!lto')
+source=("git+https://gitlab.freedesktop.org/3v1n0/libfprint.git?signed#tag=v$pkgver")
+b2sums=('7409a4fb2de8dc03c8829f2c6fecd14484ca880bf6860ac6948bc2186f989077ae4316bfd4e077d0f3b9127f98fbdac8915e034b4958fdb363c31e51897359d1')
+validpgpkeys=('D4C501DA48EB797A081750939449C2F50996635F')
+
+build() {
+  buildbot-meson libfprint build -D drivers=all -D installed-tests=false
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

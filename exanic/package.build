@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgbase=exanic
+pkgname=(exanic exanic-dkms)
+pkgver=2.7.5
+pkgrel=1
+pkgdesc="Drivers and software for ExaNIC, a low latency network card from Exablaze."
+arch=(x86_64)
+url="http://www.exablaze.com/"
+license=(GPL2)
+depends=(linux-lts linux-lts-headers libnl)
+makedepends=(git)
+options=('!buildflags' '!makeflags' '!strip' libtool staticlibs)
+source=("exanic::git+https://github.com/cisco/exanic-software.git#commit=cf0c6fb95f697644885701fba45221d6eaac37cd")
+sha256sums=('efc8165b34c9d13d4da1318346176c1d2508241a9cdae982db6c34f356a17801')
+
+prepare() {
+  cd exanic
+  sed -e "s/#MODULE_VERSION#/$pkgver-1/g" -e s/extra/extramodules/g \
+    "$srcdir/exanic/debian/exanic-dkms.dkms" > "$srcdir/dkms.conf"
+}
+
+build() {
+  cd exanic
+  make -C "$srcdir/exanic" clean-bin
+  make -C "$srcdir/exanic" bin
+}
+
+package_exanic() {
+  depends=(linux-lts linux-lts-headers libnl exanic-dkms)
+  make -C "$srcdir/exanic" install-bin PREFIX=/usr DESTDIR="$pkgdir/" INCDIR="$pkgdir/usr/include" \
+    DEVLIBDIR="$pkgdir/usr/lib"
+}
+
+package_exanic-dkms() {
+  pkgdesc="Linux network drivers for the ExaNIC."
+  depends=(dkms linux-lts-headers)
+  install -d "$pkgdir/usr/src/exanic-$pkgver/libs/"{exanic,exasock/kernel}
+  cp -r "$srcdir/exanic/modules" "$pkgdir/usr/src/exanic-$pkgver/"
+  cp "$srcdir/exanic/libs/exanic/"{ioctl.h,pcie_if.h,fifo_if.h,const.h} \
+    "$pkgdir/usr/src/exanic-$pkgver/libs/exanic/"
+  cp "$srcdir/exanic/libs/exasock/kernel/"{api,structs,consts}.h \
+    "$pkgdir/usr/src/exanic-$pkgver/libs/exasock/kernel/"
+  install -Dm644 "$srcdir/dkms.conf" "$pkgdir/usr/src/exanic-$pkgver/dkms.conf"
+}

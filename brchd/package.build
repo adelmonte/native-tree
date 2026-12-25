@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=brchd
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Data exfiltration toolkit"
+arch=(x86_64)
+url="https://github.com/kpcyrd/brchd"
+license=(GPL3)
+depends=(libsodium)
+makedepends=(cargo scdoc)
+source=("https://github.com/kpcyrd/brchd/archive/v$pkgver/brchd-$pkgver.tar.gz")
+b2sums=('22abbdc21467c6d7ef3340e0f4ee9472bbc6420b314ceccda1f160db962e8c6419ea9be97df00f811ed8301ff400541f601c7d68e283c22c68647d23bd0799b3')
+
+prepare() {
+  cd "brchd-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "brchd-$pkgver"
+  cargo build --offline --release --locked
+  scdoc < brchd.1.scd > brchd.1
+}
+
+check() {
+  cd "brchd-$pkgver"
+  cargo test --offline --release --locked
+}
+
+package() {
+  cd "brchd-$pkgver"
+  install -Dm755 target/release/brchd -t "$pkgdir/usr/bin"
+  install -d "$pkgdir/usr/share/bash-completion/completions" \
+    "$pkgdir/usr/share/zsh/site-functions" "$pkgdir/usr/share/fish/vendor_completions.d"
+  "$pkgdir/usr/bin/brchd" --gen-completions bash > "$pkgdir/usr/share/bash-completion/completions/brchd"
+  "$pkgdir/usr/bin/brchd" --gen-completions zsh > "$pkgdir/usr/share/zsh/site-functions/_brchd"
+  "$pkgdir/usr/bin/brchd" --gen-completions fish > "$pkgdir/usr/share/fish/vendor_completions.d/brchd.fish"
+  install -Dm644 brchd.1 -t "$pkgdir/usr/share/man/man1"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/brchd"
+}

@@ -1,0 +1,51 @@
+# Maintainer: adelmonte
+
+pkgname=dictapulse
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Local AI voice dictation for KDE Plasma (Wayland)"
+arch=(x86_64)
+url="https://dictapulse.com"
+license=(GPL-3.0-or-later)
+depends=(
+  qt6-base
+  qt6-declarative
+  qt6-multimedia
+  qt6-svg
+  qt6-wayland
+  kglobalaccel
+  kstatusnotifieritem
+  knotifications
+  kconfig
+  kcolorscheme
+  kwindowsystem
+  qtkeychain-qt6
+  hicolor-icon-theme
+)
+makedepends=(cmake extra-cmake-modules git vulkan-headers vulkan-icd-loader shaderc)
+optdepends=(
+  'ydotool: text injection via uinput (needs the ydotoold daemon running)'
+  'wtype: text injection on wlroots/Wayland'
+)
+source=(
+  "dictapulse-$pkgver.tar.gz::https://github.com/Silverhairfx/DictaPulse/archive/refs/tags/v$pkgver.tar.gz"
+  "whisper.cpp-1.7.6.tar.gz::https://github.com/ggml-org/whisper.cpp/archive/refs/tags/v1.7.6.tar.gz"
+)
+sha256sums=(
+  '31c5dc976e32dbe8070eda8274b940fce419c4210443c7b63381a746fb94dc2a'
+  '166140e9a6d8a36f787a2bd77f8f44dd64874f12dd8359ff7c1f4f9acb86202e'
+)
+
+build() {
+  cd "DictaPulse-$pkgver"
+  cmake -B build -S . -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+    -DDICTAPULSE_ENABLE_VULKAN=ON \
+    -DFETCHCONTENT_SOURCE_DIR_WHISPER_CPP="$srcdir/whisper.cpp-1.7.6" \
+    -DFETCHCONTENT_FULLY_DISCONNECTED=ON
+  cmake --build build
+}
+
+package() {
+  cd "DictaPulse-$pkgver"
+  DESTDIR="$pkgdir" cmake --install build
+}

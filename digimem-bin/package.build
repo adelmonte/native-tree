@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=digimem-bin
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Two-way face sync between digiKam and Nextcloud Memories"
+arch=(any)
+url="https://github.com/keithvassallomt/digikam-memories-sync"
+license=(GPL-3.0-or-later)
+depends=(python python-yaml python-psutil python-keyring hicolor-icon-theme)
+optdepends=(
+  'python-pymysql: digiKam libraries kept in MySQL or MariaDB'
+  'python-psycopg2: digiKam libraries kept in PostgreSQL'
+  'openssh: reaching a remote digiKam or Nextcloud database over an SSH tunnel'
+  'gnome-keyring: somewhere to keep the Nextcloud app password other than a file'
+)
+provides=('digimem=0.4.0')
+conflicts=(digimem)
+options=('!strip')
+source=("digimem_${pkgver}_all.deb::https://github.com/keithvassallomt/digikam-memories-sync/releases/download/v${pkgver}/digimem_${pkgver}_all.deb")
+sha256sums=('188a460c0f4bddda2d85227c9619b873c3ec30b40893283bb655a4b00005884a')
+
+package() {
+  bsdtar -O -xf "digimem_${pkgver}_all.deb" 'data.tar.*' | bsdtar -C "$pkgdir" -xf -
+}

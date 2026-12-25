@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=icmpush
+pkgver=2.2.deb7
+pkgrel=1
+pkgdesc="ICMP packet builder"
+arch=(x86_64)
+url="https://packages.debian.org/src:icmpush"
+license=(GPL2)
+source=(
+  "http://ftp.de.debian.org/debian/pool/main/i/icmpush/icmpush_2.2.orig.tar.gz"
+  "http://ftp.de.debian.org/debian/pool/main/i/icmpush/icmpush_2.2-7.debian.tar.xz"
+)
+sha256sums=(
+  '2663e00d9373856b2c4be43c6a4f2da7c4dba4449d310a0d33a69de6f643174a'
+  '0c2fd2d1e6059fd2342763eaa29468c963182c68f6e8c1a86a84433234197a07'
+)
+
+prepare() {
+  cd icmpush-2.2.orig
+  patch -Np1 -i ../debian/patches/debian.patch
+}
+
+build() {
+  cd icmpush-2.2.orig
+  make linuz
+}
+
+package() {
+  cd icmpush-2.2.orig
+  install -Dm755 icmpush "$pkgdir/usr/bin/icmpush"
+  install -Dm644 icmpush.8 "$pkgdir/usr/share/man/man8/icmpush.8"
+}

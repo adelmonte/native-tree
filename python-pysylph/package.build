@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=python-pysylph
+pkgver=0.1.3
+pkgrel=1
+pkgdesc="PyO3 bindings and Python interface to sylph, an ultrafast method for containment ANI querying and taxonomic profiling."
+arch=(x86_64)
+url="https://github.com/althonos/pysylph"
+license=(MIT)
+depends=(python)
+makedepends=(python-setuptools python-build python-installer python-maturin cargo)
+source=("https://files.pythonhosted.org/packages/source/p/pysylph/pysylph-$pkgver.tar.gz")
+sha256sums=('4e5edeb334ba3efacff16a097d165494f78b019466e74d85ee1673993b05c548')
+
+prepare() {
+  cargo fetch --manifest-path "$srcdir/pysylph-$pkgver/Cargo.toml" --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "pysylph-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  python -m installer --prefix="$pkgdir/usr" \
+    "$srcdir/pysylph-$pkgver/dist/pysylph-$pkgver-cp311-abi3-linux_$(python -c 'import platform; print(platform.machine())').whl"
+  install -Dm644 "$srcdir/pysylph-$pkgver/COPYING" "$pkgdir/usr/share/licenses/python-pysylph/COPYING"
+}

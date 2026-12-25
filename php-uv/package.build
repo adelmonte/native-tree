@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=php-uv
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="PHP libuv wrapper"
+arch=(any)
+url="https://github.com/amphp/ext-uv"
+license=(PHP)
+depends=(php libuv)
+backup=(etc/php/conf.d/uv.ini)
+source=("http://pecl.php.net/get/uv-$pkgver.tgz")
+sha512sums=('f428ee2b75d82f5b841ab11bc388e8ea3552fd110ce278d8950ace74b2a932958b7698446fa13c46ec70a73bd3a29b9fe5035131174580d2c7d0e112fe771940')
+
+build() {
+  cd "uv-$pkgver"
+  phpize
+  ./configure
+  make
+}
+
+package() {
+  cd "uv-$pkgver"
+  install -d "$pkgdir/etc/php/conf.d/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/php-uv/LICENSE"
+  echo ';extension=uv.so' > "$pkgdir/etc/php/conf.d/uv.ini"
+  chmod 0644 "$pkgdir/etc/php/conf.d/uv.ini"
+  install -Dm755 .libs/uv.so "$pkgdir$(php-config --extension-dir)/uv.so"
+}

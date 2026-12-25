@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=kenbunshoku-haki
+pkgver=1.1
+pkgrel=1
+pkgdesc="Monitor system"
+arch=(x86_64)
+url="https://github.com/Raissadev/monitor-system"
+license=(GPL3)
+depends=(glibc)
+makedepends=(go)
+source=("https://github.com/Raissadev/monitor-system/releases/download/v$pkgver/kenbunshoku-haki-$pkgver.tar.gz")
+sha256sums=('4642d4fcbfcd9130bdec03a15da0253cd66b29418ca03ae988f0e942f7399f54')
+
+prepare() {
+  mkdir -p "$srcdir/kenbunshoku-haki-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath'
+  cd "$srcdir"
+  go build -o "$srcdir/kenbunshoku-haki-$pkgver/kenbunshoku-haki" -ldflags \
+    "-X main.version=$pkgver -X main.buildDate=$(date +%Y-%m-%d)"
+}
+
+package() {
+  install -Dm755 "$srcdir/kenbunshoku-haki-$pkgver/kenbunshoku-haki" "$pkgdir/usr/bin/kenbunshoku-haki"
+  rm -rf "$srcdir"
+}

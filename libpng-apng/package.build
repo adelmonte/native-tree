@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=libpng-apng
+pkgver=1.6.58
+pkgrel=1
+pkgdesc="A collection of routines used to create PNG format graphics files"
+arch=(x86_64)
+url="https://sourceforge.net/projects/libpng-apng/"
+license=(custom)
+depends=(zlib sh)
+provides=('libpng=1.6.58' libpng16.so)
+conflicts=(libpng)
+source=(
+  "https://downloads.sourceforge.net/sourceforge/libpng/libpng-$pkgver.tar.xz"
+  "https://downloads.sourceforge.net/sourceforge/libpng-apng/libpng-$pkgver-apng.patch.gz"
+)
+sha256sums=(
+  '28eb403f51f0f7405249132cecfe82ea5c0ef97f1b32c5a65828814ae0d34775'
+  'eee7dea22ed502868017971c86c63c4ed1e6085de0baebfdcc3d3322f00f3eb0'
+)
+validpgpkeys=('8048643BA2C840F4F92A195FF54984BFA16C640F')
+
+prepare() {
+  cd "libpng-$pkgver"
+  gzip -cd "../libpng-$pkgver-apng.patch.gz" | patch -Np1
+}
+
+build() {
+  cd "libpng-$pkgver"
+  ./configure --prefix=/usr --disable-static
+  make
+}
+
+check() {
+  cd "libpng-$pkgver"
+  make check
+}
+
+package() {
+  cd "libpng-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/libpng/LICENSE"
+  cd contrib/pngminus
+  make PNGLIB_SHARED="-L$pkgdir/usr/lib -lpng" CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS" png2pnm pnm2png
+  install -Dm755 png2pnm pnm2png -t "$pkgdir/usr/bin/"
+}

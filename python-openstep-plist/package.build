@@ -9,6 +9,7 @@ url="https://github.com/fonttools/openstep_plist"
 license=(MIT)
 depends=(python)
 makedepends=(cython python-build python-installer python-wheel python-setuptools-scm)
+checkdepends=(python-pytest)
 source=("https://files.pythonhosted.org/packages/source/o/openstep_plist/openstep_plist-$pkgver.tar.gz")
 sha256sums=('2a0d70ff7a03cce64a727062b64bb2f5c9af9fd4a636aaa4339b6aaa2cf65195')
 
@@ -20,6 +21,12 @@ prepare() {
 build() {
   cd "openstep_plist-$pkgver"
   python -m build -wn
+}
+
+check() {
+  cd "openstep_plist-$pkgver"
+  export PYTHONPATH="$PWD/build/lib.linux-x86_64-cpython-$(python -c 'import sys; print("".join(map(str, sys.version_info[:2])))')"
+  pytest
 }
 
 package() {

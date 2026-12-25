@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=mwgp
+pkgver=2.1.7
+pkgrel=1
+pkgdesc="A WireGuard proxy designed to reuse one UDP port for multiple WireGuard interfaces"
+arch=(x86_64)
+url="https://github.com/apernet/mwgp"
+license=(MIT)
+depends=(glibc)
+makedepends=(go git)
+source=("github-apernet-mwgp::git+https://github.com/apernet/mwgp.git#commit=bd3cbaa3b81f0b081c425de9ac15a54a6da5ef9a")
+sha256sums=('SKIP')
+
+prepare() {
+  mkdir -p "$srcdir/gopath"
+  cd "$srcdir/github-apernet-mwgp"
+  mkdir -p build/
+  cd "$srcdir"/github-apernet-mwgp
+  go mod download -modcacherw
+}
+
+build() {
+  cd github-apernet-mwgp
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  go build -buildmode=pie -trimpath -mod=readonly -modcacherw -o build/mwgp -ldflags \
+    "-w -s -linkmode=external -X 'main.MWGPVersion=$(git describe --tags)'" ./cmd/mwgp
+}
+
+package() {
+  install -Dm755 "$srcdir/github-apernet-mwgp/build/mwgp" "$pkgdir/usr/bin/mwgp"
+  install -Dm644 "$srcdir/github-apernet-mwgp/release/sysusers.conf" "$pkgdir/usr/lib/sysusers.d/mwgp.conf"
+  install -Dm644 "$srcdir/github-apernet-mwgp/release/tmpfiles.conf" "$pkgdir/usr/lib/tmpfiles.d/mwgp.conf"
+  install -Dm644 "$srcdir/github-apernet-mwgp/LICENSE" "$pkgdir/usr/share/licenses/mwgp/LICENSE"
+  install -d "$pkgdir/etc/mwgp"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=nowledge-mem-bin
+pkgver=0.10.139
+pkgrel=1
+pkgdesc="你的智能体、AI 助手、代码工具，共享一套记忆"
+arch=(x86_64)
+url="https://mem.nowledge.co"
+license=(Proprietary)
+depends=(gtk3 webkit2gtk-4.1 libayatana-appindicator)
+optdepends=(
+  'gnome-keyring: for credential storage'
+  'xdg-utils: for opening links and nowledgemem:// URLs'
+)
+provides=('nowledge-mem=0.10.139' 'nmem-cli=0.10.139')
+conflicts=(nowledge-mem nmem-cli)
+options=('!strip')
+source=("nowledge-mem-$pkgver.deb::https://download-mem.nowledge.co/app/$pkgver/x86_64-unknown-linux-gnu.deb")
+sha256sums=('4f979511982d7291107bc52ad10d1a1cfb580ad4876334149db1b2a400f8b01f')
+
+package() {
+  ar p "$srcdir/nowledge-mem-$pkgver.deb" data.tar.gz | tar xz -C "$pkgdir"
+  chmod -R u=rwX,go=rX "$pkgdir"
+  mv "$pkgdir/usr/bin/nowledge-mem" "$pkgdir/usr/lib/Nowledge Mem/nowledge-mem"
+  printf '%s\n' '#!/bin/sh' \
+    'export NMEM_SERVER_BIN="/usr/lib/Nowledge Mem/_up_/rust-backend/nmem-server"' \
+    'exec "/usr/lib/Nowledge Mem/nowledge-mem" "$@"' > "$pkgdir/usr/bin/nowledge-mem"
+  chmod 755 "$pkgdir/usr/bin/nowledge-mem"
+  ln -s '/usr/lib/Nowledge Mem/_up_/rust-backend/nmem' "$pkgdir/usr/bin/nmem"
+  ln -s '/usr/lib/Nowledge Mem/_up_/rust-backend/browse-now' "$pkgdir/usr/bin/browse-now"
+}

@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=plezy-bin
+pkgver=2.26.0
+pkgrel=1
+pkgdesc="Modern client for Plex, Jellyfin and Emby (upstream binary)"
+arch=(x86_64)
+url="https://plezy.app"
+license=(GPL-3.0-or-later)
+depends=(
+  libglvnd-glx
+  alsa-lib
+  glib2
+  gtk3
+  hicolor-icon-theme
+  libdrm
+  libepoxy
+  libevdev
+  libglvnd
+  libva
+  libx11
+  libxcb
+  libxext
+  mesa
+  wayland
+)
+provides=('plezy=2.26.0')
+conflicts=(plezy)
+options=('!strip')
+noextract=(plezy-bin-2.26.0-x86_64.deb)
+source=("plezy-bin-$pkgver-x86_64.deb::https://github.com/edde746/plezy/releases/download/$pkgver/plezy-linux-x64.deb")
+sha256sums=('dce3e5bc2f29b5021f508003ac5d9ed911186ed81e755421ab8b854b5c904ab7')
+
+package() {
+  bsdtar -xOf "$srcdir/plezy-bin-$pkgver-x86_64.deb" 'data.tar.*' | bsdtar -xpf - -C "$pkgdir" \
+    --exclude ./usr/share/doc ./opt ./usr
+  chmod 755 "$pkgdir/opt/plezy/lib/crashpad_handler"
+}

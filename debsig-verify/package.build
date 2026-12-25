@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=debsig-verify
+pkgver=0.35
+pkgrel=1
+pkgdesc="Debian package signature verification tool"
+arch=(x86_64)
+url="https://manpages.debian.org/unstable/debsig-verify/debsig-verify.1"
+license=(GPL-2.0-or-later)
+depends=('dpkg>=1.22' expat glibc gnupg libmd)
+makedepends=(git)
+options=(emptydirs)
+source=("debsig-verify::git+https://git.dpkg.org/git/dpkg/debsig-verify.git#tag=$pkgver?signed")
+sha256sums=('e98fd57b9a5ca07700158afe4e45fc4f4baf264701fab678df00fb718eef21c3')
+validpgpkeys=('4F3E74F436050C10F5696574B972BF3EA4AE57A3')
+
+build() {
+  cd debsig-verify
+  ./autogen
+  ./configure --prefix=/usr --sysconfdir=/etc
+  make
+}
+
+check() {
+  cd debsig-verify/test
+  make check-local
+}
+
+package() {
+  cd debsig-verify
+  make DESTDIR="$pkgdir" install
+  cd doc
+  install -Dm644 policy-syntax.txt policy.dtd -t "$pkgdir/usr/share/doc/debsig-verify/policy-syntax.txt"
+}

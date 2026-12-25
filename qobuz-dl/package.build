@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=qobuz-dl
+pkgver=0.9.9.10
+pkgrel=1
+pkgdesc="Search, explore and download Lossless and Hi-Res music from Qobuz."
+arch=(any)
+url="https://github.com/vitiko98/qobuz-dl"
+license=(GPL-3.0-or-later)
+depends=(
+  python-beautifulsoup4
+  python-colorama
+  python-mutagen
+  python-pathvalidate
+  python-pick
+  python-requests
+  python-tqdm
+)
+makedepends=(python-setuptools)
+source=(
+  "https://files.pythonhosted.org/packages/source/q/qobuz-dl/qobuz-dl-$pkgver.tar.gz"
+  "https://github.com/vitiko98/qobuz-dl/pull/179.patch"
+)
+sha256sums=(
+  'abb4d4977b1c83e8aca0b074c49bc92c2b6f254ecefa880c95fb6dd0eef7a9be'
+  '2ba94ce02d9ffe39c0b9ce7357d6629561b3eae99e783393ce22f0e2062d81d1'
+)
+
+prepare() {
+  cd "qobuz-dl-$pkgver"
+  for patch in "$srcdir/"*.patch; do
+    patch -p1 --binary -i "$patch"
+  done
+}
+
+build() {
+  cd "qobuz-dl-$pkgver"
+  python setup.py build
+}
+
+package() {
+  cd "qobuz-dl-$pkgver"
+  python setup.py install --root="$pkgdir" --optimize=1
+}

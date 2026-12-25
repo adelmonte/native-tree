@@ -1,37 +1,34 @@
 # Maintainer: adelmonte
 
 pkgname=python-gcsfs
-pkgver=2026.12.0
+pkgver=2026.1.0
 pkgrel=1
-pkgdesc="Convenient Filesystem interface over GCS"
+pkgdesc="Pythonic file-system interface for Google Cloud Storage."
 arch=(any)
-url="https://github.com/fsspec/gcsfs"
+url="http://gcsfs.readthedocs.io/en/latest/"
 license=(BSD-3-Clause)
 depends=(
   python
   python-aiohttp
-  python-decorator
-  python-fsspec
-  python-google-auth-oauthlib
+  python-click
+  'python-fsspec>=2026.1.0'
   python-google-auth
-  python-google-cloud-storage-control
-  python-google-cloud-storage
-  python-proto-plus
+  python-google-auth-oauthlib
   python-requests
+  python-decorator
 )
-makedepends=(python-build python-installer python-hatchling python-hatch-vcs)
-source=("https://files.pythonhosted.org/packages/source/g/gcsfs/gcsfs-$pkgver.tar.gz")
-sha256sums=('94ef8ca91c5e9da34eb5c2272e121c63c47ac908fcb53dadd3c6bf0ede867ac2')
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=(python-crcmod)
+source=("python-gcsfs-$pkgver.tar.gz::https://github.com/dask/gcsfs/archive/$pkgver.tar.gz")
+sha256sums=('04b3759d7fb55b6bc6c2d2ec5ea43caf57fb6c753213bd5afd312ea1e1dcc244')
 
 build() {
-  cd gcsfs-$pkgver
-  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
-  python -m build --wheel --no-isolation --skip-dependency-check
+  cd "gcsfs-$pkgver"
+  python -m build --wheel --no-isolation
 }
 
 package() {
-  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
-  cd gcsfs-$pkgver
+  cd "gcsfs-$pkgver"
   python -m installer --destdir="$pkgdir" dist/*.whl
-  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/python-gcsfs/LICENSE.txt"
 }

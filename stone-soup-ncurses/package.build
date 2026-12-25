@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=stone-soup-ncurses
+pkgver=0.35.0
+pkgrel=1
+pkgdesc="Open-source, single-player, role-playing roguelike game of exploration and treasure-hunting (ncurses-only)"
+arch=(x86_64)
+url="http://crawl.develz.org/"
+license=(custom)
+depends=(lua51 ncurses sqlite glu freetype2 ttf-dejavu)
+makedepends=(bison flex python-yaml)
+conflicts=(crawl stone-soup stone-soup-tiles stone-soup-git)
+source=("http://github.com/crawl/crawl/releases/download/$pkgver/stone_soup-$pkgver-nodeps.tar.xz")
+sha256sums=('43f1abc912365c0ea9fb96988e110616b80755cde894d8679c86f28333cc525a')
+
+prepare() {
+  cd "stone_soup-$pkgver/source"
+  echo "$pkgver" > util/release_ver
+  sed -i 's|bin_prefix    := bin|bin_prefix    := usr/bin|' Makefile
+  sed -i 's/INSTALL_UGRP := games:games/INSTALL_UGRP := root:root/' Makefile
+  sed -i 's|MCHMOD := 2755|MCHMOD := 755|' Makefile
+}
+
+package() {
+  cd "stone_soup-$pkgver/source"
+  make DESTDIR="$pkgdir" 'SAVEDIR=~/.crawl/' DATADIR=/usr/share/stone-soup-ncurses/data USE_UNICODE=y install
+  install -Dm644 ../LICENSE "$pkgdir/usr/share/licenses/stone-soup-ncurses/LICENSE"
+}

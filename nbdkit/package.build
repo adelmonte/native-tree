@@ -1,0 +1,56 @@
+# Maintainer: adelmonte
+
+pkgname=nbdkit
+pkgver=1.48.0
+pkgrel=1
+pkgdesc="NBD server toolkit"
+arch=(x86_64)
+url="https://gitlab.com/nbdkit/nbdkit/"
+license=(BSD-3-Clause)
+choices=('torrent: BitTorrent')
+checkdepends=(qemu)
+optdepends=(
+  lua
+  tcl
+  perl
+  rust
+  go
+  python
+  ocaml
+  libnbd
+  libvirt
+  curl
+  libguestfs
+  libssh
+  'libtorrent-rasterbar: for libtorrent support'
+  'boost: for libtorrent support'
+  libselinux
+)
+depends=($(pick torrent libtorrent-rasterbar))
+source=(
+  "http://download.libguestfs.org/nbdkit/1.48-stable/nbdkit-$pkgver.tar.gz"
+  "http://download.libguestfs.org/nbdkit/1.48-stable/nbdkit-$pkgver.tar.gz.sig"
+)
+sha256sums=('5b90ed8277c514889e54e2b703ccf85086015d7174bbf10dd16e16f5e35d9cef' 'SKIP')
+validpgpkeys=(
+  'F7774FB1AD074A7E8C8767EA91738F73E1B768A0'
+  '71C2CC22B1C4602927D2F3AAA7A16B4A2527436A'
+)
+
+build() {
+  cd "nbdkit-$pkgver"
+  autoreconf -i
+  ./configure --prefix=/usr --sbindir=/usr/bin $(pick torrent --enable-torrent --disable-torrent)
+  make
+}
+
+check() {
+  cd "nbdkit-$pkgver"
+  make check
+}
+
+package() {
+  cd "nbdkit-$pkgver"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/nbdkit/LICENSE"
+  make DESTDIR="$pkgdir" install
+}

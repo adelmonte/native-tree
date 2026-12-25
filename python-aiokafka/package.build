@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=python-aiokafka
+pkgver=0.14.0
+pkgrel=1
+pkgdesc="Asyncio client for Kafka"
+arch=(x86_64)
+url="https://aiokafka.readthedocs.io"
+license=(Apache-2.0)
+depends=(python-async-timeout python-packaging python-typing_extensions)
+makedepends=(python-setuptools cython python-build python-installer python-wheel)
+source=("python-aiokafka-$pkgver.tar.gz::https://github.com/aio-libs/aiokafka/archive/v$pkgver.tar.gz")
+sha256sums=('750e128e778690d9f33d04d7fcdebcf882230c2ced204a781245f1e6850dbf5c')
+
+build() {
+  cd "aiokafka-$pkgver"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd "aiokafka-$pkgver"
+  python -m installer --destdir="$pkgdir" --compile-bytecode=2 dist/*.whl
+}

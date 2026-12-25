@@ -17,6 +17,12 @@ build() {
   python -m build --wheel --no-isolation
 }
 
+check() {
+  cd "hnswlib-$pkgver"
+  PYTHONPATH="build/lib.linux-x86_64-cpython-$(python -c 'import sys; print("%d%d" % sys.version_info[:2])')" \
+    python -m unittest discover --start-directory tests/python --pattern 'bindings_test*.py'
+}
+
 package() {
   cd "hnswlib-$pkgver"
   python -m installer --destdir="$pkgdir" dist/*.whl

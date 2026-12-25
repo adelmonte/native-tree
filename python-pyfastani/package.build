@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyfastani
+pkgver=0.6.2
+pkgrel=1
+pkgdesc="Cython bindings and Python interface to FastANI, a method for fast whole-genome similarity estimation"
+arch=(x86_64)
+url="https://github.com/althonos/pyfastani"
+license=(MIT)
+depends=(python)
+makedepends=(cython python-build python-installer cmake ninja python-scikit-build-core)
+source=("https://files.pythonhosted.org/packages/source/p/pyfastani/pyfastani-$pkgver.tar.gz")
+sha256sums=('5a90e6252fcd8b4d9b60151279d533c45c5aeb323fe4d99d431b2847f1415535')
+
+build() {
+  cd "pyfastani-$pkgver"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  python -m installer --prefix="$pkgdir/usr" \
+    "$srcdir/pyfastani-$pkgver/dist/pyfastani-$pkgver-cp311-abi3-linux_$(python -c 'import platform; print(platform.machine())').whl"
+  install -Dm644 "$srcdir/pyfastani-$pkgver/COPYING" "$pkgdir/usr/share/licenses/python-pyfastani/COPYING"
+}

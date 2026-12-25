@@ -1,0 +1,56 @@
+# Maintainer: adelmonte
+
+pkgname=inkcut
+pkgver=2.1.8
+pkgrel=1
+pkgdesc="An application for controlling 2D plotters, cutters, engravers, and CNC machines."
+arch=(any)
+url="https://github.com/inkcut/inkcut"
+license=(GPLv3)
+depends=(
+  inkscape
+  python
+  python-enaml
+  'python-enamlx>=0.6.6'
+  python-twisted
+  python-pyqtgraph
+  python-qtconsole
+  python-pyserial
+  python-jsonpickle
+  python-lxml
+  python-pycups
+  python-pyqt6
+  python-qt-reactor
+  python-numpy
+)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+checkdepends=(python-pytest python-pytest-qt)
+source=("https://github.com/inkcut/inkcut/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('11c9be49b4ef24e58c2051a59f480953facc2c64770c464a6313ca996968505d')
+
+build() {
+  cd "inkcut-$pkgver"
+  python setup.py bdist_wheel
+}
+
+check() {
+  cd "inkcut-$pkgver"
+  QT_QPA_PLATFORM=offscreen QT_API=pyqt6 PYTEST_QT_API=pyqt6 python -m pytest tests
+}
+
+package() {
+  cd "inkcut-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -d "$pkgdir/usr/share/inkscape/extensions"
+  cp -a plugins/inkscape/ink* "$pkgdir/usr/share/inkscape/extensions/"
+  install -Dm644 packaging/inkcut.desktop "$pkgdir/usr/share/applications/inkcut.desktop"
+  install -Dm644 packaging/inkcut.png "$pkgdir/usr/share/pixmaps/inkcut.png"
+  install -d "$pkgdir/usr/share/licenses/inkcut/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/inkcut/"
+}

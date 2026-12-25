@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=safecloset
+pkgver=1.5.0
+pkgrel=1
+pkgdesc="Cross-platform Secure TUI Secret Locker"
+arch=(x86_64)
+url="https://dystroy.org/safecloset/"
+license=(AGPL-3.0-only)
+depends=(glibc libgcc)
+makedepends=(cargo)
+source=("https://github.com/Canop/safecloset/archive/refs/tags/v$pkgver/safecloset-$pkgver.tar.gz")
+sha256sums=('5beb95ca4fca039b1f9208c48bf0a4395bf339da98fadbef1c6ef0082ac35c47')
+
+prepare() {
+  export CARGO_TARGET_DIR=target
+  cd "$srcdir/safecloset-$pkgver"
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  cd "$srcdir/safecloset-$pkgver"
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "$srcdir/safecloset-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  export CARGO_TARGET_DIR=target
+  cd "$srcdir/safecloset-$pkgver"
+  install -Dm755 target/release/safecloset "$pkgdir/usr/bin/safecloset"
+  install -Dm644 CHANGELOG.md README.md -t "$pkgdir/usr/share/doc/safecloset"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/safecloset"
+}

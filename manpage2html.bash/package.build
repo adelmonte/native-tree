@@ -1,0 +1,22 @@
+# Maintainer: adelmonte
+
+pkgname=manpage2html.bash
+pkgver=20240128
+pkgrel=1
+pkgdesc="Convert man pages to HTML with a keyword index"
+arch=(any)
+url="https://tukaani.org/manpage2html/"
+license=(0BSD)
+depends=('bash>=3' 'sed>=4.3' groff gzip)
+source=("manpage2html-$pkgver.bash::https://tukaani.org/manpage2html/manpage2html.bash")
+sha256sums=('d7dde6c5c7efb4972f753d67d8fdeead959766f4663c029990cc022ee14910c3')
+
+build() {
+  cat "manpage2html-$pkgver.bash" | grep --no-group-separator -A32767 -m1 -e '^# Copyright' | grep \
+    --no-group-separator -B32767 -e '^##' | head -n -2 | sed 's/^#\s*//g' > 0BSD.txt
+}
+
+package() {
+  install -Dm755 "manpage2html-$pkgver.bash" "$pkgdir/usr/bin/manpage2html.bash"
+  install -Dm644 0BSD.txt "$pkgdir/usr/share/licenses/manpage2html.bash/0BSD.txt"
+}

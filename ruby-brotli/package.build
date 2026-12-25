@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-brotli
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="Brotli compressor/decompressor"
+arch=(x86_64)
+url="https://github.com/miyucy/brotli"
+license=(MIT)
+depends=(ruby)
+makedepends=(git rubygems ruby-rake ruby-rake-compiler ruby-bundler ruby-rdoc)
+checkdepends=(ruby-test-unit ruby-test-unit-rr ruby-rantly)
+options=('!emptydirs')
+source=(
+  "https://github.com/miyucy/brotli/archive/v$pkgver.tar.gz"
+  "git+https://github.com/google/brotli.git#commit=ed738e842d2fbdf2d6459e39267a633c4a9b2f5d"
+)
+sha256sums=(
+  '18543ab6d4e9af5519d7feed6ab75ac535d67344dec45dd06c4dc40b1dddbbf1'
+  'f03d32ffc5f7852aa7bb9da4bd8c09b5c59a7cb636c80a961d77676083f7fa34'
+)
+
+prepare() {
+  cd "brotli-$pkgver"
+  cp -r "$srcdir/brotli/"* vendor/brotli
+  sed -i 's|git ls-files -z|find -print0|' brotli.gemspec
+}
+
+build() {
+  cd "brotli-$pkgver"
+  rake build
+  gem build brotli.gemspec
+  gem install --local --verbose --ignore-dependencies --no-user-install --install-dir \
+    "tmp_install/$(gem env gemdir)" --bindir tmp_install/usr/bin "brotli-$pkgver.gem"
+  rm --recursive "tmp_install/$(gem env gemdir)/cache/" \
+    "tmp_install/$(gem env gemdir)/gems/brotli-$pkgver/vendor/" \
+    "tmp_install/$(gem env gemdir)/doc/brotli-$pkgver/ri/ext/"
+  find "tmp_install/$(gem env gemdir)/gems/" -type f \( -iname '*.o' -o -iname '*.c' -o -iname \
+    '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
+  find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
+    gem_make.out \) -delete
+}
+
+check() {
+  cd "brotli-$pkgver"
+  GEM_HOME="tmp_install/$(gem env gemdir)" rake
+}
+
+package() {
+  cd "brotli-$pkgver"
+  cp --archive tmp_install/* "$pkgdir"
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/ruby-brotli/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ruby-brotli/README.md"
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=nook-bin
+pkgver=0.1.21
+pkgrel=1
+pkgdesc="Calm collaboration for teams and communities — self-hosted messaging, voice, and meetings"
+arch=(x86_64)
+url="https://nook.cloudylake.io"
+license=(proprietary)
+depends=(alsa-lib gtk3 libayatana-appindicator libxss libxtst nss)
+optdepends=('libpulse: PulseAudio audio support')
+provides=(nook)
+conflicts=(nook)
+options=('!strip')
+source=("nook-$pkgver-1.deb::https://nook.cloudylake.io/download/nook-$pkgver-linux.deb")
+sha256sums=('b189a27fe9ebba734b8e1dc36b52cffa8029463e2624aa24eecbc09e3517e622')
+
+package() {
+  bsdtar -xf "nook-$pkgver-1.deb" -C "$srcdir"
+  bsdtar -xf "$(find "${srcdir}" -maxdepth 1 -type f -name 'data.tar*' | head -n 1)" -C "$pkgdir"
+  if [[ -f "$pkgdir/usr/share/applications/Nook.desktop" ]]; then
+    mv "$pkgdir/usr/share/applications/Nook.desktop" "$pkgdir/usr/share/applications/nook.desktop"
+  fi
+}

@@ -1,0 +1,51 @@
+# Maintainer: adelmonte
+
+pkgname=yate-bts
+pkgver=6.1.1
+pkgrel=1
+pkgdesc="YateBTS is an open source GSM Base Station software"
+arch=(x86_64)
+url="https://yatebts.com/"
+license=(GPL-2.0-only)
+depends=(yate)
+makedepends=(git autoconf)
+optdepends=(
+  'nginx: nipc_web support'
+  'apache: nipc_web support'
+  'php-fpm: nipc_web support'
+)
+backup=(
+  etc/yate/snmp_data.conf
+  etc/yate/ybts.conf
+  etc/yate/tmsidata.conf
+  etc/yate/subscribers.conf
+)
+source=(
+  "yate-bts::git+https://github.com/yatevoip/yatebts.git#commit=9b289b413c93e882bc4a0722060e94f5538ba1aa"
+  "ansql::git+https://github.com/yatevoip/ansql.git#commit=a19283f47b6d125a0c0e70f2bd104baa0235ed57"
+)
+sha256sums=('SKIP' 'SKIP')
+
+prepare() {
+  rm -rf "$srcdir/yate-bts/nipc/web/ansql"
+  cp -r "$srcdir/ansql" "$srcdir/yate-bts/nipc/web/ansql"
+  rm -rf "$srcdir/yate-bts/nipc/web/ansql/.git"
+}
+
+build() {
+  cd yate-bts
+  ./autogen.sh
+  ./configure --prefix=/usr --sysconfdir=/etc
+  make
+}
+
+package() {
+  cd yate-bts
+  make DESTDIR="$pkgdir" install
+  touch "$pkgdir/etc/yate/snmp_data.conf" "$pkgdir/etc/yate/tmsidata.conf"
+  install -d "$pkgdir/usr/lib/yate/scripts"
+  for helper in do_nipc_comp128 do_nipc_milenage; do
+    mv "$pkgdir/usr/share/yate/scripts/$helper" "$pkgdir/usr/lib/yate/scripts/$helper"
+    ln -s "../../../lib/yate/scripts/$helper" "$pkgdir/usr/share/yate/scripts/$helper"
+  done
+}

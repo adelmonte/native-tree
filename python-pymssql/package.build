@@ -17,6 +17,13 @@ makedepends=(
   python-tomli
   python-wheel
 )
+checkdepends=(
+  python-gevent
+  python-psutil
+  python-pytest
+  python-pytest-timeout
+  python-sqlalchemy
+)
 source=("pymssql-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/p/pymssql/pymssql-$pkgver.tar.gz")
 sha512sums=('c4dc73fabd2e18a739fb3da0422b0fc0becaa6e6459f55af8a926350e38e0f7947d7761fd7fee6ce09646f660f3dd4c1ce6f6d10d0e8e685451a3df640486eee')
 
@@ -28,6 +35,12 @@ prepare() {
 build() {
   cd "pymssql-$pkgver"
   python -m build --wheel --no-isolation -x
+}
+
+check() {
+  cd "pymssql-$pkgver"
+  PYTHONPATH="$PWD/build/lib.linux-x86_64-cpython-$(python -c 'import sys; print("".join(map(str, sys.version_info[:2])))')" \
+    pytest -v
 }
 
 package() {

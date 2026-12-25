@@ -1,0 +1,53 @@
+# Maintainer: adelmonte
+
+pkgname=unsloth-bin
+pkgver=0.1.940.beta
+pkgrel=1
+pkgdesc="Local UI to run and train LLMs and diffusion models"
+arch=(x86_64)
+url="https://github.com/unslothai/unsloth"
+license=(Apache-2.0 AGPL-3.0-or-later)
+depends=(
+  cairo
+  curl
+  dbus
+  gcc-libs
+  gdk-pixbuf2
+  glib2
+  glibc
+  gtk3
+  hicolor-icon-theme
+  libsoup3
+  webkit2gtk-4.1
+  xdg-utils
+)
+optdepends=(
+  'libayatana-appindicator: system tray icon'
+  'git: triton kernels training speedup and --local installs'
+  'cmake: build llama.cpp from source instead of using the prebuilt engine'
+  'gcc: build llama.cpp from source instead of using the prebuilt engine'
+)
+provides=(unsloth)
+conflicts=(unsloth)
+options=('!strip')
+noextract=(unsloth-bin-0.1.940.beta.deb)
+source=("unsloth-bin-$pkgver.deb::https://github.com/unslothai/unsloth/releases/download/v0.1.940-beta/Unsloth-Desktop-Ubuntu.deb")
+sha256sums=('545b3e53ea88d109ff12f6bf21f8df128af9d5bcfbcb8a124f2073a4c20aa1f1')
+
+prepare() {
+  bsdtar -xOf "unsloth-bin-$pkgver.deb" data.tar.gz | bsdtar -x
+  sed -i -e 's|^Categories=$|Categories=Development;|' -e \
+    '/^Categories=/a Keywords=LLM;AI;ML;fine-tuning;training;inference;unsloth;' \
+    usr/share/applications/Unsloth.desktop
+}
+
+package() {
+  install -Dm755 usr/bin/unsloth-studio "$pkgdir/usr/bin/unsloth-studio"
+  install -Dm755 usr/lib/Unsloth/install.sh "$pkgdir/usr/lib/Unsloth/install.sh"
+  install -Dm644 usr/share/applications/Unsloth.desktop \
+    "$pkgdir/usr/share/applications/unsloth-studio.desktop"
+  for _size in 32x32 128x128; do
+    install -Dm644 "usr/share/icons/hicolor/$_size/apps/unsloth-studio.png" \
+      "$pkgdir/usr/share/icons/hicolor/$_size/apps/unsloth-studio.png"
+  done
+}

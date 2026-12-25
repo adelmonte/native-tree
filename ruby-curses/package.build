@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-curses
+pkgver=1.7.0
+pkgrel=1
+pkgdesc="Ruby binding for curses, ncurses, and PDCurses"
+arch=(x86_64)
+url="https://github.com/ruby/curses"
+license=('BSD-2-Clause OR Ruby')
+depends=(glibc ncurses ruby bash)
+makedepends=(ruby-rdoc)
+options=('!emptydirs')
+source=("https://rubygems.org/downloads/curses-$pkgver.gem")
+sha256sums=('c524ff30704bbd136d68d2731263b31edaf4f236b0cbb9b8dd6c802de3317057')
+
+prepare() {
+  bsdtar -O -xf "curses-$pkgver.gem" data.tar.gz | bsdtar -xf - BSDL
+}
+
+package() {
+  gem install --local --ignore-dependencies --no-user-install -i "$pkgdir/$(gem env gemdir)" -n \
+    "$pkgdir/usr/bin" "curses-$pkgver.gem"
+  rm "$pkgdir/$(gem env gemdir)/cache/curses-$pkgver.gem"
+  install -Dm644 BSDL "$pkgdir/usr/share/licenses/ruby-curses/LICENSE"
+}

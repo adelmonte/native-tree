@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=mods
+pkgver=1.8.1
+pkgrel=1
+pkgdesc="AI for the command line, built for pipelines"
+arch=(x86_64)
+url="https://github.com/charmbracelet/mods"
+license=(MIT)
+depends=(glibc)
+makedepends=(git go)
+source=("mods-$pkgver.tar.gz::https://github.com/charmbracelet/mods/archive/refs/tags/v$pkgver.tar.gz")
+sha512sums=('472ac3e1360bdf2920d944addaf884e09afc2ef2d05f451c1091c607f95afc9af46d957c89f966d98bde2d93fe50dbeb07d30402a4d304381b23d70fe46de96b')
+
+prepare() {
+  cd "mods-$pkgver"
+  mkdir -p build/
+  go mod download -modcacherw
+}
+
+build() {
+  cd "mods-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go mod download
+  go build -o build ./...
+  build/mods man | gzip > build/mods.1.gz
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "mods-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "mods-$pkgver"
+  install -Dm755 build/mods "$pkgdir/usr/bin/mods"
+  install -Dm644 build/mods.1.gz "$pkgdir/usr/share/man/man1/mods.1.gz"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/mods/LICENSE"
+}

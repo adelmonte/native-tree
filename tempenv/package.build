@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=tempenv
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="A quick tool for environment tests creation"
+arch=(x86_64)
+url="https://github.com/FuexFollets/tempenv"
+license=(MIT)
+depends=(gcc-libs glibc)
+makedepends=(git gcc make binutils)
+source=(
+  "tempenv-$pkgver.tar.gz::https://github.com/FuexFollets/tempenv/archive/refs/tags/v$pkgver.tar.gz"
+  "argparse-2.9.tar.gz::https://github.com/p-ranav/argparse/archive/refs/tags/v2.9.tar.gz"
+  "tomlplusplus-3.3.0.tar.gz::https://github.com/marzer/tomlplusplus/archive/refs/tags/v3.3.0.tar.gz"
+)
+sha256sums=(
+  '7b9403fcbb1d834ae97a409e0eafcde3c23c5d0207398e2063baf9941e4fd43e'
+  'cd563293580b9dc592254df35b49cf8a19b4870ff5f611c7584cf967d9e6031e'
+  'fc1a5eb410f3c67e90e5ad1264a1386d020067cfb01b633cc8c0441789aa6cf2'
+)
+
+prepare() {
+  cd "tempenv-$pkgver/lib"
+  rmdir ./*
+  ln -s "$srcdir/argparse-2.9" argparse
+  ln -s "$srcdir/tomlplusplus-3.3.0" tomlplusplus
+}
+
+build() {
+  cd "tempenv-$pkgver"
+  make main 4
+}
+
+package() {
+  install -Dm755 "tempenv-$pkgver/bin/main" "$pkgdir/usr/bin/tempenv"
+  install -Dm644 "$srcdir/tempenv-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/tempenv/LICENSE"
+}

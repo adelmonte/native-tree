@@ -1,32 +1,33 @@
 # Maintainer: adelmonte
 
 pkgname=python-tablib
-pkgver=3.10.0
+pkgver=3.11.0
 pkgrel=1
-pkgdesc="Format agnostic tabular data library (XLS, JSON, YAML, CSV, etc.)"
+pkgdesc="Format-agnostic tabular data library (XLS, JSON, YAML, CSV)"
 arch=(any)
-url="https://tablib.readthedocs.io"
+url="https://tablib.readthedocs.io/en/stable/"
 license=(MIT)
 depends=(python)
-makedepends=(
-  python-build
-  python-installer
-  python-setuptools
-  python-wheel
-  python-setuptools-scm
+makedepends=(git python-build python-installer python-wheel python-setuptools-scm)
+optdepends=(
+  'python-tabulate: cli interface'
+  'python-odfpy: for ODS support'
+  'python-pandas: for pandas support'
+  'python-xlrd: for XLS support (extract data)'
+  'python-xlwt: for XLS support (create spreadsheets)'
+  'python-openpyxl: for XLSX support'
+  'python-pyaml: for YAML support'
 )
-source=("https://files.pythonhosted.org/packages/source/t/tablib/tablib-$pkgver.tar.gz")
-sha256sums=('781cfa9a42de8f33c52aff857fd0a04e483de4fd1c53eaaa9a6aeac62bad11de')
+source=("git+https://github.com/jazzband/tablib.git#tag=v$pkgver")
+sha256sums=('f2fb99c4b659c3a8b93c468197f799f77134212c726d6756780876e7e1c3ed52')
 
 build() {
-  cd tablib-$pkgver
-  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
-  python -m build --wheel --no-isolation --skip-dependency-check
+  cd tablib
+  python -m build --wheel --no-isolation
 }
 
 package() {
-  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
-  cd tablib-$pkgver
+  cd tablib
   python -m installer --destdir="$pkgdir" dist/*.whl
-  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-tablib/LICENSE"
 }

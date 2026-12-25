@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=firefox-extension-adguard
+pkgver=5.6.4
+pkgrel=1
+pkgdesc="AdGuard browser extension."
+arch=(any)
+url="https://adguard.com/adguard-browser-extension/overview.html"
+license=(GPL-3.0-only)
+depends=(firefox)
+makedepends=(pnpm git jq nodejs-lts-jod nodejs)
+noextract=(dnr-rulesets-7.0.0.tar.gz)
+source=(
+  "AdguardBrowserExtension-$pkgver.tar.gz::https://github.com/AdguardTeam/AdguardBrowserExtension/archive/refs/tags/v$pkgver.tar.gz"
+  "dnr-rulesets-7.0.0.tar.gz::https://github.com/AdguardTeam/tsurlfilter/releases/download/dnr-rulesets-v7.0.0/dnr-rulesets.tgz"
+)
+sha256sums=(
+  '2500c3a2037e05b9afb2a3acbc67f14c7ba56754e3d657933ae4866b2a28cc1b'
+  '476f3a0af1077b870256160ca85d8d6702d62e79316ae12272a309bbc3004903'
+)
+
+prepare() {
+  cd "AdguardBrowserExtension-$pkgver"
+  printf '%s\n' overrides: "  '@adguard/dnr-rulesets': file:$srcdir/dnr-rulesets-7.0.0.tar.gz" >> \
+    pnpm-workspace.yaml
+  rm pnpm-lock.yaml
+  pnpm install --prefer-offline --ignore-scripts
+}
+
+build() {
+  cd "AdguardBrowserExtension-$pkgver"
+  pnpm run release firefox-amo --zip
+}
+
+package() {
+  cd "AdguardBrowserExtension-$pkgver"
+  install -Dm644 ./build/release/firefox-amo.zip \
+    "$pkgdir/usr/lib/firefox/browser/extensions/$(jq -r .browser_specific_settings.gecko.id "./build/release/firefox-amo/manifest.json").xpi"
+}

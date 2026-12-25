@@ -9,12 +9,19 @@ url="https://github.com/openslide/openslide-python"
 license=(LGPL)
 depends=(openslide python-pillow)
 makedepends=(python-build python-installer python-setuptools python-wheel)
+checkdepends=(python-pytest)
 source=("openslide-python-$pkgver.tar.gz::https://github.com/openslide/openslide-python/archive/v$pkgver.tar.gz")
 sha256sums=('3575cd0fc6f5ceaded989a93de983c9b48c65a06bea4f13d4463287ef36145dd')
 
 build() {
   cd "openslide-python-$pkgver"
   python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "openslide-python-$pkgver"
+  PYTHONPATH="$PWD/build/lib.linux-x86_64-cpython-$(python -c 'import sys; print("".join(map(str, sys.version_info[:2])))')" \
+    pytest -v
 }
 
 package() {

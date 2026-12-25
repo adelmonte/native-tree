@@ -1,0 +1,91 @@
+# Maintainer: adelmonte
+
+pkgbase=looking-glass
+pkgname=(looking-glass looking-glass-module-dkms obs-plugin-looking-glass)
+pkgver=B7
+pkgrel=1
+epoch=2
+pkgdesc="An extremely low latency KVMFR (KVM FrameRelay) implementation for guests with VGA PCI Passthrough"
+arch=(x86_64)
+url="https://looking-glass.io/"
+license=(GPL-2.0-or-later)
+depends=(libglvnd-glx)
+makedepends=(
+  cmake
+  fontconfig
+  libpipewire
+  libpulse
+  libsamplerate
+  libxi
+  libxinerama
+  libxpresent
+  libxss
+  obs-studio
+  simde
+  spice-protocol
+  wayland-protocols
+)
+source=("looking-glass-$pkgver.tar.gz::https://looking-glass.io/artifact/$pkgver/source")
+sha512sums=('a3f0193451c64dbd9ead01538fa53cc78b42d318d54b2eef026fb730811e055bb140b67dcd91c1da5ef09ec74fbb141c791b53264a56a943308b81a6e49e1e93')
+
+prepare() {
+  cd looking-glass-B7
+  for patch in "$srcdir/"*.patch; do
+    patch -p1 -i "$patch"
+  done
+}
+
+build() {
+  cd looking-glass-B7
+  for b in client obs; do
+    mkdir -p "$b/build"
+    pushd "$b/build" > /dev/null
+    cmake -DCMAKE_INSTALL_PREFIX=/usr ..
+    make
+    popd > /dev/null
+  done
+}
+
+package_looking-glass() {
+  pkgdesc="A client application for accessing the LookingGlass IVSHMEM device of a VM"
+  depends=(
+    binutils
+    fontconfig
+    glibc
+    gmp
+    hicolor-icon-theme
+    libgcc
+    libegl
+    libgl
+    libpipewire
+    libpulse
+    libsamplerate
+    libx11
+    libxcursor
+    libxfixes
+    libxi
+    libxinerama
+    libxkbcommon
+    libxpresent
+    libxss
+    nettle
+    wayland
+    zlib
+    zstd
+  )
+  cd looking-glass-B7/client/build
+  make DESTDIR="$pkgdir" install
+}
+
+package_looking-glass-module-dkms() {
+  pkgdesc="A kernel module that implements a basic interface to the IVSHMEM device for when using LookingGlass in VM->VM mode"
+  depends=(dkms)
+  cd looking-glass-B7/module
+  install -Dm644 Makefile dkms.conf kvmfr.{h,c} -t "$pkgdir/usr/src/looking-glass-B7"
+}
+
+package_obs-plugin-looking-glass() {
+  pkgdesc="Plugin for OBS Studio to stream directly from Looking Glass without having to record the Looking Glass client"
+  depends=(glibc obs-studio)
+  install -Dm644 "$srcdir/looking-glass-B7/obs/build/liblooking-glass-obs.so" -t "$pkgdir/usr/lib/obs-plugins"
+}

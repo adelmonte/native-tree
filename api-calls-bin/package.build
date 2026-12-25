@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=api-calls-bin
+pkgver=0.18.1
+pkgrel=1
+pkgdesc="A lightweight Electron-based desktop tool for sending and inspecting REST API requests."
+arch=(x86_64)
+url="https://github.com/elpeix/apicalls"
+license=(GPL-3.0-only)
+depends=(
+  libglvnd-glx
+  gtk3
+  nss
+  nspr
+  alsa-lib
+  at-spi2-core
+  libxcomposite
+  libxdamage
+  libxrandr
+  libxkbcommon
+  libxss
+  libxtst
+  mesa
+  libdrm
+  xdg-utils
+  hicolor-icon-theme
+  libnotify
+)
+makedepends=(libarchive)
+provides=(api-calls)
+conflicts=(api-calls)
+source=("api-calls-bin-${pkgver}.deb::https://github.com/elpeix/apicalls/releases/download/v${pkgver}/api-calls_${pkgver}_amd64.deb")
+sha256sums=('c995f8342d8e2d2f7dbc9e654e1b3c85ed75d7a769a5b6a22f4f927834d6ac1a')
+
+package() {
+  rm -rf debpkg
+  mkdir -p debpkg
+  bsdtar -xf "api-calls-bin-$pkgver.deb" -C debpkg
+  bsdtar -xf debpkg/data.tar.* -C "$pkgdir"
+  install -Dm644 "$(find "${pkgdir}" -maxdepth 4 -type f -iname 'LICENSE' | head -n1)" \
+    "$pkgdir/usr/share/licenses/api-calls-bin/LICENSE"
+}

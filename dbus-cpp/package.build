@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=dbus-cpp
+pkgver=5.0.3
+pkgrel=1
+pkgdesc="A header-only dbus-binding leveraging C++-11"
+arch=(x86_64)
+url="https://gitlab.com/ubports/core/lib-cpp/dbus-cpp"
+license=(LGPL3)
+depends=(dbus libxml2 process-cpp)
+makedepends=(cmake boost)
+source=("https://gitlab.com/ubports/core/lib-cpp/dbus-cpp/-/archive/$pkgver/dbus-cpp-$pkgver.tar.gz")
+sha256sums=('465ca23024c8f245d13a0afd454da17e6344d0c78941d99b7c9323a17f6e82ba')
+
+prepare() {
+  cd "dbus-cpp-$pkgver"
+  sed -e 82d -i CMakeLists.txt
+}
+
+build() {
+  mkdir -p "$srcdir/dbus-cpp-$pkgver/_build"
+  cd "$srcdir/dbus-cpp-$pkgver/_build"
+  cmake -DCMAKE_INSTALL_LIBEXECDIR=lib/dbus-cpp -DCMAKE_BUILD_TYPE=Release ..
+  cmake --build .
+}
+
+package() {
+  cd "dbus-cpp-$pkgver/_build"
+  cmake --install . --prefix="$pkgdir/usr"
+}

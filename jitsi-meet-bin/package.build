@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=jitsi-meet-bin
+pkgver=1.0.9442
+pkgrel=1
+pkgdesc="Jitsi Meet Web binary"
+arch=(any)
+url="https://jitsi.org/jitsi-meet/"
+license=(Apache)
+makedepends=(tar)
+optdepends=(nginx)
+provides=(jitsi-meet)
+conflicts=(jitsi-meet)
+backup=(etc/webapps/jitsi-meet/config.js etc/webapps/jitsi-meet/interface_config.js)
+options=('!strip')
+noextract=(config_1.0.9442.deb)
+source=(
+  "https://download.jitsi.org/stable/jitsi-meet-web_$pkgver-1_all.deb"
+  "config_$pkgver.deb::https://download.jitsi.org/stable/jitsi-meet-web-config_$pkgver-1_all.deb"
+)
+sha256sums=(
+  'c2991fd93bd7f5a382b5168ad6e284fd9593cd1fff41220d54f1d21404a3a447'
+  '2c290db91cddf937cf5b67cb3371a08cb5cf06e559dad1b8c35a2971e36616a9'
+)
+
+build() {
+  rm -rf jitsi-meet
+  mkdir -p jitsi-meet
+  tar xJf data.tar.xz -C jitsi-meet
+  ar p "config_$pkgver.deb" data.tar.xz | tar xJC jitsi-meet
+}
+
+package() {
+  cd jitsi-meet
+  install -d "$pkgdir/usr/share/webapps/jitsi-meet"
+  install -d "$pkgdir/etc/webapps/jitsi-meet"
+  install -d "$pkgdir/usr/share/doc/jitsi-meet"
+  cp -R usr/share/jitsi-meet/* "$pkgdir/usr/share/webapps/jitsi-meet"
+  cp usr/share/jitsi-meet-web-config/config.js "$pkgdir/usr/share/webapps/jitsi-meet"
+  cp -R usr/share/jitsi-meet-web-config/* "$pkgdir/usr/share/doc/jitsi-meet"
+  for i in interface_config.js config.js; do
+    install -Dm644 "$pkgdir/usr/share/webapps/jitsi-meet/$i" "$pkgdir/etc/webapps/jitsi-meet/$i"
+    ln -sf "/etc/webapps/jitsi-meet/$i" "$pkgdir/usr/share/webapps/jitsi-meet/$i"
+  done
+  sed -i s@/usr/share/jitsi-meet@/usr/share/webapps/jitsi-meet@ "$pkgdir/usr/share/doc/jitsi-meet/"*
+  sed -i s@/etc/jitsi/meet@/etc/webapps/jitsi-meet@ "$pkgdir/usr/share/doc/jitsi-meet/"*
+}

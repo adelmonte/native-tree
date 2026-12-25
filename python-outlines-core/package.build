@@ -8,28 +8,12 @@ arch=(x86_64)
 url="https://github.com/dottxt-ai/outlines-core"
 license=(Apache-2.0)
 depends=(python)
-makedepends=(python-build python-installer rust)
-source=("https://files.pythonhosted.org/packages/source/o/outlines-core/outlines_core-$pkgver.tar.gz")
-sha256sums=('64808deed1591ca3029ff64346ceb974cd5d780c916ea82504951fe83523039e')
-
-prepare() {
-  cd outlines_core-$pkgver
-  cargo fetch --locked --target "$(rustc --print host-tuple)"
-}
-
-build() {
-  cd outlines_core-$pkgver
-  cargo build --release --locked --offline
-}
-
-check() {
-  cd outlines_core-$pkgver
-  cargo test --locked --offline
-}
+makedepends=(python-installer)
+noextract=(outlines_core-0.2.14-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl)
+source=("https://files.pythonhosted.org/packages/d5/63/dfa000239e46f17b47e6dc9bec3aab8a8136fe400312f1916320e02c8f38/outlines_core-$pkgver-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl")
+sha256sums=('d1776ae984574461f249fe590314a439992eb9b883f4091b8fa7fc56f29f3717')
 
 package() {
-  cd outlines_core-$pkgver
-  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
-    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
-  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+  python -m installer --destdir="$pkgdir" \
+    "outlines_core-$pkgver-cp$(python -c 'import sys; print(f"{sys.version_info[0]}{sys.version_info[1]}")')-cp$(python -c 'import sys; print(f"{sys.version_info[0]}{sys.version_info[1]}")')-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
 }

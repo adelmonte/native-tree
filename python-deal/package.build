@@ -9,6 +9,13 @@ url="https://github.com/life4/deal"
 license=(MIT)
 depends=(python)
 makedepends=(python-build python-flit-core python-installer python-wheel)
+checkdepends=(
+  python-astroid
+  python-docstring-parser
+  python-hypothesis
+  python-pytest
+  python-urllib3
+)
 optdepends=(
   'python-astroid: for tyupe inference in linter'
   'python-hypothesis: for test generation'
@@ -26,6 +33,21 @@ prepare() {
 build() {
   cd "deal-$pkgver"
   python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+check() {
+  cd "deal-$pkgver"
+  rm -rf "$srcdir/test-install"
+  python -m installer --destdir="$srcdir/test-install" dist/*.whl
+  export PYTHONPATH="$srcdir/test-install/usr/lib/python$(python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')/site-packages"
+  pytest --override-ini=addopts= --ignore=tests/test_linter/test_extractors/test_exceptions.py \
+    --deselect tests/test_linter/test_checker.py::test_flake8_integration --deselect \
+    tests/test_cli/test_test.py::test_no_violations --deselect \
+    tests/test_cli/test_test.py::test_print_exception --deselect \
+    tests/test_doctest.py::test_doctest --deselect \
+    tests/test_linter/test_extractors/test_exceptions.py --deselect \
+    tests/test_linter/test_extractors/test_exceptions_stubs.py::test_marhsmallow_stubs --deselect \
+    tests/test_testing.py --deselect tests/test_linter/test_extractors/test_common.py::test_infer
 }
 
 package() {

@@ -9,6 +9,16 @@ url="http://www.biopython.org"
 license=('LicenseRef-Biopython License')
 depends=(python-numpy glibc python python-scipy python-pillow)
 makedepends=(python-setuptools python-build python-installer python-wheel)
+checkdepends=(
+  python-scipy
+  python-rdflib
+  python-igraph
+  python-reportlab
+  python-networkx
+  python-mmtf
+  python-matplotlib
+  python-coverage
+)
 optdepends=(
   'python-mysql-connector: for BioSQL module'
   'python-reportlab: for graph generation'
@@ -22,6 +32,12 @@ sha512sums=('cd45eb167996a60e3a29ed7e3ef59062e5f89cdab518a3484072e97762b88e91a31
 build() {
   cd biopython-biopython-189
   python -m build --wheel --no-isolation
+}
+
+check() {
+  cd biopython-biopython-189
+  PYTHONPATH="$PWD/build/lib.linux-x86_64-cpython-$(python -c 'import sys; print(*sys.version_info[:2], sep="")')" \
+    python Tests/run_tests.py --offline
 }
 
 package() {

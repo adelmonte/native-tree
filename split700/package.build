@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=split700
+pkgver=2.0
+pkgrel=1
+pkgdesc="Extracts BRR samples from SNES SPC700 format (*.spc)"
+arch=(any)
+url="https://github.com/gocha/split700"
+license=(MIT)
+makedepends=(cmake)
+source=("split700-$pkgver.tar.gz::https://github.com/gocha/split700/archive/v$pkgver.tar.gz")
+sha512sums=('ba3a339840d637b5b49c702303c36362f659072fdc8d1eec77a260f68c59d40295bc16d0f9b01b6188829737bff359903ce9f575bf5e84b7571e2126f1c69d94')
+
+build() {
+  cmake -B build -S "split700-$pkgver" -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr -Wno-dev
+  cmake --build build
+}
+
+package() {
+  install -Dm644 "$srcdir/split700-$pkgver/LICENSE" -t "$pkgdir/usr/share/licenses/split700"
+  install -Dm644 "$srcdir/split700-$pkgver/README.md" "$srcdir/split700-$pkgver/README_ja.md" -t \
+    "$pkgdir/usr/share/doc/split700"
+  install -Dm755 "$srcdir/build/brr2wav" "$srcdir/build/split700" -t "$pkgdir/usr/bin"
+}

@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=f2p-evo-bin
+pkgver=0.3.42
+pkgrel=1
+pkgdesc="F2P Evo - unofficial Hytale launcher (Rust + Tauri 2 + Vue 3) with multiplayer, mods, chat, and auto-updates (binary version)"
+arch=(x86_64)
+url="https://git.sanhost.net/sanasol/f2p-evo"
+license=(custom)
+depends=(hicolor-icon-theme gtk3 libappindicator webkit2gtk-4.1)
+optdepends=(
+  'noto-fonts-cjk: Chinese/Japanese/Korean support'
+  'noto-fonts-emoji: Emoji support'
+)
+provides=(f2p-evo)
+conflicts=(f2p-evo f2p-evo-git hytale-f2p-git)
+source=(
+  "f2p-evo-${pkgver}.deb::https://git.sanhost.net/sanasol/f2p-evo/releases/download/v${pkgver}/F2P%20Evo_${pkgver}_amd64.deb"
+  "f2p-evo.desktop"
+)
+sha256sums=(
+  'ba9a9d22057a23c070eba6a6bacb16d27b57a1233511a60610740f4f1fb26f69'
+  '0afc72abdbdfeb59919ff3b18bb3b7933d6c86b0f416cb3e610753b6fce38199'
+)
+
+prepare() {
+  install -d "$srcdir/f2p-evo-$pkgver"
+  bsdtar -xf "$srcdir/f2p-evo-$pkgver.deb" --include 'data.tar.*' -O | bsdtar -xf - -C \
+    "$srcdir/f2p-evo-$pkgver"
+  rm "$srcdir/f2p-evo-$pkgver/usr/share/applications/F2P Evo.desktop"
+}
+
+package() {
+  cp -dr --no-preserve=ownership "$srcdir/f2p-evo-$pkgver/." "$pkgdir/"
+  install -Dm644 "$srcdir/f2p-evo.desktop" "$pkgdir/usr/share/applications/f2p-evo.desktop"
+}

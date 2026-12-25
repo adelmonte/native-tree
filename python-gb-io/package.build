@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=python-gb-io
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="A Python interface to gb-io, a fast GenBank parser and serializer written in Rust."
+arch=(any)
+url="https://github.com/althonos/gb-io.py"
+license=(MIT)
+depends=(python)
+makedepends=(python-maturin python-build python-installer cargo)
+source=("https://files.pythonhosted.org/packages/source/g/gb-io/gb_io-$pkgver.tar.gz")
+sha256sums=('29ecc93467964cd8dd5303756d282ed20f895938c8997aa45e97314c782bcfcd')
+
+prepare() {
+  cargo fetch --manifest-path "$srcdir/gb_io-$pkgver/Cargo.toml" --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "gb_io-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  python -m installer --destdir="$pkgdir" \
+    "$srcdir/gb_io-$pkgver/dist/gb_io-$pkgver-cp37-abi3-linux_$(python -c 'import platform; print(platform.machine())').whl"
+  install -Dm644 "$srcdir/gb_io-$pkgver/COPYING" "$pkgdir/usr/share/licenses/python-gb-io/COPYING"
+}

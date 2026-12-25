@@ -1,0 +1,51 @@
+# Maintainer: adelmonte
+
+pkgname=python-llama-cpp-hip
+pkgver=0.3.16
+pkgrel=1
+pkgdesc="Python bindings for llama.cpp (with HIP/ROCM support)"
+arch=(x86_64)
+url="https://github.com/abetlen/llama-cpp-python"
+license=(GPL-3.0-or-later)
+depends=(
+  python-typing_extensions
+  python-numpy
+  python-diskcache
+  hip-runtime-amd
+  hipblas
+  python-transformers
+  python-jinja
+  python-huggingface-hub
+  python-requests
+  python-openai
+)
+makedepends=(
+  python-scikit-build
+  python-installer
+  python-build
+  python-wheel
+  python-scikit-build-core
+  rocm-hip-sdk
+)
+optdepends=(
+  uvicorn
+  python-fastapi
+  python-pydantic-settings
+  python-sse-starlette
+  python-pyaml
+)
+provides=(python-llama-cpp)
+conflicts=(python-llama-cpp)
+source=("https://files.pythonhosted.org/packages/source/l/llama-cpp-python/llama_cpp_python-$pkgver.tar.gz")
+sha256sums=('34ed0f9bd9431af045bb63d9324ae620ad0536653740e9bb163a2e1fcb973be6')
+
+build() {
+  cd "llama_cpp_python-$pkgver"
+  CMAKE_ARGS=-DGGML_HIPBLAS=on python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "llama_cpp_python-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  rm -r "$pkgdir/$(python -c "import sysconfig; print(sysconfig.get_paths()['purelib'])")/"{lib,bin,include}
+}

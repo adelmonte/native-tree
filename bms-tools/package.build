@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgbase=bms-tools
+pkgname=(python-bmstools bmstools-gui)
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="Open source tools for popular Battery Management Systems (BMS)"
+arch=(any)
+url="https://gitlab.com/bms-tools/bms-tools"
+license=(MIT)
+depends=(python python-pyserial)
+makedepends=(python-pip python-build python-installer python-wheel)
+source=("https://gitlab.com/bms-tools/bms-tools/-/archive/v$pkgver/bms-tools-v$pkgver.tar.gz")
+sha256sums=('6ff85dfb071d641a9ebeaefe118026836447e668626d83f61fe95e8764ea81e9')
+
+prepare() {
+  cd "bms-tools-v$pkgver"
+  for i in "$srcdir/"*.patch; do
+    patch -Np1 -i "$i"
+  done
+}
+
+build() {
+  cd "bms-tools-v$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package_python-bmstools() {
+  cd "bms-tools-v$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-bmstools/LICENSE"
+  rm -rf "$pkgdir$(python -c 'import site; print(site.getsitepackages()[0])')/test"
+  rm -rf "$pkgdir/usr/bin/"
+  rm -rf "$pkgdir$(python -c 'import site; print(site.getsitepackages()[0])')/bmstools/gui/"
+}
+
+package_bmstools-gui() {
+  depends=(python-bmstools python-wxpython python-xlsxwriter)
+  cd "bms-tools-v$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/bmstools-gui/LICENSE"
+  rm -rf "$pkgdir$(python -c 'import site; print(site.getsitepackages()[0])')/test"
+  find "$pkgdir$(python -c 'import site; print(site.getsitepackages()[0])')" -mindepth 1 -maxdepth \
+    2 '!' -path '*/bmstools' '!' -path '*/bmstools/gui' | xargs rm -rf
+}

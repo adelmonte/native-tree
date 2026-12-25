@@ -17,6 +17,7 @@ makedepends=(
   python-versioningit
   python-wheel
 )
+checkdepends=(python-pytest python-pytest-mock)
 source=("git+https://codeberg.org/tlocke/scramp.git?signed#commit=58a281a2b0570834a39e78dcc9d52aa8245c0aea")
 sha256sums=('fda81cbeb1ca565178d89e078ef7c1d685ce39ff77db6f7b424b8a9d53363e45')
 validpgpkeys=('D5681B7EC7292511C4CC1450892B00AB699851E8')
@@ -24,6 +25,12 @@ validpgpkeys=('D5681B7EC7292511C4CC1450892B00AB699851E8')
 build() {
   cd scramp
   python -m build --wheel --no-isolation
+}
+
+check() {
+  cd scramp
+  python -m installer --destdir=temp dist/*.whl
+  PYTHONPATH="temp/usr/lib/python$(python -c 'import sys; print(*sys.version_info[:2], sep=".")')/site-packages" pytest
 }
 
 package() {

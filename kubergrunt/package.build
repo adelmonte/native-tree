@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=kubergrunt
+pkgver=0.19.1
+pkgrel=1
+pkgdesc="Kubergrunt is a standalone go binary with a collection of commands to fill in the gaps between Terraform, Helm, and Kubectl"
+arch=(x86_64)
+url="https://github.com/gruntwork-io/kubergrunt"
+license=(Apache-2)
+makedepends=('go>=1.18' git gzip tar gcc)
+optdepends=(terraform kubectl helm)
+conflicts=(kubergrunt-bin)
+source=("https://github.com/gruntwork-io/kubergrunt/archive/v$pkgver.tar.gz")
+sha256sums=('7199de22f0e638ddd33a4fa1d62f0486b1c3812a3da4f9f1c9e12542de6b7d38')
+
+prepare() {
+  cd "kubergrunt-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "kubergrunt-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -buildvcs=false -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o build/kubergrunt \
+    -ldflags="-X 'main.VERSION=$pkgver' -X 'main.buildDate=$(date '+%Y-%m-%d %H:%M:%S')' -extldflags '-static'" \
+    ./cmd/
+}
+
+package() {
+  cd "kubergrunt-$pkgver"
+  install -Dm755 build/kubergrunt "$pkgdir/usr/bin/kubergrunt"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/kubergrunt/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/kubergrunt/LICENSE"
+}

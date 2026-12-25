@@ -1,0 +1,52 @@
+# Maintainer: adelmonte
+
+pkgname=tablecruncher
+pkgver=1.8.1
+pkgrel=1
+pkgdesc="Lightweight, powerful CSV editor with built-in JavaScript macros"
+arch=(x86_64)
+url="https://tablecruncher.com"
+license=(GPL-3.0-or-later)
+choices=('wayland: run as a Wayland client')
+depends=(
+  libglvnd-glx
+  glu
+  hicolor-icon-theme
+  libjpeg-turbo
+  libpng
+  libxft
+  libxcursor
+  libxfixes
+  libxinerama
+  $(pick wayland wayland)
+)
+makedepends=(alsa-lib cmake doxygen)
+source=(
+  "tablecruncher-$pkgver.tar.gz::https://github.com/Tablecruncher/tablecruncher/archive/refs/tags/v$pkgver.tar.gz"
+  "fltk-1.4.3-source.tar.gz::https://github.com/fltk/fltk/releases/download/release-1.4.3/fltk-1.4.3-source.tar.gz"
+)
+sha256sums=(
+  'febd328f1f3e459cc752f3504e78818109c684986d6259f42fd2fb28338a7472'
+  '19725f687146610976a1a43ef448feeba212a7eca88ad5897d22f6adaf3af45b'
+)
+
+build() {
+  cd fltk-1.4.3
+  ./configure --enable-localzlib $(pick wayland --enable-wayland --disable-wayland)
+  make
+  cd "$srcdir/tablecruncher-$pkgver"
+  cmake -B build -DCMAKE_BUILD_TYPE=Release -DFLTKDIR="$srcdir/fltk-1.4.3" \
+    '-DCMAKE_EXE_LINKER_FLAGS=-lXfixes -lXcursor -lXinerama'
+  cmake --build build --
+}
+
+package() {
+  cd "tablecruncher-$pkgver"
+  install -Dm755 build/dist/Tablecruncher "$pkgdir/usr/bin/tablecruncher"
+  install -Dm644 assets/linux/tablecruncher.desktop "$pkgdir/usr/share/applications/tablecruncher.desktop"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/tablecruncher/LICENSE"
+  for size in 64x64 128x128 256x256; do
+    install -Dm644 "assets/linux/icons/$size/tablecruncher.png" \
+      "$pkgdir/usr/share/icons/hicolor/$size/apps/tablecruncher.png"
+  done
+}

@@ -3,21 +3,23 @@
 pkgname=python-broadlink
 pkgver=0.19.0
 pkgrel=1
-pkgdesc="Python API for controlling Broadlink IR controllers"
+pkgdesc="broadlink_cli script for interacting with broadlink remote control devices"
 arch=(any)
-url="https://github.com/mjg59/python-broadlink"
+url=""
 license=(MIT)
-depends=(python python-cryptography)
-makedepends=(python-setuptools python-build python-installer)
-source=("https://files.pythonhosted.org/packages/source/b/broadlink/broadlink-$pkgver.tar.gz")
-sha256sums=('203e58a548e2a3af310a1b3a6614d0056f7de64a9b9b0b0049124a4356b93365')
+depends=(python-cryptography)
+makedepends=(python-setuptools)
+source=("https://github.com/mjg59/python-broadlink/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('5a069e18fa3491d5a467cea74a28182635628be12788811f59fbc604c08ee9b0')
 
 build() {
-  cd broadlink-$pkgver
-  python -m build --wheel --no-isolation --skip-dependency-check
+  cd "python-broadlink-$pkgver/"
+  python setup.py build
 }
 
 package() {
-  cd broadlink-$pkgver
-  python -m installer --destdir="$pkgdir" dist/*.whl
+  cd "python-broadlink-$pkgver/"
+  python setup.py install --root="$pkgdir" --optimize=1 --skip-build
+  install -d "$pkgdir/usr/bin/"
+  cp ./cli/broadlink* "$pkgdir/usr/bin/"
 }

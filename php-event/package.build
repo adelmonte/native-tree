@@ -25,6 +25,12 @@ build() {
   make LDFLAGS="$LDFLAGS"
 }
 
+check() {
+  cd "event-$pkgver"
+  printf 'extension=%s/sockets.so\n' "$(php-config --extension-dir)" > test.ini
+  NO_INTERACTION=1 REPORT_EXIT_STATUS=1 TEST_PHP_ARGS='-q -n -c test.ini' make test
+}
+
 package() {
   cd "event-$pkgver"
   make INSTALL_ROOT="$pkgdir" install

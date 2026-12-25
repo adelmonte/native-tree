@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=bluetuith
+pkgver=0.2.7
+pkgrel=1
+epoch=1
+pkgdesc="TUI-based bluetooth manager"
+arch=(x86_64)
+url="https://github.com/bluetuith-org/bluetuith"
+license=(MIT)
+depends=(bluez dbus)
+makedepends=('go>=1.25' git)
+optdepends=(
+  'bluez-obex: send and receive files via OBEX'
+  'networkmanager: PANU network tethering'
+  'modemmanager: DUN network tethering'
+  'pulse-native-provider: device audio profile management'
+)
+source=("bluetuith::git+https://github.com/bluetuith-org/bluetuith#tag=v$pkgver")
+b2sums=('dfe48a8ef8ee9b78b1b6a83082c9e7d0a1c7064dc492cdf8f295a5dfa6214a9f163f0d2a7c42fb8a2dd43ceaa329255d151ddc932506eac3ab88db1c1b90de6a')
+
+prepare() {
+  mkdir -p "$srcdir/bluetuith-$pkgver-bin/"
+  mkdir -p "$srcdir/bluetuith-$pkgver-gopath/"
+  cd "$srcdir/bluetuith/"
+  go mod download -modcacherw
+}
+
+build() {
+  cd bluetuith/
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS=-buildmode="pie -trimpath '-ldflags=-X=github.com/darkhz/bluetuith/cmd.Version=$pkgver@$(git rev-parse --short HEAD) -linkmode=external' -mod=readonly -modcacherw"
+  go build -v -o "$srcdir/bluetuith-$pkgver-bin/" ./...
+}
+
+package() {
+  install -d "$pkgdir/usr/bin/"
+  install -Dm755 "bluetuith-$pkgver-bin/"* -t "$pkgdir/usr/bin/"
+  install -d "$pkgdir/usr/share/doc/"
+  install -Dm644 bluetuith/README.md "$pkgdir/usr/share/doc/bluetuith/README.md"
+  install -d "$pkgdir/usr/share/licenses/"
+  install -Dm644 bluetuith/LICENSE "$pkgdir/usr/share/licenses/bluetuith/MIT"
+}

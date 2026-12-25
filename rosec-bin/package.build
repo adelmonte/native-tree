@@ -1,0 +1,66 @@
+# Maintainer: adelmonte
+
+pkgname=rosec-bin
+pkgver=0.2.4
+pkgrel=1
+pkgdesc="Multi-provider Secret Service daemon with SSH agent, FUSE mount, and PAM unlock"
+arch=(x86_64)
+url="https://github.com/jmylchreest/rosec"
+license=(MIT)
+depends=(dbus pam)
+optdepends=(
+  'libfido2: unlock vaults and offline snapshots with a USB security key'
+  'fuse3: SSH key FUSE filesystem at $XDG_RUNTIME_DIR/rosec/ssh'
+  'openssh: SSH agent support'
+  'libnotify: desktop notifications on lock/unlock'
+  'rosec-provider-bitwarden-pm-bin: Bitwarden Password Manager provider (sync, SSH keys)'
+  'rosec-provider-bitwarden-sm-bin: Bitwarden Secrets Manager provider (sync)'
+  'rosec-provider-gnome-keyring-bin: GNOME Keyring read-only provider'
+  'rosec-provider-keepassxc-file-bin: KeePassXC (.kdbx file) read-only provider (experimental)'
+  'rosec-provider-protonpass-bin: Proton Pass read-only provider (experimental)'
+  'rosec-uhid-bin: FIDO2/WebAuthn virtual authenticator (serve passkeys to browsers)'
+)
+provides=('rosec=0.2.4' org.freedesktop.secrets)
+conflicts=(rosec)
+backup=(etc/pam.d/rosec-enroll)
+source=("rosec-$pkgver-x86_64.tar.gz::https://github.com/jmylchreest/rosec/releases/download/v$pkgver/rosec-$pkgver-x86_64-unknown-linux-gnu.tar.gz")
+sha256sums=('3d818119c353f141ecde0e3e3d7989656f5466f61f2b77fd5ba1ce9f628f20ac')
+
+package() {
+  install -Dm755 "$(find "${srcdir}" -maxdepth 1 -type d -name '*-linux-gnu' | head -1)/rosecd" \
+    "$pkgdir/usr/bin/rosecd"
+  install -Dm755 "$(find "${srcdir}" -maxdepth 1 -type d -name '*-linux-gnu' | head -1)/rosec" \
+    "$pkgdir/usr/bin/rosec"
+  install -Dm755 \
+    "$(find "${srcdir}" -maxdepth 1 -type d -name '*-linux-gnu' | head -1)/rosec-prompt" \
+    "$pkgdir/usr/bin/rosec-prompt"
+  install -Dm755 \
+    "$(find "${srcdir}" -maxdepth 1 -type d -name '*-linux-gnu' | head -1)/rosec-pam-unlock" \
+    "$pkgdir/usr/lib/rosec/rosec-pam-unlock"
+  if [[ -f "$(find "${srcdir}" -maxdepth 1 -type d -name '*-linux-gnu' | head -1)/pam_rosec.so" ]]; then
+    install -Dm755 \
+      "$(find "${srcdir}" -maxdepth 1 -type d -name '*-linux-gnu' | head -1)/pam_rosec.so" \
+      "$pkgdir/usr/lib/security/pam_rosec.so"
+  fi
+  install -Dm644 \
+    "$(find "${srcdir}" -maxdepth 1 -type d -name '*-linux-gnu' | head -1)/contrib/pam/org.rosec.PamIdentity1.conf" \
+    "$pkgdir/usr/share/dbus-1/system.d/org.rosec.PamIdentity1.conf"
+  install -Dm644 \
+    "$(find "${srcdir}" -maxdepth 1 -type d -name '*-linux-gnu' | head -1)/contrib/pam/org.rosec.PamIdentity1.service" \
+    "$pkgdir/usr/share/dbus-1/system-services/org.rosec.PamIdentity1.service"
+  make -C "$(find "${srcdir}" -maxdepth 1 -type d -name '*-linux-gnu' | head -1)/contrib/pam" \
+    DESTDIR="$pkgdir" install-enrollment
+  install -Dm644 \
+    "$(find "${srcdir}" -maxdepth 1 -type d -name '*-linux-gnu' | head -1)/contrib/pam/rosec" \
+    "$pkgdir/etc/pam.d/rosec"
+  install -Dm644 \
+    "$(find "${srcdir}" -maxdepth 1 -type d -name '*-linux-gnu' | head -1)/contrib/bash/rosec.bash" \
+    "$pkgdir/usr/share/bash-completion/completions/rosec"
+  install -Dm644 \
+    "$(find "${srcdir}" -maxdepth 1 -type d -name '*-linux-gnu' | head -1)/contrib/zsh/_rosec" \
+    "$pkgdir/usr/share/zsh/site-functions/_rosec"
+  install -Dm644 "$(find "${srcdir}" -maxdepth 1 -type d -name '*-linux-gnu' | head -1)/README.md" \
+    "$pkgdir/usr/share/doc/rosec-bin/README.md"
+  install -Dm644 "$(find "${srcdir}" -maxdepth 1 -type d -name '*-linux-gnu' | head -1)/LICENSE" \
+    "$pkgdir/usr/share/licenses/rosec-bin/LICENSE"
+}

@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=mmtex
+pkgver=20240512
+pkgrel=1
+pkgdesc="A minimal modern (Lua)TeX distribution"
+arch=(x86_64)
+url="https://github.com/vlasakm/mmtex"
+license=(custom)
+depends=(zziplib libpng zlib otf-latin-modern otf-latinmodern-math)
+makedepends=(meson)
+source=("https://github.com/vlasakm/mmtex/archive/v$pkgver/mmtex-$pkgver.tar.gz")
+sha256sums=('ca0d009e74dff59c0979ae86f6a952adae726c1898705325d4229b07fdd8fbd1')
+
+build() {
+  buildbot-meson "mmtex-$pkgver" build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  cd "mmtex-$pkgver"
+  install -Dm644 licenses/* LICENSE* -t "$pkgdir/usr/share/licenses/mmtex"
+}

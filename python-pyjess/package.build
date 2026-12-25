@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyjess
+pkgver=0.10.1
+pkgrel=1
+pkgdesc="Cython bindings and Python interface to Jess, a 3D template matching software."
+arch=(x86_64)
+url="https://github.com/althonos/pyjess"
+license=(MIT)
+depends=(python)
+makedepends=(cython python-build python-installer cmake ninja python-scikit-build-core)
+source=("https://files.pythonhosted.org/packages/source/p/pyjess/pyjess-$pkgver.tar.gz")
+sha256sums=('3100c7e78ff1185ca21d9e20e686a9fe92a34e99d66b29578d04caf00ccc8998')
+
+build() {
+  cd "pyjess-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  python -m installer --prefix="$pkgdir/usr" \
+    "$srcdir/pyjess-$pkgver/dist/pyjess-$pkgver-cp311-abi3-linux_$(python -c 'import platform; print(platform.machine())').whl"
+  install -Dm644 "$srcdir/pyjess-$pkgver/COPYING" "$pkgdir/usr/share/licenses/python-pyjess/COPYING"
+}

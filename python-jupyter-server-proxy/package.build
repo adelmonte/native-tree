@@ -3,29 +3,30 @@
 pkgname=python-jupyter-server-proxy
 pkgver=4.6.1
 pkgrel=1
-pkgdesc="A Jupyter server extension to run additional processes and proxy to them that comes bundled JupyterLab extension to launch pre-defined processes"
+pkgdesc="Jupyter notebook server extension to proxy web services"
 arch=(any)
-url="https://github.com/jupyterhub/jupyter-server-proxy"
+url="https://jupyter-server-proxy.readthedocs.io/"
 license=(BSD-3-Clause)
 depends=(
-  python
-  python-aiohttp
   jupyter-server
+  python-aiohttp
   python-simpervisor
   python-tornado
   python-traitlets
 )
-makedepends=(python-build python-installer python-hatchling)
-source=("https://files.pythonhosted.org/packages/source/j/jupyter-server-proxy/jupyter_server_proxy-$pkgver.tar.gz")
-sha256sums=('29bb49d932908f32fd39304ad60d28c1c328b812b427fb65282fec3c400a3487')
+makedepends=(git python-build python-installer python-hatch-jupyter-builder)
+source=("git+https://github.com/jupyterhub/jupyter-server-proxy.git#commit=d3170eb")
+sha256sums=('794abeca1ee03dc7e70f1235d9a544386f09f46d94532b7946c746265f7601e5')
+validpgpkeys=('968479A1AFF927E37D1A566BB5690EEEBB952194')
 
 build() {
-  cd jupyter_server_proxy-$pkgver
+  cd jupyter-server-proxy
   python -m build --wheel --no-isolation --skip-dependency-check
 }
 
 package() {
-  cd jupyter_server_proxy-$pkgver
-  python -m installer --destdir="$pkgdir" dist/*.whl
-  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+  cd jupyter-server-proxy
+  python -m installer --destdir="$pkgdir" "dist/jupyter_server_proxy-$pkgver"*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-jupyter-server-proxy"
+  mv "$pkgdir/usr/etc" "$pkgdir"
 }
