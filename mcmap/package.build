@@ -9,6 +9,7 @@ url="https://github.com/spoutn1k/mcmap"
 license=(GPL3)
 depends=(zlib libpng spdlog fmt qt6-tools)
 makedepends=(git gcc make cmake)
+checkdepends=(gtest)
 provides=(mcmap-gui)
 source=("mcmap::git+https://github.com/spoutn1k/mcmap.git#tag=v$pkgver" "mcmap.desktop")
 sha256sums=(
@@ -22,6 +23,13 @@ build() {
   cd "$srcdir/mcmap/build"
   cmake ..
   make mcmap mcmap-gui
+}
+
+check() {
+  cd mcmap/build
+  make run_tests
+  cd "$srcdir/mcmap/build/bin"
+  ./run_tests
 }
 
 package() {

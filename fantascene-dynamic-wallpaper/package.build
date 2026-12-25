@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=fantascene-dynamic-wallpaper
+pkgver=2.1.6
+pkgrel=1
+pkgdesc="dynamic wallpaper. A very nice animated wallpaper on X11 systems.Support Movie and Web animated wallpaper."
+arch=(x86_64)
+url="https://github.com/dependon/fantascene-dynamic-wallpaper"
+license=(GPL-3.0-only)
+depends=(
+  libglvnd-glx
+  glib2
+  libgcc_s.so
+  libstdc++.so
+  libglvnd
+  libx11
+  libxcb
+  libxext
+  xcb-util-wm
+  mpv
+  qt6-charts
+  qt6-base
+  qt6-multimedia
+)
+makedepends=(git qt6-tools qt6-webengine pkgconfig make)
+conflicts=(fantascene-dynamic-wallpaper-git)
+source=("fantascene-dynamic-wallpaper::git+https://github.com/dependon/fantascene-dynamic-wallpaper.git#tag=$pkgver")
+sha256sums=('3fd78e82aa951985b0fd7d4299ee3500d1af24fbcd21a4576d972429f60962ca')
+
+build() {
+  cd fantascene-dynamic-wallpaper
+  export CXXFLAGS="$CXXFLAGS -fpermissive"
+  qmake6 ./fantascene-dynamic-wallpaper.pro -spec linux-g++ CONFIG+=qtquickcompiler -o build/
+  make -C ./build
+}
+
+package() {
+  cd fantascene-dynamic-wallpaper
+  make INSTALL_ROOT="$pkgdir" -C ./build install
+}

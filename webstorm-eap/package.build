@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgbase=webstorm-eap
+pkgname=(webstorm-eap webstorm-eap-jre)
+pkgver=263.9005.87
+pkgrel=1
+pkgdesc="JavaScript IDE and HTML editor. Early Access Program."
+arch=(x86_64)
+url="http://www.jetbrains.com/webstorm"
+license=(custom)
+options=('!strip')
+source=(
+  "https://download.jetbrains.com/webstorm/WebStorm-2026.3.2.tar.gz"
+  "jetbrains-webstorm-eap.desktop"
+)
+sha512sums=(
+  '76b5ce522c232717e06cd98488e218f34fc06884e5ae256fbd80950077d45f2405891ccd02e5285ead28b51a81c36843d498fe2c405a52718cc441a070f10104'
+  '465285b5efeec1e83a257815a666af23a51120af668844e90538e84e8b0f096e4b1a7ce165ed10807a15a6a8c27312d7f0b68d133bbe7d917cd35587f4d7988b'
+)
+
+prepare() {
+  cd "WebStorm-$pkgver"
+  rm Install-Linux-tar.txt
+  rm help/ReferenceCardForMac.pdf
+}
+
+package_webstorm-eap() {
+  optdepends=(
+    'webstorm-eap-jre: JetBrains custom Java Runtime (Recommended)'
+    'java-runtime: JRE - Required if webstorm-eap-jre is not installed'
+  )
+  install -d "$pkgdir/opt/webstorm-eap"
+  cp --recursive "$srcdir/WebStorm-$pkgver/"* "$pkgdir/opt/webstorm-eap"
+  rm -rf "$pkgdir/opt/webstorm-eap/jbr"
+  install -d "$pkgdir/usr/bin"
+  install -d "$pkgdir/usr/share/applications"
+  install -d "$pkgdir/usr/share/pixmaps"
+  install -d "$pkgdir/usr/share/licenses/webstorm-eap"
+  install -Dm644 jetbrains-webstorm-eap.desktop "$pkgdir/usr/share/applications"
+  install -Dm644 "$pkgdir/opt/webstorm-eap/bin/webstorm.svg" "$pkgdir/usr/share/pixmaps/webstorm-eap.svg"
+  ln -s /opt/webstorm-eap/bin/webstorm "$pkgdir/usr/bin/webstorm-eap"
+}
+
+package_webstorm-eap-jre() {
+  pkgdesc="JBR (JetBrains Runtime) for WebStorm EAP - a patched JRE"
+  url="https://github.com/JetBrains/JetBrainsRuntime"
+  install -d "$pkgdir/opt/webstorm-eap"
+  cp -a "$srcdir/WebStorm-$pkgver/jbr" "$pkgdir/opt/webstorm-eap"
+}

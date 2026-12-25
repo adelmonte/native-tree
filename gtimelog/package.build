@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=gtimelog
+pkgver=0.12.0
+pkgrel=1
+pkgdesc="Small GTK+ app for keeping track of your time"
+arch=(any)
+url="https://gtimelog.org/"
+license=(GPL-2.0-only)
+depends=(
+  glib2
+  gtk3
+  gtk4
+  hicolor-icon-theme
+  libsecret
+  libsoup3
+  pango
+  python
+  python-freezegun
+  python-gobject
+)
+makedepends=(python-build python-docutils python-installer python-setuptools)
+source=("https://files.pythonhosted.org/packages/source/g/gtimelog/gtimelog-$pkgver.tar.gz")
+sha256sums=('8eccde32fb11f2dd3a7e28d14693dea5052b9922aacef14235232e109be236ab')
+
+build() {
+  cd "gtimelog-$pkgver"
+  python -m build --wheel --no-isolation
+  rst2man gtimelog.rst > gtimelog.1
+}
+
+package() {
+  cd "gtimelog-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 gtimelog.desktop "$pkgdir/usr/share/applications/gtimelog.desktop"
+  install -Dm644 src/gtimelog/gtimelog.png "$pkgdir/usr/share/icons/hicolor/48x48/apps/gtimelog.png"
+  install -Dm644 src/gtimelog/gtimelog-large.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/gtimelog.png"
+  install -Dm644 gtimelog.1 "$pkgdir/usr/share/man/man1/gtimelog.1"
+  install -Dm644 CHANGES.rst "$pkgdir/usr/share/doc/gtimelog/CHANGES.rst"
+  install -Dm644 CONTRIBUTING.rst "$pkgdir/usr/share/doc/gtimelog/CONTRIBUTING.rst"
+  install -Dm644 CONTRIBUTORS.rst "$pkgdir/usr/share/doc/gtimelog/CONTRIBUTORS.rst"
+  install -Dm644 README.rst "$pkgdir/usr/share/doc/gtimelog/README.rst"
+  install -Dm644 TODO.rst "$pkgdir/usr/share/doc/gtimelog/TODO.rst"
+}

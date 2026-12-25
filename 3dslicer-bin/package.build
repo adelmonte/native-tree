@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=3dslicer-bin
+pkgver=5.12.4
+pkgrel=1
+pkgdesc="A free, open source and multi-platform software package widely used for medical, biomedical, and related imaging research"
+arch=(x86_64)
+url="https://www.slicer.org"
+license=(BSD-3-Clause)
+depends=(dbus glib2)
+makedepends=(gendesk)
+provides=(3dslicer)
+conflicts=(3dslicer)
+options=('!emptydirs' '!strip')
+source=(
+  "Slicer-$pkgver.tar.gz::http://download.slicer.org/download?os=linux&stability=release"
+  "3dslicer.svg::https://www.slicer.org/assets/img/3D-Slicer-Mark.svg"
+)
+sha512sums=(
+  'ac76c5061a8fff20d4e59732855f74360930fd4891450085bcbc6a8eb1a1f4ade9a1ca4fc633142661b714dbe8c4604306079f9546e52053faa5e6f99410cf76'
+  '3422d244f819a7ec4c475d3d8a90c79fcb73738920c0830b100c6342ca24d5be607ba60ee3d91892402036a0adf31d5ab7c8fc83f451121a7b537f7de5306014'
+)
+
+prepare() {
+  gendesk -f -n --categories 'Science;MedicalSoftware;Education;MedicalSoftware' \
+    --custom=StartupWMClass=Slicer --exec Slicer --icon 3dslicer --pkgdesc \
+    'A free, open source and multi-platform software package widely used for medical, biomedical, and related imaging research' \
+    --pkgname 3dslicer --startupnotify
+}
+
+package() {
+  install -d "$pkgdir/opt" "$pkgdir/usr/bin"
+  cp -a "$srcdir/Slicer-$pkgver-linux-amd64" "$pkgdir/opt/3dslicer"
+  ln -s /opt/3dslicer/Slicer "$pkgdir/usr/bin/Slicer"
+  install -Dm644 "$srcdir/3dslicer.desktop" "$pkgdir/usr/share/applications/3dslicer.desktop"
+  install -Dm644 "$srcdir/3dslicer.svg" "$pkgdir/usr/share/pixmaps/3dslicer.svg"
+}

@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=python-spsdk-pqc
+pkgver=0.7.6
+pkgrel=1
+pkgdesc="Post-Quantum Crypto support for SPSDK"
+arch=(x86_64)
+url="https://pypi.org/project/spsdk-pqc"
+license=(BSD-3-Clause)
+depends=(
+  glibc
+  python
+  python-click
+  python-pyasn1
+  python-pycryptodome
+  python-typing_extensions
+  pyinstaller
+)
+makedepends=(
+  cmake
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-toml
+  python-wheel
+)
+provides=(spsdk-pqc)
+conflicts=(spsdk-pqc)
+source=("spsdk-pqc-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/s/spsdk-pqc/spsdk_pqc-$pkgver.tar.gz")
+sha512sums=('6d1a23604d51ef613ded91a07cda25c7e16ad7a6918b0d777ff0ee7c296a9d754d8bdb8811a8b461bc2a86ea66c28a4d5fb12cc01c5fdb22ab0e9d9cba0e76d6')
+
+build() {
+  cd "spsdk_pqc-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "spsdk_pqc-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-spsdk-pqc/"
+}

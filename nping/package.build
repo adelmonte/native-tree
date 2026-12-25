@@ -1,47 +1,32 @@
 # Maintainer: adelmonte
 
 pkgname=nping
-_name=Nping
 pkgver=0.7.1
 pkgrel=1
 pkgdesc="🏎 Nping mean NB Ping, A Ping Tool in Rust with Real-Time Data and Visualizations"
 arch=(x86_64)
 url="https://github.com/hanshuaikang/Nping"
-license=('MIT')
+license=(MIT)
+makedepends=(git rust)
 provides=(nbping)
 conflicts=(nbping)
-# replaces=(${pkgname})
-depends=()
-makedepends=(
-    git
-    rust
-)
-backup=()
-options=(!debug !strip !lto)
-#install=${pkgname}.install
-source=("${pkgname}::git+${url}.git#tag=v${pkgver}")
+options=('!lto' '!strip')
+source=("nping::git+https://github.com/hanshuaikang/Nping.git#tag=v$pkgver")
 sha256sums=('ae7b59a0b82efb5b32c4e45cfcd8fc97f2576b69508f18bad505719d9f6e96ac')
 
 prepare() {
-    git -C "${srcdir}/${pkgname}" clean -dfx
-    cd "${srcdir}/${pkgname}"
-    cargo fetch --locked --target host-tuple
-    cargo fetch --target "$CARCH-unknown-linux-gnu"
+  cd nping
+  cargo fetch --locked --target host-tuple
+  cargo fetch --target x86_64-unknown-linux-gnu
 }
 
 build() {
-    cd "${srcdir}/${pkgname}"
-    cargo build --release
+  cd nping
+  cargo build --offline --release
 }
 
-# check() {
-#     cd "${srcdir}/${pkgname}-${pkgver}/"
-#     cargo test --release --all-features
-# }
-
 package() {
-    cd "${srcdir}/${pkgname}/"
-
-    install -vDm755 target/release/nbping -t ${pkgdir}/usr/bin/
-    install -vDm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+  cd nping/
+  install -Dm755 target/release/nbping -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/nping/"
 }

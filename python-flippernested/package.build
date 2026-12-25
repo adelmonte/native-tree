@@ -17,6 +17,15 @@ build() {
   python -m build --wheel --no-isolation
 }
 
+check() {
+  cd "FlipperNestedRecovery-$pkgver"
+  python -m installer --destdir=../test_dir dist/*.whl
+  export PYTHONPATH="../test_dir/usr/lib/python$(python -c 'import sys; print(".".join(map(str, sys.version_info[:2])))')/site-packages"
+  python tests/test_calculate.py
+  python tests/test_import.py
+  python tests/test_parse.py
+}
+
 package() {
   cd "FlipperNestedRecovery-$pkgver"
   python -m installer --destdir="$pkgdir" dist/*.whl

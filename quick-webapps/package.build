@@ -1,29 +1,57 @@
 # Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
 
 pkgname=quick-webapps
-pkgver=1.0.2
+pkgver=3.0.0
 pkgrel=1
-pkgdesc="Web App Manager for the COSMIC desktop"
+pkgdesc="Web App Manager for the COSMIC™ desktop written with love and libcosmic."
 arch=(x86_64)
-url="https://github.com/cosmic-utils/web-apps"
-license=(GPL-3.0-only)
-depends=(glibc libxkbcommon openssl)
-makedepends=(just pkgconf git rust)
-source=("git+https://github.com/cosmic-utils/web-apps.git#commit=adff6f29260fb17ad63172eb7480d0337eccf6e2")
-sha256sums=('SKIP')
+url="https://github.com/cosmic-ext-orbit/web-apps"
+license=(GPL-3.0-or-later)
+depends=(
+  libglvnd-glx
+  alsa-lib
+  at-spi2-core
+  cairo
+  dbus
+  expat
+  hicolor-icon-theme
+  libcups
+  libx11
+  libxcb
+  libxcomposite
+  libxdamage
+  libxext
+  libxfixes
+  libxkbcommon
+  libxrandr
+  mesa
+  nspr
+  nss
+  pango
+  systemd-libs
+)
+makedepends=(cargo git just)
+conflicts=(cosmic-wam cosmic-webapps)
+source=("git+https://github.com/cosmic-ext-orbit/web-apps.git#tag=$pkgver")
+sha256sums=('2411f1f61518a0c9a9910f38873b1e9a37776b17928ac90236a7725eafda0007')
 
 prepare() {
   cd web-apps
-  cargo fetch --locked --target "$(rustc --print host-tuple)"
+  cargo fetch --target host-tuple
 }
 
 build() {
   cd web-apps
-  cargo build --release --locked --offline
+  export CFLAGS=' -ffat-lto-objects'
+  export CARGO_PROFILE_RELEASE_LTO=true
+  export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
+  just build
 }
 
 package() {
+  export CARGO_PROFILE_RELEASE_LTO=true
+  export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
   cd web-apps
-  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
-    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  just base-dir="$pkgdir/usr" install
 }

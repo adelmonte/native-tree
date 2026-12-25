@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=desq-utils-lock
+pkgver=0.0.8
+pkgrel=1
+pkgdesc="Screen Locker for DesQ"
+arch=(x86_64)
+url="https://gitlab.com/DesQ/DesQUtils/Lock"
+license=(GPL-3.0-or-later)
+depends=(
+  qt5-base
+  libdesq
+  hicolor-icon-theme
+  pam
+  dfl-wayqt
+  dfl-settings
+  dfl-applications
+)
+makedepends=(meson ninja)
+source=("https://gitlab.com/DesQ/DesQUtils/Lock/-/archive/v$pkgver/Lock-v$pkgver.tar.gz")
+sha256sums=('8679571f5c2ea76faef0229cd66019d159e1614d21f3402676bf6cc048673255')
+
+build() {
+  cd "Lock-v$pkgver"
+  meson setup .build --prefix=/usr --buildtype=release
+  ninja -C .build
+}
+
+package() {
+  cd "Lock-v$pkgver"
+  DESTDIR="$pkgdir" ninja -C .build install
+}

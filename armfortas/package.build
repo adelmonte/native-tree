@@ -23,6 +23,17 @@ build() {
   cargo build --frozen --release --bin armfortas --bin afs
 }
 
+check() {
+  cd "armfortas-$pkgver"
+  export AFS_RUNTIME_CACHE="$srcdir/runtime-cache"
+  target/release/armfortas --version
+  target/release/afs --version
+  printf '%s\n' 'program package_smoke' '  if (2 + 2 /= 4) error stop 1' \
+    'end program package_smoke' > "$srcdir/package-smoke.f90"
+  target/release/armfortas "$srcdir/package-smoke.f90" -o "$srcdir/package-smoke"
+  "$srcdir/package-smoke"
+}
+
 package() {
   cd "armfortas-$pkgver"
   install -Dm755 target/release/armfortas "$pkgdir/usr/bin/armfortas"

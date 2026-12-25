@@ -9,6 +9,16 @@ url="https://github.com/knu/webrobots"
 license=(BSD-2-Clause)
 depends=(ruby)
 makedepends=(rubygems ruby-rdoc)
+checkdepends=(
+  ruby-bundler
+  ruby-nokogiri
+  ruby-rake
+  ruby-shoulda
+  ruby-simplecov
+  ruby-test-unit
+  ruby-vcr
+  ruby-webmock
+)
 options=('!emptydirs')
 source=("https://github.com/knu/webrobots/archive/v$pkgver.tar.gz")
 sha256sums=('08a5d80307c7654d90294ed4a9742506cc6638ef467afe93fcd1906b49228c69')
@@ -33,6 +43,11 @@ build() {
     '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
   find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
     gem_make.out \) -delete
+}
+
+check() {
+  cd "webrobots-$pkgver"
+  GEM_HOME="tmp_install/$(gem env gemdir)" rake
 }
 
 package() {

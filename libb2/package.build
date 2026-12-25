@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=libb2
+pkgver=0.98.1
+pkgrel=1
+pkgdesc="Library with the BLAKE2b, BLAKE2s, BLAKE2bp and BLAKE2sp hashes"
+arch=(x86_64)
+url="https://blake2.net/"
+license=(CC0-1.0)
+depends=(glibc libgomp)
+source=("https://github.com/BLAKE2/libb2/releases/download/v$pkgver/libb2-$pkgver.tar.gz")
+sha256sums=('53626fddce753c454a3fea581cbbc7fe9bbcf0bc70416d48fdbbf5d87ef6c72e')
+
+build() {
+  cd libb2-$pkgver
+  # Not for this processor alone: it picks what fits when it runs.
+  ./configure --prefix=/usr --disable-static --disable-native --enable-fat
+  make
+}
+
+check() {
+  make -C libb2-$pkgver check
+}
+
+package() {
+  cd libb2-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+}

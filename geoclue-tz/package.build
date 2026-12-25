@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=geoclue-tz
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Generate geoclue /etc/geolocation based on the current time zone."
+arch=(x86_64)
+url="http://github.com/zquestz/geoclue-tz"
+license=(MIT)
+depends=(geoclue)
+makedepends=(go git)
+options=('!emptydirs' '!strip')
+source=("https://github.com/zquestz/geoclue-tz/archive/v$pkgver.tar.gz")
+sha256sums=('cde7346131a7054988c756e72fa04aa51b5e141aa6399e0d1be783dba03a96cd')
+
+prepare() {
+  go mod download -modcacherw
+}
+
+build() {
+  mkdir -p "$srcdir/go/src/github.com/zquestz"
+  export GOBIN="$srcdir/go/bin"
+  mv "geoclue-tz-$pkgver" "$srcdir/go/src/github.com/zquestz/geoclue-tz"
+  cd "$srcdir/go/src/github.com/zquestz/geoclue-tz"
+  go build .
+}
+
+package() {
+  cd go/src/github.com/zquestz/geoclue-tz
+  install -Dm775 geoclue-tz "$pkgdir/usr/bin/geoclue-tz"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/geoclue-tz/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/geoclue-tz/README.md"
+}

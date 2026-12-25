@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-mysql2
+pkgver=0.5.6
+pkgrel=1
+pkgdesc="A simple, fast Mysql library for Ruby, binding to libmysql"
+arch=(x86_64)
+url="http://github.com/brianmario/mysql2"
+license=(MIT)
+depends=(ruby)
+makedepends=(mariadb-clients ruby-rake ruby-rake-compiler)
+options=('!emptydirs')
+source=("http://github.com/brianmario/mysql2/archive/$pkgver/ruby-mysql2-$pkgver.tar.gz")
+sha256sums=('0512c85ad4164bd574bef9b525d858124936208bea4dfa0ea7c079127615cdc8')
+
+prepare() {
+  cd "mysql2-$pkgver"
+  sed --in-place 's/git ls-files/find/' mysql2.gemspec
+  sed --in-place --regexp-extended 's|~>|>=|g' mysql2.gemspec Gemfile
+}
+
+build() {
+  cd "mysql2-$pkgver"
+  rake compile
+  gem build mysql2.gemspec
+  gem install --local --verbose --ignore-dependencies --no-user-install --install-dir \
+    "tmp_install/$(gem env gemdir)" --bindir tmp_install/usr/bin "mysql2-$pkgver.gem"
+  rm --recursive "tmp_install/$(gem env gemdir)/cache/" \
+    "tmp_install/$(gem env gemdir)/gems/mysql2-$pkgver/vendor/" \
+    "tmp_install/$(gem env gemdir)/doc/mysql2-$pkgver/ri/ext/"
+  find "tmp_install/$(gem env gemdir)/gems/" -type f \( -iname '*.o' -o -iname '*.c' -o -iname \
+    '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
+  find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
+    gem_make.out \) -delete
+}
+
+package() {
+  cd "mysql2-$pkgver"
+  cp --archive tmp_install/* "$pkgdir"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ruby-mysql2/LICENSE"
+  install -Dm644 CHANGELOG.md README.md -t "$pkgdir/usr/share/doc/ruby-mysql2"
+}

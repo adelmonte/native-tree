@@ -6,40 +6,21 @@ pkgrel=1
 pkgdesc="a gtk+ calendar widget for chinese lunar library."
 arch=(x86_64)
 url="https://github.com/yetist/lunar-calendar"
-license=('LGPL-2.1-or-later')
+license=(LGPL-2.1-or-later)
 choices=('+introspection: use from other languages, through GObject introspection'
          '+vala: use from Vala')
-depends=(
-    glib2
-    gtk3
-    pango
-    lunar-date
-)
-makedepends=(
-    git
-    gtk-doc
-    ninja
-    meson
-    $(pick introspection gobject-introspection)
-    $(pick vala vala)
-)
-source=("$pkgname::git+${url}.git#tag=v$pkgver")
+depends=(glib2 gtk3 pango lunar-date)
+makedepends=(git gtk-doc ninja meson $(pick introspection gobject-introspection) $(pick vala vala))
+source=("lunar-calendar::git+https://github.com/yetist/lunar-calendar.git#tag=v$pkgver")
 sha256sums=('d890e738edd81e1a27338f81bd455da245681d80d44d1ed8b31e60d032ad4cba')
 
-prepare() {
-    git -C "${srcdir}/${pkgname}" clean -dfx
-}
-
 build() {
-    buildbot-meson ${pkgname} build \
-        $(pick introspection -Dintrospection=true -Dintrospection=false) \
-        $(pick vala -Dvapi=true -Dvapi=false) \
-        -Ddocs=true
-    ninja -C build
+  buildbot-meson lunar-calendar build $(pick introspection -Dintrospection=true -Dintrospection=false) $(pick vala -Dvapi=true -Dvapi=false) -Ddocs=true
+  ninja -C build
 }
 
 package() {
-    DESTDIR="${pkgdir}" ninja -C build install
-    install -vDm644 "${srcdir}/${pkgname}"/*.md -t "${pkgdir}/usr/share/doc/${pkgname}/"
-    install -vDm644 "${srcdir}/${pkgname}"/COPYING -t "${pkgdir}/usr/share/licenses/${pkgname}/"
+  DESTDIR="$pkgdir" ninja -C build install
+  install -Dm644 "$srcdir/lunar-calendar/"*.md -t "$pkgdir/usr/share/doc/lunar-calendar/"
+  install -Dm644 "$srcdir/lunar-calendar/COPYING" -t "$pkgdir/usr/share/licenses/lunar-calendar/"
 }

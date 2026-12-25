@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=rotki-bin
+pkgver=1.40.1
+pkgrel=1
+pkgdesc="A portfolio tracking, analytics, accounting and tax reporting application that respects your privacy"
+arch=(x86_64)
+url="https://rotki.com"
+license=(BSD)
+depends=(gtk3 nss)
+makedepends=(gendesk imagemagick)
+provides=(rotki)
+options=('!strip')
+noextract=(rotki-1.40.1.tar.xz)
+source=(
+  "rotki-$pkgver.tar.xz::https://github.com/rotki/rotki/releases/download/v$pkgver/rotki-linux_x64-v$pkgver.tar.xz"
+  "rotki-$pkgver-rotki.png::https://raw.githubusercontent.com/rotki/rotki/v$pkgver/frontend/app/public/assets/images/rotki_1024x1024.png"
+  "rotki-$pkgver-LICENSE::https://github.com/rotki/rotki/raw/v$pkgver/LICENSE.md"
+)
+sha256sums=(
+  'd4f6b478ae95091333d9e9ec93cd3dafb528f43e6d9f8fa5c481954d8620d995'
+  '391e4e2bfe352660a151b8f7143f8057ad43aafb256d4e3dfbf15546c3541270'
+  'eb6f58a98d8bdb6d3c8fee3817543589f3cd0921d14748fa0630edff2d4c08b0'
+)
+
+package() {
+  install -d "$pkgdir/opt/" "$pkgdir/usr/bin"
+  ln -s /opt/rotki/rotki "$pkgdir/usr/bin"
+  tar xvf "rotki-$pkgver.tar.xz" -C "$pkgdir/opt/"
+  mv "$pkgdir/opt/rotki"* "$pkgdir/opt/rotki"
+  magick "rotki-$pkgver-rotki.png" -resize 256x256 rotki256.png
+  install -Dm644 rotki256.png "$pkgdir/usr/share/pixmaps/rotki.png"
+  install -Dm644 "rotki-$pkgver-LICENSE" "$pkgdir/usr/share/licenses/rotki-bin/LICENSE"
+  gendesk -f -n --pkgname rotki --pkgdesc \
+    'A portfolio tracking, analytics, accounting and tax reporting application that respects your privacy' \
+    --name Rotki --comment \
+    'A portfolio tracking, analytics, accounting and tax reporting application that respects your privacy' \
+    --exec rotki --categories 'Utility;Office;Application' --icon rotki
+  install -Dm644 rotki.desktop -t "$pkgdir/usr/share/applications"
+  find "$pkgdir/opt" -type f -exec chmod o-w {} +
+  find "$pkgdir/opt" -type d -exec chmod o-w {} +
+}

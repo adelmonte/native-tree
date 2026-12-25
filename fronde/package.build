@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=fronde
+pkgver=0.6.1
+pkgrel=1
+pkgdesc="An opinionated static website generator for Emacs Org mode"
+arch=(any)
+url="https://etienne.depar.is/fronde"
+license=(custom:WTFPL)
+depends=(
+  emacs
+  'ruby>=3.3.0'
+  'ruby<3.4.0'
+  ruby-i18n
+  ruby-liquid
+  'ruby-nokogiri>=1.15'
+  ruby-rainbow
+  ruby-rake
+  ruby-webrick
+)
+options=('!emptydirs')
+source=("https://git.umaneti.net/fronde/snapshot/fronde-$pkgver.tar.gz")
+sha512sums=('0f68c03adf1225c69d280c8e0b0441f0a0d57e5b938da2f4d4827ee348be67b4023b7ba05c39f0db13957a55df1ea03e5f5689cd1293210f82fe10d65ebf3d9d')
+
+build() {
+  cd "fronde-$pkgver"
+  gem build fronde.gemspec
+  printf '%s\n' "ENV['LANG'] = 'en_US.UTF-8'" "require_relative './lib/fronde/config'" \
+    "Dir.glob('./lib/tasks/*.rake').each { |r| import r }" > Rakefile
+  rake cli:zsh_complete > _fronde
+  rake cli:fish_complete > fronde.fish
+}
+
+package() {
+  cd "fronde-$pkgver"
+  gem install --local --ignore-dependencies --no-user-install --no-document -i \
+    "$pkgdir$(gem env gemdir)" -n "$pkgdir/usr/bin" "fronde-$pkgver.gem"
+  rm "$pkgdir/$(gem env gemdir)/cache/fronde-$pkgver.gem"
+  install -Dm644 README.org -t "$pkgdir/usr/share/doc/fronde"
+  install -Dm644 DOCUMENTATION.org -t "$pkgdir/usr/share/doc/fronde"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/fronde"
+  install -Dm644 _fronde -t "$pkgdir/usr/share/zsh/site-functions"
+  install -Dm644 fronde.fish -t "$pkgdir/usr/share/fish/completions"
+}

@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=black-magic-probe-utils
+pkgver=1.5.7087
+pkgrel=1
+pkgdesc="Black Magic Debug Probe utilities (compuphase)"
+arch=(x86_64)
+url="https://codeberg.org/compuphase/Black-Magic-Probe-Book"
+license=(Apache-2.0)
+depends=(nuklear glfw libusb libbsd zlib gtk3)
+source=("https://github.com/compuphase/Black-Magic-Probe-Book/archive/v$pkgver.tar.gz")
+sha256sums=('731d9820fde1fd343399fe79a46425a0d864b91a840a01c22e433d1e1e023118')
+
+prepare() {
+  cd "Black-Magic-Probe-Book-$pkgver/source"
+  ln -s -f Makefile.linux Makefile
+  rm -f makefile.cfg
+  touch makefile.cfg
+  echo '#' >> makefile.cfg
+  echo '#GLFW_INC := -I~/develop/glfw-3.3/inc' >> makefile.cfg
+  echo '#GLFW_LIB := -L~/develop/glfw-3.3/lib' >> makefile.cfg
+  echo '#GLFW_LIBNAME := glfw3' >> makefile.cfg
+  echo 'GLFW_LIBNAME := glfw' >> makefile.cfg
+  echo '# EOF' >> makefile.cfg
+}
+
+build() {
+  cd "Black-Magic-Probe-Book-$pkgver/source"
+  make
+}
+
+package() {
+  cd "Black-Magic-Probe-Book-$pkgver/source"
+  install -d "$pkgdir/usr/bin/"
+  install -Dm755 bmflash bmdebug bmscan bmprofile bmserial bmtrace -t "$pkgdir/usr/bin/"
+  install -Dm755 calltree "$pkgdir/usr/bin/bmcalltree"
+  install -Dm755 elf-postlink "$pkgdir/usr/bin/bmelf-postlink"
+  install -Dm755 tracegen "$pkgdir/usr/bin/bmtracegen"
+  cd "$srcdir/Black-Magic-Probe-Book-$pkgver"
+  install -d "$pkgdir/usr/share/black-magic-probe-utils/examples/"
+  install -Dm755 examples/* -t "$pkgdir/usr/share/black-magic-probe-utils/examples/"
+  install -Dm644 "$srcdir/Black-Magic-Probe-Book-$pkgver/support/55-blackmagicprobe.rules" \
+    "$pkgdir/usr/share/black-magic-probe-utils/etc/udev/rules.d/blackmagicprobe.rules"
+  ln -s blackmagicprobe.rules \
+    "$pkgdir/usr/share/black-magic-probe-utils/etc/udev/rules.d/55-blackmagicprobe.rules"
+}

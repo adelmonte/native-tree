@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=nodejs-nan
+pkgver=2.19.0
+pkgrel=1
+pkgdesc="Native Abstractions for Node.js"
+arch=(any)
+url="https://github.com/rvagg/nan"
+license=(MIT)
+depends=(nodejs)
+makedepends=(npm)
+noextract=(nodejs-nan-2.19.0.tar.gz)
+source=("nodejs-nan-$pkgver.tar.gz::https://github.com/rvagg/nan/archive/v$pkgver.tar.gz")
+sha256sums=('84137176ba808de2da0b9d823958d18ac172b0582d36ae45473e8e7da0a39303')
+
+prepare() {
+  tar -zxvf "nodejs-nan-$pkgver.tar.gz" "nan-$pkgver/LICENSE.md"
+}
+
+package() {
+  npm install -g --user root --prefix "$pkgdir/usr" "$srcdir/nodejs-nan-$pkgver.tar.gz"
+  find "$pkgdir/usr" -type d -exec chmod 755 {} +
+  install -dm644 "$pkgdir/usr/share/licenses/nodejs-nan"
+  install -Dm644 "$srcdir/nan-$pkgver/LICENSE.md" "$pkgdir/usr/share/licenses/nodejs-nan/LICENSE"
+}

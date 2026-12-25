@@ -1,41 +1,24 @@
 # Maintainer: adelmonte
 
 pkgname=python-webauthn
-_name=${pkgname#python-}
 pkgver=3.1.0
 pkgrel=1
 pkgdesc="Pythonic WebAuthn"
 arch=(any)
 url="https://github.com/duo-labs/py_webauthn"
-_pydeps=(
-    cbor2
-    cryptography
-    pyasn1
-    pyopenssl
-)
-depends=('python'
-    "${_pydeps[@]/#/python-}")
-makedepends=(
-    git
-    'python-build'
-    'python-installer'
-    'python-setuptools'
-    'python-wheel')
-license=('BSD-3-Clause')
-source=("${_name}::git+${url}.git#tag=v$pkgver")
+license=(BSD-3-Clause)
+depends=(python python-cbor2 python-cryptography python-pyasn1 python-pyopenssl)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("webauthn::git+https://github.com/duo-labs/py_webauthn.git#tag=v$pkgver")
 sha256sums=('523841aa32c76e14d132b5c98ae473634a63f8d59420e498abe6d42213644dab')
 
-prepare() {
-    git -C "${srcdir}/${_name}" clean -dfx
-}
-
 build() {
-    cd "${srcdir}/${_name}"
-    python -m build --wheel --no-isolation
+  cd webauthn
+  python -m build --wheel --no-isolation
 }
 
 package() {
-    cd "${srcdir}/${_name}"
-    python -m installer --destdir="${pkgdir}" dist/*.whl
-    install -Dm0644 LICENSE -t "${pkgdir}/usr/share/licenses/${pkgname}/"
+  cd webauthn
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-webauthn/"
 }

@@ -1,0 +1,52 @@
+# Maintainer: adelmonte
+
+pkgname=python-trame-vuetify
+pkgver=3.3.0
+pkgrel=1
+pkgdesc="Vuetify widgets for trame"
+arch=(any)
+url="https://github.com/Kitware/trame-vuetify"
+license=(MIT)
+depends=(python-trame-client)
+makedepends=(python-build python-installer python-setuptools python-wheel nodejs npm)
+source=(
+  "trame-vuetify-$pkgver.tar.gz::https://github.com/Kitware/trame-vuetify/archive/v$pkgver.tar.gz"
+  "https://registry.npmjs.org/vuetify/-/vuetify-3.11.2.tgz"
+  "https://registry.npmjs.org/@mdi/font/-/font-7.4.47.tgz"
+)
+sha512sums=(
+  '631567e18cf931636383fce38b7353b87997b728de1f4378dcde03592dc9a7453e6807cfe0364d335fb6682e709857c2211a31e7d550ecfe7976f372e04c9e75'
+  'd652f4a8de8921d6f1eb1198a68e9d9f1dfbf047c2d2de04a2d3c974fe20a3c4e19887513b7c4bbdad402f18718b995261386de11f4e564f668959f055f0f1dc'
+  'e3732d1a9779f3948dcc764f718a30bbff38573d9ada0df54ef3cc4e6f6e4e20925b36a1790c9251c4b2507ff8e9f3e7b8f416a1fdb2774a4606dcde7bf2105b'
+)
+
+prepare() {
+  sed -i 's/^include/#include/' "trame-vuetify-$pkgver/MANIFEST.in"
+  mkdir -p "trame-vuetify-$pkgver/trame_vuetify/module/vue3-serve/"{fonts,css}
+  mv "$srcdir/package/dist/vuetify.min.css" \
+    "$srcdir/trame-vuetify-$pkgver/trame_vuetify/module/vue3-serve/vuetify3.css"
+  mv "$srcdir/package/dist/vuetify.min.js" \
+    "$srcdir/trame-vuetify-$pkgver/trame_vuetify/module/vue3-serve/vuetify3.js"
+  mv "$srcdir/package/css/materialdesignicons.min.css" \
+    "$srcdir/trame-vuetify-$pkgver/trame_vuetify/module/vue3-serve/css/mdi.css"
+  mv "$srcdir/package/fonts/materialdesignicons-webfont.woff2" \
+    "$srcdir/trame-vuetify-$pkgver/trame_vuetify/module/vue3-serve/fonts"
+}
+
+build() {
+  cd "trame-vuetify-$pkgver/js-libs/v2"
+  npm install
+  npm run build
+  cd "$srcdir/trame-vuetify-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "trame-vuetify-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-trame-vuetify"
+  rm "$pkgdir$(python -c 'import site; print(site.getsitepackages()[0])')/trame/__init__.py"
+  rm "$pkgdir$(python -c 'import site; print(site.getsitepackages()[0])')/trame/modules/__init__.py"
+  rm "$pkgdir$(python -c 'import site; print(site.getsitepackages()[0])')/trame/ui/__init__.py"
+  rm "$pkgdir$(python -c 'import site; print(site.getsitepackages()[0])')/trame/widgets/__init__.py"
+}

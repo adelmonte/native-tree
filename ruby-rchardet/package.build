@@ -9,6 +9,7 @@ url="https://github.com/jmhodges/rchardet"
 license=(LGPL-2.1-or-later)
 depends=(ruby)
 makedepends=(ruby-rdoc rubygems)
+checkdepends=(ruby-bundler ruby-rake ruby-maxitest ruby-minitest)
 options=('!emptydirs')
 source=("https://github.com/jmhodges/rchardet/archive/v$pkgver/rchardet-$pkgver.tar.gz")
 sha256sums=('7f8987186e47e14d20cf4a3be6b1346590fedb56542cb22323fe6b6ddbe06a0d')
@@ -33,6 +34,11 @@ build() {
     '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
   find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
     gem_make.out \) -delete
+}
+
+check() {
+  cd "rchardet-$pkgver"
+  GEM_HOME="tmp_install/$(gem env gemdir)" rake
 }
 
 package() {

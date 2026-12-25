@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-damiao-motor
+pkgver=1.0.7b2
+pkgrel=1
+pkgdesc="Python driver for DaMiao (达妙) brushless motors over CAN with a unified CLI, web GUI, and library API"
+arch=(any)
+url="https://github.com/jia-xie/python-damiao-driver"
+license=(MIT)
+depends=(
+  python
+  python-can
+  python-flask
+  python-setuptools-scm
+  python-pyusb
+  python-waitress
+  python-flask-sock
+  python-gs-usb
+)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("damiao-motor::git+https://github.com/jia-xie/python-damiao-driver.git#tag=v$pkgver")
+sha256sums=('061ae671c0d5b03ea8d6dd4bb2307bd4e0d5b824130cbfd1f65dfce5459dc562')
+
+build() {
+  cd damiao-motor
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd damiao-motor
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

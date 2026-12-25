@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=vite-plus-bin
+pkgver=1.9.0
+pkgrel=1
+pkgdesc="The Unified Toolchain for the Web"
+arch=(x86_64)
+url="https://viteplus.dev"
+license=(MIT)
+depends=(glibc libgcc)
+makedepends=(npm)
+provides=('vite-plus=1.9.0')
+conflicts=(vite-plus)
+options=('!strip')
+source=("https://registry.npmjs.org/@voidzero-dev/vite-plus-cli-linux-x64-gnu/-/vite-plus-cli-linux-x64-gnu-$pkgver.tgz")
+sha256sums=('aef4c9f2aff3f45ad215f7286028867f3d971f99462634ae321be8d284edee09')
+
+prepare() {
+  npm ci --cache "$srcdir/npm-cache" --omit=dev --ignore-scripts --no-audit --no-fund
+}
+
+package() {
+  install -Dm755 package/vp "$pkgdir/usr/lib/vite-plus/bin/vp"
+  cp -a node_modules "$pkgdir/usr/lib/vite-plus/"
+  rm -r "$pkgdir/usr/lib/vite-plus/node_modules/flatted/python"
+  install -d "$pkgdir/usr/bin"
+  for cmd in vp vpr vpx; do
+    ln -s ../lib/vite-plus/bin/vp "$pkgdir/usr/bin/$cmd"
+  done
+  install -Dm644 node_modules/vite-plus/LICENSE "$pkgdir/usr/share/licenses/vite-plus-bin/LICENSE"
+}

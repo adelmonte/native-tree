@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=qccpack
+pkgver=0.63
+pkgrel=1
+pkgdesc=""
+arch=(x86_64)
+url="http://qccpack.sourceforge.net/"
+license=(LGPL2)
+depends=(bash gcc-libs)
+options=('!emptydirs')
+source=("https://master.dl.sourceforge.net/project/qccpack/$pkgver/QccPack-$pkgver-1.tar.gz")
+sha512sums=('8518a240cc71903e125e2d6282cbb1ca4218d4115241570822a30e1aa777b602993ce24fe77b9d77a25c92092f70b0536b0f37b729b172412d24f25a4cd54267')
+
+build() {
+  cd QccPack/
+  cp QccPack.config.linux QccPack.config
+  sed -ie "s|/usr/local/src/QccPack|$PWD|" QccPack.config
+  sed -ie "s|QCCPACK_INSTALL = .*\$|QCCPACK_INSTALL = $pkgdir/usr/|g" QccPack.config
+  sed -ie \
+    's|CFLAGS = -O -Wall|CFLAGS = -msse -msse2 -msse3 -march=native -mfpmath=sse -O3 -Wall|g' \
+    QccPack.config
+  imake
+  make Makefiles
+  make
+}
+
+package() {
+  cd QccPack
+  make install
+}

@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=python-asn1
+pkgver=3.3.0
+pkgrel=1
+pkgdesc="ASN.1 encoder/decoder"
+arch=(any)
+url="https://github.com/andrivet/python-asn1"
+license=(MIT)
+depends=(python)
+makedepends=(
+  python-setuptools
+  python-build
+  python-installer
+  python-wheel
+  python-sphinx
+  python-sphinx_rtd_theme
+)
+checkdepends=(python-pytest)
+source=("python-asn1-$pkgver.tar.gz::https://github.com/andrivet/python-asn1/archive/v$pkgver.tar.gz")
+sha256sums=('315936416524cdb742e12fa7056a48171c406ee1b78994fbba742edd9834fa8a')
+
+prepare() {
+  cd "python-asn1-$pkgver"
+  sed -i 1,3d setup.cfg
+}
+
+build() {
+  cd "python-asn1-$pkgver"
+  python -m build --wheel --no-isolation
+  sphinx-build -b man docs/ docs/_build/man
+}
+
+check() {
+  cd "python-asn1-$pkgver"
+  PYTHONPATH="$PWD/src" pytest -x tests
+}
+
+package() {
+  cd "python-asn1-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 docs/_build/man/python-asn1.1 -t "$pkgdir/usr/share/man/man1/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-asn1/LICENSE"
+}

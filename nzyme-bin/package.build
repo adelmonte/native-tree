@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=nzyme-bin
+pkgver=1.2.2
+pkgrel=1
+pkgdesc="A free and open next-generation WiFi defense system."
+arch=(x86_64)
+url="https://www.nzyme.org/"
+license=(custom:SSPL)
+depends=(java-runtime)
+makedepends=(gendesk)
+provides=('nzyme=1.2.2')
+conflicts=(nzyme)
+options=('!strip')
+source=(
+  "nzyme-$pkgver.deb::https://assets.nzyme.org/releases/nzyme-$pkgver.deb"
+  "LICENSE-$pkgver::https://raw.githubusercontent.com/lennartkoopmann/nzyme/$pkgver/COPYING"
+  "nzyme-$pkgver.png::https://raw.githubusercontent.com/nzymedefense/nzyme/$pkgver/web-interface/public/static/nzyme.png"
+)
+sha256sums=(
+  'fb59a0b60736a5ddb03a8c69c2a1b925b25726b32bf32b6e38b710741e5b122b'
+  '34e94c5087ba6e9fb34f35ae71df5e6533c5fc7cbbf6c44186a71e82806b69e1'
+  '2827e52f68087fc4475066f803c3624fb6efa907dad1addda41aa9975d100a34'
+)
+
+build() {
+  gendesk -q -f -n --categories System --name nzyme-bin --exec nzyme-bin
+  bsdtar -xf "$srcdir/data.tar.gz"
+  sed 's|usr/share|opt|g' -i "$srcdir/usr/share/nzyme/bin/nzyme"
+}
+
+package() {
+  install -Dm644 "$srcdir/etc/nzyme/log4j2-debian.xml" -t "$pkgdir/etc/nzyme"
+  install -Dm644 "$srcdir/etc/nzyme/nzyme.conf.example" "$pkgdir/etc/nzyme/nzyme.conf"
+  install -Dm755 "$srcdir/usr/share/nzyme/bin/nzyme" -t "$pkgdir/usr/bin"
+  install -Dm644 "$srcdir/usr/share/nzyme/lib/nzyme-$pkgver.jar" "$pkgdir/opt/nzyme/nzyme.jar"
+  install -Dm644 "$srcdir/nzyme.desktop" -t "$pkgdir/usr/share/applications"
+  install -Dm644 "$srcdir/nzyme-$pkgver.png" "$pkgdir/usr/share/pixmaps/nzyme.png"
+  install -Dm644 "$srcdir/LICENSE-$pkgver" "$pkgdir/usr/share/licenses/nzyme-bin/LICENSE"
+}

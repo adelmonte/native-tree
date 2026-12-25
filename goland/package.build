@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgbase=goland
+pkgname=(goland goland-jre)
+pkgver=2026.3.2
+pkgrel=1
+arch=(x86_64)
+url="https://www.jetbrains.com/go/"
+license=(custom:jetbrains)
+depends=(glib2)
+options=('!strip')
+source=(
+  "https://download.jetbrains.com/go/goland-$pkgver.tar.gz"
+  "jetbrains-goland.desktop"
+)
+b2sums=(
+  '5f72a6886c9f206cd0cebb390812ed0aa5c8b7bbbf8809181d673a47611ccfd1b7dfa8939a72a22bc25c170ba1df0f0cce9121466eed0abf41ee855e1d7d1149'
+  '230f094bcc3b3b401907a462435dbbb78295ff9e311132586ebbeebd1ec3a40331537c45222687a9ef9c5b9aba8d759276c87d8efd232eb83fcc443b76458298'
+)
+
+package_goland() {
+  pkgdesc="Capable and Ergonomic Go IDE"
+  optdepends=(
+    'goland-jre: JetBrains custom Java Runtime (Recommended)'
+    'java-runtime: JRE - Required if goland-jre is not installed'
+  )
+  conflicts=(gogland)
+  install -d "$pkgdir/opt/"
+  install -d "$pkgdir/usr/bin/"
+  install -d "$pkgdir/usr/share/applications/"
+  install -d "$pkgdir/usr/share/pixmaps/"
+  cp -a "$srcdir/GoLand-$pkgver/" "$pkgdir/opt/goland"
+  rm -rf "$pkgdir/opt/goland/jbr"
+  ln -s /opt/goland/bin/goland "$pkgdir/usr/bin/goland"
+  install -Dm644 "$srcdir/jetbrains-goland.desktop" -t "$pkgdir/usr/share/applications/"
+  install -Dm644 "$pkgdir/opt/goland/bin/goland.svg" "$pkgdir/usr/share/pixmaps/goland.svg"
+}
+
+package_goland-jre() {
+  pkgdesc="JBR (JetBrains Runtime) for Goland - a patched JRE"
+  url="https://github.com/JetBrains/JetBrainsRuntime"
+  conflicts=(gogland-jre)
+  install -d "$pkgdir/opt/goland"
+  cp -a "$srcdir/GoLand-$pkgver/jbr" "$pkgdir/opt/goland"
+}

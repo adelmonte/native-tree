@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-ruby_parser
+pkgver=3.21.1
+pkgrel=1
+pkgdesc="Ruby parser written in pure ruby"
+arch=(any)
+url="https://github.com/seattlerb/ruby_parser"
+license=(MIT)
+depends=(ruby ruby-racc ruby-sexp_processor)
+makedepends=(ruby-hoe ruby-minitest ruby-oedipus_lex ruby-rake unifdef)
+options=('!emptydirs')
+source=("https://github.com/seattlerb/ruby_parser/archive/v$pkgver/ruby_parser-$pkgver.tar.gz")
+sha256sums=('e00221b31030a382a851999faf906b98f3b5c7917879b01ab1983f31e6d399ee')
+
+prepare() {
+  cd "ruby_parser-$pkgver"
+  sed --in-place --regexp-extended 's|~>|>=|g' Rakefile
+  sed '/== LICENSE:/,$!d' README.rdoc > LICENSE
+}
+
+build() {
+  cd "ruby_parser-$pkgver"
+  rake gem
+  gem install --local --verbose --ignore-dependencies --no-user-install --install-dir \
+    "tmp_install/$(gem env gemdir)" --bindir tmp_install/usr/bin "pkg/ruby_parser-$pkgver.gem"
+  rm --recursive "tmp_install/$(gem env gemdir)/cache/" \
+    "tmp_install/$(gem env gemdir)/gems/ruby_parser-$pkgver/vendor/" \
+    "tmp_install/$(gem env gemdir)/doc/ruby_parser-$pkgver/ri/ext/"
+  find "tmp_install/$(gem env gemdir)/gems/" -type f \( -iname '*.o' -o -iname '*.c' -o -iname \
+    '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
+  find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
+    gem_make.out \) -delete
+}
+
+check() {
+  cd "ruby_parser-$pkgver"
+  GEM_HOME="tmp_install/$(gem env gemdir)" rake test
+}
+
+package() {
+  cd "ruby_parser-$pkgver"
+  cp --archive tmp_install/* "$pkgdir"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ruby-ruby_parser/LICENSE"
+  install -Dm644 *.md -t "$pkgdir/usr/share/doc/ruby-ruby_parser"
+  install -Dm644 *.rdoc -t "$pkgdir/usr/share/doc/ruby-ruby_parser"
+}

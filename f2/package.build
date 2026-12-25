@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=f2
+pkgver=2.3.1
+pkgrel=1
+pkgdesc="Cross-platform command-line tool for batch renaming files and directories quickly and safely"
+arch=(x86_64)
+url="https://github.com/ayoisaiah/f2"
+license=(MIT)
+depends=(glibc)
+makedepends=(go just perl-image-exiftool)
+conflicts=(f2-bin)
+source=(
+  "f2-$pkgver-LICENCE::https://raw.githubusercontent.com/ayoisaiah/f2/v$pkgver/LICENCE"
+  "f2-$pkgver.tar.gz::https://github.com/ayoisaiah/f2/archive/refs/tags/v$pkgver.tar.gz"
+)
+b2sums=(
+  '1375f8eb689085b7735551ce0f5f19167df905bdf8f105ac72479ae6214666f74a03ce24766bc08a9407c878ecd8078ca3e81013ecf4fd8c80a52dc308e29d78'
+  '331c06913816f3d00cfd7d7f5a006d7a2f6591636e739090dc6002ee91aab6f3272ab4658ebb2d2263afa32643fab43cb7e63352c7a1f41790e9aa613fe3c7ef'
+)
+
+build() {
+  cd "f2-$pkgver"
+  just build
+}
+
+check() {
+  cd "f2-$pkgver"
+  just test
+}
+
+package() {
+  cd "f2-$pkgver"
+  install -Dm755 bin/f2 -t "$pkgdir/usr/bin"
+  install -Dm644 LICENCE -t "$pkgdir/usr/share/licenses/f2"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/f2"
+}

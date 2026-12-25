@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=cod
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="A completion daemon for bash/zsh"
+arch=(x86_64)
+url="https://github.com/dim-an/cod"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(go)
+source=("cod-$pkgver.tar.gz::https://github.com/dim-an/cod/archive/v$pkgver.tar.gz")
+sha256sums=('3d8ed6f284afcf4c86a2164e234ab7ff40c50aa6ab0bd892e59f8dc8aef02541')
+
+prepare() {
+  cd "cod-$pkgver"
+  go mod download -x
+  mkdir -p build
+}
+
+build() {
+  cd "cod-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -v -buildvcs=false -o build .
+}
+
+package() {
+  cd "cod-$pkgver"
+  install -Dm755 build/cod "$pkgdir/usr/bin/cod"
+}

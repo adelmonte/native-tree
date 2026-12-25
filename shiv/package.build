@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=shiv
+pkgver=1.0.8
+pkgrel=1
+pkgdesc="CLI for building self-contained Python zipapps"
+arch=(any)
+url="https://github.com/linkedin/shiv"
+license=(BSD-2-Clause)
+depends=('python>=3.11' python-click)
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-sphinx
+  python-sphinx-click
+  python-wheel
+)
+source=("shiv-$pkgver.tar.gz::https://github.com/linkedin/shiv/archive/$pkgver.tar.gz")
+sha256sums=('3be19e245fa0260f095ffa83c0eb63b64087a434c2f097b17c2664a61b40bf07')
+
+build() {
+  cd "shiv-$pkgver"
+  python -m build --wheel --no-isolation
+  sphinx-build -b man docs/ _build/man
+}
+
+package() {
+  cd "shiv-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 _build/man/shiv.1 -t "$pkgdir/usr/share/man/man1/"
+  install -d "$pkgdir/usr/share/licenses/shiv/"
+  ln -s \
+    "$(python -c 'import site; print(site.getsitepackages()[0])')/shiv-$pkgver.dist-info/LICENSE" \
+    "$pkgdir/usr/share/licenses/shiv/"
+}

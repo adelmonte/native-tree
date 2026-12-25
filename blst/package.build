@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=blst
+pkgver=0.3.15
+pkgrel=1
+pkgdesc="Multilingual BLS12-381 signature library"
+arch=(x86_64)
+url="https://github.com/supranational/blst"
+license=(Apache)
+depends=(glibc)
+options=(staticlibs)
+source=("https://github.com/supranational/blst/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('9e503ff6b50e044efb075d260c81c751702b3ed6f2e45394b0833834e71c3afa')
+
+build() {
+  cd "blst-$pkgver"
+  ./build.sh -shared
+}
+
+package() {
+  cd "blst-$pkgver"
+  install -Dm755 libblst.so -t "$pkgdir/usr/lib"
+  install -Dm644 libblst.a -t "$pkgdir/usr/lib"
+  install -Dm644 bindings/*.h -t "$pkgdir/usr/include"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/blst/LICENSE"
+  install -d "$pkgdir/usr/lib/pkgconfig"
+  printf '%s\n' prefix=/usr 'exec_prefix=${prefix}' 'libdir=${exec_prefix}/lib' \
+    'includedir=${prefix}/include' '' 'Name: libblst' \
+    'Description: Multilingual BLS12-381 signature library' \
+    'URL: https://github.com/supranational/blst' "Version: $pkgver" '' 'Cflags: -I${includedir}' \
+    'Libs: -L${libdir} -lblst' Libs.private: > "$pkgdir/usr/lib/pkgconfig/libblst.pc"
+}

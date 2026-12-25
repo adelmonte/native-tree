@@ -1,0 +1,74 @@
+# Maintainer: adelmonte
+
+pkgname=unofficial-homestuck-collection-bin
+pkgver=2.8.1
+pkgrel=1
+pkgdesc="The Unofficial Homestuck Collection"
+arch=(x86_64)
+url="https://homestuck.giovanh.com/unofficial-homestuck-collection/"
+license=(GPL-3.0-or-later LicenseRef-chrome LicenseRef-electron)
+depends=(
+  libglvnd-glx
+  alsa-lib
+  at-spi2-core
+  cairo
+  dbus
+  expat
+  gcc-libs
+  gdk-pixbuf2
+  glib2
+  glibc
+  gtk3
+  hicolor-icon-theme
+  libcups
+  libdrm
+  libvips
+  libx11
+  libxcb
+  libxcomposite
+  libxcrypt-compat
+  libxcursor
+  libxdamage
+  libxext
+  libxfixes
+  libxi
+  libxrandr
+  libxrender
+  libxss
+  libxtst
+  mesa
+  nspr
+  nss
+  pango
+)
+makedepends=(gendesk)
+provides=(unofficial-homestuck-collection)
+conflicts=(unofficial-homestuck-collection)
+options=('!strip')
+source=("https://github.com/GiovanH/unofficial-homestuck-collection/releases/download/v$pkgver/unofficial-homestuck-collection-$pkgver.tar.gz")
+sha512sums=('23ef50204f27424fd8553c260b8ee5827da32ebd77a1da9f98c2214a8356585a24180e2c7ed751bc482ffe0f030c6939165484f476b343e02a5a83d329eb13fc')
+
+prepare() {
+  gendesk -f -n --pkgname=unofficial-homestuck-collection \
+    '--pkgdesc=The Unofficial Homestuck Collection' '--name=Unofficial Homestuck Collection' \
+    --categories Game --exec=/usr/bin/unofficial-homestuck-collection
+}
+
+package() {
+  install -d "$pkgdir/usr/lib/"
+  cp -r "$srcdir/unofficial-homestuck-collection-$pkgver/" "$pkgdir/usr/lib/unofficial-homestuck-collection/"
+  install -d "$pkgdir/usr/share/licenses/unofficial-homestuck-collection-bin/"
+  ln -s /usr/lib/unofficial-homestuck-collection/LICENSES.chromium.html \
+    "$pkgdir/usr/share/licenses/unofficial-homestuck-collection-bin/LICENSES.chromium.html"
+  ln -s /usr/lib/unofficial-homestuck-collection/LICENSE.electron.txt \
+    "$pkgdir/usr/share/licenses/unofficial-homestuck-collection-bin/LICENSE.electron.txt"
+  install -d "$pkgdir/usr/bin/"
+  ln -s /usr/lib/unofficial-homestuck-collection/unofficial-homestuck-collection \
+    "$pkgdir/usr/bin/unofficial-homestuck-collection"
+  for size in 16 24 32 48 64 128 256 512 1024; do
+    install -Dm644 "${size}x$size.png" \
+      "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/unofficial-homestuck-collection.png"
+  done
+  install -Dm644 unofficial-homestuck-collection.desktop \
+    "$pkgdir/usr/share/applications/unofficial-homestuck-collection.desktop"
+}

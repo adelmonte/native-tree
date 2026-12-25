@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=bwbasic
+pkgver=3.40
+pkgrel=1
+pkgdesc="Bywater BASIC"
+arch=(x86_64)
+url="https://sourceforge.net/projects/bwbasic"
+license=(GPL-3.0-or-later)
+depends=(xdg-utils glibc)
+makedepends=(dos2unix)
+source=("https://sourceforge.net/projects/bwbasic/files/bwbasic/version%20$pkgver/bwbasic-$pkgver.zip")
+sha256sums=('b5689422a09d05aae1143497d22579e55c4e121ee2b806e738b483b8c000a20f')
+
+prepare() {
+  install -d "$pkgdir/usr/share/doc/bwbasic" "$pkgdir/usr/share/pixmaps/bwbasic" \
+    "$pkgdir/usr/share/applications/bwbasic"
+  cd "$srcdir"
+  dos2unix configure
+  chmod +x configure
+}
+
+build() {
+  gcc -o bwbasic -ansi -pedantic -Wall bw*.c -lm
+}
+
+package() {
+  install -Dm755 bwbasic "$pkgdir/usr/bin/bwbasic"
+  install -Dm644 README "$pkgdir/usr/share/doc/bwbasic/README"
+  install -Dm644 bwbasic.doc "$pkgdir/usr/share/doc/bwbasic/bwbasic.doc"
+  install -Dm644 DOCS/* -t "$pkgdir/usr/share/doc/bwbasic/"
+  install -Dm644 bwbasic.png "$pkgdir/usr/share/pixmaps/bwbasic.png"
+  install -Dm644 bwbasic.desktop "$pkgdir/usr/share/applications/bwbasic.desktop"
+}

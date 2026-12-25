@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=gtk-engine-murrine
+pkgver=0.98.2
+pkgrel=1
+pkgdesc="Theme engine many GTK 2 themes draw with"
+arch=(x86_64)
+url="https://download.gnome.org/sources/murrine/"
+license=(LGPL-2.0-or-later)
+depends=(gtk2)
+makedepends=(intltool)
+source=("https://download.gnome.org/sources/murrine/${pkgver%.*}/murrine-$pkgver.tar.xz"
+        "https://deb.debian.org/debian/pool/main/g/gtk2-engines-murrine/gtk2-engines-murrine_$pkgver-4.debian.tar.xz")
+sha256sums=('e9c68ae001b9130d0f9d1b311e8121a94e5c134b82553ba03971088e57d12c89'
+            'a1383d465e6f388c8b9c2df2e4a595df7e5cc3eecb3b092d2ccc40cbfaaa7845')
+
+prepare() {
+  cd murrine-$pkgver
+  # Fixes for newer compilers, linkers and Pango.
+  local p
+  for p in $(<../debian/patches/series); do patch -Np1 -i ../debian/patches/$p; done
+}
+
+build() {
+  cd murrine-$pkgver
+  ./configure --prefix=/usr --enable-animation --enable-animationrtl
+  make
+}
+
+package() {
+  make -C murrine-$pkgver DESTDIR="$pkgdir" install
+}

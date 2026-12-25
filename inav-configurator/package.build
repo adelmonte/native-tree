@@ -1,0 +1,62 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=inav-configurator
+pkgver=9.0.2
+pkgrel=1
+pkgdesc="Crossplatform configuration tool for the INAV flight control system"
+arch=(x86_64)
+url="https://github.com/iNavFlight/inav-configurator"
+license=(GPL-3.0-only)
+depends=(
+  libglvnd-glx
+  at-spi2-core
+  libxcb
+  nspr
+  libxfixes
+  cairo
+  alsa-lib
+  libxcomposite
+  libcups
+  nss
+  libxkbcommon
+  libxext
+  libx11
+  libxdamage
+  mesa
+  gtk3
+  libxrandr
+  glib2
+  systemd-libs
+  dbus
+  glibc
+  expat
+  libgcc
+  pango
+  libstdc++
+  nodejs
+)
+makedepends=(yarn git)
+source=("git+https://github.com/iNavFlight/inav-configurator#tag=untagged-58a74ccc453672f866b7")
+sha512sums=('d2ab7b85a5e2958dd8544d80723ecbc84f8f8ccb3942bafe44fd37c749b4e8708bbf6e043d9b0fafc917fa3c0737ba472deb124dc59e73a9eca5fbf9cfb44eab')
+
+prepare() {
+  cd inav-configurator
+  sed -i 's|/opt/inav/|/opt/|' assets/linux/inav-configurator.desktop
+  yarn install --ignore-scripts --frozen-lockfile
+}
+
+build() {
+  cd inav-configurator
+  yarn run package --arch=DUMMY
+}
+
+package() {
+  cd inav-configurator
+  install -d "$pkgdir/opt/inav-configurator/"
+  cp -r 'out/INAV Configurator-linux-DUMMY/'* "$pkgdir/opt/inav-configurator/"
+  install -Dm644 assets/linux/inav-configurator.desktop \
+    "$pkgdir/usr/share/applications/inav-configurator.desktop"
+  install -d "$pkgdir/usr/bin/"
+  ln -s /opt/inav-configurator/inav-configurator "$pkgdir/usr/bin/inav-configurator"
+}

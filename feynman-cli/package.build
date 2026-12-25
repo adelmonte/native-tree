@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=feynman-cli
+pkgver=0.2.40
+pkgrel=1
+pkgdesc="Open-source AI research agent CLI"
+arch=(x86_64)
+url="https://github.com/getcompanion-ai/feynman"
+license=(MIT)
+depends=(nodejs npm)
+makedepends=(git)
+source=("feynman-cli::git+https://github.com/getcompanion-ai/feynman.git#commit=a16cf976c3dc80ca33fa659a616e81c8eaafc71b")
+sha256sums=('SKIP')
+
+build() {
+  cd feynman-cli
+  npm ci
+  npm run build
+}
+
+package() {
+  cd feynman-cli
+  install -d "$pkgdir/usr/lib/feynman"
+  cp -r . "$pkgdir/usr/lib/feynman"
+  install -d "$pkgdir/usr/bin"
+  printf '%s\n' '#!/bin/sh' '' \
+    'export FEYNMAN_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/feynman"' \
+    'export FEYNMAN_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/feynman"' '' \
+    'mkdir -p "$FEYNMAN_HOME" "$FEYNMAN_CACHE"' '' 'exec node /usr/lib/feynman/dist/index.js "$@"' \
+    > "$pkgdir/usr/bin/feynman"
+  chmod +x "$pkgdir/usr/bin/feynman"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/feynman-cli/LICENSE"
+}

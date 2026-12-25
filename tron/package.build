@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=tron
+pkgver=1.0.4
+pkgrel=1
+pkgdesc="Tiny CLI tool for controlling Lutron Caséta systems"
+arch=(x86_64)
+url="https://github.com/tessro/tron"
+license=(MIT)
+makedepends=(go)
+source=("https://github.com/tessro/tron/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('f67805693d4208ea320102c8308e86f33e726dc0fffc5fc8ea9d97bb7e41efc0')
+
+prepare() {
+  cd "tron-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "$srcdir/tron-$pkgver"
+  bash get_versions.sh
+  echo -n "$pkgver" > tmp/version.txt
+  mkdir -p build
+  go build -o build ./...
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "tron-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "tron-$pkgver"
+  install -Dm755 build/tron -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/tron"
+}

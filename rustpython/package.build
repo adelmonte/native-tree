@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=rustpython
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="A Python Interpreter written in Rust"
+arch=(x86_64)
+url="https://github.com/RustPython/RustPython"
+license=(MIT)
+depends=(gcc-libs glibc libffi openssl xz)
+makedepends=(cargo)
+options=('!lto')
+source=("rustpython-$pkgver.tar.gz::https://github.com/RustPython/RustPython/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('bf290cf7a70f813758819d895868b2b49b9edea1f10de3524df2cae1f2d58a4d')
+
+prepare() {
+  cd "RustPython-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "RustPython-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export OPENSSL_INCLUDE_DIR=/usr/include/
+  export OPENSSL_LIB_DIR=/usr/lib/
+  export BUILDTIME_RUSTPYTHONPATH="/usr/lib/rustpython-$pkgver"
+  cargo build --release --frozen --features jit,ssl
+  export RUSTPYTHONPATH=./Lib
+  ./target/release/rustpython -m compileall -f -x /test -d "/usr/lib/rustpython-$pkgver" ./Lib
+}
+
+package() {
+  export CARGO_TARGET_DIR=target
+  export OPENSSL_INCLUDE_DIR=/usr/include/
+  export OPENSSL_LIB_DIR=/usr/lib/
+  export BUILDTIME_RUSTPYTHONPATH="/usr/lib/rustpython-$pkgver"
+  export RUSTPYTHONPATH=./Lib
+  cd "RustPython-$pkgver"
+  install -Dm755 ./target/release/rustpython -t "$pkgdir/usr/bin"
+  install -Dm644 ./LICENSE -t "$pkgdir/usr/share/licenses/rustpython"
+  install -Dm644 ./README.md -t "$pkgdir/usr/share/doc/rustpython"
+  install -d "$pkgdir/usr/lib/rustpython-$pkgver"
+  cp -r ./Lib/* "$pkgdir/usr/lib/rustpython-$pkgver"
+  rm -r "$pkgdir/usr/lib/rustpython-$pkgver/test"
+}

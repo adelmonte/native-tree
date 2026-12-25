@@ -1,0 +1,58 @@
+# Maintainer: adelmonte
+
+pkgbase=apparmor.d
+pkgname=(apparmor.d apparmor.d-base apparmor.d-tools)
+pkgver=0.4918.0
+pkgrel=1
+pkgdesc="Full set of apparmor profiles"
+arch=(x86_64)
+url="https://github.com/roddhjav/apparmor.d"
+license=(GPL-2.0-only)
+depends=('apparmor>=5.0.0' 'apparmor<6.0.0')
+makedepends=(go git just)
+source=(
+  "https://github.com/roddhjav/apparmor.d/releases/download/v$pkgver/apparmor.d-$pkgver.tar.gz"
+  "https://github.com/roddhjav/apparmor.d/releases/download/v$pkgver/apparmor.d-$pkgver.tar.gz.asc"
+)
+sha512sums=(
+  'aa64e65b742a8d313e41b39d978929795f11fb77b9960de5b695258080f3cbece99fe30c06f18757282ae95a7091db913087c71dd839d878acfcff8854162663'
+  'SKIP'
+)
+validpgpkeys=('06A26D531D56C42D66805049C5469996F0DF68EC')
+
+build() {
+  cd "apparmor.d-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  export DISTRIBUTION=arch
+  just prebuild
+}
+
+package_apparmor.d() {
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  export DISTRIBUTION=arch
+  arch=(any)
+  depends=(apparmor apparmor.d-base apparmor.d-tools)
+  cd "apparmor.d-$pkgver"
+  just destdir="$pkgdir" install-profiles
+}
+
+package_apparmor.d-base() {
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  export DISTRIBUTION=arch
+  pkgdesc="Full set of apparmor profiles (base abstractions, tunables, and booleans)"
+  arch=(any)
+  cd "apparmor.d-$pkgver"
+  just destdir="$pkgdir" install-base
+}
+
+package_apparmor.d-tools() {
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  export DISTRIBUTION=arch
+  pkgdesc="Full set of apparmor profiles (userland toolings)"
+  cd "apparmor.d-$pkgver"
+  just destdir="$pkgdir" install-tools
+}

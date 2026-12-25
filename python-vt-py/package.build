@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-vt-py
+pkgver=0.23.0
+pkgrel=1
+pkgdesc="Official Python client library for VirusTotal's REST API"
+arch=(any)
+url="https://github.com/virustotal/vt-py"
+license=(Apache-2.0)
+depends=(python-aiohttp python-aiofiles)
+makedepends=(python-build python-installer python-setuptools python-wheel python-sphinx)
+provides=(python-virustotal)
+source=("python-vt-py-$pkgver.tar.gz::https://github.com/virustotal/vt-py/archive/$pkgver.tar.gz")
+sha512sums=('b6ce64f26aa577a8a5510ee7a894e1a9f1dd43ce0fbc5da85eca9f4fd617f460caffa95f3d444ff82d948937e287fe311fb58a5631c50a64c222a16e41f65680')
+
+prepare() {
+  sed -i /setup_requires/d "vt-py-$pkgver/setup.py"
+}
+
+build() {
+  cd "vt-py-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+  PYTHONPATH="$PWD" sphinx-build -b man docs/source _build
+}
+
+package() {
+  cd "vt-py-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 _build/vt-py.1 -t "$pkgdir/usr/share/man/man1/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-vt-py"
+}

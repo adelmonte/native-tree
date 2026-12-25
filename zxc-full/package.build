@@ -21,6 +21,14 @@ build() {
   cmake --build build --parallel
 }
 
+check() {
+  printf '#include <zxc.h>\nint main(void){ return zxc_version_codename()[0] ? 0 : 1; }\n' > \
+    "$srcdir/link-test.c"
+  gcc "-I$srcdir/zxc-$pkgver/include" "$srcdir/link-test.c" "-L$srcdir/build" -lzxc -pthread -o \
+    "$srcdir/link-test"
+  "$srcdir/link-test"
+}
+
 package() {
   cd "zxc-$pkgver"
   DESTDIR="$pkgdir" cmake --install "$srcdir/build" --prefix /usr

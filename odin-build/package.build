@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=odin-build
+pkgver=1.17.13
+pkgrel=1
+pkgdesc="Build system that provides a simpler, more powerful, more efficient, and more reliable replacement for Make"
+arch=(x86_64)
+url="https://sourceforge.net/projects/odin-build/"
+license=(GPL-1.0-or-later)
+depends=(glibc sh)
+source=("odin-build-$pkgver.tar.bz2::https://sourceforge.net/projects/odin-build/files/Odin%20$pkgver/odin-$pkgver.tar.bz2/download")
+b2sums=('2ec30f7287818d9b84c2fcbd4a0907b1afeb21a76cc946e5856e9a2287627358dd290b82714c8475d9e4661af7d938ead9cde16398ee9940d4aa19985f1554a2')
+
+prepare() {
+  cd "odin-$pkgver"
+  find . -type f -exec sed -e 's|/usr/local|/usr|g' -e 's|lib/Odin|lib/odin-build|g' -i '{}' +
+}
+
+build() {
+  cd "odin-$pkgver"
+  autoreconf -vfi
+  ./configure --prefix=/usr
+}
+
+package() {
+  cd "odin-$pkgver"
+  install -d "$pkgdir/usr"
+  ./INSTALL "$pkgdir/usr"
+  cd "$pkgdir/usr"
+  install -Dm644 man/man1/odin.1 share/man/man1/odin-build.1
+  rm -rf man
+  cd bin
+  sed -i "s|$pkgdir||g" odin
+  mv odin odin-build
+}

@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=defuddle
+pkgver=0.18.1
+pkgrel=1
+pkgdesc="Extract article content and metadata from web pages"
+arch=(any)
+url="https://github.com/kepano/defuddle"
+license=(MIT)
+depends=(nodejs)
+makedepends=(npm)
+optdepends=(
+  'linkedom: for node/cli support'
+  'mathml-to-latex: for math conversion'
+  'temml: for math conversion'
+  'turndown: for markdown output'
+)
+source=("defuddle-$pkgver.tar.gz::https://github.com/kepano/defuddle/archive/$pkgver.tar.gz")
+sha256sums=('613c5149fb9758a870db5de26f354a43d271e3366dc111da4431bd750bd68313')
+
+build() {
+  cd "defuddle-$pkgver"
+  npm install
+  npm run build
+}
+
+package() {
+  cd "defuddle-$pkgver"
+  install -d "$pkgdir/usr/lib/node_modules/defuddle"
+  cp -r . "$pkgdir/usr/lib/node_modules/defuddle"
+  cd "$pkgdir/usr/lib/node_modules/defuddle"
+  npm prune --production
+  find . -type d -empty -delete
+  find "$pkgdir/usr" -type d -exec chmod 755 {} +
+  find "$pkgdir/usr" -type f -exec chmod 644 {} +
+  chmod +x "$pkgdir/usr/lib/node_modules/defuddle/dist/cli.js"
+  install -d "$pkgdir/usr/bin"
+  ln -s /usr/lib/node_modules/defuddle/dist/cli.js "$pkgdir/usr/bin/defuddle"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/defuddle/LICENSE"
+}

@@ -9,6 +9,15 @@ url="https://github.com/mattbrictson/airbrussh"
 license=(MIT)
 depends=(ruby ruby-sshkit)
 makedepends=(ruby-rdoc rubygems)
+checkdepends=(
+  ruby-bundler
+  ruby-base64
+  ruby-minitest
+  ruby-minitest-reporters
+  ruby-mocha
+  ruby-rake
+  ruby-net-sftp
+)
 options=('!emptydirs')
 source=("https://github.com/mattbrictson/airbrussh/archive/v$pkgver/airbrussh-$pkgver.tar.gz")
 sha256sums=('39a9531eff2ebed3d26a1389aa48f9c253daa8273c1ce6c88f6e3e12705031e7')
@@ -31,6 +40,11 @@ build() {
     '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
   find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
     gem_make.out \) -delete
+}
+
+check() {
+  cd "airbrussh-$pkgver"
+  GEM_HOME="tmp_install/$(gem env gemdir)" rake test
 }
 
 package() {

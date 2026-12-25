@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=libgendesktop
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="Simple Electron GUI for Library Genesis with extra features."
+arch=(any)
+url="https://github.com/ProgrammerGnome/libgendesktop"
+license=(MIT)
+depends=(electron35 nodejs)
+makedepends=(npm)
+source=("libgendesktop-$pkgver.tar.gz::https://github.com/ProgrammerGnome/libgendesktop/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('779a9bcd8e35f970e502785a7f1158ee5444679c2c4a7844d99728065e021d66')
+
+build() {
+  cd "libgendesktop-$pkgver"
+  npm install --omit=dev
+}
+
+package() {
+  cd "libgendesktop-$pkgver"
+  install -d "$pkgdir/opt/libgendesktop"
+  cp -r . "$pkgdir/opt/libgendesktop"
+  install -d "$pkgdir/usr/bin"
+  printf '%s\n' '#!/bin/bash' 'exec /usr/bin/electron35 /opt/libgendesktop "$@"' > \
+    "$pkgdir/usr/bin/libgendesktop"
+  chmod +x "$pkgdir/usr/bin/libgendesktop"
+}

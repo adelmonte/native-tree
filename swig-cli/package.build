@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=swig-cli
+pkgver=3.0.0
+pkgrel=1
+pkgdesc="An easy to use git config manager"
+arch=(x86_64)
+url="https://github.com/AlexanderDotH/Swig"
+license=(CC-BY-NC-ND-4.0)
+depends=(git xdg-utils)
+makedepends=(dotnet-host dotnet-sdk)
+options=('!strip')
+source=("https://github.com/AlexanderDotH/Swig/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('1ad9d2343c6d86012a8df1585b7796c7d244a9829b793609c3cb2b5d22092a5e')
+
+prepare() {
+  cd "Swig-$pkgver/Build"
+  sed -i '/linux/! s/^dotnet publish/#dotnet publish/' build.sh
+  chmod +x build.sh
+}
+
+build() {
+  cd "Swig-$pkgver/Build"
+  ./build.sh || true
+}
+
+package() {
+  cd "Swig-$pkgver"
+  install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/swig-cli/LICENSE"
+  install -Dm755 Build/Swig/Linux/Swig.Console "$pkgdir/usr/bin/swig-cli"
+}

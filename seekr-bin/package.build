@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=seekr-bin
+pkgver=0.3.1
+pkgrel=1
+pkgdesc="System search util for linux.(Prebuilt version)"
+arch=(any)
+url="https://github.com/luxluth/seekr"
+license=(MIT)
+depends=(gtk4)
+makedepends=(gendesk)
+source=("seekr-$pkgver.tar.gz::https://github.com/luxluth/seekr/releases/download/v$pkgver/seekr-x86_64-linux.tar.gz")
+sha256sums=('367f5ead898e7aece7975a5f35dbb5fd020d16dc7280023f4e0497589d795cdb')
+
+prepare() {
+  gendesk -q -f -n --pkgname=seekr '--pkgdesc=System search util for linux.(Prebuilt version)' \
+    --categories=Utility --name=seekr --exec=seekr
+}
+
+package() {
+  install -d "$pkgdir/usr/"{bin,lib/seekr}
+  cp -Pr --no-preserve=ownership "$srcdir/seekr-x86_64-linux/"{seekr,plugins} "$pkgdir/usr/lib/seekr"
+  ln -sf /usr/lib/seekr/seekr "$pkgdir/usr/bin/seekr"
+  install -Dm644 "$srcdir/seekr.desktop" -t "$pkgdir/usr/share/applications"
+  install -Dm644 "$srcdir/seekr-x86_64-linux/LICENSE" -t "$pkgdir/usr/share/licenses/seekr-bin"
+  install -Dm644 "$srcdir/seekr-x86_64-linux/README.md" -t "$pkgdir/usr/share/doc/seekr-bin"
+}

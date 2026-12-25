@@ -9,6 +9,16 @@ url="https://github.com/piotrmurach/tty-config"
 license=(MIT)
 depends=(ruby)
 makedepends=(rubygems ruby-rdoc)
+checkdepends=(
+  ruby-bundler
+  ruby-rake
+  ruby-rspec
+  ruby-inifile
+  ruby-java-properties
+  ruby-rhcl
+  ruby-toml
+  ruby-xml-simple
+)
 options=('!emptydirs')
 source=("ruby-tty-config-$pkgver.tar.gz::https://github.com/piotrmurach/tty-config/archive/89bdc6ef9bc72f309e2baf6db21522444c496c48.tar.gz")
 sha256sums=('502214512421164d554ffea43dcefab22a4ed94b2571492c3d9cfa86ac66a4f2')
@@ -31,6 +41,11 @@ build() {
     '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
   find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
     gem_make.out \) -delete
+}
+
+check() {
+  cd tty-config-89bdc6ef9bc72f309e2baf6db21522444c496c48
+  GEM_HOME="tmp_install/$(gem env gemdir)" rake
 }
 
 package() {

@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgbase=anyzig-bin
+pkgname=(anyzig-common-bin anyzig-bin anyzls-bin)
+pkgver=2026_11_12
+pkgrel=1
+pkgdesc="One zig to rule them all"
+arch=(x86_64)
+url="https://marler8997.github.io/anyzig/"
+license=(MIT)
+provides=(anyzig)
+conflicts=(anyzig)
+source=(
+  "anyzig-$pkgver-README.md::https://github.com/marler8997/anyzig/raw/refs/tags/v$pkgver/README.md"
+  "anyzig-$pkgver-LICENSE::https://github.com/marler8997/anyzig/raw/refs/tags/v$pkgver/LICENSE"
+  "anyzig-$pkgver-x86_64-linux.tar.gz::https://github.com/marler8997/anyzig/releases/download/v$pkgver/anyzig-x86_64-linux.tar.gz"
+  "anyzls-$pkgver-x86_64-linux.tar.gz::https://github.com/marler8997/anyzig/releases/download/v$pkgver/anyzls-x86_64-linux.tar.gz"
+)
+sha256sums=(
+  '4f22b17a0fcc2259e9fd07a02cd334342b30319d61f06a11e67b7cd219f727d8'
+  '491fef2e3fe35219d5bd74c3b0d166d323e279678fca49bb48200348d04c769d'
+  '9f58916db9cca5efeb7c0c693a55d327cc9169a78a4919ea9ad1ba959373af89'
+  '0a2531a293d1cd88d63ed66a905826c1910c3280969446dc6634e85f51930363'
+)
+
+package_anyzig-common-bin() {
+  pkgdesc="One zig to rule them all (common files)"
+  arch=(any)
+  provides=("anyzig-common=$pkgver")
+  conflicts=(anyzig-common 'anyzig<2026_10_23')
+  install -Dm644 "anyzig-$pkgver-README.md" "$pkgdir/usr/share/doc/anyzig/README.md"
+  install -Dm644 "anyzig-$pkgver-LICENSE" "$pkgdir/usr/share/licenses/anyzig/LICENSE"
+}
+
+package_anyzig-bin() {
+  depends=('anyzig-common-bin>=2026_11_12-1')
+  provides=("anyzig=$pkgver")
+  conflicts=(anyzig)
+  install -Dm755 zig "$pkgdir/usr/bin/anyzig"
+}
+
+package_anyzls-bin() {
+  pkgdesc="One zig to rule them all (ZLS)"
+  depends=('anyzig-common-bin>=2026_11_12-1')
+  provides=("anyzls=$pkgver")
+  conflicts=(anyzls)
+  install -Dm755 zls "$pkgdir/usr/bin/anyzls"
+}

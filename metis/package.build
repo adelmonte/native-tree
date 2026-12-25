@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=metis
+pkgver=5.2.1
+pkgrel=1
+pkgdesc="Partitions graphs and meshes, and orders sparse matrices"
+arch=(x86_64)
+url="https://github.com/KarypisLab/METIS"
+license=(Apache-2.0)
+depends=(gklib glibc)
+makedepends=(cmake)
+_commits=$url/commit
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz"
+        "metis-cmake.patch::$_commits/350931887dfc00c2e3cb7551c5abf30e0297126a.patch"
+        "metis-link-gklib.patch::$_commits/d35827857a71f0579b1d46e4c15935af3e4f8927.patch"
+        "metis-one-part.patch::$_commits/0f8c9af5a16d8990c34e4b278f05f2be74499057.patch")
+sha256sums=('1a4665b2cd07edc2f734e30d7460afb19c1217c2547c2ac7bf6e1848d50aff7a'
+            'adbd0638616715b25a806ef67ccf79df1f7006eab38c9f54c4407c284206ed0c'
+            'e444396eaf60d6cc4e67a1eb420bf15cccd336ce700b9c39ddabf8a1c83a62ae'
+            '861790ed8183f10ef3cbb4c6124056052390fe623f0c45dbb9a526ce1f5dd1fe')
+
+prepare() {
+  cd METIS-$pkgver
+  # The project's own, from after the release.
+  local p
+  for p in cmake link-gklib one-part; do patch -Np1 -i ../metis-$p.patch; done
+}
+
+build() {
+  cd METIS-$pkgver
+  make config shared=1 cc="${CC:-cc}" prefix=/usr gklib_path=/usr
+  make
+}
+
+package() {
+  cd METIS-$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

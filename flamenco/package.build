@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgbase=flamenco
+pkgname=(flamenco-manager flamenco-worker)
+pkgver=3.5
+pkgrel=1
+pkgdesc="Flamenco render farm manager"
+arch=(x86_64)
+url="https://projects.blender.org/studio/flamenco"
+license=(GPL3)
+depends=(ffmpeg)
+makedepends=(npm go yarn git)
+options=('!lto')
+source=("flamenco::git+https://projects.blender.org/studio/flamenco.git#tag=v$pkgver")
+sha256sums=('87b2ef8c51c66a4ab9d7238e74434aa8c982b07a8811a27c7d244178a4cbf0ce')
+
+build() {
+  export LDFLAGS=''
+  cd "$srcdir/flamenco/web/app"
+  npm install
+  cd "$srcdir/flamenco"
+  make flamenco-manager
+  cd "$srcdir/flamenco"
+  make flamenco-worker
+}
+
+package_flamenco-manager() {
+  optdepends=('blender: for the initial setup')
+  install -Dm755 "$srcdir/flamenco/flamenco-manager" -t "$pkgdir/usr/bin"
+}
+
+package_flamenco-worker() {
+  pkgdesc="Worker for the Flamenco render farm system"
+  optdepends=('blender: for rendering projects')
+  install -Dm755 "$srcdir/flamenco/flamenco-worker" -t "$pkgdir/usr/bin"
+}

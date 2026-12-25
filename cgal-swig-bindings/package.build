@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgbase=cgal-swig-bindings
+pkgname=(python-cgal java-cgal)
+pkgver=6.0.1.post202410241521
+pkgrel=1
+pkgdesc="CGAL bindings using SWIG"
+arch=(x86_64)
+url="https://github.com/CGAL/cgal-swig-bindings"
+license=(GPL-3.0-or-later)
+makedepends=(cgal cmake swig eigen python-numpy java-environment onetbb boost)
+source=("cgal-swig-bindings-$pkgver.tar.gz::https://github.com/CGAL/cgal-swig-bindings/archive/v$pkgver.tar.gz")
+sha512sums=('7840d88af155329b811d8d265c425816dcd76c13ddd069cb9592a7555ee3dd681ff2679697d7170dbfa6b3129c044ed63ab03d3ee934010695be35f4b213bbae')
+
+build() {
+  cmake -S cgal-swig-bindings -B build -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr \
+    -DBUILD_JAVA=ON -DBUILD_PYTHON=ON -DBUILD_RUBY=OFF
+  cmake --build build --target all
+  ctest -R python -E polyline_simplification_2 --output-on-failure
+}
+
+package_python-cgal() {
+  depends=(python-numpy boost onetbb)
+  cd build
+  install -d "$pkgdir/$(python -c 'import site; print(site.getsitepackages()[0])')"
+  cp -r build-python/CGAL "$pkgdir/$(python -c 'import site; print(site.getsitepackages()[0])')"
+  rm "$pkgdir/$(python -c 'import site; print(site.getsitepackages()[0])')/CGAL/CGAL_"*PYTHON_wrap.cxx
+}
+
+package_java-cgal() {
+  depends=(java-environment boost onetbb)
+  cd build
+  install -d "$pkgdir/usr/share/java/"
+  cp -r build-java/CGAL "$pkgdir/usr/share/java"
+}

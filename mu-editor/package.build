@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=mu-editor
+pkgver=1.2.0
+pkgrel=1
+epoch=1
+pkgdesc="A simple Python editor for beginner programmers"
+arch=(x86_64)
+url="https://codewith.mu/"
+license=(GPL3)
+depends=(libxcrypt-compat fuse2)
+makedepends=(gendesk)
+options=('!strip')
+source=(
+  "Mu_Editor-$pkgver.AppImage::https://github.com/mu-editor/mu/releases/download/v$pkgver/MuEditor-Linux-$pkgver-x86_64.AppImage"
+  "mueditor.png::https://codewith.mu/img/brand.png"
+)
+sha256sums=(
+  '1a302a772dcc60b6353e44e4cc772a37fec7238c573bbb88d01ed7f6fcbf6abe'
+  '8edbaf68c5982341aa2973136c90e6e985f4f86ed6bb69997abee3b7619e5e52'
+)
+
+build() {
+  gendesk -f -n --pkgname=mu-editor '--pkgdesc=A simple Python editor for beginner programmers' \
+    --name=Mu '--genericname=Code Editor' '--categories=Application;Development;TextEditor' \
+    --icon=mueditor.png --exec="/opt/mu-editor/Mu_Editor-$pkgver.AppImage" --terminal=false \
+    --startupnotify=true '--mimetypes=text/x-python;text/x-python3'
+}
+
+package() {
+  install -d "$pkgdir/opt/mu-editor/"
+  install -Dm644 "$srcdir/Mu_Editor-$pkgver.AppImage" "$pkgdir/opt/mu-editor/Mu_Editor-$pkgver.AppImage"
+  chmod +x "$pkgdir/opt/mu-editor/Mu_Editor-$pkgver.AppImage"
+  install -d "$pkgdir/usr/share/applications/"
+  install -Dm644 "$srcdir/mu-editor.desktop" -t "$pkgdir/usr/share/applications/"
+  install -d "$pkgdir/usr/share/pixmaps/"
+  install -Dm644 "$srcdir/mueditor.png" -t "$pkgdir/usr/share/pixmaps/"
+}

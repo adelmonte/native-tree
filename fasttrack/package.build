@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgbase=fasttrack
+pkgname=(fasttrack fasttrack-cli)
+pkgver=6.3.4
+pkgrel=1
+pkgdesc="Multiple objects tracking software, easy to use, and performant."
+arch=(any)
+url="https://www.fasttrack.sh"
+license=(GPL3)
+depends=('opencv>=4.0.0' qt6-base qt6-webengine qt6-svg gcc-libs)
+source=("fasttrack-$pkgver.tar.gz::https://github.com/FastTrackOrg/FastTrack/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('7ce8ca265178cb689d677b02c76ab77ba18e1a35ad59ca9d14cf11728f8ffad8')
+
+prepare() {
+  mv "FastTrack-$pkgver" "fasttrack-$pkgver"
+}
+
+build() {
+  cd "fasttrack-$pkgver"
+  qmake6 CONFIG+=release src/FastTrack.pro
+  make
+  qmake6 CONFIG+=release src/FastTrack-Cli.pro
+  make
+}
+
+package_fasttrack() {
+  cd "fasttrack-$pkgver"
+  install -Dm755 build/fasttrack -t "$pkgdir/usr/bin/"
+  install -Dm755 sh.fasttrack.fasttrack.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm755 sh.fasttrack.fasttrack.metainfo.xml -t "$pkgdir/usr/share/metainfo/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/fasttrack/"
+  install -Dm755 src/assets/fasttrack.png -t "$pkgdir/usr/share/icons/fasttrack/"
+}
+
+package_fasttrack-cli() {
+  cd "fasttrack-$pkgver"
+  install -Dm755 build_cli/fasttrack-cli "$pkgdir/usr/bin/fasttrack-cli"
+}

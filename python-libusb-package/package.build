@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-libusb-package
+pkgver=1.0.30.1
+pkgrel=1
+pkgdesc="Package containing libusb so it can be installed via Python package managers"
+arch=(x86_64)
+url="https://github.com/pyocd/libusb-package"
+license=(Apache-2.0)
+depends=(python python-importlib_resources python-pyusb pyinstaller)
+makedepends=(
+  python-build
+  python-installer
+  python-wheel
+  python-setuptools
+  python-setuptools-scm
+  python-tomli
+  libusb
+)
+provides=(libusb-package)
+conflicts=(libusb-package)
+source=("libusb-package-$pkgver::https://github.com/pyocd/libusb-package/archive/v$pkgver.tar.gz")
+sha256sums=('b75bfbe17dafd1cb0729d0479804dae969d748050243f62951a163c6931545e1')
+
+build() {
+  cd "libusb-package-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "libusb-package-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-libusb-package/"
+}

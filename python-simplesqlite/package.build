@@ -3,12 +3,11 @@
 pkgname=python-simplesqlite
 pkgver=1.5.4
 pkgrel=1
-pkgdesc="SimpleSQLite is a Python library to simplify SQLite database operations: table creation, data insertion and get data as other data formats. Simple ORM"
+pkgdesc="Simplify SQLite database operations"
 arch=(any)
 url="https://github.com/thombashi/SimpleSQLite"
 license=(MIT)
 depends=(
-  python
   python-dataproperty
   python-mbstrdecoder
   python-pathvalidate
@@ -16,17 +15,30 @@ depends=(
   python-tabledata
   python-typepy
 )
-makedepends=(python-build python-installer python-setuptools python-wheel)
-source=("https://files.pythonhosted.org/packages/source/s/SimpleSQLite/simplesqlite-$pkgver.tar.gz")
-sha256sums=('7007d2abed75f2f9b0f1e544a9af2b6d0bd341d8b5519446708e6595ea092d4c')
+makedepends=(
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+  python-docutils
+)
+source=("python-SimpleSQLite-$pkgver.tar.gz::https://github.com/thombashi/SimpleSQLite/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('45ca76f04457d1cd08d36fbed064f167451838f47d1407954f99d7c4c96d2aa7')
 
 build() {
-  cd simplesqlite-$pkgver
-  python -m build --wheel --no-isolation --skip-dependency-check
+  cd "SimpleSQLite-$pkgver"
+  python -m build --wheel --no-isolation
+  if [[ -f README.rst ]]; then
+    rst2man README.rst python-simplesqlite.7
+  fi
 }
 
 package() {
-  cd simplesqlite-$pkgver
+  cd "SimpleSQLite-$pkgver"
+  export PYTHONHASHSEED=0
   python -m installer --destdir="$pkgdir" dist/*.whl
-  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+  if [[ -f python-simplesqlite.7 ]]; then
+    install -Dm644 python-simplesqlite.7 "$pkgdir/usr/share/man/man7/python-simplesqlite.7"
+  fi
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-simplesqlite/"
 }

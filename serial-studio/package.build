@@ -7,81 +7,58 @@ pkgrel=1
 pkgdesc="Multi-purpose serial data visualization & processing program"
 arch=(x86_64)
 url="https://github.com/Serial-Studio/Serial-Studio"
-license=('GPL-3.0-only')
-groups=()
-_qt=qt6
+license=(GPL-3.0-only)
 depends=(
-    abseil-cpp
-    c-ares
-    expat
-    glibc
-    libgcc
-    libglvnd
-    libstdc++
-    grpc
-    openssl
-    protobuf
-    $_qt-5compat
-    $_qt-base
-    $_qt-declarative
-    $_qt-connectivity
-    $_qt-graphs
-    $_qt-quick3d
-    $_qt-positioning
-    $_qt-serialport
-    $_qt-shadertools
-    $_qt-svg
-    $_qt-webchannel
-    $_qt-webengine
-    $_qt-websockets
-    re2
-    systemd-libs
-    zlib
+  abseil-cpp
+  c-ares
+  expat
+  glibc
+  libgcc
+  libglvnd
+  libstdc++
+  grpc
+  openssl
+  protobuf
+  qt6-5compat
+  qt6-base
+  qt6-declarative
+  qt6-connectivity
+  qt6-graphs
+  qt6-quick3d
+  qt6-positioning
+  qt6-serialport
+  qt6-shadertools
+  qt6-svg
+  qt6-webchannel
+  qt6-webengine
+  qt6-websockets
+  re2
+  systemd-libs
+  zlib
 )
-makedepends=(
-    cmake
-    git
-    ninja
-    $_qt-canvaspainter
-    $_qt-tools
-    pkgconf
-    vulkan-headers
-)
-backup=()
-options=()
-install=
-source=("${pkgname}::git+${url}.git#tag=v${pkgver}")
+makedepends=(cmake git ninja qt6-canvaspainter qt6-tools pkgconf vulkan-headers)
+source=("serial-studio::git+https://github.com/Serial-Studio/Serial-Studio.git#tag=v$pkgver")
 sha256sums=('c5a36659138493f5db671a4f635d55943869d7b3e0e43ad09a158ab0ca72c03e')
-noextract=()
 
 prepare() {
-    git -C "${srcdir}/${pkgname}" clean -dfx
-    cd "${srcdir}/${pkgname}"
-    sed -i -e 's/^X-AppImage.*//g' app/deploy/linux/serial-studio-gpl3.desktop
+  cd serial-studio
+  sed -i -e 's/^X-AppImage.*//g' app/deploy/linux/serial-studio-gpl3.desktop
 }
 
 build() {
-    cd "$srcdir/${pkgname}"
-
-    cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so -DCMAKE_BUILD_TYPE=Release \
-        -DENABLE_GRPC=ON \
-        -DUSE_SYSTEM_ZLIB=ON \
-        -DUSE_SYSTEM_EXPAT=ON \
-        -DCMAKE_SKIP_RPATH=OFF \
-        -B build \
-        -G Ninja \
-        -Wno-author
-
-    ninja -C build
+  cd serial-studio
+  cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so -DCMAKE_BUILD_TYPE=Release -DENABLE_GRPC=ON -DUSE_SYSTEM_ZLIB=ON -DUSE_SYSTEM_EXPAT=ON \
+    -DCMAKE_SKIP_RPATH=OFF -B build -G Ninja -Wno-author
+  ninja -C build
 }
 
 package() {
-    cd "$srcdir/${pkgname}"
-    install -vDm644 LICENSE.* -t "${pkgdir}/usr/share/licenses/${pkgname}/"
-    install -vDm644 LICENSES/* -t "${pkgdir}/usr/share/licenses/${pkgname}/LICENSES/"
-    install -vDm755 build/app/serial-studio-gpl3 -t "${pkgdir}/usr/bin/"
-    install -vDm644 app/deploy/linux/serial-studio-gpl3.desktop -t "${pkgdir}/usr/share/applications/"
-    install -vDm644 app/deploy/linux/serial-studio-gpl3.svg -t "${pkgdir}/usr/share/pixmaps/"
-    install -vDm644 app/deploy/linux/serial-studio.metainfo.xml -t "${pkgdir}/usr/share/metainfo/"
-    install -vDm644 app/deploy/linux/serial-studio-ssproj.xml -t "${pkgdir}/usr/share/metainfo/"
+  cd serial-studio
+  install -Dm644 LICENSE.* -t "$pkgdir/usr/share/licenses/serial-studio/"
+  install -Dm644 LICENSES/* -t "$pkgdir/usr/share/licenses/serial-studio/LICENSES/"
+  install -Dm755 build/app/serial-studio-gpl3 -t "$pkgdir/usr/bin/"
+  install -Dm644 app/deploy/linux/serial-studio-gpl3.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm644 app/deploy/linux/serial-studio-gpl3.svg -t "$pkgdir/usr/share/pixmaps/"
+  install -Dm644 app/deploy/linux/serial-studio.metainfo.xml -t "$pkgdir/usr/share/metainfo/"
+  install -Dm644 app/deploy/linux/serial-studio-ssproj.xml -t "$pkgdir/usr/share/metainfo/"
 }

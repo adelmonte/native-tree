@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgbase=decklink
+pkgname=(decklink mediaexpress)
+pkgver=16.6
+pkgrel=1
+pkgdesc="Drivers for Blackmagic Design DeckLink, Intensity or Multibridge video editing cards"
+arch=(x86_64)
+url="https://www.blackmagicdesign.com/support/family/capture-and-playback"
+license=(custom)
+makedepends=(curl)
+options=('!strip' staticlibs)
+source=("decklink-$pkgver.tar.gz::https://www.blackmagicdesign.com/api/register/us/download/1a81ca85c8b9425ca09837165fa050c6")
+sha256sums=('eb494fbf2cc974ae5172dda50d7e47aa1a90ec74f04a0f1526664c350a41bfd6')
+
+prepare() {
+  cd "Blackmagic_Desktop_Video_Linux_$pkgver/other/x86_64"
+  tar xf desktopvideo-*-x86_64.tar.gz
+  cd desktopvideo-*/usr/src
+  for p in "$srcdir/"*.patch; do
+    patch --forward --strip=1 --input="$p"
+  done
+}
+
+package_decklink() {
+  depends=(dkms qt5-base libpng)
+  install -d "$pkgdir/usr/share/licenses/decklink"
+  chmod 755 "$pkgdir/usr/share/licenses/decklink"
+  ln -s /usr/share/doc/desktopvideo/License.txt "$pkgdir/usr/share/licenses/decklink/DesktopVideo"
+  cd "$srcdir/Blackmagic_Desktop_Video_Linux_$pkgver/other/x86_64"
+  cp -a desktopvideo-*-x86_64/* "$pkgdir"
+  rm -rf "$pkgdir/usr/sbin"
+  chmod 755 "$pkgdir/usr"
+  chmod 755 "$pkgdir/usr/share"
+  chmod 755 "$pkgdir/usr/share/doc"
+}
+
+package_mediaexpress() {
+  depends=(glu qt5-base qt5-svg libpng decklink)
+  install -d "$pkgdir/usr/share/licenses/decklink"
+  chmod 755 "$pkgdir/usr/share/licenses/decklink"
+  ln -s /usr/share/doc/mediaexpress/License.txt "$pkgdir/usr/share/licenses/decklink/MediaExpress"
+  cd "$srcdir/Blackmagic_Desktop_Video_Linux_$pkgver/other/x86_64"
+  tar xf mediaexpress-*-x86_64.tar.gz
+  cp -a mediaexpress-*-x86_64/* "$pkgdir"
+  chmod 755 "$pkgdir/usr"
+  chmod 755 "$pkgdir/usr/share"
+  chmod 755 "$pkgdir/usr/share/doc"
+}

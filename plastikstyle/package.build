@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgbase=plastikstyle
+pkgname=(plastikstyle-qt5 plastikstyle-qt6)
+pkgver=1.0.4
+pkgrel=1
+pkgdesc="QStyle for qt5 and qt6 providing the look of KDE3's plastik"
+arch=(x86_64)
+url="https://codeberg.org/Keit99/PlastikStyle"
+license=(LGPL-2.1-or-later)
+makedepends=(qt5-tools qt6-tools cmake)
+conflicts=(PlastikStyle PlastikStyle-debug plastikstyle plastikstyle-debug)
+source=("https://codeberg.org/Keit99/PlastikStyle/archive/$pkgver.tar.gz")
+sha256sums=('9fa7a5136a29f62722cd3bb80240540edb3b6c5bf1e62627f38d64c0a2c61b60')
+
+build() {
+  mkdir -p build-qt6
+  cmake -B build-qt6 -DCMAKE_INSTALL_PREFIX=/usr -DENABLE_ALL=OFF -DENABLE_QT6=ON "$srcdir/plastikstyle"
+  cmake --build build-qt6
+  mkdir -p build-qt5
+  cmake -B build-qt5 -DCMAKE_INSTALL_PREFIX=/usr -DENABLE_ALL=OFF -DENABLE_QT5=ON "$srcdir/plastikstyle"
+  cmake --build build-qt5
+}
+
+package_plastikstyle-qt5() {
+  depends=(qt5-base)
+  DESTDIR="$pkgdir" cmake --install "$srcdir/build-qt5"
+  install -Dm644 "$srcdir/plastikstyle/LICENSE" "$pkgdir/usr/share/licenses/plastikstyle-qt5/LICENSE"
+}
+
+package_plastikstyle-qt6() {
+  depends=(qt6-base)
+  DESTDIR="$pkgdir" cmake --install "$srcdir/build-qt6"
+  install -Dm644 "$srcdir/plastikstyle/LICENSE" "$pkgdir/usr/share/licenses/plastikstyle-qt6/LICENSE"
+}

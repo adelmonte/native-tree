@@ -1,0 +1,60 @@
+# Maintainer: adelmonte
+
+pkgbase=hishtory
+pkgname=(hishtory hishtory-server hishtory-common)
+pkgver=0.335
+pkgrel=1
+pkgdesc="Your shell history: synced, queryable, and in context"
+arch=(x86_64)
+url="https://hishtory.dev"
+license=(MIT)
+makedepends=(go)
+source=("hishtory-$pkgver.tar.gz::https://github.com/ddworken/hishtory/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('f312acc99195ca035db7b6612408169ce3a14c170f85dba238f9a29ca7825a3d')
+
+prepare() {
+  cd "hishtory-$pkgver"
+  go mod download -x
+  chmod -R ug+Xwr "$srcdir/go-mod-cache"
+  mkdir -p build completions
+}
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "$srcdir/hishtory-$pkgver"
+  go build -v -o build/hishtory .
+  go build -v -o build/hishtory-server ./backend/server
+  for _sh in bash fish zsh powershell; do
+    ./build/hishtory completion "$_sh" > "completions/hishtory.$_sh"
+  done
+}
+
+package_hishtory() {
+  depends=("hishtory-common=$pkgver" glibc)
+  cd "hishtory-$pkgver"
+  install -Dm755 build/hishtory "$pkgdir/usr/bin/hishtory"
+  cd completions
+  install -Dm644 hishtory.bash "$pkgdir/usr/share/bash-completion/completions/hishtory"
+  install -Dm644 hishtory.fish "$pkgdir/usr/share/fish/vendor_completions.d/hishtory.fish"
+  install -Dm644 hishtory.zsh "$pkgdir/usr/share/zsh/site-functions/_hishtory"
+  install -Dm644 hishtory.powershell "$pkgdir/usr/share/powershell/Completions/hishtory.ps1"
+}
+
+package_hishtory-server() {
+  pkgdesc="Your shell history: synced, queryable, and in context (server)"
+  depends=("hishtory-common=$pkgver" glibc)
+  cd "hishtory-$pkgver"
+  install -Dm755 build/hishtory-server "$pkgdir/usr/bin/hishtory-server"
+}
+
+package_hishtory-common() {
+  pkgdesc="Your shell history: synced, queryable, and in context (common files)"
+  arch=(any)
+  cd "hishtory-$pkgver"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/hishtory/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/hishtory/LICENSE"
+}

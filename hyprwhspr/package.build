@@ -1,0 +1,57 @@
+# Maintainer: adelmonte
+
+pkgname=hyprwhspr
+pkgver=1.61.0
+pkgrel=1
+pkgdesc="System-wide speech-to-text for Linux desktops"
+arch=(x86_64)
+url="https://github.com/goodroot/hyprwhspr"
+license=(MIT)
+depends=(
+  python
+  python-sounddevice
+  python-numpy
+  python-soxr
+  python-evdev
+  python-pyperclip
+  python-pyudev
+  python-rich
+  python-jsonschema
+  python-pulsectl
+  wtype
+  ydotool
+  wl-clipboard
+  xclip
+  xdotool
+  xorg-xprop
+  pipewire
+  pipewire-alsa
+  pipewire-pulse
+)
+optdepends=(
+  'python-dbus: suspend/resume monitoring'
+  'python-gobject: suspend monitoring, AT-SPI detection, and Mic-OSD support'
+  'gtk4-layer-shell: themed Mic-OSD visualization'
+  'cmake: accelerated pywhispercpp source builds'
+  'git: accelerated pywhispercpp source builds'
+  'base-devel: accelerated pywhispercpp source builds'
+)
+source=("hyprwhspr-$pkgver.tar.gz::https://github.com/goodroot/hyprwhspr/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('d325e524f233128d2a8b47476cf21bb92df624df97f71766cc0bb8a121e38c55')
+
+package() {
+  cd "hyprwhspr-$pkgver"
+  install -d "$pkgdir/usr/lib/hyprwhspr"
+  cp -r lib bin config share README.md LICENSE requirements*.txt "$pkgdir/usr/lib/hyprwhspr"
+  python scripts/validate-package-payload.py "$pkgdir/usr/lib/hyprwhspr"
+  if [[ -f "$pkgdir/usr/lib/hyprwhspr/bin/hyprwhspr" ]]; then
+    chmod 755 "$pkgdir/usr/lib/hyprwhspr/bin/hyprwhspr"
+  fi
+  install -d "$pkgdir/usr/bin"
+  sed 's|PACKAGE_ROOT="$(dirname "$SCRIPT_DIR")"|PACKAGE_ROOT="/usr/lib/hyprwhspr"|' \
+    "$srcdir/hyprwhspr-$pkgver/bin/hyprwhspr" > "$pkgdir/usr/bin/hyprwhspr"
+  chmod 755 "$pkgdir/usr/bin/hyprwhspr"
+  install -d "$pkgdir/usr/share/doc/hyprwhspr" "$pkgdir/usr/share/licenses/hyprwhspr"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/hyprwhspr/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/hyprwhspr/LICENSE"
+}

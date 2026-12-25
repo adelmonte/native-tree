@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=studio-3t
+pkgver=2026.16.0
+pkgrel=1
+pkgdesc="The Professional Client, IDE and GUI for MongoDB"
+arch=(x86_64)
+url="https://studio3t.com"
+license=(custom)
+depends=(gtk2)
+makedepends=(gendesk)
+source=("studio-3t-$pkgver.tar.gz::https://download.studio3t.com/studio-3t/linux/$pkgver/studio-3t-linux-x64.tar.gz")
+sha256sums=('7dbd40055adee3e8fe0736ef874106bdb7650320d63a296b3ed94cd1b1105998')
+
+prepare() {
+  tar xzvf "studio-3t-$pkgver.tar.gz"
+  for file in *.sh; do
+    mv "$file" studio-3t.sh
+  done
+  chmod +x studio-3t.sh
+  sh ./studio-3t.sh -q -dir "$srcdir/studio-3t" -overwrite
+  cd "$srcdir"
+  gendesk -f -n --name 'Studio 3T' --pkgname studio-3t --pkgdesc \
+    'The Professional Client, IDE and GUI for MongoDB' \
+    '--categories=Science;Education;Development;Application'
+}
+
+package() {
+  install -d "$pkgdir/opt/studio-3t"
+  install -Dm644 studio-3t/.install4j/Studio-3T.png "$pkgdir/usr/share/pixmaps/studio-3t.png"
+  cp -R studio-3t/. "$pkgdir/opt/studio-3t"
+  install -d "$pkgdir/usr/bin/"
+  install -d "$pkgdir/usr/share/applications/"
+  install -d "$pkgdir/usr/share/licenses/studio-3t"
+  ln -s /opt/studio-3t/Studio-3T "$pkgdir/usr/bin/studio-3t"
+  install -Dm644 studio-3t.desktop "$pkgdir/usr/share/applications/studio-3t.desktop"
+}

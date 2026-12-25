@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=flashmq
+pkgver=1.27.3
+pkgrel=1
+pkgdesc="FlashMQ is a light-weight MQTT broker/server, designed to take good advantage of multi-CPU environments"
+arch=(x86_64)
+url="https://github.com/halfgaar/FlashMQ"
+license=(MIT)
+depends=(libgcc_s.so libstdc++.so openssl)
+makedepends=(git cmake ninja sed docbook2x libxslt)
+backup=(etc/flashmq/flashmq.conf)
+options=('!emptydirs' '!strip')
+source=("flashmq::git+https://github.com/halfgaar/FlashMQ.git#tag=v$pkgver")
+sha256sums=('3ec6702d1fe32d332564ed14956c2c6360dbd65fa62400010d6630ee3661d445')
+
+build() {
+  cd flashmq/
+  sed --in-place 's#DESTINATION "/lib#DESTINATION "/usr/lib#' CMakeLists.txt
+  cmake -B build -DCMAKE_BUILD_TYPE=Release -G Ninja
+  ninja -C build
+  cd man
+  make
+}
+
+package() {
+  DESTDIR="$pkgdir" ninja -C "$srcdir/flashmq/build" install
+  install -Dm644 "$srcdir/flashmq/LICENSE" "$pkgdir/usr/share/licenses/flashmq/LICENSE"
+}

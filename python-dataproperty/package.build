@@ -3,30 +3,42 @@
 pkgname=python-dataproperty
 pkgver=1.1.1
 pkgrel=1
-pkgdesc="Python library for extract property from data"
+pkgdesc="Extract properties from data"
 arch=(any)
 url="https://github.com/thombashi/DataProperty"
 license=(MIT)
-depends=(python python-mbstrdecoder python-typepy)
+depends=(python-mbstrdecoder python-loguru python-typepy)
 makedepends=(
+  python-setuptools
   python-build
   python-installer
-  python-setuptools
   python-wheel
-  python-setuptools-scm
+  python-docutils
+  python-pygments
 )
-source=("https://files.pythonhosted.org/packages/source/d/DataProperty/dataproperty-$pkgver.tar.gz")
+checkdepends=(python-pytest python-termcolor python-dateutil python-pytz)
+source=("https://files.pythonhosted.org/packages/source/d/dataproperty/dataproperty-$pkgver.tar.gz")
 sha256sums=('a83af82a234edda5378a36fb092bc90dd554646c5e58202a310acf468ae81bc8')
+validpgpkeys=('BCF9203E5E80B5607EAE6FDD98CDA9A5F0BFC367')
 
 build() {
-  cd dataproperty-$pkgver
-  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
-  python -m build --wheel --no-isolation --skip-dependency-check
+  cd "dataproperty-$pkgver"
+  python -m build --wheel --no-isolation
+  rst2man README.rst python-dataproperty.7
+}
+
+check() {
+  cd "dataproperty-$pkgver"
+  PYTHONPATH=./ pytest -x --disable-warnings
 }
 
 package() {
-  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
-  cd dataproperty-$pkgver
-  python -m installer --destdir="$pkgdir" dist/*.whl
-  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+  cd "dataproperty-$pkgver"
+  export PYTHONHASHSEED=0
+  python -m installer --destdir="$pkgdir/" dist/*.whl
+  install -Dm644 python-dataproperty.7 -t "$pkgdir/usr/share/man/man7/"
+  install -d "$pkgdir/usr/share/licenses/python-dataproperty/"
+  ln -s \
+    "$(python -c 'import site; print(site.getsitepackages()[0])')/dataproperty-$pkgver.dist-info/licenses/LICENSE" \
+    "$pkgdir/usr/share/licenses/python-dataproperty/"
 }

@@ -1,0 +1,64 @@
+# Maintainer: adelmonte
+
+pkgbase=minijinja
+pkgname=(minijinja-cli python-minijinja)
+pkgver=3.1.0
+pkgrel=1
+pkgdesc="A powerful but minimal dependency template engine for Rust compatible with Jinja/Jinja2"
+arch=(x86_64)
+url="https://github.com/mitsuhiko/minijinja"
+license=(Apache-2.0)
+makedepends=(
+  cargo
+  git
+  python-build
+  python-installer
+  python-markupsafe
+  python-maturin
+  python-pytest
+  python-wheel
+)
+checkdepends=(python-pytest)
+source=("minijinja-cli-$pkgver.tar.gz::https://github.com/mitsuhiko/minijinja/releases/download/$pkgver/source.tar.gz")
+sha256sums=('55fc34802c00a6abb86b4f65749eaddd432346ca37ad514ada37cec3de176dfa')
+
+prepare() {
+  cd "minijinja-cli-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "minijinja-cli-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features --package minijinja-cli
+  cd minijinja-py
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "minijinja-cli-$pkgver"
+  cargo test --frozen --all-features
+  cd minijinja-py
+  rm -rf tmp_install
+  python -m installer --destdir=tmp_install dist/*.whl
+  export PYTHONPATH="$PWD/tmp_install/$(python -c 'import site; print(site.getsitepackages()[0])')"
+  pytest
+}
+
+package_minijinja-cli() {
+  export CARGO_TARGET_DIR=target
+  pkgdesc="A powerful but minimal dependency template engine for Rust compatible with Jinja/Jinja2 (CLI utility)"
+  depends=(glibc libgcc)
+  cd "minijinja-cli-$pkgver"
+  install -Dm755 target/release/minijinja-cli -t "$pkgdir/usr/bin"
+  install -Dm644 ./*.md -t "$pkgdir/usr/share/doc/minijinja-cli"
+}
+
+package_python-minijinja() {
+  export CARGO_TARGET_DIR=target
+  pkgdesc="A powerful but minimal dependency template engine for Rust compatible with Jinja/Jinja2 (Python bindings)"
+  depends=(glibc libgcc python python-markupsafe)
+  cd "minijinja-cli-$pkgver/minijinja-py"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

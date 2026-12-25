@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=eso-addons-manager-bin
+pkgver=0.4.23
+pkgrel=1
+pkgdesc="Cross platform addon manager for the Elder Scrolls Online"
+arch=(x86_64)
+url="https://github.com/arviceblot/eso-addons"
+license=(MIT)
+depends=(glibc fuse2 hicolor-icon-theme zlib)
+provides=(eso-addons-manager)
+conflicts=(eso-addons-manager)
+options=('!strip')
+noextract=(eso-addon-manager-v0.4.23-x86_64.AppImage)
+source=(
+  "eso-addon-manager-v$pkgver-x86_64.AppImage::https://github.com/arviceblot/eso-addons/releases/download/v$pkgver/eso-addon-manager-v$pkgver-x86_64.AppImage"
+  "LICENSE-$pkgver::https://raw.githubusercontent.com/arviceblot/eso-addons/refs/tags/v$pkgver/LICENSE"
+)
+sha256sums=(
+  'daf3a9b1fced9fd923e51f788aa5abd1c3ba2021a2d05ee5be2f73b73c3a4a2d'
+  '8e53babd1d2c750bcee57c8489cbb58602541f7bc1f4077cec919234246f6ea9'
+)
+
+prepare() {
+  cp "eso-addon-manager-v$pkgver-x86_64.AppImage" "eso-addon-manager-v$pkgver-x86_64.AppImage.copy"
+  chmod +x "eso-addon-manager-v$pkgver-x86_64.AppImage.copy"
+  "./eso-addon-manager-v$pkgver-x86_64.AppImage.copy" --appimage-extract usr/bin/eso-addon-manager
+  "./eso-addon-manager-v$pkgver-x86_64.AppImage.copy" --appimage-extract eso-addon-manager.desktop
+  "./eso-addon-manager-v$pkgver-x86_64.AppImage.copy" --appimage-extract eso-addon-manager.png
+  rm "eso-addon-manager-v$pkgver-x86_64.AppImage.copy"
+}
+
+build() {
+  chmod -R a-x+rX squashfs-root/usr
+}
+
+package() {
+  install -Dm755 squashfs-root/usr/bin/eso-addon-manager -t "$pkgdir/usr/bin"
+  install -Dm644 squashfs-root/eso-addon-manager.desktop -t "$pkgdir/usr/share/applications"
+  install -Dm644 squashfs-root/eso-addon-manager.png -t "$pkgdir/usr/share/icons/hicolor/128x128/apps"
+}

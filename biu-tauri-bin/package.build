@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=biu-tauri-bin
+pkgver=1.12.0
+pkgrel=1
+pkgdesc="A cross-platform desktop music player based on Bilibili API (Tauri Version)"
+arch=(x86_64)
+url="https://github.com/WMsans/biu-tauri"
+license=(PolyForm-Noncommercial-1.0.0)
+depends=(webkit2gtk gtk3 libnm libsecret libsoup)
+provides=(biu)
+conflicts=(biu biu-bin)
+options=('!strip')
+source=("biu-tauri-bin-${pkgver}.deb::https://github.com/WMsans/biu-tauri/releases/download/v${pkgver}/Biu_${pkgver}_amd64.deb")
+sha256sums=('f631a8a7113fd3c46e309289f48d0d8ec7505cd917bebdd2d08fff5c307c3f57')
+
+package() {
+  bsdtar -xf "biu-tauri-bin-$pkgver.deb" -C "$srcdir"
+  bsdtar -xf data.tar.* -C "$pkgdir"
+  if [[ -f "$pkgdir/usr/share/applications/Biu.desktop" ]]; then
+    mv "$pkgdir/usr/share/applications/Biu.desktop" "$pkgdir/usr/share/applications/biu.desktop"
+  fi
+  if [[ -f "$pkgdir/usr/bin/Biu" ]]; then
+    mv "$pkgdir/usr/bin/Biu" "$pkgdir/usr/bin/biu"
+  fi
+  install -d "$pkgdir/usr/share/licenses/biu-tauri-bin"
+  find "$pkgdir/usr/share/doc" -name '*copyright*' -exec cp {} \
+    "$pkgdir/usr/share/licenses/biu-tauri-bin/LICENSE" \; || true
+}

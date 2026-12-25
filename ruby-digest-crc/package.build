@@ -9,6 +9,7 @@ url="https://github.com/postmodern/digest-crc"
 license=(MIT)
 depends=(ruby ruby-rake)
 makedepends=(rubygems ruby-rdoc ruby-bundler ruby-rubygems-tasks)
+checkdepends=(ruby-rspec ruby-simplecov ruby-yard)
 options=('!emptydirs')
 source=("https://github.com/postmodern/digest-crc/archive/v$pkgver/digest-crc-$pkgver.tar.gz")
 sha256sums=('1c95920174e0ed0ed92e588519148f6fd722d0897a5e59c53e1994f84efac1c3')
@@ -32,6 +33,11 @@ build() {
     '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
   find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
     gem_make.out \) -delete
+}
+
+check() {
+  cd "digest-crc-$pkgver"
+  GEM_HOME="tmp_install/$(gem env gemdir)" rake spec
 }
 
 package() {

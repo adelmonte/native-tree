@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-ruby2ruby
+pkgver=2.5.1
+pkgrel=1
+pkgdesc="Provides a means of generating pure ruby code easily"
+arch=(any)
+url="https://github.com/seattlerb/ruby2ruby"
+license=(MIT)
+depends=(ruby ruby-ruby_parser ruby-sexp_processor)
+makedepends=(ruby-rake ruby-hoe ruby-minitest ruby-rdoc rubygems)
+checkdepends=(ruby-racc)
+options=('!emptydirs')
+source=("https://github.com/seattlerb/ruby2ruby/archive/v$pkgver/ruby2ruby-$pkgver.tar.gz")
+sha256sums=('6a5c8e4f55097c69b3aaf6952e061531c4296c37cf306cce07e50ca6a065d146')
+
+prepare() {
+  cd "ruby2ruby-$pkgver"
+  sed '/== License:/,$!d' README.rdoc > LICENSE
+}
+
+build() {
+  cd "ruby2ruby-$pkgver"
+  rake gem
+  gem install --local --verbose --ignore-dependencies --no-user-install --install-dir \
+    "tmp_install/$(gem env gemdir)" --bindir tmp_install/usr/bin "pkg/ruby2ruby-$pkgver.gem"
+  rm --recursive "tmp_install/$(gem env gemdir)/cache/" \
+    "tmp_install/$(gem env gemdir)/gems/ruby2ruby-$pkgver/vendor/" \
+    "tmp_install/$(gem env gemdir)/doc/ruby2ruby-$pkgver/ri/ext/"
+  find "tmp_install/$(gem env gemdir)/gems/" -type f \( -iname '*.o' -o -iname '*.c' -o -iname \
+    '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
+  find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
+    gem_make.out \) -delete
+}
+
+check() {
+  cd "ruby2ruby-$pkgver"
+  GEM_HOME="tmp_install/$(gem env gemdir)" rake test
+}
+
+package() {
+  cd "ruby2ruby-$pkgver"
+  cp --archive tmp_install/* "$pkgdir"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ruby-ruby2ruby/LICENSE"
+  install -Dm644 *.rdoc -t "$pkgdir/usr/share/doc/ruby-ruby2ruby"
+}

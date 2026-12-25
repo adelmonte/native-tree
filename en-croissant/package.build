@@ -1,0 +1,114 @@
+# Maintainer: adelmonte
+
+pkgname=en-croissant
+pkgver=0.15.1
+pkgrel=1
+pkgdesc='Modern chess GUI and analysis tool'
+arch=(x86_64)
+url='https://github.com/franciscoBSalgueiro/en-croissant'
+license=('GPL-3.0-only')
+depends=(
+  'bzip2'
+  'cairo'
+  'gdk-pixbuf2'
+  'glib2'
+  'glibc'
+
+  'gst-plugins-good'
+
+  'gtk3'
+  'hicolor-icon-theme'
+  'libgcc'
+  'libsoup3'
+  'openssl'
+  'webkit2gtk-4.1'
+)
+makedepends=('cargo' 'nvm' 'pnpm')
+optdepends=(
+  'stockfish: chess engine that can be integrated via Engines » Add New » Local'
+)
+conflicts=(
+  'en-croissant-appimage'
+  'en-croissant-bin'
+)
+
+source=(
+  "${pkgname}-${pkgver}.tar.gz::https://github.com/franciscoBSalgueiro/en-croissant/archive/v${pkgver}.tar.gz"
+  'disable-updater.patch'
+  'en-croissant.desktop'
+)
+
+sha512sums=('7f5e293bc9da52a2a02e785c44b9020bce9666934ae10d770eeb38d7b1ba7e8a9cc012e37d14fa91f3b520f604aca5a5f5d1f7431cdc63770d4ade186f40d83e'
+            '634c806a4c115d494073910404c8f5131cdec8570d59d81b0d45e562ecce0e0361678dd7b46002da422347c189a6446a2df3942a70fcbbf971bdc30cf36d829d'
+            '0ca0416ec4941d0a9194048b7e099c433bdb7f309dd0746e272757f02e5d13bb899090ac390b9fbdd6f075070e5cf54996d63348f5f1cafdc8f5d7d798b92023')
+
+_ensure_local_nvm() {
+    # let's be sure we are starting clean
+    #shellcheck disable=SC2218  # False alarm
+    which nvm >/dev/null 2>&1 && nvm deactivate && nvm unload
+    export NVM_DIR="${srcdir}/.nvm"
+
+    # The init script returns 3 if version specified
+    # in ./.nvrc is not (yet) installed in $NVM_DIR
+    # but nvm itself still gets loaded ok
+    source /usr/share/nvm/init-nvm.sh || [[ $? != 1 ]]
+}
+
+prepare() {
+  cd "${pkgname}-${pkgver}"
+  echo >&2 'Applying patch'
+  patch -p1 < '../disable-updater.patch'
+
+  _ensure_local_nvm
+  # The `store.test.ts` unit test fails on Node.js v25 with the message:
+  # _a.getItem is not a function
+  echo >&2 'Installing supported Node.js version'
+  nvm install lts/krypton
+
+  echo >&2 'Installing npm dependencies'
+  pnpm install --frozen-lockfile --ignore-scripts
+}
+
+build() {
+  cd "${pkgname}-${pkgver}"
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  _ensure_local_nvm
+
+  CFLAGS+=' -ffat-lto-objects'
+
+  pnpm build
+}
+
+check() {
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cd "${pkgname}-${pkgver}"
+  _ensure_local_nvm
+  pnpm test
+}
+
+package() {
+  cd "${pkgname}-${pkgver}"
+
+  echo >&2 'Packaging the license'
+  install -D -m 644 -t "${pkgdir}/usr/share/licenses/${pkgname}" \
+    'LICENSE'
+
+  echo >&2 'Packaging the README'
+  install -D -m 644 -t "${pkgdir}/usr/share/doc/${pkgname}" \
+    'README.md'
+
+  echo >&2 'Packaging the desktop file'
+  install -D -m 644 -t "${pkgdir}/usr/share/applications" \
+    '../en-croissant.desktop'
+
+  echo >&2 'Packaging the icon'
+  install -D -m 644 -T \
+    'src-tauri/icons/icon.png' \
+    "${pkgdir}/usr/share/pixmaps/${pkgname}.png"
+
+  echo >&2 'Packaging the executable'
+  install -D -m 755 -t "${pkgdir}/usr/bin" \
+    "src-tauri/target/release/${pkgname}"
+}

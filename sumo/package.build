@@ -1,0 +1,72 @@
+# Maintainer: adelmonte
+
+pkgbase=sumo
+pkgname=(sumo sumo-doc)
+pkgver=1.28.0
+pkgrel=1
+pkgdesc="Traffic simulation modelling road vehicles, public transport and pedestrians."
+arch=(x86_64)
+url="http://sumo.dlr.de"
+license=(EPL-2.0)
+depends=(
+  openscenegraph
+  proj
+  fox
+  xerces-c
+  gdal
+  gl2ps
+  flake8
+  autopep8
+  python-pyproj
+  python-pandas
+  python-scipy
+  ffmpeg
+  python-matplotlib
+)
+makedepends=(
+  cmake
+  help2man
+  swig
+  gtest
+  gmock
+  python-setuptools
+  python-build
+  eigen
+  java-environment
+  maven
+  git
+  python-pip
+)
+source=("https://sumo.dlr.de/releases/$pkgver/sumo-src-$pkgver.tar.gz")
+sha256sums=('d36b3a72b879bd38d1e0981d86d52a8730396cd37dc65a80bf77b4683fbad194')
+
+prepare() {
+  sed -i /exampletest/d "sumo-$pkgver/CMakeLists.txt"
+  cmake -B build -S "sumo-$pkgver" -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_SYSCONFDIR=/etc -DCMAKE_BUILD_TYPE=Release
+}
+
+build() {
+  cmake --build build
+  cmake --build build -- man
+}
+
+check() {
+  cmake --build build -- test
+}
+
+package_sumo() {
+  optdepends=('java-runtime-common: for executing Jar files like TraCI4J')
+  cmake --build build -- DESTDIR="$pkgdir/" install
+  DESTDIR="$pkgdir/" cmake --install build --component linux_integration
+  rm -rf "$pkgdir/usr/share/man"
+}
+
+package_sumo-doc() {
+  arch=(any)
+  depends=()
+  cd "sumo-$pkgver"
+  install -d "$pkgdir/usr/share/doc/sumo"
+  install -Dm644 docs/man/* -t "$pkgdir/usr/share/man/man1/"
+  install -Dm644 {AUTHORS,ChangeLog,LICENSE,README.md} -t "$pkgdir/usr/share/doc/sumo"
+}

@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=captfencoder-bin
+pkgver=3.1.2
+pkgrel=1
+pkgdesc="A rapid cross platform network security tool suite.(Prebuilt version)"
+arch=(x86_64)
+url="https://github.com/guyoung/CaptfEncoder"
+license=(MIT)
+depends=(libglvnd-glx pango glu gmp libxinerama libxcursor openssl-1.1)
+makedepends=(gendesk)
+provides=('captfencoder=3.1.2')
+conflicts=(captfencoder)
+source=(
+  "captfencoder-$pkgver.png::https://raw.githubusercontent.com/guyoung/CaptfEncoder/$pkgver/images/captfencoder-log-1.png"
+  "LICENSE-$pkgver::https://raw.githubusercontent.com/guyoung/CaptfEncoder/master/LICENSE"
+  "captfencoder-$pkgver-x86_64.bin::https://github.com/guyoung/CaptfEncoder/releases/download/$pkgver/CaptfEncoder-ubuntu-20-x64-$pkgver.bin"
+)
+sha256sums=(
+  '3c0c7b76c0bd5964f77f48d9a44ccc00b59784c14fcd2ce511c6129e71c324a8'
+  '6eaf5f24b6c27324c0e1c433b511425d93a4c0f67de1749758188511b50eefa0'
+  'dfed9cbb934bae883f5ae2e6b1d71908a6a8238d7bfdf7b243d9d2c272a30462'
+)
+
+prepare() {
+  gendesk -f -n -q --pkgname=captfencoder \
+    '--pkgdesc=A rapid cross platform network security tool suite.(Prebuilt version)' \
+    --categories=Development --name=CaptfEncoder '--exec=captfencoder %U'
+}
+
+package() {
+  install -Dm755 "$srcdir/captfencoder-$pkgver-x86_64.bin" "$pkgdir/usr/bin/captfencoder"
+  install -Dm644 "$srcdir/captfencoder-$pkgver.png" "$pkgdir/usr/share/pixmaps/captfencoder.png"
+  install -Dm644 "$srcdir/captfencoder.desktop" -t "$pkgdir/usr/share/applications"
+  install -Dm644 "$srcdir/LICENSE-$pkgver" "$pkgdir/usr/share/licenses/captfencoder-bin/LICENSE"
+}

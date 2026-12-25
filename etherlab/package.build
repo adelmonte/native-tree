@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=etherlab
+pkgver=2.6.0
+pkgrel=1
+pkgdesc="An Open Source Toolkit for rapid real time code generation under Linux using Simulink/RTW and EtherCAT technology."
+arch=(any)
+url="https://gitlab.com/etherlab.org/etherlab"
+license=(GPL-3.0-or-later)
+depends=(sh python)
+makedepends=(git cmake ninja)
+source=("etherlab::git+https://gitlab.com/etherlab.org/etherlab.git#tag=$pkgver")
+sha256sums=('d07cb1000bfd9d57916b6ac51f0fe674182ef7c32033c16e87d242aa6735a226')
+
+build() {
+  cd etherlab
+  echo "$pkgver" > revision
+  cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -Wno-dev -B build -G Ninja
+  ninja -C build
+}
+
+package() {
+  DESTDIR="$pkgdir" ninja -C "$srcdir/etherlab/build" install
+}

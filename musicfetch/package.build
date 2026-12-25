@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=musicfetch
+pkgver=1.6.0
+pkgrel=1
+pkgdesc="Download and tag music from YouTube"
+arch=(x86_64)
+url="https://codeberg.org/Frieder_Hannenheim/musicfetch-ng"
+license=(GPL-3.0-or-later)
+depends=(
+  cosmic-icon-theme
+  deno
+  libxkbcommon
+  openssl
+  vulkan-icd-loader
+  wayland
+  xdg-user-dirs
+  yt-dlp
+  yt-dlp-ejs
+)
+makedepends=(cargo just)
+noextract=(musicfetch-1.6.0.tar.gz)
+source=("musicfetch-$pkgver.tar.gz::https://codeberg.org/Frieder_Hannenheim/musicfetch-ng/archive/$pkgver.tar.gz")
+sha256sums=('0f7fe50f85e51dd6f0609d9dfb36616b6b3a8045ba8d8c15ca18723158aa8fbe')
+
+prepare() {
+  mkdir -p "musicfetch-$pkgver"
+  bsdtar xf "musicfetch-$pkgver.tar.gz" --strip-components 1 -C "musicfetch-$pkgver"
+  cd "musicfetch-$pkgver"
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd "musicfetch-$pkgver"
+  export CFLAGS=' -ffat-lto-objects'
+  export CARGO_TARGET_DIR=target
+  just build-release --frozen
+}
+
+package() {
+  export CARGO_TARGET_DIR=target
+  cd "musicfetch-$pkgver"
+  just rootdir="$pkgdir" install
+}

@@ -36,6 +36,16 @@ build() {
   go build '-ldflags=-linkmode external' -o build/fvs2 ./cmd/fvs2
 }
 
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  cd "fvs2-$pkgver"
+  ./build/fvs2 --help
+}
+
 package() {
   cd "fvs2-$pkgver"
   install -Dm755 build/fvs2 "$pkgdir/usr/bin/fvs2"

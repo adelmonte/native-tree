@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=dragon-tea
+pkgver=1.0.7
+pkgrel=1
+pkgdesc="Dragon Tea. Free Messenger"
+arch=(any)
+url="https://github.com/badcast/dragon-tea"
+license=(GPL3)
+depends=(glib2 gtk3 json-c curl libnotify)
+makedepends=(make cmake gcc)
+source=(
+  "dragon-tea-$pkgver.tar.gz::https://codeload.github.com/badcast/dragon-tea/tar.gz/refs/tags/v$pkgver"
+  "dragon-tea.desktop"
+)
+sha256sums=(
+  '60daa0cb200404f4d2a3c044e7bb32b7822daed0fc4d790bc272f363d061f55b'
+  'f29ad14ab1082373c48cd02ad9e5ad33bacb79023ae874972c32523137a73255'
+)
+
+build() {
+  cmake -S "$srcdir/dragon-tea-$pkgver" -B "$srcdir/build-$pkgver-1" -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build "$srcdir/build-$pkgver-1"
+  cd "$srcdir/dragon-tea-$pkgver/client-frontend/dragon-tea/localization/"
+  sh locale-gen.sh
+  cp -r locale "$srcdir/build-$pkgver-1"
+}
+
+package() {
+  install -Dm644 "$srcdir/dragon-tea.desktop" -t "$pkgdir/usr/share/applications"
+  install -Dm755 "$srcdir/build-$pkgver-1/dragontea" -t "$pkgdir/usr/bin"
+  install -Dm644 "$srcdir/build-$pkgver-1/libteauilib.so" -t "$pkgdir/usr/lib"
+  cp -r "$srcdir/build-$pkgver-1/locale" "$pkgdir/usr/share"
+  chmod 755 -R "$pkgdir/usr/share"
+}

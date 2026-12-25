@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=cs2-chat-translator
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="CS2 console.log chat translator (tm_/_tl/code_ + auto translate)."
+arch=(any)
+url="https://github.com/MeckeDev/cs2-chat-translator"
+license=(MIT)
+depends=(nodejs xdotool)
+makedepends=(npm)
+source=("cs2-chat-translator-$pkgver.tar.gz::https://github.com/MeckeDev/cs2-chat-translator/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('d728b8e0b7cbdf19bf001a313d26590e931671a2b85f92cb611739caeab72125')
+
+build() {
+  cd "cs2-chat-translator-$pkgver"
+  npm install --omit=dev
+}
+
+package() {
+  cd "cs2-chat-translator-$pkgver"
+  install -d "$pkgdir/usr/lib/cs2-chat-translator"
+  cp -r . "$pkgdir/usr/lib/cs2-chat-translator"
+  install -d "$pkgdir/usr/bin"
+  printf '%s\n' '#!/bin/sh' \
+    'exec node /usr/lib/cs2-chat-translator/bin/cs2-chat-translator.js "$@"' > \
+    "$pkgdir/usr/bin/cs2-chat-translator"
+  chmod 755 "$pkgdir/usr/bin/cs2-chat-translator"
+}

@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=qvge
+pkgver=0.7.0
+pkgrel=1
+pkgdesc="Qt Visual Graph Editor"
+arch=(x86_64)
+url="https://github.com/ArsMasiuk/qvge"
+license=(MIT)
+depends=(hicolor-icon-theme qt5-svg qt5-x11extras)
+makedepends=(imagemagick setconf)
+optdepends=('graphviz: auto-layout of graphs')
+source=("qvge-$pkgver.tar.gz::https://github.com/ArsMasiuk/qvge/archive/v$pkgver.tar.gz")
+sha256sums=('b86c85186c41cede6f2bbf02f91ad92c2b977fdb3cbfbbc32904eb3db3bf592c')
+
+build() {
+  cd "qvge-$pkgver/src"
+  qmake-qt5 -r
+  make
+}
+
+package() {
+  cd "qvge-$pkgver"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/qvge"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/qvge"
+  for i in 16 22 24 32 48 64 96 128 256; do
+    convert icon.png -resize "${i}x$i" "$srcdir/icon$i.png"
+    install -Dm644 "$srcdir/icon$i.png" "$pkgdir/usr/share/icons/hicolor/${i}x$i/apps/qvge.png"
+  done
+  install -Dm755 src/bin/qvge -t "$pkgdir/usr/bin"
+  cd src/qvge/linux
+  setconf -u qvge.desktop Icon qvge
+  install -Dm644 qvge.desktop -t "$pkgdir/usr/share/applications"
+  install -Dm644 qvge.appdata.xml -t "$pkgdir/usr/share/metainfo"
+  install -Dm644 application-xgr.xml -t "$pkgdir/usr/share/mime/application"
+}

@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=lyra-tour
+pkgver=2.1.2
+pkgrel=1
+pkgdesc="Aplicativo de boas-vindas do Lyra OS"
+arch=(x86_64)
+url="https://github.com/britors/Lyra-Tour"
+license=(GPL3)
+depends=(electron)
+makedepends=(npm)
+source=("lyra-tour-$pkgver.tar.gz::https://github.com/britors/Lyra-Tour/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('92f11f7455798f260d6000fd6643b8e04e495d2673a51879c931c5911492e573')
+
+build() {
+  cd "Lyra-Tour-$pkgver"
+  npm ci --omit=optional
+  npm run build
+  npm run package:asar
+}
+
+package() {
+  cd "Lyra-Tour-$pkgver"
+  install -Dm755 resources/bin/lyra-tour "$pkgdir/usr/bin/lyra-tour"
+  install -Dm644 app.asar "$pkgdir/usr/lib/lyra-tour/app.asar"
+  install -Dm644 resources/desktop/lyra-tour.desktop "$pkgdir/usr/share/applications/lyra-tour.desktop"
+  install -Dm644 resources/desktop/lyra-tour-autostart.desktop "$pkgdir/etc/xdg/autostart/lyra-tour.desktop"
+  for size in 16 22 24 32 48 64 128 256 512; do
+    install -Dm644 "resources/icons/hicolor/${size}x$size/apps/lyra-tour.png" \
+      "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/lyra-tour.png"
+  done
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/lyra-tour/LICENSE"
+}

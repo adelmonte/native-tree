@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=afflib
+pkgver=3.7.22
+pkgrel=1
+pkgdesc="An extensible open format for the storage of disk images and related forensic information"
+arch=(x86_64)
+url="https://github.com/sshock/AFFLIBv3/"
+license=(custom)
+depends=(zlib openssl fuse readline gcc-libs libmd expat curl)
+source=("https://github.com/sshock/AFFLIBv3/archive/v$pkgver.tar.gz")
+sha256sums=('67481fc520ff927bf61aea0bf2d660feb73e24cc329335bebb064f8f12115dcb')
+
+build() {
+  cd "AFFLIBv3-$pkgver"
+  sh bootstrap.sh
+  ./configure --prefix=/usr --sysconfdir=/etc
+  make
+}
+
+package() {
+  cd "AFFLIBv3-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -Dm755 COPYING "$pkgdir/usr/share/licenses/afflib/LICENSE"
+}

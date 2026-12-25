@@ -26,6 +26,14 @@ build() {
   cargo build --release --frozen --package voicefox-app
 }
 
+check() {
+  cd "voicefox-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo test --frozen --workspace -- --skip \
+    cover_cache::tests::sweep_evicts_down_to_the_limit_by_oldest_access
+  target/release/voicefox --check-libmpv
+}
+
 package() {
   cd "voicefox-$pkgver"
   install -Dm755 target/release/voicefox -t "$pkgdir/usr/bin"

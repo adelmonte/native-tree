@@ -1,0 +1,60 @@
+# Maintainer: adelmonte
+
+pkgname=balun
+pkgver=0.2.5
+pkgrel=1
+pkgdesc="A lightweight cross-platform HDHomeRun live TV viewer"
+arch=(x86_64)
+url="https://github.com/jm2/balun"
+license=(GPL-3.0-or-later)
+depends=(
+  glibc
+  libgcc
+  'gtk4>=4.16'
+  'libadwaita>=1.6'
+  'gstreamer>=1.20'
+  gst-plugins-base-libs
+  gst-plugins-good
+  gst-plugins-bad-libs
+  gst-plugin-gtk4
+  gst-libav
+)
+makedepends=(cargo pkgconf)
+checkdepends=(perl)
+options=('!lto')
+source=("balun-$pkgver.tar.gz::https://github.com/jm2/balun/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('fe9fa8aee352b7dbcf65ceaf55833d3649c46afae4f80e07904fb838eed9c4eb')
+
+prepare() {
+  cd "balun-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "balun-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --features desktop --bin balun
+}
+
+check() {
+  cd "balun-$pkgver"
+  build-aux/linux/validate-package-compliance.sh --elf target/release/balun
+}
+
+package() {
+  cd "balun-$pkgver"
+  install -Dm755 target/release/balun "$pkgdir/usr/bin/balun"
+  install -Dm644 data/io.github.jm2.Balun.desktop "$pkgdir/usr/share/applications/io.github.jm2.Balun.desktop"
+  install -Dm644 data/io.github.jm2.Balun.metainfo.xml \
+    "$pkgdir/usr/share/metainfo/io.github.jm2.Balun.metainfo.xml"
+  for size in 16 24 32 48 64 128 256 512; do
+    install -Dm644 "data/icons/hicolor/${size}x$size/apps/io.github.jm2.Balun.png" \
+      "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/io.github.jm2.Balun.png"
+  done
+  install -Dm644 data/icons/hicolor/scalable/apps/io.github.jm2.Balun.svg \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/io.github.jm2.Balun.svg"
+  install -Dm644 data/icons/hicolor/symbolic/apps/io.github.jm2.Balun-symbolic.svg \
+    "$pkgdir/usr/share/icons/hicolor/symbolic/apps/io.github.jm2.Balun-symbolic.svg"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/balun/LICENSE"
+  build-aux/linux/validate-package-compliance.sh --tree "$pkgdir"
+}

@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-zstd-ruby
+pkgver=1.5.6.6
+pkgrel=1
+pkgdesc="Ruby binding for zstd"
+arch=(x86_64)
+url="https://github.com/SpringMT/zstd-ruby"
+license=(BSD-3-Clause)
+depends=(ruby)
+makedepends=(rubygems ruby-bundler ruby-rake ruby-rdoc)
+checkdepends=(ruby-pry ruby-rake ruby-rake-compiler ruby-rspec)
+options=('!emptydirs')
+source=("https://github.com/SpringMT/zstd-ruby/archive/v$pkgver.tar.gz")
+sha256sums=('f34a8e7e9d35e97147862f48f1ee42efbf82d26f31db26542faed5c8155202f9')
+
+prepare() {
+  cd "zstd-ruby-$pkgver"
+  sed -i 's|git ls-files -z|find -print0|' zstd-ruby.gemspec
+}
+
+build() {
+  cd "zstd-ruby-$pkgver"
+  rake compile
+  gem build zstd-ruby.gemspec
+  gem install --local --verbose --ignore-dependencies --no-user-install --install-dir \
+    "tmp_install/$(gem env gemdir)" --bindir tmp_install/usr/bin "zstd-ruby-$pkgver.gem"
+  rm --recursive "tmp_install/$(gem env gemdir)/cache/" \
+    "tmp_install/$(gem env gemdir)/gems/zstd-ruby-$pkgver/vendor/" \
+    "tmp_install/$(gem env gemdir)/doc/zstd-ruby-$pkgver/ri/ext/"
+  find "tmp_install/$(gem env gemdir)/gems/" -type f \( -iname '*.o' -o -iname '*.c' -o -iname \
+    '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
+  find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
+    gem_make.out \) -delete
+}
+
+check() {
+  cd "zstd-ruby-$pkgver"
+  GEM_HOME="tmp_install/$(gem env gemdir)" rake spec
+}
+
+package() {
+  cd "zstd-ruby-$pkgver"
+  cp --archive tmp_install/* "$pkgdir"
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/ruby-zstd-ruby/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ruby-zstd-ruby/README.md"
+}

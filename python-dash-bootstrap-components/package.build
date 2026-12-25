@@ -3,21 +3,32 @@
 pkgname=python-dash-bootstrap-components
 pkgver=2.0.4
 pkgrel=1
-pkgdesc="Bootstrap components for Plotly Dash"
+pkgdesc="Bootstrap themed components for use in Plotly Dash"
 arch=(any)
-url="https://github.com/facultyai/dash-bootstrap-components"
-license=(Apache-2.0)
+url="https://dash-bootstrap-components.opensource.faculty.ai/"
+license=(APACHE)
 depends=(python python-dash)
-makedepends=(python-hatchling python-build python-installer)
-source=("https://files.pythonhosted.org/packages/source/d/dash_bootstrap_components/dash_bootstrap_components-$pkgver.tar.gz")
-sha256sums=('c3206c0923774bbc6a6ddaa7822b8d9aa5326b0d3c1e7cd795cc975025fe2484')
+makedepends=(
+  python-setuptools
+  python-build
+  python-installer
+  python-semver
+  python-invoke
+  python-termcolor
+  npm
+)
+optdepends=('python-pandas: for DataTable component')
+source=("dash-bootstrap-components-$pkgver.tar.gz::https://github.com/facultyai/dash-bootstrap-components/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('39c4b6d21eec05aef97ac874cf2b4abf7940af9188521a095af35dfd2630258f')
 
 build() {
-  cd dash_bootstrap_components-$pkgver
-  python -m build --wheel --no-isolation --skip-dependency-check
+  cd "dash-bootstrap-components-$pkgver"
+  npm install
+  npm run build
+  python -m build --wheel . --outdir "$srcdir" --no-isolation
 }
 
 package() {
-  cd dash_bootstrap_components-$pkgver
-  python -m installer --destdir="$pkgdir" dist/*.whl
+  python -m installer "$srcdir/dash_bootstrap_components-$pkgver-py3-none-any.whl" --destdir="$pkgdir"
+  rm "$pkgdir/usr/lib/python"*/site-packages/pyproject.toml
 }

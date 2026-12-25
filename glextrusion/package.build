@@ -1,0 +1,58 @@
+# Maintainer: adelmonte
+
+pkgbase=glextrusion
+pkgname=(glextrusion glextrusion-doc)
+pkgver=3.1.2
+pkgrel=1
+pkgdesc="Library for extruding shapes in 3D space"
+arch=(x86_64)
+url="http://www.linas.org/gle/"
+license=(Custom)
+depends=(libglvnd-glx libgl glu libx11 libxext libxmu libxt)
+makedepends=(gcc make patch autoconf automake libtool)
+source=("gle-$pkgver.tar.gz::https://github.com/linas/glextrusion/archive/refs/tags/gle-$pkgver.tar.gz")
+b2sums=('5236e002318f47a353ab12a9ec74d49d86e052f27780757122a986c7fb5752e93ded5d8d0d98242a12242dcb0ed678e9846a8c464d18b1bd5d1cac362748c109')
+
+prepare() {
+  cd "glextrusion-gle-$pkgver"
+  autoreconf -fi
+  mkdir -p shared
+}
+
+build() {
+  cd "glextrusion-gle-$pkgver"
+  ./configure --prefix=/usr
+  make
+}
+
+check() {
+  cd "glextrusion-gle-$pkgver"
+  make -k check
+}
+
+package_glextrusion() {
+  license=(Custom GPL)
+  cd "glextrusion-gle-$pkgver"
+  make DESTDIR="$pkgdir/" install
+  ln -sf "$pkgdir/usr/lib/libgle.so" "$pkgdir/usr/lib/libglextrusion.so"
+  install -d "$pkgdir/usr/share/licenses/glextrusion"
+  mv "$pkgdir/usr/share/doc/gle" "$pkgdir/usr/share/doc/glextrusion"
+  mv "$pkgdir/usr/share/doc/glextrusion/COPYING"* "$pkgdir/usr/share/licenses/glextrusion/"
+  rm -rf shared
+  mkdir -p shared
+  mv "$pkgdir/usr/share/doc/glextrusion" shared/doc
+  mv "$pkgdir/usr/share/man" shared/man
+}
+
+package_glextrusion-doc() {
+  pkgdesc="Library for extruding shapes in 3D space (documentation)"
+  license=(Artistic)
+  depends=()
+  cd "glextrusion-gle-$pkgver"
+  rm -rf "$pkgdir/usr/share"
+  install -d "$pkgdir/usr/share/"
+  mv shared/man "$pkgdir/usr/share/"
+  install -d "$pkgdir/usr/share/doc/"
+  mv shared/doc "$pkgdir/usr/share/doc/glextrusion"
+  ln -sf "$pkgdir/usr/share/doc/glextrusion" "$pkgdir/usr/share/doc/gle"
+}

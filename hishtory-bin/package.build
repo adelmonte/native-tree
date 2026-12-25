@@ -1,0 +1,65 @@
+# Maintainer: adelmonte
+
+pkgbase=hishtory-bin
+pkgname=(hishtory-bin hishtory-server-bin hishtory-common-bin)
+pkgver=0.335
+pkgrel=1
+pkgdesc="Your shell history: synced, queryable, and in context"
+arch=(x86_64)
+url="https://hishtory.dev"
+license=(MIT)
+makedepends=(slsa-verifier)
+source=(
+  "hishtory-$pkgver-README.md::https://github.com/ddworken/hishtory/raw/refs/tags/v$pkgver/README.md"
+  "hishtory-$pkgver-LICENSE::https://github.com/ddworken/hishtory/raw/refs/tags/v$pkgver/LICENSE"
+  "hishtory-$pkgver-x86_64::https://github.com/ddworken/hishtory/releases/download/v$pkgver/hishtory-linux-amd64"
+  "hishtory-$pkgver-x86_64.intoto.jsonl::https://github.com/ddworken/hishtory/releases/download/v$pkgver/hishtory-linux-amd64.intoto.jsonl"
+  "hishtory-server-$pkgver-x86_64::https://github.com/ddworken/hishtory/releases/download/v$pkgver/hishtory-server-linux-amd64"
+)
+sha256sums=(
+  '59690a6e21c3373d44bf629b45ff5d595bface5dd23582e183bbbbe1ce45142c'
+  '923a32f4636b55edc26225eed5dc355b76f88ac18b0cfca01d2e2e2666fc3de7'
+  '49a926eecd40f0c0bc5ef5670de191496cf882216b5c53f32e3ebc2e3be2d271'
+  '1d134cfbc74a04d7238b35ebd30831269948cabbcfb3b1660cfed8a818b6f32b'
+  'b7d9579281450c0a4ac6d49783009119b4ede8b1fe0fb5bac38f3cae250e00d0'
+)
+
+prepare() {
+  mkdir -p completions
+  chmod +x "./hishtory-$pkgver-x86_64"
+}
+
+build() {
+  for _sh in bash fish powershell zsh; do
+    "./hishtory-$pkgver-x86_64" completion "$_sh" > "completions/hishtory.$_sh"
+  done
+}
+
+package_hishtory-bin() {
+  depends=("hishtory-common=$pkgver")
+  provides=("hishtory=$pkgver")
+  conflicts=(hishtory)
+  install -Dm755 "hishtory-$pkgver-x86_64" "$pkgdir/usr/bin/hishtory"
+  cd completions
+  install -Dm644 hishtory.bash "$pkgdir/usr/share/bash-completion/completions/hishtory"
+  install -Dm644 hishtory.fish "$pkgdir/usr/share/fish/vendor_completions.d/hishtory.fish"
+  install -Dm644 hishtory.zsh "$pkgdir/usr/share/zsh/site-functions/_hishtory"
+  install -Dm644 hishtory.powershell "$pkgdir/usr/share/powershell/Completions/hishtory.ps1"
+}
+
+package_hishtory-server-bin() {
+  pkgdesc="Your shell history: synced, queryable, and in context (server)"
+  depends=("hishtory-common=$pkgver" glibc)
+  provides=("hishtory-server=$pkgver")
+  conflicts=(hishtory-server)
+  install -Dm755 "hishtory-server-$pkgver-x86_64" "$pkgdir/usr/bin/hishtory-server"
+}
+
+package_hishtory-common-bin() {
+  pkgdesc="Your shell history: synced, queryable, and in context (common files)"
+  arch=(any)
+  provides=("hishtory-common=$pkgver")
+  conflicts=(hishtory-common)
+  install -Dm644 "hishtory-$pkgver-README.md" "$pkgdir/usr/share/doc/hishtory/README.md"
+  install -Dm644 "hishtory-$pkgver-LICENSE" "$pkgdir/usr/share/licenses/hishtory/LICENSE"
+}

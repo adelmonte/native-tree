@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=python-xkbregistry
+pkgver=1.5
+pkgrel=1
+pkgdesc="Python bindings for libxkbregistry using cffi"
+arch=(x86_64)
+url="https://github.com/sde1000/python-xkbregistry"
+license=(MIT)
+depends=(python-cffi libxkbcommon)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/x/xkbregistry/xkbregistry-$pkgver.tar.gz")
+b2sums=('2f66b40f2add187a05b21ad3a69def6c2e85762bf6442dc1cdc21eef1d841d1ef85accf55b71178a1fe8642085627c3297752e464f65207786bf529c64d4283b')
+
+build() {
+  cd "xkbregistry-$pkgver"
+  python xkbregistry/ffi_build.py
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "xkbregistry-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.rst -t "$pkgdir/usr/share/doc/python-xkbregistry/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-xkbregistry/"
+}

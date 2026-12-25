@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=jddesktopentryedit
+pkgver=1.8
+pkgrel=1
+pkgdesc="A graphical program to create and edit desktop entries"
+arch=(any)
+url="https://codeberg.org/JakobDev/jdDesktopEntryEdit"
+license=(GPL-3.0-only)
+depends=(hicolor-icon-theme python-desktop-entry-lib python-pyqt6 python-requests)
+makedepends=(python-build python-installer python-setuptools python-wheel qt6-tools)
+noextract=(jddesktopentryedit-1.8.tar.gz)
+source=("jddesktopentryedit-$pkgver.tar.gz::https://codeberg.org/JakobDev/jdDesktopEntryEdit/archive/$pkgver.tar.gz")
+sha256sums=('b096fa2cea881f994c9e385fa68e6a64e505fa328661a8c05d68b91d9233c686')
+
+prepare() {
+  mkdir -p "jddesktopentryedit-$pkgver"
+  bsdtar xf "jddesktopentryedit-$pkgver.tar.gz" --strip-components 1 -C "jddesktopentryedit-$pkgver"
+}
+
+build() {
+  cd "jddesktopentryedit-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "jddesktopentryedit-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  python install-unix-datafiles.py --prefix "$pkgdir/usr"
+}

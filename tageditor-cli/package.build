@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=tageditor-cli
+pkgver=3.9.12
+pkgrel=1
+pkgdesc="A tag editor with command-line interface supporting MP4/M4A/AAC (iTunes), ID3, Vorbis, Opus, FLAC and Matroska (GUI disabled)"
+arch=(x86_64)
+url="https://github.com/Martchus/tageditor"
+license=(GPL-2.0-or-later)
+depends=(
+  glibc
+  libgcc
+  libstdc++
+  c++utilities
+  tagparser
+  libc++utilities.so
+  libtagparser.so
+)
+makedepends=(cmake ninja)
+provides=(tageditor)
+conflicts=(tageditor)
+source=("tageditor-$pkgver.tar.gz::https://github.com/Martchus/tageditor/archive/v$pkgver.tar.gz")
+sha256sums=('e1db1260b53f60a53a53612ba0fcff4683bcdc7b4feedc7d366ef1b94a2efdaf')
+
+build() {
+  cmake -B build -S "tageditor-$pkgver" -G Ninja -D CMAKE_BUILD_TYPE=Release -D \
+    CMAKE_INSTALL_PREFIX=/usr -D BUILD_SHARED_LIBS=ON -D QT_PACKAGE_PREFIX=Qt6 -D \
+    BUILTIN_TRANSLATIONS=ON -D BUILTIN_TRANSLATIONS_OF_QT=OFF -D WIDGETS_GUI=OFF -D QUICK_GUI=OFF \
+    -D ENABLE_JSON_EXPORT=OFF -D \
+    REFLECTION_GENERATOR_EXECUTABLE:FILEPATH=/usr/bin/reflective_rapidjson_generator
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

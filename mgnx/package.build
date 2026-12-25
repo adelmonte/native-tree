@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=mgnx
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Keyboard-driven system monitor for Linux (Tauri + React)"
+arch=(x86_64)
+url="https://github.com/Svynct/mgnx"
+license=(MIT)
+depends=(webkit2gtk-4.1 gtk3 libappindicator-gtk3)
+makedepends=(rust cargo nodejs npm)
+source=("mgnx-$pkgver.tar.gz::https://github.com/Svynct/mgnx/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('9a956c69f31db5f09613d7b77e5ac05fafd59cf1aa284313ed0dd6e4e0706d9b')
+
+build() {
+  cd "mgnx-$pkgver"
+  npm ci
+  npm run tauri -- build --no-bundle
+}
+
+package() {
+  cd "mgnx-$pkgver"
+  install -Dm755 src-tauri/target/release/mgnx "$pkgdir/usr/bin/mgnx"
+  install -Dm644 mgnx.desktop "$pkgdir/usr/share/applications/mgnx.desktop"
+  install -Dm644 src-tauri/icons/128x128.png "$pkgdir/usr/share/icons/hicolor/128x128/apps/mgnx.png"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/mgnx/LICENSE"
+}

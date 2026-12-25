@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=kodi-addon-jellycon
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="Lightweight Kodi add-on that lets you browse and play media files directly from your Jellyfin server."
+arch=(any)
+url="https://github.com/jellyfin/jellycon"
+license=(GPL-2.0-only)
+depends=(
+  kodi
+  python-kodi_six
+  python-dateutil
+  python-requests
+  python-six
+  python-websocket-client
+)
+makedepends=(unzip python-yaml)
+source=("kodi-addon-jellycon-$pkgver::https://github.com/jellyfin/jellycon/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('3f62d45a9dc651a624b9b1bf6670dfb6b8e6693c85b7cbd55953e73761c79b29')
+
+build() {
+  cd "jellycon-$pkgver"
+  ./build.py --version py3
+}
+
+package() {
+  cd "jellycon-$pkgver"
+  install -d "$pkgdir/usr/share/kodi/addons"
+  unzip plugin.video.jellycon+py3.zip -d "$pkgdir/usr/share/kodi/addons"
+}

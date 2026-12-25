@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=ftpocket
+pkgver=1.2.1
+pkgrel=1
+pkgdesc="A secure FTP, FTPS, and SFTP desktop client"
+arch=(x86_64)
+url="https://github.com/Navid079/ftpocket"
+license=(MIT)
+depends=(gtk3 libnotify nss libxss libxtst xdg-utils at-spi2-core libsecret)
+makedepends=(git nodejs npm python make gcc pkgconf)
+options=('!strip')
+source=("git+https://github.com/Navid079/ftpocket.git#commit=bdbed40ca9e466505cae2f0bc504e28607a0b2ea")
+sha256sums=('SKIP')
+
+prepare() {
+  cd ftpocket
+  npm ci --no-audit --no-fund
+}
+
+build() {
+  cd ftpocket
+  npm run build
+  ./node_modules/.bin/electron-builder --linux dir --x64
+}
+
+package() {
+  cd ftpocket
+  install -d "$pkgdir/opt/FTPocket"
+  cp -a dist/linux-unpacked/. "$pkgdir/opt/FTPocket/"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/FTPocket/ftpocket "$pkgdir/usr/bin/ftpocket"
+  install -Dm644 scripts/arch/ftpocket.desktop "$pkgdir/usr/share/applications/ftpocket.desktop"
+  install -Dm644 build/icon.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/ftpocket.png"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ftpocket/LICENSE"
+}

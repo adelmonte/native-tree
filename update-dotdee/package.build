@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgbase=update-dotdee
+pkgname=(update-dotdee python-update-dotdee)
+pkgver=6.0
+pkgrel=1
+pkgdesc="Generic modular configuration file manager"
+arch=(any)
+url="https://github.com/xolox/python-update-dotdee"
+license=(MIT)
+depends=(
+  python
+  python-coloredlogs
+  python-executor
+  python-humanfriendly
+  python-naturalsort
+  python-property-manager
+  python-six
+)
+makedepends=(python-setuptools)
+source=("https://files.pythonhosted.org/packages/source/u/update-dotdee/update-dotdee-$pkgver.tar.gz")
+sha256sums=('5897da85cc2115dc894aa27c986274b2930c4b56068cd44634fb543eafb88b41')
+
+prepare() {
+  cd "update-dotdee-$pkgver"
+  printf '%s\n' '[easy_install]' 'find_links = file:///dev/null' 'index_url = file:///dev/null' >> setup.cfg
+}
+
+build() {
+  cd "update-dotdee-$pkgver"
+  python setup.py build
+}
+
+package_update-dotdee() {
+  depends=(python-setuptools python-update-dotdee)
+  cd "update-dotdee-$pkgver"
+  python setup.py install --root="$pkgdir/" --optimize=1 --skip-build
+  rm -rf "$pkgdir/usr/lib"
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/update-dotdee/LICENSE.txt"
+}
+
+package_python-update-dotdee() {
+  cd "update-dotdee-$pkgver"
+  python setup.py install --root="$pkgdir/" --optimize=1 --skip-build
+  rm -rf "$pkgdir/usr/bin"
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/python-update-dotdee/LICENSE.txt"
+}

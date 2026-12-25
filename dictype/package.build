@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgbase=dictype
+pkgname=(dictype dictype-fcitx)
+pkgver=0.0.8
+pkgrel=1
+pkgdesc="real-time voice-to-text input on Linux"
+arch=(x86_64)
+url="https://github.com/Xinkai/dictype"
+license=(MIT)
+makedepends=(cargo clang cmake fcitx5 grpc)
+source=("dictype-$pkgver.tar.gz::https://github.com/Xinkai/dictype/archive/refs/tags/$pkgver.tar.gz")
+sha512sums=('9fcc89ed813844c550e3c8701710904944c53db197ff73cc573238777ee43ea9322c2d2040ef23542df1367a9d5cfed76206ceeb6e7a9f96157be93a6d53430b')
+
+prepare() {
+  cd "dictype-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "dictype-$pkgver"
+  cargo build --offline --release --package dictyped
+  cmake -S "$srcdir/dictype-$pkgver" -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang \
+    -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -DBUILD_TESTING=0
+  cmake --build build
+}
+
+package_dictype() {
+  pkgdesc="dictype daemon"
+  depends=('libprotobuf.so=35.0.0-64' 'libgrpc++.so=1.81-64' pulse-native-provider)
+  cd "dictype-$pkgver"
+  install -Dm755 target/release/dictyped "$pkgdir/usr/bin/dictyped"
+}
+
+package_dictype-fcitx() {
+  pkgdesc="dictype integration with fcitx5"
+  depends=('libprotobuf.so=35.0.0-64' 'libgrpc++.so=1.81-64' fcitx5 dictype)
+  cd "dictype-$pkgver"
+  make -C build DESTDIR="$pkgdir" install
+}

@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgbase=yeetfile-bin
+pkgname=(yeetfile-common-bin yeetfile-bin yeetfile-server-bin)
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="A self-hosted service for encrypted file sharing and storage"
+arch=(x86_64)
+url="https://yeetfile.com"
+license=(AGPL-3.0-only)
+source=(
+  "yeetfile-$pkgver-README.md::https://github.com/benbusby/yeetfile/raw/refs/tags/v$pkgver/README.md"
+  "yeetfile-$pkgver-LICENSE::https://github.com/benbusby/yeetfile/raw/refs/tags/v$pkgver/LICENSE"
+  "https://github.com/benbusby/yeetfile/releases/download/v$pkgver/yeetfile_linux_amd64_$pkgver.tar.gz"
+  "https://github.com/benbusby/yeetfile/releases/download/v$pkgver/yeetfile-server_linux_amd64_$pkgver.tar.gz"
+)
+sha256sums=(
+  '5f7e69f60d94449a4fa9c13cdc0c7be3d6aa0b4be6d60faae851723ee38436ad'
+  '8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef'
+  '693f80a3f34749ee700af89174662bbd2d6675c5df2e289df9f4145aecb2c2e7'
+  '9fc2c5b36c5d01e819f15e55e79614b461e6774c013004a567a3f1c8b8ff6020'
+)
+
+package_yeetfile-common-bin() {
+  pkgdesc="A self-hosted service for encrypted file sharing and storage (common files)"
+  arch=(any)
+  provides=("yeetfile-common=$pkgver")
+  conflicts=(yeetfile-common)
+  install -Dm644 "yeetfile-$pkgver-README.md" "$pkgdir/usr/share/doc/yeetfile/README.md"
+  install -Dm644 "yeetfile-$pkgver-LICENSE" "$pkgdir/usr/share/licenses/yeetfile/LICENSE"
+}
+
+package_yeetfile-bin() {
+  pkgdesc="A self-hosted service for encrypted file sharing and storage (CLI)"
+  depends=("yeetfile-common>=$pkgver")
+  provides=("yeetfile=$pkgver")
+  conflicts=(yeetfile)
+  install -Dm755 yeetfile "$pkgdir/usr/bin/yeetfile"
+}
+
+package_yeetfile-server-bin() {
+  pkgdesc="A self-hosted service for encrypted file sharing and storage (server)"
+  depends=("yeetfile-common>=$pkgver")
+  provides=("yeetfile-server=$pkgver")
+  conflicts=(yeetfile-server)
+  install -Dm755 yeetfile-server "$pkgdir/usr/bin/yeetfile-server"
+}

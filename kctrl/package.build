@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=kctrl
+pkgver=0.61.2
+pkgrel=1
+pkgdesc="Continuous delivery and package management for Kubernetes."
+arch=(any)
+url="https://carvel.dev/kapp-controller"
+license=(apache-2.0)
+makedepends=(bash go)
+source=("kctrl-$pkgver::https://github.com/carvel-dev/kapp-controller/archive/v$pkgver.tar.gz")
+sha256sums=('aaa523699651cd733d8ed87d1d7bea39634e003a63e1652ab058fd139adf1cc9')
+
+prepare() {
+  cd "kapp-controller-$pkgver/cli"
+  sed -i "/^VERSION=/c\\VERSION=$pkgver" ./hack/build.sh
+}
+
+build() {
+  cd "kapp-controller-$pkgver/cli"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  sed -i s/CGO_ENABLED=0/CGO_ENABLED=1/ hack/build.sh
+  hack/build.sh "$pkgver"
+}
+
+package() {
+  cd "kapp-controller-$pkgver/cli"
+  install -Dm755 kctrl -t "$pkgdir/usr/bin"
+}

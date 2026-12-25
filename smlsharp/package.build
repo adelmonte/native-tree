@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=smlsharp
+pkgver=4.2.0
+pkgrel=1
+pkgdesc="A new programming language in the Standard ML family"
+arch=(x86_64)
+url="https://smlsharp.github.io/"
+license=(MIT)
+depends=(gmp 'massivethreads=1.02' 'llvm>=7.1')
+makedepends=(chrpath)
+options=(libtool staticlibs)
+source=("https://github.com/smlsharp/smlsharp/releases/download/v$pkgver/smlsharp-$pkgver.tar.gz")
+sha256sums=('931fb54762c30ab018c804e669d696522cfabafe0a6f85cadefecee1eff710b7')
+
+prepare() {
+  cd "smlsharp-$pkgver"
+  ./configure --prefix=/usr
+}
+
+build() {
+  cd "smlsharp-$pkgver"
+  make
+}
+
+package() {
+  cd "smlsharp-$pkgver"
+  chrpath -d src/compiler/smlsharp
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/smlsharp/LICENSE"
+  install -Dm644 src/smlnj/LICENSE "$pkgdir/usr/share/licenses/smlsharp/SMLNJ_LICENSE"
+}

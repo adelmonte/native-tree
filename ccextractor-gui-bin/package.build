@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=ccextractor-gui-bin
+pkgver=0.7.1
+pkgrel=1
+pkgdesc="CCExtractor flutter GUI (binary)."
+arch=(x86_64)
+url="https://ccextractor.org/public/general/flutter_gui/"
+license=(MIT)
+depends=(gtk3 ccextractor)
+conflicts=(ccextractor-gui)
+source=(
+  "https://github.com/CCExtractor/ccextractorfluttergui/releases/download/v$pkgver/linux.zip"
+  "ccextractor-gui.desktop"
+)
+sha512sums=(
+  '3b3bae454bd53fac1fed2b2d16b4c37f618b8594c6a56d9246b9228d5945f3804790a44cef3e5b66a1971612a5d48001e74af56f19dd641ca3b68493f463b110'
+  'd3dff4352f35aa89640498dbac53c9dcc058251dd912f1598571efe5eb95fdcb30eea365d515f8bb94f706bacbca489d79beba3bdddc74a0689a5f0545638fd3'
+)
+
+package() {
+  install -d "$pkgdir/opt/ccextractor-gui-bin"
+  cp -ra "$srcdir/"{data,lib,ccxgui} "$pkgdir/opt/ccextractor-gui-bin"
+  chmod a+rx "$pkgdir/opt/ccextractor-gui-bin/ccxgui"
+  rm "$pkgdir/opt/ccextractor-gui-bin/data/flutter_assets/assets/ccextractor"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/ccextractor-gui-bin/ccxgui "$pkgdir/usr/bin/ccxgui"
+  install -d "$pkgdir/usr/share/pixmaps"
+  ln -s /opt/ccextractor-gui-bin/data/flutter_assets/assets/ccx.svg "$pkgdir/usr/share/pixmaps/ccx.svg"
+  install -d "$pkgdir/usr/share/applications"
+  install -Dm644 ccextractor-gui.desktop -t "$pkgdir/usr/share/applications/"
+}

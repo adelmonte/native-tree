@@ -1,0 +1,68 @@
+# Maintainer: adelmonte
+
+pkgbase=grpc-api-gateway
+pkgname=(grpc-api-gateway-common protoc-gen-grpc-api-gateway protoc-gen-openapiv3)
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Flexible and fast gRPC to HTTP and OpenAPI interface"
+arch=(x86_64)
+url="https://meshapi.github.io/grpc-api-gateway/"
+license=(GPL-3.0-only)
+makedepends=(go)
+source=("grpc-api-gateway-$pkgver.tar.gz::https://github.com/meshapi/grpc-api-gateway/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('b23075cfa625b8b2906f6e367b30f957b043fe9c78b8cf81db8a27316d92ab6f')
+
+prepare() {
+  cd "grpc-api-gateway-$pkgver/codegen"
+  go mod download -x
+  chmod -R ug+Xwr "$srcdir/go-mod-cache"
+  mkdir -p build
+}
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "$srcdir/grpc-api-gateway-$pkgver/codegen"
+  for _module in protoc-gen-grpc-api-gateway protoc-gen-openapiv3; do
+    go build -v -o "build/$_module" "./cmd/$_module"
+  done
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "grpc-api-gateway-$pkgver/codegen"
+  go test ./...
+}
+
+package_grpc-api-gateway-common() {
+  pkgdesc="Flexible and fast gRPC to HTTP and OpenAPI interface (common files)"
+  arch=(any)
+  cd "grpc-api-gateway-$pkgver"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/grpc-api-gateway/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/grpc-api-gateway/LICENSE"
+}
+
+package_protoc-gen-grpc-api-gateway() {
+  depends=("grpc-api-gateway-common=$pkgver" glibc protobuf)
+  cd "grpc-api-gateway-$pkgver/codegen"
+  install -Dm755 build/protoc-gen-grpc-api-gateway "$pkgdir/usr/bin/protoc-gen-grpc-api-gateway"
+  install -d "$pkgdir/usr/share/doc" "$pkgdir/usr/share/licenses"
+  ln -sf /usr/share/doc/grpc-api-gateway "$pkgdir/usr/share/doc/protoc-gen-grpc-api-gateway"
+  ln -sf /usr/share/licenses/grpc-api-gateway "$pkgdir/usr/share/licenses/protoc-gen-grpc-api-gateway"
+}
+
+package_protoc-gen-openapiv3() {
+  depends=("grpc-api-gateway-common=$pkgver" glibc protobuf)
+  cd "grpc-api-gateway-$pkgver/codegen"
+  install -Dm755 build/protoc-gen-openapiv3 "$pkgdir/usr/bin/protoc-gen-openapiv3"
+  install -d "$pkgdir/usr/share/doc" "$pkgdir/usr/share/licenses"
+  ln -sf /usr/share/doc/grpc-api-gateway "$pkgdir/usr/share/doc/protoc-gen-openapiv3"
+  ln -sf /usr/share/licenses/grpc-api-gateway "$pkgdir/usr/share/licenses/protoc-gen-openapiv3"
+}

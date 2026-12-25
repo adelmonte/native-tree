@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgname=fortunate
+pkgver=1.1.5
+pkgrel=1
+pkgdesc="A fortune-mod powered motivational app that delivers uplifting quotes and thoughtful messages."
+arch=(x86_64)
+url="http://github.com/zquestz/fortunate"
+license=(MIT)
+depends=(libglvnd-glx fortune-mod)
+makedepends=(
+  make
+  go
+  gcc
+  pkgconf
+  libglvnd
+  libx11
+  libxcursor
+  libxrandr
+  libxinerama
+  libxi
+  libxxf86vm
+  libxkbcommon
+  wayland
+)
+source=("https://github.com/zquestz/fortunate/archive/v$pkgver.tar.gz")
+sha256sums=('7faf4b0192cee1d918704a926411a04a6f8d506ea6fbb17107464207ecbd55d5')
+
+build() {
+  mkdir -p "$srcdir/go/src/github.com/zquestz"
+  export GOBIN="$srcdir/go/bin"
+  mv "fortunate-$pkgver" "$srcdir/go/src/github.com/zquestz/fortunate"
+  cd "$srcdir/go/src/github.com/zquestz/fortunate"
+  make
+}
+
+package() {
+  export GOBIN="$srcdir/go/bin"
+  cd go/src/github.com/zquestz/fortunate
+  PREFIX="$pkgdir/usr" make install
+  install -Dm644 fortunes/appreciation "$pkgdir/usr/share/fortune/appreciation"
+  install -Dm644 fortunes/appreciation.dat "$pkgdir/usr/share/fortune/appreciation.dat"
+  install -Dm644 fortunes/inspiration "$pkgdir/usr/share/fortune/inspiration"
+  install -Dm644 fortunes/inspiration.dat "$pkgdir/usr/share/fortune/inspiration.dat"
+  install -Dm644 fortunes/motivation "$pkgdir/usr/share/fortune/motivation"
+  install -Dm644 fortunes/motivation.dat "$pkgdir/usr/share/fortune/motivation.dat"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/fortunate/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/fortunate/README.md"
+}

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=muro
+pkgver=0.2.5
+pkgrel=1
+pkgdesc="Wallpaper with blurred or averaged background for any background tool"
+arch=(x86_64)
+url="https://codeberg.org/dimus/muro"
+license=(MIT)
+makedepends=(go just)
+source=("https://codeberg.org/dimus/muro/archive/v$pkgver.tar.gz")
+sha256sums=('cc751247ff3a415599cbda78c370c618d11f14363d1fe73e083a4816281aa45d')
+
+prepare() {
+  cd muro
+  mkdir -p build/
+}
+
+build() {
+  cd muro
+  just build-release
+}
+
+check() {
+  cd muro
+  just test
+}
+
+package() {
+  install -Dm644 "$srcdir/muro/LICENSE" "$pkgdir/usr/share/licenses/muro"
+  install -Dm755 "$srcdir/muro/bin/muro" "$pkgdir/usr/bin/muro"
+}

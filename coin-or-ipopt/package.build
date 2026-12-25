@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=coin-or-ipopt
+pkgver=3.14.20
+pkgrel=1
+pkgdesc="Interior Point OPTimizer"
+arch=(x86_64)
+url="https://github.com/coin-or/Ipopt"
+license=(EPL)
+choices=('java: Java in it')
+depends=(lapack coin-or-asl coin-or-coinmumps $(pick java java-environment))
+source=("https://github.com/coin-or/Ipopt/archive/releases/$pkgver.tar.gz")
+sha256sums=('43bddd6fa793b1694aa94d6129fe3e4a8d452d97a84ef5f2ff721c8047c75605')
+
+build() {
+  mkdir -p build
+  pushd build > /dev/null
+  "$srcdir/Ipopt-releases-$pkgver/./configure" --prefix=/usr --without-hsl $(pick java --enable-java --disable-java)
+  make
+}
+
+check() {
+  cd build
+  make test
+}
+
+package() {
+  cd build
+  PKG_CONFIG_LIBDIR="$pkgdir/usr/lib/pkgconfig/" make DESTDIR="$pkgdir" install
+  install -d "$pkgdir/usr/include/coin"
+  install -Dm644 "$pkgdir/usr/include/coin-or/"* -t "$pkgdir/usr/include/coin"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=garak
+pkgver=1.5.0
+pkgrel=1
+pkgdesc="GTK4 MPRIS popup widget for Waybar"
+arch=(x86_64)
+url="https://github.com/bityoungjae/garak"
+license=(MIT)
+depends=(gjs gtk4 gtk4-layer-shell playerctl)
+makedepends=(nodejs npm)
+source=("garak-$pkgver.tar.gz::https://github.com/bityoungjae/garak/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('5dd437b0c19569afaa672f35c1c5f0a6e07e04178ef7e93a7023486da5d01601')
+
+build() {
+  cd "garak-$pkgver"
+  npm install
+  npm run build
+}
+
+package() {
+  cd "garak-$pkgver"
+  install -Dm755 bin/garak "$pkgdir/usr/bin/garak"
+  install -Dm644 dist/main.js "$pkgdir/usr/lib/garak/main.js"
+  sed -i 's|$SCRIPT_DIR/../dist/main.js|/usr/lib/garak/main.js|' "$pkgdir/usr/bin/garak"
+  install -Dm644 config.example.json "$pkgdir/usr/share/doc/garak/config.example.json"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/garak/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/garak/README.md"
+}

@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgbase=vtracer
+pkgname=(vtracer python-vtracer)
+pkgver=0.6.15
+pkgrel=1
+pkgdesc="Convert PNG to SVG"
+arch=(x86_64)
+url="https://github.com/visioncortex/vtracer"
+license=(MIT)
+makedepends=(rust python-build python-installer python-maturin)
+source=("vtracer-$pkgver.tar.gz::https://github.com/visioncortex/vtracer/archive/$pkgver.tar.gz")
+sha256sums=('2ad16823ca897de2f3c12e104845ecdf2c018bdf871ebb7c07e63dbfd4a2ffa9')
+
+prepare() {
+  cd "vtracer-$pkgver"
+  cargo fetch --target host-tuple
+}
+
+build() {
+  cd "vtracer-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+  cd cmdapp
+  python -m build --wheel --no-isolation
+}
+
+package_vtracer() {
+  depends=(libgcc)
+  cd "vtracer-$pkgver"
+  install -Dm755 target/release/vtracer "$pkgdir/usr/bin/vtracer"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/vtracer/LICENSE"
+}
+
+package_python-vtracer() {
+  export CARGO_TARGET_DIR=target
+  pkgdesc="Python bindings for vtracer"
+  depends=(python)
+  cd "vtracer-$pkgver/cmdapp"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-vtracer/LICENSE"
+}

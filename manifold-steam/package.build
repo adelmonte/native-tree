@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=manifold-steam
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="Bulk-manage Steam launch options and Proton compatibility"
+arch=(x86_64)
+url="https://github.com/yasen-pavlov/manifold"
+license=(MIT)
+depends=(webkit2gtk-4.1 gtk3 libayatana-appindicator)
+makedepends=(rust cargo nodejs npm)
+source=("manifold-steam-$pkgver.tar.gz::https://github.com/yasen-pavlov/manifold/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('452465f711f05c28cf546e9a6fff802f69cf68420bba312743649ca8a0a916dd')
+
+build() {
+  cd "manifold-$pkgver"
+  npm ci
+  node_modules/.bin/tauri build --no-bundle
+}
+
+package() {
+  cd "manifold-$pkgver"
+  install -Dm755 src-tauri/target/release/manifold "$pkgdir/usr/bin/manifold"
+  install -d "$pkgdir/usr/share/applications"
+  printf '%s\n' '[Desktop Entry]' Type=Application Name=Manifold \
+    'Comment=Bulk-manage Steam launch options and Proton compatibility' Exec=manifold \
+    Icon=manifold Terminal=false 'Categories=Utility;' \
+    'Keywords=Steam;Proton;Launch;Compatibility;Gaming;' StartupWMClass=manifold > \
+    "$pkgdir/usr/share/applications/manifold.desktop"
+  install -Dm644 src-tauri/icons/32x32.png "$pkgdir/usr/share/icons/hicolor/32x32/apps/manifold.png"
+  install -Dm644 src-tauri/icons/128x128.png "$pkgdir/usr/share/icons/hicolor/128x128/apps/manifold.png"
+  install -Dm644 public/manifold.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/manifold.svg"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/manifold-steam/LICENSE"
+}

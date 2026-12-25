@@ -9,6 +9,7 @@ url="https://jsonnet.org"
 license=(Apache)
 choices=('man: its manual pages')
 depends=(gcc-libs nlohmann-json)
+checkdepends=(python)
 makedepends=($(pick man scdoc))
 source=("jsonnet-$pkgver.tar.gz::https://github.com/google/jsonnet/archive/v$pkgver.tar.gz")
 sha512sums=('5f076f741b131bc920d316d2857e58fa9797e8d010104660a07db066cbb1c459c7fcc29f2c5f3e5165ff41c2cc1b57a253dfc4d94bd0127500f00d34ea4d5577')
@@ -21,6 +22,13 @@ build() {
     $(pick man -DBUILD_MAN_PAGES=ON -DBUILD_MAN_PAGES=OFF) -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -Wno-dev -DCMAKE_INSTALL_PREFIX=/usr \
     ..
   cmake --build .
+}
+
+check() {
+  cd "jsonnet-$pkgver"
+  export JSONNETFMT_BIN="$PWD/build/jsonnetfmt"
+  bash test_suite/run_fmt_tests.sh
+  bash test_suite/run_fmt_idempotence_tests.sh
 }
 
 package() {

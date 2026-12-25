@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=youtube-tv-desktop-app
+pkgver=1.1.2
+pkgrel=1
+pkgdesc="Youtube for TV Desktop app"
+arch=(x86_64)
+url="https://github.com/etylermoss/youtube-tv-desktop"
+license=(GPL3)
+depends=(electron)
+makedepends=(nodejs npm)
+source=(
+  "https://github.com/etylermoss/youtube-tv-desktop/archive/v$pkgver.tar.gz"
+  "youtube-tv-desktop-app.desktop"
+)
+sha256sums=(
+  '8ccb4972fac3f54ee60b5eae8d202db7f9d1f323db32faf8c233bb6d371e2a5e'
+  'f471d415ccee50ef6c8544bf7e1f94bed44ce235c9dbb5f7a1ef93b3baf04eed'
+)
+
+build() {
+  cd "youtube-tv-desktop-$pkgver"
+  npm install
+  npm run build-prod
+  sed -i '1s;^;#!/usr/bin/env electron\n;' build/index.js
+}
+
+package() {
+  install -Dm755 "$srcdir/youtube-tv-desktop-$pkgver/build/index.js" "$pkgdir/usr/bin/youtube-tv-desktop-app"
+  install -Dm644 "$srcdir/youtube-tv-desktop-$pkgver/build/preload.js" \
+    "$pkgdir/usr/share/youtube-tv-desktop-app/preload.js"
+  install -Dm644 "$srcdir/youtube-tv-desktop-$pkgver/youtube-512x512.png" \
+    "$pkgdir/usr/share/pixmaps/youtube-tv-desktop-app.png"
+  install -Dm644 youtube-tv-desktop-app.desktop \
+    "$pkgdir/usr/share/applications/youtube-tv-desktop-app.desktop"
+}

@@ -1,0 +1,195 @@
+# Maintainer: adelmonte
+
+pkgbase=coreboot-utils
+pkgname=(
+  acpidump-all
+  amdfwtool
+  autoport
+  cbfstool
+  cbmem
+  ectool
+  ifdtool
+  intelmetool
+  inteltool
+  intelvbttool
+  me_cleaner
+  msrtool
+  nvramtool
+  pmh7tool
+  superiotool
+)
+pkgver=26.09
+pkgrel=1
+pkgdesc="Tools and utilities to work with coreboot firmware"
+arch=(x86_64)
+url="https://www.coreboot.org"
+license=(GPL-2.0-only)
+depends=(acpica dmidecode glibc pciutils python zlib)
+makedepends=(go)
+source=(
+  "https://coreboot.org/releases/coreboot-$pkgver.tar.xz"
+  "https://coreboot.org/releases/coreboot-$pkgver.tar.xz.sig"
+)
+sha256sums=('cd980020c811627fe816eee933de15723681c9bcf370f7a680c41f0663c207da' 'SKIP')
+validpgpkeys=(
+  'C75AAA4E5C9DB017C1DC6EDBDB1B0EC29202D874'
+  '574CE6F6855CFDEB7D368E9D19796C2B3E4F7DF7'
+)
+
+prepare() {
+  cd "coreboot-$pkgver"
+  for program in cbmem ectool intelmetool inteltool nvramtool pmh7tool superiotool; do
+    sed -i s/sbin/bin/g "util/$program/Makefile"
+  done
+  sed -i s/sbin/bin/g util/msrtool/Makefile.in
+  go mod download -modcacherw
+}
+
+build() {
+  cd "coreboot-$pkgver"
+  make -C util/amdfwtool
+  pushd util/autoport > /dev/null
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -v ./...
+  popd > /dev/null
+  make -C util/cbfstool
+  make -C util/cbmem
+  make -C util/ectool
+  make -C util/ifdtool
+  make -C util/intelmetool "CFLAGS+=-I $srcdir/coreboot-$pkgver/src/commonlib/bsd/include"
+  make -C util/inteltool
+  make -C util/intelvbttool
+  pushd util/msrtool > /dev/null
+  VERSION="$pkgver" ./configure
+  make
+  popd > /dev/null
+  make -C util/nvramtool
+  make -C util/pmh7tool
+  make -C util/superiotool
+}
+
+package_acpidump-all() {
+  pkgdesc="Walk through all ACPI tables with their addresses"
+  depends=(acpica bash)
+  cd "coreboot-$pkgver"
+  install -Dm755 util/acpi/acpidump-all -t "$pkgdir/usr/bin/"
+}
+
+package_amdfwtool() {
+  pkgdesc="Create AMD firmware combination"
+  depends=(glibc)
+  cd "coreboot-$pkgver"
+  install -Dm755 util/amdfwtool/{amdfwtool,amdfwread} -t "$pkgdir/usr/bin/"
+}
+
+package_autoport() {
+  pkgdesc="Automated porting coreboot to Sandy Bridge/Ivy Bridge platforms"
+  depends=(acpica dmidecode ectool glibc inteltool pciutils superiotool)
+  cd "coreboot-$pkgver"
+  install -Dm755 util/autoport/autoport -t "$pkgdir/usr/bin/"
+  install -Dm644 util/autoport/readme.md -t "$pkgdir/usr/share/doc/autoport/"
+}
+
+package_cbfstool() {
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  pkgdesc="Management utility for CBFS formatted ROM images"
+  depends=(glibc)
+  optdepends=(qemu-system-x86)
+  cd "coreboot-$pkgver"
+  make -C util/cbfstool PREFIX=/usr DESTDIR="$pkgdir" install
+  install -Dm644 util/cbfstool/EXAMPLE -t "$pkgdir/usr/share/doc/cbfstool/"
+}
+
+package_cbmem() {
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  pkgdesc="coreboot console log reader"
+  depends=(glibc)
+  cd "coreboot-$pkgver"
+  make -C util/cbmem PREFIX=/usr DESTDIR="$pkgdir" install
+}
+
+package_ectool() {
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  pkgdesc="Dump the RAM of a laptop's Embedded/Environmental Controller (EC)"
+  depends=(glibc)
+  cd "coreboot-$pkgver"
+  make -C util/ectool PREFIX=/usr DESTDIR="$pkgdir" install
+}
+
+package_ifdtool() {
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  pkgdesc="Extract and dump Intel Firmware Descriptor information"
+  depends=(glibc pciutils zlib)
+  cd "coreboot-$pkgver"
+  make -C util/ifdtool PREFIX=/usr DESTDIR="$pkgdir" install
+}
+
+package_intelmetool() {
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  pkgdesc="Dump interesting things about Management Engine"
+  depends=(glibc pciutils zlib)
+  cd "coreboot-$pkgver"
+  make -C util/intelmetool PREFIX=/usr DESTDIR="$pkgdir" install
+}
+
+package_inteltool() {
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  pkgdesc="Provides information about Intel CPU/chipset hardware configuration"
+  depends=(glibc pciutils zlib)
+  cd "coreboot-$pkgver"
+  make -C util/inteltool PREFIX=/usr DESTDIR="$pkgdir" install
+}
+
+package_intelvbttool() {
+  pkgdesc="Parse VBT from VGA BIOS"
+  depends=(glibc)
+  cd "coreboot-$pkgver"
+  install -Dm755 util/intelvbttool/intelvbttool -t "$pkgdir/usr/bin/"
+}
+
+package_me_cleaner() {
+  pkgdesc="Tool for partial deblobbing of Intel ME/TXE firmware images"
+  depends=(python)
+  cd "coreboot-$pkgver"
+  install -Dm755 util/me_cleaner/me_cleaner.py "$pkgdir/usr/bin/me_cleaner"
+  install -Dm644 util/me_cleaner/man/me_cleaner.1 -t "$pkgdir/usr/share/man/man1/"
+  install -Dm644 util/me_cleaner/README.md -t "$pkgdir/usr/share/doc/me_cleaner/"
+}
+
+package_msrtool() {
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  pkgdesc="Dump chipset-specific MSR registers"
+  depends=(glibc pciutils zlib)
+  cd "coreboot-$pkgver"
+  make -C util/msrtool PREFIX=/usr DESTDIR="$pkgdir" install
+  install -Dm644 util/msrtool/README -t "$pkgdir/usr/share/doc/msrtool/"
+}
+
+package_nvramtool() {
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  pkgdesc="Read and write coreboot parameters and display information from the coreboot table in CMOS/NVRAM"
+  depends=(glibc)
+  cd "coreboot-$pkgver"
+  make -C util/nvramtool PREFIX=/usr DESTDIR="$pkgdir" install
+}
+
+package_pmh7tool() {
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  pkgdesc="Dumps, reads and writes PMH7 registers on Lenovo ThinkPads"
+  depends=(glibc)
+  cd "coreboot-$pkgver"
+  make -C util/pmh7tool PREFIX=/usr DESTDIR="$pkgdir" install
+}
+
+package_superiotool() {
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  pkgdesc="User-space utility to detect Super I/O of a mainboard and provide detailed information about the register contents of the Super I/O"
+  depends=(glibc pciutils zlib)
+  cd "coreboot-$pkgver"
+  make -C util/superiotool PREFIX=/usr DESTDIR="$pkgdir" install
+  install -Dm644 util/superiotool/README -t "$pkgdir/usr/share/doc/superiotool/"
+}

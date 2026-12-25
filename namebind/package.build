@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=namebind
+pkgver=0.36.1
+pkgrel=1
+pkgdesc="Per-app network namespaces; reach host services by name, not port number"
+arch=(any)
+url="https://git.disroot.org/0zitro-public/namebind"
+license=(Elastic-2.0)
+depends=(
+  python
+  python-typer
+  python-kdl-py
+  python-pydantic
+  python-pydantic-settings
+  podman
+  nftables
+  passt
+  sudo
+)
+makedepends=(python-build python-installer python-poetry-core python-wheel git)
+checkdepends=(python-pytest python-hypothesis)
+optdepends=(
+  'dnsmasq: resolve <svc>.<app>.<domain> names by watching /var/lib/namebind/hosts.d'
+  'docker: join Docker containers to the fabric via the libnetwork driver (namebind-docker.service)'
+  'iptables-nft: kernel host egress (egress "host" via="kernel") -- reads the FORWARD policy, inserts the DOCKER-USER accept'
+  'iputils: arping for the managed-egress external-ip duplicate-address check (best-effort)'
+)
+source=("namebind::git+https://git.disroot.org/0zitro-public/namebind.git?signed#tag=v$pkgver")
+sha256sums=('1ef298804e5978a28868e94dde7ca1121ffd9d9e698b23fdc501bad0009af608')
+validpgpkeys=('E627ACE54546B9DA33F31C47EA82A8B4E968D242')
+
+build() {
+  cd namebind
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd namebind
+  python -m pytest
+}
+
+package() {
+  cd namebind
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  bash scripts/install-assets.sh --destdir "$pkgdir"
+  install -Dm644 LICENCE.md "$pkgdir/usr/share/licenses/namebind/LICENCE.md"
+}

@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=cudatext-qt5-bin
+pkgver=1.242.1.5
+pkgrel=1
+pkgdesc="Cross-platform text editor, written in Lazarus. Qt5 edition."
+arch=(x86_64)
+url="https://cudatext.github.io"
+license=(MPL2)
+depends=(qt5pas python)
+makedepends=(gendesk)
+provides=(cudatext)
+conflicts=(cudatext)
+options=('!strip')
+source=("https://sourceforge.net/projects/cudatext/files/release/$pkgver/cudatext-linux-qt5-amd64-$pkgver.tar.xz")
+sha256sums=('cf4828b36bda6206d45f422e89430cb822e7b2ac1eccb4ad33cb34002201c791')
+
+prepare() {
+  gendesk -f -n --pkgname cudatext --name CudaText --pkgdesc \
+    'Cross-platform text editor, written in Lazarus. Qt5 edition.' --categories Development --icon \
+    cudatext-512 --exec cudatext --mimetypes text/plain
+}
+
+package() {
+  install -Dm755 "$srcdir/cudatext/cudatext" "$pkgdir/usr/bin/cudatext"
+  install -Dm644 "$srcdir/cudatext.desktop" "$pkgdir/usr/share/applications/cudatext.desktop"
+  install -Dm644 "$srcdir/cudatext/cudatext-512.png" \
+    "$pkgdir/usr/share/icons/hicolor/512x512/apps/cudatext-512.png"
+  install -d "$pkgdir/usr/share/cudatext"
+  chmod 755 "$pkgdir/usr/share/cudatext"
+  cp -r "$srcdir/cudatext/data" "$pkgdir/usr/share/cudatext/"
+  cp -r "$srcdir/cudatext/py" "$pkgdir/usr/share/cudatext/"
+  cp -r "$srcdir/cudatext/settings_default" "$pkgdir/usr/share/cudatext/"
+}

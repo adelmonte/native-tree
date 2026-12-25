@@ -1,0 +1,91 @@
+# Maintainer: adelmonte
+
+pkgname=openscap
+pkgver=1.4.6
+pkgrel=1
+pkgdesc='Open Source Security Compliance Solution'
+arch=(x86_64)
+url='https://www.open-scap.org/'
+license=('LGPL-2.1-or-later')
+depends=(
+	'acl'
+	'bash'
+	'bzip2'
+	'curl'
+	'dbus'
+	'glibc'
+	'libcap'
+	'libgcrypt'
+	'libgcc'
+	'libxml2'
+	'libxslt'
+	'libyaml'
+	'pcre2'
+	'perl'
+	'python'
+	'util-linux-libs'
+	'xmlsec'
+)
+makedepends=(
+	'cmake'
+	'openssl'
+	'swig'
+)
+checkdepends=(
+	'inetutils'
+	'perl-xml-parser'
+	'perl-xml-xpath'
+	'procps-ng'
+)
+optdepends=(
+	'libguestfs: oscap-vm utility for scanning virtual machines'
+	'openssh: oscap-ssh utility for scanning remote hosts'
+	'podman: oscap-podman utility for scanning containers'
+	'python-docker: oscap-docker utility for scanning containers'
+	'python-requests: oscap-docker utility for scanning containers'
+	'rpm-tools: scap-as-rpm utility for creating RPM packages'
+)
+provides=('libopenscap.so' 'libopenscap_sce.so')
+source=(
+	"https://github.com/OpenSCAP/openscap/releases/download/$pkgver/$pkgname-$pkgver.tar.gz"
+	'expand-ipv6-with-inet_pton.patch'
+	'CVE-2026-122056.patch'
+)
+sha512sums=('4f4008ab6505bc4f4a68d2c15611062f3c41762f5dd37a02fcf1f37a5415776c0d52b4f32b3289adb4b22d8f82a8921fc59362a3cd130905fb70cd68dea96325'
+            '0f22dccca37e63f038fca80e598f5d3c7513b48aa702e7eaf5cf514ef698b2993e0ab71db44164f1dc561b96840f48abcb576d54667cf835982d3664dc7025de'
+            '758913dced3ca901b508e193a6f2ad5dcf876030c04e66697c33d197286c0a42de6f777f00091ca37a0b15c0dfce958dec9529060f62df6398a881184908ce69')
+
+prepare() {
+	# https://github.com/OpenSCAP/openscap/pull/2473
+	patch -d "$pkgname-$pkgver" -Np1 < expand-ipv6-with-inet_pton.patch
+	# https://github.com/OpenSCAP/openscap/security/advisories/GHSA-5h6x-q65w-wxvf
+	patch -d "$pkgname-$pkgver" -Np1 < CVE-2026-122056.patch
+	sed -i 's|:/usr/local/bin$|:/usr/local/bin:/usr/bin/vendor_perl|' \
+		"$pkgname-$pkgver/tests/test_common.sh.in"
+	# bash rejects the zero-padded minutes 08 and 09 as invalid octal
+	sed -i 's/(($first_min-$second_min))/((10#$first_min-10#$second_min))/' \
+		"$pkgname-$pkgver/tests/API/XCCDF/unittests/test_remediate_simple.sh"
+}
+
+build() {
+	cmake -S "$pkgname-$pkgver" -B build \
+		-DCMAKE_BUILD_TYPE=None \
+		-DCMAKE_DISABLE_FIND_PACKAGE_RPM=ON \
+		-DCMAKE_DISABLE_FIND_PACKAGE_SELinux=ON \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib \
+		-Wno-dev
+	cmake --build build
+}
+
+check() {
+	# test_object_component_type expects PASS_MIN_DAYS in the host's
+	# /etc/login.defs, which shadow >= 4.20 no longer sets
+	# https://github.com/OpenSCAP/openscap/issues/1033
+	ctest --test-dir build --output-on-failure -j"$(nproc)" --timeout 600 \
+		-E '^API/OVAL/unittests/test_object_component_type\.sh$'
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --install build
+}

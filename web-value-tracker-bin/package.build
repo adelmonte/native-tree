@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=web-value-tracker-bin
+pkgver=1.0.2
+pkgrel=1
+pkgdesc="Track any value on the web and get notified when it changes. Example: product prices on eBay, Amazon etc.(Prebuilt version)"
+arch=(x86_64)
+url="https://github.com/Ashu999/web-value-tracker"
+license=(MIT Apache-2.0)
+makedepends=(gendesk)
+provides=('web-value-tracker=1.0.2')
+conflicts=(web-value-tracker)
+options=('!strip')
+source=(
+  "LICENSE-MIT-$pkgver::https://raw.githubusercontent.com/Ashu999/web-value-tracker/v$pkgver/LICENSE-MIT"
+  "web-value-tracker-$pkgver.png::https://raw.githubusercontent.com/Ashu999/web-value-tracker/v$pkgver/assets/icon-1024.png"
+  "web-value-tracker-$pkgver-x86_64::https://github.com/Ashu999/web-value-tracker/releases/download/v$pkgver/web_value_tracker-x86_64-unknown-linux-gnu"
+)
+sha256sums=(
+  '23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3'
+  '87c993335fd0b0bf16a276627d205ebd703c2a9a762035973cef8032cd4df6e3'
+  'aa6f2d21004924f5b789a2c357f03e14d5860cdfbaf7f6e0b6dd0d1cc9f92935'
+)
+
+prepare() {
+  gendesk -q -f -n --pkgname=web-value-tracker --categories=Utility '--name=Web Value Tracker' \
+    --exec=web-value-tracker
+}
+
+package() {
+  install -Dm755 "$srcdir/web-value-tracker-$pkgver-x86_64" "$pkgdir/usr/bin/web-value-tracker"
+  install -Dm644 "$srcdir/web-value-tracker-$pkgver.png" "$pkgdir/usr/share/pixmaps/web-value-tracker.png"
+  install -Dm644 "$srcdir/web-value-tracker.desktop" -t "$pkgdir/usr/share/applications"
+  install -Dm644 "$srcdir/LICENSE-MIT-$pkgver" "$pkgdir/usr/share/licenses/web-value-tracker-bin/LICENSE-MIT"
+}

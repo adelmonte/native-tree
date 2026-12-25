@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=charm++-openmpi
+pkgver=8.0.0
+pkgrel=1
+pkgdesc="Adaptive Message Passing Interface, OpenMPI backend"
+arch=(x86_64)
+url="https://charmplusplus.org"
+license=(Apache-2.0)
+depends=(openmpi)
+makedepends=(gcc-fortran)
+source=("charm-$pkgver.tar.gz::https://github.com/UIUC-PPL/charm/archive/v$pkgver.tar.gz")
+sha512sums=('e05ce57bf9bea0bd7b5e0a5b692ee881d384eb50dca42a3be3df81d33fea130287b28921ac6a24fdef90d6b99fbdcd2cc879d1679ec4b514b7833cb74d39f998')
+
+build() {
+  cd "charm-$pkgver"
+  ./buildold charm++ mpi-linux-x86_64 --with-production
+}
+
+package() {
+  cd "charm-$pkgver"
+  make -C tmp install DESTDIR="$pkgdir/opt/charm++-openmpi"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/charm++-openmpi"
+}

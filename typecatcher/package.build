@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=typecatcher
+pkgver=0.4
+pkgrel=1
+pkgdesc="Download Google webfonts for off-line use"
+arch=(any)
+url="https://github.com/andrewsomething/typecatcher"
+license=(GPL-3.0-only)
+depends=(gtk3 python python-gobject webkit2gtk yelp)
+makedepends=(
+  python-build
+  python-installer
+  python-wheel
+  python-distutils-extra
+  python-setuptools
+)
+source=("https://github.com/andrewsomething/typecatcher/archive/$pkgver/typecatcher-$pkgver.tar.gz")
+sha256sums=('8b7b78bac166c64f12de1314e5aea2791cb5628ca27447eb29efc408c50c36e7')
+
+prepare() {
+  cd "typecatcher-$pkgver"
+  rm -rf apport etc
+  sed -i -e /sys.exit/d setup.py
+}
+
+build() {
+  cd "typecatcher-$pkgver"
+  python -m build -wn
+}
+
+package() {
+  cd "typecatcher-$pkgver"
+  python -m installer -d "$pkgdir" dist/*.whl
+  install -Dm644 AUTHORS -t "$pkgdir/usr/share/doc/typecatcher/"
+  install -d "$pkgdir/usr/share/locale"
+  cp -r build/mo/* "$pkgdir/usr/share/locale"
+  install -d "$pkgdir/usr/share/help/C/typecatcher"
+  cp -r help/C/* "$pkgdir/usr/share/help/C/typecatcher/"
+  install -Dm644 build/share/applications/typecatcher.desktop -t "$pkgdir/usr/share/applications/"
+}

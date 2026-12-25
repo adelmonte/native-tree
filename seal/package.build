@@ -24,6 +24,15 @@ build() {
   cargo build --frozen --release --all-features
 }
 
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "seal-$pkgver"
+  mkdir -p seal
+  mv -t seal './!(seal)' .luaurc .seal .vscode
+  cd seal
+  ./target/release/seal ./tests/run.luau
+}
+
 package() {
   cd "seal-$pkgver/seal"
   install -Dm755 target/release/seal -t "$pkgdir/usr/bin/"

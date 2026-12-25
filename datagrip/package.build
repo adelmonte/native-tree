@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgbase=datagrip
+pkgname=(datagrip datagrip-jre)
+pkgver=2026.3.2
+pkgrel=1
+pkgdesc="Smart SQL Editor and Advanced Database Client Packed Together for Optimum Productivity"
+arch=(any)
+url="https://www.jetbrains.com/datagrip/"
+license=(custom:jetbrains)
+depends=(glib2)
+conflicts=(0xdbe 0xdbe-eap)
+options=('!strip')
+source=(
+  "https://download.jetbrains.com/datagrip/datagrip-$pkgver.tar.gz"
+  "jetbrains-datagrip.desktop"
+)
+b2sums=(
+  'e600c434dfb2dbb9e4affb98b8cbaab6f7dea5e254d0eda5cfa6b15aabe257ac02dde2a644c6e3e682295c033111f5c62571df33d78609610860953b5b69b21b'
+  '417610b5679d2c3309f82d0756521626ca08f98db4bfbbc4f16a5e6168b8927ae3cf4e22354a08801ec70f1a6b1d8f928a9b5de7e86977ba30099274f1115b0a'
+)
+
+package_datagrip() {
+  optdepends=(
+    'datagrip-jre: JetBrains custom Java Runtime (Recommended)'
+    'java-runtime: JRE - Required if datagrip-jre is not installed'
+  )
+  install -d "$pkgdir/opt/"
+  install -d "$pkgdir/usr/bin/"
+  install -d "$pkgdir/usr/share/applications/"
+  install -d "$pkgdir/usr/share/pixmaps/"
+  cp -a "$srcdir/DataGrip-$pkgver/" "$pkgdir/opt/datagrip"
+  rm -rf "$pkgdir/opt/datagrip/jbr"
+  ln -s /opt/datagrip/bin/datagrip "$pkgdir/usr/bin/datagrip"
+  install -Dm644 "$srcdir/jetbrains-datagrip.desktop" -t "$pkgdir/usr/share/applications/"
+  install -Dm644 "$pkgdir/opt/datagrip/bin/datagrip.svg" "$pkgdir/usr/share/pixmaps/datagrip.svg"
+}
+
+package_datagrip-jre() {
+  pkgdesc="JBR (JetBrains Runtime) for DataGrip - a patched JRE"
+  url="https://github.com/JetBrains/JetBrainsRuntime"
+  install -d "$pkgdir/opt/datagrip"
+  cp -a "$srcdir/DataGrip-$pkgver/jbr" "$pkgdir/opt/datagrip"
+}

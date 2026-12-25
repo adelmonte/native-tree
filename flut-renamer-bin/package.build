@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=flut-renamer-bin
+pkgver=v1.6.2
+pkgrel=1
+pkgdesc="A GUI application written in Flutter (using GTK on Linux), it helps users batch renaming their files in multiple ways, including inserting text, inserting file metadata and Exif data, replacing text, deleting text, rearranging, transliterating characters."
+arch=(x86_64)
+url="https://github.com/sun-jiao/flut-renamer"
+license=(GPL3)
+depends=(gtk3)
+provides=('flut-renamer=v1.6.2')
+conflicts=(flut-renamer)
+source=("https://github.com/sun-jiao/flut-renamer/releases/download/$pkgver/flut-renamer-linux.tar.gz")
+sha256sums=('75179049e0a61cda23c67e82c80dc435638dcabb653af451a8c41c1f1e1f135f')
+
+package() {
+  install -d "$pkgdir/opt/flut-renamer" "$pkgdir/usr/bin/" "$pkgdir/usr/share/pixmaps/" \
+    "$pkgdir/usr/share/applications/"
+  rm flut-renamer-linux.tar.gz
+  cp -rdp --no-preserve=ownership . "$pkgdir/opt/flut-renamer/"
+  cp data/flutter_assets/assets/desktop.png "$pkgdir/usr/share/pixmaps/flut-renamer.png"
+  gendesk -f -n --pkgname flut-renamer --pkgdesc \
+    'A GUI application written in Flutter (using GTK on Linux), it helps users batch renaming their files in multiple ways, including inserting text, inserting file metadata and Exif data, replacing text, deleting text, rearranging, transliterating characters.' \
+    --name 'Flut Renamer' --categories Utility --exec 'flut-renamer %u' --icon \
+    /usr/share/pixmaps/flut-renamer.png
+  cp flut-renamer.desktop "$pkgdir/usr/share/applications/flut-renamer.desktop"
+  ln -s /opt/flut-renamer/flut-renamer "$pkgdir/usr/bin/flut-renamer"
+}

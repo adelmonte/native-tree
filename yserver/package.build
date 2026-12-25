@@ -1,0 +1,58 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=yserver
+pkgver=1.10.0
+pkgrel=1
+pkgdesc="A modern X11 server written from scratch in Rust (DRM/KMS + Vulkan)"
+arch=(x86_64)
+url="https://github.com/joske/yserver"
+license=(MIT)
+depends=(
+  libglvnd-glx
+  libgcc
+  glibc
+  libxshmfence
+  libxkbcommon
+  libinput
+  systemd-libs
+  fontconfig
+  freetype2
+  vulkan-icd-loader
+  xorg-xauth
+  xkeyboard-config
+  mesa
+)
+makedepends=(cargo gcc just shaderc pkgconf scdoc)
+optdepends=(
+  'vulkan-driver: required Vulkan implementation for your GPU'
+  'xorg-fonts-misc: core X11 bitmap fonts for legacy clients'
+  'lightdm: graphical login (see the example drop-in in /usr/share/doc)'
+)
+options=('!lto')
+source=("yserver-$pkgver.tar.gz::https://github.com/joske/yserver/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('b7487d696b8f9607f00c3a968bc203087d26fc28e7931d5ef52d05614158d87a')
+
+prepare() {
+  cd "yserver-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "yserver-$pkgver"
+  export CARGO_TARGET_DIR=target
+  export CARGO_INCREMENTAL=0
+  export YSERVER_GIT_COMMIT="v$pkgver"
+  cargo build --offline --locked --release --bin yserver
+  PREFIX=/usr just man
+}
+
+package() {
+  export CARGO_TARGET_DIR=target
+  export CARGO_INCREMENTAL=0
+  export YSERVER_GIT_COMMIT="v$pkgver"
+  cd "yserver-$pkgver"
+  DESTDIR="$pkgdir" PREFIX=/usr just install
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/yserver/LICENSE"
+  rm -f "$pkgdir/usr/share/doc/yserver/LICENSE"
+}

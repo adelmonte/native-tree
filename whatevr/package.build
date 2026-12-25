@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=whatevr
+pkgver=0.9.1
+pkgrel=1
+pkgdesc="Native WhatsApp client for Linux (whatevrd daemon + whattui terminal frontend)"
+arch=(x86_64)
+url="https://github.com/codelif/whatevr"
+license=(BSD-3-Clause)
+depends=(glibc libjpeg-turbo)
+makedepends=(go gcc just python)
+optdepends=('ffmpeg: video posters and voice note waveforms')
+provides=(whatevrd whattui)
+conflicts=(whatevr-git whatevr-bin)
+source=("whatevr-$pkgver.tar.gz::https://github.com/codelif/whatevr/releases/download/v$pkgver/whatevr-$pkgver.tar.gz")
+sha256sums=('474c68807e30ea4fc72d832e13357124a69ac13d31f19cbccc075f9dfee737df')
+
+build() {
+  cd "whatevr-$pkgver"
+  just build-release
+}
+
+package() {
+  cd "whatevr-$pkgver"
+  just install /usr "$pkgdir"
+  install -Dm644 "$srcdir/whatevr-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/whatevr/LICENSE"
+  install -d "$pkgdir/usr/share/bash-completion/completions" \
+    "$pkgdir/usr/share/zsh/site-functions" "$pkgdir/usr/share/fish/vendor_completions.d"
+  "$pkgdir/usr/bin/whatevrd" completion bash > "$pkgdir/usr/share/bash-completion/completions/whatevrd"
+  "$pkgdir/usr/bin/whatevrd" completion zsh > "$pkgdir/usr/share/zsh/site-functions/_whatevrd"
+  "$pkgdir/usr/bin/whatevrd" completion fish > "$pkgdir/usr/share/fish/vendor_completions.d/whatevrd.fish"
+}

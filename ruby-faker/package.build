@@ -9,6 +9,17 @@ url="https://github.com/faker-ruby/faker"
 license=(MIT)
 depends=(ruby ruby-i18n)
 makedepends=(ruby-rdoc ruby-irb rubygems)
+checkdepends=(
+  rubocop
+  ruby-bundler
+  ruby-minitest
+  ruby-pry
+  ruby-rake
+  ruby-simplecov
+  ruby-test-unit
+  ruby-timecop
+  ruby-yard
+)
 options=('!emptydirs')
 source=("https://github.com/faker-ruby/faker/archive/v$pkgver/faker-$pkgver.tar.gz")
 sha256sums=('271f31186a26b09bc64ab1731b6af7cf1798b795efe1e09ebfed3d47646aff9d')
@@ -30,6 +41,11 @@ build() {
     '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
   find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
     gem_make.out \) -delete
+}
+
+check() {
+  cd "faker-$pkgver"
+  GEM_HOME="tmp_install/$(gem env gemdir)" rake test
 }
 
 package() {

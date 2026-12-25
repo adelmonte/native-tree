@@ -9,6 +9,7 @@ url="https://capistranorb.com"
 license=(MIT)
 depends=(ruby ruby-airbrussh ruby-i18n ruby-rake ruby-sshkit)
 makedepends=(ruby-rdoc rubygems)
+checkdepends=(ruby-bundler ruby-cucumber ruby-mocha ruby-rspec)
 options=('!emptydirs')
 source=("https://github.com/capistrano/capistrano/archive/v$pkgver/capistrano-$pkgver.tar.gz")
 sha256sums=('1e944f031094f130851bfa3e3a9dcf86921840e5fa107b12aefce199976d279b')
@@ -32,6 +33,11 @@ build() {
     '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
   find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
     gem_make.out \) -delete
+}
+
+check() {
+  cd "capistrano-$pkgver"
+  GEM_HOME="tmp_install/$(gem env gemdir)" rake spec
 }
 
 package() {

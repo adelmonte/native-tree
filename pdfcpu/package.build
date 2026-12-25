@@ -26,6 +26,16 @@ build() {
   go build -buildvcs=false
 }
 
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "pdfcpu-$pkgver"
+  ./coverage.sh
+}
+
 package() {
   cd "pdfcpu-$pkgver/cmd/pdfcpu"
   install -Dm755 pdfcpu "$pkgdir/usr/bin/pdfcpu"

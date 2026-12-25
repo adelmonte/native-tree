@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=only-refs-bin
+pkgver=0.0.4
+pkgrel=1
+pkgdesc="Organize all of your refences, notes, bookmarks and more ... 🌃"
+arch=(x86_64)
+url="https://github.com/Fantasy-programming/Onlyrefs"
+license=(MIT)
+depends=(gtk3 gdk-pixbuf2 webkit2gtk)
+provides=('only-refs=0.0.4')
+conflicts=(only-refs)
+source=("only-refs-${pkgver}.deb::https://github.com/Fantasy-programming/Onlyrefs/releases/download/v${pkgver}/only-refs_${pkgver}_amd64.deb")
+sha256sums=('aef808afcef0c02fbee751797940a85e4464fdc5c61087f789000e42a0cd4de2')
+
+build() {
+  bsdtar -xf "$srcdir/data."*
+  sed 's|Name=only-refs|Name=OnlyRefs|g;s|Categories=|Categories=Utility;|g' -i \
+    "$srcdir/usr/share/applications/only-refs.desktop"
+}
+
+package() {
+  install -Dm755 "$srcdir/usr/bin/only-refs" -t "$pkgdir/usr/bin"
+  for _icons in 32x32 128x128 256x256@2; do
+    install -Dm644 "$srcdir/usr/share/icons/hicolor/$_icons/apps/only-refs.png" -t \
+      "$pkgdir/usr/share/icons/hicolor/$_icons/apps"
+  done
+  install -Dm644 "$srcdir/usr/share/applications/only-refs.desktop" -t "$pkgdir/usr/share/applications"
+}

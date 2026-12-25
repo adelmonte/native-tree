@@ -9,6 +9,7 @@ url="https://github.com/rgrove/sanitize"
 license=(MIT)
 depends=(ruby ruby-crass ruby-nokogiri)
 makedepends=(rubygems ruby-rdoc)
+checkdepends=(ruby-bundler ruby-minitest ruby-rake)
 options=('!emptydirs')
 source=("https://github.com/rgrove/sanitize/archive/v$pkgver/sanitize-$pkgver.tar.gz")
 sha256sums=('144206266f2516c2de7c015253117b479ce6c52c1e830b145c58a39a3bd8b973')
@@ -30,6 +31,11 @@ build() {
     '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
   find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
     gem_make.out \) -delete
+}
+
+check() {
+  cd "sanitize-$pkgver"
+  GEM_HOME="tmp_install/$(gem env gemdir)" rake
 }
 
 package() {

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=hexo-cli
+pkgver=4.3.2
+pkgrel=1
+pkgdesc="Command line interface for Hexo"
+arch=(any)
+url="https://www.npmjs.com/package/hexo-cli"
+license=(MIT)
+depends=(nodejs)
+makedepends=(npm)
+optdepends=(
+  'git: initialize and deploy websites'
+  'npm: initialize websites, install plugins'
+  'pnpm: npm alternative'
+  'yarn: npm alternative'
+  'rsync: deploy websites'
+)
+conflicts=(nodejs-hexo nodejs-hexo-cli)
+noextract=(hexo-cli-4.3.2.tgz)
+source=("https://registry.npmjs.org/hexo-cli/-/hexo-cli-$pkgver.tgz")
+sha256sums=('c52c27f5847579e6e57086681951c4ac9922445316c5a6ad03a8415b0846faf6')
+
+package() {
+  npm install --global "$srcdir/hexo-cli-$pkgver.tgz" --prefix "$pkgdir/usr" --cache "$srcdir/npm-cache"
+  tar --extract --file="$srcdir/hexo-cli-$pkgver.tgz" package/LICENSE
+  install -Dm644 package/LICENSE "$pkgdir/usr/share/licenses/hexo-cli/LICENSE"
+  find "$pkgdir/usr" -type d -exec chmod 755 {} +
+}

@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=openanime
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="Unofficial OpenAnime Linux client - Compiled from source (WebGPU/Vulkan support)"
+arch=(x86_64)
+url="https://github.com/tuanapi/OpenAnime-Linux"
+license=(MIT)
+depends=(libglvnd-glx gtk3 nss libxss alsa-lib libxtst libxkbfile libxkbcommon libcups mesa)
+makedepends=(nodejs npm git)
+conflicts=(openanime-bin)
+source=("git+https://github.com/tuanapi/OpenAnime-Linux.git#commit=dd7301d5c1d44e85fec463d013c92ed52ef18ced")
+sha256sums=('SKIP')
+
+build() {
+  cd OpenAnime-Linux
+  npm ci
+  npm run dist -- --linux --dir
+}
+
+package() {
+  cd OpenAnime-Linux
+  install -d "$pkgdir/opt/openanime"
+  cp -r dist/linux-unpacked/* "$pkgdir/opt/openanime/"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/openanime/openanime "$pkgdir/usr/bin/openanime"
+  install -Dm644 icon512.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/openanime.png"
+  install -d "$pkgdir/usr/share/applications"
+  printf '%s\n' '[Desktop Entry]' Version=1.0 Type=Application Name=OpenAnime \
+    'Comment=WebGPU destekli anime izleme uygulaması' 'Exec=openanime %u' Icon=openanime \
+    Terminal=false 'Categories=AudioVideo;Video;Player;' StartupWMClass=openanime \
+    PrefersNonDefaultGPU=true > "$pkgdir/usr/share/applications/openanime.desktop"
+}

@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=stringsext
+pkgver=2.3.4
+pkgrel=1
+pkgdesc="Find multi-byte-encoded strings in binary data"
+arch=(x86_64)
+url="https://blog.getreu.net/projects/stringsext/"
+license=(Apache MIT)
+depends=(gcc-libs)
+makedepends=(cargo git pandoc rust)
+source=("git+https://gitlab.com/getreu/stringsext.git#commit=1d7efab7414290a89c62c0b0ecc5d6df31343599")
+sha256sums=('SKIP')
+
+prepare() {
+  cd stringsext
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd stringsext
+  cargo build --offline --release --locked
+  pushd doc > /dev/null
+  sed -i '/docbook52pdf/d;/md2docbook2html/d' make--{index,stringsext--manpage}
+  ./make--all
+}
+
+check() {
+  cd stringsext
+  cargo test --offline --release --locked
+}
+
+package() {
+  cd stringsext
+  install -Dm755 target/release/stringsext -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE* -t "$pkgdir/usr/share/licenses/stringsext/"
+  install -Dm644 doc/build/man/man1/* -t "$pkgdir/usr/share/man/man1/"
+}

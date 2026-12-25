@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=natron-bin
+pkgver=2.5.0
+pkgrel=1
+pkgdesc="Node-graph video compositor"
+arch=(x86_64)
+url="https://natrongithub.github.io"
+license=(GPL2)
+depends=(glu hicolor-icon-theme libxcrypt-compat)
+makedepends=(gendesk imagemagick)
+provides=(natron)
+conflicts=(natron)
+options=('!strip')
+noextract=(natron-2.5.0.tar.xz)
+source=("natron-$pkgver.tar.xz::https://github.com/NatronGitHub/Natron/releases/download/v$pkgver/Natron-$pkgver-Linux-x86_64-no-installer.tar.xz")
+sha512sums=('36901047652f3c96ed6c9266b3744a5fedfb24423cf52e3cc9860b2b26e210c50bada86f25598d8d889514b4ef25f33cfb8c947353b658eb6dda48a631f91379')
+
+prepare() {
+  gendesk -f -n --pkgname=natron '--pkgdesc=Node-graph video compositor' --name=Natron \
+    '--comment=Node-graph video compositor' --exec=Natron --icon=natron --categories=Graphics \
+    --mimetypes=application/x-natron
+  printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' \
+    '<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">' \
+    '  <mime-type type="application/x-natron">' '    <comment>Natron Project File</comment>' \
+    '    <icon name="natron"/>' '    <glob-deleteall/>' '    <glob pattern="*.ntp"/>' \
+    '  </mime-type>' '</mime-info>' > x-natron.xml
+}
+
+package() {
+  install -Dm644 natron.desktop -t "$pkgdir/usr/share/applications"
+  install -Dm644 x-natron.xml -t "$pkgdir/usr/share/mime/application"
+  install -d "$pkgdir/"{opt/natron,usr/bin}
+  tar -xvf "natron-$pkgver.tar.xz" --strip-components=1 -C "$pkgdir/opt/natron"
+  ln -sf /opt/natron/Natron -t "$pkgdir/usr/bin"
+  for i in 16 22 24 32 48 64 96 128 256; do
+    convert "$pkgdir/opt/natron/Resources/pixmaps/natronIcon256_linux.png" -resize "${i}x$i" \
+      "$srcdir/icon_app$i.png"
+    install -Dm644 "$srcdir/icon_app$i.png" "$pkgdir/usr/share/icons/hicolor/${i}x$i/apps/natron.png"
+  done
+  for i in 16 22 24 32 48 64 96 128 256; do
+    convert "$pkgdir/opt/natron/Resources/pixmaps/natronProjectIcon_linux.png" -resize "${i}x$i" \
+      "$srcdir/icon_mime$i.png"
+    install -Dm644 "$srcdir/icon_mime$i.png" "$pkgdir/usr/share/icons/hicolor/${i}x$i/mimetypes/natron.png"
+  done
+}

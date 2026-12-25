@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=python-trame
+pkgver=4.0.0
+pkgrel=1
+pkgdesc="Framework to build applications in plain Python"
+arch=(any)
+url="https://github.com/Kitware/trame"
+license=(Apache-2.0)
+depends=(
+  python-trame-server
+  python-trame-client
+  python-trame-common
+  python-wslink
+  python-yaml
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=('python-pywebview: for app support' 'jupyterlab: for jupyter support')
+source=("trame-$pkgver.tar.gz::https://github.com/Kitware/trame/archive/v$pkgver.tar.gz")
+sha512sums=('0c58ca9470333f7552681e4ac72a5ac754a593ff75be4c8ecfed1e0ca10619c3d0323ed6ed3648826f7dd39ccb4dd5a1b8499d031ddc0f1c1835b389a0554cb5')
+
+prepare() {
+  sed -i 's/^include/#include/' "trame-$pkgver/MANIFEST.in"
+}
+
+build() {
+  cd "trame-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "trame-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -d "$pkgdir/usr/share/doc/python-trame"
+  mv examples "$pkgdir/usr/share/doc/python-trame"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-trame"
+  rm "$pkgdir$(python -c 'import site; print(site.getsitepackages()[0])')/trame/__init__.py"
+  rm "$pkgdir$(python -c 'import site; print(site.getsitepackages()[0])')/trame/modules/__init__.py"
+  rm "$pkgdir$(python -c 'import site; print(site.getsitepackages()[0])')/trame/ui/__init__.py"
+  rm "$pkgdir$(python -c 'import site; print(site.getsitepackages()[0])')/trame/widgets/__init__.py"
+}

@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=opensearch-alerting-plugin
+pkgver=3.10.1.0
+pkgrel=1
+_opensearchver=3.10.1
+_jdkver=21
+pkgdesc="OpenSearch Alerting Plugin"
+arch=(x86_64)
+url="https://opensearch.org/docs/latest/observing-your-data/alerting/index/"
+license=('Apache-2.0')
+depends=("opensearch=${_opensearchver}" "opensearch-notifications-plugin")
+makedepends=("java-environment-openjdk=${_jdkver}" 'unzip')
+source=(
+  "${pkgname}-${pkgver}.tar.gz::https://github.com/opensearch-project/alerting/archive/${pkgver}.tar.gz"
+)
+sha256sums=('c0c18d4c32eef052a38f77a3dd8a71934a05d51aa928385e6c91d9ecee6ee718')
+
+build() {
+  cd "alerting-${pkgver}"
+  export JAVA_HOME="/usr/lib/jvm/java-${_jdkver}-openjdk"
+  export PATH="/usr/lib/jvm/java-${_jdkver}-openjdk/bin:$PATH"
+  export GRADLE_OPTS="-Dbuild.snapshot=false -Dopensearch.version=${_opensearchver}"
+  # alertingBwcCluster and integTest (Reaper) requires JDK 14
+  ./gradlew assemble
+}
+
+package() {
+  install -dm755 "${pkgdir}/usr/share/opensearch/plugins/opensearch-alerting"
+  cd "${pkgdir}/usr/share/opensearch/plugins/opensearch-alerting"
+  unzip "${srcdir}/alerting-${pkgver}/alerting/build/distributions/opensearch-alerting-${pkgver}.zip"
+
+  install -Dm644 "${srcdir}/alerting-${pkgver}/LICENSE.txt" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE.txt"
+}

@@ -7,12 +7,25 @@ pkgdesc="Wrappers to C++ linear algebra libraries"
 arch=(any)
 url="https://github.com/kthohr/BaseMatrixOps"
 license=(Apache-2.0)
+checkdepends=(armadillo eigen)
 optdepends=(
   'armadillo: supported linear algebra library'
   'eigen: supported linear algebra library'
 )
 source=("BaseMatrixOps-9e5beec15d803f0429dadae5e9218ef907271383.tar.gz::https://github.com/kthohr/BaseMatrixOps/archive/9e5beec15d803f0429dadae5e9218ef907271383.tar.gz")
 sha256sums=('974f3f89e9c93ebfb54f5f680323b880c248e1d9a9c505213ee4fa951202f108')
+
+check() {
+  cd BaseMatrixOps-9e5beec15d803f0429dadae5e9218ef907271383
+  cp -a tests tests-arma
+  cp -a tests tests-eigen
+  cd "$srcdir/BaseMatrixOps-9e5beec15d803f0429dadae5e9218ef907271383/tests-arma"
+  make BMO_ENABLE_ARMA_WRAPPERS=y ARMA_INCLUDE_PATH=/usr/include BMO_CXX_STD=-std=c++14
+  ./run_tests
+  cd "$srcdir/BaseMatrixOps-9e5beec15d803f0429dadae5e9218ef907271383/tests-eigen"
+  make BMO_ENABLE_EIGEN_WRAPPERS=y EIGEN_INCLUDE_PATH=/usr/include/eigen3
+  ./run_tests
+}
 
 package() {
   cd BaseMatrixOps-9e5beec15d803f0429dadae5e9218ef907271383

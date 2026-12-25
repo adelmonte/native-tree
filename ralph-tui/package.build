@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=ralph-tui
+pkgver=0.12.0
+pkgrel=1
+pkgdesc="AI Agent Loop Orchestrator - terminal UI for automating task completion with AI coding agents"
+arch=(any)
+url="https://github.com/subsy/ralph-tui"
+license=(MIT)
+depends=(bun)
+optdepends=('beads-git: AI memory and context management for enhanced agent workflows')
+noextract=(ralph-tui-0.12.0.tgz)
+source=("https://registry.npmjs.org/ralph-tui/-/ralph-tui-$pkgver.tgz")
+sha256sums=('efe8cfef5308c0b71969117f7c453c681c474046c3694b208539617842646130')
+
+prepare() {
+  mkdir -p "ralph-tui-$pkgver"
+  bsdtar -xf "ralph-tui-$pkgver.tgz" -C "ralph-tui-$pkgver" --strip-components=1
+}
+
+build() {
+  cd "ralph-tui-$pkgver"
+  bun install --production
+}
+
+package() {
+  cd "ralph-tui-$pkgver"
+  install -d "$pkgdir/usr/lib/ralph-tui"
+  cp -r . "$pkgdir/usr/lib/ralph-tui"
+  install -d "$pkgdir/usr/bin"
+  printf '%s\n' '#!/bin/sh' 'exec bun run /usr/lib/ralph-tui/dist/cli.js "$@"' > "$pkgdir/usr/bin/ralph-tui"
+  chmod 755 "$pkgdir/usr/bin/ralph-tui"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ralph-tui/LICENSE"
+}

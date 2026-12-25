@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=wooting-bg-service
+pkgver=0.5.1
+pkgrel=1
+pkgdesc="Wooting Background Service for Wootility"
+arch=(x86_64)
+url="https://wooting.io/wootility"
+license=(unknown)
+depends=(glibc fuse2 hicolor-icon-theme zlib)
+options=('!strip')
+noextract=(wooting-bg-service-0.5.1.AppImage)
+source=("wooting-bg-service-$pkgver.AppImage::https://api.wooting.io/public/bg-service/download-installer?target=linux&version=$pkgver")
+sha256sums=('8b0858b2f7e52837c8d912e2c51990a084a00bf1feaa972dda0ed29313bb4f89')
+
+prepare() {
+  cp "wooting-bg-service-$pkgver.AppImage" "wooting-bg-service-$pkgver.AppImage.copy"
+  chmod +x "wooting-bg-service-$pkgver.AppImage.copy"
+  "./wooting-bg-service-$pkgver.AppImage.copy" --appimage-extract usr/share/applications
+  "./wooting-bg-service-$pkgver.AppImage.copy" --appimage-extract usr/share/icons
+  rm "wooting-bg-service-$pkgver.AppImage.copy"
+}
+
+build() {
+  sed -i -E 's|Exec=AppRun|Exec=env DESKTOPINTEGRATION=false /usr/bin/wooting-bg-service|' \
+    'squashfs-root/usr/share/applications/Wooting Background Service.desktop'
+  echo 'Categories=Utility;' >> 'squashfs-root/usr/share/applications/Wooting Background Service.desktop'
+  chmod -R a-x+rX squashfs-root/usr
+}
+
+package() {
+  install -Dm755 "wooting-bg-service-$pkgver.AppImage" -t "$pkgdir/opt/wooting-bg-service"
+  install -d "$pkgdir/usr/bin/"
+  ln -s "/opt/wooting-bg-service/wooting-bg-service-$pkgver.AppImage" "$pkgdir/usr/bin/wooting-bg-service"
+  install -Dm644 'squashfs-root/usr/share/applications/Wooting Background Service.desktop' -t \
+    "$pkgdir/usr/share/applications"
+  install -d "$pkgdir/usr/share/"
+  cp -a squashfs-root/usr/share/icons "$pkgdir/usr/share/"
+}

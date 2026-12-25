@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=openpgp-card-tools
+pkgver=0.11.17
+pkgrel=1
+pkgdesc="CLI tool to inspect, manage and use OpenPGP cards"
+arch=(x86_64)
+url="https://codeberg.org/openpgp-card/openpgp-card-tools"
+license=('Apache-2.0 OR MIT')
+depends=(
+  ccid
+  glibc
+  libgcc
+)
+makedepends=(
+  cargo
+  pcsclite
+)
+source=($pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz)
+sha512sums=('f9c4be8d5920898a06e91b0bb305bfed552bf15f08a21cc1b5ada4a294518c00ec4b7e154dcdb7581a58258ffa2d0163a9233fa07e8a2cf824cdb7ece30d05ad')
+b2sums=('cd5170d2666500b75bf23a1b2332f4c2bfd1c6c7618315e4547354cd326642ac85377b27f1ec18d575e5c43e3da589ed2eb38f69475d06f8c6388891abe3b347')
+
+prepare() {
+  cd $pkgname
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd $pkgname
+  cargo build --frozen --release
+  OCT_MANPAGE_OUTPUT_DIR="$PWD/../man/" cargo run
+  OCT_COMPLETION_OUTPUT_DIR="$PWD/../completion/" cargo run
+}
+
+package() {
+  depends+=(
+    pcsclite libpcsclite.so
+  )
+
+  cd $pkgname
+  install -vDm 755 target/release/oct -t "$pkgdir/usr/bin/"
+  install -vDm 644 {scripting,README}.md -t "$pkgdir/usr/share/doc/$pkgname/"
+  install -vDm 644 LICENSES/MIT.txt -t "$pkgdir/usr/share/licenses/$pkgname/"
+  install -vDm 644 ../man/*.1 -t "$pkgdir/usr/share/man/man1/"
+  install -vDm 644 ../completion/oct.bash "$pkgdir/usr/share/bash-completion/completions/oct"
+  install -vDm 644 ../completion/_oct -t "$pkgdir/usr/share/zsh/site-functions/"
+  install -vDm 644 ../completion/oct.fish -t "$pkgdir/usr/share/fish/vendor_completions.d/"
+}

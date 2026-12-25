@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgbase=mimic-bpf
+pkgname=(mimic-bpf mimic-bpf-dkms)
+pkgver=0.7.1
+pkgrel=1
+pkgdesc="eBPF UDP -> TCP obfuscator"
+arch=(x86_64)
+url="https://github.com/hack3ric/mimic"
+license=(GPL-2.0-only)
+makedepends=(git clang bpf ruby-ronn-ng libbpf libffi libxdp)
+source=("mimic-$pkgver.tar.gz::https://github.com/hack3ric/mimic/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('814bf87e6905586217329ff495f7549523b7cbd619c0aafc71f534e09848a5494d5e2ca60538f9a206442099b111ed0c3d7d4c15ce224a57fbd37c7a9de8d496')
+
+prepare() {
+  cd "mimic-$pkgver"
+  sed install/mimic@.service.in -e 's|@@MIMIC_EXEC@@|/usr/bin/mimic|' -e \
+    's|@@MIMIC_CONFIG_PATH@@|/etc/mimic|' -e 's|@@MIMIC_RUNTIME_DIR@@|mimic|' > \
+    install/mimic@.service
+  sed kmod/dkms.conf.in -e 's|@@EXTRA_OPTS@@||' > kmod/dkms.conf
+}
+
+build() {
+  cd "mimic-$pkgver"
+  make MODE= build-cli generate-manpage
+}
+
+package_mimic-bpf() {
+  depends=(glibc libgcc libbpf libffi "mimic-bpf-modules=$pkgver")
+  optdepends=('libxdp: Load multiple XDP programs on one network interface')
+  install -Dm755 "$srcdir/mimic-$pkgver/out/mimic" "$pkgdir/usr/bin/mimic"
+  install -Dm644 "$srcdir/mimic-$pkgver/out/mimic.1.gz" "$pkgdir/usr/share/man/man1/mimic.1.gz"
+  install -Dm644 "$srcdir/mimic-$pkgver/install/eth0.conf" "$pkgdir/etc/mimic/eth0.conf"
+  install -Dm644 "$srcdir/mimic-$pkgver/install/mimic.sysusers" "$pkgdir/usr/lib/sysusers.d/mimic.conf"
+}
+
+package_mimic-bpf-dkms() {
+  pkgdesc="eBPF UDP -> TCP obfuscator - DKMS module"
+  arch=(any)
+  depends=(dkms)
+  provides=("mimic-bpf-modules=$pkgver")
+  conflicts=("mimic-bpf-modules=$pkgver")
+  install -d "$pkgdir/usr/src/mimic-$pkgver"
+  cp -r "$srcdir/mimic-$pkgver/kmod/"* "$pkgdir/usr/src/mimic-$pkgver/"
+}

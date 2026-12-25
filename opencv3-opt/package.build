@@ -1,0 +1,101 @@
+# Maintainer: adelmonte
+
+pkgbase=opencv3-opt
+pkgname=(opencv3-opt opencv3-opt-samples)
+pkgver=3.4.20
+pkgrel=1
+pkgdesc="Open Source Computer Vision Library (Legacy Version & /opt directory version)"
+arch=(x86_64)
+url="http://opencv.org/"
+license=(BSD)
+choices=('+opengl: draw with OpenGL')
+depends=(
+  intel-tbb
+  openexr
+  gst-plugins-base
+  libdc1394
+  cblas
+  lapack
+  libgphoto2
+  jasper
+  ffmpeg4.4
+)
+makedepends=(
+  cmake
+  double-conversion
+  eigen
+  $(pick opengl glew)
+  gtk3
+  hdf5
+  lapacke
+  mesa
+  openmpi
+  python-numpy
+  python-setuptools
+  vtk
+)
+optdepends=(
+  'opencv-samples: samples'
+  'gtk3: for the HighGUI module'
+  'vtk: for the viz module'
+  'hdf5: support for HDF5 format'
+  'opencl-icd-loader: For coding with OpenCL'
+  'python-numpy: Python interface'
+)
+source=(
+  "opencv-$pkgver.tar.gz::https://github.com/opencv/opencv/archive/$pkgver.zip"
+  "opencv_contrib-$pkgver.tar.gz::https://github.com/opencv/opencv_contrib/archive/$pkgver.tar.gz"
+)
+sha256sums=(
+  '82098bd221d18aa75a01b0ee91eca146c5868107306709721257330da54f0074'
+  'b0bb3fa7ae4ac00926b83d4d95c6500c2f7af542f8ec78d0f01b2961a690d5dc'
+)
+
+prepare() {
+  mkdir -p build
+}
+
+build() {
+  cd build
+  cmake -D OPENGL_gl_LIBRARY=/usr/lib/libOpenGL.so "../opencv-$pkgver" -DWITH_OPENCL=ON $(pick opengl -DWITH_OPENGL=ON -DWITH_OPENGL=OFF) -DWITH_TBB=ON \
+    -DOpenGL_GL_PREFERENCE=GLVND -DBUILD_WITH_DEBUG_INFO=OFF -DBUILD_TESTS=OFF \
+    -DBUILD_PERF_TESTS=OFF -DBUILD_EXAMPLES=OFF -DINSTALL_C_EXAMPLES=ON \
+    -DINSTALL_PYTHON_EXAMPLES=ON -DCMAKE_INSTALL_PREFIX=/opt/opencv3 -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCPU_BASELINE_DISABLE=SSE3 -DCPU_BASELINE_REQUIRE=SSE2 \
+    -DOPENCV_EXTRA_MODULES_PATH="$srcdir/opencv_contrib-$pkgver/modules" \
+    -DFFMPEG_INCLUDE_DIRS=/usr/include/ffmpeg4.4 \
+    '-DFFMPEG_LIBRARIES=/usr/lib/ffmpeg4.4/libavcodec.so;/usr/lib/ffmpeg4.4/libavformat.so;/usr/lib/ffmpeg4.4/libavutil.so;/usr/lib/ffmpeg4.4/libswscale.so' \
+    -DFFMPEG_LIBRARY_DIRS=/usr/lib/ffmpeg4.4 \
+    '-DLAPACK_LIBRARIES=/usr/lib/liblapack.so;/usr/lib/libblas.so;/usr/lib/libcblas.so' \
+    -DLAPACK_CBLAS_H=/usr/include/cblas.h -DLAPACK_LAPACKE_H=/usr/include/lapacke.h
+  make
+}
+
+package_opencv3-opt() {
+  provides=(opencv3)
+  options=(staticlibs)
+  cd build
+  make DESTDIR="$pkgdir" install
+  install -Dm644 "$srcdir/opencv-$pkgver/LICENSE" -t "$pkgdir/usr/share/licenses/opencv3-opt"
+  install -d "$pkgdir/usr/lib/pkgconfig"
+  cd "$pkgdir/usr/lib/pkgconfig"
+  ln -s /opt/opencv3/lib/pkgconfig/opencv.pc opencv3.pc
+  ln -s /opt/opencv3/lib/pkgconfig/opencv.pc opencv3-opt.pc
+  install -d "$pkgdir/etc/ld.so.conf.d"
+  echo /opt/opencv3/lib > "$pkgdir/etc/ld.so.conf.d/opencv3-opt.conf"
+  cd "$pkgdir/opt/opencv3/share"
+  rm -rf "$srcdir/samples"
+  mv OpenCV/samples "$srcdir"
+  mv OpenCV opencv3
+  ln -sf /opt/opencv3/share/opencv3 OpenCV
+}
+
+package_opencv3-opt-samples() {
+  pkgdesc="Open Source Computer Vision Library (Legacy Version & /opt directory version) (samples)"
+  depends=("opencv3-opt=$pkgver")
+  provides=(opencv3-samples)
+  unset optdepends
+  install -d "$pkgdir/opt/opencv3/share/opencv3"
+  cp -r "$srcdir/samples" "$pkgdir/opt/opencv3/share/opencv3/samples"
+  install -Dm644 "$srcdir/opencv-$pkgver/LICENSE" -t "$pkgdir/usr/share/licenses/opencv3-opt-samples"
+}

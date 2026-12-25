@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=slides
+pkgver=0.9.0
+pkgrel=1
+pkgdesc="Terminal based presentation tool"
+arch=(x86_64)
+url="https://github.com/maaslalani/slides"
+license=(MIT)
+depends=(glibc)
+makedepends=(go git)
+conflicts=(slides-git slides-bin)
+source=("slides::git+https://github.com/maaslalani/slides.git#commit=1620042f2743e4a8b0f4413e43086cd64df38036")
+sha256sums=('SKIP')
+
+prepare() {
+  cd slides
+  go mod download -modcacherw
+}
+
+build() {
+  cd slides
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  go build -buildmode=pie -trimpath -ldflags "-linkmode external -X main.Version=$pkgver -s -w"
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  cd slides
+  go test ./...
+}
+
+package() {
+  cd slides
+  install -Dm755 slides "$pkgdir/usr/bin/slides"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/slides/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/slides/LICENSE"
+}

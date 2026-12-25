@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=htmlhint
+pkgver=1.9.2
+pkgrel=1
+pkgdesc="Static Code Analysis Tool for your HTML"
+arch=(any)
+url="https://htmlhint.com/"
+license=(MIT)
+depends=(nodejs)
+makedepends=(git npm)
+options=('!emptydirs')
+source=("https://github.com/htmlhint/HTMLHint/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('ff3284ea9de585bb7f983ff8aee735ea94c4853877ae36e783ccbd05854cabeb3c656acb43057eaee6413642057595d9b07fc987ea83bef9f3644360bba8dea6')
+
+prepare() {
+  cd "HTMLHint-$pkgver"
+  npm ci
+}
+
+build() {
+  cd "HTMLHint-$pkgver"
+  npm run build
+}
+
+package() {
+  cd "HTMLHint-$pkgver"
+  npm prune --production
+  install -d "$pkgdir/usr/bin"
+  ln -s ../lib/node_modules/htmlhint/bin/htmlhint "$pkgdir/usr/bin/htmlhint"
+  install -Dm755 bin/htmlhint -t "$pkgdir/usr/lib/node_modules/htmlhint/bin"
+  cp -r dist node_modules package.json "$pkgdir/usr/lib/node_modules/htmlhint"
+  install -Dm644 {CHANGELOG,README}.md -t "$pkgdir/usr/share/doc/htmlhint"
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/htmlhint"
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-can-damiao
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Python-can Damiao (达妙) USB-CAN adapter plugin"
+arch=(any)
+url="https://github.com/gaoyichuan/python-can-damiao"
+license=(MIT)
+depends=(python python-can python-pyserial)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("can-damiao::git+https://github.com/gaoyichuan/python-can-damiao.git#tag=v$pkgver")
+sha256sums=('a9518177bcfaeb8d37f1a2073989e6c9348f3d6f53a4c54418b4533cd60c08b3')
+
+build() {
+  cd can-damiao
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd can-damiao
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-can-damiao/"
+}

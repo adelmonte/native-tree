@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-emoji_regex
+pkgver=15.0.0
+pkgrel=1
+pkgdesc="A set of Ruby regular expressions for matching Unicode Emoji symbols"
+arch=(any)
+url="https://github.com/ticky/ruby-emoji-regex"
+license=(MIT)
+depends=(ruby)
+makedepends=(rubygems ruby-rdoc ruby-bundler ruby-rake nodejs yarn)
+checkdepends=(ruby-rspec)
+options=('!emptydirs')
+source=("https://github.com/ticky/ruby-emoji-regex/archive/v$pkgver/emoji_regex-$pkgver.tar.gz")
+sha256sums=('eac012ffb8d41adccfa4c27ee7f8af8b5f4835d999f19aa73d94d60000a52cc5')
+
+build() {
+  cd "ruby-emoji-regex-$pkgver"
+  yarn install --frozen-lockfile
+  rake regenerate
+  gem build emoji_regex.gemspec
+}
+
+check() {
+  cd "ruby-emoji-regex-$pkgver"
+  rake spec
+}
+
+package() {
+  cd "ruby-emoji-regex-$pkgver"
+  gem install --local --ignore-dependencies --no-user-install -i "$pkgdir/$(gem env gemdir)" -n \
+    "$pkgdir/usr/bin" "emoji_regex-$pkgver.gem"
+  rm -rf "$pkgdir/$(gem env gemdir)/cache"
+  install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/ruby-emoji_regex/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ruby-emoji_regex/README.md"
+}

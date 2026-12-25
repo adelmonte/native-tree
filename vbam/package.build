@@ -1,0 +1,59 @@
+# Maintainer: adelmonte
+
+pkgbase=vbam
+pkgname=(vbam-sdl vbam-wx)
+pkgver=2.2.3
+pkgrel=1
+pkgdesc="Nintendo GameBoy Advance emulator"
+arch=(x86_64)
+url="https://visualboyadvance-m.org"
+license=(GPL-2.0-only)
+depends=(libglvnd-glx glu libgl libpng sdl2 zlib openal)
+makedepends=(cmake ffmpeg git libglvnd ninja wxwidgets-gtk3 zip)
+source=("git+https://github.com/visualboyadvance-m/visualboyadvance-m.git?signed#tag=v$pkgver")
+b2sums=('0a9ad88c99d08845fd7bb1769a589ad5e7153cadbb2df389d1389e43b7b7bb2bd4cfbcd8038c3767133b61d0d798507b153eb3c1b9d3c1f3db7a167045dbccf7')
+validpgpkeys=(
+  'A0C0E526E36FD2138C149D4D08AB596679D86240'
+  'A4E3697D524B238DECCF3A17EB0E0FF1C62782D8'
+)
+
+build() {
+  cmake -S visualboyadvance-m -B build-sdl -G Ninja -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_SYSCONFDIR=/etc -DCMAKE_SKIP_RPATH=TRUE \
+    -DENABLE_SDL=TRUE -DENABLE_WX=FALSE -DENABLE_LINK=FALSE -DBUILD_TESTING=OFF -Wno-dev
+  cmake --build build-sdl
+  cmake -S visualboyadvance-m -B build-wx -G Ninja -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_SYSCONFDIR=/etc -DCMAKE_SKIP_RPATH=TRUE \
+    -DENABLE_SDL=FALSE -DENABLE_WX=TRUE -DENABLE_FFMPEG=TRUE -DENABLE_LINK=FALSE \
+    -DBUILD_TESTING=OFF -Wno-dev
+  cmake --build build-wx
+}
+
+package_vbam-sdl() {
+  conflicts=(vbam-wx)
+  backup=(etc/vbam.cfg)
+  DESTDIR="$pkgdir" cmake --install build-sdl
+}
+
+package_vbam-wx() {
+  depends=(
+    glu
+    libgl
+    libpng
+    sdl2
+    zlib
+    openal
+    glib2
+    gtk3
+    ffmpeg libavcodec.so
+    libavformat.so
+    libavutil.so
+    libswscale.so
+    openal
+    wxwidgets-gtk3
+    zip
+    libxss
+  )
+  conflicts=(vbam-sdl)
+  DESTDIR="$pkgdir" cmake --install build-wx
+}

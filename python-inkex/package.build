@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=python-inkex
+pkgver=1.4.1
+pkgrel=1
+pkgdesc="Python extensions for Inkscape core, separated out from main repository."
+arch=(any)
+url="https://gitlab.com/inkscape/extensions"
+license=(GPL2)
+depends=(
+  python
+  python-pillow
+  python-gobject
+  python-cssselect
+  python-lxml
+  python-numpy
+  python-packaging
+  python-pyserial
+  python-pyparsing
+  scour
+)
+makedepends=(python-build python-installer python-wheel python-setuptools python-poetry)
+source=("https://files.pythonhosted.org/packages/source/i/inkex/inkex-$pkgver.tar.gz")
+sha256sums=('2f9803154806ebae8a40b33ef2c691806a472857adc90303eaa32482bd8c19ed')
+
+build() {
+  cd "inkex-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "inkex-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

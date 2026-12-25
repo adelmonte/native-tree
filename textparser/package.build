@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=textparser
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="Flexible and eazy to integrate text parser library written in C."
+arch=(x86_64)
+url="https://github.com/bokic/textparser"
+license=(MIT)
+depends=(glibc pcre2 json-c python)
+makedepends=(gcc cmake ninja)
+provides=('textparser=1.2.0' 'libtextparser=1.2.0')
+conflicts=(ccat)
+source=("textparser-$pkgver.tar.gz::https://github.com/bokic/textparser/archive/refs/tags/$pkgver.tar.gz")
+sha512sums=('3900419cf544200d06b7038d66b1aa205ffcbb50771bfe8a6c34c172458f189fedc543047c7c1558d78eddbb0d90c49477ce9eaa1d8a8591be87607da816094b')
+
+build() {
+  (
+    cd "textparser-$pkgver/definitions"
+    ./regenerate.sh
+  )
+  cmake "textparser-$pkgver" -DCMAKE_INSTALL_PREFIX=/usr -DTEXTPARSER_VERSION_TAG="$pkgver" \
+    -DBUILD_TESTS=OFF "-Btextparser-$pkgver/build" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+    "textparser-$pkgver"
+  cmake --build "textparser-$pkgver/build" --target libtextparser --target libtextparser-json \
+    --target ccat --target textparser --config Release
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install "$srcdir/textparser-$pkgver/build"
+  install -Dm755 "$srcdir/textparser-$pkgver/definitions/json2h.py" "$pkgdir/usr/bin/textparser_json2h.py"
+  install -Dm644 "$srcdir/textparser-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/textparser/LICENSE"
+  install -d "$pkgdir/usr/share/textparser/definitions"
+  install -Dm644 "$srcdir/textparser-$pkgver/definitions/"*_definition.json -t \
+    "$pkgdir/usr/share/textparser/definitions/"
+}

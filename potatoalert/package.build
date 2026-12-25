@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=potatoalert
+pkgver=3.1.17
+pkgrel=1
+pkgdesc="A statistics companion app for World Of Warships"
+arch=(x86_64)
+url="https://github.com/razaqq/PotatoAlert"
+license=(MIT)
+depends=(qt6-base qt6-svg openssl)
+makedepends=(cmake rust python ninja gendesk)
+options=('!libtool' '!lto' buildflags strip)
+source=("https://github.com/razaqq/PotatoAlert/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('d81493c36afaa3c5ddfcd8995eb8c40b4314ca423cc0f4685f6bc3c6fa5b06d1')
+
+prepare() {
+  gendesk -f -n --pkgname potatoalert --pkgdesc 'A statistics companion app for World Of Warships' \
+    --name PotatoAlert --exec PotatoAlert
+}
+
+build() {
+  cmake -B build -G Ninja -S "PotatoAlert-$pkgver" -DCMAKE_BUILD_TYPE:STRING=Release \
+    -DCMAKE_C_COMPILER:FILEPATH=/usr/bin/gcc -DCMAKE_CXX_COMPILER:FILEPATH=/usr/bin/g++ \
+    -DCMAKE_INSTALL_PREFIX:STRING=/usr/local -Wno-dev
+  cmake --build build --config Release
+}
+
+check() {
+  ctest --test-dir build --output-on-failure
+}
+
+package() {
+  install -d "$pkgdir/usr/local/bin"
+  cp -r "$srcdir/build/bin/"* "$pkgdir/usr/local/bin"
+  install -Dm644 potatoalert.desktop "$pkgdir/usr/share/applications/potatoalert.desktop"
+  install -Dm644 "$srcdir/PotatoAlert-$pkgver/Resources/potato.svg" \
+    "$pkgdir/usr/share/pixmaps/potatoalert.svg"
+}

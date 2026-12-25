@@ -9,6 +9,7 @@ url="https://github.com/red-data-tools/YouPlot"
 license=(MIT)
 depends=(ruby ruby-unicode_plot)
 makedepends=(git)
+checkdepends=(ruby-rake ruby-bundler ruby-simplecov ruby-erb ruby-test-unit)
 options=('!emptydirs')
 source=("git+https://github.com/red-data-tools/YouPlot#tag=v$pkgver")
 sha256sums=('abbdbe467b10c92efc30cc5aa693efe3e3a0208029a8eec64db95faac0067634')
@@ -24,6 +25,11 @@ build() {
     '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
   find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
     gem_make.out \) -delete
+}
+
+check() {
+  cd YouPlot
+  GEM_HOME="tmp_install/$(gem env gemdir)" rake test
 }
 
 package() {

@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=rofi-nerdy
+pkgver=0.0.10
+pkgrel=1
+pkgdesc="Nerd font icon selector plugin for rofi"
+arch=(x86_64)
+url="https://github.com/rolv-apneseth/rofi-nerdy"
+license=('AGPL v3.0')
+depends=(rofi)
+makedepends=(rust git just)
+optdepends=(
+  'wl-clipboard: Wayland - copy icon to clipboard'
+  'wtype: Wayland - insert icon'
+)
+options=('!lto')
+source=("rofi-nerdy-$pkgver.tar.gz::https://github.com/rolv-apneseth/rofi-nerdy/archive/v$pkgver.tar.gz")
+sha512sums=('7c877529bde0306fa62810fbb802ecba855850d60f32cea65a8eb42769fec206b121b5d1fa5f750358950131fd2b67190054002433b81846004eb0a0526094ad')
+
+prepare() {
+  cd "rofi-nerdy-$pkgver"
+  cargo fetch --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "rofi-nerdy-$pkgver"
+  PKGDIR="$pkgdir" just build
+}
+
+package() {
+  cd "rofi-nerdy-$pkgver"
+  PKGDIR="$pkgdir" just install
+}

@@ -28,6 +28,17 @@ build() {
   go build -ldflags '-compressdwarf=false -linkmode external' .
 }
 
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -mod=readonly -modcacherw'
+  export GOEXPERIMENT=loopvar,nodwarf5
+  cd "goat-$pkgver"
+  ./goat --help
+}
+
 package() {
   cd "goat-$pkgver"
   install -Dm755 goat "$pkgdir/usr/bin/goat"

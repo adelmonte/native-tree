@@ -1,24 +1,47 @@
 # Maintainer: adelmonte
 
-pkgname=python-slicerator
+pkgbase=python-slicerator
+pkgname=(python-slicerator python-slicerator-doc)
 pkgver=1.1.0
 pkgrel=1
 pkgdesc="A lazy-loading, fancy-sliceable iterable"
 arch=(any)
-url="http://github.com/soft-matter/slicerator"
-license=(BSD)
-depends=(python)
-makedepends=(python-build python-installer python-setuptools python-wheel)
+url="https://slicerator.readthedocs.io/"
+license=(BSD-3-Clause)
+makedepends=(
+  python-setuptools
+  python-build
+  python-installer
+  python-sphinx_rtd_theme
+  python-numpydoc
+)
 source=("https://files.pythonhosted.org/packages/source/s/slicerator/slicerator-$pkgver.tar.gz")
 sha256sums=('44010a7f5cd87680c07213b5cabe81d1fb71252962943e5373ee7d14605d6046')
 
-build() {
-  cd slicerator-$pkgver
-  python -m build --wheel --no-isolation --skip-dependency-check
+prepare() {
+  cd "slicerator-$pkgver"
+  sed -i "/language\\ = /s/None/'en'/" docs/conf.py
+  mkdir -p docs/_static
 }
 
-package() {
-  cd slicerator-$pkgver
+build() {
+  cd "slicerator-$pkgver"
+  python -m build --wheel --no-isolation
+  PYTHONPATH=../build/lib make -C docs html
+}
+
+package_python-slicerator() {
+  depends=(python)
+  cd "slicerator-$pkgver"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-slicerator"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/python-slicerator"
   python -m installer --destdir="$pkgdir" dist/*.whl
-  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}
+
+package_python-slicerator-doc() {
+  pkgdesc="Documentation for Python Slicerator module"
+  cd "slicerator-$pkgver/docs/_build"
+  install -Dm644 ../../LICENSE -t "$pkgdir/usr/share/licenses/python-slicerator-doc"
+  install -d "$pkgdir/usr/share/doc/python-slicerator"
+  cp -a html "$pkgdir/usr/share/doc/python-slicerator"
 }

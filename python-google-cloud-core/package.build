@@ -1,23 +1,38 @@
 # Maintainer: adelmonte
 
 pkgname=python-google-cloud-core
-pkgver=2.5.0
+pkgver=2.9.2
 pkgrel=1
-pkgdesc="API Client library for Google Cloud: Core Helpers"
+pkgdesc="Google Cloud API client core library"
 arch=(any)
-url="https://github.com/googleapis/python-cloud-core"
+url="https://github.com/googleapis/google-cloud-python/tree/google-cloud-core-v2.9.2/packages/google-cloud-core"
 license=(Apache-2.0)
-depends=(python python-google-auth python-google-api-core)
-makedepends=(python-setuptools git python-build python-installer)
-source=("git+https://github.com/googleapis/python-cloud-core.git#commit=312620edab18920718f335e6a4330ed600fb4402")
-sha256sums=('SKIP')
+depends=(python python-google-api-core python-google-auth)
+makedepends=(
+  python-build
+  python-cryptography
+  python-installer
+  python-recommonmark
+  python-setuptools
+  python-sphinx
+  python-wheel
+)
+optdepends=('python-grpcio: for grpc support')
+source=("python-google-cloud-core-$pkgver.tar.gz::https://github.com/googleapis/google-cloud-python/archive/google-cloud-core-v$pkgver.tar.gz")
+b2sums=('d04315d20b1f73f9f82e882bd7e670b037781ff6758cba483de8b679b65694662f60df1e3ff515b7a8e27311173f3dfd643d9cf212d37a452bebc2f4b619c9ae')
 
 build() {
-  cd python-cloud-core
-  python -m build --wheel --no-isolation --skip-dependency-check
+  cd "google-cloud-python-google-cloud-core-v$pkgver/packages/google-cloud-core"
+  python -m build --wheel --no-isolation
+  PYTHONPATH="$PWD" sphinx-build -b man docs/ _build
 }
 
 package() {
-  cd python-cloud-core
+  cd "google-cloud-python-google-cloud-core-v$pkgver/packages/google-cloud-core"
   python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 {CHANGELOG.md,README.rst} -t "$pkgdir/usr/share/doc/python-google-cloud-core"
+  install -Dm644 _build/google-cloud-core.1 -t "$pkgdir/usr/share/man/man1"
+  install -d "$pkgdir/usr/share/licenses/python-google-cloud-core"
+  ln -sr -t "$pkgdir/usr/share/licenses/python-google-cloud-core" \
+    "$pkgdir$(python -c 'import site; print(site.getsitepackages()[0])')/google_cloud_core-$pkgver.dist-info/licenses/LICENSE"
 }

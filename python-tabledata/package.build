@@ -3,30 +3,43 @@
 pkgname=python-tabledata
 pkgver=1.3.5
 pkgrel=1
-pkgdesc="tabledata is a Python library to represent tabular data. Used for pytablewriter/pytablereader/SimpleSQLite/etc"
+pkgdesc="Python library to represent tabular data"
 arch=(any)
 url="https://github.com/thombashi/tabledata"
 license=(MIT)
-depends=(python python-dataproperty python-typepy)
+depends=(python-dataproperty python-pandas python-loguru python-typepy)
 makedepends=(
+  git
+  python-setuptools
   python-build
   python-installer
-  python-setuptools
   python-wheel
-  python-setuptools-scm
+  python-sphinx
+  python-sphinx_rtd_theme
 )
+checkdepends=(python-pytest python-dateutil python-pytz)
 source=("https://files.pythonhosted.org/packages/source/t/tabledata/tabledata-$pkgver.tar.gz")
 sha256sums=('98c64d0ad6b520846b41000fb3f5b2f42fa7ca2675c2c669e5ccab6b93082a36')
+validpgpkeys=('BCF9203E5E80B5607EAE6FDD98CDA9A5F0BFC367')
 
 build() {
-  cd tabledata-$pkgver
-  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
-  python -m build --wheel --no-isolation --skip-dependency-check
+  cd "tabledata-$pkgver"
+  python -m build --wheel --no-isolation
+  rst2man README.rst python-tabledata.7
+}
+
+check() {
+  cd "tabledata-$pkgver"
+  PYTHONPATH=./ pytest -x --disable-warnings
 }
 
 package() {
-  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
-  cd tabledata-$pkgver
-  python -m installer --destdir="$pkgdir" dist/*.whl
-  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+  cd "tabledata-$pkgver"
+  export PYTHONHASHSEED=0
+  python -m installer --destdir="$pkgdir/" dist/*.whl
+  install -Dm644 python-tabledata.7 -t "$pkgdir/usr/share/man/man7/"
+  install -d "$pkgdir/usr/share/licenses/python-tabledata/"
+  ln -s \
+    "$(python -c 'import site; print(site.getsitepackages()[0])')/tabledata-$pkgver.dist-info/licenses/LICENSE" \
+    "$pkgdir/usr/share/licenses/python-tabledata/"
 }

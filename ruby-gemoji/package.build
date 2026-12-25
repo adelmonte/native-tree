@@ -9,6 +9,7 @@ url="https://github.com/github/gemoji"
 license=(MIT)
 depends=(ruby)
 makedepends=(rubygems ruby-rdoc)
+checkdepends=(ruby-bundler ruby-rake ruby-i18n ruby-minitest)
 source=("https://github.com/github/gemoji/archive/v$pkgver/gemoji-$pkgver.tar.gz")
 sha256sums=('68c26ccc2901eca303f29d38efe65b66434f92461fb218a00fd7919fb7839c21')
 
@@ -29,6 +30,11 @@ build() {
     '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
   find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
     gem_make.out \) -delete
+}
+
+check() {
+  cd "gemoji-$pkgver"
+  GEM_HOME="tmp_install/$(gem env gemdir)" rake
 }
 
 package() {

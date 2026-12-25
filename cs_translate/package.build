@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=cs_translate
+pkgver=1.0.1
+pkgrel=1
+pkgdesc="CS2 console.log auto translator for chat messages (console-only, Linux + Windows)."
+arch=(any)
+url="https://github.com/MeckeDev/cs_translate"
+license=(MIT)
+depends=(nodejs)
+makedepends=(npm)
+source=("cs_translate-$pkgver.tar.gz::https://github.com/MeckeDev/cs_translate/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('b003d4169b03f2b6745a0fbf9b8df4075232b4a29ea1ac6c1e18e881873b20c4')
+
+build() {
+  cd "cs_translate-$pkgver"
+  npm install --omit=dev
+}
+
+package() {
+  cd "cs_translate-$pkgver"
+  install -d "$pkgdir/usr/lib/cs_translate"
+  cp -r . "$pkgdir/usr/lib/cs_translate"
+  install -d "$pkgdir/usr/bin"
+  printf '%s\n' '#!/bin/sh' 'exec node /usr/lib/cs_translate/bin/cs_translate.js "$@"' > \
+    "$pkgdir/usr/bin/cs_translate"
+  chmod 755 "$pkgdir/usr/bin/cs_translate"
+}

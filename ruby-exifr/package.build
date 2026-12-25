@@ -9,6 +9,7 @@ url="https://codeberg.org/rwv/exifr"
 license=(MIT)
 depends=(ruby)
 makedepends=(rubygems ruby-rdoc)
+checkdepends=(ruby-rake ruby-test-unit)
 options=('!emptydirs')
 source=("ruby-exifr-$pkgver.tar.gz::https://codeberg.org/rwv/exifr/archive/release-$pkgver.tar.gz")
 sha256sums=('dc16edbe39e945ab32379eabd9c4165f15d8d2dea318ddf8617dcc13f957b004')
@@ -25,6 +26,11 @@ build() {
     '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
   find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
     gem_make.out \) -delete
+}
+
+check() {
+  cd exifr
+  GEM_HOME="tmp_install/$(gem env gemdir)" rake
 }
 
 package() {

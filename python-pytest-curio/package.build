@@ -3,22 +3,30 @@
 pkgname=python-pytest-curio
 pkgver=1.1.0
 pkgrel=1
-pkgdesc="Pytest support for curio"
+pkgdesc="Launch pytest with curio"
 arch=(any)
 url="https://github.com/johnnoone/pytest-curio"
-license=('Apache License 2.0')
-depends=(python python-pytest python-curio)
-makedepends=(python-build python-installer python-setuptools python-wheel)
-source=("https://files.pythonhosted.org/packages/source/p/pytest-curio/pytest_curio-$pkgver.tar.gz")
-sha256sums=('3dcc9ef052f7efc65d29edd4b2fc1033087ef264047a7332faa7022dce4dbc6d')
+license=(Apache-2.0)
+depends=(python python-curio python-pytest)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-wheel
+  python-setuptools
+  python-versioneer
+)
+options=('!strip')
+source=("pytest-curio::git+https://github.com/johnnoone/pytest-curio.git#tag=v$pkgver")
+sha256sums=('b524371d4d4b4a96a36fd1d62d822c9697f5d24024bd9bfb700c2186252841da')
 
 build() {
-  cd pytest_curio-$pkgver
-  python -m build --wheel --no-isolation --skip-dependency-check
+  cd pytest-curio
+  python -m build --wheel --no-isolation
 }
 
 package() {
-  cd pytest_curio-$pkgver
+  cd pytest-curio
   python -m installer --destdir="$pkgdir" dist/*.whl
-  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-pytest-curio/"
 }

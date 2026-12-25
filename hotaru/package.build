@@ -1,0 +1,92 @@
+# Maintainer: adelmonte
+
+pkgbase=hotaru
+pkgname=(hotaru hotaru-gui)
+pkgver=2.4.1
+pkgrel=1
+pkgdesc="RGB lighting and AIO cooler control for Linux"
+arch=(x86_64)
+url="https://github.com/ushineko/hotaru"
+license=(MIT)
+depends=(libglvnd-glx glibc)
+makedepends=(
+  go
+  libglvnd
+  libx11
+  libxcursor
+  libxrandr
+  libxinerama
+  libxi
+  libxxf86vm
+  libxkbcommon
+  wayland
+)
+source=("hotaru-$pkgver.tar.gz::https://github.com/ushineko/hotaru/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('96912063636ba1b4ebfafb4524ab60187c4554f3decfb2ec62d06d6e1c9319d2')
+
+prepare() {
+  cd "hotaru-$pkgver"
+  go mod download
+}
+
+build() {
+  cd "hotaru-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  go build -ldflags \
+    -linkmode="external -X github.com/ushineko/hotaru/internal/version.Version=$pkgver" -o \
+    build/hotaru ./cmd/hotaru
+  go build -tags migrated_fynedo -ldflags \
+    -linkmode="external -X github.com/ushineko/hotaru/internal/version.Version=$pkgver" -o \
+    build/hotaru-gui ./cmd/hotaru-gui
+}
+
+check() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -mod=readonly -modcacherw'
+  cd "hotaru-$pkgver"
+  go test ./...
+}
+
+package_hotaru() {
+  optdepends=(
+    'nvidia-utils: GPU temperature on the dashboard'
+    'hotaru-gui: the desktop window'
+  )
+  cd "hotaru-$pkgver"
+  install -Dm755 build/hotaru "$pkgdir/usr/bin/hotaru"
+  install -Dm644 packaging/60-hotaru.rules "$pkgdir/usr/lib/udev/rules.d/60-hotaru.rules"
+  install -Dm644 examples/hotaru.yml "$pkgdir/usr/share/doc/hotaru/hotaru.yml.example"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/hotaru/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/hotaru/LICENSE"
+}
+
+package_hotaru-gui() {
+  pkgdesc="RGB lighting and AIO cooler control for Linux (desktop window)"
+  depends=(
+    hotaru
+    glibc
+    hicolor-icon-theme
+    libglvnd
+    libx11
+    libxcursor
+    libxrandr
+    libxinerama
+    libxi
+    libxxf86vm
+    libxkbcommon
+    wayland
+  )
+  cd "hotaru-$pkgver"
+  install -Dm755 build/hotaru-gui "$pkgdir/usr/bin/hotaru-gui"
+  install -Dm644 packaging/io.github.ushineko.hotaru.desktop \
+    "$pkgdir/usr/share/applications/io.github.ushineko.hotaru.desktop"
+  install -Dm644 packaging/hotaru.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/hotaru.svg"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/hotaru-gui/LICENSE"
+}

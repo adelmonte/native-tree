@@ -1,0 +1,72 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgbase=wdm-wayland
+pkgname=(wdm-wayland wdm-greeter)
+pkgver=0.10.2
+pkgrel=1
+pkgdesc="A Wayland display manager that is its own compositor"
+arch=(x86_64)
+url="https://github.com/quinnjr/wdm"
+license=(MIT)
+makedepends=(cargo libinput seatd systemd-libs mesa libdrm libxkbcommon pam)
+source=("wdm-$pkgver.tar.gz::https://github.com/quinnjr/wdm/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('6b5fe3c225edf3a33da8e1cb9a03810c42d93dd721d214bd04756f3b40a97327')
+
+prepare() {
+  cd "wdm-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "wdm-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release -p wdm -p wdm-greeter
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "wdm-$pkgver"
+  cargo test --frozen --release -p wdm -p wdm-greeter -p wdm-protocol
+}
+
+package_wdm-wayland() {
+  depends=(
+    libinput
+    seatd
+    systemd-libs
+    mesa
+    libdrm
+    libxkbcommon
+    pam
+    wdm-greeter-implementation
+  )
+  optdepends=(
+    'wdm-gtk-greeter: GTK4 greeter'
+    'wdm-webkit-greeter: WebKitGTK greeter, themed in HTML and CSS'
+    'wdm-plasma-greeter: Qt6/QML greeter, themed in QML'
+  )
+  conflicts=(wdm)
+  backup=(etc/pam.d/wdm etc/wdm/wdm.toml)
+  cd "wdm-$pkgver"
+  install -Dm755 target/release/wdm "$pkgdir/usr/bin/wdm"
+  install -Dm644 packaging/pam.d-wdm "$pkgdir/etc/pam.d/wdm"
+  install -Dm644 packaging/wdm.service "$pkgdir/usr/lib/systemd/system/wdm.service"
+  install -Dm644 packaging/wdm.toml.example "$pkgdir/etc/wdm/wdm.toml"
+  install -Dm644 packaging/wdm.1 "$pkgdir/usr/share/man/man1/wdm.1"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/wdm-wayland/LICENSE"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/wdm-wayland/CHANGELOG.md"
+  install -Dm644 packaging/wdm.sysusers "$pkgdir/usr/lib/sysusers.d/wdm.conf"
+  install -Dm644 packaging/wdm.tmpfiles "$pkgdir/usr/lib/tmpfiles.d/wdm.conf"
+}
+
+package_wdm-greeter() {
+  pkgdesc="Reference greeter for wdm, software-rendered with no toolkit"
+  depends=(libxkbcommon)
+  provides=(wdm-greeter-implementation)
+  backup=(etc/wdm/greeter.toml)
+  cd "wdm-$pkgver"
+  install -Dm755 target/release/wdm-greeter "$pkgdir/usr/lib/wdm/wdm-greeter"
+  install -Dm644 packaging/greeter.toml.example "$pkgdir/etc/wdm/greeter.toml"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/wdm-greeter/LICENSE"
+}

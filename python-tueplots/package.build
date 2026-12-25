@@ -9,12 +9,19 @@ url="https://github.com/pnkraemer/tueplots"
 license=(MIT)
 depends=(python-matplotlib python-numpy)
 makedepends=(python-build python-installer python-setuptools)
+checkdepends=(python-pytest python-pytest-cases)
 source=("python-tueplots-$pkgver.tar.gz::https://github.com/pnkraemer/tueplots/archive/refs/tags/v$pkgver.tar.gz")
 sha256sums=('0d124133f841eea6153750111ed5f94613d9673c50e8045bfe42c3107cd0ce14')
 
 build() {
   export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
   python -m build -nw "$srcdir/tueplots-$pkgver"
+}
+
+check() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  "$srcdir/tueplots-$pkgver"
+  PYTHONPATH="$PWD" pytest
 }
 
 package() {

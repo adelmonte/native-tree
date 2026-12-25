@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=openclaude
+pkgver=0.39.1
+pkgrel=1
+pkgdesc="OpenClaude is an open-source coding-agent CLI for cloud and local model providers."
+arch=(x86_64)
+url="https://github.com/Twigpine/openclaude"
+license=(MIT custom)
+depends=(nodejs)
+makedepends=(bun git)
+optdepends=('ripgrep: for faster file search within openclaude')
+source=("openclaude-$pkgver.tar.gz::https://github.com/Twigpine/openclaude/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('c5f982315da92f6168ee71489e71c04e4f80b100ef702d2c4d3cb998f0e08af6')
+
+build() {
+  cd "openclaude-$pkgver"
+  bun install
+  bun run build
+}
+
+package() {
+  cd "openclaude-$pkgver"
+  install -d "$pkgdir/usr/lib/openclaude"
+  cp -r node_modules "$pkgdir/usr/lib/openclaude/node_modules"
+  install -Dm755 bin/openclaude "$pkgdir/usr/lib/openclaude/bin/openclaude"
+  install -Dm644 dist/cli.mjs "$pkgdir/usr/lib/openclaude/dist/cli.mjs"
+  rm -f "$pkgdir/usr/lib/openclaude/dist/cli.mjs.map"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/openclaude/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/openclaude/LICENSE"
+  install -d "$pkgdir/usr/bin"
+  printf '%s\n' '' '#!/bin/sh' 'exec node /usr/lib/openclaude/bin/openclaude "$@"' > \
+    "$pkgdir/usr/bin/openclaude"
+  chmod 755 "$pkgdir/usr/bin/openclaude"
+}

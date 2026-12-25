@@ -1,0 +1,62 @@
+# Maintainer: adelmonte
+
+pkgbase=mini-eq
+pkgname=(mini-eq gnome-shell-extension-mini-eq)
+pkgver=0.8.12
+pkgrel=1
+pkgdesc="Compact PipeWire system-wide parametric EQ"
+arch=(any)
+url="https://github.com/bhack/mini-eq"
+license=(GPL-3.0-or-later)
+depends=(
+  gtk4
+  libadwaita
+  libebur128
+  pipewire
+  pipewire-gobject
+  pipewire-jack
+  python-cairo
+  python-gobject
+  python-numpy
+  wireplumber
+)
+makedepends=(gnome-shell python-build python-installer python-setuptools python-wheel)
+source=("mini-eq-$pkgver.tar.gz::https://github.com/bhack/mini-eq/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('871f1409d289dbc88bc1ef5d3e842e850836929ef1690056cac619513610430b')
+
+prepare() {
+  cd "mini-eq-$pkgver"
+  mkdir -p dist/gnome-shell-extension
+}
+
+build() {
+  cd "mini-eq-$pkgver"
+  python -m build --wheel --no-isolation
+  gnome-extensions pack extensions/gnome-shell/mini-eq@bhack.github.io \
+    --out-dir=dist/gnome-shell-extension --extra-source=mini-eq-symbolic.svg --force
+}
+
+package_mini-eq() {
+  optdepends=('gnome-shell-extension-mini-eq: Control Mini EQ from the panel')
+  cd "mini-eq-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 data/io.github.bhack.mini-eq.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm644 data/io.github.bhack.mini-eq.metainfo.xml -t "$pkgdir/usr/share/metainfo/"
+  install -Dm644 src/mini_eq/assets/icons/hicolor/scalable/apps/io.github.bhack.mini-eq.svg -t \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/"
+  install -Dm644 \
+    src/mini_eq/assets/icons/hicolor/symbolic/apps/io.github.bhack.mini-eq-symbolic.svg -t \
+    "$pkgdir/usr/share/icons/hicolor/symbolic/apps/"
+  install -Dm644 src/mini_eq/assets/schemas/io.github.bhack.mini-eq.gschema.xml -t \
+    "$pkgdir/usr/share/glib-2.0/schemas/"
+  rm -r "$pkgdir$(python -c 'import site; print(site.getsitepackages()[0])')/mini_eq/assets/"
+}
+
+package_gnome-shell-extension-mini-eq() {
+  pkgdesc="Control Mini EQ from the panel"
+  depends=(gnome-shell mini-eq)
+  cd "mini-eq-$pkgver"
+  install -d "$pkgdir/usr/share/gnome-shell/extensions/mini-eq@bhack.github.io"
+  bsdtar -xvf dist/gnome-shell-extension/mini-eq@bhack.github.io.shell-extension.zip -C \
+    "$pkgdir/usr/share/gnome-shell/extensions/mini-eq@bhack.github.io/" --no-same-owner
+}

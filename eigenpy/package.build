@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgbase=eigenpy
+pkgname=(eigenpy eigenpy-docs)
+pkgver=3.14.0
+pkgrel=1
+pkgdesc="Bindings between numpy and eigen using boost::python"
+arch=(x86_64)
+url="https://github.com/stack-of-tasks/eigenpy"
+license=(BSD-2-Clause)
+depends=(boost-libs gcc-libs glibc python)
+makedepends=(cmake eigen jrl-cmakemodules boost python-numpy python-scipy)
+optdepends=(doxygen)
+source=("eigenpy-$pkgver.tar.gz::https://github.com/stack-of-tasks/eigenpy/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('96f2e75bb65d761b3ec6b2c1eb990c9046074ecfde978e1746fda2dc538f486a')
+
+build() {
+  cmake -B "build-$pkgver" -S "eigenpy-$pkgver" -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_INSTALL_PREFIX=/usr -Wno-dev
+  cmake --build "build-$pkgver" 1
+}
+
+check() {
+  cmake --build "build-$pkgver" -t test
+}
+
+package_eigenpy() {
+  DESTDIR="$pkgdir/" cmake --build "build-$pkgver" -t install
+  rm -rf "$pkgdir/usr/share/doc"
+  install -Dm644 "eigenpy-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/eigenpy/LICENSE"
+}
+
+package_eigenpy-docs() {
+  DESTDIR="$pkgdir/" cmake --build "build-$pkgver" -t install
+  rm -rf "$pkgdir/usr/"{lib,include,bin,share/{eigenpy,ament,ament_index}}
+  install -Dm644 "eigenpy-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/eigenpy-docs/LICENSE"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-svg2tikz
+pkgver=3.3.6
+pkgrel=1
+pkgdesc="Tools for converting SVG graphics to TikZ/PGF code"
+arch=(any)
+url="http://xyz2tex.github.io/svg2tikz/"
+license=(GPL-2.0-or-later)
+depends=(python)
+makedepends=(python-setuptools python-build python-installer python-poetry)
+optdepends=(
+  'python-inkex: Python extensions for Inkscape core'
+  'python-lxml: Python binding for the libxml2 and libxslt libraries'
+)
+provides=('svg2tikz=3.3.6')
+conflicts=(svg2tikz-git)
+source=("https://github.com/xyz2tex/svg2tikz/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('60a8f8f235ea02c347f85664ca72b4177e1830ef218a7f9e4ec2cfd1b9bdcfef')
+
+build() {
+  cd "svg2tikz-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "svg2tikz-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm755 svg2tikz/*.py -t "$pkgdir/usr/share/inkscape/extensions"
+  install -Dm644 svg2tikz/*.inx -t "$pkgdir/usr/share/inkscape/extensions"
+}

@@ -24,6 +24,14 @@ build() {
   cargo build --frozen --all-features --release
 }
 
+check() {
+  export CARGO_PROFILE_RELEASE_STRIP=false
+  export CARGO_TARGET_DIR=target
+  cd "pnpm-shell-completion-$pkgver"
+  cargo test --frozen --all-features
+  FEATURE=pnpm_cmd target/release/pnpm-shell-completion test command
+}
+
 package() {
   cd "pnpm-shell-completion-$pkgver"
   install -Dm755 target/release/pnpm-shell-completion -t "$pkgdir/usr/bin"

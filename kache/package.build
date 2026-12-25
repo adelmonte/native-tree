@@ -9,6 +9,7 @@ url="https://kunobi.ninja/docs/kache"
 license=(Apache-2.0)
 depends=(libgcc)
 makedepends=(cargo)
+checkdepends=(git)
 options=('!lto')
 source=("kache-$pkgver.tar.gz::https://github.com/kunobi-ninja/kache/archive/v$pkgver.tar.gz")
 b2sums=('9bde5b69cb62b63d2c28ba3ffeeb5634a96c6d3521a66cf7135a7f455ebdeea13d8238b2e535713be916ec35b3aa631df260445c6ac0e58c1514087bdfac6efb')
@@ -21,6 +22,13 @@ prepare() {
 build() {
   cd "kache-$pkgver"
   CARGO_TARGET_DIR=target cargo build --frozen --release -p kache
+}
+
+check() {
+  cd "kache-$pkgver"
+  CARGO_TARGET_DIR=target CARGO_NET_OFFLINE=true CARGO_PROFILE_TEST_DEBUG=0 \
+    KACHE_TEST_USE_CARGO_BIN_EXE=1 RUSTC_WRAPPER='' ./scripts/with-test-resources.sh cargo test \
+    --frozen -p kache
 }
 
 package() {

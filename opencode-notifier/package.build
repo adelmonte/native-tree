@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=opencode-notifier
+pkgver=1.4.0
+pkgrel=1
+pkgdesc="OpenCode plugin for desktop notifications and sounds on permission, completion, and error events."
+arch=(any)
+url="https://github.com/mohak34/opencode-notifier"
+license=(MIT)
+depends=(opencode libnotify)
+makedepends=(bun)
+conflicts=(opencode-notifier-debug)
+options=('!strip')
+source=("opencode-notifier-$pkgver.tar.gz::https://github.com/mohak34/opencode-notifier/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('a072647821059ba72402f11233a82d8055d02b0bb3ba45293298f316c8a64d6d')
+
+build() {
+  cd "opencode-notifier-$pkgver"
+  bun install
+  bun run build
+}
+
+package() {
+  cd "opencode-notifier-$pkgver"
+  rm -rf node_modules
+  bun install --production
+  install -d "$pkgdir/usr/lib/opencode/plugins/opencode-notifier"
+  cp -r dist sounds logos package.json node_modules "$pkgdir/usr/lib/opencode/plugins/opencode-notifier/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/opencode-notifier/LICENSE"
+}

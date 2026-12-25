@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=youtubedr
+pkgver=2.10.8
+pkgrel=1
+pkgdesc="Download YouTube videos"
+arch=(x86_64)
+url="https://github.com/kkdai/youtube"
+license=(MIT)
+depends=(glibc)
+makedepends=(go git)
+source=("git+https://github.com/kkdai/youtube#commit=d3292dc6531049059bd0e907803654f105ae7227")
+sha256sums=('SKIP')
+
+prepare() {
+  go mod download -modcacherw
+}
+
+build() {
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  cd "$srcdir/youtube"
+  go build -v -o youtubedr -buildmode=pie -trimpath -mod=readonly -modcacherw -ldflags \
+    "-linkmode external -extldflags \"$LDFLAGS\"" ./cmd/...
+}
+
+package() {
+  cd youtube
+  install -Dm755 youtubedr -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/youtubedr"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/youtubedr"
+}

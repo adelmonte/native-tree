@@ -1,0 +1,122 @@
+# Maintainer: adelmonte
+
+pkgbase=looking-glass-rc
+pkgname=(
+  looking-glass-rc
+  looking-glass-rc-module-dkms
+  looking-glass-rc-host
+  obs-plugin-looking-glass-rc
+)
+pkgver=B8rc1
+pkgrel=1
+epoch=1
+pkgdesc="An extremely low latency KVMFR (KVM FrameRelay) implementation for guests with VGA PCI Passthrough. (Candidate Version)"
+arch=(x86_64)
+url="https://looking-glass.io/"
+license=(GPL-2.0-or-later)
+depends=(libglvnd-glx)
+makedepends=(
+  cmake
+  dkms
+  fontconfig
+  fuse3
+  libdecor
+  libegl
+  libelf
+  libpipewire
+  libpulse
+  libsamplerate
+  libunwind
+  libxi
+  libxinerama
+  libxpresent
+  libxrandr
+  libxss
+  obs-studio
+  simde
+  spice-protocol
+  usbredir
+  wayland-protocols
+)
+source=("looking-glass-B8-rc1.tar.gz::https://looking-glass.io/artifact/B8-rc1/source")
+sha256sums=('8820a77c1a68f823be0c19dbcddb1c3a3e6a08a388925da81703665b7e79f971')
+
+prepare() {
+  chmod -R a+rX "$srcdir/looking-glass-B8-rc1"
+}
+
+build() {
+  cd looking-glass-B8-rc1
+  for component in client host obs; do
+    cmake -S "$component" -B "$component/build" -DOPTIMIZE_FOR_NATIVE=x86-64-v2 -DCMAKE_INSTALL_PREFIX=/usr
+    cmake --build "$component/build"
+  done
+}
+
+package_looking-glass-rc() {
+  pkgdesc="A client application for accessing the LookingGlass IVSHMEM device of a VM"
+  depends=(
+    fontconfig
+    fuse3
+    glibc
+    gmp
+    hicolor-icon-theme
+    libdecor
+    libegl
+    libelf
+    libgcc
+    libgl
+    libpipewire
+    libpulse
+    libsamplerate
+    libstdc++
+    libunwind
+    libx11
+    libxcursor
+    libxfixes
+    libxi
+    libxinerama
+    libxkbcommon
+    libxpresent
+    libxrandr
+    libxss
+    nettle
+    usbredir
+    wayland
+  )
+  provides=(looking-glass)
+  conflicts=(looking-glass)
+  options=('!strip')
+  cd looking-glass-B8-rc1/client/build
+  make DESTDIR="$pkgdir" install
+  strip --strip-unneeded "$pkgdir/usr/bin/looking-glass-client"
+}
+
+package_looking-glass-rc-module-dkms() {
+  pkgdesc="A kernel module that implements a basic interface to the IVSHMEM device for when using LookingGlass in VM->VM mode"
+  arch=(any)
+  depends=(dkms)
+  provides=(looking-glass-module-dkms)
+  conflicts=(looking-glass-module-dkms)
+  cd looking-glass-B8-rc1/module
+  install -Dm644 Makefile dkms.conf kvmfr.{h,c} -t "$pkgdir/usr/src/kvmfr-$pkgver"
+  sed -i "s/^PACKAGE_VERSION=.*/PACKAGE_VERSION=\"$pkgver\"/" "$pkgdir/usr/src/kvmfr-$pkgver/dkms.conf"
+}
+
+package_looking-glass-rc-host() {
+  pkgdesc="Linux host application for pushing frame data to the LookingGlass IVSHMEM device"
+  depends=(glib2 glibc libelf libgcc libpipewire libunwind libxcb)
+  provides=(looking-glass-host)
+  conflicts=(looking-glass-host)
+  cd looking-glass-B8-rc1/host/build
+  make DESTDIR="$pkgdir" install
+}
+
+package_obs-plugin-looking-glass-rc() {
+  pkgdesc="Plugin for OBS Studio to stream directly from Looking Glass without having to record the Looking Glass client"
+  depends=(glibc libelf libunwind obs-studio)
+  provides=(obs-plugin-looking-glass)
+  conflicts=(obs-plugin-looking-glass)
+  install -Dm644 "$srcdir/looking-glass-B8-rc1/obs/build/liblooking-glass-obs.so" -t \
+    "$pkgdir/usr/lib/obs-plugins"
+}

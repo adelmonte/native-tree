@@ -1,29 +1,30 @@
 # Maintainer: adelmonte
 
 pkgname=cosmic-ext-tweaks
-pkgver=0.2.2
+pkgver=0.2.7
 pkgrel=1
-pkgdesc="Tweaking tool for the COSMIC Desktop Environment"
+pkgdesc="A tweaking tool for the COSMIC desktop."
 arch=(x86_64)
-url="https://github.com/cosmic-utils/cosmic-ext-tweaks"
-license=(GPL-3.0-only)
-depends=(glibc openssl)
-makedepends=(just git rust)
-source=("git+https://github.com/cosmic-utils/cosmic-ext-tweaks.git#commit=be293ca192715d682dd713cb8b627397107c5d18")
-sha256sums=('SKIP')
+url="https://github.com/cosmic-ext-orbit/cosmic-ext-tweaks"
+license=(GPL-3.0-or-later)
+depends=(hicolor-icon-theme libxkbcommon)
+makedepends=(cargo git just mold)
+conflicts=(cosmic-ext-tweaks-git)
+source=("cosmic-ext-tweaks-$pkgver.tar.gz::https://github.com/cosmic-ext-orbit/cosmic-ext-tweaks/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('0bdd880edb0a0db77cea4398826fbdb2a2505ca9b7b09f287b2808f28a6cd427')
 
 prepare() {
-  cd cosmic-ext-tweaks
+  cd "cosmic-ext-tweaks-$pkgver"
   cargo fetch --locked --target "$(rustc --print host-tuple)"
 }
 
 build() {
-  cd cosmic-ext-tweaks
-  cargo build --release --locked --offline
+  cd "cosmic-ext-tweaks-$pkgver"
+  export RUSTFLAGS=' -C link-arg=-fuse-ld=mold'
+  just build-release --frozen
 }
 
 package() {
-  cd cosmic-ext-tweaks
-  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
-    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  cd "cosmic-ext-tweaks-$pkgver"
+  just rootdir="$pkgdir" install
 }

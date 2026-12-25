@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=metacubexd
+pkgver=1.281.1
+pkgrel=1
+pkgdesc="Mihomo Dashboard, The Official One, XD"
+arch=(any)
+url="https://github.com/MetaCubeX/metacubexd"
+license=(MIT)
+makedepends=(nodejs pnpm)
+optdepends=(
+  'mihomo: Another Clash Kernel by MetaCubeX'
+  'sing-box: The universal proxy platform'
+)
+source=("metacubexd-$pkgver.tar.gz::https://github.com/MetaCubeX/metacubexd/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('ef634302d82b604ea050679d7b449df85e7a78661203e5941d5fcb65bc249f87')
+
+build() {
+  cd "metacubexd-$pkgver"
+  pnpm install
+  NUXT_APP_BASE_URL=./ pnpm --filter @metacubexd/ui generate
+}
+
+package() {
+  cd "metacubexd-$pkgver"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/metacubexd/LICENSE"
+  cd packages/ui/.output/public
+  find . -type f -exec install -Dm644 {} "$pkgdir/usr/share/metacubexd/"{} \;
+}

@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-yard-activesupport-concern
+pkgver=0.0.1
+pkgrel=1
+pkgdesc="A YARD plugin to handle modules using ActiveSupport::Concern"
+arch=(any)
+url="https://github.com/digitalcuisine/yard-activesupport-concern"
+license=(MIT)
+depends=(ruby ruby-yard)
+makedepends=(ruby-rake git)
+source=("ruby-yard-activesupport-concern::git+https://github.com/digitalcuisine/yard-activesupport-concern.git#commit=6fa0a2280ead95a52d989613151ec579aa117f4b")
+sha256sums=('SKIP')
+
+build() {
+  cd ruby-yard-activesupport-concern
+  rake install
+  gem install --local --verbose --ignore-dependencies --no-user-install --install-dir \
+    "tmpinstall/$(gem env gemdir)" --bindir tmpinstall/usr/bin \
+    "pkg/yard-activesupport-concern-$pkgver.gem"
+  rm -r "tmpinstall/$(gem env gemdir)/cache"
+}
+
+package() {
+  cd ruby-yard-activesupport-concern
+  cp -a tmpinstall/* "$pkgdir/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/ruby-yard-activesupport-concern/"
+}

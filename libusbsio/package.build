@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgbase=libusbsio
+pkgname=(libusbsio python-libusbsio)
+pkgver=2.2.1
+pkgrel=1
+pkgdesc="Library for USB-HID communication over SPI, I2C or GPIO"
+arch=(x86_64)
+url="https://www.nxp.com/design/software/development-software/library-for-windows-macos-and-ubuntu-linux:LIBUSBSIO"
+license=(BSD-3-Clause)
+makedepends=(
+  hidapi
+  libusb
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+  libudev
+)
+source=("libusbsio-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/l/libusbsio/libusbsio-$pkgver.tar.gz")
+sha512sums=('102d79911c99a17ca683ea6a5998021d8da3e8ffed0d37492f2dcfda6b553425bd87c8a57cf2255076a5958b3a5db9250591a87c3abe600642ae7b88f248dcb2')
+
+build() {
+  cd "libusbsio-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package_libusbsio() {
+  depends=(glibc libudev libudev.so)
+  cd "libusbsio-$pkgver"
+  install -Dm755 libusbsio/bin/linux_x86_64/libusbsio.so -t "$pkgdir/usr/lib/"
+}
+
+package_python-libusbsio() {
+  pkgdesc="Library for USB-HID communication over SPI, I2C or GPIO - Python bindings"
+  depends=(glibc libudev "libusbsio=$pkgver" python)
+  cd "libusbsio-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -d "$pkgdir/$(python -c 'import site; print(site.getsitepackages()[0])')/libusbsio/bin/linux_x86_64"
+  ln -fs /usr/lib/libusbsio.so \
+    "$pkgdir/$(python -c 'import site; print(site.getsitepackages()[0])')/libusbsio/bin/linux_x86_64/libusbsio.so"
+  install -Dm644 *.txt -t "$pkgdir/usr/share/licenses/python-libusbsio/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/python-libusbsio/"
+  install -Dm644 examples/*.py -t "$pkgdir/usr/share/doc/python-libusbsio/"
+}

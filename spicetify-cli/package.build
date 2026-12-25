@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=spicetify-cli
+pkgver=2.46.7
+pkgrel=1
+pkgdesc="Command-line tool to customize Spotify client"
+arch=(x86_64)
+url="https://github.com/spicetify/cli"
+license=(LGPL-2.1-only)
+depends=(bash glibc)
+makedepends=(go pnpm nodejs)
+optdepends=('xdg-utils: Allows for opening directories in default file manager')
+source=("spicetify-cli-2.43.2.tar.gz::https://github.com/spicetify/cli/archive/v2.43.2")
+sha256sums=('b6609b1f62cd2ee6bd8a6c4512d010f9ef041a219ae615cfa1d2c0904bb74729')
+
+prepare() {
+  mv "cli-$pkgver" "spicetify-cli-$pkgver"
+  cd "$srcdir"/"spicetify-cli-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "spicetify-cli-$pkgver"
+  export GO111MODULE=auto
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -ldflags="-X 'main.version=$pkgver'" -o spicetify
+  pnpm install --frozen-lockfile
+  pnpm build:wrapper
+}
+
+package() {
+  export GO111MODULE=auto
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  cd "spicetify-cli-$pkgver"
+  install -Dm755 ./spicetify "$pkgdir/opt/spicetify-cli/spicetify"
+  cp -r ./CustomApps "$pkgdir/opt/spicetify-cli/CustomApps"
+  cp -r ./Extensions "$pkgdir/opt/spicetify-cli/Extensions"
+  cp -r ./jsHelper "$pkgdir/opt/spicetify-cli/jsHelper"
+  cp -r ./Themes "$pkgdir/opt/spicetify-cli/Themes"
+  install -Dm755 ./css-map.json "$pkgdir/opt/spicetify-cli/css-map.json"
+  install -Dm755 ./globals.d.ts "$pkgdir/opt/spicetify-cli/globals.d.ts"
+  install -d "$pkgdir/usr/bin"
+  echo '#!/bin/sh
+exec /opt/spicetify-cli/spicetify "$@"' > "$pkgdir/usr/bin/spicetify"
+  chmod 755 "$pkgdir/usr/bin/spicetify"
+}

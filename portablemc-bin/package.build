@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=portablemc-bin
+pkgver=5.0.6
+pkgrel=1
+pkgdesc="Cross platform command line utility for launching Minecraft quickly and reliably with included support for Mojang versions and popular mod loaders."
+arch=(x86_64)
+url="https://github.com/theorzr/portablemc"
+license=(Apache-2.0)
+depends=(gcc-libs glibc openssl)
+provides=(portablemc)
+conflicts=(portablemc)
+source=(
+  "https://github.com/theorzr/portablemc/releases/download/v$pkgver/portablemc-$pkgver-linux-x86_64-gnu.tar.gz"
+  "https://github.com/theorzr/portablemc/releases/download/v$pkgver/portablemc-$pkgver-linux-x86_64-gnu.tar.gz.sig"
+)
+sha256sums=('9b55d0d75b4e5a30d697109869a301009c5927883d34746ce212605e8a61ecad' 'SKIP')
+validpgpkeys=('F659B0F0B84A26CAC635D72948CAEE8DC3456B2F')
+
+package() {
+  cd "portablemc-$pkgver-linux-x86_64-gnu"
+  install -Dm755 portablemc -t "$pkgdir/usr/bin/"
+  install -Dm644 README -t "$pkgdir/usr/share/doc/portablemc/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/portablemc/"
+  install -d "$pkgdir/usr/share/man/man1"
+  ./portablemc gen man "$pkgdir/usr/share/man/man1"
+}

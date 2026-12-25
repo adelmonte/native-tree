@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=ip2location-io-cli
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="Official Command Line Interface for IP2Location.io Geolocation API service"
+arch=(x86_64)
+url="https://www.ip2location.io"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+source=("ip2location-io-cli-$pkgver.tar.gz::https://github.com/ip2location/ip2location-io-cli/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('9220fcd67cc32f3d3cc0695b0d0dad629d71d15f34d1016f0d5921616e291be7')
+
+prepare() {
+  cd "ip2location-io-cli-$pkgver"
+  go mod download -x
+}
+
+build() {
+  cd "ip2location-io-cli-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -v -o build ./ip2locationio
+}
+
+package() {
+  cd "ip2location-io-cli-$pkgver"
+  install -Dm755 build/ip2locationio -t "$pkgdir/usr/bin/"
+}

@@ -7,18 +7,26 @@ pkgdesc="Python protocol buffers for the rest of us"
 arch=(any)
 url="https://github.com/cpcloud/protoletariat"
 license=(Apache-2.0)
-depends=(python python-click python-protobuf)
-makedepends=(python-build python-installer python-poetry-core)
-source=("https://files.pythonhosted.org/packages/source/p/protoletariat/protoletariat-$pkgver.tar.gz")
-sha256sums=('bfa0e663fe4c9e3584101779b8b9f5a77b8af623aa25f680e0559b7d2609039b')
+depends=(python python-astunparse python-click python-protobuf python-pytest)
+makedepends=(
+  git
+  python-poetry
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+)
+optdepends=('python-grpcio-tools: Python protobuf generator for GRPC')
+source=("protoletariat::git+https://github.com/cpcloud/protoletariat.git#tag=$pkgver")
+sha256sums=('9ba77b3b010bdc203f68937283a3871742076fbca77b4497390b0c01ae24cf63')
 
 build() {
-  cd protoletariat-$pkgver
-  python -m build --wheel --no-isolation --skip-dependency-check
+  cd protoletariat
+  python -m build --wheel --no-isolation
 }
 
 package() {
-  cd protoletariat-$pkgver
+  cd protoletariat
   python -m installer --destdir="$pkgdir" dist/*.whl
-  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-protoletariat/LICENSE"
 }

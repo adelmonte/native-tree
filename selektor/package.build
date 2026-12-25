@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=selektor
+pkgver=3.13.73
+pkgrel=1
+pkgdesc="Tor launcher and exit node chooser"
+arch=(any)
+url="http://www.dazzleships.net/?page_id=71"
+license=(GPL2)
+depends=(tor java-environment)
+source=("selektor-3.13-73.tar.gz::https://www.dazzleships.net/?wpdmact=process&did=NC5ob3RsaW5r")
+sha256sums=('b57b5a751fb1db549c31943cace7804a34e7298982ebd0949e4caa4ab2fe3da5')
+
+build() {
+  cd "selektor-$pkgver"
+  sed -i -e 's|^proguard|#proguard|g' -e 's|^rm|#rm|g' build-jar
+  ./build-jar
+}
+
+package() {
+  install -d "$pkgdir/usr/bin"
+  install -d "$pkgdir/usr/share"
+  install -d "$pkgdir/opt/selektor"
+  cd "$srcdir/selektor-$pkgver"
+  sed -i -e 's|/usr/share|/opt|' packaging/selektor
+  cp packaging/applications packaging/man "$pkgdir/usr/share" -rf
+  cp packaging/selektor "$pkgdir/usr/bin" -rf
+  cp build/SelekTOR.jar packaging/doc packaging/icons "$pkgdir/opt/selektor" -rf
+}

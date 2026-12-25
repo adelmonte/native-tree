@@ -9,6 +9,7 @@ url="https://github.com/winebarrel/rhcl"
 license=(MIT)
 depends=(ruby ruby-racc ruby-deep_merge)
 makedepends=(rubygems ruby-rdoc)
+checkdepends=(ruby-bundler ruby-rake ruby-rspec)
 options=('!emptydirs')
 source=("https://github.com/winebarrel/rhcl/archive/$pkgver.tar.gz")
 sha256sums=('0fa1132bde5b760172ff2e4fcceea98a104fa6011ab395373427dd1da400d449')
@@ -30,6 +31,11 @@ build() {
     '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
   find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
     gem_make.out \) -delete
+}
+
+check() {
+  cd "rhcl-$pkgver"
+  GEM_HOME="tmp_install/$(gem env gemdir)" rake
 }
 
 package() {

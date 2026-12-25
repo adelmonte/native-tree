@@ -1,0 +1,59 @@
+# Maintainer: adelmonte
+
+pkgbase=zfs-linux
+pkgname=(zfs-linux zfs-linux-headers)
+pkgver=2.4.5_7.3.10.arch1.1
+pkgrel=1
+arch=(x86_64)
+url="https://openzfs.org/"
+license=(CDDL)
+depends=(kmod 'zfs-utils=2.4.5' 'linux=7.3.10.arch1-1')
+makedepends=('linux-headers=7.3.10.arch1-1')
+source=("https://github.com/openzfs/zfs/releases/download/zfs-2.4.5/zfs-2.4.5.tar.gz")
+sha256sums=('d67b9492c4457e0825fe9265e5a5fd4d7563b0d0a75ca91e5bcf9674f1d3dfec')
+
+build() {
+  cd zfs-2.4.5
+  ./autogen.sh
+  ./configure --prefix=/usr --sysconfdir=/etc --sbindir=/usr/bin --libdir=/usr/lib \
+    --datadir=/usr/share --includedir=/usr/include --with-udevdir=/usr/lib/udev \
+    --libexecdir=/usr/lib --with-config=kernel --with-linux=/usr/lib/modules/7.3.10-arch1-1/build \
+    --with-linux-obj=/usr/lib/modules/7.3.10-arch1-1/build
+  make
+}
+
+package_zfs-linux() {
+  pkgdesc="Kernel modules for the Zettabyte File System."
+  provides=(zfs spl)
+  conflicts=(
+    zfs-dkms
+    zfs-dkms-git
+    zfs-dkms-rc
+    spl-dkms
+    spl-dkms-git
+    zfs-linux-git
+    zfs-linux-rc
+    spl-linux
+  )
+  cd zfs-2.4.5
+  make DESTDIR="$pkgdir" INSTALL_MOD_PATH="$pkgdir/usr" INSTALL_MOD_STRIP=1 install
+  rm -r "$pkgdir/usr/src"
+}
+
+package_zfs-linux-headers() {
+  pkgdesc="Kernel headers for the Zettabyte File System."
+  provides=(zfs-headers spl-headers)
+  conflicts=(
+    zfs-headers
+    zfs-dkms
+    zfs-dkms-git
+    zfs-dkms-rc
+    spl-dkms
+    spl-dkms-git
+    spl-headers
+  )
+  cd zfs-2.4.5
+  make DESTDIR="$pkgdir" install
+  rm -r "$pkgdir/lib"
+  sed -i "s+$srcdir++" "$pkgdir/usr/src/zfs-"*/7.3.10-arch1-1/Module.symvers
+}

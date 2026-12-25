@@ -1,32 +1,44 @@
 # Maintainer: adelmonte
 
-pkgname=python-sphinx-automodapi
+pkgbase=python-sphinx-automodapi
+pkgname=(python-sphinx-automodapi python-sphinx-automodapi-doc)
 pkgver=0.22.1
 pkgrel=1
-pkgdesc="Sphinx extension for auto-generating API documentation for entire modules"
+pkgdesc="Sphinx extension for generating API documentation."
 arch=(any)
-url="https://github.com/astropy/sphinx-automodapi"
+url="https://sphinx-automodapi.readthedocs.io"
 license=(BSD-3-Clause)
-depends=(python python-packaging python-sphinx)
 makedepends=(
+  'python-setuptools-scm>=8.0.0'
   python-build
   python-installer
-  python-setuptools
-  python-wheel
-  python-setuptools-scm
+  python-sphinx_rtd_theme
 )
-source=("https://files.pythonhosted.org/packages/source/s/sphinx-automodapi/sphinx_automodapi-$pkgver.tar.gz")
+source=("https://files.pythonhosted.org/packages/source/s/sphinx_automodapi/sphinx_automodapi-$pkgver.tar.gz")
 sha256sums=('48fb115a7189eff121b2f77027d2d8e59fdbde2f0d1ef3c9adf6c57c3bb86131')
 
 build() {
-  cd sphinx_automodapi-$pkgver
-  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
-  python -m build --wheel --no-isolation --skip-dependency-check
+  cd "sphinx_automodapi-$pkgver"
+  python -m build --wheel --no-isolation
+  PYTHONPATH=../build/lib make -C docs html
 }
 
-package() {
-  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
-  cd sphinx_automodapi-$pkgver
+package_python-sphinx-automodapi() {
+  depends=('python-sphinx>=5' python-packaging)
+  optdepends=(
+    'python-sphinx_rtd_theme: rtd'
+    'python-sphinx-automodapi-doc: Documentation for sphinx-automodapi'
+  )
+  cd "sphinx_automodapi-$pkgver"
+  install -Dm644 LICENSE.rst -t "$pkgdir/usr/share/licenses/python-sphinx-automodapi"
+  install -Dm644 README.rst -t "$pkgdir/usr/share/doc/python-sphinx-automodapi"
   python -m installer --destdir="$pkgdir" dist/*.whl
-  install -Dm644 LICENSE.rst -t "$pkgdir/usr/share/licenses/$pkgname"
+}
+
+package_python-sphinx-automodapi-doc() {
+  pkgdesc="Documentation for sphinx-automodapi"
+  cd "sphinx_automodapi-$pkgver/docs/_build"
+  install -Dm644 ../../LICENSE.rst -t "$pkgdir/usr/share/licenses/python-sphinx-automodapi-doc"
+  install -d "$pkgdir/usr/share/doc/python-sphinx-automodapi"
+  cp -a html "$pkgdir/usr/share/doc/python-sphinx-automodapi"
 }

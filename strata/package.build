@@ -1,0 +1,62 @@
+# Maintainer: adelmonte
+
+pkgbase=strata
+pkgname=(strata-daemon gnome-shell-extension-strata)
+pkgver=0.11.0
+pkgrel=1
+pkgdesc="A fast, stutter-free clipboard manager"
+arch=(x86_64)
+url="https://github.com/Edu4rdSHL/Strata"
+license=(GPL-3.0-or-later)
+makedepends=(cargo glib2)
+options=('!lto')
+source=("strata-$pkgver.tar.gz::https://github.com/Edu4rdSHL/Strata/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('77a5188e165615976111f0ff29b402ba9ef73070c79fd915484b93cbbdd0680f2d5615d1b588e8547f8cf79e785940029ce22feec2113bfefdb0da7c6f49e40e')
+
+prepare() {
+  cd "Strata-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)" --manifest-path strata-daemon/Cargo.toml
+}
+
+build() {
+  cd "Strata-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features --manifest-path strata-daemon/Cargo.toml
+  glib-compile-schemas strata@edu4rdshl.dev/schemas
+}
+
+check() {
+  cd "Strata-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo test --frozen --all-features --manifest-path strata-daemon/Cargo.toml
+}
+
+package_strata-daemon() {
+  pkgdesc="Strata clipboard manager backend daemon"
+  depends=(dbus wayland)
+  provides=(strata-daemon)
+  conflicts=(strata-daemon-git)
+  cd "Strata-$pkgver"
+  install -Dm755 target/release/strata-daemon -t "$pkgdir/usr/bin/"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/strata-daemon/README.md"
+}
+
+package_gnome-shell-extension-strata() {
+  pkgdesc="Strata clipboard manager GNOME Shell extension"
+  arch=(any)
+  depends=('gnome-shell>=45' strata-daemon)
+  provides=(gnome-shell-extension-strata)
+  conflicts=(gnome-shell-extension-strata-git)
+  cd "Strata-$pkgver"
+  install -d "$pkgdir/usr/share/gnome-shell/extensions/strata@edu4rdshl.dev/schemas" \
+    "$pkgdir/usr/share/gnome-shell/extensions/strata@edu4rdshl.dev/ui"
+  install -Dm644 strata@edu4rdshl.dev/*.js strata@edu4rdshl.dev/*.css \
+    strata@edu4rdshl.dev/metadata.json -t \
+    "$pkgdir/usr/share/gnome-shell/extensions/strata@edu4rdshl.dev"
+  install -Dm644 strata@edu4rdshl.dev/ui/*.js -t \
+    "$pkgdir/usr/share/gnome-shell/extensions/strata@edu4rdshl.dev/ui"
+  install -Dm644 strata@edu4rdshl.dev/schemas/*.gschema.xml \
+    strata@edu4rdshl.dev/schemas/gschemas.compiled -t \
+    "$pkgdir/usr/share/gnome-shell/extensions/strata@edu4rdshl.dev/schemas"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/gnome-shell-extension-strata/README.md"
+}

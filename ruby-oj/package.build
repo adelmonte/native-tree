@@ -9,6 +9,14 @@ url="http://www.ohler.com/oj/"
 license=(MIT)
 depends=(ruby ruby-bigdecimal)
 makedepends=(rubygems ruby-rdoc)
+checkdepends=(
+  ruby-bundler
+  ruby-minitest
+  ruby-rake
+  ruby-rake-compiler
+  ruby-rubocop
+  ruby-test-unit
+)
 options=('!emptydirs')
 source=("https://github.com/ohler55/oj/archive/v$pkgver/oj-$pkgver.tar.gz")
 sha256sums=('02186a5e3a66e2f6c20b6b985f78638afac30289fef44f03d8497befc94afd02')
@@ -32,6 +40,11 @@ build() {
     '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
   find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
     gem_make.out \) -delete
+}
+
+check() {
+  cd "oj-$pkgver"
+  GEM_HOME="tmp_install/$(gem env gemdir)" rake
 }
 
 package() {

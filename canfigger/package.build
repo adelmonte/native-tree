@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgbase=canfigger
+pkgname=(canfigger canfigger-docs)
+pkgver=0.3.2
+pkgrel=1
+pkgdesc="Lightweight configuration file parser library with XDG path helpers"
+arch=(x86_64)
+url="https://andy5995.github.io/canfigger/"
+license=(MIT)
+makedepends=(meson ninja)
+source=("https://github.com/andy5995/canfigger/releases/download/v$pkgver/canfigger-$pkgver.tar.xz")
+sha256sums=('f128a62cec50cce16e1e8c87012f8564d972b663316b27358d1d7f6b4486bec8')
+
+build() {
+  buildbot-meson "canfigger-$pkgver" build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build
+}
+
+package_canfigger() {
+  DESTDIR="$pkgdir" meson install -C build
+  rm -rf "$pkgdir/usr/share/doc/canfigger/html"
+  rm -f "$pkgdir/usr/share/doc/canfigger/LICENSE"
+  install -Dm644 "canfigger-$pkgver/LICENSE" -t "$pkgdir/usr/share/licenses/canfigger"
+}
+
+package_canfigger-docs() {
+  pkgdesc="HTML API documentation for canfigger"
+  arch=(any)
+  install -d "$pkgdir/usr/share/doc/canfigger"
+  cp -r "$srcdir/canfigger-$pkgver/docs/." "$pkgdir/usr/share/doc/canfigger/html"
+  install -Dm644 "canfigger-$pkgver/LICENSE" -t "$pkgdir/usr/share/licenses/canfigger-docs"
+}

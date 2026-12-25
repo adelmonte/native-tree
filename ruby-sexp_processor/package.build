@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-sexp_processor
+pkgver=4.17.4
+pkgrel=1
+pkgdesc="A branch of ParseTree that brings several sexp processing tools"
+arch=(any)
+url="https://github.com/seattlerb/sexp_processor"
+license=(MIT)
+depends=(ruby)
+makedepends=(ruby-hoe ruby-rake ruby-rdoc rubygems)
+checkdepends=(ruby-minitest)
+options=('!emptydirs')
+source=("https://github.com/seattlerb/sexp_processor/archive/v$pkgver/sexp_processor-$pkgver.tar.gz")
+sha256sums=('986a8e49a611715d92bc3ea844dadabdb06b45424989e7e6b1e0eb971e7d86fa')
+
+prepare() {
+  cd "sexp_processor-$pkgver"
+  sed '/== LICENSE:/,$!d' README.rdoc > LICENSE
+}
+
+build() {
+  cd "sexp_processor-$pkgver"
+  rake gem
+  gem install --local --verbose --ignore-dependencies --no-user-install --install-dir \
+    "tmp_install/$(gem env gemdir)" --bindir tmp_install/usr/bin "pkg/sexp_processor-$pkgver.gem"
+  rm --recursive "tmp_install/$(gem env gemdir)/cache/" \
+    "tmp_install/$(gem env gemdir)/gems/sexp_processor-$pkgver/vendor/" \
+    "tmp_install/$(gem env gemdir)/doc/sexp_processor-$pkgver/ri/ext/"
+  find "tmp_install/$(gem env gemdir)/gems/" -type f \( -iname '*.o' -o -iname '*.c' -o -iname \
+    '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
+  find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
+    gem_make.out \) -delete
+}
+
+check() {
+  cd "sexp_processor-$pkgver"
+  GEM_HOME="tmp_install/$(gem env gemdir)" rake test
+}
+
+package() {
+  cd "sexp_processor-$pkgver"
+  cp --archive tmp_install/* "$pkgdir"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ruby-sexp_processor/LICENSE"
+  install -Dm644 *.rdoc -t "$pkgdir/usr/share/doc/ruby-sexp_processor"
+}

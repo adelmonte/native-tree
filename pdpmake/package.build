@@ -3,21 +3,27 @@
 pkgname=pdpmake
 pkgver=2.0.4
 pkgrel=1
-pkgdesc="Public domain POSIX make"
+pkgdesc="Publix Domain POSIX Make"
 arch=(x86_64)
-url="https://github.com/rmyorston/pdpmake"
-license=(Unlicense)
+url="https://frippery.org/make"
+license=(custom)
 depends=(glibc)
-makedepends=(git)
-source=("git+https://github.com/rmyorston/pdpmake.git#commit=0faaf258c9b3eaa9f5e4f6842e2484cbea6f23f8")
-sha256sums=('SKIP')
+source=("https://frippery.org/make/pdpmake-$pkgver.tgz")
+b2sums=('776b83a31946ee1a689444a7d0439b7506cfac293c0ff9bb2b57f8c981c9895cada7ece279459996c14050b8ff602c23ca1d7489280d2542aeb57ac2cc6db3da')
 
 build() {
-  cd pdpmake
-  make PREFIX=/usr
+  cd "pdpmake-$pkgver"
+  gcc "$CFLAGS" "$LDFLAGS" "$CPPFLAGS" -o make0 *.c
+  ./make0 PREFIX=/usr CPPFLAGS="$CPPFLAGS -DENABLE_FEATURE_MAKE_EXTENSIONS"
+}
+
+check() {
+  cd "pdpmake-$pkgver/testsuite"
+  ./runtest
 }
 
 package() {
-  cd pdpmake
-  make PREFIX="$pkgdir/usr" install
+  cd "pdpmake-$pkgver"
+  ./make0 PREFIX=/usr DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/pdpmake/LICENSE"
 }

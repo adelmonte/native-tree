@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgbase=rustrover
+pkgname=(rustrover rustrover-jre)
+pkgver=2026.3.3
+pkgrel=1
+pkgdesc="JetBrains IDE for Rust Developers"
+arch=(x86_64)
+url="https://www.jetbrains.com/rust/"
+license=(custom:jetbrains)
+depends=(glib2)
+options=('!strip')
+source=(
+  "https://download.jetbrains.com/rustrover/RustRover-$pkgver.tar.gz"
+  "jetbrains-rustrover.desktop"
+)
+b2sums=(
+  '0ed003a423241893fd0592fb76898ccca5f5e5bc2936953b4471faed07704b522a4bbc1a8dc60cab0dc4b9e9d9dc21b406da3d3e1215568439c1b7e7e2a1a973'
+  'cf6ef75d67900f29630936c860569eeab9395bed9db361e5606461c89a12b8e3b78697fe8e08a82082e47ec5f712ca2a6a3c3c9a11c7a08def2041dc5f310d3b'
+)
+
+package_rustrover() {
+  optdepends=(
+    'rustrover-jre: JetBrains custom Java Runtime (Recommended)'
+    'java-runtime: JRE - Required if rustrover-jre is not installed'
+  )
+  install -d "$pkgdir/opt/"
+  install -d "$pkgdir/usr/bin/"
+  install -d "$pkgdir/usr/share/applications/"
+  install -d "$pkgdir/usr/share/pixmaps/"
+  cp -a "$srcdir/RustRover-$pkgver/" "$pkgdir/opt/rustrover"
+  rm -rf "$pkgdir/opt/rustrover/jbr"
+  ln -s /opt/rustrover/bin/rustrover "$pkgdir/usr/bin/rustrover"
+  install -Dm644 "$srcdir/jetbrains-rustrover.desktop" -t "$pkgdir/usr/share/applications/"
+  install -Dm644 "$pkgdir/opt/rustrover/bin/rustrover.svg" "$pkgdir/usr/share/pixmaps/rustrover.svg"
+}
+
+package_rustrover-jre() {
+  pkgdesc="JBR (JetBrains Runtime) for RustRover - a patched JRE"
+  url="https://github.com/JetBrains/JetBrainsRuntime"
+  install -d "$pkgdir/opt/rustrover"
+  cp -a "$srcdir/RustRover-$pkgver/jbr" "$pkgdir/opt/rustrover"
+}

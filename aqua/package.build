@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgbase=aqua
+pkgname=(aqua aqua-jre)
+pkgver=2024.3.2
+pkgrel=1
+pkgdesc="A powerful IDE for test automation by JetBrains."
+arch=(x86_64)
+url="https://www.jetbrains.com/aqua"
+license=(custom)
+options=('!strip')
+source=(
+  "https://download-cdn.jetbrains.com/aqua/aqua-$pkgver.tar.gz"
+  "jetbrains-aqua.desktop"
+)
+sha256sums=(
+  'de073e8a3734a2c4ef984b3e1bd68f5de72a6180e73400889510439ac3f419aa'
+  '84bb462e4e930f674c6864964596d0b5f7d8b795cb82ada91b50a89a8afe200d'
+)
+
+prepare() {
+  cd aqua-243.23654.154
+  rm Install-Linux-tar.txt
+}
+
+package_aqua() {
+  optdepends=(
+    'aqua-jre: JetBrains custom Java Runtime (Recommended)'
+    'java-runtime: JRE - Required if aqua-jre is not installed'
+  )
+  install -d "$pkgdir/opt/aqua"
+  cp --recursive "$srcdir/aqua-243.23654.154/"* "$pkgdir/opt/aqua"
+  rm -rf "$pkgdir/opt/aqua/jbr"
+  install -d "$pkgdir/usr/bin"
+  install -d "$pkgdir/usr/share/applications"
+  install -d "$pkgdir/usr/share/pixmaps"
+  install -d "$pkgdir/usr/share/licenses/aqua"
+  install -Dm644 jetbrains-aqua.desktop "$pkgdir/usr/share/applications"
+  install -Dm644 "$pkgdir/opt/aqua/bin/aqua.svg" "$pkgdir/usr/share/pixmaps/aqua.svg"
+  ln -s /opt/aqua/bin/aqua "$pkgdir/usr/bin/aqua"
+}
+
+package_aqua-jre() {
+  pkgdesc="JBR (JetBrains Runtime) for Aqua - a patched JRE"
+  url="https://github.com/JetBrains/JetBrainsRuntime"
+  install -d "$pkgdir/opt/aqua"
+  cp -a "$srcdir/aqua-243.23654.154/jbr" "$pkgdir/opt/aqua"
+}

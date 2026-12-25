@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=ollama-lab
+pkgver=0.5.2
+pkgrel=1
+pkgdesc="Yet another (unofficial) Ollama GUI"
+arch=(x86_64)
+url="https://github.com/ollama-lab/ollama-lab"
+license=(MIT)
+depends=(gtk3 sqlite webkit2gtk-4.1)
+makedepends=(rust cargo bun)
+optdepends=(ollama)
+options=('!lto' '!strip')
+source=(
+  "https://github.com/ollama-lab/ollama-lab/archive/refs/tags/v$pkgver.tar.gz"
+  "ollama-lab.desktop"
+)
+sha256sums=(
+  'fa4cdeaa3e50976244bb67dbbacac3eebd32f31d513955f7d5617e8e53a81eb3'
+  '9b80f8c02dc3af869ae226d193111085464344f4e982de5399a99066ad3f7dfd'
+)
+
+prepare() {
+  cd "ollama-lab-$pkgver"
+  bun install
+}
+
+build() {
+  cd "ollama-lab-$pkgver"
+  bun run tauri build --no-bundle
+}
+
+package() {
+  for icon in 128x128 32x32; do
+    install -Dm644 "$srcdir/ollama-lab-$pkgver/src-tauri/icons/$icon.png" -t \
+      "$pkgdir/usr/share/icons/hicolor/$icon/apps/"
+  done
+  install -Dm644 "$srcdir/ollama-lab-$pkgver/src-tauri/icons/128x128@2x.png" \
+    "$pkgdir/usr/share/icons/hicolor/256x256@2/apps/256x256@2.png"
+  install -Dm644 ollama-lab.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm755 "$srcdir/ollama-lab-$pkgver/target/release/ollama-lab" -t "$pkgdir/usr/bin/"
+}

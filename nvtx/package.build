@@ -1,0 +1,66 @@
+# Maintainer: adelmonte
+
+pkgbase=nvtx
+pkgname=(nvtx python-nvtx)
+pkgver=3.7.0
+pkgrel=1
+pkgdesc="NVIDIA Tools Extension (NVTX) library"
+url="https://nvidia.github.io/NVTX/"
+arch=(x86_64)
+license=("Apache-2.0 WITH LLVM-exception")
+makedepends=(
+  cmake
+  cython
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+)
+source=($pkgbase::git+https://github.com/NVIDIA/NVTX.git#tag=v$pkgver)
+b2sums=('831be470bfd3b5c043bae241cf98b330d66a93a68393d19d2f581578ebf758d6bb689970a4406860ea75fdede0570eb6be4a7ea902db4c0d1e3a02ecee8b52cb')
+
+build() {
+  # Build the C/C++ API (header-only)
+  local cmake_options=(
+    -B build
+    -S $pkgbase/c
+    -W no-dev
+    -DCMAKE_BUILD_TYPE=None
+    -DCMAKE_INSTALL_PREFIX=/usr
+  )
+  cmake "${cmake_options[@]}"
+  cmake --build build
+
+  # Build the Python API
+  cd $pkgbase/python
+  python -m build --wheel --no-isolation
+}
+
+package_nvtx() {
+  provides=(nvtx3)
+  replaces=(nvtx3)
+
+  DESTDIR="$pkgdir" cmake --install build
+
+  # Install the license
+  install -vDm 644 $pkgbase/LICENSE.txt -t "$pkgdir"/usr/share/licenses/$pkgname/
+}
+
+package_python-nvtx() {
+  pkgdesc+=" - Python bindings"
+  depends=(
+    glibc
+    python
+  )
+  optdepends=(
+    'python-matplotlib: additional colors support'
+    'python-numpy: typing annotations'
+  )
+
+  cd $pkgbase/python
+  python -m installer --destdir="$pkgdir" dist/*.whl
+
+  # Install the license
+  install -vDm 644 LICENSE.txt -t "$pkgdir"/usr/share/licenses/$pkgname/
+}

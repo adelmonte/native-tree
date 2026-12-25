@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=context7-mcp
+pkgver=4.9.19
+pkgrel=1
+pkgdesc="MCP server providing up-to-date library documentation for LLMs and AI code editors"
+arch=(any)
+url="https://context7.com"
+license=(MIT)
+depends=(nodejs)
+makedepends=(npm)
+source=("context7-mcp-$pkgver.tgz::https://registry.npmjs.org/@upstash/context7-mcp/-/context7-mcp-$pkgver.tgz")
+sha256sums=('9e994a0cea9abfa2e87c29353df5c4535fe5bc7e34ac2ce943d9650c01a6af12')
+
+package() {
+  cd package
+  npm install --omit=dev --ignore-scripts
+  rm -rf node_modules/@types
+  rm -rf node_modules/.bin
+  install -d "$pkgdir/usr/lib/context7-mcp"
+  cp -r . "$pkgdir/usr/lib/context7-mcp/"
+  chmod 755 "$pkgdir/usr/lib/context7-mcp/dist/index.js"
+  install -d "$pkgdir/usr/bin"
+  ln -s /usr/lib/context7-mcp/dist/index.js "$pkgdir/usr/bin/context7-mcp"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/context7-mcp/LICENSE"
+}

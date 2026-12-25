@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=chakracore
+pkgver=1.11.24
+pkgrel=1
+pkgdesc="ChakraCore is an open source Javascript engine with a C API"
+arch=(x86_64)
+url="https://github.com/chakra-core/ChakraCore"
+license=(MIT)
+depends=(icu)
+makedepends=(cmake clang)
+provides=(libChakraCore.so ch)
+conflicts=(chakracore-bin)
+source=("chakracore-$pkgver.tar.gz::https://github.com/chakra-core/ChakraCore/archive/v$pkgver.tar.gz")
+sha256sums=('b99e85f2d0fa24f2b6ccf9a6d2723f3eecfe986a9d2c4d34fa1fd0d015d0595e')
+
+build() {
+  cd "ChakraCore-$pkgver"
+  ./build.sh --extra-defines=U_USING_ICU_NAMESPACE=1,CMAKE_POLICY_VERSION_MINIMUM=3.5 -y
+  ./build.sh --extra-defines=U_USING_ICU_NAMESPACE=1,CMAKE_POLICY_VERSION_MINIMUM=3.5 -y --static
+}
+
+package() {
+  install -Dm755 "$srcdir/ChakraCore-$pkgver/out/Release/ch" "$pkgdir/usr/bin/ch"
+  install -Dm644 "$srcdir/ChakraCore-$pkgver/out/Release/bin/ChakraCore/libChakraCore.so" \
+    "$pkgdir/usr/lib/libChakraCore.so"
+  for file in "$srcdir/ChakraCore-$pkgver/out/Release/include/"*; do
+    install -Dm644 "$file" "$pkgdir/usr/include/$(basename "$file")"
+  done
+  install -Dm644 "$srcdir/ChakraCore-$pkgver/LICENSE.txt" "$pkgdir/usr/share/licenses/chakracore/LICENSE"
+}

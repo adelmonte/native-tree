@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-ipyopt
+pkgver=0.12.10
+pkgrel=1
+pkgdesc="Python interface to Ipopt"
+arch=(x86_64)
+url="https://gitlab.com/ipyopt-devs/ipyopt"
+license=(BSD-3-Clause)
+depends=(coin-or-ipopt python-numpy)
+makedepends=(python-build python-installer python-setuptools python-wheel cython)
+source=("https://gitlab.com/ipyopt-devs/ipyopt/-/archive/$pkgver/ipyopt-$pkgver.tar.gz")
+sha512sums=('dd6da44495ecf4a1a8d4a3f2af947f3c80fd77a03d1b96ce605f35eda387fddf65486c9abcba8f012db081f07bd6c519d8b338d9c28e80351e9b3db41cb78684')
+
+build() {
+  cd "ipyopt-$pkgver"
+  python setup.py build_ext --inplace
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "ipyopt-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-ipyopt"
+}

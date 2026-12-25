@@ -5,28 +5,42 @@ pkgver=3.18.2
 pkgrel=1
 pkgdesc="Google Cloud Storage API client library"
 arch=(any)
-url="https://github.com/googleapis/google-cloud-python/tree/main/packages/google-cloud-storage"
+url="https://github.com/googleapis/google-cloud-python/tree/google-cloud-storage-v3.18.2/packages/google-cloud-storage"
 license=(Apache-2.0)
 depends=(
   python
-  python-google-auth
   python-google-api-core
+  python-google-auth
   python-google-cloud-core
+  python-google-crc32c
   python-google-resumable-media
   python-requests
-  python-google-crc32c
 )
-makedepends=(python-build python-installer python-setuptools python-wheel)
-source=("https://files.pythonhosted.org/packages/source/g/google-cloud-storage/google_cloud_storage-$pkgver.tar.gz")
-sha256sums=('18ca009b2b2d620a392651b66417d52e8111a6a14ecfdf5374f237d3463bca14')
+makedepends=(
+  python-build
+  python-cryptography
+  python-installer
+  python-recommonmark
+  python-setuptools
+  python-sphinx
+  python-wheel
+)
+optdepends=(python-protobuf)
+source=("python-google-cloud-storage-$pkgver.tar.gz::https://github.com/googleapis/google-cloud-python/archive/google-cloud-storage-v$pkgver.tar.gz")
+b2sums=('6aefc752c8d9efebdc7131fef368e9bf271e9d8623315a3920c5729a75813a8701b392b7c236d86ad7add964e6a777100c5ec97e580899b47c46184f05ec72a6')
 
 build() {
-  cd google_cloud_storage-$pkgver
-  python -m build --wheel --no-isolation --skip-dependency-check
+  cd "google-cloud-python-google-cloud-storage-v$pkgver/packages/google-cloud-storage"
+  python -m build --wheel --no-isolation
+  PYTHONPATH="$PWD" sphinx-build -b man docs/ docs/build
 }
 
 package() {
-  cd google_cloud_storage-$pkgver
+  cd "google-cloud-python-google-cloud-storage-v$pkgver/packages/google-cloud-storage"
   python -m installer --destdir="$pkgdir" dist/*.whl
-  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+  install -Dm644 {CHANGELOG.md,README.rst} -t "$pkgdir/usr/share/doc/python-google-cloud-storage"
+  install -Dm644 docs/build/google-cloud-storage.1 -t "$pkgdir/usr/share/man/man1"
+  install -d "$pkgdir/usr/share/licenses/python-google-cloud-storage"
+  ln -sr -t "$pkgdir/usr/share/licenses/python-google-cloud-storage" \
+    "$pkgdir$(python -c 'import site; print(site.getsitepackages()[0])')/google_cloud_storage-$pkgver.dist-info/licenses/LICENSE"
 }

@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=bit
+pkgver=1.1.2
+pkgrel=1
+pkgdesc="A modern Git CLI"
+arch=(x86_64)
+url="https://github.com/chriswalz/bit"
+license=(Apache)
+depends=(git)
+makedepends=(go)
+conflicts=(bit-git)
+source=("bit-$pkgver.tar.gz::https://github.com/chriswalz/bit/archive/v$pkgver.tar.gz")
+sha256sums=('563ae6b0fa279cb8ea8f66b4b455c7cb74a9e65a0edbe694505b2c8fc719b2ff')
+
+prepare() {
+  cd "bit-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "bit-$pkgver"
+  export GO111MODULE=on
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GO_LDFLAGS=-linkmode="external -extldflags \"$LDFLAGS\" -s -w -X main.version=v$pkgver"
+  go build -v -buildmode=pie -trimpath \
+    -ldflags="-linkmode=external -extldflags \"$LDFLAGS\" -s -w -X main.version=v$pkgver" \
+    -mod=readonly -modcacherw .
+  go build -v -buildmode=pie -trimpath \
+    -ldflags="-linkmode=external -extldflags \"$LDFLAGS\" -s -w -X main.version=v$pkgver" \
+    -mod=readonly -modcacherw -o bitcomplete/bitcomplete
+}
+
+package() {
+  cd "bit-$pkgver"
+  install -Dm755 bit bitcomplete/bitcomplete -t "$pkgdir/usr/bin"
+}

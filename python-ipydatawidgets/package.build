@@ -4,21 +4,31 @@ pkgname=python-ipydatawidgets
 pkgver=4.3.5
 pkgrel=1
 pkgdesc="A set of widgets to help facilitate reuse of large datasets across widgets"
-arch=(any)
+arch=(x86_64)
 url="https://github.com/vidartf/ipydatawidgets"
-license=(BSD-3-Clause)
-depends=(python python-ipywidgets python-numpy python-traittypes)
-makedepends=(python-build python-installer python-setuptools python-wheel)
-source=("https://files.pythonhosted.org/packages/source/i/ipydatawidgets/ipydatawidgets-$pkgver.tar.gz")
-sha256sums=('394f2489576587cfd755377a09a067f46cad22081965092021fd1abcbe7852a8')
+license=(custom:BSD-3-clause)
+depends=(python-ipywidgets python-traittypes)
+makedepends=(
+  python-build
+  python-installer
+  python-jupyter-packaging
+  python-wheel
+  npm
+  yarn
+  jupyterlab
+  nodejs
+)
+source=("ipydatawidgets-$pkgver.tar.gz::https://github.com/vidartf/ipydatawidgets/archive/$pkgver.tar.gz")
+sha512sums=('08df44124257ff484e8c14a451534b943cda8a181c06380aec8f3df254d14cbc1bfc719daafb2230485b9f782bf546d85b67091c2bd0a46ac23ab662be87308c')
 
 build() {
-  cd ipydatawidgets-$pkgver
-  python -m build --wheel --no-isolation --skip-dependency-check
+  cd "ipydatawidgets-$pkgver"
+  yarn install
+  python -m build --wheel --skip-dependency-check --no-isolation
 }
 
 package() {
-  cd ipydatawidgets-$pkgver
-  python -m installer --destdir="$pkgdir" dist/*.whl
-  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+  cd "ipydatawidgets-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/python-ipydatawidgets"
 }

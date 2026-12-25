@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=protomd
+pkgver=0.2.2
+pkgrel=1
+pkgdesc="Protobuf Markdown generator"
+arch=(x86_64)
+url="https://forge.dnaka91.rocks/dnaka91/protomd"
+license=(MIT)
+depends=(libgcc)
+makedepends=(cargo)
+source=("protomd-$pkgver.tar.gz::https://forge.dnaka91.rocks/dnaka91/protomd/archive/v$pkgver.tar.gz")
+b2sums=('4ac78de619f923ed0261178b5f4b015032b254ad08b92d429ab347a41dedfa167716460acda253ea0b0e0bbce5d23a59d888e1f0222a37dcc26def174d80b3d1')
+
+prepare() {
+  cd protomd
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd protomd
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd protomd
+  cargo test --frozen --all-features
+}
+
+package() {
+  export CARGO_TARGET_DIR=target
+  cd protomd
+  install -Dm755 target/release/protomd -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/protomd"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/protomd"
+  ./target/release/protomd completion completion
+  install -d \
+    "$pkgdir/usr/share/"{bash-completion/completions,elvish/lib,fish/vendor_completions.d,nushell/vendor/autoload,zsh/site-functions}/
+  install -Dm644 completion/protomd.bash "$pkgdir/usr/share/bash-completion/completions/protomd"
+  install -Dm644 completion/protomd.elv -t "$pkgdir/usr/share/elvish/lib"
+  install -Dm644 completion/protomd.fish -t "$pkgdir/usr/share/fish/vendor_completions.d"
+  install -Dm644 completion/protomd.nu -t "$pkgdir/usr/share/nushell/vendor/autoload"
+  install -Dm644 completion/_protomd -t "$pkgdir/usr/share/zsh/site-functions"
+  install -d "$pkgdir/usr/share/man/man1/"
+  ./target/release/protomd manpages "$pkgdir/usr/share/man/man1"
+}

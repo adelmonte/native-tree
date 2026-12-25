@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=planck
+pkgver=2.25.0
+pkgrel=1
+pkgdesc="A stand-alone ClojureScript REPL"
+arch=(x86_64)
+url="http://planck-repl.org/"
+license=(EPL-1.0)
+depends=(webkit2gtk libzip zlib)
+makedepends=(java-environment cmake clojure leiningen unzip vim)
+conflicts=(planck-git)
+source=("https://github.com/planck-repl/planck/archive/$pkgver.tar.gz")
+sha256sums=('58a3f9b0e3d776bc4e28f1e78a8ce6ab1d98149bebeb5c5328cc14345b925a1f')
+
+build() {
+  cd "planck-$pkgver"
+  sed s_lib/closure_lib/closure/goog_ -i planck-cljs/script/build.clj
+  script/build
+}
+
+package() {
+  cd "planck-$pkgver"
+  install -Dm755 "$srcdir/planck-$pkgver/planck-c/build/planck" "$pkgdir/usr/bin/planck"
+}

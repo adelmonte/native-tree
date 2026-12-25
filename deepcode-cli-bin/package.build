@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=deepcode-cli-bin
+pkgver=0.7.2
+pkgrel=1
+pkgdesc="Terminal AI coding assistant optimized for the deepseek-v4 model (deep thinking, agent skills, MCP)"
+arch=(x86_64)
+url="https://github.com/lessweb/deepcode-cli"
+license=(MIT)
+depends=('nodejs>=22' glibc gcc-libs)
+makedepends=(npm)
+provides=(deepcode 'deepcode-cli=0.7.2')
+conflicts=(deepcode-cli)
+options=('!strip')
+noextract=(deepcode-cli-0.7.2.tgz)
+source=(
+  "deepcode-cli-$pkgver.tgz::https://registry.npmjs.org/@vegamo/deepcode-cli/-/deepcode-cli-$pkgver.tgz"
+  "LICENSE-$pkgver::https://raw.githubusercontent.com/lessweb/deepcode-cli/v$pkgver/LICENSE"
+)
+sha256sums=(
+  '80e87167993728c4ab8dc18b86d1549d2687642aecc286dc3c6aebefcdaaaab9'
+  '7b1d5fa29a200220ca44b3355db5f1c7b91714fbbd76f42e7268104fa9efd380'
+)
+
+package() {
+  npm install -g --prefix "$pkgdir/usr" --cache "$srcdir/npm-cache" --no-audit --no-fund \
+    --omit=dev "$srcdir/deepcode-cli-$pkgver.tgz"
+  install -Dm644 "$srcdir/LICENSE-$pkgver" "$pkgdir/usr/share/licenses/deepcode-cli-bin/LICENSE"
+}

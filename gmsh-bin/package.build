@@ -1,0 +1,56 @@
+# Maintainer: adelmonte
+
+pkgname=gmsh-bin
+pkgver=5.0.0
+pkgrel=1
+pkgdesc="An three-dimensional finite element mesh generator with built-in pre- and post-processing facilities (includes SDK)"
+arch=(x86_64)
+url="https://gmsh.info"
+license=(GPL-2.0-or-later)
+depends=(libglvnd-glx libxft libxinerama libxcursor glu)
+makedepends=(gendesk chrpath)
+optdepends=(
+  'python: for gmsh.py'
+  'python-numpy: for gmsh.py'
+  'julia: for gmsh.jl'
+  'man-db: manual pages for gmsh'
+)
+provides=(gmsh)
+conflicts=(gmsh)
+source=("https://gmsh.info/bin/Linux/gmsh-$pkgver-Linux64-sdk.tgz")
+sha512sums=('3fa82102da0b1edb4049e4367c3e689bafc6ab06bf3a7c17cac0d5ba82b50c77230cc7201a5989d395c61ffed5cb7f66b53be2430ee5b5a66bc1e8f7e947504c')
+
+prepare() {
+  cp "$srcdir/gmsh-$pkgver-Linux64-sdk/share/doc/gmsh/tutorials/t4_image.png" "$srcdir/gmsh_icon.png"
+  gendesk -f -n --pkgname gmsh-bin --pkgdesc \
+    'An three-dimensional finite element mesh generator with built-in pre- and post-processing facilities (includes SDK)' \
+    --name=gmsh --exec=gmsh --categories 'Education;Science;Math;'
+  chrpath -d "$srcdir/gmsh-$pkgver-Linux64-sdk/bin/gmsh"
+  chrpath -d "$srcdir/gmsh-$pkgver-Linux64-sdk/lib/libgmsh.so.$pkgver"
+}
+
+package() {
+  cd "gmsh-$pkgver-Linux64-sdk/bin"
+  for file in *; do
+    install -Dm755 "$file" "$pkgdir/usr/bin/$file"
+  done
+  cd "$srcdir/gmsh-$pkgver-Linux64-sdk/include"
+  for file in *; do
+    install -Dm644 "$file" "$pkgdir/usr/include/$file"
+  done
+  cp -a "$srcdir/gmsh-$pkgver-Linux64-sdk/lib/" "$pkgdir/usr/lib/"
+  cd "$srcdir"
+  install -d "$pkgdir/usr/share/doc"
+  cp -r "$srcdir/gmsh-$pkgver-Linux64-sdk/share/doc/gmsh" "$pkgdir/usr/share/doc/gmsh"
+  cd "$srcdir"
+  install -Dm755 "$srcdir/gmsh-$pkgver-Linux64-sdk/share/man/man1/gmsh.1" "$pkgdir/usr/share/man/man1/gmsh.1"
+  install -Dm644 "$srcdir/gmsh_icon.png" "$pkgdir/usr/share/pixmaps/gmsh-bin.png"
+  install -Dm644 "$srcdir/gmsh.desktop" "$pkgdir/usr/share/applications/gmsh.desktop"
+  install -Dm644 "$pkgdir/usr/lib/gmsh.py" "$pkgdir/usr/share/gmsh/api/python/gmsh.py"
+  install -Dm644 "$pkgdir/usr/lib/gmsh.jl" "$pkgdir/usr/share/gmsh/api/julia/gmsh.jl"
+  rm -f "$pkgdir/usr/lib/gmsh.py" "$pkgdir/usr/lib/gmsh.jl"
+  install -d "$pkgdir/etc/profile.d"
+  echo 'export PYTHONPATH="/usr/share/gmsh/api/python:$PYTHONPATH"' >> "$pkgdir/etc/profile.d/gmsh.sh"
+  echo 'export JULIA_LOAD_PATH="/usr/share/gmsh/api/julia:$JULIA_LOAD_PATH"' >> \
+    "$pkgdir/etc/profile.d/gmsh.sh"
+}

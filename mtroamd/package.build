@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=mtroamd
+pkgver=1.8.2
+pkgrel=1
+pkgdesc="Persistent terminal daemon over QUIC - like mosh+tmux in one daemon, with multi-client handoff"
+arch=(x86_64)
+url="https://github.com/AG-Studio-Apps/mtroamd"
+license=(AGPL-3.0-or-later)
+makedepends=('go>=1.26' git pandoc)
+provides=('mtroamd=1.8.2' 'mtroam=1.8.2')
+conflicts=(mtroamd-bin)
+source=("git+https://github.com/AG-Studio-Apps/mtroamd.git#commit=ba964e42221573152097437bdae2c12018a480b6")
+sha256sums=('SKIP')
+
+prepare() {
+  cd mtroamd
+  go mod download -modcacherw
+}
+
+build() {
+  cd mtroamd
+  make build build-mtroam manpages completions
+}
+
+check() {
+  cd mtroamd
+  go test ./... -count=1
+}
+
+package() {
+  cd mtroamd
+  install -Dm755 mtroamd "$pkgdir/usr/bin/mtroamd"
+  install -Dm755 mtroam "$pkgdir/usr/bin/mtroam"
+  ./mtroamd unit print --bin=/usr/bin/mtroamd > mtroamd.service
+  install -Dm644 dist/man/mtroamd.8 "$pkgdir/usr/share/man/man8/mtroamd.8"
+  install -Dm644 dist/man/mtroam.1 "$pkgdir/usr/share/man/man1/mtroam.1"
+  install -Dm644 dist/completions/mtroamd.bash "$pkgdir/usr/share/bash-completion/completions/mtroamd"
+  install -Dm644 dist/completions/mtroam.bash "$pkgdir/usr/share/bash-completion/completions/mtroam"
+  install -Dm644 dist/completions/mtroamd.zsh "$pkgdir/usr/share/zsh/site-functions/_mtroamd"
+  install -Dm644 dist/completions/mtroam.zsh "$pkgdir/usr/share/zsh/site-functions/_mtroam"
+  install -Dm644 dist/completions/mtroamd.fish "$pkgdir/usr/share/fish/vendor_completions.d/mtroamd.fish"
+  install -Dm644 dist/completions/mtroam.fish "$pkgdir/usr/share/fish/vendor_completions.d/mtroam.fish"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/mtroamd/README.md"
+  install -Dm644 docs/SECURITY.md "$pkgdir/usr/share/doc/mtroamd/SECURITY.md"
+  install -Dm644 docs/mtroam.md "$pkgdir/usr/share/doc/mtroamd/mtroam.md"
+  install -Dm644 docs/mtroam-protocol.md "$pkgdir/usr/share/doc/mtroamd/mtroam-protocol.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/mtroamd/LICENSE"
+  install -Dm644 NOTICE "$pkgdir/usr/share/licenses/mtroamd/NOTICE"
+}

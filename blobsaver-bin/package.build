@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=blobsaver-bin
+pkgver=3.6.0
+pkgrel=1
+pkgdesc="A cross-platform GUI app for saving SHSH blobs using tsschecker"
+arch=(x86_64)
+url="https://github.com/airsquared/blobsaver"
+license=(GPL-3.0-or-later)
+depends=(bash zlib)
+makedepends=(gendesk)
+optdepends=(
+  'libimobiledevice: Get plugged in device information'
+  'libirecovery: Utility to talk to iBoot/iBSS via USB'
+)
+provides=(blobsaver)
+source=("https://github.com/airsquared/blobsaver/releases/download/v$pkgver/blobsaver-$pkgver.tgz")
+sha256sums=('465b3abf105af5ac081d8e25af219e2684dce6ab3ff212cbe3acb164453040b6')
+
+package() {
+  gendesk -f -n --pkgname blobsaver --pkgdesc \
+    'A cross-platform GUI app for saving SHSH blobs using tsschecker' --exec=blobsaver \
+    --categories=Utility --icon blobsaver
+  install -d "$pkgdir/opt/blobsaver"
+  cp -r "$srcdir/blobsaver/bin" "$pkgdir/opt/blobsaver"
+  cp -r "$srcdir/blobsaver/lib" "$pkgdir/opt/blobsaver"
+  install -d "$pkgdir/usr/bin/"
+  ln -sf /opt/blobsaver/bin/blobsaver "$pkgdir/usr/bin/blobsaver"
+  install -Dm644 "$srcdir/blobsaver.desktop" "$pkgdir/usr/share/applications/blobsaver.desktop"
+  install -Dm644 "$srcdir/blobsaver/lib/blobsaver.png" "$pkgdir/usr/share/pixmaps/blobsaver.png"
+}

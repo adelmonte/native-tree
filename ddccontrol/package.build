@@ -1,0 +1,57 @@
+# Maintainer: adelmonte
+
+pkgbase=ddccontrol
+pkgname=(ddccontrol gddccontrol)
+pkgver=3.4.1
+pkgrel=1
+pkgdesc="DDCcontrol is a software used to control monitor parameters, like brightness, contrast, RGB color levels and others"
+arch=(x86_64)
+url="https://github.com/ddccontrol/ddccontrol"
+license=(GPL)
+depends=(ddccontrol-db libxml2 glib2)
+makedepends=(gtk3 intltool glib2-devel rust)
+options=('!libtool')
+source=("ddccontrol-$pkgver.tar.gz::https://github.com/ddccontrol/ddccontrol/releases/download/$pkgver/ddccontrol-$pkgver-vendor.tar.gz")
+sha512sums=('a5ed61c426e5269d4a6343f3740a13d68bc7b81ec976c9e2907b80e6d9263e36688475e735ed5e72919fe9caee22d94052876a07efa7f3c67bb196ee52c9632e')
+
+prepare() {
+  cd "ddccontrol-$pkgver"
+  mkdir -p .cargo
+  printf '%s\n' '	[source.crates-io]' '	replace-with = "vendored-sources"' '' \
+    '	[source.vendored-sources]' '	directory = "vendor"' > .cargo/config.toml
+}
+
+build() {
+  cd "ddccontrol-$pkgver"
+  export CARGO_NET_OFFLINE=true
+  ./configure --prefix=/usr --sysconfdir=/etc
+  make
+}
+
+check() {
+  cd "ddccontrol-$pkgver"
+  export CARGO_NET_OFFLINE=true
+  make check
+}
+
+package_ddccontrol() {
+  export CARGO_NET_OFFLINE=true
+  cd "ddccontrol-$pkgver"
+  for i in data src/lib src/daemon src/ddccontrol po man; do
+    make DESTDIR="$pkgdir" install -C "$i"
+  done
+  rm "$pkgdir/usr/share/man/man1/gddccontrol.1"
+}
+
+package_gddccontrol() {
+  export CARGO_NET_OFFLINE=true
+  pkgdesc="Control your monitor by software using the DDC/CI protocol (GUI)"
+  depends=(gtk3 ddccontrol)
+  conflicts=(ddccontrol-git)
+  cd "ddccontrol-$pkgver"
+  for i in src/gddccontrol man; do
+    make DESTDIR="$pkgdir" install -C "$i"
+  done
+  rm "$pkgdir/usr/share/man/man1/ddccontrol.1"
+  rm "$pkgdir/usr/share/man/man1/ddccontrol-scanmonitor.1"
+}

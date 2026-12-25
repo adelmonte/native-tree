@@ -1,0 +1,97 @@
+# Maintainer: adelmonte
+# Needs systemd to be built; whether its project builds without isn't known.
+
+pkgname=waydroid-helper
+pkgver=0.3.5
+pkgrel=1
+pkgdesc="GUI for Waydroid configuration, extensions, embedded windows and gamepad mapping"
+arch=(x86_64)
+url="https://github.com/waydroid-helper/waydroid-helper"
+license=(
+  GPL-3.0-or-later
+  LGPL-2.1-only
+  LGPL-2.1-or-later
+  Apache-2.0
+  Zlib
+  LicenseRef-Valve-Controller-Artwork
+)
+depends=(
+  android-tools
+  fakeroot
+  polkit
+  unzip
+  waydroid
+  python
+  python-aiofiles
+  python-cairo
+  python-dbus
+  'python-gobject>=3.50.0'
+  python-httpx
+  python-pywayland
+  python-yaml
+  'gtk4>=1:4.24'
+  libadwaita
+  librsvg
+  libshumate
+  vte4
+  cairo
+  glib2
+  glibc
+  graphene
+  hidapi
+  libdrm
+  libevdev
+  libgcc
+  libgudev
+  libx11
+  libxkbcommon
+  libxkbcommon-x11
+  pixman
+  wayland
+  wlroots0.20
+)
+makedepends=(
+  dbus
+  desktop-file-utils
+  gettext
+  glib2-devel
+  gobject-introspection
+  'meson>=1.8'
+  ninja
+  systemd
+  wayland-protocols
+)
+optdepends=('bindfs: shared folders support')
+source=(
+  "waydroid-helper-$pkgver.tar.gz::https://github.com/waydroid-helper/waydroid-helper/archive/refs/tags/v$pkgver.tar.gz"
+  "casilda-abb43362fc6ffcb24ffd5c0def2bc4a853ab9c33.tar.gz::https://github.com/waydroid-helper/casilda/archive/abb43362fc6ffcb24ffd5c0def2bc4a853ab9c33.tar.gz"
+  "libmanette-f04d4ebaac8043dc54570769f441ef421ba7042a.tar.gz::https://github.com/waydroid-helper/libmanette/archive/f04d4ebaac8043dc54570769f441ef421ba7042a.tar.gz"
+)
+sha256sums=(
+  '8ab2dfee3138bff86e9b8e8b37e4cc5cabd0643be57cb775e6c6e71372752987'
+  'c819cf8c308eb9e9f9574b6a1b30c802f67a09980e9aab1e29ee3f0e0563378f'
+  '909afc1a9d6a7ebfda13fd9ded30ddaebdd494433859ac1e6504b42433294384'
+)
+
+prepare() {
+  cd "waydroid-helper-$pkgver/subprojects"
+  cp -aT "$srcdir/casilda-abb43362fc6ffcb24ffd5c0def2bc4a853ab9c33" casilda
+  cp -aT "$srcdir/libmanette-f04d4ebaac8043dc54570769f441ef421ba7042a" libmanette
+}
+
+build() {
+  buildbot-meson "waydroid-helper-$pkgver" build --libdir=lib -Dembedded_window=enabled -Dgamepad=enabled
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir" --no-rebuild
+  cd "$srcdir/waydroid-helper-$pkgver"
+  sh packaging/obs/install-private-casilda.sh "$pkgdir" /usr/lib
+  for project in casilda libmanette; do
+    install -Dm644 "subprojects/$project/COPYING" \
+      "$pkgdir/usr/share/licenses/waydroid-helper/$project-COPYING"
+  done
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/waydroid-helper/COPYING"
+  install -Dm644 data/gamepads/NOTICE.txt "$pkgdir/usr/share/licenses/waydroid-helper/gamepads-NOTICE.txt"
+}

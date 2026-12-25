@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgbase=dataspell-eap
+pkgname=(dataspell-eap dataspell-eap-jre)
+pkgver=261.21849.35
+pkgrel=1
+pkgdesc="Python IDE for data scientists - EAP"
+arch=(x86_64)
+url="https://www.jetbrains.com/dataspell/"
+license=(custom:jetbrains)
+depends=(glib2 python)
+options=('!strip')
+source=(
+  "https://download.jetbrains.com/python/dataspell-$pkgver.tar.gz"
+  "jetbrains-dataspell-eap.desktop"
+)
+b2sums=(
+  '5735b870bbd1cee01e3ed4c6fc5517ccad1953725b82f8c70fcde029e93e4f8e099b09421bafb05b8c93ea884246bb1feafa29771d3a75a1a778622962d47d53'
+  '6380e6da55e2897e4f889f3246e4cc5df7afe4522305ebe1c2a777a51800bfb2f22875d15dd5bf6d19d062d066bf3ab5d140ba7e700d5d0383ea2ea0692efc3d'
+)
+
+package_dataspell-eap() {
+  optdepends=(
+    'dataspell-eap-jre: JetBrains custom Java Runtime (Recommended)'
+    'java-runtime: JRE - Required if dataspell-jre is not installed'
+    'gnome-keyring: save login/deployment credentials safely'
+    'java-openjfx: rendering Markdown files'
+  )
+  install -d "$pkgdir/opt/"
+  install -d "$pkgdir/usr/bin/"
+  install -d "$pkgdir/usr/share/applications/"
+  install -d "$pkgdir/usr/share/pixmaps/"
+  cp -a "$srcdir/dataspell-$pkgver/" "$pkgdir/opt/dataspell-eap"
+  rm -rf "$pkgdir/opt/dataspell-eap/jbr"
+  ln -s /opt/dataspell-eap/bin/dataspell-eap.sh "$pkgdir/usr/bin/dataspell-eap"
+  install -Dm644 "$srcdir/jetbrains-dataspell-eap.desktop" -t "$pkgdir/usr/share/applications/"
+  install -Dm644 "$pkgdir/opt/dataspell-eap/bin/dataspell.svg" "$pkgdir/usr/share/pixmaps/dataspell-eap.svg"
+}
+
+package_dataspell-eap-jre() {
+  pkgdesc="JBR (JetBrains Runtime) for DataSpell - a patched JRE"
+  url="https://github.com/JetBrains/JetBrainsRuntime"
+  install -d "$pkgdir/opt/dataspell-eap"
+  cp -a "$srcdir/dataspell-$pkgver/jbr" "$pkgdir/opt/dataspell-eap"
+}

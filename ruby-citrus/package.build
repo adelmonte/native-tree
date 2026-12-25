@@ -9,6 +9,7 @@ url="https://github.com/mjackson/citrus"
 license=(MIT)
 depends=(ruby)
 makedepends=(rubygems ruby-rdoc)
+checkdepends=(ruby-rake ruby-test-unit)
 options=('!emptydirs')
 source=("https://github.com/mjackson/citrus/archive/v$pkgver.tar.gz")
 sha256sums=('7f8dee99fa00bd134655ddf60f82771af46a7f581d10d8f807498ca92bba877c')
@@ -30,6 +31,11 @@ build() {
     '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
   find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
     gem_make.out \) -delete
+}
+
+check() {
+  cd "citrus-$pkgver"
+  GEM_HOME="tmp_install/$(gem env gemdir)" rake
 }
 
 package() {

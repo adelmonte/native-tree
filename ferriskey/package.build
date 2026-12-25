@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=ferriskey
+pkgver=0.12.1
+pkgrel=1
+pkgdesc="open-source IAM solution designed for modern cloud-native environments, high-performance and written in Rust"
+arch=(x86_64)
+url="https://ferriskey.rs/"
+license=(Apache-2.0)
+depends=(glibc libgcc openssl)
+makedepends=(cargo pnpm npm nodejs)
+options=('!lto')
+source=("https://github.com/ferriskey/ferriskey/archive/v$pkgver/ferriskey-$pkgver.tar.gz")
+sha256sums=('8d8f6393496d74849ba41b40dad9b6ac73b05f483567ae0f815145b3c2548314')
+
+prepare() {
+  cd "ferriskey-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+  cd front/
+  pnpm install --frozen-lockfile
+}
+
+build() {
+  cd "ferriskey-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --target x86_64-unknown-linux-gnu --release
+  cd front/
+  pnpm run build
+}
+
+package() {
+  for bin in ferriskey-api ferriskey-core ferriskey-operator; do
+    install -Dm755 "ferriskey-$pkgver/target/x86_64-unknown-linux-gnu/release/$bin" "$pkgdir/usr/bin/$bin"
+  done
+  install -d "$pkgdir/usr/share/webapps/ferriskey"
+  cp -r "ferriskey-$pkgver/front/dist/." "$pkgdir/usr/share/webapps/ferriskey"
+}

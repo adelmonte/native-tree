@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=openwiki
+pkgver=0.9.0
+pkgrel=1
+pkgdesc='A CLI that writes and maintains agent documentation for your codebase'
+arch=(any)
+url=https://github.com/langchain-ai/openwiki
+license=(MIT)
+depends=(
+  bash
+  nodejs
+)
+makedepends=(
+  git
+  npm
+  pnpm
+)
+options=(!debug)
+source=(git+https://github.com/langchain-ai/openwiki.git#tag=v${pkgver})
+b2sums=('c669906380f594e34d3431e5268928d862cb39e2c417dea43e016998b6c95a7f7c3bdedf4cd6cd5b06ed0b6642cf2945463e2d700e9431c625457761bf024fba')
+
+prepare() {
+  cd openwiki
+  pnpm ci \
+    --cache "${srcdir}/npm-cache" \
+    --ignore-scripts
+}
+
+build() {
+  cd openwiki
+  pnpm pack \
+    --pack-destination "${srcdir}"
+}
+
+package() {
+  npm install \
+    --global \
+    --ignore-scripts \
+    --prefix "${pkgdir}/usr" \
+    --cache "${srcdir}/npm-cache" \
+    "${srcdir}/openwiki-${pkgver}.tgz"
+  install -Dm 644 openwiki/LICENSE -t "${pkgdir}/usr/share/licenses/${pkgname}/"
+}

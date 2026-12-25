@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=copasi-bin
+pkgver=4.48.311
+pkgrel=1
+pkgdesc="COmplex PAthway SImulator for analysis of biochemical networks and their dynamics"
+arch=(x86_64)
+url="https://copasi.org"
+license=(Artistic-2.0)
+depends=(shared-mime-info freetype2 glu)
+source=("COPASI-$pkgver-Linux-x86_64.sh::https://github.com/copasi/COPASI/releases/download/Build-311/COPASI-$pkgver-Linux-64bit.sh")
+sha512sums=('575ea84dbca65218e6129fa8b554ae26abef8dadcdcda10f7a018a8d4389092f23e41c517d7107b74090861d4f506e4060f21721a2853ea3f5b0139d8469bc0c')
+
+package() {
+  sh "COPASI-$pkgver-Linux-x86_64.sh" -e "$PWD"
+  cd "$srcdir/COPASI-$pkgver-Linux-64bit"
+  rm share/copasi/lib/libfreetype.so.6
+  ln -s /usr/lib/libfreetype.so share/copasi/lib/
+  ln -s /usr/lib/libfreetype.so.6 share/copasi/lib/
+  install -d "$pkgdir/usr/"{bin,share}
+  install -Dm755 bin/* -t "$pkgdir/usr/bin"
+  cp -R share/copasi "$pkgdir/usr/share/"
+  cd "$srcdir/copasi-desktop"
+  install -Dm755 copasi.sh "$pkgdir/etc/profile.d/copasi.sh"
+  install -Dm644 copasi.desktop "$pkgdir/usr/share/applications/copasi.desktop"
+  install -Dm644 copasi.xml "$pkgdir/usr/share/mime/packages/copasi.xml"
+  install -d "$pkgdir/usr/share/icons/hicolor"
+  cp -R icons/* "$pkgdir/usr/share/icons/hicolor/"
+  install -Dm755 copasi "$pkgdir/usr/bin/copasi"
+}

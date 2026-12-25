@@ -1,0 +1,56 @@
+# Maintainer: adelmonte
+
+pkgbase=eternalterminal
+pkgname=(eternalterminal-client eternalterminal-server eternalterminal)
+pkgver=7.1.1
+pkgrel=1
+pkgdesc="Remote terminal for the busy and impatient"
+arch=(x86_64)
+url="https://mistertea.github.io/EternalTerminal/"
+license=(Apache)
+depends=(libutempter libunwind openssl libsodium protobuf curl)
+makedepends=(cmake)
+source=("https://github.com/MisterTea/EternalTerminal/archive/et-v$pkgver.tar.gz")
+sha256sums=('7f5ab26f5cc18e66184d806648a2437c447b549ca106a7e6107f793435e39270')
+
+prepare() {
+  cd "EternalTerminal-et-v$pkgver"
+  mkdir -p build
+}
+
+build() {
+  cd "EternalTerminal-et-v$pkgver/build"
+  cmake ../ -DDISABLE_VCPKG=ON -DCMAKE_EXE_LINKER_FLAGS=-Wl,--copy-dt-needed-entries \
+    -DCMAKE_SHARED_LINKER_FLAGS=-Wl,--copy-dt-needed-entries
+  make
+}
+
+package_eternalterminal-client() {
+  pkgdesc="Re-Connectable Terminal connection. Includes only the client."
+  conflicts=(eternalterminal eternalterminal-server)
+  cd "EternalTerminal-et-v$pkgver/build"
+  install -Dm755 "$srcdir/EternalTerminal-et-v$pkgver/build/et" "$pkgdir/usr/bin/et"
+  install -Dm755 "$srcdir/EternalTerminal-et-v$pkgver/build/et" "$pkgdir/usr/bin/htm"
+  install -Dm755 "$srcdir/EternalTerminal-et-v$pkgver/build/et" "$pkgdir/usr/bin/htmd"
+}
+
+package_eternalterminal-server() {
+  pkgdesc="Re-Connectable Terminal connection. Includes only the server."
+  conflicts=(eternalterminal eternalterminal-client)
+  cd "EternalTerminal-et-v$pkgver/build"
+  install -Dm755 "$srcdir/EternalTerminal-et-v$pkgver/build/etserver" "$pkgdir/usr/bin/etserver"
+  install -Dm755 "$srcdir/EternalTerminal-et-v$pkgver/build/etterminal" "$pkgdir/usr/bin/etterminal"
+  install -Dm644 "$srcdir/EternalTerminal-et-v$pkgver/etc/et.cfg" "$pkgdir/etc/et.cfg"
+}
+
+package_eternalterminal() {
+  pkgdesc="Re-Connectable Terminal connection. Includes both client and server."
+  conflicts=(eternalterminal-client eternalterminal-server)
+  cd "EternalTerminal-et-v$pkgver/build"
+  install -Dm755 "$srcdir/EternalTerminal-et-v$pkgver/build/et" "$pkgdir/usr/bin/et"
+  install -Dm755 "$srcdir/EternalTerminal-et-v$pkgver/build/et" "$pkgdir/usr/bin/htm"
+  install -Dm755 "$srcdir/EternalTerminal-et-v$pkgver/build/et" "$pkgdir/usr/bin/htmd"
+  install -Dm755 "$srcdir/EternalTerminal-et-v$pkgver/build/etserver" "$pkgdir/usr/bin/etserver"
+  install -Dm755 "$srcdir/EternalTerminal-et-v$pkgver/build/etterminal" "$pkgdir/usr/bin/etterminal"
+  install -Dm644 "$srcdir/EternalTerminal-et-v$pkgver/etc/et.cfg" "$pkgdir/etc/et.cfg"
+}

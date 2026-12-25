@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=dealers-choice
+pkgver=0.0.15
+pkgrel=1
+pkgdesc="Online Multiplayer Stud and Draw Poker, Texas Hold'em and Omaha"
+arch=(x86_64)
+url="https://github.com/Dealer-s-Choice/dealers-choice"
+license=(MIT)
+depends=(
+  canfigger
+  glibc
+  hicolor-icon-theme
+  libsodium
+  pcg-c
+  protobuf-c
+  sdl2
+  sdl2_image
+  sdl2_ttf
+)
+makedepends=(meson ninja)
+source=("https://github.com/Dealer-s-Choice/dealers-choice/releases/download/v$pkgver/dealers-choice-$pkgver.tar.xz")
+sha256sums=('c8c7030d281c0e8f14faf7473478f366ad2f22391f05f9f7deaa33066df39b89')
+
+build() {
+  buildbot-meson "dealers-choice-$pkgver" build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --no-rebuild --print-errorlogs --suite deckhandler --suite pokeval
+  meson test -C build --no-rebuild --print-errorlogs test_serialization test_get_next_player \
+    test_debug_print_cards test_layout_cards test_no_peek test_rate_limit test_sodium_compat
+}
+
+package() {
+  DESTDIR="$pkgdir" meson install -C build
+  install -Dm644 "dealers-choice-$pkgver/LICENSE" -t "$pkgdir/usr/share/licenses/dealers-choice"
+  rm -f "$pkgdir/usr/share/doc/dealers-choice/LICENSE"
+}

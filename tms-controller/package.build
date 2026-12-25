@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=tms-controller
+pkgver=1.4.0
+pkgrel=1
+pkgdesc="TMS Controller is a professional liquid cooling unit communication control software that supports serial port communication with various liquid cooling devices."
+arch=(x86_64)
+url="https://gitee.com/zynwh/tms-controller"
+license=(MIT)
+depends=(glibc hicolor-icon-theme)
+makedepends=(git python-pyserial nuitka tk tcl)
+options=('!lto' '!strip')
+source=("tms-controller::git+https://gitee.com/zynwh/tms-controller.git#tag=v$pkgver")
+sha256sums=('cf72a6ac1171a57ad556b83ce3f0c028c380c33e66e8e4858977734294817385')
+
+build() {
+  cd tms-controller/
+  python build_nuitka.py
+}
+
+package() {
+  cd tms-controller/
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/tms-controller/"
+  install -Dm755 "dist/TMS-Controller_v$pkgver" "$pkgdir/usr/bin/tms-controller"
+  install -Dm644 dist/tms-controller.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm644 dist/tms-controller.png -t "$pkgdir/usr/share/icons/hicolor/256x256/apps/"
+}

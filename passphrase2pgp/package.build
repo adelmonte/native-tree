@@ -9,6 +9,7 @@ url="https://github.com/skeeto/passphrase2pgp"
 license=(Unlicense)
 depends=(glibc)
 makedepends=(git go)
+checkdepends=(bash gnupg openssh)
 options=('!lto')
 source=("passphrase2pgp::git+https://github.com/skeeto/passphrase2pgp.git#commit=f7c8d7d04855b9d7805b9c36c7e0ba677dc28965")
 b2sums=('SKIP')
@@ -25,6 +26,11 @@ build() {
   export CGO_CFLAGS="$CFLAGS"
   export CGO_CXXFLAGS="$CXXFLAGS"
   go build -v -trimpath -buildmode=pie -mod=readonly -modcacherw -ldflags '-linkmode external'
+}
+
+check() {
+  cd passphrase2pgp
+  bash test.bash
 }
 
 package() {

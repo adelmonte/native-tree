@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=xray-domain-list-community
+pkgver=20260429071553
+pkgrel=1
+pkgdesc="A list of domains to be used as geosites for routing purpose in Project V"
+arch=(any)
+url="https://github.com/v2fly/domain-list-community"
+license=(MIT)
+makedepends=(go)
+source=("domain-list-community-$pkgver.tar.gz::https://github.com/v2fly/domain-list-community/archive/$pkgver.tar.gz")
+sha256sums=('95d22b9b945c44f492ec95d8ee4e4317bb986d2ea0fb6ecd9766fe322bc6056c')
+
+prepare() {
+  cd "domain-list-community-$pkgver"
+  go mod vendor
+}
+
+build() {
+  cd "domain-list-community-$pkgver"
+  go build -mod=vendor
+  ./domain-list-community
+}
+
+package() {
+  cd "domain-list-community-$pkgver"
+  install -Dm644 dlc.dat "$pkgdir/usr/share/xray/geosite.dat"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/xray-domain-list-community"
+}
