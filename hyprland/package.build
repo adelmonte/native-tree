@@ -26,8 +26,13 @@ depends=(libglvnd-glx cairo # libcairo.so
          libei
          libglvnd
          libinput # libinput.so
+         libx11
+         libxcb # libxcb-dri3.so libxcb-present.so libxcb-render.so libxcb-res.so libxcb-shm.so libxcb.so libxcb-xfixes.so libxcb-xinput.so
+         libxcomposite # libxcb-composite.so
          libxcursor # libXcursor.so
+         libxfixes
          libxkbcommon
+         libxrender
          lua # liblua.so
          mesa # libgbm.so
          muparser # libmuparser.so
@@ -39,13 +44,22 @@ depends=(libglvnd-glx cairo # libcairo.so
          tomlplusplus
          util-linux-libs
          wayland
-         wayland-protocols)
+         wayland-protocols
+         xcb-proto
+         xcb-util
+         xcb-util-errors # libxcb-errors.so
+         xcb-util-image
+         xcb-util-keysyms
+         xcb-util-renderutil # libxcb-render-util.so
+         xcb-util-wm # libxcb-ewmh.so  libxcb-icccm.so
+         xorg-xwayland)
 makedepends=(cmake
              glaze
              hyprland-protocols
              hyprwayland-scanner
              meson
-             ninja)
+             ninja
+             xorgproto)
 optdepends=('hyprpm: build and install plugins'
             'hyprshutdown: clean logout and shutdown helper'
             'xdg-desktop-portal-hyprland: xdg-desktop-portal backend for hyprland')
@@ -57,7 +71,7 @@ sha256sums=('34dbec0738ab88c8228caf89385662688ab1601ea58fbe5c60a6b6ab383db46d')
 prepare() {
 	ln -sf hyprland-source "$_archive"
 	cd "$_archive"
-	sed -i -e '/^release:/{n;s/-D/-DCMAKE_SKIP_RPATH=ON -DNO_SYSTEMD=1 -DNO_XWAYLAND=1 -D/}' Makefile
+	sed -i -e '/^release:/{n;s/-D/-DCMAKE_SKIP_RPATH=ON -DNO_SYSTEMD=1 -D/}' Makefile
 	sed -i -e '/find_package.glaze/s/7...<8 //' {.,hyprpm,start}/CMakeLists.txt
 }
 

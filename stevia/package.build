@@ -1,0 +1,57 @@
+# Maintainer: adelmonte
+# Needs systemd or elogind: its project has no build without.
+
+pkgname=stevia
+pkgver=0.59.0
+pkgrel=1
+pkgdesc='A user friendly on screen keyboard for Phosh'
+arch=(x86_64)
+url='https://gitlab.gnome.org/World/Phosh/stevia'
+license=(GPL-3.0-or-later)
+depends=(
+  cairo
+  dconf
+  feedbackd
+  glib2
+  glibc
+  gnome-desktop
+  gst-plugins-base-libs
+  gstreamer
+  gtk3
+  hunspell
+  json-glib
+  libgcc
+  libhandy
+  libsoup3
+  pango
+  systemd-libs
+  wayland
+)
+makedepends=(
+  git
+  glib2-devel
+  meson
+  wayland-protocols
+)
+conflicts=(squeekboard)
+provides=(phosh-osk-provider)
+source=("git+https://gitlab.gnome.org/World/Phosh/stevia.git?signed#tag=v$pkgver")
+b2sums=(c304c5b40530e889a0bf16545fb45673acfccbdb2f70b40c495c9b0fd7604d9b163fe965627d506445e785ef9ec131e4303a73aa96598811f65e6aa9e0081d87)
+validpgpkeys=(0DB3932762F78E592F6522AFBB5A2C77584122D3) # Guido Günther
+
+prepare() {
+  cd $pkgname
+}
+
+build() {
+  buildbot-meson $pkgname build \
+    -D uim=disabled \
+    -D govarnam=disabled
+  meson compile -C build
+}
+
+# check() is off: its tests need an X server (xorg-server-xvfb), which this tree doesn't have.
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

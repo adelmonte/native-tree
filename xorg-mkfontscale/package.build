@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=xorg-mkfontscale
+pkgver=1.2.4
+pkgrel=1
+pkgdesc="Create an index of scalable font files for X"
+arch=(x86_64)
+url="https://gitlab.freedesktop.org/xorg/app/mkfontscale"
+license=('MIT-open-group'
+         'X11'
+         'MIT'
+         'HPND-sell-variant')
+depends=('freetype2' 'libfontenc' 'zlib' 'glibc' 'sh')
+makedepends=('xorg-util-macros' 'xorgproto')
+groups=('xorg-apps' 'xorg')
+provides=('xorg-mkfontdir')
+conflicts=('xorg-mkfontdir')
+replaces=('xorg-mkfontdir')
+source=(https://xorg.freedesktop.org/archive/individual/app/mkfontscale-${pkgver}.tar.xz{,.sig}
+        'xorg-mkfontscale.toml'
+        xorg-mkfontscale.script)
+sha512sums=('8f9396a3242a7940c626caaf7b4aa84a819e005d11d612ca979179e2f5ff19f745c053a1510fc2205b60df6c5fb371153f1e353ea75df29da66279e134874174'
+            'SKIP'
+            'ac12523412148b7755b04305dd25df882123598825ea7aedf6edd6724240149dc41cbce316e5387426783af2bb8306fba58aeeb9d3126153a2a6b2b63a1155b4'
+            '2a53d38c85b962eaee534f6f3fad4122412a7200c6787fd8216eb191904e2e3727400606a73d6f09017016f6c1360e5148afbb8fbe16e35c5e5cd55dec635387')
+validpgpkeys=('3AB285232C46AE43D8E192F4DAB0F78EA6E7E2D2') # Alan Coopersmith
+
+build() {
+  cd "mkfontscale-${pkgver}"
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd "mkfontscale-${pkgver}"
+  make DESTDIR="${pkgdir}" install
+  install -m755 -d "${pkgdir}/usr/share/licenses/${pkgname}"
+  install -m644 COPYING "${pkgdir}/usr/share/licenses/${pkgname}/"
+
+  install -Dm644 ../xorg-mkfontscale.toml "${pkgdir}/usr/share/native/hooks/xorg-mkfontscale.toml"
+  install -D ../xorg-mkfontscale.script "${pkgdir}/usr/share/native/scripts/xorg-mkfontscale"
+}

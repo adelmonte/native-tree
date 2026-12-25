@@ -1,0 +1,51 @@
+# Maintainer: adelmonte
+
+pkgname=cosmic-osd
+pkgver=1.12.0
+pkgrel=1
+epoch=1
+pkgdesc='COSMIC On-Screen Display'
+arch=(x86_64)
+url=https://github.com/pop-os/cosmic-osd
+license=(GPL-3.0-only)
+groups=(cosmic)
+depends=(
+  libgcc
+  glibc
+  libinput
+  libpipewire
+  libpulse
+  libxkbcommon
+  sound-theme-freedesktop
+  libudev
+  wayland
+)
+makedepends=(
+  cargo
+  clang
+  git
+  just
+  lld
+)
+source=(
+  git+https://github.com/pop-os/cosmic-osd.git#tag=epoch-${pkgver}
+)
+b2sums=('735f326fd2a372727c27b7631359e5192fd0c350379202f352f7042a6ede3ae1db05d851e0ba55e8dc3ec78477ffaaaee44db8bce2756af0d4fa6dee2343b79f')
+
+prepare() {
+  cd cosmic-osd
+  cargo fetch --locked
+}
+
+build() (
+  export RUSTFLAGS+=" -C link-arg=-fuse-ld=lld"
+  cd cosmic-osd
+  just build-release
+)
+
+package() {
+  cd cosmic-osd
+  just rootdir="${pkgdir}" install
+}
+
+# vim: ts=2 sw=2 et:

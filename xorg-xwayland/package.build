@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+# The X server that draws into Wayland windows, for programs that only speak X11.
+
+pkgname=xorg-xwayland
+pkgver=24.1.15
+pkgrel=4
+pkgdesc='X server that runs under Wayland'
+arch=('x86_64')
+url='https://xorg.freedesktop.org'
+license=('MIT' 'X11')
+depends=('glibc' 'libdrm' 'libepoxy' 'libglvnd-glx' 'libxau' 'libxcvt' 'libxfont2' 'libxshmfence' 'mesa' 'nettle' 'pixman'
+         'wayland' 'xkeyboard-config' 'xorg-xkbcomp')
+makedepends=('meson' 'libxkbfile' 'wayland-protocols' 'xorgproto' 'xtrans')
+source=("https://xorg.freedesktop.org/archive/individual/xserver/xwayland-$pkgver.tar.xz")
+sha256sums=('7311b4bcda22cfc19cb99680eb1c35cfc1ea885981310639f0429fe2948c122e')
+
+build() {
+  buildbot-meson "xwayland-$pkgver" build \
+    -Dipv6=true \
+    -Dxvfb=false \
+    -Dxdmcp=false \
+    -Dxdm-auth-1=false \
+    -Dsecure-rpc=false \
+    -Dxwayland_ei=false \
+    -Dlibdecor=false \
+    -Dsystemd_notify=false \
+    -Dxselinux=false \
+    -Ddri3=true \
+    -Dglamor=true \
+    -Dsha1=libnettle \
+    -Ddocs=false \
+    -Ddevel-docs=false \
+    -Ddocs-pdf=false \
+    -Dxkb_dir=/usr/share/X11/xkb \
+    -Dxkb_output_dir=/var/lib/xkb \
+    -Dxkb_bin_dir=/usr/bin
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  install -Dm644 "xwayland-$pkgver/COPYING" -t "$pkgdir/usr/share/licenses/$pkgname"
+}

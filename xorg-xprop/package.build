@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=xorg-xprop
+pkgver=1.2.8
+pkgrel=1
+pkgdesc="Shows the properties of windows and fonts of an X server"
+arch=(x86_64)
+url="https://gitlab.freedesktop.org/xorg/app/xprop"
+license=(MIT-open-group)
+depends=(glibc libx11)
+makedepends=(xorg-util-macros xorgproto)
+source=("https://xorg.freedesktop.org/archive/individual/app/xprop-$pkgver.tar.xz"{,.sig})
+sha512sums=('bdd9b02c4ee738bb4661c3acc901330e635b9967de5efb1615297f6b0ff3cdbd0eab6f63f80a605539090e8d62c611bb603da17477e16e3c0b26ff4314d0b664'
+            'SKIP')
+validpgpkeys=('4A193C06D35E7C670FA4EF0BA2FB9E081F2D130E')
+
+build() {
+  cd xprop-$pkgver
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd xprop-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}

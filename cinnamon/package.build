@@ -1,0 +1,128 @@
+# Maintainer: adelmonte
+
+pkgname=cinnamon
+pkgver=6.8.5
+pkgrel=1
+pkgdesc='Desktop environment which provides advanced innovative features and a traditional user experience'
+arch=(x86_64)
+url='https://github.com/linuxmint/cinnamon'
+license=(GPL-2.0-or-later)
+depends=(
+  libglvnd-glx
+  accountsservice
+  at-spi2-core
+  bash
+  cairo
+  cinnamon-control-center
+  cinnamon-desktop
+  cinnamon-menus
+  cinnamon-screensaver
+  cinnamon-session
+  cinnamon-settings-daemon
+  cinnamon-translations
+  cjs
+  dconf
+  evolution-data-server
+  gcr
+  gdk-pixbuf2
+  glib2
+  glibc
+  gnome-backgrounds
+  gnome-themes-extra
+  gsound
+  gstreamer
+  gtk3-x11
+  gtk4
+  gtk4-layer-shell
+  hicolor-icon-theme
+  libgcc
+  libgirepository
+  libglvnd
+  libibus
+  libical
+  libkeybinder3
+  libnm
+  libnotify
+  libsecret
+  libx11
+  libxcomposite
+  libxext
+  libxfixes
+  muffin
+  nemo
+  network-manager-applet
+  pam
+  pango
+  papirus-icon-theme
+  polkit
+  python
+  python-cairo
+  python-gobject
+  python-pam
+  python-pexpect
+  python-pillow
+  python-psutil
+  python-requests
+  python-setproctitle
+  python-tinycss2
+  python-xapp
+  python-xkbcommon
+  sound-theme-freedesktop
+  timezonemap
+  upower
+  xapp
+  xdg-desktop-portal-xapp
+  xdotool
+)
+optdepends=(
+  'blueman: Bluetooth support'
+  'gnome-keyring: Secrets service backend'
+  'ibus: input method support'
+  'switcheroo-control: GPU offloading'
+  'system-config-printer: printer settings'
+  'touchegg: touch gestures'
+  'wget: cover download support in audio applet'
+)
+makedepends=(
+  git
+  glib2-devel
+  gobject-introspection
+  gtk-doc
+  meson
+  sassc
+)
+source=(
+  "git+https://github.com/linuxmint/cinnamon.git#tag=$pkgver"
+  cinnamon-set-wheel.patch
+  '30_cinnamon.gschema.override'
+)
+b2sums=('cd32ec5de9dc1e1e1cf306dd62f1747a3f6ac58ab1efe957680c99f9c2c8fc6407f252f9328982664d56bc99b01926fa33a28b6cbbec1d46a24558e82ce06a2b'
+        '3becf1f40068fc629109e6e7d464c3c484296afacc9ab6328b2ccbb3c9735bcbfa9550f9f73b430ede178ae668e37c660ce322b5b4d1873526de3d3d41185160'
+        '1fdaac1d80eb7ab488c8eabcf64fe16b0ead38611e12f33b9b615564b9d571da3539fdf1553b573d127eea050a5509990f9d3d103a16b55a6fbe1cc18a2628b5')
+
+prepare() {
+  cd $pkgname
+
+  # Use wheel group instread of sudo (taken from Fedora)
+  patch -Np1 -i ../cinnamon-set-wheel.patch
+
+  # Cinnamon has no upstream backgrounds, use GNOME backgrounds instead
+  # https://github.com/linuxmint/cinnamon/issues/3575#issuecomment-374887122
+  sed -i 's|/usr/share/cinnamon-background-properties|/usr/share/gnome-background-properties|' \
+    files/usr/share/cinnamon/cinnamon-settings/modules/cs_backgrounds.py
+
+  # Don't hide any valid themes from the list
+  sed -i '/if .* in THEMES_BLACKLIST:/,+1 d' files/usr/share/cinnamon/cinnamon-settings/modules/cs_themes.py
+}
+
+build() {
+  buildbot-meson $pkgname build \
+    --libexecdir=lib/$pkgname \
+    -D docs=true
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir="$pkgdir"
+  install -Dm644 -t "$pkgdir/usr/share/glib-2.0/schemas" 30_cinnamon.gschema.override
+}

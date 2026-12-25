@@ -1,0 +1,11 @@
+description = "Shuts out addresses that keep guessing passwords"
+# Without the journal it reads log files: backend = auto in /etc/fail2ban/jail.local.
+run = ["sh", "-c", '''
+mkdir -p /run/fail2ban /var/lib/fail2ban
+exec fail2ban-server -xf start
+''']
+stop = "fail2ban-client stop"
+needs = ["early"]
+after = ["network", "iptables", "nftables", "firewalld", "ipset"]
+env = { PYTHONNOUSERSITE = "1" }
+give-up-codes = [255]

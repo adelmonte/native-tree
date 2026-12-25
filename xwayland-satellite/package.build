@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=xwayland-satellite
+pkgver=0.8.3
+pkgrel=2
+pkgdesc='Runs Xwayland for one program, each X11 window a Wayland window'
+arch=('x86_64')
+url='https://github.com/Supreeeme/xwayland-satellite'
+license=('MPL-2.0')
+depends=('glibc' 'libgcc' 'libxcb' 'xcb-util-cursor' 'xorg-xwayland')
+makedepends=('cargo' 'clang')
+options=('!lto')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('8b32873d7d740143ce9efa3cfb43c17d0176b89d2e8ffaa497db709f154fc478')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  cargo build --release --frozen
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm755 "target/${CARGO_BUILD_TARGET:-.}/release/$pkgname" -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

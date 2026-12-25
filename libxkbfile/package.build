@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=libxkbfile
+pkgver=1.2.0
+pkgrel=2
+pkgdesc='X11 keyboard file manipulation library'
+arch=('x86_64')
+url='https://xorg.freedesktop.org/'
+license=('MIT')
+depends=('glibc' 'libx11')
+makedepends=('meson' 'xorgproto')
+source=("https://xorg.freedesktop.org/archive/individual/lib/libxkbfile-$pkgver.tar.xz")
+sha256sums=('7f71884e5faf56fb0e823f3848599cf9b5a9afce51c90982baeb64f635233ebf')
+
+build() {
+  buildbot-meson "$pkgname-$pkgver" build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  install -Dm644 "$pkgname-$pkgver/COPYING" -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+# The library alone, which other programs link against. PackageKit's daemon has
+# no backend for native, so it isn't built into a package.
+
+pkgname=libpackagekit-glib
+pkgver=1.4.1
+pkgrel=1
+pkgdesc="GLib library to talk to PackageKit"
+arch=(x86_64)
+url="https://www.freedesktop.org/software/PackageKit/"
+license=(LGPL-2.1-or-later)
+depends=(glib2 glibc)
+makedepends=(git glib2-devel gobject-introspection meson polkit sqlite vala)
+provides=(libpackagekit-glib2.so)
+source=("git+https://github.com/PackageKit/PackageKit.git?signed#tag=v$pkgver")
+sha256sums=('d37c868df6a007e1d31a7996df771d276187afe15fa9f3b06d8f880d23f28f90')
+validpgpkeys=('163EB50119225DB3DF8F49EA17ACBA8DFA970E17'
+              'EC60AABDF42AAE8FB062640480858FA38F62AF74'
+              'D33A3F0CA16B0ACC51A60738494C8A5FBF4DECEB')
+
+build() {
+  buildbot-meson PackageKit build \
+    -D packaging_backend=dummy \
+    -D bash_completion=false \
+    -D cron=false \
+    -D gstreamer_plugin=false \
+    -D gtk_doc=false \
+    -D gtk_module=false \
+    -D systemd=false
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$srcdir/all"
+  install -d "$pkgdir/usr/lib" "$pkgdir/usr/share"
+  mv all/usr/include "$pkgdir/usr/"
+  mv all/usr/lib/{girepository-1.0,libpackagekit-glib2.so*,pkgconfig} "$pkgdir/usr/lib/"
+  mv all/usr/share/{gir-1.0,vala} "$pkgdir/usr/share/"
+}

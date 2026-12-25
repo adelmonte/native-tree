@@ -21,7 +21,7 @@ Each directory is one build file with its patches, the public keys its sources a
 
 Where `index.toml` says `system = true`, the package does more than put a program on the system (a daemon, udev rules, a setuid program), so read it first.
 
-`needs-x11` in its `status` means that the program uses X11 and has no switch to turn that off. A `note` says what else a package needs.
+`x11 = true` means that the program uses X11. Most build files that could go without it are made without; a few, such as `gtk3-x11` and `mesa-x11`, are a second build with it, in place of the plain one, for the desktops that need that. Nothing in base or desktop needs those. A `note` says what else a package needs.
 
 ## Licence
 

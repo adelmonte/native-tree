@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+# libepoxy with GLX and EGL on X11, which GTK 3 needs to draw through X11.
+
+pkgbase=libepoxy
+pkgname=(libepoxy-x11)
+pkgver=1.5.10
+pkgrel=6
+pkgdesc="Library handling OpenGL function pointer management (with X11)"
+url="https://github.com/anholt/libepoxy"
+arch=(x86_64)
+license=(MIT)
+depends=(glibc libglvnd libglvnd-glx libx11)
+makedepends=(git meson mesa-libgl)
+_commit=c84bc9459357a40e46e2fec0408d04fbdde2c973  # tags/1.5.10^0
+source=("git+https://github.com/anholt/libepoxy#commit=$_commit")
+sha256sums=('SKIP')
+validpgpkeys=('53EF3DC3B63E2899271BD26322E8091EEA11BBB7') # Emmanuele Bassi <ebassi@gnome.org>
+
+pkgver() {
+  cd libepoxy
+  git describe --tags | sed 's/[^-]*-g/r&/;s/-/+/g'
+}
+
+prepare() {
+  cd libepoxy
+}
+
+build() {
+  buildbot-meson libepoxy build -D docs=false -D glx=yes -D x11=true
+  meson compile -C build
+}
+
+
+package_libepoxy-x11() {
+  conflicts=(libepoxy)
+  provides=("libepoxy=$pkgver-$pkgrel" libepoxy.so)
+
+  meson install -C build --destdir "$pkgdir"
+
+  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 libepoxy/COPYING
+}
+
+# vim:set sw=2 et:
