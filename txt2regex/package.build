@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=txt2regex
+pkgver=0.10b
+pkgrel=1
+pkgdesc="Regex wizard for the terminal, written in Bash"
+arch=(any)
+url="https://github.com/aureliojargas/txt2regex"
+license=(GPL-2.0)
+depends=(bash)
+makedepends=(make gettext shfmt shellcheck git)
+options=('!strip')
+source=("git+https://github.com/aureliojargas/txt2regex#commit=0f4199127225f021ef3825f3c43ab450748f32dc")
+sha256sums=('58d86ad1a06e56da604866b3d82aac6bf369c220e5113c73a6dd8b31938e2912')
+
+prepare() {
+  cd txt2regex/
+  sed -i -e '/# shellcheck/s/$/,SC2004,SC2086,SC2223,SC2321/' txt2regex.sh
+}
+
+build() {
+  cd txt2regex/
+  make DESTDIR="$pkgdir" doc
+}
+
+check() {
+  cd txt2regex/
+  make DESTDIR="$pkgdir" check
+}
+
+package() {
+  cd txt2regex/
+  make DESTDIR="$pkgdir" install
+  install -Dm644 man/txt2regex.man "$pkgdir/usr/share/man/man1/txt2regex.1"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/txt2regex/README.md"
+  install -Dm644 COPYRIGHT "$pkgdir/usr/share/licenses/txt2regex/LICENSE"
+}

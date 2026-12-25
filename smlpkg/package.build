@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=smlpkg
+pkgver=0.1.5
+pkgrel=1
+pkgdesc="Generic package manager for Standard ML libraries and programs"
+arch=(x86_64)
+url="https://github.com/diku-dk/smlpkg"
+license=(MIT)
+makedepends=(make mlton)
+source=("smlpkg-$pkgver.tgz::https://github.com/diku-dk/smlpkg/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('53440d8b0166dd689330fc686738076225ac883a00b283e65394cf9312575c33')
+
+build() {
+  cd "smlpkg-$pkgver"
+  MLCOMP=mlton make all
+}
+
+check() {
+  cd "smlpkg-$pkgver"
+  MLCOMP=mlton make -C src test
+}
+
+package() {
+  cd "smlpkg-$pkgver"
+  make install prefix="$pkgdir/usr"
+}

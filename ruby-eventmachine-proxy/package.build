@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-eventmachine-proxy
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Minimal HTTPS (CONNECT) proxy server"
+arch=(any)
+url="https://github.com/soylent/eventmachine-proxy"
+license=(MIT)
+depends=(ruby ruby-eventmachine)
+options=('!emptydirs')
+source=("ruby-eventmachine-proxy-$pkgver.tar.gz::https://github.com/soylent/eventmachine-proxy/archive/v$pkgver.tar.gz")
+sha256sums=('5498bb89a8d622a182e4ecf705896e02c522aeec480df115db3d9d2ef9be30ce')
+
+prepare() {
+  cd "eventmachine-proxy-$pkgver"
+  sed --in-place --regexp-extended 's|~>|>=|g' eventmachine-proxy.gemspec
+}
+
+build() {
+  cd "eventmachine-proxy-$pkgver"
+  gem build eventmachine-proxy.gemspec
+  gem install --local --verbose --ignore-dependencies --build-root tmp_install \
+    "eventmachine-proxy-$pkgver.gem"
+  rm --recursive "tmp_install/$(gem env gemdir)/cache/" \
+    "tmp_install/$(gem env gemdir)/gems/eventmachine-proxy-$pkgver/vendor/" \
+    "tmp_install/$(gem env gemdir)/doc/eventmachine-proxy-$pkgver/ri/ext/"
+  find "tmp_install/$(gem env gemdir)/gems/" -type f \( -iname '*.o' -o -iname '*.c' -o -iname \
+    '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
+  find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
+    gem_make.out \) -delete
+}
+
+package() {
+  cd "eventmachine-proxy-$pkgver"
+  cp --archive tmp_install/* "$pkgdir"
+  install -Dm644 *.md --target-directory -t "$pkgdir/usr/share/doc/ruby-eventmachine-proxy"
+}

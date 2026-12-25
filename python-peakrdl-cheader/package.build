@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-peakrdl-cheader
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="C Header generator for a SystemRDL definition"
+arch=(any)
+url="https://peakrdl-cheader.readthedocs.io/"
+license=(LGPL-3.0-only)
+depends=(python python-jinja python-systemrdl-compiler)
+makedepends=(python-setuptools python-setuptools-scm git python-build python-installer)
+source=("git+https://github.com/SystemRDL/PeakRDL-cheader.git#commit=88df12d20039d128556a1ff7888d4b0852ee8df6")
+sha256sums=('SKIP')
+
+build() {
+  cd PeakRDL-cheader
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd PeakRDL-cheader
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

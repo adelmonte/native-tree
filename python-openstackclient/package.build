@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=python-openstackclient
+pkgver=10.7.0
+pkgrel=1
+pkgdesc="OpenStack Command-line Client"
+arch=(any)
+url="https://docs.openstack.org/python-openstackclient/latest/"
+license=('Apache-2.0')
+depends=('python-cryptography' 'python-cliff' 'python-iso8601' 'python-openstacksdk'
+         'python-osc-lib' 'python-oslo-i18n' 'python-keystoneclient'
+         'python-manilaclient' 'python-requests' 'python-stevedore')
+makedepends=('git' 'python-build' 'python-installer' 'python-wheel' 'python-pbr')
+checkdepends=('python-ddt' 'python-fixtures' 'python-hacking' 'python-requests-mock'
+              'python-stestr' 'python-testtools' 'python-wrapt')
+source=("git+https://github.com/openstack/python-openstackclient.git#tag=$pkgver")
+sha512sums=('6d82e769e742f04a7e16149a64b2068c817023acde513a00b1177b6e3872c23b2edfce442ba54955ca3e5ea3bb3e360428ae342e8be99df5a129549215333e9a')
+
+build() {
+  cd python-openstackclient
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd python-openstackclient
+  # test_endpoint_list_project_with_project_domain has a project_endpoints mock issue
+  stestr run --exclude-regex "openstackclient.tests.unit.identity.v3.test_endpoint.TestEndpointList.test_endpoint_list_project_with_project_domain|openstackclient.tests.unit.identity.v3.test_endpoint.TestEndpointListServiceWithoutName.test_endpoint_list_project_with_project_domain"
+}
+
+package() {
+  cd python-openstackclient
+  python -m installer --destdir="$pkgdir" dist/*.whl
+
+  install -dm 755 "$pkgdir/usr/share/bash-completion/completions/"
+  "$pkgdir/usr/bin/openstack" complete --shell bash > "$pkgdir/usr/share/bash-completion/completions/openstack"
+}

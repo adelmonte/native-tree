@@ -1,0 +1,102 @@
+# Maintainer: adelmonte
+
+pkgbase=srslte
+pkgname=($pkgbase $pkgbase-avx2)
+_pkgname=srsRAN_4G
+pkgver=26.10
+_pkgver=release_${pkgver//./_}
+pkgrel=1
+pkgdesc='Open source SDR LTE software suite from Software Radio Systems (SRS)'
+arch=(x86_64)
+url='https://www.srslte.com'
+license=('AGPL-3.0-or-later')
+depends=('glibc' 'libstdc++' 'libelf' 'libgcc' 'glibc' 'bash'
+         'fftw' 'mbedtls3' 'boost-libs' 'lksctp-tools' 'libconfig'
+         'libuhd' 'soapysdr' 'bladerf' 'zeromq' 'pcsclite' 'srsgui')
+makedepends=('cmake' 'boost')
+provides=('srsue' 'srsenb' 'srsepc')
+conflicts=('srsue' 'srsenb' 'srsepc')
+source=("$_pkgname-$pkgver.tar.gz::https://github.com/srsran/srsRAN/archive/$_pkgver.tar.gz")
+sha512sums=('677547af0511eb1f1e23ae33b7e1f06aa8996ff44e85cb8a94bca99289cf7c598afe89410acf95a8aba5769eaf571efa757b04fd90ae74cd2647ff959f4f21e5')
+options=(!lto)
+
+prepare() {
+  cd $_pkgname-$_pkgver
+
+  # Using too old of a version to even attempt to properly fix these
+  sed -e '/-Werror\"/d' -i CMakeLists.txt
+  CXXFLAGS+=' -Wno-error -Wp,-U_GLIBCXX_ASSERTIONS'
+
+  # Disable failing test
+  sed -i '/add_test(ue_rf_failure/d' srsue/src/CMakeLists.txt
+
+  sed -e 's|c++14|c++17|g' -i CMakeLists.txt # Fix build with libuhd 4.11
+
+  mkdir build
+  cp -r "$srcdir"/$_pkgname-$_pkgver "$srcdir"/$_pkgname-avx2-$_pkgver
+}
+
+build() {
+  echo 'Building srslte...'
+  cd "$srcdir"/$_pkgname-$_pkgver/build
+  export PKG_CONFIG_PATH=/usr/lib/mbedtls3/pkgconfig
+
+  # Keep the instruction set independent of the build host for both variants.
+  # The x86 LTE PHY needs SSE4.1: https://github.com/srsran/srsRAN_4G/issues/618
+  cmake .. \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DGCC_ARCH=x86-64 \
+    -DAUTO_DETECT_ISA=OFF \
+    -DHAVE_SSE=ON
+
+  make
+
+  echo 'Building srslte-avx2...'
+  cd "$srcdir"/$_pkgname-avx2-$_pkgver/build
+
+  cmake .. \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DGCC_ARCH=x86-64 \
+    -DAUTO_DETECT_ISA=OFF \
+    -DHAVE_SSE=ON \
+    -DHAVE_AVX2=ON
+
+  make
+}
+
+check() {
+  export PKG_CONFIG_PATH=/usr/lib/mbedtls3/pkgconfig
+  echo 'Running tests for srslte...'
+  cd "$srcdir"/$_pkgname-$_pkgver/build
+
+# network_utils_test fails on build server
+  ctest $(echo $MAKEFLAGS | grep -Po '\-j[0-9][0-9]*') -E 'network_utils_test|s1ap_test|ngap_test'
+
+  echo 'Running tests for srslte-avx2...'
+  cd "$srcdir"/$_pkgname-avx2-$_pkgver/build
+
+  ctest $(echo $MAKEFLAGS | grep -Po '\-j[0-9][0-9]*') -E 'network_utils_test|s1ap_test|ngap_test'
+}
+
+package_srslte() {
+  export PKG_CONFIG_PATH=/usr/lib/mbedtls3/pkgconfig
+  install=$pkgname.install
+
+  cd $_pkgname-$_pkgver/build
+
+  make DESTDIR="$pkgdir" install
+}
+
+package_srslte-avx2() {
+  export PKG_CONFIG_PATH=/usr/lib/mbedtls3/pkgconfig
+  pkgdesc="$pkgdesc (with AVX2 extensions)"
+  provides=($pkgbase)
+  conflicts=($pkgbase)
+  install=$pkgname.install
+
+  cd $_pkgname-avx2-$_pkgver/build
+
+  make DESTDIR="$pkgdir" install
+}

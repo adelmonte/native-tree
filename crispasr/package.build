@@ -1,0 +1,62 @@
+# Maintainer: adelmonte
+
+pkgname=crispasr
+pkgver=0.8.61
+pkgrel=1
+pkgdesc="Text-to-speech engine with a bundled ggml backend that has many ASR and TTS backends"
+arch=(x86_64)
+url="https://github.com/CrispStrobe/CrispASR"
+license=(MIT)
+depends=(
+  glibc
+  gcc-libs
+  cblas
+  blas
+  opus
+  opusfile
+  opencore-amr
+  libfdk-aac
+  lame
+  sentencepiece
+  abseil-cpp
+  vulkan-icd-loader
+)
+makedepends=(cmake shaderc glslang spirv-headers vulkan-headers)
+optdepends=('espeak-ng: phonemizer for the kokoro/piper TTS backends (loaded via dlopen)')
+options=('!lto')
+source=(
+  "crispasr-$pkgver.tar.gz::https://github.com/CrispStrobe/CrispASR/archive/refs/tags/v$pkgver.tar.gz"
+  "ggml-b2c04a757044b418009c9ec7b36485429f0b714e.tar.gz::https://github.com/CrispStrobe/ggml/archive/b2c04a757044b418009c9ec7b36485429f0b714e.tar.gz"
+  "c2pa-audio-e40329b83f16f67bb5ddc7bb13ae18de0a9376fc.tar.gz::https://github.com/CrispStrobe/c2pa-audio/archive/e40329b83f16f67bb5ddc7bb13ae18de0a9376fc.tar.gz"
+)
+sha256sums=(
+  '1129f0c380785a79f131c7b921440506042a6533103c91beedbff7542492cba8'
+  'de25b1f87372f4dddde1611425c50f837f435a9dac84a2743569e096168e566f'
+  '6387e20dbbc34f46645f98a7b25d39ca7caf8aa44e8d0b7df5c6105194b1f952'
+)
+
+prepare() {
+  rmdir "CrispASR-$pkgver/ggml"
+  mv ggml-b2c04a757044b418009c9ec7b36485429f0b714e "CrispASR-$pkgver/ggml"
+  rmdir "CrispASR-$pkgver/third_party/c2pa-audio"
+  mv c2pa-audio-e40329b83f16f67bb5ddc7bb13ae18de0a9376fc "CrispASR-$pkgver/third_party/c2pa-audio"
+}
+
+build() {
+  cmake -B build -S "CrispASR-$pkgver" \
+    -DCMAKE_CXX_STANDARD_LIBRARIES="$(pkg-config --libs absl_status)" -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_SHARED_LIBS=OFF \
+    -DCRISPASR_USE_SYSTEM_GGML=OFF -DGGML_NATIVE=OFF -DGGML_CCACHE=OFF -DGGML_VULKAN=ON \
+    -DCRISPASR_BUILD_TESTS=OFF -DCRISPASR_BUILD_EXAMPLES=ON -DCRISPASR_BUILD_SERVER=OFF -Wno-dev
+  cmake --build build
+}
+
+check() {
+  ./build/bin/crispasr --help
+  ./build/bin/crispasr-server --help
+}
+
+package() {
+  install -Dm755 build/bin/crispasr "$pkgdir/usr/bin/crispasr"
+  install -Dm644 "CrispASR-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/crispasr/LICENSE"
+}

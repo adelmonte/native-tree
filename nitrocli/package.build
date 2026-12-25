@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=nitrocli
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="A command line tool for interacting with Nitrokey devices"
+arch=(x86_64)
+url="https://github.com/d-e-s-o/nitrocli"
+license=(GPL3)
+depends=(gnupg libnitrokey.so)
+makedepends=(cargo git rust)
+optdepends=('bash-completion: Bash completion support')
+source=("git+https://github.com/d-e-s-o/nitrocli.git#commit=8a8250f262100a95164a7b0ff8e1ea7d5c17e3a6")
+b2sums=('SKIP')
+
+prepare() {
+  cd $pkgname
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd $pkgname
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd $pkgname
+  cargo test --locked --offline
+}
+
+package() {
+  cd $pkgname
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 doc/nitrocli.1 "$pkgdir"/usr/share/man/man1/nitrocli.1
+}

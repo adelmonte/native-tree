@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+# Written without the patches others build it with: a build that fails may want one.
+
+pkgname=permlib
+pkgver=0.2.9
+pkgrel=1
+pkgdesc="A C++ library implementing permutation group algorithms"
+arch=(any)
+url="http://www.math.uni-rostock.de/~rehn/software/permlib.html"
+license=(GPL-2.0-or-later)
+depends=(boost)
+makedepends=(git cmake)
+source=("git+https://github.com/tremlin/PermLib#tag=v$pkgver")
+sha256sums=('42a227931d590a137fa91e4487a9de1da8501360c872a19444753b28309876fc')
+
+build() {
+  cmake -B build -S PermLib \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd PermLib
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

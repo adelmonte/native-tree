@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+_name=nsight
+pkgname=python-$_name
+pkgver=1.1.1
+pkgrel=1
+pkgdesc="Python kernel profiling interface based on NVIDIA Nsight Tools"
+arch=(any)
+url="https://docs.nvidia.com/nsight-python/index.html"
+license=(Apache-2.0)
+depends=(
+  nsight-compute  # ncu binary and ncu_report Python module
+  python
+  python-cuda-core
+  python-deepdiff
+  python-matplotlib
+  python-numpy
+  python-nvidia-ml-py
+  python-nvtx
+  python-pandas
+)
+makedepends=(
+  python-build
+  python-hatchling
+  python-hatch-vcs
+  python-installer
+  python-wheel
+)
+source=(
+  $pkgname-$pkgver.tar.gz::https://github.com/NVIDIA/nsight-python/archive/refs/tags/v$pkgver.tar.gz
+)
+b2sums=('3ec750934eb7ba614acecaae6c6969a7cdbc0ca0e2c514d62028ffd6109b199779c367224d031fb16e365bb32cd73c93cbf9afff38a12d5cc17914bfb3675769')
+
+build() {
+  cd $_name-python-$pkgver
+  SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver \
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd $_name-python-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -vDm 644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname/
+}

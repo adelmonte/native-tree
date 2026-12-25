@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=sshpilot-bin
+pkgver=6.6.8
+pkgrel=1
+pkgdesc="SSH connection manager with integrated terminal, tunneling, tabbed interface and scp upload support."
+arch=(x86_64)
+url="https://github.com/mfat/sshpilot"
+license=(GPL-3.0-only)
+depends=(
+  gtk4
+  libadwaita
+  libsecret
+  python
+  python-cairo
+  python-cryptography
+  python-gobject
+  python-keyring
+  python-matplotlib
+  python-paramiko
+  python-psutil
+  sshpass
+  vte4
+  webkitgtk-6.0
+  python-flask
+  python-flask-socketio
+)
+provides=(sshpilot)
+conflicts=(sshpilot)
+options=('!strip')
+source=("sshpilot-bin-$pkgver-1-x86_64.deb::https://github.com/mfat/sshpilot/releases/download/v$pkgver/sshpilot_$pkgver-1_amd64.deb")
+sha256sums=('242a2f0999c249f8e4211caedb2d803dbf48ddd731a724157309758e23de1555')
+
+package() {
+  tar -xf "$srcdir/data.tar.zst" -C "$pkgdir"
+  install -d "$pkgdir$(python -c 'import site; print(site.getsitepackages()[0])')"
+  mv "$pkgdir/usr/lib/python3/dist-packages/sshpilot" \
+    "$pkgdir$(python -c 'import site; print(site.getsitepackages()[0])')/"
+  python -m compileall -q "$pkgdir/$(python -c 'import site; print(site.getsitepackages()[0])')/sshpilot/"
+  rm -rf "$pkgdir/usr/lib/python3"
+}

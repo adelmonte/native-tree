@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=perl-chart
+pkgver=2.403.9
+pkgrel=1
+pkgdesc="Business chart widget collection"
+arch=(any)
+url="https://search.cpan.org/dist/Chart"
+license=(Artistic-1.0-Perl GPL-1.0-or-later)
+depends=('perl-gd>=1.2' perl-graphics-toolkit-color)
+makedepends=(perl-test-warn)
+options=('!emptydirs')
+source=("https://www.cpan.org/authors/id/L/LI/LICHTKIND/Chart-v$pkgver.tar.gz")
+sha256sums=('57c6828bb4c8a72170feb67dc1f148abf19cab3827779e30877b4611ed67f3ab')
+
+build() {
+  cd Chart-v$pkgver
+  perl Makefile.PL INSTALLDIRS=vendor
+  make
+}
+
+check() {
+  cd Chart-v$pkgver
+  make test
+}
+
+package() {
+  cd Chart-v$pkgver
+  make install DESTDIR="$pkgdir"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

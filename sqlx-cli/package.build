@@ -1,0 +1,51 @@
+# Maintainer: adelmonte
+
+pkgname=sqlx-cli
+pkgver=0.9.1
+pkgrel=1
+pkgdesc='Command-line utility for SQLx, the Rust SQL toolkit'
+license=('Apache-2.0' 'MIT')
+arch=(x86_64)
+url="https://github.com/launchbadge/sqlx"
+depends=('libgcc' 'glibc' 'openssl' 'sqlite')
+makedepends=('rust')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/launchbadge/sqlx/archive/refs/tags/v${pkgver}.tar.gz"
+        Cargo.lock)
+sha512sums=('2b29f6a3046e1d1abf4c7cf0ca26ad913357a0d565ee8aca6d89fa9eaacf2e5d46a4518b3572d7c5b56f2a4d5410b3bab84ac04bd0e4313e1098873be375776d'
+            '772a01e40d459afea76ede65d3d09c01e49f53b7221c932607b80e1c3453a63238e85e6f8d03ca94abe4b503605828460e98dcdc807d484c5221aa04d29d7d25')
+
+prepare() {
+    # Upstream decided to get rid of the lockfile:
+    # https://github.com/launchbadge/sqlx/blob/75bc0487eb661da811bb7a3c5d158f1bd463fef4/CHANGELOG.md?plain=1#L20
+    # Sigh.
+    cp Cargo.lock "sqlx-$pkgver"
+}
+
+build() {
+    cd "sqlx-$pkgver/sqlx-cli"
+    LIBSQLITE3_SYS_USE_PKG_CONFIG=1 cargo build --locked --release
+}
+
+check() {
+    cd "sqlx-$pkgver/sqlx-cli"
+    LIBSQLITE3_SYS_USE_PKG_CONFIG=1 cargo test --locked
+}
+
+package() {
+    cd "sqlx-$pkgver"
+    install -Dm755 -t "$pkgdir/usr/bin" \
+        "target/release/cargo-sqlx" \
+        "target/release/sqlx"
+
+    # install completions
+    install -d "$pkgdir/usr/share/bash-completion/completions" \
+        "$pkgdir/usr/share/zsh/site-functions" \
+        "$pkgdir/usr/share/fish/vendor_completions.d"
+    "$pkgdir/usr/bin/sqlx" completions bash > "$pkgdir/usr/share/bash-completion/completions/sqlx"
+    "$pkgdir/usr/bin/sqlx" completions zsh > "$pkgdir/usr/share/zsh/site-functions/_sqlx"
+    "$pkgdir/usr/bin/sqlx" completions fish > "$pkgdir/usr/share/fish/vendor_completions.d/sqlx.fish"
+
+    # install license files
+    install -Dm644 LICENSE-APACHE "$pkgdir/usr/share/licenses/$pkgname/LICENSE-APACHE"
+    install -Dm644 LICENSE-MIT "$pkgdir/usr/share/licenses/$pkgname/LICENSE-MIT"
+}

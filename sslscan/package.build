@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=sslscan
+pkgver=2.2.5
+pkgrel=1
+pkgdesc="Fast tool to scan SSL services such as HTTPS to determine supported ciphers"
+url="https://github.com/rbsec/sslscan"
+arch=(x86_64)
+license=(GPL-3.0-or-later)
+depends=(
+  glibc
+  openssl-3
+)
+source=("$url/archive/$pkgver/$pkgname-$pkgver.tar.gz")
+sha512sums=('1d8ef4d0682fa464336d741f2f1cf97ffdda318ef43692f430a436f9bf33e2be3b27458d129214c1a8b5b5c310a9b4dd26e17c0573df94059e02d7b69cbc8ddc')
+b2sums=('94bc3fb96582fa0095a963afe935e7bdfd90f42eb0c84690f12766567e929b01a8e0ab5116efbe512b2989b6c8436ae9011f3e81e27b2fee58c7a8d7c60e676c')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  sed -e 's/CFLAGS ?=/CFLAGS +=/' \
+    -e 's/LDFLAGS ?=/LDFLAGS +=/' \
+    -e "s/^GIT_VERSION =.*/GIT_VERSION = ${pkgver}/" \
+    -i Makefile
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  # OpenSSL 4 removed TLS methods and ASN.1 fields used by sslscan.
+  # https://github.com/rbsec/sslscan/issues/361
+  CFLAGS="$CFLAGS -I/usr/include/openssl-3" \
+    LDFLAGS="$LDFLAGS -L/usr/lib/openssl-3" make
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" install
+}
+
+# vim:set ts=2 sw=2 et:

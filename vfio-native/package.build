@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=vfio-native
+pkgver=1.4.3
+pkgrel=1
+pkgdesc="Present a libvirt guest as a self-consistent physical machine, and tune it"
+arch=(any)
+url="https://git.archworks.co/sandwich/vfio-native"
+license=(GPL-2.0-only)
+depends=(libvirt qemu python openssh bash ethtool)
+makedepends=(git)
+optdepends=(
+  'mingw-w64-gcc: build the in-guest benchmark and the TIMER probe'
+  'cpupower: set the host CPU governor'
+  'vfio-native-kvm-dkms: patched KVM modules for the full level'
+  'vfio-native-qemu: patched QEMU for the full level'
+)
+source=("git+https://git.archworks.co/sandwich/vfio-native.git#commit=0ee2c8d63a10df2d49917c500a7dccc476ad370d")
+sha256sums=('SKIP')
+
+package() {
+  cd vfio-native
+  install -Dm755 scripts/setup-vm.sh "$pkgdir/usr/bin/vm-native-setup"
+  install -Dm755 scripts/verify-perf.sh "$pkgdir/usr/bin/vm-native-verify"
+  install -Dm755 scripts/gpu-passthrough.sh "$pkgdir/usr/bin/vm-native-gpu"
+  install -Dm755 scripts/cpuid-passthrough.sh "$pkgdir/usr/bin/vm-native-cpuid"
+  install -Dm644 bench/vmbench.c "$pkgdir/usr/share/vfio-native/bench/vmbench.c"
+  install -Dm644 bench/timerprobe.c "$pkgdir/usr/share/vfio-native/bench/timerprobe.c"
+  install -Dm755 scripts/install-modules.sh "$pkgdir/usr/share/vfio-native/scripts/install-modules.sh"
+  install -Dm755 scripts/restore-stock-kvm.sh "$pkgdir/usr/share/vfio-native/scripts/restore-stock-kvm.sh"
+  install -Dm755 scripts/generate-tables.py "$pkgdir/usr/share/vfio-native/scripts/generate-tables.py"
+  install -Dm755 scripts/split_smbios.py "$pkgdir/usr/share/vfio-native/scripts/split_smbios.py"
+  install -Dm755 scripts/libvirt-hook-cpuid-passthrough.sh \
+    "$pkgdir/usr/share/vfio-native/scripts/libvirt-hook-cpuid-passthrough.sh"
+  install -Dm755 scripts/cpuid-passthrough-watch \
+    "$pkgdir/usr/share/vfio-native/scripts/cpuid-passthrough-watch"
+  install -Dm644 acpi/*.aml acpi/*.dsl -t "$pkgdir/usr/share/vfio-native/acpi"
+  install -d "$pkgdir/usr/share/vfio-native/patches"
+  cp -r patches/. "$pkgdir/usr/share/vfio-native/patches/"
+  install -Dm644 README.md docs/*.md -t "$pkgdir/usr/share/vfio-native/doc"
+  install -Dm755 scripts/libvirt-hook-cpu-isolation.sh "$pkgdir/etc/libvirt/hooks/qemu.d/10-cpu-isolation.sh"
+  install -Dm755 scripts/libvirt-hook-vnet-offload.sh "$pkgdir/etc/libvirt/hooks/qemu.d/20-vnet-offload.sh"
+}

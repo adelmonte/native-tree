@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=soapyhackrf
+pkgver=0.3.6
+_pkgname=SoapyHackRF
+_gitver=soapy-hackrf-$pkgver
+pkgrel=1
+pkgdesc='Soapy SDR plugin for the HackRF'
+arch=(x86_64)
+url='https://github.com/pothosware/SoapyHackRF'
+license=('MIT')
+depends=('glibc' 'libstdc++' 'libgcc' 'soapysdr' 'hackrf')
+makedepends=('cmake')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/$_gitver.tar.gz")
+sha512sums=('bc32e713fa2c54a1ac1a7f21ee964227518c2f5b1f24e8028f6e91c074d55a12d5fff016762072cd07b8fb5d3d608c2049025afe4898c40929171903a11ffa8d')
+
+build() {
+  mkdir -p $_pkgname-$_gitver/build
+  cd $_pkgname-$_gitver/build
+
+  cmake .. \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release
+
+  make
+}
+
+package() {
+  cd $_pkgname-$_gitver/build
+
+  make DESTDIR="$pkgdir" install
+  install -Dm644 ../LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

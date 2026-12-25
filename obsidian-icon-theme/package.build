@@ -1,0 +1,21 @@
+# Maintainer: adelmonte
+
+pkgname=obsidian-icon-theme
+pkgver=4.15
+pkgrel=1
+pkgdesc="Obsidian icon theme"
+arch=(any)
+url="https://github.com/madmaxms/iconpack-obsidian"
+license=(GPL)
+options=('!strip')
+source=("obsidian-$pkgver.tar.gz::https://github.com/madmaxms/iconpack-obsidian/archive/v$pkgver.tar.gz")
+sha256sums=('54cdd9887db3b35305af5b1ee6d60b94740a61239b890eb32909baddea17731e')
+
+package() {
+  cd iconpack-obsidian-$pkgver
+  install -d "$pkgdir"/usr/share/icons
+  find . -name index.theme -not -path '*/.git/*' -printf '%h\n' | while read -r theme; do
+    cp -r "$theme" "$pkgdir"/usr/share/icons/
+  done
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

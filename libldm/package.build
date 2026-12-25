@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+# Needs systemd to be built; whether its project builds without isn't known.
+
+pkgname=libldm
+pkgver=0.2.5
+pkgrel=2
+pkgdesc="A tool and library for managing Microsoft Windows Dynamic Disks"
+arch=(x86_64)
+url="https://github.com/mdbooth/libldm"
+license=(GPL3 LGPL3)
+depends=(device-mapper glib2 json-glib libreadline.so libuuid.so zlib)
+makedepends=(git systemd gtk-doc)
+provides=(ldmtool libldm-1.0.so)
+conflicts=(ldmtool)
+source=("git+https://github.com/mdbooth/libldm.git#commit=aa60557dc59b7aeeda5aaf694c71b7649340ab2f"
+        'ldmtool.toml')
+b2sums=('SKIP'
+        '2e0998b77de53de7937e4bc4018ead4bbc07f2a7ebd218f0fd7a85856f9000f67cd5a64480bf471c56b8dff0f2794fdce9f702b120b2a625ac32e25f2f6885e0')
+
+build() {
+  cd $pkgname
+  NOCONFIGURE=1 ./autogen.sh
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd $pkgname
+  make DESTDIR="$pkgdir" install
+  install -Dm644 COPYING.gpl COPYING.lgpl -t "$pkgdir/usr/share/licenses/$pkgname"
+
+  install -Dm644 "$srcdir/ldmtool.toml" -t "$pkgdir/usr/lib/supervisor/"
+}

@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=schemacrawler
+pkgver=18.1.0
+pkgrel=1
+pkgdesc="Free database schema discovery and comprehension tool"
+arch=(any)
+url="https://www.schemacrawler.com"
+license=('GPL-3.0-only')
+depends=('java-runtime' 'graphviz')
+makedepends=('maven' 'java-environment=21' 'unzip')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/schemacrawler/SchemaCrawler/archive/refs/tags/v${pkgver}.tar.gz")
+sha512sums=('74aaae9ebd549f14c6cdd3909ca4cce1e578c95d9f899f860228455d3a73f20d3c681ba482f6994f10e3278528300ce286eda9902cf414fc90a11cd21b0b1ae2')
+
+build() {
+  cd SchemaCrawler-$pkgver
+
+  export JAVA_HOME="/usr/lib/jvm/java-21-openjdk"
+  mvn -Ddistrib -DskipTests -Dmaven.gitcommitid.skip=true package
+}
+
+package() {
+  cd SchemaCrawler-$pkgver/schemacrawler-distrib/target
+  unzip schemacrawler-$pkgver-bin.zip
+
+  mkdir -p "$pkgdir"/{opt,usr/bin}
+  cp -r schemacrawler-$pkgver-bin "$pkgdir"/opt/schemacrawler
+  echo -e '#!/bin/bash\ncd /opt/schemacrawler/bin\n./schemacrawler.sh $@' > "$pkgdir"/usr/bin/schemacrawler
+  chmod -R +r "$pkgdir"/opt/schemacrawler
+  chmod +x "$pkgdir"/usr/bin/schemacrawler
+}
+
+# vim: ts=2 sw=2 et:

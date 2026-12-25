@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-opentelemetry-instrumentation-botocore
+pkgver=0.67b2
+pkgrel=1
+pkgdesc="OpenTelemetry Botocore instrumentation"
+arch=(any)
+url="https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/instrumentation/opentelemetry-instrumentation-botocore"
+license=(Apache-2.0)
+depends=(
+  python
+  python-opentelemetry-api
+  python-opentelemetry-instrumentation
+  python-opentelemetry-propagator-aws-xray
+  python-opentelemetry-semantic-conventions
+  python-wrapt
+)
+makedepends=(python-build python-installer python-hatchling)
+source=("https://files.pythonhosted.org/packages/source/o/opentelemetry-instrumentation-botocore/opentelemetry_instrumentation_botocore-$pkgver.tar.gz")
+sha256sums=('770caa1778535db2e72398ba02ffdfac231e18382fb585abab9d870eb954b29a')
+
+build() {
+  cd opentelemetry_instrumentation_botocore-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd opentelemetry_instrumentation_botocore-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

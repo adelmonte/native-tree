@@ -1,0 +1,233 @@
+# Maintainer: adelmonte
+
+pkgbase=python-logfire
+pkgname=('python-logfire' 'python-logfire-api' 'python-logfire-sdk')
+pkgver=6.3.0
+pkgrel=1
+pkgdesc='Pydantic Logfire Python SDK and command-line interface'
+arch=(any)
+url='https://github.com/pydantic/logfire'
+license=('MIT')
+depends=(
+  'python'
+  'python-certifi'
+  'python-executing'
+  'python-opentelemetry-api'
+  'python-opentelemetry-exporter-otlp-proto-http'
+  'python-opentelemetry-instrumentation'
+  'python-opentelemetry-sdk'
+  'python-opentelemetry-semantic-conventions'
+  'python-protobuf'
+  'python-requests'
+  'python-typing_extensions'
+)
+makedepends=(
+  'git'
+  'python-build'
+  'python-hatchling'
+  'python-installer'
+)
+checkdepends=(
+  'python-aiohttp'
+  'python-aiosqlite'
+  'python-anthropic'
+  'python-anyio'
+  'python-asyncpg'
+  'python-attrs'
+  'python-beartype'
+  'python-boto3'
+  'python-botocore'
+  'python-cloudpickle'
+  'python-dirty-equals'
+  'python-django'
+  'python-elasticsearch'
+  'python-fastapi'
+  'python-flask'
+  'python-genai-prices'
+  'python-grpcio'
+  'python-httpx'
+  'python-httpx2'
+  'python-inline-snapshot'
+  'python-langchain'
+  'python-langchain-openai'
+  'python-langgraph'
+  'python-loguru'
+  'python-mcp'
+  'python-numpy'
+  'python-openai'
+  'python-opentelemetry-instrumentation-aiohttp-client'
+  'python-opentelemetry-instrumentation-aiohttp-server'
+  'python-opentelemetry-instrumentation-asgi'
+  'python-opentelemetry-instrumentation-asyncio'
+  'python-opentelemetry-instrumentation-asyncpg'
+  'python-opentelemetry-instrumentation-aws-lambda'
+  'python-opentelemetry-instrumentation-botocore'
+  'python-opentelemetry-instrumentation-django'
+  'python-opentelemetry-instrumentation-fastapi'
+  'python-opentelemetry-instrumentation-flask'
+  'python-opentelemetry-instrumentation-httpx'
+  'python-opentelemetry-instrumentation-logging'
+  'python-opentelemetry-instrumentation-psycopg'
+  'python-opentelemetry-instrumentation-psycopg2'
+  'python-opentelemetry-instrumentation-pymongo'
+  'python-opentelemetry-instrumentation-requests'
+  'python-opentelemetry-instrumentation-sqlalchemy'
+  'python-opentelemetry-instrumentation-sqlite3'
+  'python-opentelemetry-instrumentation-starlette'
+  'python-opentelemetry-instrumentation-system-metrics'
+  'python-opentelemetry-instrumentation-urllib3'
+  'python-opentelemetry-instrumentation-wsgi'
+  'python-packaging'
+  'python-pandas'
+  'python-psutil'
+  'python-psycopg'
+  'python-psycopg2'
+  'python-pyarrow'
+  'python-pydantic'
+  'python-pydantic-handlebars'
+  'python-pydantic-monty'
+  'python-pymongo'
+  'python-pymysql'
+  'python-pytest'
+  'python-pytest-asyncio'
+  'python-pytest-django'
+  'python-pytest-examples'
+  'python-pytest-recording'
+  'python-pytest-timeout'
+  'python-pytest-xdist'
+  'python-requests-mock'
+  'python-rich'
+  'python-sqlalchemy'
+  'python-sqlmodel'
+  'python-starlette'
+  'python-structlog'
+  'python-wrapt'
+  'ruff'
+  'uv'
+  'uvicorn'
+)
+
+source=("git+https://github.com/pydantic/logfire.git#tag=v$pkgver"
+        bundled-cli.patch
+        sqlalchemy-tests.patch
+        openai-error-tests.patch)
+sha512sums=('4cbb352fd37510a3962c9dd8239bc127a9984d8dc6d7879590d5b8536854eff95e25fb7d8b7212abfed0cde0ac4360dd58c16f61dc0048482252e8cd31b2d4ad'
+            'da6e572099775b417309a7e8ff1ff1f9e3d7fb5729bce3d453ceb366e69ba9c4ae4fba7c785ee0d71cfba07e6ae96cf5d89d496e590b55678957077a7854e6c5'
+            'a0878ce73bcce449cbaa759efa8ba6a0e4d780853a9837a13c37accac08270e5467d06e235b5428182f43817076464f97a6e2062d781521efc428bb42aa73d62'
+            '7eb2da3b9c8eb78a49a46e0c7057f0804dacd1d31d149bf87fa45a3b5fc632bc88cbddf342c10bd08128c044aff1da9e6071c6b4bc389dc3dedb6934c0a6637d')
+
+prepare() {
+  cd logfire
+  # logfire-cli is published only as binary wheels with no source; use the Python CLI bundled in logfire-sdk.
+  # https://github.com/pydantic/logfire/issues/2874
+  patch -p1 -i "$srcdir/bundled-cli.patch"
+  # Close async SQLite connections before test teardown.
+  patch -p1 -i "$srcdir/sqlalchemy-tests.patch"
+  # Check the recorded OpenAI error against the exception raised by the installed SDK.
+  # https://github.com/openai/openai-python/pull/4161
+  patch -p1 -i "$srcdir/openai-error-tests.patch"
+}
+
+build() {
+  cd logfire
+  python -m build --wheel --no-isolation logfire-sdk
+  python -m build --wheel --no-isolation logfire
+  python -m build --wheel --no-isolation logfire-api
+}
+
+check() {
+  cd logfire
+  python -m venv --system-site-packages --without-pip test-env
+  test-env/bin/python -m installer logfire-sdk/dist/*.whl
+  test-env/bin/python -m installer logfire/dist/*.whl
+  test-env/bin/python -m installer logfire-api/dist/*.whl
+
+  # Skip integrations with unpackaged dependencies.
+  # The editable-install test requires a source install.
+  # pydantic-monty 1.7 still imports the deprecated OpenTelemetry log aliases.
+  PATH="$PWD/test-env/bin:$PATH" test-env/bin/python -m pytest \
+    -W 'default:The opentelemetry._logs module is deprecated since version 1.46.0:DeprecationWarning' \
+    -W 'default:The opentelemetry.sdk._logs module is deprecated since version 1.46.0:DeprecationWarning' \
+    -W 'default:The opentelemetry.exporter.otlp.proto.http._log_exporter module is deprecated since version 1.46.0:DeprecationWarning' \
+    --ignore=tests/otel_integrations/test_celery.py \
+    --ignore=tests/otel_integrations/test_claude_agent_sdk.py \
+    --ignore=tests/otel_integrations/test_dspy.py \
+    --ignore=tests/otel_integrations/test_google_genai.py \
+    --ignore=tests/otel_integrations/test_litellm.py \
+    --ignore=tests/otel_integrations/test_litestar.py \
+    --ignore=tests/otel_integrations/test_mysql.py \
+    --ignore=tests/otel_integrations/test_openai_agents.py \
+    --ignore=tests/otel_integrations/test_openai_agents_mcp.py \
+    --ignore=tests/otel_integrations/test_pydantic_ai.py \
+    --ignore=tests/otel_integrations/test_pydantic_ai_mcp.py \
+    --ignore=tests/otel_integrations/test_redis.py \
+    --ignore=tests/otel_integrations/test_snowflake.py \
+    --ignore=tests/otel_integrations/test_surrealdb.py \
+    --deselect=tests/test_distribution_metadata.py::test_editable_sdk_uses_the_source_tree \
+    --deselect=tests/test_docs.py::test_runnable \
+    --deselect=tests/test_logfire_api.py::test_runtime
+}
+
+package_python-logfire() {
+  pkgdesc='Pydantic Logfire command-line interface'
+  depends=('python' 'python-logfire-sdk' 'python-rich')
+
+  cd logfire
+  python -m installer --destdir="$pkgdir" logfire/dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname/
+}
+
+package_python-logfire-api() {
+  pkgdesc='Pydantic Logfire API shim'
+  depends=('python')
+  optdepends=('python-logfire-sdk: Logfire SDK integration')
+
+  cd logfire
+  python -m installer --destdir="$pkgdir" logfire-api/dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname/
+}
+
+package_python-logfire-sdk() {
+  pkgdesc='Pydantic Logfire Python SDK'
+  optdepends=(
+    'python-anthropic: Anthropic instrumentation'
+    'python-genai-prices: LLM usage cost calculation'
+    'python-httpx: query clients'
+    'python-loguru: Loguru logging integration'
+    'python-mcp: MCP 1 instrumentation'
+    'python-openai: OpenAI instrumentation'
+    'python-opentelemetry-instrumentation-aiohttp-client: aiohttp client instrumentation'
+    'python-opentelemetry-instrumentation-aiohttp-server: aiohttp server instrumentation'
+    'python-opentelemetry-instrumentation-asgi: ASGI instrumentation'
+    'python-opentelemetry-instrumentation-asyncio: asyncio instrumentation'
+    'python-opentelemetry-instrumentation-asyncpg: asyncpg instrumentation'
+    'python-opentelemetry-instrumentation-aws-lambda: AWS Lambda instrumentation'
+    'python-opentelemetry-instrumentation-botocore: Boto3 and Botocore instrumentation'
+    'python-opentelemetry-instrumentation-django: Django instrumentation'
+    'python-opentelemetry-instrumentation-fastapi: FastAPI instrumentation'
+    'python-opentelemetry-instrumentation-flask: Flask instrumentation'
+    'python-opentelemetry-instrumentation-httpx: HTTPX instrumentation'
+    'python-opentelemetry-instrumentation-psycopg: Psycopg 3 instrumentation'
+    'python-opentelemetry-instrumentation-psycopg2: Psycopg 2 instrumentation'
+    'python-opentelemetry-instrumentation-pymongo: PyMongo instrumentation'
+    'python-opentelemetry-instrumentation-requests: Requests instrumentation'
+    'python-opentelemetry-instrumentation-sqlalchemy: SQLAlchemy instrumentation'
+    'python-opentelemetry-instrumentation-sqlite3: SQLite3 instrumentation'
+    'python-opentelemetry-instrumentation-starlette: Starlette instrumentation'
+    'python-opentelemetry-instrumentation-system-metrics: system metrics'
+    'python-opentelemetry-instrumentation-urllib3: urllib3 instrumentation'
+    'python-opentelemetry-instrumentation-wsgi: WSGI instrumentation'
+    'python-pyarrow: Arrow query results'
+    'python-pydantic: Pydantic validation instrumentation'
+    'python-pydantic-handlebars: managed variables and templates'
+    'python-pydantic-monty-client: Monty instrumentation and Agent Sandboxes support'
+    'python-pytest: pytest fixtures and instrumentation'
+    'python-rich: colored console output and Python CLI support'
+    'python-starlette: ASGI forwarding support'
+    'python-structlog: structlog logging integration'
+  )
+
+  cd logfire
+  python -m installer --destdir="$pkgdir" logfire-sdk/dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname/
+}

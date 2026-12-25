@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=python-designateclient
+pkgver=7.1.0
+pkgrel=1
+pkgdesc="OpenStack DNS-as-a-Service - Client"
+arch=(any)
+url="https://docs.openstack.org/python-designateclient/latest/"
+license=('Apache-2.0')
+depends=('python-cliff' 'python-jsonschema' 'python-osc-lib' 'python-oslo-serialization'
+         'python-oslo-utils' 'python-pbr' 'python-keystoneauth1' 'python-requests'
+         'python-stevedore' 'python-debtcollector')
+makedepends=('git' 'python-build' 'python-installer' 'python-setuptools' 'python-wheel')
+checkdepends=('python-oslo-config' 'python-oslotest' 'python-requests-mock'
+              'python-stestr')
+source=("git+https://github.com/openstack/python-designateclient.git#tag=$pkgver")
+sha512sums=('9e311a3387c778226857eb086bfaa87567e1765f8a6fdd60b1aefd903a84c7f496f5a727264e369a8401b7d58fe0caaa3663e56bd74487d3c141523ef85cd494')
+
+build() {
+  cd python-designateclient
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd python-designateclient
+  stestr run
+}
+
+package() {
+  cd python-designateclient
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

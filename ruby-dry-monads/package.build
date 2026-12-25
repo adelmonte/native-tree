@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-dry-monads
+pkgver=1.10.0
+pkgrel=1
+pkgdesc="Common monads for Ruby"
+arch=(any)
+url="https://github.com/dry-rb/dry-monads"
+license=(MIT)
+depends=(ruby ruby-concurrent ruby-dry-core ruby-zeitwerk)
+makedepends=(ruby-rdoc)
+checkdepends=(
+  ruby-bundler
+  ruby-debug-inspector
+  ruby-dry-types
+  ruby-rake
+  ruby-rspec
+  ruby-super_diff
+  ruby-warning
+)
+optdepends=('ruby-debug-inspector: reference constants from other modules, such as rspec helpers')
+options=('!emptydirs')
+source=("https://github.com/dry-rb/dry-monads/archive/v$pkgver/ruby-dry-monads-$pkgver.tar.gz")
+b2sums=('6b82674569b0abb5a4c64a7634f7d95129fc83fe274781429cff4e160c5446659e786efd6b0f6879e7b3bf8f689b0453f98414b35f5d3f5620e5cbb0769f6c6b')
+
+prepare() {
+  cd "dry-monads-$pkgver"
+  sed --in-place --regexp-extended --expression 's|~>|>=|g' dry-monads.gemspec
+}
+
+build() {
+  cd "dry-monads-$pkgver"
+  gem build --verbose dry-monads.gemspec
+  gem install --local --verbose --ignore-dependencies --no-user-install --install-dir \
+    "tmp_install$(gem env gemdir)" --bindir tmp_install/usr/bin "dry-monads-$pkgver.gem"
+  rm --recursive "tmp_install$(gem env gemdir)/cache/" \
+    "tmp_install$(gem env gemdir)/gems/dry-monads-$pkgver/vendor/" \
+    "tmp_install$(gem env gemdir)/doc/dry-monads-$pkgver/ri/ext/"
+  find "tmp_install$(gem env gemdir)/gems/" -type f \( -iname '*.o' -o -iname '*.c' -o -iname \
+    '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
+  find "tmp_install$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname gem_make.out \) -delete
+}
+
+check() {
+  cd "dry-monads-$pkgver"
+  GEM_HOME="tmp_install$(gem env gemdir)" rake spec
+}
+
+package() {
+  cd "dry-monads-$pkgver"
+  cp --archive tmp_install/* "$pkgdir"
+  install -Dm644 LICENSE* --target-directory -t "$pkgdir/usr/share/licenses/ruby-dry-monads"
+  install -Dm644 *.md --target-directory -t "$pkgdir/usr/share/doc/ruby-dry-monads"
+}

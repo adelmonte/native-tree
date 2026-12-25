@@ -1,0 +1,57 @@
+# Maintainer: adelmonte
+
+pkgname=python-keystone
+pkgver=30.0.0
+pkgrel=1
+pkgdesc="OpenStack Identity"
+arch=(any)
+url="https://docs.openstack.org/keystone"
+license=(Apache-2.0)
+depends=(
+  python
+  python-pbr
+  python-webob
+  python-flask
+  python-flask-restful
+  python-cryptography
+  python-sqlalchemy
+  python-stevedore
+  python-python-keystoneclient
+  python-keystonemiddleware
+  python-bcrypt
+  python-oslo-cache
+  python-oslo-config
+  python-oslo-context
+  python-oslo-messaging
+  python-oslo-db
+  python-oslo-i18n
+  python-oslo-log
+  python-oslo-middleware
+  python-oslo-policy
+  python-oslo-serialization
+  python-oslo-upgradecheck
+  python-oslo-utils
+  python-oauthlib
+  python-pysaml2
+  python-pyjwt
+  python-dogpile-cache
+  python-jsonschema
+  python-pycadf
+  python-msgpack
+  python-osprofiler
+  python-werkzeug
+)
+makedepends=(python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/k/keystone/keystone-$pkgver.tar.gz")
+sha256sums=('8f3f77175a039e408d870c6ea697a4cc4e9cf2755bd6cbc11230db4146dd7df4')
+
+build() {
+  cd keystone-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd keystone-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

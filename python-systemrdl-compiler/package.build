@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=python-systemrdl-compiler
+pkgver=1.33.0
+pkgrel=1
+pkgdesc="Parse and elaborate front-end for SystemRDL 2.0"
+arch=(x86_64)
+url="https://github.com/SystemRDL/systemrdl-compiler"
+license=(MIT)
+depends=(
+  sh
+  libgcc_s.so
+  libstdc++.so
+  python
+  python-antlr4
+  python-colorama
+  python-markdown
+  python-typing_extensions
+)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-wheel
+)
+options=('!lto' '!strip')
+source=("systemrdl-compiler::git+https://github.com/SystemRDL/systemrdl-compiler.git#tag=v$pkgver")
+sha256sums=('185c3c3b1488b51e6451c3fdcedef507efa3426eec53bd5e4288dde308b1df22')
+
+build() {
+  cd systemrdl-compiler
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd systemrdl-compiler
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE* -t "$pkgdir/usr/share/licenses/python-systemrdl-compiler/"
+}

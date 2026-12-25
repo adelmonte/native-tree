@@ -1,0 +1,81 @@
+# Maintainer: adelmonte
+
+pkgname=stumpwm
+pkgver=26.11
+_sbclver=2.6.11
+pkgrel=1
+pkgdesc='Tiling, keyboard-driven window manager written in Common Lisp'
+arch=(x86_64)
+url='https://stumpwm.github.io/'
+license=(GPL-2.0-only)
+depends=(
+  glibc
+  zstd
+  "sbcl=$_sbclver"
+  cl-ppcre
+  cl-clx
+  cl-alexandria
+  cl-dbus
+)
+makedepends=(
+  git
+  texlive-bin
+  texlive-plaingeneric
+)
+optdepends=(
+  'emacs: edit and eval stumpwm code with M-x stumpwm-mode'
+  'stumpwm-contrib: extension modules for StumpWM'
+)
+options=(!strip !makeflags)
+source=(
+  "$pkgname::git+https://github.com/stumpwm/stumpwm#tag=$pkgver"
+  stumpwm.desktop
+)
+sha512sums=('4a2cccfa1ce0d10b08eedd3defd7b267ef4ce693d0dca52517ed6ac3e6505ae041d913448013c4f498c4931e162faedda2467abf2da02210f37b7ff5430a2224'
+            '22675c90aaec9c7d754e2d3c5e08c3afe8eb627e0bbd3d3b35443d291602024effb565d6a564a7015313beeeda8e623ff4fc8ccf0bc392acde4f3afc3b3975db')
+b2sums=('3ca75eda30245939e8d8d04a6d1b3de67f86cd0b3d1d66501d66da9669e1d85fffbcac578371a03965023cfaccaf8a2abad64337cd796934741116b3146c3ff8'
+        'a6bf8083d300854c4252046937e18bea935b4bd496677b8bcf0ca74c3af91f37dcd0f7ce766b23ac0b22a9fbbec40d55ca2804c8ecf46db087cc1842116d8f6c')
+
+pkgver() {
+  cd "$pkgname"
+
+  git describe --tags | sed -e 's/^v//' -e 's/-/.r/' -e 's/-/./g'
+}
+
+prepare() {
+  cd "$pkgname"
+
+  # explicitly require uiop, backport from upstream
+  # https://github.com/stumpwm/stumpwm/commit/f0ef15330ee2fbc57a95ef9262dce52446f8a104
+  git cherry-pick --no-commit f0ef15330ee2fbc57a95ef9262dce52446f8a104
+}
+
+build() {
+  cd "$pkgname"
+
+  autoconf
+
+  ./configure \
+    --prefix=/usr \
+    --with-module-dir=/usr/share/stumpwm/contrib
+
+  make
+
+  # generate html/pdf documentation
+  makeinfo --pdf stumpwm.texi
+  makeinfo --html stumpwm.texi
+}
+
+package() {
+  cd "$pkgname"
+
+  make destdir="$pkgdir" install
+
+  # documentation
+  install -vDm644 -t "$pkgdir/usr/share/doc/$pkgname" \
+    sample-stumpwmrc.lisp README.md stumpwm.pdf
+  cp -vr stumpwm_html "$pkgdir/usr/share/doc/$pkgname/html"
+
+  # desktop file
+  install -vDm644 -t "$pkgdir/usr/share/xsessions" ../stumpwm.desktop
+}

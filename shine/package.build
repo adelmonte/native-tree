@@ -1,0 +1,55 @@
+# Maintainer: adelmonte
+
+pkgbase=shine
+pkgname=(
+    'shine'
+    'shine-js')
+pkgver=4.0.1
+pkgrel=1
+pkgdesc='A fast MP3 encoder implemented in fixed-point arithmetic'
+arch=(x86_64)
+url='https://github.com/toots/shine/'
+license=('LGPL-2.0-or-later')
+makedepends=(
+    'clang'
+    'lld'
+    'wasi-libc')
+checkdepends=(
+    'ffmpeg'
+    'nodejs')
+source=("https://github.com/toots/shine/archive/v${pkgver}/${pkgbase}-${pkgver}.tar.gz")
+sha256sums=('2abc24e861040f22c6ca9c6572f04dddc178651ead9ecdba0c3424e77ac8463f')
+
+prepare() {
+    cd "${pkgbase}-${pkgver}"
+    ./bootstrap
+}
+
+build() {
+    cd "${pkgbase}-${pkgver}"
+    ./configure \
+        --prefix='/usr' \
+        --enable-wasm \
+        WASM_CC='/usr/bin/clang' \
+        WASI_SYSROOT='/usr/share/wasi-sysroot'
+    make
+    make wasm
+}
+
+check() {
+    make -C "${pkgbase}-${pkgver}" check{,-wasm}
+}
+
+package_shine() {
+    depends=('glibc')
+
+    make -C "${pkgbase}-${pkgver}" DESTDIR="$pkgdir" install
+}
+
+package_shine-js() {
+    pkgdesc='The shine MP3 encoder for JavaScript/WebAssembly'
+
+    install -d -m755 "${pkgdir}/usr/share/shine"
+    cp -dr --no-preserve='ownership' "${pkgbase}-${pkgver}/js/dist" "${pkgdir}/usr/share/shine/js"
+    install -D -m644 "${pkgbase}-${pkgver}/js/package.json" -t "${pkgdir}/usr/share/shine/js"
+}

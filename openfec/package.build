@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=openfec
+pkgver=1.4.2.12
+pkgrel=1
+pkgdesc="Open Forward Erasure Codecs"
+arch=(x86_64)
+url="http://openfec.org/"
+license=(CECILL-2.0 CECILL-C)
+depends=(glibc)
+makedepends=(cmake)
+provides=(libopenfec.so)
+source=("https://github.com/roc-streaming/openfec/archive/v$pkgver/openfec-$pkgver.tar.gz")
+b2sums=('3a53ee5330398d22b4f98038a4f9d0285b375f389e0fd80ed7e01f3fcb0e15fc78008dde98f33786e04a2707290a3ae39915f1b06ae686a0c5fe01fa76faa8fd')
+
+build() {
+  cmake -B build -S openfec-$pkgver \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd openfec-$pkgver
+  install -Dm644 LICENCE_CeCILL-C_V1-en.txt Licence_CeCILL_V2-en.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

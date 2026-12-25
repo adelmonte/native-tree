@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+# Written without the patches others build it with: a build that fails may want one.
+
+pkgname=pkgdiff
+pkgver=1.8
+pkgrel=1
+pkgdesc="A tool for analyzing changes in Linux software packages"
+arch=(any)
+url="https://lvc.github.io/pkgdiff"
+license=(GPL-2.0-only)
+depends=(abi-compliance-checker bash diffutils gawk perl perl-file-libmagic wdiff)
+makedepends=(git)
+source=("git+https://github.com/lvc/pkgdiff#tag=$pkgver")
+b2sums=('cb2731f99eae265ea7869302f523af695a3353d022a7d1e871bfb040fc3d6cb554e6ce74893139c12061f6909f6f3f0a77bad03757e7418c216da1c75561c27b')
+
+build() {
+  cd $pkgname
+  make prefix=/usr
+}
+
+package() {
+  cd $pkgname
+  make prefix="$pkgdir/usr" install
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

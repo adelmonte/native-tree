@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-just-the-docs
+pkgver=0.12.0
+pkgrel=1
+pkgdesc="Jekyll theme for documentation with built-in search"
+arch=(any)
+url="https://github.com/just-the-docs/just-the-docs"
+license=(MIT)
+depends=(jekyll ruby ruby-bundler ruby-jekyll-include-cache ruby-jekyll-seo-tag)
+makedepends=(ruby-rake rubygems)
+source=("ruby-just-the-docs-$pkgver.tar.gz::https://github.com/just-the-docs/just-the-docs/archive/v$pkgver.tar.gz")
+sha512sums=('90fb8921c8189b4c5ce0e31a629cc8bf1e25d5c1a10b1650089822f9177043ca5631c1501b2294c6109fb05458202df7fe8fc62c1de24a32b39f2e89750f88ce')
+
+prepare() {
+  cd "just-the-docs-$pkgver"
+  sed --in-place --regexp-extended 's|~>|>=|g' just-the-docs.gemspec
+  sed --in-place --regexp-extended -e \
+    's|git ls-files [^`]+|find . -"(" -path ./.git -o -name "*.png" -o -name "*.jpg" -")" -prune -o -type f -print0|' \
+    -e 's|(%r\{\^)|\1\./|' just-the-docs.gemspec
+}
+
+build() {
+  cd "just-the-docs-$pkgver"
+  gem build just-the-docs.gemspec
+  gem install --local --verbose --ignore-dependencies --build-root tmp_install "just-the-docs-$pkgver.gem"
+  rm --recursive "tmp_install/$(gem env gemdir)/cache/" \
+    "tmp_install/$(gem env gemdir)/gems/just-the-docs-$pkgver/vendor/" \
+    "tmp_install/$(gem env gemdir)/doc/just-the-docs-$pkgver/ri/ext/"
+  find "tmp_install/$(gem env gemdir)/gems/" -type f \( -iname '*.o' -o -iname '*.c' -o -iname \
+    '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
+  find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
+    gem_make.out \) -delete
+  rmdir "tmp_install/$(gem env gemdir)/build_info/" "tmp_install/$(gem env gemdir)/extensions/" \
+    "tmp_install/$(gem env gemdir)/plugins/"
+}
+
+package() {
+  cd "just-the-docs-$pkgver"
+  cp --archive tmp_install/* "$pkgdir"
+  install -Dm644 --target-directory "$pkgdir/usr/share/licenses/ruby-just-the-docs" -t LICENSE.txt
+  install -Dm644 --target-directory "$pkgdir/usr/share/doc/ruby-just-the-docs" -t *.md
+}

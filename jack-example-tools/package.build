@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=jack-example-tools
+pkgver=4
+pkgrel=1
+pkgdesc="Official JACK example clients and tools"
+arch=(x86_64)
+url="https://github.com/jackaudio/jack-example-tools"
+license=(GPL2 GPL3)
+depends=(
+  glibc
+  alsa-lib
+  libasound.so
+  jack
+  libjack.so
+  libsamplerate
+  libsamplerate.so
+  libsndfile
+  libsndfile.so
+  readline
+  libreadline.so
+  zita-alsa-pcmi
+  libzita-alsa-pcmi.so
+  zita-resampler
+  libzita-resampler.so
+)
+makedepends=(git jack2 meson opus)
+source=("git+https://github.com/jackaudio/jack-example-tools#commit=33de8b4285fa5054af1b37fe0496c110604ed564")
+sha256sums=('SKIP')
+validpgpkeys=('62B11043D2F6EB6672D93103CDBAA37ABC74FBA0')
+
+build() {
+  buildbot-meson $pkgname build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  cd $pkgname
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

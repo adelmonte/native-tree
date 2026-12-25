@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-pydantic-graph
+pkgver=2.84.0
+pkgrel=1
+pkgdesc="Graph and state machine library"
+arch=(any)
+url="https://pydantic.dev/docs/ai/graph/graph/"
+license=(MIT)
+depends=(
+  python
+  python-anyio
+  python-logfire-api
+  python-pydantic
+  python-typing-inspection
+)
+makedepends=(python-build python-installer python-hatchling)
+source=("https://files.pythonhosted.org/packages/source/p/pydantic-graph/pydantic_graph-$pkgver.tar.gz")
+sha256sums=('e4d833c4206e65aa948062d3ea739d22dd7002394133582c2fb24e1f928d02ca')
+
+build() {
+  cd pydantic_graph-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pydantic_graph-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

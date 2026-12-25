@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=mcp-clickhouse
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="MCP server for ClickHouse"
+arch=(any)
+url="https://github.com/ClickHouse/mcp-clickhouse"
+license=(Apache-2.0)
+depends=(
+  python
+  python-cachetools
+  python-clickhouse-connect
+  python-fastmcp
+  python-pydantic
+  python-dotenv
+  python-simplejson
+  python-starlette
+  python-truststore
+  uvicorn
+)
+makedepends=(python-hatchling git python-build python-installer)
+source=("git+https://github.com/ClickHouse/mcp-clickhouse.git#commit=64b9e49187df1d2dce70749bbb8a5b7e1a4ee755")
+sha256sums=('SKIP')
+
+build() {
+  cd mcp-clickhouse
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd mcp-clickhouse
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

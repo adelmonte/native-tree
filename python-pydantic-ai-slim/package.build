@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=python-pydantic-ai-slim
+pkgver=2.84.0
+pkgrel=1
+pkgdesc="AI Agent Framework, the Pydantic way, slim package"
+arch=(any)
+url="https://github.com/pydantic/pydantic-ai/tree/main/pydantic_ai_slim"
+license=(MIT)
+depends=(
+  python
+  python-anyio
+  python-genai-prices
+  python-griffelib
+  python-httpx2
+  python-idna
+  python-opentelemetry-api
+  python-pydantic-graph
+  python-pydantic
+  python-truststore
+  python-typing-inspection
+)
+makedepends=(python-build python-installer python-hatchling)
+source=("https://files.pythonhosted.org/packages/source/p/pydantic-ai-slim/pydantic_ai_slim-$pkgver.tar.gz")
+sha256sums=('4207244c0dd502b7119f932ce43035ce1b2dffbdf613f1332385fe74410ae8a7')
+
+build() {
+  cd pydantic_ai_slim-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pydantic_ai_slim-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

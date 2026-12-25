@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=rmg
+pkgver=0.9.1
+pkgrel=1
+pkgdesc="Rosalie's Mupen GUI"
+arch=(x86_64)
+url="https://github.com/Rosalie241/rmg"
+license=(GPL3)
+depends=(
+  libusb
+  hidapi
+  libsamplerate
+  speexdsp
+  minizip
+  sdl3
+  sdl3_net
+  zlib
+  zstd
+  freetype2
+  qt6-base
+  qt6-svg
+  qt6-websockets
+)
+makedepends=(git nasm cmake vulkan-headers)
+source=("git+https://github.com/Rosalie241/rmg.git#commit=d16e25474dfc56787d82f02b0fb664def58b7f2a")
+sha256sums=('SKIP')
+
+prepare() {
+  mkdir -p "$srcdir/rmg/build"
+}
+
+build() {
+  cmake -S "$srcdir/rmg" -B "$srcdir/rmg/build" -DCMAKE_BUILD_TYPE=Release -DPORTABLE_INSTALL=OFF \
+    -DCMAKE_INSTALL_PREFIX=/usr -G 'Unix Makefiles'
+  cmake --build "$srcdir/rmg/build"
+}
+
+package() {
+  cmake --install "$srcdir/rmg/build" --prefix="$pkgdir/usr"
+}

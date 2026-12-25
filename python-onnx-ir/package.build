@@ -4,29 +4,36 @@ pkgname=python-onnx-ir
 pkgver=1.2.0
 pkgrel=1
 pkgdesc="Efficient in-memory representation for ONNX"
-arch=(any)
-url="https://onnx.ai/ir-py"
-license=(Apache-2.0)
+arch=(x86_64)
+url="http://onnx.ai/ir-py/"
+license=('Apache-2.0')
 depends=(
   python
   python-numpy
   python-onnx
-  python-typing-extensions
+  python-typing_extensions
   python-ml-dtypes
-  python-sympy
-  python-packaging
+  python-rich
 )
-makedepends=(python-build python-installer python-setuptools python-wheel)
-source=("https://files.pythonhosted.org/packages/source/o/onnx-ir/onnx_ir-$pkgver.tar.gz")
-sha256sums=('5d853d5d952f78d1d835526950bccad9e14395fefb9a98de2028d0c04a008fe5')
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+)
+source=("${pkgname}::git+https://github.com/onnx/ir-py#tag=v$pkgver")
+sha256sums=('92f42d008d8bbb71f0b82f340b54b217526856affe8195ebf82e6d5778d59a1e')
 
 build() {
-  cd onnx_ir-$pkgver
-  python -m build --wheel --no-isolation --skip-dependency-check
+  cd $pkgname
+  python -m build --wheel --no-isolation
 }
 
 package() {
-  cd onnx_ir-$pkgver
+  cd $pkgname
   python -m installer --destdir="$pkgdir" dist/*.whl
-  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+  install -Dm644 LICENSE "$pkgdir"/usr/share/licenses/$pkgname
 }
+
+# vim:set ts=2 sw=2 et:

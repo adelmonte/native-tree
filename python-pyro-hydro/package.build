@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=python-pyro-hydro
+pkgver=4.5.1
+pkgrel=1
+pkgdesc="A python hydrodynamics code for teaching and prototyping"
+arch=(any)
+url="https://github.com/python-hydro/pyro2"
+license=(BSD-3-Clause)
+depends=(python-numba python-matplotlib python-h5py-openmpi)
+makedepends=(python-build python-installer python-setuptools-scm python-wheel)
+source=("pyro2-$pkgver.tar.gz::https://github.com/python-hydro/pyro2/archive/$pkgver.tar.gz")
+sha512sums=('56b5cfea76006abc9dcba929cd0b1fe4fea39e15dda036d24f16f3e626eb32a37e3371161b9690ffe2bbfc79ccac6f98bf4cc0243520bdf7bd7c972c89425095')
+
+build() {
+  cd "pyro2-$pkgver"
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  cd "pyro2-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-pyro-hydro"
+}

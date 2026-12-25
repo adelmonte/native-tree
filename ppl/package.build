@@ -1,0 +1,55 @@
+# Maintainer: adelmonte
+
+pkgname=ppl
+pkgver=2.0
+pkgrel=1
+pkgdesc='A modern library for convex polyhedra and other numerical abstractions'
+arch=(x86_64)
+url='https://bugseng.com/products/ppl'
+license=(GPL-3.0-or-later)
+depends=(
+  glibc
+  glpk
+  gmp
+  libgcc
+  libstdc++
+)
+makedepends=(
+  swi-prolog
+)
+optdepends=(
+  'swi-prolog: SWI Prolog interface'
+)
+options=(
+  !docs
+)
+source=(
+  https://support.bugseng.com/ppl/download/ftp/releases/$pkgver/ppl-$pkgver.tar.gz
+)
+sha256sums=('8f0927626e614abd7c5095fdb4a84b35af0f1c6399436cf250c0ac66ec2af00a')
+validpgpkeys=('058E41DB299DE2DD0AC649CA881457CBB5944392') # Roberto Bagnara
+
+prepare() {
+  cd ppl-$pkgver
+  autoreconf -fiv
+}
+
+build() {
+# Adapt to SWI Prolog 8.x (Fedora)
+  CPPFLAGS+="$(pkgconf --cflags-only-I swipl)"
+  cd ppl-$pkgver
+  ./configure \
+    --prefix=/usr \
+    --enable-interfaces="c,cxx,swi_prolog"
+  make
+}
+
+check() {
+  cd ppl-$pkgver
+  make check || /bin/true # https://www.cs.unipr.it/mantis/view.php?id=2120
+}
+
+package() {
+  cd ppl-$pkgver
+  make DESTDIR="$pkgdir" install
+}

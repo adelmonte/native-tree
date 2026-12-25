@@ -1,0 +1,71 @@
+# Maintainer: adelmonte
+
+pkgname=mayaflux
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="Modern C++23 framework for real-time graphics and audio with JIT live coding"
+arch=(x86_64)
+url="https://github.com/MayaFlux/MayaFlux"
+license=(GPLv3)
+depends=(
+  llvm
+  llvm-libs
+  clang
+  cmake
+  pkg-config
+  glm
+  eigen
+  spirv-headers
+  spirv-tools
+  spirv-cross
+  vulkan-headers
+  vulkan-icd-loader
+  vulkan-tools
+  vulkan-utility-libraries
+  vulkan-validation-layers
+  wayland
+  wayland-protocols
+  libxkbcommon
+  dbus
+  ffmpeg
+  assimp
+  stb
+  hidapi
+  asio
+  freetype2
+  libutf8proc
+  fontconfig
+  nlohmann-json
+  libpipewire
+)
+makedepends=(git ninja shaderc ccache wayland-utils)
+optdepends=(
+  'doxygen: for documentation generation'
+  'vulkan-extra-layers: additional Vulkan layers'
+  'vulkan-extra-tools: additional Vulkan tools'
+)
+conflicts=(mayaflux-bin mayaflux-dev-bin)
+source=("mayaflux-$pkgver.tar.gz::https://github.com/MayaFlux/MayaFlux/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('32de3eeb2e12e6747528dc71c92e400175c25229444f86f0ede3c86c3c2854b3')
+
+build() {
+  cd "MayaFlux-$pkgver"
+  export CCACHE_SLOPPINESS=pch_defines,time_macros,include_file_mtime,include_file_ctime
+  cmake --preset linux-ship-rel
+  cmake --build --preset linux-ship-rel
+}
+
+package() {
+  export CCACHE_SLOPPINESS=pch_defines,time_macros,include_file_mtime,include_file_ctime
+  cd "MayaFlux-$pkgver"
+  DESTDIR="$pkgdir" cmake --install build --prefix /usr
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/mayaflux/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/mayaflux/README.md"
+  install -d "$pkgdir/etc/profile.d"
+  printf '%s\n' '#!/bin/sh' 'export MAYAFLUX_ROOT="/usr"' \
+    'export CMAKE_PREFIX_PATH="/usr:$CMAKE_PREFIX_PATH"' > "$pkgdir/etc/profile.d/mayaflux.sh"
+  chmod 755 "$pkgdir/etc/profile.d/mayaflux.sh"
+  install -d "$pkgdir/etc/security/limits.d"
+  printf '%s\n' '@mayaflux    -    rtprio     95' '@mayaflux    -    memlock    unlimited' \
+    '@mayaflux    -    nice       -19' > "$pkgdir/etc/security/limits.d/50-mayaflux.conf"
+}
