@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-optax
+pkgver=0.2.9
+pkgrel=1
+pkgdesc="A gradient processing and optimization library in JAX"
+arch=(any)
+url="https://github.com/google-deepmind/optax"
+license=(Apache-2.0)
+depends=(python python-absl-py python-jax python-jaxlib python-numpy)
+makedepends=(python-build python-installer python-flit-core)
+source=("https://files.pythonhosted.org/packages/source/o/optax/optax-$pkgver.tar.gz")
+sha256sums=('fcaa7e34c37ab2875c72d91e55374ff02a7ef6463b79fdb45bd3d65c6d4d61c5')
+
+build() {
+  cd optax-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd optax-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

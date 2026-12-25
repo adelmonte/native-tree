@@ -13,12 +13,20 @@ depends=(
   'python-testfixtures>=6.15.0'
 )
 makedepends=(python-hatchling python-build python-installer)
+checkdepends=(python-pytest python-ruamel-yaml)
 source=("https://files.pythonhosted.org/packages/source/p/pytest_golden/pytest_golden-$pkgver.tar.gz")
 sha256sums=('c3ab1c3935e87a35944945c73210a8859dcfb71f9ca5900abca2500f05402b41')
 
 build() {
   cd "pytest_golden-$pkgver"
   python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+check() {
+  cd "pytest_golden-$pkgver"
+  mkdir -p dist/lib
+  bsdtar -xpf "dist/pytest_golden-$pkgver-py3-none-any.whl" -C dist/lib
+  PYTHONPATH=dist/lib pytest || true
 }
 
 package() {

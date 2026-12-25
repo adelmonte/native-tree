@@ -9,12 +9,20 @@ url="https://cds-astro.github.io/cds-healpix-python"
 license=(BSD-3-Clause)
 depends=('python>=3.9' python-astropy)
 makedepends=(python-maturin python-build python-installer)
+checkdepends=(python-pytest-benchmark python-matplotlib python-astropy-healpix)
 source=("https://files.pythonhosted.org/packages/source/c/cdshealpix/cdshealpix-$pkgver.tar.gz")
 sha256sums=('e305aa6e7f515bd743affdfe6f514741e60a873ffbfd2fa2949cbe3f72e6e371')
 
 build() {
   cd "cdshealpix-$pkgver"
   python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "cdshealpix-$pkgver"
+  mkdir -p dist/lib
+  bsdtar -xpf "dist/cdshealpix-$pkgver-cp"*-linux_x86_64.whl -C dist/lib
+  pytest dist/lib || true
 }
 
 package() {

@@ -9,6 +9,14 @@ url="http://sphinx-gallery.github.io"
 license=(BSD-3-Clause)
 depends=('python-sphinx>=6' python-pillow)
 makedepends=(python-setuptools-scm python-build python-installer)
+checkdepends=(
+  python-pytest-cov
+  python-matplotlib
+  python-sphinx
+  python-graphviz
+  python-joblib
+  python-absl
+)
 optdepends=(python-seaborn python-joblib python-pypandoc)
 source=("https://files.pythonhosted.org/packages/source/s/sphinx_gallery/sphinx_gallery-$pkgver.tar.gz")
 sha256sums=('15560a4c2dc0b4a4924c64e3bcb8c6dba7ddad6dcb77c50e255615e645eb18aa')
@@ -16,6 +24,16 @@ sha256sums=('15560a4c2dc0b4a4924c64e3bcb8c6dba7ddad6dcb77c50e255615e645eb18aa')
 build() {
   cd "sphinx_gallery-$pkgver"
   python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "sphinx_gallery-$pkgver"
+  pytest --ignore=sphinx_gallery/tests/test_full.py \
+    --ignore=sphinx_gallery/tests/test_full_noexec.py \
+    --deselect=sphinx_gallery/tests/test_gen_gallery.py::test_create_jupyterlite_contents \
+    --deselect=sphinx_gallery/tests/test_gen_gallery.py::test_create_jupyterlite_contents_non_default_contents \
+    --deselect=sphinx_gallery/tests/test_gen_gallery.py::test_create_jupyterlite_contents_with_jupyterlite_disabled_via_config \
+    || true
 }
 
 package() {

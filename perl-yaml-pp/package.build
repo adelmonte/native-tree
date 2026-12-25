@@ -1,31 +1,53 @@
 # Maintainer: adelmonte
 
-pkgname=perl-yaml-pp
+pkgname='perl-yaml-pp'
 pkgver=0.43.0
 pkgrel=1
-pkgdesc="YAML 1.2 Processor"
+_distdir="YAML-PP-v$pkgver"
+pkgdesc="Simple configuration automation"
 arch=(any)
-url="https://metacpan.org/dist/YAML-PP"
-license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
-depends=(perl)
-checkdepends=(perl-test-warnings)
+license=('PerlArtistic' 'GPL')
 options=('!emptydirs')
+depends=('perl>=0')
+makedepends=('perl-test-deep>=0' 'perl-test-warn>=0')
+checkdepends=('perl-test-warnings')
+url='https://search.cpan.org/dist/YAML-PP'
 source=("https://cpan.metacpan.org/authors/id/T/TI/TINITA/YAML-PP-v$pkgver.tar.gz")
-sha256sums=('f4a2a6d22b32a31e418debcbd04b843ba0997f9dea0fcc1f96b08b2f2ebcb2e7')
+sha512sums=('3b6813ed49bc9407c12bc979561b3e231f904327c6195db1781885acef5b33d697e6d692423393085bad562b8e469b1dfe622278822d20477b6cb7d9c58246d2')
 
 build() {
-  cd YAML-PP-v$pkgver
-  perl Makefile.PL INSTALLDIRS=vendor
-  make
+  ( export PERL_MM_USE_DEFAULT=1 PERL5LIB=""                 \
+      PERL_AUTOINSTALL=--skipdeps                            \
+      PERL_MM_OPT="INSTALLDIRS=vendor DESTDIR='$pkgdir'"     \
+      PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'" \
+      MODULEBUILDRC=/dev/null
+
+    cd "$srcdir/$_distdir"
+    /usr/bin/perl Makefile.PL
+    make
+  )
 }
 
 check() {
-  cd YAML-PP-v$pkgver
-  make test
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT="INSTALLDIRS=vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "$srcdir/$_distdir"
+  ( export PERL_MM_USE_DEFAULT=1 PERL5LIB=""
+    make test
+  )
 }
 
 package() {
-  cd YAML-PP-v$pkgver
-  make install DESTDIR="$pkgdir"
-  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=""
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT="INSTALLDIRS=vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=""
+  cd "$srcdir/$_distdir"
+  make install
 }

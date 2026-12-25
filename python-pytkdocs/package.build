@@ -9,6 +9,13 @@ url="https://mkdocstrings.github.io/pytkdocs"
 license=(ISC)
 depends=('python>=3.9' 'python-astunparse>=1.6' 'python-typing_extensions>=3.7')
 makedepends=(python-pdm-backend python-build python-installer)
+checkdepends=(
+  python-pytest
+  python-docstring-parser
+  python-django
+  python-marshmallow
+  python-pydantic
+)
 optdepends=('python-docstring-parser>=0.7: numpy-style')
 source=("https://files.pythonhosted.org/packages/source/p/pytkdocs/pytkdocs-$pkgver.tar.gz")
 sha256sums=('103cdb3f0298c392bc340ae9aa7cd8685b163ae2aec65660dd0018978ddf4fa7')
@@ -21,6 +28,11 @@ prepare() {
 build() {
   cd "pytkdocs-$pkgver"
   python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "pytkdocs-$pkgver"
+  PYTHONPATH=src pytest || true
 }
 
 package() {

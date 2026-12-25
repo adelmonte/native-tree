@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=firefox-esr-bin
+pkgver=153.9.0
+pkgrel=1
+pkgdesc="Mozilla's web browser, the version with long support (its own binary)"
+arch=(x86_64)
+url="https://www.mozilla.org/firefox/enterprise/"
+license=(MPL-2.0)
+depends=(alsa-lib dbus-glib ffmpeg gtk3 libxt ttf-font)
+optdepends=('libnotify: notifications'
+            'libpulse: sound')
+provides=("firefox-esr=$pkgver")
+conflicts=(firefox-esr)
+options=('!strip' '!debug')
+source=("https://archive.mozilla.org/pub/firefox/releases/${pkgver}esr/linux-x86_64/en-US/firefox-${pkgver}esr.tar.xz"
+        "firefox-esr.desktop"
+        "policies.json")
+sha256sums=('59d3245692ab4522bac50a8fe06d55e5783f95fe0bae9416bc93b113d3d8bc99'
+            '6c9b973fbae0965ce4c768ad2fb0123f9dba3f88b78aafe0ec787666815984fa'
+            'e977c3d690224dd727d8761d2c0a66ba41bfd02ae0fd7850c4545d06b5a8e63c')
+
+package() {
+  install -d "$pkgdir/opt" "$pkgdir/usr/bin"
+  cp -a firefox "$pkgdir/opt/firefox-esr"
+  ln -s /opt/firefox-esr/firefox "$pkgdir/usr/bin/firefox-esr"
+  install -Dm644 firefox-esr.desktop -t "$pkgdir/usr/share/applications"
+  # native brings its updates.
+  install -Dm644 policies.json -t "$pkgdir/opt/firefox-esr/distribution"
+
+  local size
+  for size in 16 32 48 64 128; do
+    install -Dm644 firefox/browser/chrome/icons/default/default$size.png "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/firefox-esr.png"
+  done
+}

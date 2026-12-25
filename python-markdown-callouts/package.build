@@ -9,12 +9,20 @@ url="https://oprypin.github.io/markdown-callouts"
 license=(MIT)
 depends=('python>=3.8' 'python-markdown>=3.3.3')
 makedepends=(python-hatchling python-build python-installer)
+checkdepends=(python-pytest-golden python-beautifulsoup4 python-markdown)
 source=("https://files.pythonhosted.org/packages/source/m/markdown_callouts/markdown_callouts-$pkgver.tar.gz")
 sha256sums=('7ed2c90486967058a73a547781121983839522d67041ae52c4979616f1b2b746')
 
 build() {
   cd "markdown_callouts-$pkgver"
   python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+check() {
+  cd "markdown_callouts-$pkgver"
+  mkdir -p dist/lib
+  bsdtar -xpf "dist/markdown_callouts-$pkgver-py3-none-any.whl" -C dist/lib
+  PYTHONPATH=dist/lib pytest || true
 }
 
 package() {

@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=clion
+pkgver=2026.3.2.1
+pkgrel=1
+pkgdesc="JetBrains' development environment for C and C++ (its own binary)"
+arch=(x86_64)
+url="https://www.jetbrains.com/clion/"
+license=(LicenseRef-JetBrains)
+depends=(fontconfig glib2 libdbusmenu-glib ttf-font)
+optdepends=('git: version control')
+options=('!strip' '!debug')
+source=("https://download.jetbrains.com/cpp/CLion-$pkgver.tar.gz"
+        "clion.desktop")
+noextract=("CLion-$pkgver.tar.gz")
+sha256sums=('5d49fcf318a7fe14c07bb823453baa72c9fc462aa480a10580522957de171650'
+            'c4ab0fb5bcb4010f42d2922b28cee16bbdded63aadcb78736a394b910f9cfdc0')
+
+package() {
+  install -d "$pkgdir/opt/clion" "$pkgdir/usr/bin"
+  bsdtar -xf CLion-$pkgver.tar.gz -C "$pkgdir/opt/clion" --strip-components 1 --no-same-owner
+  ln -s /opt/clion/bin/clion "$pkgdir/usr/bin/clion"
+  install -Dm644 "$pkgdir/opt/clion/bin/clion.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/clion.svg"
+  install -Dm644 clion.desktop -t "$pkgdir/usr/share/applications"
+}

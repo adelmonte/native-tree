@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-equinox
+pkgver=0.13.8
+pkgrel=1
+pkgdesc="Elegant easy-to-use neural networks in JAX"
+arch=(any)
+url="https://github.com/patrick-kidger/equinox"
+license=(Apache-2.0)
+depends=(python-jax python-jaxtyping python-typing_extensions)
+makedepends=(python-build python-installer python-hatchling python-wheel)
+source=("equinox-$pkgver.tar.gz::https://github.com/patrick-kidger/equinox/archive/v$pkgver.tar.gz")
+sha512sums=('12a9f637b833fbb6c0e70ca04734c811cb4517e8fe67598f6d5906c798267f08160fb6780b057f168c6b49bb0b712add65ba291e49d9e30b67424d0ddb0add89')
+
+build() {
+  cd "equinox-$pkgver"
+  python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+package() {
+  cd "equinox-$pkgver"
+  PYTHONPYCACHEPREFIX="$PWD/.cache/cpython/" python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-equinox"
+}

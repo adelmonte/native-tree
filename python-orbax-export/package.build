@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=python-orbax-export
+pkgver=0.0.8
+pkgrel=2
+pkgdesc="Orbax provides common utility libraries for JAX users (export)."
+arch=(any)
+url="https://github.com/google/orbax"
+license=(Apache)
+depends=(
+  python-absl
+  python-dataclasses-json
+  python-etils
+  python-jax
+  python-jaxtyping
+  python-numpy
+  python-orbax-checkpoint
+  python-protobuf
+)
+makedepends=(python-build python-flit-core python-installer)
+optdepends=('python-tensorflow: Execution engine for saved models.')
+conflicts=(python-orbax)
+source=("orbax-export-$pkgver.tar.gz::https://github.com/google/orbax/archive/refs/tags/v0.11.32.tar.gz")
+sha256sums=('bb47e3d116377fb9b38c105fad4786b5ec57a8177fdd235de089e31d501ce43e')
+
+build() {
+  python -m build -nw orbax-0.11.32/export --skip-dependency-check
+}
+
+package() {
+  cd orbax-0.11.32/export/
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-orbax-export/LICENSE"
+  python -m installer --compile-bytecode=1 --destdir="$pkgdir" "dist/orbax_export-$pkgver-"*.whl
+  find "$pkgdir" -iname '*_test.py' -delete
+}

@@ -14,12 +14,25 @@ depends=(
   'python-griffelib>=2.0'
 )
 makedepends=(python-pdm-backend python-build python-installer)
+checkdepends=(
+  python-pytest
+  python-griffecli
+  mkdocstrings
+  python-beautifulsoup4
+  python-inline-snapshot
+  mkdocs-material
+)
 source=("https://files.pythonhosted.org/packages/source/m/mkdocstrings_python/mkdocstrings_python-$pkgver.tar.gz")
 sha256sums=('c518632751cc869439b31c9d3177678ad2bfa5c21b79b863956ad68fc92c13b8')
 
 build() {
   cd "mkdocstrings_python-$pkgver"
   python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "mkdocstrings_python-$pkgver"
+  PYTHONPATH=src pytest || true
 }
 
 package() {

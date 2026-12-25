@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=hunt
+pkgver=3.0.0
+pkgrel=1
+pkgdesc="Highly-opinionated simplified Find command made with Rust"
+arch=(x86_64)
+url="https://github.com/LyonSyonII/hunt-rs"
+license=(MIT)
+makedepends=(cargo)
+source=("hunt-$pkgver.tar.gz::https://static.crates.io/crates/hunt/hunt-$pkgver.crate")
+b2sums=('993ef81ef87c7815b7eb099f413530104aabeba0fb0b1efa5f5e97d622bae5663967bbbd49c619e15e02cd4b001980213538a4a771037e28d22f203d937127e3')
+
+prepare() {
+  cd "hunt-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "hunt-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features || cargo build --offline --release
+}
+
+package() {
+  cd "hunt-$pkgver"
+  install -Dm755 target/release/hunt -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/hunt/LICENSE"
+}

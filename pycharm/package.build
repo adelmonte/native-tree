@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=pycharm
+pkgver=2026.3.2
+pkgrel=1
+pkgdesc="JetBrains' development environment for Python (its own binary)"
+arch=(x86_64)
+url="https://www.jetbrains.com/pycharm/"
+license=(LicenseRef-JetBrains)
+depends=(fontconfig glib2 libdbusmenu-glib ttf-font)
+optdepends=('git: version control')
+options=('!strip' '!debug')
+source=("https://download.jetbrains.com/python/pycharm-$pkgver.tar.gz"
+        "pycharm.desktop")
+noextract=("pycharm-$pkgver.tar.gz")
+sha256sums=('966ab369e6426ec9e25c05586b3e85e306ee0281bf9e3b842fecd1a261594ffb'
+            '4547d7dc6784daa89ad04ff1c2bec37be3ff4ec6d80f71d025ca98f4441ae639')
+
+package() {
+  install -d "$pkgdir/opt/pycharm" "$pkgdir/usr/bin"
+  bsdtar -xf pycharm-$pkgver.tar.gz -C "$pkgdir/opt/pycharm" --strip-components 1 --no-same-owner
+  ln -s /opt/pycharm/bin/pycharm "$pkgdir/usr/bin/pycharm"
+  install -Dm644 "$pkgdir/opt/pycharm/bin/pycharm.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/pycharm.svg"
+  install -Dm644 pycharm.desktop -t "$pkgdir/usr/share/applications"
+}

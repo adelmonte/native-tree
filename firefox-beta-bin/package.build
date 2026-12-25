@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=firefox-beta-bin
+pkgver=163.0b7
+pkgrel=1
+pkgdesc="Mozilla's web browser, the next version, before its release (its own binary)"
+arch=(x86_64)
+url="https://www.mozilla.org/firefox/channel/desktop/#beta"
+license=(MPL-2.0)
+depends=(alsa-lib dbus-glib ffmpeg gtk3 libxt ttf-font)
+optdepends=('libnotify: notifications'
+            'libpulse: sound')
+provides=("firefox-beta=$pkgver")
+conflicts=(firefox-beta)
+options=('!strip' '!debug')
+source=("https://archive.mozilla.org/pub/firefox/releases/$pkgver/linux-x86_64/en-US/firefox-$pkgver.tar.xz"
+        "firefox-beta.desktop"
+        "policies.json")
+sha256sums=('482268b1e3d928759a74f6e67cbacd01b6b5668af04b58bee7697b059ebafb97'
+            '5ba8bc0524099dc35d276349246bc09534ec02cb62a8aae330bb194878b5d96c'
+            'e977c3d690224dd727d8761d2c0a66ba41bfd02ae0fd7850c4545d06b5a8e63c')
+
+package() {
+  install -d "$pkgdir/opt" "$pkgdir/usr/bin"
+  cp -a firefox "$pkgdir/opt/firefox-beta"
+  ln -s /opt/firefox-beta/firefox "$pkgdir/usr/bin/firefox-beta"
+  install -Dm644 firefox-beta.desktop -t "$pkgdir/usr/share/applications"
+  # native brings its updates.
+  install -Dm644 policies.json -t "$pkgdir/opt/firefox-beta/distribution"
+
+  local size
+  for size in 16 32 48 64 128; do
+    install -Dm644 firefox/browser/chrome/icons/default/default$size.png "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/firefox-beta.png"
+  done
+}

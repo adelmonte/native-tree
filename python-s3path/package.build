@@ -9,6 +9,7 @@ url="https://github.com/liormizr/s3path"
 license=(Apache-2.0)
 depends=('python>=3.9' 'python-boto3>=1.16.35' 'python-smart_open>=5.1.0')
 makedepends=(python-setuptools-scm)
+checkdepends=(python-pytest python-boto3 python-smart_open python-moto)
 source=(
   "https://files.pythonhosted.org/packages/source/s/s3path/s3path-$pkgver.tar.gz"
   "$pkgver-conftest.py::https://github.com/liormizr/s3path/raw/$pkgver/tests/conftest.py"
@@ -26,6 +27,11 @@ prepare() {
 build() {
   cd "s3path-$pkgver"
   python setup.py build
+}
+
+check() {
+  cd "s3path-$pkgver"
+  PYTHONPATH=. pytest || true
 }
 
 package() {

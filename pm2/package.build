@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: pm2
+
+pkgname=pm2
+pkgver=7.1.4
+pkgrel=1
+pkgdesc='Production process manager for Node.JS applications with a built-in load balancer'
+arch=(any)
+url='https://pm2.keymetrics.io'
+license=('AGPL-3.0-only' 'Apache-2.0' 'MIT')
+depends=('nodejs' 'semver')
+makedepends=('npm' 'git')
+install=pm2.install
+source=(https://registry.npmjs.org/$pkgname/-/$pkgname-$pkgver.tgz)
+noextract=($pkgname-$pkgver.tgz)
+sha512sums=('558be1142bae3d4244245ab8efa673cfabd942135db8b886336d47fa378899c939899832c81703ab415951af02539d58a652d4d225049e89f1dd69a3478e3a06')
+
+package() {
+  npm install -g --prefix "$pkgdir"/usr "$srcdir"/$pkgname-$pkgver.tgz
+  install -Dm644 "$pkgdir/usr/lib/node_modules/pm2/modules/cli-tableau/LICENSE" \
+    "$pkgdir/usr/share/licenses/$pkgname/cli-tableau.LICENSE"
+
+  # Non-deterministic race in npm gives 777 permissions to random directories.
+  # See https://github.com/npm/npm/issues/9359 for details.
+  chmod -R u=rwX,go=rX "$pkgdir"
+
+  chown -R root:root "$pkgdir"
+
+  # Experimental dedup
+  cd "$pkgdir"/usr/lib/node_modules/$pkgname/node_modules
+  for dep in semver; do
+    rm -r $dep;
+  done
+}

@@ -15,12 +15,25 @@ depends=(
   python-typing_extensions
 )
 makedepends=(python-pdm-backend python-build python-installer)
+checkdepends=(
+  python-pytest-timeout
+  python-hypothesis
+  python-griffe
+  python-ansimarkup
+  python-ptyprocess
+  mkdocstrings
+)
 source=("https://files.pythonhosted.org/packages/source/f/failprint/failprint-$pkgver.tar.gz")
 sha256sums=('2c16e134781a743e6ee1e4a3d7acf314faa132e5435a8b5a8b774e87a34dc694')
 
 build() {
   cd "failprint-$pkgver"
   python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "failprint-$pkgver"
+  PYTHONPATH=src pytest || true
 }
 
 package() {

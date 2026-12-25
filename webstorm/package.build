@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=webstorm
+pkgver=2026.3.2
+pkgrel=1
+pkgdesc="JetBrains' development environment for JavaScript (its own binary)"
+arch=(x86_64)
+url="https://www.jetbrains.com/webstorm/"
+license=(LicenseRef-JetBrains)
+depends=(fontconfig glib2 libdbusmenu-glib ttf-font)
+optdepends=('git: version control')
+options=('!strip' '!debug')
+source=("https://download.jetbrains.com/webstorm/WebStorm-$pkgver.tar.gz"
+        "webstorm.desktop")
+noextract=("WebStorm-$pkgver.tar.gz")
+sha256sums=('3ae3dd587adba8f1c40f234dec92c6014648ad5b6fda2edbbaf83b653e2c7e99'
+            'd6e90ac22e8c089ecc626461c3868fd19f2aa1560899e446e225b3f48bbdcc7c')
+
+package() {
+  install -d "$pkgdir/opt/webstorm" "$pkgdir/usr/bin"
+  bsdtar -xf WebStorm-$pkgver.tar.gz -C "$pkgdir/opt/webstorm" --strip-components 1 --no-same-owner
+  ln -s /opt/webstorm/bin/webstorm "$pkgdir/usr/bin/webstorm"
+  install -Dm644 "$pkgdir/opt/webstorm/bin/webstorm.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/webstorm.svg"
+  install -Dm644 webstorm.desktop -t "$pkgdir/usr/share/applications"
+}

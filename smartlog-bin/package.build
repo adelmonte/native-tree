@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=smartlog-bin
+pkgver=0.6.4
+pkgrel=1
+pkgdesc="A high-performance TUI for log tailing with JSON auto-detection and real-time filtering"
+arch=(x86_64)
+url="https://github.com/felipemorandini/smartlog"
+license=(MIT)
+provides=(smartlog)
+conflicts=(smartlog)
+source=(
+  "https://github.com/felipemorandini/smartlog/releases/download/v$pkgver/smartlog-x86_64-unknown-linux-musl.tar.gz"
+  "https://github.com/felipemorandini/smartlog/raw/v$pkgver/LICENSE"
+)
+sha256sums=(
+  '68a0b43f53f1ef85f5bbfbef7d103f0db559a39d7f4c8f9a31fc4f3b21e29a82'
+  'f6074ff849dc5ec6ac8e7b8cf8b9a5f92c3cf459bedb1927a0c29345e1831945'
+)
+
+package() {
+  install -Dm755 smartlog "$pkgdir/usr/bin/smartlog"
+  install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/smartlog-bin/LICENSE"
+  "$srcdir/smartlog" completions bash > smartlog.bash || true
+  "$srcdir/smartlog" completions zsh > _smartlog || true
+  "$srcdir/smartlog" completions fish > smartlog.fish || true
+  if [[ -s smartlog.bash ]]; then
+    install -Dm644 smartlog.bash "$pkgdir/usr/share/bash-completion/completions/smartlog"
+  fi
+  if [[ -s _smartlog ]]; then
+    install -Dm644 _smartlog "$pkgdir/usr/share/zsh/site-functions/_smartlog"
+  fi
+  if [[ -s smartlog.fish ]]; then
+    install -Dm644 smartlog.fish "$pkgdir/usr/share/fish/vendor_completions.d/smartlog.fish"
+  fi
+}

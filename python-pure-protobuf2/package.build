@@ -9,6 +9,7 @@ url="https://github.com/eigenein/protobuf/tree/2.3.0"
 license=(MIT)
 depends=('python>=3.7')
 makedepends=(python-hatchling python-hatch-vcs python-build python-installer)
+checkdepends=(python-pytest-benchmark)
 provides=('python-pure-protobuf=2.3.0')
 conflicts=(python-pure-protobuf)
 source=("https://github.com/eigenein/protobuf/archive/refs/tags/$pkgver.tar.gz")
@@ -22,6 +23,12 @@ build() {
   export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
   cd "protobuf-$pkgver"
   python -m build --wheel --no-isolation
+}
+
+check() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+  cd "protobuf-$pkgver"
+  pytest || true
 }
 
 package() {

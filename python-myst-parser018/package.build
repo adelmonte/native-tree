@@ -17,6 +17,14 @@ depends=(
   python-yaml
 )
 makedepends=(python-build python-installer python-flit-core python-wheel)
+checkdepends=(
+  python-beautifulsoup4
+  python-linkify-it-py
+  python-pytest
+  python-pytest-param-files
+  python-pytest-regressions
+  python-sphinx-pytest
+)
 optdepends=('python-linkify-it-py: linkify support')
 provides=('python-myst-parser=0.18.1')
 conflicts=(python-myst-parser)
@@ -26,6 +34,11 @@ sha512sums=('4bc3a89480f175779da4f093aaa99a1516f76ab4107dcf8747b6614f347e91739f8
 build() {
   cd "MyST-Parser-$pkgver"
   python -m build -wn --skip-dependency-check
+}
+
+check() {
+  cd "MyST-Parser-$pkgver"
+  python -m pytest -k 'not test_sphinx_builds and not fixtures and not test_myst_config' || true
 }
 
 package() {

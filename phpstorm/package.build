@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=phpstorm
+pkgver=2026.3.2
+pkgrel=1
+pkgdesc="JetBrains' development environment for PHP (its own binary)"
+arch=(x86_64)
+url="https://www.jetbrains.com/phpstorm/"
+license=(LicenseRef-JetBrains)
+depends=(fontconfig glib2 libdbusmenu-glib ttf-font)
+optdepends=('git: version control')
+options=('!strip' '!debug')
+source=("https://download.jetbrains.com/webide/PhpStorm-$pkgver.tar.gz"
+        "phpstorm.desktop")
+noextract=("PhpStorm-$pkgver.tar.gz")
+sha256sums=('d6ef646c13feda6291f8e10dc4fd9126951c1a661063191bc66cf18913cfa3ed'
+            '17fbaf738e1e89ad38aa47488d70b41288016fb18959940ac344bb1b47271720')
+
+package() {
+  install -d "$pkgdir/opt/phpstorm" "$pkgdir/usr/bin"
+  bsdtar -xf PhpStorm-$pkgver.tar.gz -C "$pkgdir/opt/phpstorm" --strip-components 1 --no-same-owner
+  ln -s /opt/phpstorm/bin/phpstorm "$pkgdir/usr/bin/phpstorm"
+  install -Dm644 "$pkgdir/opt/phpstorm/bin/phpstorm.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/phpstorm.svg"
+  install -Dm644 phpstorm.desktop -t "$pkgdir/usr/share/applications"
+}

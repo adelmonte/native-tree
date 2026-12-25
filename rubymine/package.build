@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=rubymine
+pkgver=2026.3.2.1
+pkgrel=1
+pkgdesc="JetBrains' development environment for Ruby (its own binary)"
+arch=(x86_64)
+url="https://www.jetbrains.com/rubymine/"
+license=(LicenseRef-JetBrains)
+depends=(fontconfig glib2 libdbusmenu-glib ttf-font)
+optdepends=('git: version control')
+options=('!strip' '!debug')
+source=("https://download.jetbrains.com/ruby/RubyMine-$pkgver.tar.gz"
+        "rubymine.desktop")
+noextract=("RubyMine-$pkgver.tar.gz")
+sha256sums=('0b2e8bbfaa134e8b7d56b585a3ffe1f52c5e0582c680b3e77901e2890bb92c4f'
+            '37571169d720ab79c40fe6bdb8ceb14489f5fc5ee9d06e1219c0416852eb6d4b')
+
+package() {
+  install -d "$pkgdir/opt/rubymine" "$pkgdir/usr/bin"
+  bsdtar -xf RubyMine-$pkgver.tar.gz -C "$pkgdir/opt/rubymine" --strip-components 1 --no-same-owner
+  ln -s /opt/rubymine/bin/rubymine "$pkgdir/usr/bin/rubymine"
+  install -Dm644 "$pkgdir/opt/rubymine/bin/rubymine.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/rubymine.svg"
+  install -Dm644 rubymine.desktop -t "$pkgdir/usr/share/applications"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=python-sphinx-examples
+pkgver=0.0.5
+pkgrel=2
+pkgdesc="A lightweight example directive to make it easy to demonstrate code / results"
+arch=(any)
+url="https://ebp-sphinx-examples.readthedocs.io"
+license=(MIT)
+depends=('python-sphinx>4' python-sphinx-design)
+makedepends=(python-flit-core python-build python-installer)
+optdepends=(
+  'python-sphinx-book-theme: sphinx'
+  'python-sphinx-copybutton: sphinx'
+  'python-myst-parser: sphinx'
+  'python-sphinx_rtd_theme: sphinx'
+)
+source=("https://files.pythonhosted.org/packages/source/s/sphinx-examples/sphinx-examples-$pkgver.tar.gz")
+sha256sums=('552772a5e6de97b6ca0930125f6272a9fb7b2d875afdc02c8e2fbec9eaf93ff4')
+
+build() {
+  cd "sphinx-examples-$pkgver"
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd "sphinx-examples-$pkgver"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-sphinx-examples"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/python-sphinx-examples"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

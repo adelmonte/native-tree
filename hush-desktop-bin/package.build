@@ -1,0 +1,23 @@
+# Maintainer: adelmonte
+
+pkgname=hush-desktop-bin
+pkgver=0.1.46
+pkgrel=1
+pkgdesc="End-to-end encrypted messenger (binary release)"
+arch=(x86_64)
+url="https://gethush.live"
+license=(AGPL-3.0-only)
+depends=(gtk3 nss libxss libnotify)
+optdepends=('libsecret: keychain integration' 'gnome-keyring: secret storage backend')
+provides=(hush)
+conflicts=(hush)
+noextract=(hush-desktop-bin-0.1.46.deb)
+source=("hush-desktop-bin-$pkgver.deb::https://github.com/hushhq/hush-desktop/releases/download/v$pkgver-mvp/hush-desktop_$pkgver-mvp_amd64.deb")
+sha256sums=('c060bb5bc20692e3fa5b8444d20038389dbe9311213d1eafbdb54325c5c7e595')
+
+package() {
+  bsdtar -xf "hush-desktop-bin-$pkgver.deb"
+  bsdtar -xf data.tar.xz -C "$pkgdir" || bsdtar -xf data.tar.zst -C "$pkgdir"
+  install -d "$pkgdir/usr/share/licenses/hush-desktop-bin"
+  install -Dm644 "$pkgdir/usr/share/doc/hush/copyright" "$pkgdir/usr/share/licenses/hush-desktop-bin/LICENSE"
+}

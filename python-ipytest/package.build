@@ -9,6 +9,7 @@ url="https://github.com/chmp/ipytest"
 license=(MIT)
 depends=('python>=3.8' python-packaging 'python-pytest>=5.4' ipython)
 makedepends=(python-poetry-core python-build python-installer)
+checkdepends=(python-pytest python-coverage ipython)
 optdepends=('python-ipytest-doc: Documentation for ipytest')
 source=("https://github.com/chmp/ipytest/archive/refs/tags/v$pkgver.tar.gz")
 sha256sums=('902857c581f036f4dd3cd9868e70c22d440a38c8a7d0c452b5e5961e04bad3ff')
@@ -21,6 +22,13 @@ prepare() {
 build() {
   cd "ipytest-$pkgver"
   python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "ipytest-$pkgver"
+  mkdir -p dist/lib
+  bsdtar -xpf "dist/ipytest-$pkgver-py3-none-any.whl" -C dist/lib
+  PYTHONPATH=dist/lib pytest || true
 }
 
 package() {

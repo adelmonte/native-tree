@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=pgbackrest
+pkgver=2.60.1
+pkgrel=1
+pkgdesc='Reliable PostgreSQL backup and restore'
+arch=(x86_64)
+url="https://github.com/pgbackrest/pgbackrest"
+license=(MIT)
+depends=(bzip2 glibc libbacktrace libssh2 libxml2 lz4 openssl postgresql-libs python-yaml zlib zstd)
+makedepends=(git libyaml meson)
+source=("git+$url#tag=release/$pkgver")
+b2sums=('9765909f84d2a1cc043efcd2016d0207aea4fd681ad2ed80a40cd07bc7c7aa8538447e9c37da7f9164dc56c8195426c9416e4a834cf93045c78229db69b17c98')
+backup=(etc/$pkgname/$pkgname.conf)
+
+prepare() {
+  echo '# Placeholder config. See https://pgbackrest.org/configuration.html for options.' > example.conf
+}
+
+build() {
+  buildbot-meson $pkgname build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  install -Dm644 example.conf "$pkgdir/etc/$pkgname/$pkgname.conf"
+  install -Dm644 $pkgname/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
