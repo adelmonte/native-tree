@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-plum-dispatch
+pkgver=2.9.0
+pkgrel=1
+pkgdesc="Multiple dispatch in Python"
+arch=(any)
+url="https://github.com/beartype/plum"
+license=(MIT)
+depends=(python python-beartype python-rich python-typing_extensions)
+makedepends=(python-hatch-vcs python-hatchling git python-build python-installer)
+source=("git+https://github.com/beartype/plum.git#commit=485380daf65445f1ecab4f36bd806f438dc4bba0")
+sha256sums=('SKIP')
+
+build() {
+  cd plum
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd plum
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

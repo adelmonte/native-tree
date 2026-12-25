@@ -2,7 +2,7 @@
 
 pkgname=openssh
 pkgver=10.6p2
-pkgrel=5
+pkgrel=6
 pkgdesc="SSH protocol implementation for remote login, command execution and file transfer"
 arch=(x86_64)
 url='https://www.openssh.com/portable.html'
@@ -17,8 +17,9 @@ license=(
 depends=(
   glibc
 )
+choices=('+kerberos: Kerberos')
 makedepends=(
-  krb5
+  $(pick kerberos krb5)
   libedit
   libxcrypt
   openssl
@@ -96,7 +97,7 @@ build() {
     --sbindir=/usr/bin
     --sysconfdir=/etc/ssh
     --with-default-path='/usr/local/sbin:/usr/local/bin:/usr/bin'
-    --with-kerberos5=/usr
+    $(pick kerberos --with-kerberos5=/usr --without-kerberos5)
     --with-libedit
     --with-pam
     --with-pid-dir=/run
@@ -119,7 +120,7 @@ check() {
 
 package() {
   depends+=(
-    krb5 libkrb5.so libgssapi_krb5.so
+    $(pick kerberos 'krb5 libkrb5.so libgssapi_krb5.so')
     libedit libedit.so
     libxcrypt libcrypt.so
     openssl libcrypto.so

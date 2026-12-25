@@ -1,0 +1,104 @@
+# Maintainer: adelmonte
+
+pkgname=prek
+pkgver=0.6.2
+pkgrel=1
+pkgdesc="Better 'pre-commit', re-engineered in Rust"
+arch=(x86_64)
+url='https://github.com/j178/prek'
+license=('MIT')
+depends=(
+  glibc
+  libgcc
+)
+makedepends=(
+  git
+  rust
+  libxml2
+)
+checkdepends=(
+  cargo-nextest
+  composer
+  dart
+  go
+  julia
+  lua
+  luarocks
+  nodejs
+  npm
+  php
+  pixi
+  r
+  ruby
+  ruby-erb
+)
+options=(
+  !lto
+)
+source=(
+  "git+$url.git#tag=v${pkgver}"
+)
+b2sums=('63125bc188524990840ab9ac228133520a724319db51a2386d1545444deb30e8163ce01df4300e06530be6a8f16d0b27fa05eb8fa9a6a36c10c3e32c5a66b85f')
+
+prepare() {
+  cd ${pkgname}
+
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd ${pkgname}
+
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --features docker,schemars
+}
+
+check() {
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cd ${pkgname}
+
+  cargo nextest run --locked --workspace --no-fail-fast -- \
+    --skip check_signed_commit_hook_verifies_ssh_signatures \
+    --skip coursier::additional_dependencies \
+    --skip coursier::local_pre_commit_channel_is_ignored \
+    --skip coursier::pre_commit_channel \
+    --skip docker::docker \
+    --skip docker::workspace_docker \
+    --skip docker_image::docker_image \
+    --skip haskell::package_executable \
+    --skip haskell::library_and_executable_share_name \
+    --skip haskell::additional_dependencies \
+    --skip haskell::remote_hook \
+    --skip lua::lua_environment \
+    --skip node::additional_dependencies_without_system_node \
+    --skip ruby::language_version_default \
+    --skip ruby::specific_ruby_unavailable
+}
+
+package() {
+  cd ${pkgname}
+
+  # binary
+  install -Dm755 -t "${pkgdir}"/usr/bin target/release/${pkgname}
+
+  # shell completion
+  install -Dm644 <("${pkgdir}"/usr/bin/${pkgname} util generate-shell-completion bash) \
+    "${pkgdir}"/usr/share/bash-completion/completions/${pkgname}
+  install -Dm644 <("${pkgdir}"/usr/bin/${pkgname} util generate-shell-completion zsh) \
+    "${pkgdir}"/usr/share/zsh/site-functions/_${pkgname}
+  install -Dm644 <("${pkgdir}"/usr/bin/${pkgname} util generate-shell-completion fish) \
+    "${pkgdir}"/usr/share/fish/vendor_completions.d/${pkgname}.fish
+  install -Dm644 <("${pkgdir}"/usr/bin/${pkgname} util generate-shell-completion elvish) \
+    "${pkgdir}"/usr/share/elvish/lib/${pkgname}.elv
+  install -Dm644 <("${pkgdir}"/usr/bin/${pkgname} util generate-shell-completion nushell) \
+    "${pkgdir}"/usr/share/nu/scripts/${pkgname}.nu
+
+  # documentation
+  install -Dm644 -t "${pkgdir}"/usr/share/doc/${pkgname} README.md
+
+  # license
+  install -Dm644 -t "${pkgdir}"/usr/share/licenses/${pkgname} LICENSE
+}

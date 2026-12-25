@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=ffmpegp
+pkgver=1.30
+pkgrel=1
+pkgdesc="An enhanced version of FFmpeg, offering additional features and functionalities to extend its powerful media processing capabilities"
+arch=(any)
+url="https://github.com/ankushbhagats/ffmpegp"
+license=(LGPL-2.1)
+depends=(bash ffmpeg python python-jsonpath-ng python-pyargument)
+makedepends=(python-setuptools python-wheel python-build python-installer)
+conflicts=(python-ffmpegp)
+source=("https://files.pythonhosted.org/packages/source/f/ffmpegp/ffmpegp-$pkgver.tar.gz")
+sha256sums=('172fe4b68844b16210c0075a28baf769247f7ea9883285aeb6d060dec1f65401')
+
+build() {
+  cd "ffmpegp-$pkgver/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "ffmpegp-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/ffmpegp/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/ffmpegp/LICENSE"
+}

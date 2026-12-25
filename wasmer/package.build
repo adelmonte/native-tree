@@ -1,0 +1,46 @@
+# Maintainer: adelmonte
+
+pkgname=wasmer
+pkgver=7.6.0
+pkgrel=1
+pkgdesc="Universal Binaries Powered by WebAssembly"
+arch=(x86_64)
+url="https://github.com/wasmerio/wasmer"
+license=('MIT')
+depends=('libgcc' 'libstdc++' 'zlib' 'ncurses' 'libffi' 'libxkbcommon' 'llvm' 'glibc')
+makedepends=('clang' 'git' 'rustup' 'cmake')
+source=("git+https://github.com/wasmerio/wasmer#tag=v${pkgver}"
+        "${pkgname}-napi::git+https://github.com/wasmerio/napi"
+        "${pkgname}-testsuite::git+https://github.com/WebAssembly/testsuite.git")
+
+sha512sums=('dd91edaf7dafb732716f1f255bf0032a63f642772b85d5ce924a90083838eb3e77420a05466869576ed66e9f7b3b49b8ea4bcd825a6e7bc71aa294ae9edf6954'
+            'SKIP'
+            'SKIP')
+options=('staticlibs' '!lto')
+
+prepare() {
+  cd "$pkgname"
+  git submodule init
+
+  git config submodule."lib/napi".url "${srcdir}/${pkgname}"-napi
+  git config submodule."tests/wast/spec".url "${srcdir}/${pkgname}"-testsuite
+
+  git -c protocol.file.allow=always submodule update
+}
+
+build() {
+  cd "$pkgname"
+  make ENABLE_CRANELIFT=1 ENABLE_LLVM=1 WASMER_REPRODUCIBLE_BUILD=1 WASMER_INSTALL_PREFIX=/usr
+}
+
+check() {
+  cd "$pkgname"
+  make test-examples
+}
+
+package() {
+  cd "$pkgname"
+  make DESTDIR="$pkgdir"/usr install
+}
+
+# vim:set ts=2 sw=2 et:

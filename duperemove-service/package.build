@@ -1,0 +1,20 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=duperemove-service
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="A configurable systemd service to deduplicate the filesystem"
+arch=(any)
+url="https://codeberg.org/mek101/duperemove-service"
+license=(GPL3)
+depends=('duperemove>=0.11,' 'systemd>=213.0')
+makedepends=(shellcheck)
+backup=(etc/duperemove-service/default.conf)
+source=("duperemove-service-$pkgver.tar.gz::https://codeberg.org/mek101/duperemove-service/archive/$pkgver.tar.gz")
+sha256sums=('71cb1a5e2d3e4703fa572864a199dc6d9ea189a0c252ce8d7a5349a30701e660')
+
+package() {
+  cd duperemove-service/
+  make DESTDIR="$pkgdir/" SYSTEMD_SERVICE=1 install
+}

@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=python-progressbar
+_name="${pkgname#python-}"
+pkgdesc="A progress bar for Python"
+pkgver=4.7.1
+pkgrel=1
+arch=(any)
+url="https://github.com/WoLpH/python-progressbar"
+license=(BSD-3-Clause)
+depends=(
+  python
+  python-utils
+)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools
+  python-setuptools-scm
+  python-sphinx
+  python-wheel
+)
+checkdepends=(
+  python-dill
+  python-pytest
+  python-freezegun
+)
+source=(git+$url?signed#tag=v$pkgver)
+sha512sums=('0cba19ad58b162da0d638e7629a861441bc4403f18a83176b7da2bc475312a81cc372a1a3d0c4514d01dcc28e35d1bd22fd20d2c4c9260da21234c9ca42b189b')
+b2sums=('dc65b3ff4ceaade45245e902fa8344af296362c41a271dca6d3435004ab1121cc0b5092ece4b9dbc673ef82ae03eed03cf021946ee13efa0d03b96ef28977be0')
+validpgpkeys=('149325FD15904E9C4EB89E95E81444E9CE1F695D') # Rick van Hattem
+
+build() {
+  cd $pkgname
+  SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver python -m build --wheel --no-isolation
+}
+
+check() {
+  cd $pkgname
+  PYTHONPATH="$PWD" pytest -vv -c /dev/null
+}
+
+package() {
+  cd $pkgname
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -vDm 644 {CHANGES,CONTRIBUTING}.rst -t "$pkgdir/usr/share/doc/$pkgname/"
+  install -vDm 644 README.md -t "$pkgdir/usr/share/doc/$pkgname/"
+  install -vDm 644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

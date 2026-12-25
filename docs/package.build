@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=docs
+pkgver=0.0.3
+pkgrel=1
+pkgdesc="search your man pages with fzf"
+arch=(any)
+url="https://github.com/FGRCL/docs"
+license=(unkown)
+depends=(fzf tealdeer)
+makedepends=(rustup rust)
+source=("https://github.com/FGRCL/docs/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('bde1594125d5ac188cde5af52fee54221b463c4d1f419d9781eb3e2ba16ad6aa')
+
+prepare() {
+  cd "docs-$pkgver"
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "docs-$pkgver"
+  cargo build --offline --release
+}
+
+package() {
+  install -d "$pkgdir/usr"
+  install -d "$pkgdir/usr/bin/"
+  cp "docs-$pkgver/target/release/docs" "$pkgdir/usr/bin/docs"
+  cp "docs-$pkgver/target/release/tldocs" "$pkgdir/usr/bin/tldocs"
+}

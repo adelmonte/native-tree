@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=evilginx
+pkgver=3.3.0
+pkgrel=1
+pkgdesc="Man-in-the-middle attack framework used for phishing login credentials"
+arch=(x86_64)
+url="https://github.com/kgretzky/evilginx2"
+license=(BSD-3-Clause)
+depends=(glibc)
+makedepends=(go git)
+options=('!lto')
+source=("https://github.com/kgretzky/evilginx2/archive/v$pkgver/evilginx-$pkgver.tar.gz")
+sha512sums=('e488115c089d1dfc6e628e311424d2818415afa1be0df4e9bca21ebf47ada159adb52af444bee0711a93723892f1a975fc89087d949e6c110411878ceb94e957')
+
+build() {
+  cd evilginx2-$pkgver
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=vendor -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ .
+}
+
+package() {
+  cd evilginx2-$pkgver
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

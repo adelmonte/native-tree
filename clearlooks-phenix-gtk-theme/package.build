@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=clearlooks-phenix-gtk-theme
+pkgver=7.1
+pkgrel=1
+pkgdesc="GTK3 theme visually close to Clearlooks"
+arch=(any)
+url="https://github.com/jpfleury/clearlooks-phenix"
+license=(GPL3)
+depends=(gtk-engines)
+makedepends=(inkscape)
+optdepends=(
+  'mist-icon-theme: a visually compatible icon theme'
+  'gnome-themes-extra: provides theme fallbacks'
+)
+conflicts=(clearlooks-phenix-gtk-theme-git)
+source=("https://github.com/jpfleury/clearlooks-phenix/archive/$pkgver.tar.gz")
+sha256sums=('8219c025341b2eaa992cba01e7ff6da3397e5a005fc4ae1038fdb371efcfb0ce')
+
+build() {
+  cd "clearlooks-phenix-$pkgver"
+  export SELF_CALL=1
+  make -C _src clean
+  make -C _src
+}
+
+package() {
+  cd "clearlooks-phenix-$pkgver"
+  install -d "$pkgdir/usr/share/themes/Clearlooks-Phenix"
+  cp -a gtk-2.0 gtk-3.0 index.theme metacity-1 openbox-3 wallpapers xfwm4 \
+    "$pkgdir/usr/share/themes/Clearlooks-Phenix"
+  install -Dm644 doc/* *.md -t "$pkgdir/usr/share/doc/clearlooks-phenix-gtk-theme"
+}

@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=plastex
+pkgver=3.0
+pkgrel=1
+pkgdesc="Python-based LaTeX document processing framework."
+arch=(any)
+url="https://github.com/plastex/plastex"
+license=(custom)
+depends=(
+  python
+  python-jinja
+  python-unidecode
+  python-pillow
+  python-typing_extensions
+  texlive-core
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("plastex-$pkgver.tar.gz::https://github.com/plastex/plastex/archive/$pkgver.tar.gz")
+b2sums=('13b266e3dae8b3a30ce5a75bbf34c2e4b0caac9c6b0646d6f1ea35399c85f2aed4943509ca5d02980ddc57dc59df32e5f3fc4ae2a67549be63789f52be096f11')
+
+build() {
+  cd "plastex-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "plastex-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 "$srcdir/plastex-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/plastex/LICENSE"
+  for _i in "$srcdir/plastex-$pkgver/licenses/"*; do
+    install -Dm644 "$_i" "$pkgdir/usr/share/licenses/plastex/$_i"
+  done
+}

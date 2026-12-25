@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=cadabra2
+pkgver=2.6.1
+pkgrel=1
+pkgdesc="A field-theory motivated approach to computer algebra"
+arch=(x86_64)
+url="https://cadabra.science"
+license=(GPL-3.0-or-later)
+depends=(
+  boost-libs
+  glibmm
+  gmp
+  gtkmm3
+  jsoncpp
+  python-gmpy2
+  jupyterlab
+  python-matplotlib
+  python-sympy
+  sqlite
+  texlive-latexextra
+  texlive-mathscience
+)
+makedepends=(boost cmake)
+optdepends=('mathjax: Doxygen documentation' 'doxygen: Doxygen documentation')
+conflicts=(cadabra2-git)
+source=("cadabra2-$pkgver.tar.gz::https://github.com/kpeeters/cadabra2/archive/$pkgver.tar.gz")
+sha512sums=('ef8484bece89e58a8b614188c97aebe75c366e1680e6ffd70b7e6b16e35cad1789ac559f4ef38c83ced15242bc84941265e1c18ef5aab4735f0e76d9664ab95c')
+
+build() {
+  cmake -S "cadabra2-$pkgver" -B build -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr \
+    -DBUILD_SHARED_LIBS=TRUE -DCMAKE_CXX_STANDARD=17 -DCMAKE_C_COMPILER=gcc \
+    -DCMAKE_CXX_COMPILER=g++ -DENABLE_FRONTEND=ON -DENABLE_JUPYTER=OFF -DENABLE_MATHEMATICA=OFF \
+    -DENABLE_PY_JUPYTER=ON -DENABLE_SYSTEM_JSONCPP=ON -DUSE_PYTHON_3=ON -Wno-dev
+  cmake --build build --target all
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --build build --target install
+  install -Dm644 "cadabra2-$pkgver/LICENSE" -t "$pkgdir/usr/share/licenses/cadabra2"
+}

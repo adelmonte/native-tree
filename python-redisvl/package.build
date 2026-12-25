@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=python-redisvl
+pkgver=0.35.0
+pkgrel=1
+pkgdesc="Python client library and CLI for using Redis as a vector database"
+arch=(x86_64)
+url="https://redisvl.com"
+license=(MIT)
+depends=(
+  python
+  python-numpy
+  python-pyyaml
+  python-redis
+  python-pydantic
+  python-tenacity
+  python-ml-dtypes
+  python-ulid
+  python-jsonpath-ng
+)
+makedepends=(python-hatchling git python-build python-installer)
+source=("git+https://github.com/redis/redis-vl-python.git#commit=cc7a58c3def59fc77b98f2f6ed32c74c7c6faae5")
+sha256sums=('SKIP')
+
+build() {
+  cd redis-vl-python
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd redis-vl-python
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

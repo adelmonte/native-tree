@@ -1,0 +1,52 @@
+# Maintainer: adelmonte
+
+pkgname=libnode
+pkgver=26.15.1
+pkgrel=1
+pkgdesc="Node.js and its JavaScript engine V8 as a library, for programs that embed them"
+arch=(x86_64)
+url="https://nodejs.org/"
+license=(MIT)
+depends=(abseil-cpp ada brotli c-ares glibc icu libffi libgcc libnghttp2 libnghttp3 libngtcp2 libstdc++ libuv openssl simdjson zlib zstd)
+makedepends=(cargo ninja procps-ng python)
+provides=(libnode.so)
+source=("https://nodejs.org/dist/v$pkgver/node-v$pkgver.tar.xz")
+sha256sums=('d8c56403ffefb6540335541eb03261a3bb107ada6f4f5798b39890f35556e1f7')
+
+build() {
+  # Its malloc_usable_size doesn't go with fortification level 3.
+  CFLAGS="${CFLAGS/_FORTIFY_SOURCE=3/_FORTIFY_SOURCE=2}"
+  CXXFLAGS="${CXXFLAGS/_FORTIFY_SOURCE=3/_FORTIFY_SOURCE=2}"
+  cd node-v$pkgver
+  ./configure \
+    --shared \
+    --ninja \
+    --prefix=/usr \
+    --with-intl=system-icu \
+    --without-npm \
+    --v8-enable-temporal-support \
+    --shared-abseil \
+    --shared-ada \
+    --shared-brotli \
+    --shared-cares \
+    --shared-ffi \
+    --shared-libuv \
+    --shared-nghttp2 \
+    --shared-nghttp3 \
+    --shared-ngtcp2 \
+    --shared-openssl \
+    --shared-simdjson \
+    --shared-zlib \
+    --shared-zstd
+  make
+}
+
+package() {
+  cd node-v$pkgver
+  make DESTDIR="$PWD/all" install
+  # The nodejs package has the program and the headers under node.
+  install -d "$pkgdir"/usr/{lib,include}
+  cp -a all/usr/lib/libnode.so* "$pkgdir/usr/lib/"
+  cp -a all/usr/include/node "$pkgdir/usr/include/libnode"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

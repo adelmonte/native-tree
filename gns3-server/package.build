@@ -1,0 +1,78 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: gns3-server@
+
+pkgname=gns3-server
+pkgver=3.1.0a8
+pkgrel=1
+pkgdesc='GNS3 network simulator, Server package'
+arch=(x86_64)
+url="https://github.com/GNS3/$pkgname"
+license=(GPL-3.0-only)
+groups=(gns3)
+depends=(
+    busybox
+    python-aiofiles
+    python-aiohttp
+    python-aiosqlite
+    python-alembic
+    python-asyncssh
+    python-bcrypt
+    python-distro
+    python-email-validator
+    python-fastapi
+    python-jinja
+    python-joserfc
+    python-ldap3
+    python-magic
+    python-mcp
+    python-platformdirs
+    python-py-cpuinfo2
+    python-pydantic
+    python-python-multipart
+    python-psutil
+    python-requests
+    python-sqlalchemy
+    python-telnetlib3
+    python-truststore
+    python-typing_extensions
+    python-urllib3
+    python-watchdog
+    python-websockets
+    python-zstandard
+    uvicorn
+)
+makedepends=(
+    python-build
+    python-installer
+    python-setuptools
+)
+optdepends=(
+    'dynamips: Cisco router emulator'
+    'gns3-gui: graphical user interface for GNS3 server'
+    'qemu: Used by GNS3 to run Cisco ASA, PIX and IDS'
+    'libvirt: needed for the NAT cloud'
+    'python-fastmcp: MCP (Model Context Protocol) dependency'
+    'python-sentry_sdk: Python SDK for Sentry.io'
+    'vpcs: Simple PC emulation for basic network operations'
+    'ubridge: Bridge for UDP tunnels, Ethernet, TAP and VMnet interfaces'
+)
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz"
+        fix_requirements_for_Arch.patch)
+sha256sums=('ead41ea48961d3c1abab76418c80327d9a0f9d84f83a9b97da0aff9781c516ef'
+            '2e8093e3d7c43d9fedd86164abb58f1331ad8fcec7a66527657747450d79d109')
+
+prepare() {
+    cd "$pkgname-$pkgver"
+    patch --strip=2 -i "$srcdir"/fix_requirements_for_Arch.patch
+}
+
+build() {
+    cd "$pkgname-$pkgver"
+    python -m build --wheel --no-isolation
+}
+
+package() {
+    cd "$pkgname-$pkgver"
+    python -m installer --destdir="$pkgdir" dist/*.whl
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

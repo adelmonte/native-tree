@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=bashtop
+pkgver=0.9.25
+pkgrel=1
+pkgdesc="Linux resource monitor"
+arch=(any)
+url="https://github.com/aristocratos/bashtop"
+license=(Apache)
+depends=(bash coreutils grep sed gawk procps-ng)
+makedepends=(git)
+optdepends=(
+  'curl: themes download'
+  'lm_sensors: cpu temperatures'
+  'sysstat: disk read/write stats'
+  'python-psutil: use python for data collection'
+)
+source=("git+https://github.com/aristocratos/bashtop.git#commit=c76573ac7dd08cf08fbd576768efb151fcbadb6c")
+sha256sums=('SKIP')
+
+build() {
+  cd $pkgname
+  make PREFIX=/usr
+}
+
+package() {
+  cd $pkgname
+  make PREFIX=/usr DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=elvish
+pkgver=0.21.0
+pkgrel=1
+pkgdesc="Versatile interactive shell & powerful scripting language in one"
+arch=(x86_64)
+url="https://elv.sh"
+license=(BSD)
+depends=(glibc)
+makedepends=(git go)
+options=('!lto')
+source=("elvish::git+https://github.com/elves/elvish.git#tag=v$pkgver")
+sha256sums=('8d131b17181b810d52b37038664146f774160c3a298762d5ea054529a03aa5b6')
+
+prepare() {
+  cd $pkgname
+  go mod download -modcacherw
+}
+
+build() {
+  cd $pkgname
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ ./cmd/...
+}
+
+package() {
+  cd $pkgname
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

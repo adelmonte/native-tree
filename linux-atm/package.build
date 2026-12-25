@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+# Written without the patches others build it with: a build that fails may want one.
+
+pkgname=linux-atm
+pkgver=2.5.2
+pkgrel=1
+pkgdesc="Drivers and tools to support ATM networking under Linux."
+arch=(x86_64)
+url="http://linux-atm.sourceforge.net/"
+license=(GPL-2.0-only)
+depends=(glibc)
+optdepends=('flex: for atmsigd')
+options=('!makeflags')
+source=("https://downloads.sourceforge.net/sourceforge/linux-atm/linux-atm-$pkgver.tar.gz")
+b2sums=('329aad437a1e6a17fd7d7d2b81c976a76c684aaf127006ed3af1e998a0f52df056747cc84fc13c933dc15c07246f1f00e4ff101ac98ef1dd1bea102830a83625')
+
+build() {
+  cd linux-atm-$pkgver
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd linux-atm-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -Dm644 COPYING COPYING.GPL COPYING.LGPL -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=kodi-addon-pvr-mythtv
+pkgver=20.6.9
+pkgrel=1
+pkgdesc="MythTV PVR client addon for Kodi"
+arch=(x86_64)
+url="http://janbar.github.io/pvr.mythtv/"
+license=(GPL)
+depends=('kodi>=20.0')
+makedepends=(cmake kodi-platform kodi-dev)
+source=("https://github.com/janbar/pvr.mythtv/archive/$pkgver-Nexus.tar.gz")
+sha256sums=('32196265ee5b78bb97e0bd8e633778f4566e95d54df96e4577764e5d3681fcf1')
+
+prepare() {
+  mkdir -p "$srcdir/build"
+}
+
+build() {
+  cd build
+  cmake -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DPACKAGE_ZIP=OFF \
+    -DAPP_VERSION_MINOR=4 "../pvr.mythtv-$pkgver-Nexus"
+  make
+}
+
+package() {
+  cd build
+  make DESTDIR="$pkgdir" install
+}

@@ -1,0 +1,51 @@
+# Maintainer: adelmonte
+
+pkgname=perl-mousex-types
+pkgver=0.06
+pkgrel=1
+pkgdesc="Organize your Mouse types in libraries"
+arch=(any)
+url="https://metacpan.org/release/MouseX-Types"
+license=(Artistic-1.0)
+depends=('perl-any-moose>=0.15' 'perl-mouse>=0.77' 'perl>=5.6.2')
+checkdepends=('perl-test-exception>=0')
+options=('!emptydirs')
+source=("http://search.cpan.org/CPAN/authors/id/G/GF/GFUJI/MouseX-Types-$pkgver.tar.gz")
+sha512sums=('5e64f3ff014ae3c9c4edb7da4670995e0efc6f3dcd868c18db143d740a1bc4cc76fd290f15a673c11c6b706da77ad8ba40e1d64fbfa55c0916a2cd1498583d50')
+
+build() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "$srcdir/MouseX-Types-$pkgver"
+  perl Makefile.PL
+  make
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "MouseX-Types-$pkgver"
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=.
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=.
+  cd "MouseX-Types-$pkgver"
+  make install
+  find "$pkgdir" \( -name .packlist -o -name perllocal.pod \) -delete
+}

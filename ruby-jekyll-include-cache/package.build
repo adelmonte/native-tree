@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-jekyll-include-cache
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="Jekyll plugin to cache the rendering of Liquid includes"
+arch=(any)
+url="https://github.com/benbalter/jekyll-include-cache"
+license=(MIT)
+depends=(jekyll ruby)
+makedepends=(ruby-rake rubygems)
+source=("ruby-jekyll-include-cache-$pkgver.tar.gz::https://github.com/benbalter/jekyll-include-cache/archive/v$pkgver.tar.gz")
+sha512sums=('5e10d533fd7daeb76bda45d203575c4bf1c363be0fe996f62dc149169e7632286a5f60e5f2a734b2d173b4eca10b166f5dafc799d0adcdf14051bc68b58f0eae')
+
+prepare() {
+  cd "jekyll-include-cache-$pkgver"
+  sed --in-place --regexp-extended 's|~>|>=|g' jekyll-include-cache.gemspec
+  sed --in-place --regexp-extended 's|git ls-files app lib|find lib -type f|' jekyll-include-cache.gemspec
+}
+
+build() {
+  cd "jekyll-include-cache-$pkgver"
+  gem build jekyll-include-cache.gemspec
+  gem install --local --verbose --ignore-dependencies --build-root tmp_install \
+    "jekyll-include-cache-$pkgver.gem"
+  rm --recursive "tmp_install/$(gem env gemdir)/cache/" \
+    "tmp_install/$(gem env gemdir)/gems/jekyll-include-cache-$pkgver/vendor/" \
+    "tmp_install/$(gem env gemdir)/doc/jekyll-include-cache-$pkgver/ri/ext/"
+  find "tmp_install/$(gem env gemdir)/gems/" -type f \( -iname '*.o' -o -iname '*.c' -o -iname \
+    '*.so' -o -iname '*.time' -o -iname gem.build_complete -o -iname Makefile \) -delete
+  find "tmp_install/$(gem env gemdir)/extensions/" -type f \( -iname mkmf.log -o -iname \
+    gem_make.out \) -delete
+  rmdir "tmp_install/$(gem env gemdir)/build_info/" "tmp_install/$(gem env gemdir)/extensions/" \
+    "tmp_install/$(gem env gemdir)/plugins/"
+}
+
+package() {
+  cd "jekyll-include-cache-$pkgver"
+  cp --archive tmp_install/* "$pkgdir"
+  install -Dm644 LICENSE.md --target-directory -t "$pkgdir/usr/share/licenses/ruby-jekyll-include-cache"
+  install -Dm644 README.md --target-directory -t "$pkgdir/usr/share/doc/ruby-jekyll-include-cache"
+}

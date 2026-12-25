@@ -1,0 +1,55 @@
+# Maintainer: adelmonte
+
+pkgname=perl-mousex-simpleconfig
+pkgver=0.11
+pkgrel=1
+pkgdesc="A Mouse role for setting attributes from a simple configfile"
+arch=(any)
+url="https://metacpan.org/release/MouseX-SimpleConfig"
+license=(PerlArtistic GPL)
+depends=(
+  'perl-config-any>=0.13'
+  'perl-mouse>=0.35'
+  'perl-mousex-configfromfile>=0.02'
+  'perl-path-class>=0'
+)
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/M/MJ/MJGARDNER/MouseX-SimpleConfig-$pkgver.tar.gz")
+sha512sums=('e3095b10e12b165436cc1463446492474a4cdc20f2395b7b103b1015ae8d24fa145a7ad986d1bcf0a1bbaf157ec7f93b194eaf2931a6dc19b1cf61eb97031715')
+
+build() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "$srcdir/MouseX-SimpleConfig-$pkgver"
+  perl Makefile.PL
+  make
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "MouseX-SimpleConfig-$pkgver"
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=.
+  make test
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=.
+  cd "MouseX-SimpleConfig-$pkgver"
+  make install
+  find "$pkgdir" \( -name .packlist -o -name perllocal.pod \) -delete
+}

@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=cscope
+pkgver=15.9
+pkgrel=1
+pkgdesc="A developers tool for browsing program code"
+arch=(x86_64)
+url="http://cscope.sourceforge.net/"
+license=(BSD)
+depends=(ncurses sh)
+source=("https://sourceforge.net/projects/cscope/files/cscope/v$pkgver/cscope-$pkgver.tar.gz")
+sha512sums=('f3b95da5eb5c036cd39215785990c7cce7ce7b8eda4b18e60792e70d01ffb63809ce32ace310a9aefd88e6761c1609039ccfab0e8e49f81730bc1630babbcb80')
+
+build() {
+  cd cscope-$pkgver
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd cscope-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}

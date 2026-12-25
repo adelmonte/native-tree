@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=fox
+pkgver=1.6.59
+pkgrel=1
+epoch=1
+pkgdesc="Free Objects for X: GUI Toolkit for C++"
+arch=(x86_64)
+url="http://www.fox-toolkit.org/"
+license=(LGPL custom)
+depends=(libglvnd-glx bzip2 libxcursor libxft libxrandr libxi libpng libtiff glu)
+makedepends=(mesa gendesk imagemagick)
+optdepends=(perl)
+source=("http://fox-toolkit.org/ftp/fox-$pkgver.tar.gz")
+sha256sums=('48f33d2dd5371c2d48f6518297f0ef5bbf3fcd37719e99f815dc6fc6e0f928ae')
+
+build() {
+  cd fox-$pkgver
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd fox-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE LICENSE_ADDENDUM -t "$pkgdir/usr/share/licenses/$pkgname"
+}

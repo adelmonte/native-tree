@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=foliate
+pkgver=3.1.0
+pkgrel=1
+pkgdesc="A simple and modern GTK eBook reader"
+arch=(x86_64)
+url="https://johnfactotum.github.io/foliate/"
+license=(GPL3)
+depends=(gjs gtk4 libadwaita webkitgtk-6.0)
+makedepends=(gettext meson ninja)
+optdepends=(
+  'espeak-ng: Text-to-speech support; also voice package needed'
+  'festival: Text-to-speech support; also voice package needed'
+  'gspell: Spell-checking support'
+  'hyphen: Auto-hyphenation support'
+  tracker3
+)
+source=("https://github.com/johnfactotum/foliate/releases/download/$pkgver/com.github.johnfactotum.Foliate-$pkgver.tar.xz")
+sha256sums=('87f8a14dcb730a585f7b9ce47d3fa6dbbe03733bf134d40423b20931b3b429dc')
+
+build() {
+  buildbot-meson com.github.johnfactotum.Foliate-$pkgver build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  cd com.github.johnfactotum.Foliate-$pkgver
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}

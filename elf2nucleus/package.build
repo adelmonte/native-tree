@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=elf2nucleus
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Flash an AVR firmware from an elf file"
+arch=(x86_64)
+url="https://github.com/kpcyrd/elf2nucleus"
+license=(GPL-3.0-or-later)
+depends=(micronucleus)
+makedepends=(cargo rust)
+source=(
+  "https://github.com/kpcyrd/elf2nucleus/archive/v$pkgver/elf2nucleus-$pkgver.tar.gz"
+  "https://github.com/kpcyrd/elf2nucleus/releases/download/v$pkgver/elf2nucleus-$pkgver.tar.gz.asc"
+)
+b2sums=(
+  'fe0f76820cfd0e2d0937c80d37a60513b2b9ec13ecfd3cc2942ffa25c47facf798a94ad3d01562ed64be7dc42475c391a1df9b09fb6554284cb76de590d8ce0f'
+  'SKIP'
+)
+validpgpkeys=('64B13F7117D6E07D661BBCE0FE763A64F5E54FD6')
+
+prepare() {
+  cd elf2nucleus-$pkgver
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd elf2nucleus-$pkgver
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd elf2nucleus-$pkgver
+  cargo test --locked --offline
+}
+
+package() {
+  cd elf2nucleus-$pkgver
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -6,30 +6,33 @@ pkgrel=1
 pkgdesc="Everyday-use client-side map-aware mirror ranking tool"
 arch=(x86_64)
 url="https://github.com/westandskif/rate-mirrors"
-license=(CC-BY-NC-SA-3.0)
-depends=(glibc libgcc openssl)
-makedepends=(cargo rust git)
-source=("git+https://github.com/westandskif/rate-mirrors.git#commit=67d31a6ead85cdca7a285d09bb38f60e74601bb6")
-sha256sums=('SKIP')
+license=('CC-BY-NC-SA-3.0')
+depends=(
+  'glibc'
+  'libgcc'
+  'openssl'
+)
+makedepends=('cargo')
+options=('!lto')
+source=("$url/archive/v$pkgver/$pkgname-$pkgver.tar.gz")
+b2sums=('d0087b07d6427380887fb7a65cffbeecf26ff94a8ddeaf887cf6b4cc3de024860da11990435e72c4d343972c7879007d38ec462a36bf225d672365d856390790')
 
 prepare() {
-  cd $pkgname
+  cd $pkgname-$pkgver
   cargo fetch --locked --target "$(rustc --print host-tuple)"
 }
 
 build() {
-  cd $pkgname
-  cargo build --release --locked --offline
+  cd $pkgname-$pkgver
+  OPENSSL_NO_VENDOR=true cargo build --frozen --release
 }
 
 check() {
-  cd $pkgname
-  cargo test --locked --offline
+  cd $pkgname-$pkgver
+  OPENSSL_NO_VENDOR=true cargo test --frozen
 }
 
 package() {
-  cd $pkgname
-  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
-    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
-  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+  cd $pkgname-$pkgver
+  install -vDm755 target/release/rate_mirrors "$pkgdir/usr/bin/rate-mirrors"
 }

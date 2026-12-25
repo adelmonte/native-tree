@@ -6,22 +6,40 @@ pkgrel=1
 pkgdesc="Packet, where are you? -- eBPF-based Linux kernel networking debugger"
 arch=(x86_64)
 url="https://github.com/cilium/pwru"
-license=(GPL2)
-depends=(glibc)
-makedepends=(clang llvm go git)
-source=("git+https://github.com/cilium/pwru.git#commit=f1d6cf8898953ac1560401e181f3ac5f0e33b486")
-sha256sums=('SKIP')
+license=("GPL2")
+depends=("glibc")
+makedepends=("clang" "llvm" "go")
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
+sha256sums=('1b5154439ad4bf02d4d7acaf98fd1913fb053593d31282f6898352a1b04e5e09')
+
+prepare() {
+	cd "$pkgname-$pkgver"
+	export CGO_CPPFLAGS="${CPPFLAGS}"
+	export CGO_CFLAGS="${CFLAGS}"
+	export CGO_CXXFLAGS="${CXXFLAGS}"
+	export CGO_LDFLAGS="${LDFLAGS}"
+	export GOPATH="${srcdir}"
+	export GOFLAGS="-buildmode=pie -mod=vendor -modcacherw"
+	export TARGET_GOARCH=amd64
+	go generate
+}
 
 build() {
-  cd $pkgname
-  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
-  export GOFLAGS="-buildmode=pie -trimpath -mod=vendor -modcacherw"
-  mkdir -p bin.out
-  go build -ldflags "-linkmode=external" -o bin.out/ .
+	export TARGET_GOARCH=amd64
+	cd "$pkgname-$pkgver"
+	export CGO_CPPFLAGS="${CPPFLAGS}"
+	export CGO_CFLAGS="${CFLAGS}"
+	export CGO_CXXFLAGS="${CXXFLAGS}"
+	export CGO_LDFLAGS="${LDFLAGS}"
+	export GOPATH="${srcdir}"
+	export GOFLAGS="-buildmode=pie -mod=vendor -modcacherw"
+	make libpcap/libpcap.a
+	go build \
+		-ldflags "-compressdwarf=false -linkmode external -X \"github.com/cilium/pwru/internal/pwru.Version=${pkgver}\"" \
+		-o ${pkgname}
 }
 
 package() {
-  cd $pkgname
-  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
-  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+	cd "$pkgname-$pkgver"
+	install -Dm755 ${pkgname} -t "$pkgdir/usr/bin"
 }

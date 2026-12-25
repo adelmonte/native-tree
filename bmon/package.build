@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=bmon
+pkgver=4.0
+pkgrel=1
+pkgdesc="Portable bandwidth monitor and rate estimator"
+arch=(x86_64)
+url="https://github.com/tgraf/bmon/"
+license=(MIT BSD)
+depends=(ncurses libnl confuse)
+makedepends=(autoconf)
+source=("bmon-$pkgver.tar.gz::https://github.com/tgraf/bmon/archive/v$pkgver.tar.gz")
+sha256sums=('d5e503ff6b116c681ebf4d10e238604dde836dceb9c0008eb92416a96c87ca40')
+
+build() {
+  cd bmon-$pkgver
+  NOCONFIGURE=1 ./autogen.sh
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd bmon-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE.BSD LICENSE.MIT -t "$pkgdir/usr/share/licenses/$pkgname"
+}

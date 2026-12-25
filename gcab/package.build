@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=gcab
+pkgver=1.6
+pkgrel=1
+pkgdesc="A GObject library to create cabinet files"
+arch=(x86_64)
+url="https://wiki.gnome.org/msitools"
+license=(LGPL)
+depends=(glib2)
+makedepends=(git glib2-devel gobject-introspection gtk-doc meson vala)
+provides=(libgcab-1.0.so)
+source=("git+https://gitlab.gnome.org/GNOME/gcab.git#commit=b1a8a5867ccf0209d3e409b12986165c8f7a6fa4")
+b2sums=('SKIP')
+
+build() {
+  buildbot-meson $pkgname build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  cd $pkgname
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}

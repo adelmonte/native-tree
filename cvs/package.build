@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+# Written without the patches others build it with: a build that fails may want one.
+
+pkgname=cvs
+pkgver=1.11.23
+pkgrel=1
+pkgdesc="Source control"
+arch=(x86_64)
+url="https://cvs.nongnu.org/"
+license=(GPL-2.0-or-later)
+depends=(krb5)
+makedepends=(tinyxxd)
+optdepends=('openssh: for using cvs over ssh' 'inetutils: for using cvs over rsh')
+source=("https://ftp.gnu.org/non-gnu/cvs/source/stable/$pkgver/cvs-$pkgver.tar.bz2")
+b2sums=('73c01741793c74106be076c9f931a90e0eb8630e80375762d5add70d940a81837b4690e5963ef2a11a021402a157c48fbdb7770784f70a978359c18ad4356e98')
+
+build() {
+  cd cvs-$pkgver
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd cvs-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -Dm644 COPYING COPYING.LIB -t "$pkgdir/usr/share/licenses/$pkgname"
+}

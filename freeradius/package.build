@@ -1,0 +1,66 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: freeradius
+
+pkgname=freeradius
+pkgver=3.2.11
+pkgrel=1
+pkgdesc="The premier open source RADIUS server"
+arch=(x86_64)
+url="https://freeradius.org/"
+license=(GPL-2.0-or-later)
+depends=(
+  krb5
+  net-snmp
+  postgresql-libs
+  mariadb-libs
+  talloc
+  libpcap
+  libxcrypt
+  libcrypt.so
+  smbclient
+)
+makedepends=(
+  git
+  curl
+  freetds
+  hiredis
+  json-c
+  libmemcached
+  perl
+  python
+  samba
+  sqlite
+  unixodbc
+  yubico-c-client
+)
+optdepends=(
+  'curl: for REST'
+  'freetds: for Sybase and MS SQL'
+  'hiredis: for redis support'
+  'json-c: rlm_rest module'
+  'libmemcached: for memcached'
+  'perl: for Perl'
+  'python: for Python'
+  'sqlite: for sqlite'
+  'unixodbc: for ODBC'
+  'yubico-c-client: for yubicloud'
+)
+options=('!makeflags')
+source=("git+https://github.com/FreeRADIUS/freeradius-server.git?signed#tag=release_3_2_11")
+sha256sums=('3749a16852127d29c007122c30e3df9564aa9bace58d9085498d1feed1936af1')
+validpgpkeys=(
+  'A5C5E99DFB9B5C1F70A7A2FFD9B933C12AED74F0'
+  'BF2384EC6938B9744B03E2A620E37C25995B4F85'
+)
+
+build() {
+  cd freeradius-server
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd freeradius-server
+  make DESTDIR="$pkgdir" install
+  install -Dm644 COPYRIGHT LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

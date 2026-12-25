@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+# Written without the patches others build it with: a build that fails may want one.
+
+pkgname=ntp
+pkgver=4.2.8.p18
+pkgrel=2
+pkgdesc="Network Time Protocol reference implementation"
+arch=(x86_64)
+url="https://www.ntp.org/"
+license=(custom)
+depends=(openssl perl libcap libedit)
+backup=(etc/ntp.conf)
+options=('!emptydirs')
+source=("https://www.eecis.udel.edu/~ntp/ntp_spool/ntp4/ntp-4.2/ntp-4.2.8p18.tar.gz"
+        'ntpd.toml')
+sha256sums=('cf84c5f3fb1a295284942624d823fffa634144e096cfc4f9969ac98ef5f468e5'
+            '7f474f548ac2a50bcb577cf9e24dff5bfb28ed78934097aceb26eb5fc4c53994')
+
+build() {
+  cd ntp-4.2.8p18
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd ntp-4.2.8p18
+  make DESTDIR="$pkgdir" install
+  install -Dm644 COPYRIGHT -t "$pkgdir/usr/share/licenses/$pkgname"
+
+  install -Dm644 "$srcdir/ntpd.toml" -t "$pkgdir/usr/lib/supervisor/"
+}

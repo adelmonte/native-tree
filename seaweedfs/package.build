@@ -1,0 +1,63 @@
+# Maintainer: adelmonte
+
+pkgname=seaweedfs
+pkgver=4.59
+pkgrel=1
+pkgdesc="Simple and highly scalable distributed file system"
+arch=(x86_64)
+url=https://github.com/seaweedfs/seaweedfs
+license=('Apache-2.0')
+depends=('glibc' 'mailcap')
+makedepends=('go')
+source=(https://github.com/seaweedfs/seaweedfs/archive/$pkgver/$pkgname-$pkgver.tar.gz)
+sha256sums=('4d822154500c2cea95d2a8289e18bba8470e0cb1f8b5b8f698976e0e3a18dfea')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+
+  export GOPATH="${srcdir}"
+  go mod download
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOPATH="${srcdir}"
+  export GOPROXY=off
+
+  go build -o weed/weed \
+    -buildmode=pie \
+    -trimpath \
+    -mod=readonly \
+    -modcacherw \
+    -ldflags "-linkmode=external \
+              -extldflags \"${LDFLAGS}\"" \
+    weed/weed.go
+}
+
+check() {
+  export GOPATH="${srcdir}"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOPATH="${srcdir}"
+  export GOPROXY=off
+  cd "$pkgname-$pkgver"
+
+  go test -v ./weed/...
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+
+  install -Dm755 weed/weed "$pkgdir/usr/bin/weed"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+
+  install -d "$pkgdir/usr/share/bash-completion/completions/"
+  echo 'complete -C /usr/bin/weed weed' > "$pkgdir/usr/share/bash-completion/completions/weed"
+}

@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-watch
+pkgver=8.5.3
+pkgrel=1
+pkgdesc="Utility for Cargo to compile projects when sources change"
+arch=(x86_64)
+url="https://github.com/watchexec/cargo-watch"
+license=(CC0-1.0)
+depends=(cargo)
+makedepends=(ruby-ronn rust)
+source=("https://github.com/watchexec/cargo-watch/archive/v$pkgver/cargo-watch-$pkgver.tar.gz")
+b2sums=('770f4b15f1aeb7f63872582ccf8977ac6dba22bc8edeab865d6fee492bd8c323718fef7d434aa10a3c39df82e2d1afa0eab58f5b0dc5783d6ddde1e4e0d5177a')
+
+prepare() {
+  cd cargo-watch-$pkgver
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd cargo-watch-$pkgver
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd cargo-watch-$pkgver
+  cargo test --locked --offline
+}
+
+package() {
+  cd cargo-watch-$pkgver
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 cargo-watch.1 "$pkgdir"/usr/share/man/man1/cargo-watch.1
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

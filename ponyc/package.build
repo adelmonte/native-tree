@@ -1,0 +1,140 @@
+# Maintainer: adelmonte
+
+pkgname=ponyc
+pkgver=0.78.2
+pkgrel=1
+pkgdesc='An actor model, capabilities, high performance programming language'
+arch=(x86_64)
+url='https://ponylang.org/'
+license=('BSD-2-Clause')
+depends=(
+  'glibc'
+  'libatomic'
+  'libgcc'
+  'openssl-3'
+  'zlib'
+)
+makedepends=(
+  'cmake'
+  'git'
+  'patchelf'
+  'python'
+)
+options=('!lto')
+source=(
+  "git+https://github.com/ponylang/ponyc.git#tag=$pkgver"
+  "git+https://github.com/llvm/llvm-project.git"
+  "ponyc-remove-usr-local-refs.patch"
+)
+b2sums=('3b6d4473a2c28422e306bdddd6aacf8ecd06d736af6c017a31f08aab8b340ddd7e33d327365456731c094643ac89e9255d4aae88c0b7877806a2cf99001e7272'
+        'SKIP'
+        '20f1a316e5e4e8e91f348dbb71cdb6660c11bc5c8281d04abe1729cfad2c30860e323a00a09c57558a703bb41b8c591924d5d35732574f54c6eba2e6d4143509')
+
+prepare() {
+  cd $pkgname
+  git submodule init
+  git config submodule.lib/llvm/src.url ../llvm-project
+  git -c protocol.file.allow=always submodule update \
+    lib/llvm/src
+
+  patch -Np1 < ../ponyc-remove-usr-local-refs.patch
+
+  # Enable bind-now for dynamic binaries linked by ponyc to get full RELRO.
+  sed -i '/^  args.push_back("relro");$/,/^  }$/{ /^  if(c->opt->staticbin)$/d; /^  {$/d; /^  }$/d; s/^    /  /; }' \
+    src/libponyc/codegen/genexe.cc
+
+  # PONYPATH is searched after /usr/lib; prefer the selected OpenSSL libraries.
+  sed -i 's/${PONY_SSL_FLAG}/& --lib-path "${PONY_SSL_LIB_DIR}"/' cmake/PonyBinary.cmake
+  sed -i 's/"${PONY_SSL_FLAG}"/& --lib-path "${PONY_SSL_LIB_DIR}"/' \
+    cmake/RunStdlibTest.cmake cmake/RunExamples.cmake
+}
+
+build() {
+  cmake_options=(
+    -DCMAKE_BUILD_TYPE=release
+    -Wno-dev
+  )
+  if [ "$CARCH" = "aarch64" ]; then
+    cmake_options+=(-DPONY_PIC_FLAG=-fPIC)
+  fi
+
+  ponyc_cmake_options=(
+    "${cmake_options[@]}"
+    -DOPENSSL_INCLUDE_DIR=/usr/include/openssl-3
+    -DOPENSSL_SSL_LIBRARY=/usr/lib/openssl-3/libssl.so
+    -DOPENSSL_CRYPTO_LIBRARY=/usr/lib/openssl-3/libcrypto.so
+    -DPONYC_VERSION="$pkgver"
+    -DPONY_INSTALL_SYMLINKS=OFF
+  )
+
+  cd $pkgname
+  # Build vendored dependencies (LLVM, googletest, gbenchmark, blake2)
+  cmake -B build/build_libs -S lib \
+    "${cmake_options[@]}" \
+    -DCMAKE_INSTALL_PREFIX="$PWD/build/libs" \
+    -DLLVM_TARGETS_TO_BUILD="X86;ARM;AArch64;WebAssembly;RISCV" \
+    -DGIT_SUBMODULE=OFF
+  cmake --build build/build_libs --target install
+
+  cmake -B build/build_release -S . \
+    "${ponyc_cmake_options[@]}" \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_SKIP_RPATH=ON
+  cmake --build build/build_release
+
+  mkdir docs
+  build/release/pony-doc -o docs packages/stdlib
+}
+
+check() {
+  cd $pkgname/build/release
+  ./libponyrt.tests --gtest_shuffle
+  ./libponyc.tests --gtest_shuffle
+
+  mkdir -p full-program-tests/release
+  ../build_release/test/full-program-runner/full-program-runner \
+    --timeout_s=60 --max_parallel=1 \
+    --compiler="$PWD/ponyc" \
+    --output="$PWD/full-program-tests/release" \
+    --test_lib="$PWD/test_lib" \
+    ../../test/full-program-tests
+
+  mkdir -p full-program-tests/debug
+  ../build_release/test/full-program-runner/full-program-runner \
+    --timeout_s=60 --max_parallel=1 \
+    --compiler="$PWD/ponyc" --debug \
+    --output="$PWD/full-program-tests/debug" \
+    --test_lib="$PWD/test_lib" \
+    ../../test/full-program-tests
+
+  # Use upstream's SSL flags and certificate fixtures for networking tests.
+  PONY_STDLIB_TEST_EXCLUDES='--exclude=net/Broadcast' \
+    ctest --test-dir ../build_release --output-on-failure \
+      --tests-regex '^(stdlib|examples|tracing-tests)$'
+}
+
+package() {
+  cd $pkgname
+  DESTDIR="$pkgdir" cmake --install build/build_release
+
+  # The embedded linker stamps build paths into the self-hosted tools' RUNPATH.
+  local _tool
+  for _tool in pony-agent-server pony-dep pony-doc pony-lint pony-lsp; do
+    patchelf --remove-rpath "$pkgdir/usr/lib/pony/$pkgver/bin/$_tool"
+  done
+
+  install -vdm755 "$pkgdir/usr/bin"
+  ln -vs -t "$pkgdir/usr/bin" /usr/lib/pony/$pkgver/bin/ponyc
+  ln -vs -t "$pkgdir/usr/bin" /usr/lib/pony/$pkgver/bin/pony-lsp
+  ln -vs -t "$pkgdir/usr/bin" /usr/lib/pony/$pkgver/bin/pony-lint
+  ln -vs -t "$pkgdir/usr/bin" /usr/lib/pony/$pkgver/bin/pony-doc
+
+  install -vdm755 "$pkgdir/usr/lib"
+  ln -vs -t "$pkgdir/usr/lib" /usr/lib/pony/$pkgver/lib/native/libponyc-standalone.a
+  ln -vs -t "$pkgdir/usr/lib" /usr/lib/pony/$pkgver/lib/native/libponyc.a
+
+  install -vdm755 "$pkgdir/usr/share/doc/$pkgname"
+  cp -va -t "$pkgdir/usr/share/doc/$pkgname" docs/*
+
+  install -vDm644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSE
+}

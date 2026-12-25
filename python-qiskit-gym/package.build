@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-qiskit-gym
+pkgver=0.4.2
+pkgrel=1
+pkgdesc="Quantum information science problems formulated as reinforcement learning environments"
+arch=(x86_64)
+url="https://github.com/AI4quantum/qiskit-gym"
+license=(Apache-2.0)
+depends=(python-gymnasium python-qiskit python-twisterl)
+makedepends=(git python-build python-installer python-maturin)
+source=("qiskit-gym::git+https://github.com/AI4quantum/qiskit-gym#tag=$pkgver")
+b2sums=('ddff8e615637b7a5d8eac67b9f2b7d310aae8bb5e1e3b8ebd28b69da9616aac4af62808fe068e20d328c18711e27fe9ee71f0fdcb599a9955e5e99397cfb8cb1')
+
+build() {
+  cd qiskit-gym
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd qiskit-gym
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-qiskit-gym/LICENSE"
+}

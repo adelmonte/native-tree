@@ -1,0 +1,47 @@
+# Maintainer: adelmonte
+
+pkgname=fromager
+pkgver=0.106.0
+pkgrel=1
+pkgdesc="Wheel maker"
+arch=(any)
+url="https://pypi.org/project/fromager/"
+license=(Apache-2.0)
+depends=(
+  python
+  python-click
+  elfdeps
+  python-license-expression
+  python-packaging
+  python-packageurl-python
+  python-psutil
+  python-pydantic
+  python-pypi-simple
+  python-pyproject-hooks
+  python-pyyaml
+  python-requests
+  python-resolvelib
+  python-rich
+  python-starlette
+  python-stevedore
+  python-tomlkit
+  python-tqdm
+  python-uv
+  uvicorn
+  python-wheel
+)
+makedepends=(python-hatchling python-hatch-vcs git python-build python-installer)
+source=("git+https://github.com/python-wheel-build/fromager.git#commit=2e4044f8d230fdec2a0a89cd126931dae5372d32")
+sha256sums=('SKIP')
+
+build() {
+  cd fromager
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd fromager
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

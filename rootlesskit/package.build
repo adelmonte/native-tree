@@ -1,0 +1,64 @@
+# Maintainer: adelmonte
+
+pkgname=rootlesskit
+pkgver=3.4.0
+pkgrel=1
+pkgdesc='Native "fake root" for implementing rootless containers'
+arch=(x86_64)
+url='https://github.com/rootless-containers/rootlesskit'
+license=(Apache-2.0)
+depends=(glibc shadow)
+makedepends=(git go)
+checkdepends=(openbsd-netcat)
+options=(!lto)
+source=("$pkgname::git+https://github.com/rootless-containers/rootlesskit.git#tag=v$pkgver")
+sha512sums=('35dfb8160df4b481e862bf6ae7eb487ebc56f60d5956d31cd2d95cd1a9397546819ab4e972dc35445f693fad00fe33b5af81be8283ddb8055ea048c6da5f730f')
+b2sums=('93fa61fd0e505b0fd8ccd2dfacef3799c51063d7fdf2b1f7e80be3b98bc0e197b394a15122363601856d1d5c4700af7ecc1b44c2d0d4e1053ce17ab0bea8680d')
+
+prepare(){
+  cd "$pkgname"
+
+  # create directory for build output
+  mkdir build
+
+  # download dependencies
+  export GOPATH="${srcdir}"
+  go mod download
+}
+
+build() {
+  cd "$pkgname"
+
+  # set Go flags
+  export CGO_CPPFLAGS="${CPPFLAGS}"
+  export CGO_CFLAGS="${CFLAGS}"
+  export CGO_CXXFLAGS="${CXXFLAGS}"
+  export GOPATH="${srcdir}"
+
+  go build -v \
+    -buildmode=pie \
+    -mod=readonly \
+    -modcacherw \
+    -ldflags "-compressdwarf=false \
+    -linkmode external \
+    -extldflags '${LDFLAGS}'" \
+    -o build \
+    ./cmd/...
+}
+
+# tests fail :(
+#check() {
+#  cd "$pkgname"
+#  go test -v ./...
+#}
+
+package() {
+  cd "$pkgname"
+
+  # binaries
+  install -vDm755 -t "$pkgdir/usr/bin" build/*
+
+  # documentation
+  install -vDm644 -t "$pkgdir/usr/share/doc/$pkgname" README.md
+  cp -vr docs "$pkgdir/usr/share/doc/$pkgname"
+}

@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+# Written without the patches others build it with: a build that fails may want one.
+
+pkgname=aspell-uk
+pkgver=1.8.0
+pkgrel=1
+pkgdesc="Ukrainian dictionary for aspell"
+arch=(x86_64)
+url="http://ispell-uk.sourceforge.net/"
+license=(GPL LGPL MPL)
+depends=(aspell)
+source=(
+  "https://ftp.gnu.org/gnu/aspell/dict/uk/aspell6-uk-1.4.0-0.tar.bz2"
+  "https://downloads.sourceforge.net/project/ispell-uk/spell-uk/$pkgver/spell-uk-$pkgver.tgz"
+)
+sha256sums=(
+  '35f9a7e840c1272706bc6dd172bc9625cbd843d021094da8598a6abba525f18c'
+  '111e5b945254df4e140922d10daa3da2beffe05d389c1cb2e1e436298f23f2b5'
+)
+
+build() {
+  cd aspell6-uk-1.4.0-0
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd aspell6-uk-1.4.0-0
+  make DESTDIR="$pkgdir" install
+  install -Dm644 Copyright -t "$pkgdir/usr/share/licenses/$pkgname"
+}

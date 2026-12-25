@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=ctop
+pkgver=0.7.7
+pkgrel=1
+pkgdesc="Top-like interface for container metrics"
+arch=(x86_64)
+url="https://ctop.sh/"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+source=("ctop-$pkgver.tar.gz::https://github.com/bcicen/ctop/archive/refs/tags/v$pkgver.tar.gz")
+b2sums=('21bcc7a7996cf8cd1bfb87da30bbccd3f1c9a257b1140a81795186c466c7e499233e691eca3dac2e953fb9e46d0cacd78ee87abcbfd01965401d3666f3ff8eff')
+
+prepare() {
+  cd ctop-$pkgver
+  go mod download -modcacherw
+}
+
+build() {
+  cd ctop-$pkgver
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ .
+}
+
+package() {
+  cd ctop-$pkgver
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=fastero
+pkgver=0.2.5
+pkgrel=1
+pkgdesc="Python timeit CLI for the 21st century"
+arch=(any)
+url="https://github.com/wasi-master/fastero"
+license=(MIT)
+depends=(
+  python
+  ptpython
+  python-click
+  python-rich
+  python-rich-click
+  python-pillow
+  python-prompt_toolkit
+  python-pygments
+  python-numpy
+  python-yaml
+  python-matplotlib
+  python-selenium
+)
+makedepends=(python-setuptools python-wheel python-build python-installer)
+source=("https://files.pythonhosted.org/packages/source/f/fastero/fastero-$pkgver.tar.gz")
+sha256sums=('2439b5a7b36cedc7c58d66432357807d36dcac589211038700a85782b1885bd6')
+
+prepare() {
+  cd "fastero-$pkgver/"
+  sed -e 's/\\\[/\\\\\[/g' -i fastero/core.py
+}
+
+build() {
+  cd "fastero-$pkgver/"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "fastero-$pkgver/"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/fastero/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/fastero/LICENSE"
+}

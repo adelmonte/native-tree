@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=lttng-tools
+pkgver=2.16.1
+pkgrel=1
+pkgdesc="LTTng tracing control tools"
+arch=(x86_64)
+url="https://lttng.org/"
+license=(GPL-2.0-only LGPL-2.1-only)
+choices=('+man: its manual pages')
+depends=(glibc kmod libgcc libstdc++ libxml2 liburcu 'lttng-ust>=2.16' popt)
+makedepends=($(pick man asciidoc) $(pick man xmlto))
+optdepends=(
+  'babeltrace2: read traces with lttng view'
+  'lttng-modules: kernel tracing'
+  'man-db: man pages through lttng help'
+)
+provides=(lttng)
+source=(
+  "https://lttng.org/files/lttng-tools/lttng-tools-$pkgver.tar.bz2"
+  "https://lttng.org/files/lttng-tools/lttng-tools-$pkgver.tar.bz2.asc"
+)
+sha256sums=('5cb7e2c74303a5544202f5e487e8d80b747733cf979d7ef04a9aa7795fc92f52' 'SKIP')
+validpgpkeys=('7F49314A26E0DE78427680E05F1B2A0789F12B11')
+
+build() {
+  cd "lttng-tools-$pkgver"
+  ./configure --prefix=/usr --sysconfdir=/etc --with-kmod $(pick man --enable-man-pages --disable-man-pages) --disable-tests
+  make
+}
+
+package() {
+  cd "lttng-tools-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

@@ -1,0 +1,51 @@
+# Maintainer: adelmonte
+
+pkgname=conky-cli
+pkgver=1.22.1
+pkgrel=1
+pkgdesc="Lightweight system monitor for X, without X11 dependencies"
+arch=(x86_64)
+url="https://github.com/brndnmtthws/conky"
+license=(BSD GPL)
+choices=('x11: run on an X server'
+         'wayland: run as a Wayland client')
+depends=(curl lua wireless_tools libxml2 $(pick wayland wayland))
+makedepends=(
+  cmake
+  docbook2x
+  docbook-xsl
+  gperf
+  man-db
+  git
+  catch2
+  python-yaml
+  python-jinja
+  xorgproto
+  libx11
+)
+provides=(conky)
+conflicts=(conky)
+source=("conky-$pkgver.tar.gz::https://github.com/brndnmtthws/conky/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('9959fde719d3d4340ab973aadbeb97a03e9f6bf4f928be0de69cfb02871d522e')
+
+prepare() {
+  cd "conky-$pkgver"
+  rm -r tests/catch2
+  ln -s /usr/include/catch2 tests
+}
+
+build() {
+  cd "conky-$pkgver"
+  cmake -B build -D CMAKE_BUILD_TYPE=Release -D BUILD_EXTRAS=ON -D BUILD_HDDTEMP=OFF -D \
+    BUILD_PORT_MONITORS=OFF -D $(pick x11 BUILD_X11=ON BUILD_X11=OFF) -D $(pick wayland BUILD_WAYLAND=ON BUILD_WAYLAND=OFF) -D BUILD_XDAMAGE=OFF -D \
+    BUILD_XFT=OFF -D BUILD_WLAN=ON -D CMAKE_INSTALL_PREFIX=/usr -Wno-dev -S .
+  make -C build
+}
+
+package() {
+  cd "conky-$pkgver"
+  make -C build DESTDIR="$pkgdir" install
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/conky-cli/LICENSE"
+  install -Dm644 build/extras/vim/syntax/conkyrc.vim -t "$pkgdir/usr/share/vim/vimfiles/syntax"
+  install -Dm644 extras/vim/ftdetect/conkyrc.vim -t "$pkgdir/usr/share/vim/vimfiles/ftdetect"
+}

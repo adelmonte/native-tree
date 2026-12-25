@@ -1,0 +1,56 @@
+# Maintainer: adelmonte
+
+pkgname=binwalk
+pkgver=3.1.0
+pkgrel=1
+pkgdesc="Tool for searching a given binary image for embedded files"
+arch=(x86_64)
+url="https://github.com/ReFirmLabs/binwalk"
+license=(MIT)
+depends=(bzip2 gcc-libs freetype2 fontconfig xz)
+makedepends=(rust)
+optdepends=(
+  'python-opengl: binviz module support'
+  'python-capstone: disassembly support'
+  'python-matplotlib: entropy plotting'
+  'python-pyqtgraph: entropy plotting'
+  'python-numpy: entropy module'
+  'python-numba: entropy module'
+  'python-gnupg: pgp plugin'
+  'arj: ARJ decompression support'
+  'cabextract: CAB archive support'
+  'cpio: CPIO archive support'
+  'gzip: GZIP decompression support'
+  'mtd-utils: JFFS filesystem support'
+  'p7zip: ZIP, LZMA and ISO decompression support'
+  'squashfs-tools: squashfs support'
+  'tar: TAR archive support'
+  'unrar: RAR decompression support'
+  'lhasa: LHA support'
+  'sleuthkit: forensic analysis support'
+)
+source=("https://github.com/ReFirmLabs/binwalk/archive/v$pkgver/binwalk-$pkgver.tar.gz")
+b2sums=('021384121d961775172c282775ed78a783e2eaba1a0c2a7eb4f98e2fc6fcfaa9e11ef419aba9fa2eb8f350eba327e31cc8adc31b92ef48b6134c9ecab1a3a396')
+
+prepare() {
+  cd binwalk-$pkgver
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd binwalk-$pkgver
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd binwalk-$pkgver
+  cargo test --locked --offline
+}
+
+package() {
+  cd binwalk-$pkgver
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 images/binwalk.png "$pkgdir"/usr/share/pixmaps/binwalk.png
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

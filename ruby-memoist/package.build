@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-memoist
+pkgver=0.16.2
+pkgrel=1
+pkgdesc="ActiveSupport::Memoizable with a few enhancements"
+arch=(any)
+url="https://github.com/matthewrudy/memoist"
+license=(MIT)
+depends=(ruby)
+makedepends=(ruby-rdoc)
+options=('!emptydirs')
+source=("https://github.com/matthewrudy/memoist/archive/v$pkgver/memoist-$pkgver.tar.gz")
+sha256sums=('6fd211fccd2cc4a37f519d36e4da708ab23c9bc3140d11ff5ce37bbc1e74b76f')
+
+build() {
+  cd memoist-$pkgver
+  gem build memoist.gemspec
+}
+
+package() {
+  cd memoist-$pkgver
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir"/usr/bin ./*.gem
+  rm "$pkgdir$gems/cache/"*.gem
+  install -Dm644 LICENSE.md -t "$pkgdir/usr/share/licenses/$pkgname"
+}

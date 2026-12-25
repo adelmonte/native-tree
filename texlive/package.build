@@ -1,0 +1,111 @@
+# Maintainer: adelmonte
+
+pkgname=texlive
+pkgver=2026
+pkgrel=1
+_date=20260301
+pkgdesc="TeX Live's packages, fonts and scripts, all collections in one: LaTeX, ConTeXt, XeTeX and LuaTeX"
+arch=(any)
+url="https://tug.org/texlive/"
+license=(GPL-2.0-or-later LPPL-1.3c)
+choices=('doc: the documentation of its packages, for texdoc')
+depends=(bash perl texlive-bin)
+optdepends=(
+  'biber: bibliographies with biblatex'
+  'dvisvgm: SVG from DVI'
+  'ed: texconfig'
+  'ghostscript: epstopdf, and PostScript in pictures'
+  'java-runtime: arara, texplate and pdfannotextractor'
+  'perl-file-homedir: latexindent'
+  'perl-tk: the windows of texdoctk'
+  'perl-yaml-tiny: latexindent'
+  'psutils: rearranging the pages that dvips makes'
+  'python: pythontex, dviasm and others'
+  'python-pygments: minted and pygmentex'
+)
+_collections=(basic bibtexextra binextra context fontsextra fontsrecommended fontutils formatsextra games humanities
+  langarabic langchinese langcjk langcyrillic langczechslovak langenglish langeuropean langfrench langgerman langgreek
+  langitalian langjapanese langkorean langother langpolish langportuguese langspanish latex latexextra
+  latexrecommended luatex mathscience metapost music pictures plaingeneric pstricks publishers xetex)
+provides=("${_collections[@]/#/texlive-}" texlive-core texlive-science texlive-langextra texlive-meta git-latexdiff)
+conflicts=(git-latexdiff)
+install=texlive.install
+options=('!strip')
+source=("https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/$pkgver/texlive-$_date-"{texmf,extra}.tar.xz
+        scripts-targets.lst
+        texlive-files.toml
+        texlive-formats.toml
+        texlive-formats
+        texlive-fonts.conf)
+sha512sums=('0b8f87622e4b9e31d4bd8c7720376aa9685e5ee299c896e3e1660459546a31e11508946f2c40a71671944c8b467483e5d4d859ff17698d239c7d5aced65d4a6b'
+            'bde992edb7cbaa119c79bfc73697203dfb6bb7d04488d8e50085c06ebbe241f9ef3d161afb996a814c3d1e35bc2cbfe6a957beb5dfcdcfcc7e0cc827b32c5fc3'
+            '0c077c41953d601bca67eb772ff29732cf8e45fe20ee07dc089c9cc3eeaeb92ecdaacb5a2b1759fc70079ef879354a8aeecfa39ae8a3ad020cbc14154d4d01a6'
+            'ed9c9517144131cc6a44204fdf78fb22dac4dcbb95510f96d072bb87f00504013d2ed8298f9322f2f006dd21cbed6f548b874164adc69eb531775c7e50d56c17'
+            '68ead9cc22534d829e7775d5af073a27359db8731b7f35a8eddff622ac6aac7a42aee8f479f1364d7d0b1b3f34b8ed315f15387db5610b20fb65f1a6111127a6'
+            '5f2cf68932973fb3d77456c80f630ec472609874cbc05ef3d8257022226efcac8b6608417f898c1738b7d8ff121f74695ad33a08b126465aac24a9e28837a528'
+            '2526e534836c6794091b815a0f3ed3512c0fe6bc64dd73b6f64f4044593547cf5ccf39765302aedee4acef767451f21518ec4722b2f1446f31a3b6674c91018a')
+
+prepare() {
+  # The folders of a system install in place of those of TeX Live's own installer.
+  local set cnf=texlive-$_date-texmf/texmf-dist/web2c/texmf.cnf
+  for set in \
+    'TEXMFROOT = $SELFAUTODIR/share' \
+    'TEXMFLOCAL = /usr/local/share/texmf;/usr/share/texmf' \
+    'TEXMFSYSVAR = /var/lib/texmf' \
+    'TEXMFSYSCONFIG = /etc/texmf' \
+    'TEXMFVAR = ~/.texlive/texmf-var' \
+    'TEXMFCONFIG = ~/.texlive/texmf-config' \
+    'OSFONTDIR = /usr/share/fonts' \
+    'MIMELIBDIR = /etc' \
+    'MAILCAPLIBDIR = /etc'
+  do
+    grep -q "^${set%% *} = " $cnf
+    sed -i "s|^${set%% *} = .*|$set|" $cnf
+  done
+}
+
+package() {
+  cd texlive-$_date-texmf
+  install -d "$pkgdir"/usr/{bin,share/{man,texmf}} "$pkgdir"/{etc,var/lib}/texmf
+  cp -a --no-preserve=ownership texmf-dist "$pkgdir/usr/share/"
+  local dist="$pkgdir/usr/share/texmf-dist"
+  rm -rf "$dist/source"
+
+  # Manual pages where man looks, without those of packages of their own.
+  mv "$dist/doc/man/"man[0-9]* "$pkgdir/usr/share/man/"
+  mv "$dist/doc/info" "$pkgdir/usr/share/"
+  rm -rf "$dist/doc/man"
+  rm -f "$pkgdir/usr/share/info/"{dir,asy-faq.info,asymptote.info}
+  rm -f "$pkgdir/usr/share/man/man1/"{asy,dvisvgm,epsffit,extractres,includeres,psbook,psjoin,psnup,psresize,psselect,pstops,psutils,t1ascii,t1asm,t1binary,t1disasm,t1mac,t1unmac}.1
+  rm -f "$pkgdir/usr/share/man/"man*/{Makefile,*.pdf}
+  if with doc; then
+    install -d "$pkgdir/usr/share/doc"
+    mv "$dist/doc" "$pkgdir/usr/share/doc/texlive"
+    ln -s ../doc/texlive "$dist/doc"
+  else
+    rm -rf "$dist/doc"
+  fi
+
+  # The scripts as commands, as linked_scripts in TeX Live's source links them.
+  local script name
+  while read -r script name; do
+    if [[ $script == texmf-dist/* ]]; then
+      [[ -f $pkgdir/usr/share/$script ]] || continue
+      chmod 755 "$pkgdir/usr/share/$script"
+      ln -s "../share/$script" "$pkgdir/usr/bin/$name"
+    elif [[ -L $pkgdir/usr/bin/$script ]]; then
+      ln -s "$script" "$pkgdir/usr/bin/$name"
+    fi
+  done < "$srcdir/scripts-targets.lst"
+
+  # The Perl modules of fmtutil and updmap, and the list of packages for texdoc.
+  install -Dm644 "$srcdir/texlive-$_date-extra/tlpkg/TeXLive/"* -t "$pkgdir/usr/share/tlpkg/TeXLive/"
+  install -Dm644 "$srcdir/texlive-$_date-extra/tlpkg/texlive.tlpdb" -t "$pkgdir/usr/share/tlpkg/"
+  install -Dm644 "$srcdir/texlive-$_date-extra/"LICENSE.* -t "$pkgdir/usr/share/licenses/$pkgname/"
+
+  cd "$srcdir"
+  install -Dm644 texlive-fonts.conf "$pkgdir/usr/share/fontconfig/conf.avail/09-texlive-fonts.conf"
+  install -Dm644 texlive-files.toml "$pkgdir/usr/share/native/hooks/70-texlive-files.toml"
+  install -Dm644 texlive-formats.toml "$pkgdir/usr/share/native/hooks/71-texlive-formats.toml"
+  install -Dm755 texlive-formats -t "$pkgdir/usr/share/native/scripts/"
+}

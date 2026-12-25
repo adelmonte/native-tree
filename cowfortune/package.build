@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=cowfortune
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="Configurable fortune cookie proclaiming cow (and a few other creatures)"
+arch=(any)
+url="https://github.com/anthraxx/cowfortune"
+license=(MIT)
+depends=(cowsay fortune-mod)
+optdepends=('lolcat: rainbow coloring support')
+backup=(etc/cowfortune/config etc/cowfortune/whitelist etc/cowfortune/blacklist)
+source=("cowfortune-$pkgver.tar.gz::https://github.com/anthraxx/cowfortune/archive/$pkgver.tar.gz")
+sha512sums=('42ab237ab571bc758e678fc66d1c4eb9694807e5886ee23056ccd738805a31c1de2c07c35466e4cc6c8cf4d7fcdd94289ddf207e5de374ccd60e37161d72469b')
+
+build() {
+  cd cowfortune-$pkgver
+  make PREFIX=/usr
+}
+
+package() {
+  cd cowfortune-$pkgver
+  make PREFIX=/usr DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

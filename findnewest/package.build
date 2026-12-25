@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=findnewest
+pkgver=0.3
+pkgrel=1
+pkgdesc="Recursively find newest file in a hierarchy and print its timestamp"
+arch=(x86_64)
+url="https://github.com/0-wiz-0/findnewest"
+license=(BSD)
+depends=(glibc)
+source=("findnewest-$pkgver.tar.gz::https://github.com/0-wiz-0/findnewest/archive/findnewest-$pkgver.tar.gz")
+sha512sums=('57a1dabe02ba6fe7fa89381fe2beba6c0ee7b7cbdf01898f155e3876f12ffabaa7b1e04356b0aa4edb72c9950f24b37fe259e9b93451f1e234e87ef5bc67ec3c')
+
+build() {
+  cd findnewest-findnewest-$pkgver
+  autoreconf -fi
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd findnewest-findnewest-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

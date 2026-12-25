@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=python-fava-dashboards
+pkgver=2.1.0
+pkgrel=1
+pkgdesc="Custom Dashboards for Beancount in Fava"
+arch=(any)
+url="https://github.com/andreasgerstmayr/fava-dashboards"
+license=(MIT)
+depends=(python beanquery fava python-flask python-pyyaml)
+makedepends=(python-hatchling python-hatch-vcs git python-build python-installer)
+source=("git+https://github.com/andreasgerstmayr/fava-dashboards.git#commit=666778144eace5227c48d7c9119e5314b290dc53")
+sha256sums=('SKIP')
+
+build() {
+  cd fava-dashboards
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd fava-dashboards
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

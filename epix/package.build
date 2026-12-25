@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=epix
+pkgver=1.2.22
+pkgrel=1
+pkgdesc="ePiX - Utilities for creating mathematically accurate figures"
+arch=(x86_64)
+url="http://mathcs.holycross.edu/~ahwang/epix/ePiX.html"
+license=(GPL)
+depends=(ghostscript texlive-latexextra texlive-pictures texlive-pstricks)
+source=("http://mathcs.holycross.edu/~ahwang/epix/epix-$pkgver.tar.gz")
+sha256sums=('c314b47110cd3ff081e80f60ac4834c0291da94ddfac805ea20036871f4d488f')
+
+build() {
+  cd "epix-$pkgver"
+  ./configure --prefix=/usr
+  make
+}
+
+check() {
+  cd "epix-$pkgver"
+  make -k check
+}
+
+package() {
+  cd "epix-$pkgver"
+  make DESTDIR="$pkgdir/" install
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/epix/LICENSE"
+}

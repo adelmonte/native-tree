@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=jjui
+pkgver=0.10.14
+pkgrel=1
+pkgdesc="TUI designed for interacting with the Jujutsu version control system"
+arch=(x86_64)
+url="https://github.com/idursun/jjui"
+license=(MIT)
+depends=(glibc jujutsu)
+makedepends=(go)
+source=("https://github.com/idursun/jjui/archive/v$pkgver/jjui-$pkgver.tar.gz")
+sha256sums=('d0bcace1a7ace6c4690bcb314ddee37d0612192ef658d8ec30bd4f826d98f170')
+
+prepare() {
+  cd "jjui-$pkgver"
+  mkdir -p dist
+  go mod download
+}
+
+build() {
+  cd "jjui-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  go build -v -trimpath -buildmode=pie -mod=readonly -modcacherw -ldflags \
+    "-linkmode external -extldflags \"$LDFLAGS\"" -o dist ./cmd/jjui
+}
+
+package() {
+  cd "jjui-$pkgver"
+  install -Dm755 dist/jjui -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/jjui/"
+}

@@ -6,24 +6,24 @@ pkgrel=1
 pkgdesc="Repeat a command until the command succeeds."
 arch=(x86_64)
 url="https://github.com/minfrin/retry"
-license=(Apache-2.0)
-depends=(glibc)
-makedepends=(git)
-source=("git+https://github.com/minfrin/retry.git#commit=934748a2a48784143b4e30f1cd328eba691de053")
-sha256sums=('SKIP')
+license=("Apache-2.0")
+depends=('glibc')
+source=("https://github.com/minfrin/retry/releases/download/retry-$pkgver/retry-$pkgver.tar.gz")
+sha256sums=('9f845eaae8b25368266a831fe96e5cc23ae51bd1f55f2f29b394d574169295b7')
 
 build() {
-  cd $pkgname
+  cd retry-$pkgver
   autoreconf -fi
-  ./configure \
-    --prefix=/usr \
-    --sysconfdir=/etc \
-    --localstatedir=/var
+  ./configure --prefix=/usr
   make
 }
 
+check() {
+  cd retry-$pkgver
+  ./retry --version
+}
+
 package() {
-  cd $pkgname
+  cd retry-$pkgver
   make DESTDIR="$pkgdir" install
-  install -Dm644 COPYING LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
 }

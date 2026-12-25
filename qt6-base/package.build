@@ -3,15 +3,20 @@
 pkgbase=qt6-base
 pkgname=('qt6-base' 'qt6-xcb')
 pkgver=6.12.1
-pkgrel=5
+pkgrel=6
 pkgdesc='A cross-platform application and UI framework'
 arch=('x86_64')
 url='https://www.qt.io'
 license=('GPL-3.0-only' 'LGPL-3.0-only' 'Qt-GPL-exception-1.0')
-choices=('systemd: report to systemd and its log')
+choices=('systemd: report to systemd and its log'
+         'cups: print through CUPS'
+         'gtk: the colours and file window of GTK programs'
+         'mysql: MariaDB and MySQL databases'
+         'postgres: PostgreSQL databases')
 depends=('brotli' 'dbus' 'fontconfig' 'freetype2' 'glib2' 'glibc' 'harfbuzz' 'icu' 'libdrm' 'libgcc' 'libgl' 'libglvnd-glx'
          'libinput' 'libjpeg-turbo' 'libpng' 'libstdc++' 'liburing' 'libxkbcommon' 'mesa' 'openssl' 'pcre2'
-         'shared-mime-info' 'sqlite' 'wayland' 'zlib' 'zstd' $(pick systemd systemd-libs))
+         'shared-mime-info' 'sqlite' 'wayland' 'zlib' 'zstd' $(pick systemd systemd-libs)
+         $(pick cups libcups) $(pick gtk gtk3) $(pick mysql mariadb-libs) $(pick postgres postgresql-libs))
 makedepends=('cmake' 'ninja' 'vulkan-headers' 'wayland-protocols'
              'libx11' 'libxcb' 'libxkbcommon-x11' 'xcb-util-cursor' 'xcb-util-image' 'xcb-util-keysyms'
              'xcb-util-renderutil' 'xcb-util-wm')
@@ -37,14 +42,14 @@ build() {
     -DFEATURE_xcb=ON \
     -DFEATURE_xlib=ON \
     -DFEATURE_sessionmanager=OFF \
-    -DFEATURE_cups=OFF \
+    $(pick cups -DFEATURE_cups=ON -DFEATURE_cups=OFF) \
     -DFEATURE_libproxy=OFF \
     -DFEATURE_tslib=OFF \
     -DFEATURE_mtdev=OFF \
     $(pick systemd -DFEATURE_journald=ON -DFEATURE_journald=OFF) \
-    -DFEATURE_gtk3=OFF \
-    -DFEATURE_sql_mysql=OFF \
-    -DFEATURE_sql_psql=OFF \
+    $(pick gtk -DFEATURE_gtk3=ON -DFEATURE_gtk3=OFF) \
+    $(pick mysql -DFEATURE_sql_mysql=ON -DFEATURE_sql_mysql=OFF) \
+    $(pick postgres -DFEATURE_sql_psql=ON -DFEATURE_sql_psql=OFF) \
     -DFEATURE_sql_odbc=OFF \
     -DFEATURE_sql_ibase=OFF \
     -DFEATURE_system_doubleconversion=OFF \

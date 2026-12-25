@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=mygnuhealth
+pkgver=2.2.1
+pkgrel=1
+pkgdesc="The GNU Health Personal Health Record (PHR)"
+arch=(any)
+url="https://www.gnuhealth.org"
+license=(GPL3)
+depends=(
+  python
+  python-requests
+  python-bcrypt
+  python-kivy
+  python-pygal
+  python-tinydb
+  python-bleak
+  python-dateutil
+)
+makedepends=(python-build python-installer python-setuptools)
+source=("https://files.pythonhosted.org/packages/source/m/mygnuhealth/mygnuhealth-$pkgver.tar.gz")
+sha256sums=('69027a34c3a4659928b9d617bdb007de6cec9eced768d524c9a854061f496869')
+
+build() {
+  cd "mygnuhealth-$pkgver"
+  python -m build --wheel --no-isolation
+  chmod 444 build/lib/mygnuhealth/data/variants.db
+}
+
+package() {
+  cd "mygnuhealth-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

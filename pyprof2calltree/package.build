@@ -4,21 +4,26 @@ pkgname=pyprof2calltree
 pkgver=1.4.5
 pkgrel=1
 pkgdesc="Help visualize profiling data from cProfile with kcachegrind"
-arch=(any)
 url="https://github.com/pwaller/pyprof2calltree"
-license=(MIT)
-depends=(python)
-makedepends=(python-setuptools python-build python-installer python-wheel)
-source=("https://files.pythonhosted.org/packages/source/p/pyprof2calltree/pyprof2calltree-$pkgver.tar.gz")
-sha256sums=('a635672ff31677486350b2be9a823ef92f740e6354a6aeda8fa4a8a3768e8f2f')
+arch=(any)
+license=('MIT')
+depends=('python')
+makedepends=('python-setuptools' 'python-build' 'python-installer' 'python-wheel')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha512sums=('2fcda74ae67dc3a8abb5dc153864ef59f96cc62b1c9359d02be12e83966c17738f5aa4a3d1c6e2ff81614dc963fc4b2faf375bbbb1ad15650a6817e493cdde39')
 
 build() {
-  cd pyprof2calltree-$pkgver
-  python -m build --wheel --no-isolation --skip-dependency-check
+  cd $pkgname-$pkgver
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd $pkgname-$pkgver
+  python -m unittest discover
 }
 
 package() {
-  cd pyprof2calltree-$pkgver
+  cd $pkgname-$pkgver
   python -m installer --destdir="$pkgdir" dist/*.whl
-  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+  install -D -m644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname/
 }

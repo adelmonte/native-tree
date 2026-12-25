@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+# Written without the patches others build it with: a build that fails may want one.
+
+pkgname=fuseiso
+pkgver=20070708
+pkgrel=1
+pkgdesc="FUSE module to mount ISO filesystem images"
+arch=(x86_64)
+url="https://sourceforge.net/projects/fuseiso/"
+license=(GPL)
+depends=(fuse2 glib2 zlib)
+makedepends=(pkgconfig)
+source=("https://ubiz.ru/dm/fuseiso-$pkgver.tar.bz2")
+sha256sums=('8b242e077d66cd20900c59c905ff90b4c934b0613dd5a20facb0b1260ac5fd88')
+
+build() {
+  cd fuseiso-$pkgver
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd fuseiso-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}

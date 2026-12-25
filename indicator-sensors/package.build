@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=indicator-sensors
+pkgver=1.4
+pkgrel=1
+pkgdesc="Hardware sensor monitor AppIndicator (temperatures, fan speeds, voltages, ...)"
+arch=(x86_64)
+url="https://github.com/alexmurray/indicator-sensors"
+license=(GPL-3.0-or-later)
+depends=(
+  ayatana-ido
+  dconf
+  gobject-introspection
+  libappindicator-gtk3
+  libatasmart
+  libayatana-appindicator
+  libayatana-indicator
+  libnotify
+  libpeas
+  lm_sensors
+  udisks2
+)
+makedepends=(glib2-devel gnome-common intltool)
+optdepends=('libxnvctrl: NVIDIA GPU support')
+source=("indicator-sensors-$pkgver.tar.gz::https://github.com/alexmurray/indicator-sensors/archive/$pkgver.tar.gz")
+sha256sums=('72bad13c56f56f27babcb354441fe9fed8ab10589d718889e7521c76a93007f8')
+
+build() {
+  cd "indicator-sensors-$pkgver"
+  mkdir -p m4
+  autoreconf -fi -I /usr/share/gettext/m4
+  ./configure --disable-schemas-compile --prefix=/usr
+  make
+}
+
+package() {
+  cd "indicator-sensors-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

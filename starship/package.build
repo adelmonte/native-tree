@@ -1,0 +1,55 @@
+# Maintainer: adelmonte
+
+pkgname=starship
+pkgdesc='The cross-shell prompt for astronauts'
+pkgver=1.28.1
+pkgrel=1
+arch=(x86_64)
+url=https://starship.rs/
+_url="https://github.com/$pkgname/$pkgname"
+license=(ISC)
+depends=(glibc # libc.so libm.so
+         libgcc libgcc_s.so)
+makedepends=(cmake
+             git
+             rust)
+checkdepends=(python)
+optdepends=('ttf-font-nerd: Nerd Font Symbols preset')
+source=("git+$_url.git#tag=v$pkgver")
+sha256sums=('e1a14e3cc0720e49c0e821feb1dd116de4f4525cfd66c23e2a5f8b087120c90e')
+
+prepare() {
+  cargo fetch \
+    --locked \
+    --target host-tuple \
+    --manifest-path starship/Cargo.toml
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  CFLAGS+=" -ffat-lto-objects"
+  cargo build \
+    --release \
+    --frozen \
+    --manifest-path starship/Cargo.toml
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cargo test \
+    --frozen \
+    --manifest-path starship/Cargo.toml
+}
+
+package() {
+  export CARGO_TARGET_DIR=target
+  install -Dm 755 target/release/starship -t "${pkgdir}"/usr/bin/
+  install -Dm 644 starship/LICENSE -t "${pkgdir}"/usr/share/licenses/starship/
+  install -dm 755 "${pkgdir}"/usr/share/{bash-completion/completions,elvish/lib,fish/vendor_completions.d,zsh/site-functions}/
+  ./target/release/starship completions bash > "${pkgdir}"/usr/share/bash-completion/completions/starship
+  ./target/release/starship completions elvish > "${pkgdir}"/usr/share/elvish/lib/starship.elv
+  ./target/release/starship completions fish > "${pkgdir}"/usr/share/fish/vendor_completions.d/starship.fish
+  ./target/release/starship completions zsh > "${pkgdir}"/usr/share/zsh/site-functions/_starship
+}
+
+# vim: ts=2 sw=2 et:

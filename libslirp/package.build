@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=libslirp
+pkgver=4.9.8
+pkgrel=1
+pkgdesc='General purpose TCP-IP emulator'
+arch=(x86_64)
+url='https://gitlab.freedesktop.org/slirp/libslirp'
+license=(BSD MIT)
+depends=(glib2)
+makedepends=(meson)
+provides=('libslirp.so')
+source=("${url}/-/archive/v${pkgver}/libslirp-v${pkgver}.tar.gz")
+sha512sums=('f722c89cefa08be34884bce0339f1016c3ee5d7ae49e1a14a3510441bd8515e02b3d906d6c0703a8103bd619a75132d025153c1a6ecb88cc1591ba51e334a1aa')
+b2sums=('eae15a7a16490db7b4cc14dff923354463a90ff96f2610d97ec227505a7a68bfe4b6120eb0cba188f95a89f096c85f012893b5f1a51b283bf68287ce52be21c5')
+
+build() {
+  buildbot-meson "$pkgname-v${pkgver}" build
+  ninja -C build
+}
+
+package() {
+  DESTDIR="$pkgdir" meson install -C build
+  install -vDm 644 "$pkgname-v${pkgver}"/COPYRIGHT "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

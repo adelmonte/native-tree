@@ -1,0 +1,57 @@
+# Maintainer: adelmonte
+
+pkgname=rustnet
+pkgver=1.8.0
+pkgrel=1
+pkgdesc="Real-time network monitoring TUI with process identification via eBPF and deep packet inspection"
+arch=(x86_64)
+url="https://github.com/domcyrus/rustnet"
+license=('Apache-2.0')
+depends=('glibc' 'libelf' 'libgcc' 'libpcap' 'zlib')
+makedepends=('cargo' 'clang' 'libbpf')
+options=("!lto")
+source=("${pkgname}-${pkgver}.tar.gz::${url}/archive/v${pkgver}.tar.gz"
+        'rustnet-setcap.toml')
+sha256sums=('86f4566f02f9266a33c24ed667d15f6f645a810d670f44fe59c113d98d9edd9e'
+            '51aaace340c91b038d7b0106875be1abc473884dae7e8c9f1d63a8294dc98504')
+
+prepare() {
+    cd "$srcdir/$pkgname-$pkgver"
+
+    cargo fetch --locked --target host-tuple
+}
+
+build() {
+    cd "$srcdir/$pkgname-$pkgver"
+
+    export RUSTNET_ASSET_DIR="$srcdir/$pkgname-$pkgver/assets"
+
+    export CARGO_PROFILE_RELEASE_LTO=true
+    export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
+    cargo build --frozen --release --all-features
+}
+
+check() {
+    export RUSTNET_ASSET_DIR="$srcdir/$pkgname-$pkgver/assets"
+    export CARGO_PROFILE_RELEASE_LTO=true
+    export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
+    cd "$srcdir/$pkgname-$pkgver"
+
+    cargo test --frozen --all-features
+}
+
+package() {
+    cd "$srcdir/$pkgname-$pkgver"
+
+    install -Dm0755 -t "$pkgdir/usr/bin/" "target/release/$pkgname"
+    install -Dm644 -t "$pkgdir/usr/share/$pkgname/hooks/" "$srcdir/rustnet-setcap.toml"
+
+    install -Dm644 "assets/rustnet.1" -t "$pkgdir/usr/share/man/man1"
+
+    install -Dm644 "assets/rustnet.bash" "$pkgdir/usr/share/bash-completion/completions/rustnet"
+    install -Dm644 "assets/_rustnet" -t "$pkgdir/usr/share/zsh/site-functions"
+    install -Dm644 "assets/rustnet.fish" -t "$pkgdir/usr/share/fish/vendor_completions.d"
+    install -Dm644 "assets/rustnet.elv" -t "$pkgdir/usr/share/elvish/lib"
+}
+
+# vim: ts=2 sw=2 et:

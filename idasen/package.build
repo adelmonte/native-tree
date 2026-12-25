@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=idasen
+pkgver=0.11.0
+pkgrel=1
+pkgdesc="Python API and CLI for the IKEA IDÅSEN standing desk."
+arch=(any)
+url="https://github.com/newAM/idasen"
+license=(MIT)
+depends=(python python-pyaml python-bleak python-voluptuous)
+makedepends=(python-build python-installer python-poetry)
+source=("idasen-$pkgver.tar.gz::https://github.com/newAM/idasen/archive/v$pkgver.tar.gz")
+sha512sums=('3a9971ff1e093fd7dc4dedbe1841a72c17139761c03482d4729a824e58683ed3ced4f7a92e349f81c431d87343b80d76dff3c62d3feaa2fbb81b6e9048830358')
+
+build() {
+  cd "idasen-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "idasen-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/idasen/LICENSE"
+}

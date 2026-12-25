@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=python-gitingest
+pkgver=0.3.1
+pkgrel=1
+pkgdesc="Replace 'hub' with 'ingest' in any github url to get a prompt-friendly extract of a codebase"
+arch=(any)
+url="https://github.com/coderamp-labs/gitingest"
+license=(MIT)
+depends=(
+  python
+  python-boto3
+  python-click
+  python-fastapi
+  python-httpx
+  python-loguru
+  python-pathspec
+  python-prometheus_client
+  python-pydantic
+  python-dotenv
+  python-sentry_sdk
+  python-slowapi
+  python-starlette
+  python-tiktoken
+  python-tomli
+  uvicorn
+)
+makedepends=(python-setuptools git python-build python-installer)
+source=("git+https://github.com/coderamp-labs/gitingest.git#commit=45b068bd5e650ac99f99b26f0767c825f8c5ce95")
+sha256sums=('SKIP')
+
+build() {
+  cd gitingest
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd gitingest
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=rpgp
+_name="${pkgname}ie"
+pkgver=0.13.1
+pkgrel=1
+pkgdesc="An experimental OpenPGP CLI tool"
+arch=(x86_64)
+url="https://codeberg.org/heiko/rpgpie"
+license=('Apache-2.0 OR MIT')
+depends=(
+  glibc
+  libgcc
+)
+makedepends=(rust)
+source=($pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz)
+sha512sums=('156159a4552e07b333fc64781e6eae59e4912653984c29dd691c0e132b8bbfdcf88e9f8d51a43f52bf1bbbfa36932d2461fa545f721b0bdeb869ca25e97f5185')
+b2sums=('5f1a6d51099fbbd0389829b2fdbfbbc91fa9ae66d72719e4e597c2d85572ceacde112f7743b263a560c1129e11248620b4f49a899c61f1c9388f01bf4e5a75bd')
+
+prepare() {
+  cd $_name
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+
+  cd $_name
+  cargo build --frozen --release --features=cli
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd $_name
+  cargo test --frozen --features=cli
+}
+
+package() {
+  install -vDm 755 $_name/target/release/$pkgname -t "$pkgdir/usr/bin/"
+  install -vDm 644 $_name/LICENSES/*.txt -t "$pkgdir/usr/share/licenses/$pkgname/"
+  install -vDm 644 $_name/README.md -t "$pkgdir/usr/share/doc/$pkgname/"
+}
