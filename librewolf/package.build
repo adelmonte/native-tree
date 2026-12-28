@@ -2,7 +2,7 @@
 
 pkgname=librewolf
 # The pkgver should always ends with a trailing ".0" for "round" release, so "155.0_1" should instead be "155.0.0_1" for instance
-# Otherwise, we will face version comparison issues: "warning: librewolf: local (154.0_2-1) is newer than extra-testing (154.0.1_2-1)"
+# Otherwise 154.0_2 would count as newer than 154.0.1_2.
 # We therefore "re-compute" the pkgver to match the actual upstream version scheme in the custom _pkgver variable, see README.md for more details
 pkgver=162.0.1_1
 # Extract the first part of the pkgver, this represents the Firefox release this LibreWolf release is based on
@@ -58,7 +58,6 @@ makedepends=(
   cbindgen
   clang
   diffutils
-  firefox-pgo-data
   git
   imake
   jack
@@ -118,11 +117,6 @@ prepare() {
     patch -Np1 < "../$src"
   done
 
-  # Fix up PGO profile paths
-  llvm-profdata merge --text -o merged.proftext /usr/lib/pgo-data/firefox/merged.profdata
-  sed -i "s|^/build/firefox/src/firefox/|/build/librewolf/src/librewolf-$_pkgver/|" merged.proftext
-  llvm-profdata merge -o merged.profdata merged.proftext
-
   cat >>./mozconfig <<END
 mk_add_options MOZ_OBJDIR=${PWD@Q}/obj
 
@@ -154,11 +148,7 @@ ac_add_options --enable-jack
 ac_add_options --enable-pulseaudio
 ac_add_options --disable-updater
 
-# PGO
 ac_add_options --enable-lto=cross
-ac_add_options --enable-profile-use=cross
-ac_add_options --with-pgo-profile-path=${PWD@Q}/merged.profdata
-ac_add_options --with-pgo-jarlog=/usr/lib/pgo-data/firefox/jarlog
 END
 
   # reduce chance of builds failung during linking due to running out of memory

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=libserialport
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="Serial ports through one small library, on any system"
+arch=(x86_64)
+url="https://sigrok.org/wiki/Libserialport"
+license=(LGPL-3.0-or-later)
+depends=(glibc)
+makedepends=(git)
+source=("git+git://sigrok.org/libserialport#tag=libserialport-$pkgver")
+sha512sums=('26dacebf4b2adc015de0cdbbbe6c7a8bb1d631b0543eb5c5cb67e70b72d4c5fcf0732177851a6a169a677f81d83fcd14c01a6c0640df283b9e72b051d59d1b7a')
+
+prepare() {
+  cd $pkgname
+  ./autogen.sh
+}
+
+build() {
+  cd $pkgname
+  ./configure --prefix=/usr --disable-static
+  make
+}
+
+check() {
+  make -C $pkgname check
+}
+
+package() {
+  make -C $pkgname DESTDIR="$pkgdir" install
+}

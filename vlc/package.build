@@ -64,7 +64,6 @@ makedepends=(
   libgcc
   libglvnd
   libgme
-  libgoom2
   libjpeg-turbo
   libkate
   libmad
@@ -200,7 +199,7 @@ build() {
     --enable-fribidi
     --enable-gnutls
     --enable-gme
-    --enable-goom
+    --disable-goom
     --enable-gst-decode
     --enable-harfbuzz
     --enable-jack
@@ -855,7 +854,7 @@ package_vlc() {
   rm -v "$pkgdir/usr/share/vlc/vlc.ico"
   find "$pkgdir/usr/share/icons/hicolor/" -type f ! -iname "vlc.png" -delete
 
-  # delete plugin registry, we will create it dynamically with an ALPM hook as part of the libvlc package
+  # delete the plugin registry, a hook in the libvlc package creates it
   rm -v "$pkgdir/usr/lib/vlc/plugins/plugins.dat"
 
   # delete leftover libtool stuff to properly empty plugin directories
@@ -878,9 +877,9 @@ package_libvlc() {
 
   mv -v $pkgname/* "$pkgdir"
 
-  # install ALPM hook to update the VLC plugin cache when /usr/lib/vlc/plugins/ is altered
+  # a hook to update the VLC plugin cache when /usr/lib/vlc/plugins/ is altered
   install -Dm 644 update-vlc-plugin-cache.toml -t "$pkgdir/usr/share/native/hooks/"
-  # create an empty plugin cache, so that the ALPM hook can write to it
+  # create an empty plugin cache, so that the hook can write to it
   install -vdm 755 "$pkgdir/usr/lib/vlc/plugins/"
   touch "$pkgdir/usr/lib/vlc/plugins/plugins.dat"
 }
@@ -1980,7 +1979,6 @@ package_vlc-plugins-visualization() {
     glibc
     libgcc
     libglvnd
-    libgoom2
     libstdc++
     libvlc libvlccore.so
     projectm

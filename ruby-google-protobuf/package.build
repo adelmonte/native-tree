@@ -1,0 +1,21 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-google-protobuf
+pkgver=4.37.1
+pkgrel=1
+pkgdesc="Protocol Buffers for Ruby"
+arch=(x86_64)
+url="https://github.com/protocolbuffers/protobuf"
+license=(BSD-3-Clause)
+depends=(glibc ruby ruby-bigdecimal ruby-rake)
+source=("https://rubygems.org/downloads/google-protobuf-$pkgver.gem")
+noextract=("google-protobuf-$pkgver.gem")
+sha256sums=('51d3eb0a10ca20ce61eb2eaafcf6a0c8c506e0ae6952dc81bf7ba9ff9532f48a')
+
+package() {
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir/usr/bin" google-protobuf-$pkgver.gem
+  rm -r "$pkgdir$gems/cache"
+  find "$pkgdir$gems" \( -name '*.o' -o -name mkmf.log -o -name gem_make.out \) -delete
+}

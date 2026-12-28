@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=tachyon
+pkgver=0.99.5
+pkgrel=1
+pkgdesc="Ray tracer that uses all the processor's cores"
+arch=(x86_64)
+url="http://jedi.ks.uiuc.edu/~johns/tachyon/"
+license=(BSD-3-Clause)
+depends=(glibc libjpeg-turbo libpng zlib)
+options=(staticlibs)
+source=("http://jedi.ks.uiuc.edu/~johns/tachyon/files/$pkgver/tachyon-$pkgver.tar.gz")
+sha256sums=('09203c102311149f5df5cc367409f96c725742666d19c24db5ba994d5a81a6f5')
+
+build() {
+  cd $pkgname/unix
+  make linux-64-thr \
+    USEJPEG=-DUSEJPEG JPEGINC= JPEGLIB=-ljpeg \
+    USEPNG=-DUSEPNG PNGINC= PNGLIB="-lpng -lz"
+}
+
+package() {
+  cd $pkgname
+  install -Dm755 compile/linux-64-thr/tachyon -t "$pkgdir/usr/bin/"
+  install -Dm644 compile/linux-64-thr/libtachyon.a -t "$pkgdir/usr/lib/"
+  install -Dm644 Copyright -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

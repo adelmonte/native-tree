@@ -1,0 +1,21 @@
+# Maintainer: adelmonte
+
+pkgname=ruby-rspec-expectations
+pkgver=3.13.5
+pkgrel=1
+pkgdesc="Says in RSpec's tests what the outcome should be"
+arch=(any)
+url="https://github.com/rspec/rspec"
+license=(MIT)
+depends=(ruby ruby-diff-lcs ruby-rspec-support)
+source=("https://rubygems.org/downloads/rspec-expectations-$pkgver.gem")
+noextract=("rspec-expectations-$pkgver.gem")
+sha256sums=('33a4d3a1d95060aea4c94e9f237030a8f9eae5615e9bd85718fe3a09e4b58836')
+
+package() {
+  local gems="$(gem env gemdir)"
+  gem install --local --ignore-dependencies --no-user-install --no-document \
+    -i "$pkgdir$gems" -n "$pkgdir/usr/bin" rspec-expectations-$pkgver.gem
+  rm "$pkgdir$gems/cache/"*.gem
+  install -Dm644 "$pkgdir$gems/gems/rspec-expectations-$pkgver/LICENSE.md" -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

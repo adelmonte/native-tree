@@ -1,0 +1,14 @@
+#!/bin/sh
+# rocm-supported-gfx [-e NAME,...]: the graphics processors to build for, with
+# semicolons between them, without those after -e. /etc/rocm-gfx names them.
+set -f
+skip=
+while getopts e: o; do
+  case $o in e) skip=",$OPTARG," ;; *) exit 2 ;; esac
+done
+out=
+for g in $(sed 's/#.*//' "${ROCM_GFX_FILE:-/etc/rocm-gfx}"); do
+  case $skip in *",$g,"*) continue ;; esac
+  out="$out${out:+;}$g"
+done
+echo "$out"

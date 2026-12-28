@@ -1,0 +1,53 @@
+# Maintainer: adelmonte
+
+pkgname=libgccjit
+pkgver=16.2.1+r23+gd564253eb6c8
+_commit=d564253eb6c859e266d3cae18e82fb4db9a88316
+pkgrel=1
+pkgdesc="GCC as a library that compiles code while a program runs"
+arch=(x86_64)
+url="https://gcc.gnu.org/wiki/JIT"
+license=('GPL-3.0-or-later WITH GCC-exception-3.1')
+depends=(binutils "gcc>=${pkgver%%+*}" glibc gmp libisl libmpc mpfr zlib zstd)
+makedepends=(git python)
+provides=(libgccjit.so)
+options=('!lto')
+source=("git+https://forge.sourceware.org/gcc/gcc#commit=$_commit")
+sha256sums=('c4def1816bc86f2bb981deb958a572ca63eb0ef784418f0414f1071a4efee44d')
+
+prepare() {
+  # 64-bit libraries are in /usr/lib
+  sed -i '/m64=/s/lib64/lib/' gcc/gcc/config/i386/t-linux64
+  mkdir -p build
+}
+
+build() {
+  cd build
+  CFLAGS=${CFLAGS/-Werror=format-security/}
+  CXXFLAGS=${CXXFLAGS/-Werror=format-security/}
+  ../gcc/configure \
+    --prefix=/usr \
+    --libdir=/usr/lib \
+    --libexecdir=/usr/lib \
+    --mandir=/usr/share/man \
+    --infodir=/usr/share/info \
+    --enable-languages=jit \
+    --enable-host-shared \
+    --enable-checking=release \
+    --enable-default-pie \
+    --enable-default-ssp \
+    --enable-lto \
+    --with-gcc-major-version-only \
+    --with-linker-hash-style=gnu \
+    --with-system-zlib \
+    --disable-bootstrap \
+    --disable-multilib \
+    --disable-werror
+  make all-gcc
+}
+
+package() {
+  make -C build/gcc DESTDIR="$pkgdir" jit.install-common jit.install-info
+  rm -f "$pkgdir/usr/share/info/dir"
+  install -Dm644 gcc/COPYING.RUNTIME -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

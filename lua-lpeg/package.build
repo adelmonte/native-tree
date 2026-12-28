@@ -1,0 +1,55 @@
+# Maintainer: adelmonte
+
+pkgbase=lua-lpeg
+pkgname=(lua-lpeg lua54-lpeg lua53-lpeg lua52-lpeg lua51-lpeg)
+pkgver=1.1.0
+pkgrel=1
+pkgdesc="Matches text by grammars, for Lua"
+arch=(x86_64)
+url="https://www.inf.puc-rio.br/~roberto/lpeg/"
+license=(MIT)
+makedepends=(lua lua51 lua52 lua53 lua54)
+source=("https://www.inf.puc-rio.br/~roberto/lpeg/lpeg-$pkgver.tar.gz")
+sha256sums=('4b155d67d2246c1ffa7ad7bc466c1ea899bbc40fef0257cc9c03cecbaed4352a')
+
+build() {
+  local v
+  for v in 5.1 5.2 5.3 5.4 5.5; do
+    cp -r lpeg-$pkgver lua-$v
+    gcc $CPPFLAGS $CFLAGS -fPIC -DNDEBUG $(pkg-config --cflags lua$v 2>/dev/null || pkg-config --cflags lua) \
+      -shared $LDFLAGS lua-$v/lp*.c -o lua-$v/lpeg.so
+  done
+}
+
+_package() {
+  pkgdesc+=" $1"
+  install -Dm755 lua-$1/lpeg.so -t "$pkgdir/usr/lib/lua/$1/"
+  install -Dm644 lua-$1/re.lua -t "$pkgdir/usr/share/lua/$1/"
+  # The licence is at the end of the manual.
+  install -Dm644 lua-$1/lpeg.html -t "$pkgdir/usr/share/licenses/$pkgname/"
+}
+
+package_lua-lpeg() {
+  depends=(glibc lua)
+  _package 5.5
+}
+
+package_lua54-lpeg() {
+  depends=(glibc lua54)
+  _package 5.4
+}
+
+package_lua53-lpeg() {
+  depends=(glibc lua53)
+  _package 5.3
+}
+
+package_lua52-lpeg() {
+  depends=(glibc lua52)
+  _package 5.2
+}
+
+package_lua51-lpeg() {
+  depends=(glibc lua51)
+  _package 5.1
+}

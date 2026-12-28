@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=peg
+pkgver=0.1.19
+pkgrel=1
+pkgdesc="Generators of recursive-descent parsers for C"
+arch=(x86_64)
+url="https://www.piumarta.com/software/peg/"
+license=(MIT)
+depends=(glibc)
+source=("https://www.piumarta.com/software/peg/peg-$pkgver.tar.gz")
+sha256sums=('0013dd83a6739778445a64bced3d74b9f50c07553f86ea43333ae5fab5c2bbb4')
+
+prepare() {
+  # package-build strips
+  sed -i '/^\tstrip /d' $pkgname-$pkgver/Makefile
+}
+
+build() {
+  make -C $pkgname-$pkgver
+}
+
+package() {
+  cd $pkgname-$pkgver
+  make ROOT="$pkgdir" PREFIX=/usr MANDIR="$pkgdir/usr/share/man/man1" install
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

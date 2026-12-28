@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=ispc
+pkgver=1.32.0
+pkgrel=1
+pkgdesc="Compiler for a C dialect that runs one program over many values at once on the CPU"
+arch=(x86_64)
+url="https://ispc.github.io/"
+license=(BSD-3-Clause)
+depends=(clang glibc libgcc libstdc++ llvm-libs onetbb)
+makedepends=(bison cmake flex git llvm m4 ninja python)
+options=(staticlibs)
+source=("git+https://github.com/ispc/ispc#tag=v$pkgver")
+sha256sums=('ade11012a8973b1c58e9f8175dcabde8cb5554c781f640abe87f1b7f8f441ff6')
+
+prepare() {
+  cd $pkgname
+  # Newer LLVM
+  git cherry-pick -n 63ac821ed7c5c10cdfc41effedc5ce357deac4ae \
+    db61d25379b4627f3c0f695412233012632b5729 \
+    32217788b98b6e8d532799d7b10792fb7c1c732c
+}
+
+build() {
+  cmake -S $pkgname -B build -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DISPC_STATIC_LINK=OFF \
+    -DISPC_INCLUDE_EXAMPLES=OFF \
+    -DISPC_INCLUDE_TESTS=OFF \
+    -DISPC_INCLUDE_BENCHMARKS=OFF \
+    -DISPC_CROSS=OFF \
+    -DARM_ENABLED=OFF \
+    -DXE_ENABLED=OFF \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 $pkgname/LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

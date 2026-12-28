@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=rhino
+pkgver=1.7.15
+pkgrel=1
+pkgdesc="JavaScript for programs written in Java"
+arch=(any)
+url="https://github.com/mozilla/rhino"
+license=(MPL-2.0)
+depends=(java-runtime-headless sh)
+provides=("java-rhino=$pkgver")
+source=("$url/releases/download/Rhino${pkgver//./_}_Release/rhino-$pkgver.zip")
+sha512sums=('a6a51aa9cdba57272a5da4f9193704be16e19ef2843fe2b93068e2b5321d9bc6bbd8e6715d093a9cba66013c46c6d9edf961f4ceaa51f66601b802099ba40a1a')
+
+package() {
+  cd rhino$pkgver
+  install -Dm644 lib/rhino-$pkgver.jar "$pkgdir/usr/share/java/js.jar"
+  ln -s js.jar "$pkgdir/usr/share/java/rhino.jar"
+  install -Dm755 /dev/stdin "$pkgdir/usr/bin/rhino" <<'END'
+#!/bin/sh
+exec java -cp /usr/share/java/js.jar org.mozilla.javascript.tools.shell.Main "$@"
+END
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=python-capng
+pkgver=1.0
+pkgrel=1
+pkgdesc="libcap-ng for Python: reads and sets a program's capabilities"
+arch=(x86_64)
+url="https://people.redhat.com/sgrubb/libcap-ng/"
+license=(LGPL-2.1-or-later)
+depends=(glibc libcap-ng python)
+makedepends=(python-setuptools swig)
+source=("https://github.com/stevegrubb/libcap-ng/archive/v$pkgver/libcap-ng-$pkgver.tar.gz")
+sha512sums=('01c2a5dd1058af9d44663b0058d9f118f48b16a64edaad2327682a4140ef3927cf6e84ad53108ae5ce39052583de8880346264c8a3e09f8c15f872d4bbedc474')
+
+prepare() {
+  cd libcap-ng-$pkgver
+  touch NEWS
+  autoreconf -fi
+}
+
+build() {
+  cd libcap-ng-$pkgver
+  ./configure --prefix=/usr --disable-static --without-python --with-python3
+  make
+}
+
+package() {
+  # libcap-ng has the library itself
+  make -C libcap-ng-$pkgver/bindings/python3 DESTDIR="$pkgdir" install
+}

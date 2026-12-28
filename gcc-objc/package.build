@@ -1,0 +1,63 @@
+# Maintainer: adelmonte
+
+pkgbase=gcc-objc
+pkgname=(gcc-objc libobjc)
+pkgver=16.2.1+r23+gd564253eb6c8
+_commit=d564253eb6c859e266d3cae18e82fb4db9a88316
+pkgrel=1
+pkgdesc="Objective-C and Objective-C++ for GCC"
+arch=(x86_64)
+url="https://gcc.gnu.org"
+license=('GPL-3.0-or-later WITH GCC-exception-3.1')
+makedepends=(binutils gcc git gmp libisl libmpc mpfr python zlib zstd)
+options=('!lto')
+source=("git+https://forge.sourceware.org/gcc/gcc#commit=$_commit")
+sha256sums=('c4def1816bc86f2bb981deb958a572ca63eb0ef784418f0414f1071a4efee44d')
+
+prepare() {
+  # 64-bit libraries are in /usr/lib
+  sed -i '/m64=/s/lib64/lib/' gcc/gcc/config/i386/t-linux64
+  mkdir -p build
+}
+
+build() {
+  cd build
+  CFLAGS=${CFLAGS/-Werror=format-security/}
+  CXXFLAGS=${CXXFLAGS/-Werror=format-security/}
+  ../gcc/configure \
+    --prefix=/usr \
+    --libdir=/usr/lib \
+    --libexecdir=/usr/lib \
+    --enable-languages=c,c++,objc,obj-c++ \
+    --enable-checking=release \
+    --enable-default-pie \
+    --enable-default-ssp \
+    --enable-lto \
+    --enable-shared \
+    --enable-threads=posix \
+    --with-gcc-major-version-only \
+    --with-linker-hash-style=gnu \
+    --with-system-zlib \
+    --disable-bootstrap \
+    --disable-multilib \
+    --disable-werror
+  make
+}
+
+package_gcc-objc() {
+  depends=("gcc>=${pkgver%%+*}" glibc gmp libisl libmpc libobjc mpfr zlib zstd)
+  # Only what gcc itself doesn't have: the two compilers and the headers.
+  local at="$pkgdir/usr/lib/gcc/$CHOST/${pkgver%%.*}"
+  install -Dm755 build/gcc/cc1obj build/gcc/cc1objplus -t "$at/"
+  make -C build/$CHOST/libobjc DESTDIR="$pkgdir" install-headers
+  install -Dm644 gcc/COPYING.RUNTIME -t "$pkgdir/usr/share/licenses/$pkgname/"
+}
+
+package_libobjc() {
+  pkgdesc="What programs written in Objective-C need to run"
+  depends=(glibc libgcc)
+  provides=(libobjc.so)
+  make -C build/$CHOST/libobjc DESTDIR="$pkgdir" install-libs
+  rm -f "$pkgdir"/usr/lib/libobjc.{a,la}
+  install -Dm644 gcc/COPYING.RUNTIME -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

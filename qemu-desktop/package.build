@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=qemu-desktop
+pkgver=11.2.0
+pkgrel=1
+pkgdesc="Virtual machines with a window, SPICE and faster graphics, and other processors to emulate"
+arch=(x86_64)
+url="https://www.qemu.org/"
+license=(GPL-2.0-only)
+choices=('targets: every processor it can emulate, not only x86, ARM and RISC-V'
+         'doc: its documentation')
+depends=(alsa-lib bzip2 cairo curl dtc gdk-pixbuf2 glib2 glibc gnutls gtk3 keyutils libaio libcacard libcap-ng libepoxy libgcc
+         libpipewire libpulse libpng libseccomp libslirp libssh liburing libusb libx11 libxkbcommon lzo mesa ncurses
+         numactl pam pixman snappy spice usbredir vde2 virglrenderer vte3 zlib zstd)
+makedepends=(bison flex meson ninja pkgconf python python-distlib python-setuptools spice-protocol
+             $(pick doc 'python-sphinx python-sphinx_rtd_theme'))
+optdepends=('virt-manager: sets up and runs virtual machines'
+            'swtpm: a TPM for the machine')
+provides=("qemu=$pkgver" qemu-base qemu-img qemu-audio-spice qemu-chardev-spice qemu-hw-display-virtio-gpu qemu-hw-display-virtio-vga
+          qemu-hw-usb-redirect)
+conflicts=(qemu)
+options=('!lto')
+source=("https://download.qemu.org/qemu-$pkgver.tar.xz"{,.sig}
+        qemu-pr-helper.toml
+        qemu-vmsr-helper.toml)
+sha256sums=('baae6eac4a6dbeffaff194e23f0fe7f72514480071bb2d0f0e9b70c3b4aaded5'
+            'SKIP'
+            'd270cd18ca29e59fa17519f24f87a18974ea3a991667a293ea8e7c66c54e5c99'
+            'ea312cb2050fcf53a9d65f1d87332bc746e0e7cf6fc884c032219006d0c8ee63')
+validpgpkeys=('CEACC9E15534EBABB82D3FA03353C9CEF108B584') # Michael Roth
+
+build() {
+  mkdir -p build
+  cd build
+  ../qemu-$pkgver/configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var \
+    --libexecdir=/usr/lib/qemu \
+    $(pick targets '' --target-list=x86_64-softmmu,i386-softmmu,aarch64-softmmu,arm-softmmu,riscv64-softmmu) \
+    --enable-kvm --enable-tools --enable-gtk --enable-vte --enable-opengl --enable-virglrenderer \
+    --enable-spice --enable-spice-protocol --enable-usb-redir --enable-smartcard --enable-libusb --enable-slirp \
+    --enable-pipewire --enable-pa --enable-alsa --enable-linux-io-uring --enable-linux-aio --enable-seccomp \
+    --enable-vnc --enable-curl --enable-libssh --disable-sdl --disable-brlapi --disable-xen \
+    $(pick doc --enable-docs --disable-docs) --disable-werror
+  ninja
+}
+
+package() {
+  DESTDIR="$pkgdir" ninja -C build install
+  install -Dm644 qemu-pr-helper.toml qemu-vmsr-helper.toml -t "$pkgdir/usr/lib/supervisor/"
+  install -Dm644 qemu-$pkgver/{COPYING,LICENSE} -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

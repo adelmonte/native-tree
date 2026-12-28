@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=libwebp-utils
+pkgver=1.6.0
+pkgrel=1
+pkgdesc="Programs that make, read and convert WebP pictures"
+arch=(x86_64)
+url="https://developers.google.com/speed/webp/"
+license=(BSD-3-Clause)
+depends=(giflib glibc libjpeg-turbo libpng libtiff "libwebp>=$pkgver")
+makedepends=(cmake ninja)
+source=("https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-$pkgver.tar.gz"{,.asc})
+sha256sums=('e4ab7009bf0629fd11982d4c2aa83964cf244cffba7347ecd39019a9e38c4564'
+            'SKIP')
+validpgpkeys=('6B0E6B70976DE303EDF2F601F9C3D6BDB8232B5D') # WebP release signing key
+
+build() {
+  cmake -S libwebp-$pkgver -B build -G Ninja \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -DBUILD_SHARED_LIBS=ON \
+    -DWEBP_BUILD_EXTRAS=OFF \
+    -DWEBP_BUILD_VWEBP=OFF
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$srcdir/all" cmake --install build
+  # libwebp has the libraries and headers
+  install -Dm755 all/usr/bin/* -t "$pkgdir/usr/bin/"
+  install -Dm644 all/usr/share/man/man1/* -t "$pkgdir/usr/share/man/man1/"
+  install -Dm644 libwebp-$pkgver/COPYING -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

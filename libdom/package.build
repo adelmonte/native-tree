@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=libdom
+pkgver=0.4.2
+pkgrel=1
+pkgdesc="Implementation of the W3C's DOM"
+arch=(x86_64)
+url="https://www.netsurf-browser.org/projects/libdom/"
+license=(MIT)
+depends=(expat glibc 'libhubbub>=0.3.8' 'libparserutils>=0.2.5' 'libwapcaplet>=0.4.3')
+makedepends=(netsurf-buildsystem)
+source=("https://download.netsurf-browser.org/libs/releases/libdom-$pkgver-src.tar.gz")
+b2sums=('2a320452b50c3da719ef76683e133582bb0f657ceb8552a252204bbab89d85076af596cd615770dd357aaa9dbec31fabf39b2946019d004352b2273585134914')
+
+prepare() {
+  # The older name of the same macro is a warning now, and warnings are errors here.
+  sed -i 's/_BSD_SOURCE/_DEFAULT_SOURCE/; s/-Werror//' $pkgname-$pkgver/Makefile
+}
+
+build() {
+  make -C $pkgname-$pkgver COMPONENT_TYPE=lib-shared INCLUDEDIR=include LIBDIR=lib PREFIX=/usr
+}
+
+package() {
+  make -C $pkgname-$pkgver COMPONENT_TYPE=lib-shared INCLUDEDIR=include LIBDIR=lib PREFIX=/usr DESTDIR="$pkgdir" install
+  install -Dm644 $pkgname-$pkgver/COPYING -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

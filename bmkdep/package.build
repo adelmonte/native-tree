@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=bmkdep
+pkgver=20140112
+pkgrel=1
+pkgdesc="Lists what each source file includes, for BSD make"
+arch=(x86_64)
+url="https://github.com/trociny/bmkdep"
+license=(BSD-2-Clause)
+depends=(glibc)
+makedepends=(bmake)
+source=("$pkgname-$pkgver.tar.gz::$url/archive/$pkgver.tar.gz")
+sha256sums=('b80039dc18ec070886e21e3c1ea4a16fc60c239bb922add8c70838d982598635')
+
+build() {
+  PREFIX=/usr bmake -C $pkgname-$pkgver
+}
+
+package() {
+  cd $pkgname-$pkgver
+  install -d "$pkgdir/usr/bin" "$pkgdir/usr/share/man/cat1"
+  PREFIX="$pkgdir/usr" bmake MANDIR="$pkgdir/usr/share/man" install
+  # The licence is at the top of the source.
+  install -d "$pkgdir/usr/share/licenses/$pkgname"
+  head -n30 mkdep.c > "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

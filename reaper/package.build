@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=reaper
+pkgver=7.86
+pkgrel=1
+pkgdesc="Records, edits and mixes audio and MIDI"
+arch=(x86_64)
+url="https://www.reaper.fm"
+license=(LicenseRef-REAPER)
+depends=(alsa-lib fontconfig glibc hicolor-icon-theme libgcc libglvnd libstdc++ libx11 libxi)
+makedepends=(xdg-utils)
+optdepends=('ffmpeg: video'
+            'jack: sound through JACK'
+            'pulseaudio: sound through PulseAudio'
+            'python: scripts in Python'
+            'reapack: finds and installs scripts and plugins'
+            'sws: the SWS extension')
+options=('!strip' '!debug')
+source=("https://www.reaper.fm/files/${pkgver%%.*}.x/reaper${pkgver//./}_linux_x86_64.tar.xz")
+sha512sums=('0c04d2bf5eeacb9e68d60f6c7893b1b4c72130aab07d6486ce577d5b3aa2869233f96e39f661286ef0c56a947febbca96abaef0347d7c29d532ede6f0a88ae98')
+
+package() {
+  cd reaper_linux_x86_64
+  # The installer writes the menu entry, file types and icons under XDG_DATA_HOME.
+  XDG_DATA_HOME="$srcdir/share" ./install-reaper.sh --install "$pkgdir/usr/lib" --integrate-user-desktop
+  rm "$pkgdir/usr/lib/REAPER/uninstall-reaper.sh"
+
+  cd "$srcdir/share"
+  sed -i "s|$pkgdir||g" applications/*.desktop
+  install -Dm644 applications/*.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm644 mime/packages/*.xml -t "$pkgdir/usr/share/mime/packages/"
+  install -Dm644 icons/hicolor/256x256/apps/*.png -t "$pkgdir/usr/share/icons/hicolor/256x256/apps/"
+
+  install -d "$pkgdir/usr/bin"
+  ln -s /usr/lib/REAPER/reaper "$pkgdir/usr/bin/reaper"
+  install -Dm644 "$pkgdir/usr/lib/REAPER/EULA.txt" -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

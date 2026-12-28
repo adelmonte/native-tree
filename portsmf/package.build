@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=portsmf
+pkgver=239
+pkgrel=1
+pkgdesc="Reads and writes MIDI files; the version Tenacity's project keeps"
+arch=(x86_64)
+url="https://codeberg.org/tenacityteam/portsmf"
+license=(MIT)
+depends=(glibc libgcc libstdc++)
+makedepends=(cmake)
+provides=(libportSMF.so)
+source=("$pkgname-$pkgver.tar.gz::$url/archive/$pkgver.tar.gz")
+sha256sums=('fe7aee61453e398aa360608fe34bc26a6af612bce987cdacbc0fc40b18e01d58')
+
+build() {
+  cmake -S $pkgname -B build \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 $pkgname/license.txt -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

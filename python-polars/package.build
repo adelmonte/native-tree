@@ -106,8 +106,6 @@ check() {
 
 package_python-polars() {
     export ZSTD_SYS_USE_PKG_CONFIG=1
-    # note: changing the arch for the main package causes pkgctl to not detect the release correctly.
-    # arch=('any')
     depends=('python' 'python-numpy' 'python-polars-runtime')
     optdepends=('python-pandas: for interoperability with pandas frames'
                 'python-pyarrow: for interoperability with arrow types'
@@ -123,7 +121,6 @@ _package_runtime() {
     local runtime=$1
     arch=("x86_64")
     depends=('zstd' 'glibc' 'libgcc' 'python')
-    provides=(python-polars-runtime)
     pkgdesc="$pkgdesc, runtime libraries$2"
 
     cd polars-$_tag/py-polars
@@ -132,13 +129,16 @@ _package_runtime() {
 }
 
 package_python-polars-runtime-32() {
+  provides=(python-polars-runtime)
   _package_runtime 32 ""
 }
 
 package_python-polars-runtime-compat() {
+  provides=(python-polars-runtime)
   _package_runtime compat ", older CPU compatibility"
 }
 
 package_python-polars-runtime-64() {
+    provides=(python-polars-runtime)
     _package_runtime 64 ", large dataset support"
 }

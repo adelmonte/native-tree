@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=libb64
+pkgver=1.2.1
+pkgrel=1
+pkgdesc="Base64 encoding and decoding for C and C++"
+arch=(x86_64)
+url="https://libb64.sourceforge.net/"
+license=(LicenseRef-PublicDomain)
+depends=(glibc)
+provides=(libb64.so)
+source=("https://downloads.sourceforge.net/libb64/libb64-$pkgver.zip")
+sha256sums=('20106f0ba95cfd9c35a13c71206643e3fb3e46512df3e2efb2fdbf87116314b2')
+
+prepare() {
+  # The C++ headers take their buffer size from a name nothing defines.
+  sed -i 's/buffersize_in = BUFFERSIZE/buffersize_in = 4096/' $pkgname-$pkgver/include/b64/{encode,decode}.h
+}
+
+build() {
+  cd $pkgname-$pkgver/src
+  gcc $CPPFLAGS $CFLAGS -fPIC -I../include -shared $LDFLAGS -Wl,-soname,libb64.so.0 cencode.c cdecode.c -o libb64.so.0
+}
+
+package() {
+  cd $pkgname-$pkgver
+  install -Dm755 src/libb64.so.0 -t "$pkgdir/usr/lib/"
+  ln -s libb64.so.0 "$pkgdir/usr/lib/libb64.so"
+  install -Dm644 include/b64/*.h -t "$pkgdir/usr/include/b64/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

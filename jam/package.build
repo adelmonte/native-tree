@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=jam
+pkgver=2.6.1
+pkgrel=1
+pkgdesc="Build tool by Perforce"
+arch=(x86_64)
+url="https://swarm.workshop.perforce.com/projects/perforce_software-jam"
+license=(Jam)
+depends=(glibc)
+makedepends=(bison)
+source=("https://swarm.workshop.perforce.com/downloads/guest/perforce_software/jam/jam-$pkgver.tar")
+sha256sums=('ace6b227c1a9985934fd13c9c0ae4f7ff44171c6ded8b83bb3da75e6efdcb3a7')
+
+prepare() {
+  cd $pkgname-$pkgver
+  # with -std=c89 the compiler doesn't define linux
+  sed -i 's/ifdef linux/ifdef __linux__/' jam.h
+}
+
+build() {
+  cd $pkgname-$pkgver
+  make CC="gcc -std=c89" AR="ar rc" LOCATE_TARGET=bin.unix
+}
+
+package() {
+  cd $pkgname-$pkgver
+  install -Dm755 bin.unix/jam -t "$pkgdir/usr/bin/"
+  install -Dm644 Jam.html Jambase.html Jamfile.html -t "$pkgdir/usr/share/doc/jam/"
+  install -Dm644 README -t "$pkgdir/usr/share/licenses/$pkgname/"
+}
