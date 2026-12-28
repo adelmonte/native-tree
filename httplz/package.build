@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=httplz
+pkgver=2.6.0
+pkgrel=1
+pkgdesc="Host These Things Please - a basic http server for hosting a folder fast and simply"
+arch=(x86_64)
+url="https://github.com/thecoshman/http"
+license=(MIT)
+depends=(openssl bzip2)
+makedepends=(cargo clang ruby-ronn-ng rust git)
+source=("git+https://github.com/thecoshman/http.git#commit=3824816e29c9b8457eeeff8f1a76ce8e272734f0")
+sha256sums=('SKIP')
+
+prepare() {
+  cd http
+  cargo fetch --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd http
+  cargo build --release --offline
+}
+
+check() {
+  cd http
+  cargo test --offline
+}
+
+package() {
+  cd http
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

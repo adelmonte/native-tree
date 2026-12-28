@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=gotop
+pkgver=4.2.0
+pkgrel=1
+pkgdesc="A terminal based graphical activity monitor inspired by gtop and vtop"
+arch=(x86_64)
+url="https://github.com/xxxserxxx/gotop"
+license=(MIT)
+depends=(glibc)
+makedepends=(go)
+source=("gotop-$pkgver.tar.gz::https://github.com/xxxserxxx/gotop/archive/v$pkgver.tar.gz")
+sha256sums=('e9d9041903acb6bd3ffe94e0a02e69eea53f1128274da1bfe00fe44331ccceb1')
+
+prepare() {
+  cd "gotop-$pkgver"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "gotop-$pkgver"
+  go build -gcflags all="-trimpath=$PWD" -asmflags all="-trimpath=$PWD" -ldflags \
+    "-X main.Version=v$pkgver -extldflags '-s -w'" -buildmode=pie ./cmd/gotop
+  go run ./cmd/gotop --create-manpage > gotop.1
+  gzip gotop.1
+}
+
+package() {
+  install -Dm755 "$srcdir/gotop-$pkgver/gotop" "$pkgdir/usr/bin/gotop"
+  install -Dm644 "$srcdir/gotop-$pkgver/gotop.1.gz" "$pkgdir/usr/share/man/man1/gotop.1.gz"
+  install -Dm644 "$srcdir/gotop-$pkgver/README.md" -t "$pkgdir/usr/share/doc/gotop/"
+  install -Dm644 "$srcdir/gotop-$pkgver/CHANGELOG.md" -t "$pkgdir/usr/share/doc/gotop/"
+  install -Dm644 "$srcdir/gotop-$pkgver/layouts/htop" "$pkgdir/etc/gotop/htop"
+  install -Dm644 "$srcdir/gotop-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/gotop/LICENSE"
+}

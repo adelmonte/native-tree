@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=dualsensectl
+pkgver=0.7
+pkgrel=1
+pkgdesc="Tool for controlling SONY PlayStation DualSense gamepad on Linux"
+arch=(x86_64)
+url="https://github.com/nowrep/dualsensectl"
+license=(GPL-2.0-only)
+depends=(dbus hidapi libusb)
+makedepends=(git gcc meson)
+source=("dualsensectl-$pkgver.tar.gz::https://github.com/nowrep/dualsensectl/archive/v$pkgver.tar.gz")
+sha256sums=('a615304596925738b12d0a499f31e1fe0cc3653da230edfe7c68637098ce6b72')
+
+build() {
+  cd "dualsensectl-$pkgver"
+  buildbot-meson build
+  meson compile -C build
+}
+
+package() {
+  cd "dualsensectl-$pkgver"
+  meson install -C build --destdir "$pkgdir"
+  install -Dm644 "$srcdir/dualsensectl-$pkgver/completion/dualsensectl" -t \
+    "$pkgdir/usr/share/bash-completion/completions/"
+  install -Dm644 "$srcdir/dualsensectl-$pkgver/completion/_dualsensectl" -t \
+    "$pkgdir/usr/share/zsh/site-functions/"
+}

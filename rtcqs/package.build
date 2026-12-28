@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=rtcqs
+pkgver=0.6.7
+pkgrel=1
+pkgdesc="Scanner for potential real-time bottlenecks"
+arch=(any)
+url="https://codeberg.org/rtcqs/rtcqs"
+license=(MIT)
+depends=(hicolor-icon-theme python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+optdepends=('python-freesimplegui: for rtcqs_gui GUI program')
+source=("rtcqs-$pkgver.tar.gz::https://codeberg.org/rtcqs/rtcqs/archive/v$pkgver.tar.gz")
+sha256sums=('22bd9798c24e99351c259069e136b8683c211abc551775595cbacc3c8a19eae7')
+
+build() {
+  cd rtcqs
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd rtcqs
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/rtcqs"
+  install -Dm644 rtcqs.desktop -t "$pkgdir/usr/share/applications"
+  install -Dm644 rtcqs_logo.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/rtcqs.svg"
+}

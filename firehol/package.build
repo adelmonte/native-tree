@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+# Installs systemd units too, which do nothing under another init.
+
+pkgname=firehol
+pkgver=3.1.8
+pkgrel=1
+epoch=2
+pkgdesc="The iptables stateful packet filtering firewall builder."
+arch=(any)
+url="https://firehol.org/"
+license=(GPLv2)
+depends=(iptables gawk iproute iprange ipset traceroute procps-ng)
+backup=(etc/firehol/firehol.conf etc/firehol/fireqos.conf)
+source=("https://github.com/firehol/firehol/releases/download/v$pkgver/firehol-$pkgver.tar.xz")
+sha256sums=('ca58d326290badb5d707619fbf9bd7348252d599c20db18a65f3a7d4b2de3c59')
+
+prepare() {
+  cd "firehol-$pkgver"
+  sed -i 's|sbin|bin|' contrib/fireqos.service
+  sed -i 's|sbin|bin|' contrib/firehol.service
+}
+
+build() {
+  cd "firehol-$pkgver"
+  PING6='/usr/bin/ping -6' ./configure --prefix=/usr --sbindir=/usr/bin --sysconfdir=/etc \
+    --libexecdir=/usr/lib
+  make
+}
+
+package() {
+  cd "firehol-$pkgver"
+  make install DESTDIR="$pkgdir"
+  install -d "$pkgdir/usr/lib/systemd/system/"
+  install -Dm644 contrib/fire{hol,qos}.service -t "$pkgdir/usr/lib/systemd/system/"
+  touch "$pkgdir/etc/firehol/fire"{hol,qos}.conf
+}

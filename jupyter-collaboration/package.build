@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=jupyter-collaboration
+pkgver=5.0.4
+pkgrel=1
+pkgdesc="A Jupyter Server Extension Providing Support for Y Documents"
+arch=(any)
+url="https://jupyterlab-realtime-collaboration.readthedocs.io/en/latest/"
+license=(BSD-3-Clause)
+depends=(
+  jupyter-server
+  jupyter-server-fileid
+  python
+  python-jupyter-events
+  python-jupyter-ydoc
+  python-pycrdt
+  python-pycrdt-store
+  python-pycrdt-websocket
+  python-tornado
+  python-traitlets
+)
+makedepends=(
+  git
+  jupyterlab
+  'nodejs<26'
+  python-build
+  python-hatch-jupyter-builder
+  python-hatch-nodejs-version
+  python-hatchling
+  python-installer
+)
+conflicts=(jupyter-server-ydoc)
+source=("https://files.pythonhosted.org/packages/source/j/jupyter-collaboration/jupyter_collaboration-$pkgver.tar.gz")
+sha256sums=('788228837b1e778d47c3cb91f2ba2f7bf789c7dcbcf3b38b8080407831686de4')
+
+build() {
+  cd jupyter_collaboration-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd jupyter_collaboration-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

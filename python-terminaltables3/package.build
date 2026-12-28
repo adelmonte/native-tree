@@ -1,0 +1,39 @@
+# Maintainer: adelmonte
+
+pkgname=python-terminaltables3
+pkgver=4.1.0
+pkgrel=1
+pkgdesc="Easily draw tables in terminal/console applications from a list of lists of strings"
+arch=(any)
+url="https://github.com/matthewdeanmartin/terminaltables3"
+license=(MIT)
+depends=(python)
+makedepends=(python-build python-installer python-hatchling)
+checkdepends=(
+  python-pytest
+  python-pytest-snapshot
+  python-colorama
+  python-hypothesis
+  python-termcolor
+  python-colorclass
+)
+source=("terminaltables3-$pkgver.tar.gz::https://github.com/matthewdeanmartin/terminaltables3/archive/v$pkgver.tar.gz")
+sha256sums=('6cfefc1e7e5de535d28f848bc2e80141960a2fbc610ef2735b9ae0ccade227b6')
+
+build() {
+  cd "terminaltables3-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+check() {
+  cd "terminaltables3-$pkgver"
+  FORCE_COLOR=1 pytest
+}
+
+package() {
+  cd "terminaltables3-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-terminaltables3"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/python-terminaltables3"
+  install -Dm644 example*.py -t "$pkgdir/usr/share/doc/python-terminaltables3/examples"
+}

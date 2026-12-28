@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-setuptools-reproducible
+pkgver=0.1
+pkgrel=1
+pkgdesc="Extension of setuptools to support reproducible builds"
+arch=(any)
+url="https://github.com/wimglenn/setuptools-reproducible"
+license=(MIT)
+depends=(python-setuptools)
+makedepends=(python-build python-installer python-wheel)
+source=("setuptools-reproducible-$pkgver.tar.gz::https://github.com/wimglenn/setuptools-reproducible/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('10688a31a300dba15e7420205752868a9c0a65e17763d7357f356e2de973e6aa')
+
+build() {
+  cd "setuptools-reproducible-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "setuptools-reproducible-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/python-setuptools-reproducible/LICENSE"
+}

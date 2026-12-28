@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=protonfixes
+pkgver=1.0.15
+pkgrel=1
+pkgdesc="A module for applying fixes at runtime to unsupported games with Steam Proton without changing game installation files"
+arch=(any)
+url="https://github.com/simons-public/protonfixes"
+license=(BSD)
+makedepends=(python-setuptools)
+optdepends=(
+  'wine: win32 proton prefix support'
+  'winetricks: winetricks support'
+  'python-cef: splash dialog support'
+  'zenity: splash dialog support'
+)
+source=("https://github.com/simons-public/protonfixes/archive/$pkgver.tar.gz")
+sha256sums=('8c41255c43cddc3dbc011b1799edd7da42e25fb57e7724a23f3a4c3bf0cb030c')
+
+build() {
+  cd "protonfixes-$pkgver"
+  python setup.py build
+}
+
+package() {
+  cd "protonfixes-$pkgver"
+  python setup.py install --root="$pkgdir/" --optimize=1 --skip-build
+  rm -r "$pkgdir/usr/lib/python"*/site-packages/tests
+}

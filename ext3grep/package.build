@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+# Written without the patches others build it with: a build that fails may want one.
+
+pkgname=ext3grep
+pkgver=0.10.2
+pkgrel=1
+pkgdesc="A tool to investigate an ext3 file system for deleted content and possibly recover it"
+arch=(x86_64)
+url="https://code.google.com/archive/p/ext3grep/"
+license=(GPL)
+makedepends=(e2fsprogs patch)
+source=("https://storage.googleapis.com/google-code-archive-downloads/v2/code.google.com/ext3grep/ext3grep-$pkgver.tar.gz")
+sha256sums=('586f3e939d2ffd782f6f006b81a3df2dc477c6da03f21edb8860c5c4f7198f3e')
+
+build() {
+  cd ext3grep-$pkgver
+  ./configure \
+    --prefix=/usr \
+    --sysconfdir=/etc \
+    --localstatedir=/var
+  make
+}
+
+package() {
+  cd ext3grep-$pkgver
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE.GPL2 -t "$pkgdir/usr/share/licenses/$pkgname"
+}

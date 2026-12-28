@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=annotator
+pkgver=2.0.1
+pkgrel=1
+pkgdesc="Image annotation for Elementary OS"
+arch=(x86_64)
+url="https://github.com/phase1geo/Annotator"
+license=(GPL-3.0-or-later)
+depends=(libportal-gtk4 granite7 libxml2)
+makedepends=(git meson vala)
+source=("https://github.com/phase1geo/Annotator/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('61a95981e33d687281bc8b8bea53770dd13c125afda5a1da63a62c072748519a')
+
+build() {
+  cd "Annotator-$pkgver"
+  meson build --prefix=/usr
+  ninja -C build
+}
+
+package() {
+  cd "Annotator-$pkgver"
+  DESTDIR="$pkgdir" ninja -C build install
+  ln -s com.github.phase1geo.annotator "$pkgdir/usr/bin/annotator"
+}

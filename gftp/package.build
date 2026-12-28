@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=gftp
+pkgver=2.9.1b
+pkgrel=1
+pkgdesc="A multithreaded ftp client for X Windows"
+arch=(x86_64)
+url="https://www.gftp.org/"
+license=(MIT)
+depends=(gtk2 openssl readline)
+makedepends=(intltool)
+source=("gftp-$pkgver.tgz::https://github.com/masneyb/gftp/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('fb134d5479a6b81251b9d37be7264fb8be6edb07bce98569e0e0ba9570587fd6')
+
+build() {
+  export CFLAGS=' -Wno-error=incompatible-pointer-types'
+  cd "$srcdir/gftp-$pkgver"
+  ./autogen.sh
+  ./configure --prefix=/usr --mandir=/usr/share/man
+  make
+}
+
+package() {
+  cd "gftp-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/gftp/"
+}

@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=stern
+pkgver=1.35.0
+pkgrel=1
+pkgdesc="Multi pod and container log tailing for Kubernetes"
+arch=(x86_64)
+url="https://github.com/stern/stern"
+license=(Apache-2.0)
+depends=(glibc)
+makedepends=(go git)
+optdepends=('bash-completion: for bash completion support')
+source=("git+https://github.com/stern/stern.git#commit=37fcd4cfc29f61dcd1cdfdb68de8a75e8b33c5fe")
+sha256sums=('SKIP')
+
+prepare() {
+  cd $pkgname
+  go mod download -modcacherw
+}
+
+build() {
+  cd $pkgname
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  mkdir -p bin.out
+  go build -ldflags "-linkmode=external" -o bin.out/ .
+}
+
+package() {
+  cd $pkgname
+  install -Dm755 bin.out/* -t "$pkgdir"/usr/bin
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

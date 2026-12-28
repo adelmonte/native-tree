@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=electron25-bin
+pkgver=25.9.8
+pkgrel=1
+pkgdesc="Build cross platform desktop apps with web technologies — prebuilt"
+arch=(x86_64)
+url="https://electronjs.org"
+license=(MIT LicenseRef-custom)
+depends=(alsa-lib gtk3 nss)
+optdepends=(
+  'kde-cli-tools: file deletion support (kioclient5)'
+  'pipewire: WebRTC desktop sharing under Wayland'
+  'qt5-base: enable Qt5 with --enable-features=AllowQt'
+  'trash-cli: file deletion support (trash-put)'
+  'xdg-utils: open URLs with desktop`s default'
+)
+provides=('electron25=25.9.8')
+conflicts=(electron25)
+source=(
+  "electron25-chromedriver-$pkgver-x86_64.zip::https://github.com/electron/electron/releases/download/v$pkgver/chromedriver-v$pkgver-linux-x64.zip"
+  "electron25-$pkgver-x86_64.zip::https://github.com/electron/electron/releases/download/v$pkgver/electron-v$pkgver-linux-x64.zip"
+)
+sha256sums=(
+  'ceceb5c2ea8569b837952005d71f61036c1827128f387fd467c95a175771f3b7'
+  'c77fec4d32d473f75611c76ef46d947da253821a64e48edf70dafb120b434752'
+)
+
+package() {
+  install -d "$pkgdir/usr/lib/electron25/"
+  find . -mindepth 1 -maxdepth 1 -type f ! -name '*.zip' ! -name 'LICENSE*' -exec cp -r \
+    --no-preserve=ownership --preserve=mode -t "$pkgdir/usr/lib/electron25/." {} +
+  for _folder in locales resources; do
+    cp -r --no-preserve=ownership --preserve=mode "$_folder/" "$pkgdir/usr/lib/electron25/$_folder/"
+  done
+  chmod u+s "$pkgdir/usr/lib/electron25/chrome-sandbox"
+  install -d "$pkgdir/usr/bin"
+  ln -nfs /usr/lib/electron25/electron "$pkgdir/usr/bin/electron25"
+  for _license in LICENSE LICENSES.chromium.html; do
+    install -Dm644 "$_license" "$pkgdir/usr/share/licenses/electron25-bin/$_license"
+  done
+}

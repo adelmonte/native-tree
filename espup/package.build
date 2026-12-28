@@ -1,0 +1,52 @@
+# Maintainer: adelmonte
+
+pkgname=espup
+pkgver=0.19.0
+pkgrel=1
+pkgdesc="Tool for installing and maintaining ESP Rust ecosystem"
+url='https://github.com/esp-rs/espup'
+arch=(x86_64)
+license=('MIT' 'Apache-2.0')
+depends=(
+  'git'
+  'glibc'
+  'ldproxy'
+  'libgcc'
+  'pkg-config'
+  'python'
+  'python-pip'
+  'udev'
+  'xz' 'liblzma.so'
+)
+makedepends=('cargo')
+options=(!lto)
+source=(
+  https://github.com/esp-rs/${pkgname}/archive/v${pkgver}/${pkgname}-${pkgver}.tar.gz
+)
+sha256sums=('7cee1ffeb01e3c95340b9ca5cc82615a71a94aeb1afaff24102779fc914f6c6d')
+b2sums=('5f19dc1bb4d771c7c9884c5822e6a2342635d39324258758ed3d197d75cea12cc162ab5d46506cce28829a24f839904b097e2497fb199f0543066a3771b16ec6')
+
+prepare() {
+  cd "${pkgname}-${pkgver}"
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd ${pkgname}-${pkgver}
+  cargo build --frozen --release
+}
+
+check() {
+  cd ${pkgname}-${pkgver}
+  cargo test --frozen
+  target/release/${pkgname} --help
+}
+
+package() {
+  cd ${pkgname}-${pkgver}
+  install -Dm 755 -t "${pkgdir}/usr/bin" \
+    target/release/${pkgname}
+  install -Dm 644 -t "${pkgdir}/usr/share/licenses/${pkgname}" LICENSE-*
+}
+
+# vim: ts=2 sw=2 et:

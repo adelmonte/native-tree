@@ -1,0 +1,52 @@
+# Maintainer: adelmonte
+
+pkgname=hotdoc
+pkgver=0.18.3
+pkgrel=1
+pkgdesc="The tastiest API documentation system"
+arch=(x86_64)
+url="https://github.com/hotdoc/hotdoc"
+license=(LGPL-2.1-or-later)
+depends=(
+  bash
+  glib2
+  glibc
+  json-glib
+  libxml2
+  python
+  python-appdirs
+  python-dbus-deviation
+  python-feedgen
+  python-lxml
+  python-networkx
+  python-pkgconfig
+  python-schema
+  python-toposort
+  python-wheezy-template
+  python-yaml
+)
+makedepends=(
+  cmake
+  git
+  meson-python
+  npm
+  python-build
+  python-installer
+  python-setuptools
+  python-wheel
+  meson
+)
+optdepends=('clang: for the C extension' 'llvm: for the C extension')
+source=("https://files.pythonhosted.org/packages/source/h/hotdoc/hotdoc-$pkgver.tar.gz")
+sha256sums=('cf22977cae68ca2f1e223dc901258dcbbd0e07eca924d8156c4fc94a54cad40b')
+
+build() {
+  buildbot-meson hotdoc-$pkgver build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  cd hotdoc-$pkgver
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}

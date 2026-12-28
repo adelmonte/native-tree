@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=qt5-quicktimeline
+pkgver=5.15.19
+pkgrel=1
+pkgdesc="Qt module for keyframe-based timeline construction"
+arch=(x86_64)
+url="https://www.qt.io"
+license=(GPL3 LGPL3 FDL custom)
+depends=(qt5-declarative)
+makedepends=(git)
+source=("kde-qtquicktimeline::git+https://invent.kde.org/qt/qt/qtquicktimeline#commit=ea9d6c4d5a0a172b4778e8f37d694d02aab83f37")
+sha256sums=('64a5631fd4313ccb3a61942d4a4f5ac077a1cb8ddce242aabff82479ac5385af')
+
+prepare() {
+  mkdir -p build
+}
+
+build() {
+  cd build
+  qmake ../kde-qtquicktimeline
+  make
+}
+
+package() {
+  cd build
+  make INSTALL_ROOT="$pkgdir" install
+  find "$pkgdir/usr/lib" -type f -name '*.prl' -exec sed -i -e /^QMAKE_PRL_BUILD_DIR/d {} \;
+  install -d "$pkgdir/usr/share/licenses"
+  ln -s /usr/share/licenses/qt5-base "$pkgdir/usr/share/licenses/qt5-quicktimeline"
+}

@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=kubie
+pkgver=0.28.1
+pkgrel=1
+pkgdesc="A more powerful alternative to kubectx and kubens"
+arch=(x86_64)
+url="https://github.com/sbstp/kubie"
+license=('custom:zlib')
+depends=(
+  'libgcc'
+)
+makedepends=('cargo')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
+sha512sums=('76decf70a2cbd4e032e99ab1744e5c42488567a8c4c7f8d7b05f50c847bc76141cdab8bfc8dbcaacb1c8dd91e6c3d34a97dcdae9b39f57692eea851b8d0ed5f4')
+options=('!lto')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  cargo build --release --frozen --no-default-features
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm 755 "target/release/$pkgname" -t "$pkgdir/usr/bin"
+  install -Dm 644 README.md -t "$pkgdir/usr/share/doc/$pkgname"
+  install -Dm 644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+  install -Dm 644 "completion/$pkgname.bash" "$pkgdir/usr/share/bash-completion/completions/$pkgname"
+  install -Dm 644 "completion/$pkgname.fish" -t "$pkgdir/usr/share/fish/vendor_completions.d"
+}
+
+# vim: ts=2 sw=2 et:

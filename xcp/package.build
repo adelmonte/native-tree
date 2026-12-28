@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=xcp
+pkgver=0.24.9
+pkgrel=1
+pkgdesc="An extended 'cp'"
+arch=(x86_64)
+url="https://github.com/tarka/xcp"
+license=(GPL-3.0-only)
+depends=(glibc libgcc)
+makedepends=(cargo)
+source=("xcp-$pkgver.tar.gz::https://github.com/tarka/xcp/archive/xcp-v$pkgver.tar.gz")
+sha512sums=('ed31d590c445db0c38da45a564ae8d391252b28f697752a6c848a511d1ad5fa626e1f8fb016c98ad2f333292054f379f5a6922a91de2dd4509fe97149c5763f9')
+
+prepare() {
+  cd "xcp-xcp-v$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  export CARGO_TARGET_DIR=target
+  cd "xcp-xcp-v$pkgver"
+  cargo build --release --frozen
+}
+
+package() {
+  cd "xcp-xcp-v$pkgver"
+  install -Dm755 target/release/xcp "$pkgdir/usr/bin/xcp"
+  install -Dm644 completions/xcp.bash "$pkgdir/usr/share/bash-completion/completions/xcp"
+  install -Dm644 completions/xcp.fish "$pkgdir/usr/share/fish/vendor_completions.d/xcp.fish"
+  install -Dm644 completions/xcp.zsh "$pkgdir/usr/share/zsh/site-functions/_xcp"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=circuit-simulator
+pkgver=5.0.6
+pkgrel=1
+pkgdesc="Electronic circuit simulator written by Paul Falstad"
+arch=(x86_64)
+url="http://www.falstad.com/circuit"
+license=(GPL)
+depends=(libglvnd hicolor-icon-theme)
+makedepends=(tar imagemagick)
+source=(
+  "circuit-simulator-$pkgver.tgz::http://www.falstad.com/circuit/offline/circuitjs1-${pkgver}ts-linux64.tgz"
+  "http://www.falstad.com/circuit/favicon.ico"
+  "circuit.desktop"
+)
+sha256sums=(
+  'e35a143e4cdfe8cc579f986ef891d375479997c28053351643829b88fb0d8612'
+  '5c9272d3f1f42dd7b486901cf0439c04cba300a836282823d81e412fa88e623f'
+  'd4a601652fd67f71896cb8887b0dc7bf08ed08ecbd7224dd157d71637ab23248'
+)
+
+package() {
+  install -d "$pkgdir/opt/circuit-simulator"
+  tar --warning=no-unknown-keyword -xf "circuit-simulator-$pkgver.tgz" -C "$pkgdir/opt/circuit-simulator"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/circuit-simulator/circuitjs1/circuitjs1 "$pkgdir/usr/bin/circuit-simulator"
+  install -Dm644 "$srcdir/circuit.desktop" "$pkgdir/usr/share/applications/circuit.desktop"
+  install -d "$pkgdir/usr/share/icons/hicolor/16x16/apps"
+  magick favicon.ico "$pkgdir/usr/share/icons/hicolor/16x16/apps/circuit.png"
+}

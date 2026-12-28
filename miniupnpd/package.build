@@ -1,0 +1,73 @@
+# Maintainer: adelmonte
+
+pkgname=miniupnpd
+pkgver=2.3.11
+pkgrel=2
+pkgdesc='Lightweight UPnP IGD daemon'
+url='https://miniupnp.tuxfamily.org/'
+arch=(x86_64)
+license=(BSD-3-Clause)
+depends=(
+  glibc
+  iptables
+  libcap-ng
+  libcap-ng.so
+  libnetfilter_conntrack
+  libuuid.so
+  util-linux
+  util-linux-libs
+)
+makedepends=(
+  git
+  lsb-release
+  procps-ng
+)
+backup=(
+  etc/miniupnpd/miniupnpd.conf
+)
+source=(
+  git+https://github.com/miniupnp/miniupnp.git#tag=${pkgname}_${pkgver//./_}
+  'miniupnpd.toml'
+)
+sha512sums=('a37b24e845eca27bd5865c663c9d9794f40169f45462afd149140e6d0143eed7bf1c490188e601e879bb0456b65ee588b2890d624af41b2db40945736cfeb925'
+            'efcb067314d5138be076b4523832f53c76b53e93d0474161c0efbf13a418805f4f09df6bb53c17a687c8dc467f0a58df57a6e236aed70760e908fba6e941ea23')
+b2sums=('7951bf051f0696e2fb72cef3a854281757f5ba0435fb28993e8892e67b4bbe81e53adc1d3a9d66cfedebe90a5948d427706694bca010a0465647524202ef24e1'
+        '8c61eaca783a957ba9f9e0cc936b34117755d62c8eb453a64bb0eea8ce435617c39f753ef11991ca1196c553015598993fa6e238943a78766aea3f4f84f4c9c3')
+validpgpkeys=(
+  '751E9FF6944A3B36A5432216DB511043A31ACAAF' # miniupnp (miniupnp !)
+)
+
+prepare() {
+  cd miniupnp/${pkgname}
+  sed '/gzip/d' -i Makefile.linux
+  sed 's|/sbin/sysctl|sysctl|g' -i configure
+}
+
+build() {
+  cd miniupnp/${pkgname}
+  ./configure \
+    --firewall=iptables \
+    --ipv6 \
+    --leasefile
+  CONFIG_OPTIONS="--firewall=iptables --ipv6 --leasefile" make -f Makefile.linux config.h
+  make -f Makefile.linux
+}
+
+package() {
+  cd miniupnp/${pkgname}
+
+  make DESTDIR="${pkgdir}" PREFIX=/ INSTALLPREFIX=/usr SBINDIR=/usr/bin -f Makefile.linux install
+
+  install -Dm 644 LICENSE -t "${pkgdir}/usr/share/licenses/${pkgname}"
+
+  sed -i 's:/s\?bin/iptables:/usr/bin/iptables:
+          s:eth0:"`cat /etc/miniupnpd/miniupnpd.conf | '"awk -F= '/^ext_ifname/ { print \$2 }'"'`":' "${pkgdir}"/etc/miniupnpd/*.sh
+  sed -i -e "s/^uuid=[-0-9a-f]*/uuid=00000000-0000-0000-0000-000000000000/
+             s/make genuuid/uuidgen/" "${pkgdir}/etc/miniupnpd/miniupnpd.conf"
+
+  rm -r "${pkgdir}/etc/init.d"
+
+  install -Dm644 "$srcdir/miniupnpd.toml" -t "$pkgdir/usr/lib/supervisor/"
+}
+
+# vim: ts=2 sw=2 et:

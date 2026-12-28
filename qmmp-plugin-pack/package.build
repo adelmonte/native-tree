@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=qmmp-plugin-pack
+pkgver=2.4.0
+pkgrel=1
+pkgdesc="Qmmp Plugin Pack"
+arch=(x86_64)
+url="http://qmmp.ylsoftware.com"
+license=(GPL-1.0-or-later)
+depends=('qmmp>=2.4.0' 'taglib>=1.12.0' qt6-base)
+makedepends=(
+  'cmake>=3.18.0'
+  qt6-tools
+  'libmodplug>=0.8.4'
+  'libsamplerate>=0.1.2'
+  'ffmpeg>=3.4.0'
+  yt-dlp
+)
+optdepends=('libmodplug>=0.8.4' 'libsamplerate>=0.1.2' 'ffmpeg>=3.4.0' yt-dlp)
+source=("https://qmmp.ylsoftware.com/files/qmmp-plugin-pack/2.4/qmmp-plugin-pack-$pkgver.tar.bz2")
+b2sums=('3886c9ff0b05dd554be9284e198eb7efc59ea907f2a3e8a75391877f3df4e8633cd277200954bef5b9a2fea79a176f1b2ad4207a6895622d197e4f7cbef22c3d')
+
+build() {
+  cmake -G 'Unix Makefiles' -B "$srcdir/qmmp-plugin-pack-$pkgver/build" -S \
+    "$srcdir/qmmp-plugin-pack-$pkgver" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=/usr/lib \
+    -DCMAKE_BUILD_TYPE=None -Wno-dev
+  cd "$srcdir/qmmp-plugin-pack-$pkgver/build"
+  make
+}
+
+package() {
+  cd "qmmp-plugin-pack-$pkgver/build"
+  make DESTDIR="$pkgdir" install
+}

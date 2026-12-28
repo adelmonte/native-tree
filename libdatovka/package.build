@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=libdatovka
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="ISDS client library"
+arch=(x86_64)
+url="https://www.datovka.cz/cs/pages/libdatovka.html"
+license=('LGPL-3.0-only')
+depends=('libxml2' 'openssl' 'curl' 'expat')
+makedepends=('docbook-xsl')
+source=(https://datovka.nic.cz/$pkgname/$pkgname-$pkgver.tar.xz)
+sha256sums=('13071db8bd4025d03716d83ae462c2b90eb78f6a4fdd27f5c1e1758eb7399cb7')
+
+build() {
+  cd "${srcdir}"/$pkgname-$pkgver
+
+  ./configure --prefix=/usr \
+    --with-docbook-xsl-stylesheets=/usr/share/xml/docbook/xsl-stylesheets-1.79.2 \
+    --enable-openssl-backend  # https://gitlab.nic.cz/datovka/datovka/-/issues/599
+  make
+}
+
+package() {
+  cd "${srcdir}"/$pkgname-$pkgver
+
+  make DESTDIR="${pkgdir}" install
+}

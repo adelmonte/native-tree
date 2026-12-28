@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=python-ttkbootstrap
+pkgver=2.2.8
+pkgrel=1
+pkgdesc="Theme extension for tkinter inspired by Bootstrap"
+arch=(any)
+url="https://github.com/israel-dryer/ttkbootstrap"
+license=(MIT)
+depends=(python python-pillow tk)
+makedepends=(python-build python-installer python-wheel python-setuptools)
+source=("https://files.pythonhosted.org/packages/source/t/ttkbootstrap/ttkbootstrap-$pkgver.tar.gz")
+sha256sums=('e2f8a43bfaa37a7353133155e44268bc83ee883ec0d5ddc15050becd165acd2d')
+
+build() {
+  cd "ttkbootstrap-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "ttkbootstrap-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -d "$pkgdir/usr/share/licenses/python-ttkbootstrap"
+  ln -s \
+    "$(python -c 'import site; print(site.getsitepackages()[0])')/ttkbootstrap-$pkgver.dist-info/LICENSE" \
+    "$pkgdir/usr/share/licenses/python-ttkbootstrap/LICENSE"
+}

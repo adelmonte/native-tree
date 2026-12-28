@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=y-cruncher
+pkgver=0.8.7.9547
+pkgrel=1
+pkgdesc="The first scalable multi-threaded Pi-benchmark for multi-core systems"
+arch=(x86_64)
+url="http://www.numberworld.org/y-cruncher"
+license=(custom)
+depends=(glibc gcc-libs numactl onetbb)
+options=('!strip')
+source=("http://www.numberworld.org/y-cruncher/y-cruncher%20v$pkgver-dynamic.tar.xz")
+b2sums=('a65aa450ee976651d3b837c72fa620d6816c4cb847d073988220eb1363330c984e83d32be0fe044ef1d65c68738b818003c0a66129a147f7f8a75c342d7c4214')
+
+prepare() {
+  cd "y-cruncher v$pkgver-dynamic"
+  sed '/Username: / s|Username.txt|/etc/xdg/y-cruncher-username.conf|' Username.txt > \
+    "$srcdir/y-cruncher-username.txt"
+  rm Username.txt
+  mv 'Binaries/Digits/Gamma(⅓).txt' 'Binaries/Digits/Gamma(1-3).txt'
+  mv 'Binaries/Digits/Gamma(¼).txt' 'Binaries/Digits/Gamma(1-4).txt'
+  mv 'Binaries/Digits/Gamma(⅕).txt' 'Binaries/Digits/Gamma(1-5).txt'
+}
+
+package() {
+  cd "y-cruncher v$pkgver-dynamic"
+  install -d "$pkgdir/usr/lib/y-cruncher/"
+  cp -r --no-preserve=ownership y-cruncher Binaries 'Custom Formulas' -t "$pkgdir/usr/lib/y-cruncher/"
+  install -d "$pkgdir/usr/bin/"
+  ln -s /usr/lib/y-cruncher/y-cruncher "$pkgdir/usr/bin/y-cruncher"
+  install -Dm755 "$srcdir/y-cruncher-username.txt" "$pkgdir/etc/xdg/y-cruncher-username.conf"
+  ln -s /etc/xdg/y-cruncher-username.conf "$pkgdir/usr/lib/y-cruncher/Username.txt"
+  install -Dm644 'Command Lines.txt' "$pkgdir/usr/share/doc/y-cruncher/USAGE"
+  install -Dm644 'Read Me.txt' "$pkgdir/usr/share/licenses/y-cruncher/LICENSE"
+}

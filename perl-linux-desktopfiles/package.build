@@ -1,0 +1,55 @@
+# Maintainer: adelmonte
+
+pkgname=perl-linux-desktopfiles
+pkgver=0.26
+pkgrel=1
+pkgdesc="Linux::DesktopFiles - a very fast Perl module for parsing the Linux desktop files."
+arch=(any)
+url="https://metacpan.org/release/Linux-DesktopFiles"
+license=(PerlArtistic GPL)
+depends=('perl>=5.14.0')
+options=('!emptydirs')
+source=("https://cpan.metacpan.org/authors/id/T/TR/TRIZEN/Linux-DesktopFiles-$pkgver.tar.gz")
+b2sums=('5f5a69390a1a528b4195bda36dd2d9a08a25cd121883c9e24ffd1ff3419d372070ce8997cb859a3fecd8dc8e9d9647b57fd3a72b1631f0e5e14ad900a40d9e01')
+
+build() {
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    export PERL_AUTOINSTALL=--skipdeps
+    export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+    export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+    export MODULEBUILDRC=/dev/null
+    cd "$srcdir/Linux-DesktopFiles-$pkgver"
+    perl Makefile.PL
+    make
+  )
+}
+
+check() {
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  cd "Linux-DesktopFiles-$pkgver"
+  (
+    export PERL_MM_USE_DEFAULT=1
+    export PERL5LIB=''
+    make test
+  )
+}
+
+package() {
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  export PERL_AUTOINSTALL=--skipdeps
+  export PERL_MM_OPT=INSTALLDIRS="vendor DESTDIR='$pkgdir'"
+  export PERL_MB_OPT="--installdirs vendor --destdir '$pkgdir'"
+  export MODULEBUILDRC=/dev/null
+  export PERL_MM_USE_DEFAULT=1
+  export PERL5LIB=''
+  cd "Linux-DesktopFiles-$pkgver"
+  make install
+  rm -r "$pkgdir/usr/lib"
+  find "$pkgdir" -name .packlist -o -name perllocal.pod -delete
+}

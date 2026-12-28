@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=maptool-bin
+pkgver=1.18.9
+pkgrel=1
+pkgdesc="An open source virtual tabletop program"
+arch=(x86_64)
+url="https://www.rptools.net/toolbox/maptool/"
+license=(AGPL3)
+optdepends=('gvfs: access virtual filesystem')
+provides=(maptool)
+conflicts=(maptool)
+source=("https://github.com/RPTools/maptool/releases/download/$pkgver/maptool_$pkgver-amd64.deb")
+sha256sums=('bbce0a5d699aceb7d04ffd6fa5ad5835e4cc6f9abba1dde35e5a1c8164bf3649')
+
+package() {
+  tar -C "$pkgdir" -xf data.tar.zst
+  install -d "$pkgdir/usr/bin"
+  install -d "$pkgdir/etc"
+  install -Dm644 "$pkgdir/opt/maptool/lib/maptool-MapTool.desktop" \
+    "$pkgdir/usr/share/applications/maptool.desktop"
+  ln -s /opt/maptool/bin/MapTool "$pkgdir/usr/bin/MapTool"
+  ln -s /opt/maptool/lib/app/MapTool.cfg "$pkgdir/etc/MapTool.cfg"
+}

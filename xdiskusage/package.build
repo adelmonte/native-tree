@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=xdiskusage
+pkgver=1.60
+pkgrel=1
+pkgdesc="A user-friendly program to show you what is using up all your disk space"
+arch=(x86_64)
+url="https://xdiskusage.sourceforge.net"
+license=(GPL-2.0-or-later)
+depends=(fltk)
+makedepends=(libxi)
+options=('!emptydirs')
+source=("https://xdiskusage.sourceforge.net/xdiskusage-$pkgver.tgz")
+sha256sums=('7b536dc6f1bdc6d9bec7c29b9435c23d9d32bff8a0ebee26b9966b273dc9f67e')
+
+build() {
+  cd "xdiskusage-$pkgver"
+  CFLAGS="$CFLAGS -std=gnu17" ./configure --prefix=/usr
+  make
+}
+
+package() {
+  cd "xdiskusage-$pkgver"
+  install -d "$pkgdir/usr/bin" "$pkgdir/usr/share/man/man1"
+  make prefix="$pkgdir/usr" mandir="$pkgdir/usr/share/man" install
+  chmod 0644 "$pkgdir/usr/share/man/man1/"*
+}

@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-jwcrypto
+pkgver=1.6.4
+pkgrel=1
+pkgdesc="Python implementation of JWK, JWS, JWE specifications"
+arch=(any)
+url="https://github.com/latchset/jwcrypto"
+license=(LGPL-3.0-or-later)
+depends=(python python-cryptography python-typing_extensions)
+makedepends=(git python-build python-installer python-hatchling)
+source=("https://files.pythonhosted.org/packages/source/j/jwcrypto/jwcrypto-$pkgver.tar.gz")
+sha256sums=('dfa8f1dba22455603b9edda1ef3c07e0a2ac7e2059b4b8ca05b1830a29b7eb9e')
+
+build() {
+  cd jwcrypto-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd jwcrypto-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

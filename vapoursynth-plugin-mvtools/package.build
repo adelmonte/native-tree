@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=vapoursynth-plugin-mvtools
+pkgver=29
+pkgrel=1
+pkgdesc="MVTools plugin for VapourSynth"
+arch=(x86_64)
+url="https://github.com/dubhater/vapoursynth-mvtools"
+license=(GPL-2.0-only)
+depends=(fftw glibc libgcc libstdc++ vapoursynth)
+makedepends=(git meson-python nasm python-build python-installer meson)
+source=("https://files.pythonhosted.org/packages/source/v/vapoursynth-mvtools/vapoursynth_mvtools-$pkgver.tar.gz")
+sha256sums=('e174ee9f07bcc4058c572559572de5c44e3a847b08dd658520a9130a272c587e')
+
+build() {
+  buildbot-meson vapoursynth_mvtools-$pkgver build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  cd vapoursynth_mvtools-$pkgver
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

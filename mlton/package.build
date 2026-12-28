@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+
+pkgname=mlton
+pkgver=20241230
+pkgrel=1
+pkgdesc="Whole-program optimizing Standard ML compiler"
+arch=(x86_64)
+url="http://mlton.org/"
+license=(HPND MIT)
+depends=(gmp)
+makedepends=(git mlton)
+options=(staticlibs)
+source=("git+https://github.com/MLton/mlton#tag=on-$pkgver-release")
+b2sums=('be2850460ce452f029714303d9d812b34e7330e645f5c1ed10be9e760cfbb77a451fe049681e521a8efde8b8a80bebb5d4b8046474618541244205244953ab32')
+
+build() {
+  cd $pkgname
+  make prefix=/usr
+}
+
+package() {
+  cd $pkgname
+  make prefix=/usr DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

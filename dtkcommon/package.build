@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=dtkcommon
+pkgver=6.7.57
+pkgrel=1
+pkgdesc='DTK common files'
+arch=(any)
+url="https://github.com/linuxdeepin/dtkcommon"
+license=('BSD-3-Clause')
+depends=('dconf')
+makedepends=('git' 'cmake' 'ninja')
+source=("git+https://github.com/linuxdeepin/dtkcommon.git#tag=$pkgver")
+sha512sums=('68c188ca006ac15c49fb6d082081c7d76e41c531abc863a9b4cf0b586abfe5aafb7fbfc14599106ae8b38c211128f66f4cbdf1a1ef368ab6641023aa6666e74c')
+
+build() {
+  cd dtkcommon
+  cmake . -GNinja \
+    -DCMAKE_INSTALL_LIBDIR=/usr/lib \
+    -DCMAKE_INSTALL_PREFIX=/usr
+  ninja
+}
+
+package() {
+  cd dtkcommon
+  DESTDIR="$pkgdir" ninja install
+  install -Dm644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname/
+}

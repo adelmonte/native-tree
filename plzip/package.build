@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=plzip
+pkgver=1.13
+pkgrel=1
+pkgdesc="A massively parallel lossless data compressor based on the lzlib compression library"
+arch=(x86_64)
+url="https://www.nongnu.org/lzip/plzip.html"
+license=(GPL-2.0-or-later)
+depends=(lzlib)
+source=(
+  "https://download.savannah.gnu.org/releases/lzip/plzip/plzip-$pkgver.tar.gz"
+  "https://download.savannah.gnu.org/releases/lzip/plzip/plzip-$pkgver.tar.gz.sig"
+)
+sha256sums=('64d49dde20daa5fdff2b3ff28e3348082de10dd54eb10df6da7d1bc6c7a6db64' 'SKIP')
+validpgpkeys=('1E5AEE0B18C0DEB45D64AA0325B62C9821501AA0')
+
+build() {
+  cd "plzip-$pkgver"
+  ./configure --prefix=/usr CPPFLAGS="$CPPFLAGS" CXXFLAGS="$CXXFLAGS" LDFLAGS="$LDFLAGS"
+  make
+}
+
+check() {
+  cd "plzip-$pkgver"
+  make -k check
+}
+
+package() {
+  cd "plzip-$pkgver"
+  make DESTDIR="$pkgdir/" install{,-man}
+}

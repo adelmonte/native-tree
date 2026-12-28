@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=usbtree
+pkgver=0.1.4
+pkgrel=1
+pkgdesc="Cross-platform TUI for inspecting the USB device tree"
+arch=(x86_64)
+url="https://github.com/gnomeria/usbtree"
+license=(MIT)
+depends=(glibc libgcc)
+makedepends=(rust pkgconf openssl libgit2)
+options=('!strip')
+source=("usbtree-$pkgver.tgz::https://github.com/gnomeria/usbtree/archive/v$pkgver.tar.gz")
+sha256sums=('dbff9b0c186dd973fad69fd952ea7644fed402f66d4ee1844b78d7bda29b4f23')
+
+prepare() {
+  cd "usbtree-$pkgver/"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "usbtree-$pkgver/"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd "usbtree-$pkgver/"
+  install -Dm755 target/release/usbtree "$pkgdir/usr/bin/usbtree"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/usbtree/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/usbtree/LICENSE"
+}

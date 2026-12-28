@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgname=rare
+pkgver=1.12.0
+pkgrel=1
+pkgdesc="Open source alternative for Epic Games Launcher, using Legendary"
+arch=(any)
+url="https://github.com/RareDevs/Rare"
+license=(GPL3)
+depends=(
+  pyside6
+  python-requests
+  python-qtawesome
+  python-orjson
+  python-vdf
+  legendary-rare
+)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-wheel
+  python-setuptools
+  python-setuptools-scm
+)
+optdepends=(
+  'wine: run Windows games'
+  'proton: run Windows games'
+  'python-pypresence: Discord RPC integration'
+  'python-pywebview: embedded browser for logging in'
+)
+source=("git+https://github.com/RareDevs/Rare.git#commit=21390700e3e6410e64240674fcac131bf8ae48a4")
+sha256sums=('SKIP')
+
+build() {
+  cd Rare
+  python setup.py bdist_wheel
+}
+
+package() {
+  cd Rare
+  python -m installer -d "$pkgdir" dist/*.whl
+  install -Dm644 misc/rare.desktop "$pkgdir/usr/share/applications/rare.desktop"
+  install -Dm644 rare/resources/images/Rare.png "$pkgdir/usr/share/pixmaps/rare.png"
+}

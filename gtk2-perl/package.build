@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=gtk2-perl
+pkgver=1.24993
+pkgrel=1
+pkgdesc="Perl bindings for GTK+ 2.x"
+arch=(x86_64)
+url="http://gtk2-perl.sourceforge.net/"
+license=(LGPL)
+depends=(gtk2 pango-perl)
+makedepends=(perl-extutils-pkgconfig perl-extutils-depends)
+options=('!emptydirs')
+source=("https://downloads.sourceforge.net/sourceforge/gtk2-perl/Gtk2-$pkgver.tar.gz")
+sha512sums=('320b10803394b196e0833ab998b854c7e184d6f291657c732a1fddb0c049d01ef192c73e6a095a87b18ff8cb9ac846fcb3682a2dd0c9c86076342e3ca7e55eb5')
+
+build() {
+  cd "Gtk2-$pkgver"
+  export PERL_USE_UNSAFE_INC=1
+  PERL_MM_USE_DEFAULT=1 perl Makefile.PL INSTALLDIRS=vendor OPTIMIZE="$CFLAGS -Wno-incompatible-pointer-types"
+  make
+}
+
+package() {
+  export PERL_USE_UNSAFE_INC=1
+  cd "Gtk2-$pkgver"
+  make install DESTDIR="$pkgdir"
+}

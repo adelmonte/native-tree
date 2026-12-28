@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=vesta
+pkgver=3.90.9a
+pkgrel=1
+pkgdesc="Visualization for Electronic and STructural Analysis"
+arch=(x86_64)
+url="https://jp-minerals.org/vesta"
+license=(LicenseRef-vesta-license)
+depends=(libglvnd-glx gtk3 glu java-environment webkit2gtk-4.1)
+makedepends=(desktop-file-utils libxtst)
+options=('!strip')
+source=(
+  "VESTA-$pkgver-gtk3-x86_64.tar.xz::https://jp-minerals.org/vesta/archives/testing/VESTA-gtk3-x86_64.tar.xz"
+  "VESTA.desktop"
+)
+sha256sums=(
+  '119af902715dc1f4f6a65b00f98ba354f57a8aac4ff8fd1cdd03d661050ec397'
+  '5c0c844d39f2ac8c2d5d4b9faa2a478e46144e7a79dd8e5e0edf2303562832e5'
+)
+
+package() {
+  cd "$pkgdir"
+  install -d opt
+  cp -a --no-preserve=ownership "$srcdir/VESTA-gtk3-x86_64" opt/VESTA
+  chmod -R 755 opt/VESTA
+  ln -s /usr/lib/libwebkit2gtk-4.1.so.0 opt/VESTA/libwebkit2gtk-4.0.so.37
+  ln -s /usr/lib/libjavascriptcoregtk-4.1.so.0 opt/VESTA/libjavascriptcoregtk-4.0.so.18
+  install -Dm644 "$srcdir/VESTA.desktop" usr/share/applications/VESTA.desktop
+  install -Dm644 "$srcdir/VESTA-gtk3-x86_64/LICENSE" usr/share/licenses/vesta/LICENSE
+  install -d usr/bin
+  ln -sf /opt/VESTA/VESTA usr/bin/VESTA
+}

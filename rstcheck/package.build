@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=rstcheck
+pkgver=6.3.0
+pkgrel=1
+pkgdesc="Checks syntax of reStructuredText and code blocks nested within it"
+arch=(any)
+url="https://github.com/rstcheck/rstcheck"
+license=(MIT)
+depends=(python-rstcheck-core python-typer)
+makedepends=(
+  git
+  python-build
+  python-installer
+  python-setuptools-scm
+  python-wheel
+  python-setuptools
+)
+optdepends=('python-sphinx: for Sphinx support')
+source=("https://files.pythonhosted.org/packages/source/r/rstcheck/rstcheck-$pkgver.tar.gz")
+sha256sums=('583072b43939627b1b0f4492e8af2587092efc1fb5e9f0228fa2df9ea3b44873')
+
+build() {
+  cd rstcheck-$pkgver
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+  cd rstcheck-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

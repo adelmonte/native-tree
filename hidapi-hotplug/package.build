@@ -1,0 +1,25 @@
+# Maintainer: adelmonte
+# Needs systemd as it is built here; whether its project builds without isn't known.
+
+pkgname=hidapi-hotplug
+pkgver=0.15.0
+pkgrel=1
+pkgdesc="Simple library for communicating with USB and Bluetooth HID devices with hotplug support"
+arch=(x86_64)
+url="https://gitlab.com/OpenRGBDevelopers/hidapi-hotplug"
+license=(GPL3 BSD custom)
+depends=(systemd-libs)
+makedepends=(cmake libusb git)
+optdepends=('libusb: for hidapi-hotplug-libusb')
+provides=(libhidapi-hotplug-hidraw.so libhidapi-hotplug-libusb.so)
+source=("git+https://gitlab.com/OpenRGBDevelopers/hidapi-hotplug.git#commit=238df449ecc0a56a70a3c8f4ebf46bb46857af27")
+sha512sums=('SKIP')
+
+build() {
+  cmake -B build -S hidapi-hotplug -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

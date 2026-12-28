@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=vulture
+pkgver=2.16
+pkgrel=1
+pkgdesc="Finds dead code in Python projects"
+arch=(any)
+url="https://github.com/jendrikseipp/vulture"
+license=(MIT)
+depends=(python-setuptools)
+makedepends=(python-build python-installer python-wheel)
+source=("https://files.pythonhosted.org/packages/source/v/vulture/vulture-$pkgver.tar.gz")
+sha256sums=('f8d9f6e2af03011664a3c6c240c9765b3f392917d3135fddca6d6a68d359f717')
+
+build() {
+  cd vulture-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd vulture-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+}

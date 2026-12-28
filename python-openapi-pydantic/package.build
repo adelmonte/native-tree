@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-openapi-pydantic
+pkgver=0.6.0
+pkgrel=1
+pkgdesc="Type-safe OpenAPI schemas in Python using Pydantic"
+arch=(any)
+url="https://github.com/mike-oakley/openapi-pydantic"
+license=(MIT)
+depends=(python python-pydantic)
+makedepends=(git python-build python-hatchling python-installer)
+source=("https://files.pythonhosted.org/packages/source/o/openapi-pydantic/openapi_pydantic-$pkgver.tar.gz")
+sha256sums=('11f3ac6ad41521fc156381ec587246b0c0ecea523bd9565ed74d3e7fac9d91cd')
+
+build() {
+  cd openapi_pydantic-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd openapi_pydantic-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

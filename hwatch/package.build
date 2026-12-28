@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=hwatch
+pkgver=0.4.2
+pkgrel=1
+pkgdesc="A modern alternative to the watch command"
+arch=(x86_64)
+url="https://github.com/blacknon/hwatch"
+license=(MIT)
+depends=(gcc-libs)
+makedepends=(cargo)
+source=("hwatch-$pkgver.tar.gz::https://github.com/blacknon/hwatch/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('b13a492ac1fded05ee072c904f61f227a1a5119c6767c2dbed03eb2e7c261a1f')
+
+prepare() {
+  cd "hwatch-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "hwatch-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --release --frozen
+}
+
+package() {
+  cd "hwatch-$pkgver"
+  install -Dm755 target/release/hwatch -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/hwatch"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/hwatch"
+  install -Dm644 completion/bash/hwatch-completion.bash "$pkgdir/usr/share/bash-completion/completions/hwatch"
+  install -Dm644 completion/fish/hwatch.fish -t "$pkgdir/usr/share/fish/vendor_completions.d/"
+  install -Dm644 completion/zsh/_hwatch -t "$pkgdir/usr/share/zsh/site-functions/"
+  install -Dm644 man/hwatch.1 -t "$pkgdir/usr/share/man/man1"
+}

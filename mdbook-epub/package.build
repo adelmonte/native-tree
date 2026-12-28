@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=mdbook-epub
+pkgver=0.5.4
+pkgrel=1
+pkgdesc="An experimental mdbook backend for creating EPUB documents."
+arch=(x86_64)
+url="https://github.com/Michael-F-Bryan/mdbook-epub"
+license=(MPL-2.0)
+depends=(gcc-libs)
+makedepends=(cargo)
+options=('!lto')
+source=("mdbook-epub-$pkgver.tar.gz::https://github.com/Michael-F-Bryan/mdbook-epub/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('22c1ac11e3f70eae9b101447c9b9df44a0d2b053013d363b652909902f1f5c52')
+
+prepare() {
+  cd "mdbook-epub-$pkgver"
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd "mdbook-epub-$pkgver"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  export CARGO_TARGET_DIR=target
+  cd "mdbook-epub-$pkgver"
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "mdbook-epub-$pkgver"
+  install -Dm755 target/release/mdbook-epub "$pkgdir/usr/bin/mdbook-epub"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/mdbook-epub"
+}

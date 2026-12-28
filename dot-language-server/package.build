@@ -1,0 +1,94 @@
+# Maintainer: adelmonte
+
+pkgname=dot-language-server
+pkgver=3.1.0
+pkgrel=1
+pkgdesc="A language server for the DOT language"
+arch=(x86_64)
+url="https://github.com/nikeee/dot-language-server"
+license=(MIT)
+depends=(
+  glibc
+  libgcc
+  libstdc++
+  nodejs
+)
+makedepends=(npm)
+source=($url/archive/v$pkgver/$pkgname-v$pkgver.tar.gz)
+sha512sums=('09b0f4b29f81820918301cb5dd1a75eec67b539d9537c267de4bb8903f9b63964bf6bcc88acd30e4903eaf1a9b62d11deaf16100fac7a5ae606ffd5ce91b427f')
+b2sums=('8b4c196f3f3da261e1623f1313970cfc9ef9267cabecbd857f455ccd95bcb1f756861b007354115c47432649c0ac984606274a3274286b192c87634fc6eed296')
+
+build() {
+  cd $pkgname-$pkgver
+  npm install --cache "$srcdir"/npm-cache
+  npm run build --cache "$srcdir"/npm-cache
+}
+
+check() {
+  cd $pkgname-$pkgver
+  npm test
+}
+
+package() {
+  local find_files=(
+    -iname '*Makefile*' -o
+    -iname '*appveyor.yml' -o
+    -iname '*.babelrc' -o
+    -iname '*.bak' -o
+    -iname '*bower.json' -o
+    -iname '*.c' -o
+    -iname '*.cc' -o
+    -iname '*.cpp' -o
+    -iname '*.md' -o
+    -iname '*.markdown' -o
+    -iname '*.rst' -o
+    -iname '*.nycrc' -o
+    -iname '*.npmignore' -o
+    -iname '*.editorconfig' -o
+    -iname '*.el' -o
+    -iname '*.eslintignore' -o
+    -iname '*.eslintrc*' -o
+    -iname '*.fimbullinter.yaml' -o
+    -iname '*.gitattributes' -o
+    -iname '*.gitignore' -o
+    -iname '*.gitmodules' -o
+    -iname '*.h' -o
+    -iname '*.html' -o
+    -iname '*.jshintrc' -o
+    -iname '*.jscs.json' -o
+    -iname '*.log' -o
+    -iname '*logo.svg' -o
+    -iname '*.nvmrc' -o
+    -iname '*.o' -o
+    -iname '*package-lock.json' -o
+    -iname '*.travis.yml' -o
+    -iname '*.prettierrc' -o
+    -iname '*.sh' -o
+    -iname '*.tags*' -o
+    -iname '*.tm_properties' -o
+    -iname '*.wotanrc.yaml' -o
+    -iname '*tsconfig.json' -o
+    -iname '*yarn.lock'
+  )
+  local find_dirs=(
+    -iwholename '*.github' -o
+    -iwholename '*.idea' -o
+    -iwholename '*.tscache' -o
+    -iwholename '*/man' -o
+    -iwholename '*/test' -o
+    -iwholename '*/scripts' -o
+    -iwholename '*/git-hooks'
+  )
+
+  cd $pkgname-$pkgver
+  # remove unneeded files
+  find node_modules -type f \( "${find_files[@]}" \) -delete
+  find node_modules -type d \( "${find_dirs[@]}" \) -exec rm -rvf {} +
+
+  install -vdm 755 "$pkgdir/usr/lib/node_modules/$pkgname/"
+  # copy vendored modules, lib and entry point
+  cp -av {bin,doc,lib,node_modules,package.json} "$pkgdir/usr/lib/node_modules/$pkgname/"
+  install -vDm 644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+  install -vdm 755 "$pkgdir/usr/bin/"
+  ln -sv /usr/lib/node_modules/$pkgname/bin/server.js "$pkgdir/usr/bin/$pkgname"
+}

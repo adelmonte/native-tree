@@ -1,0 +1,68 @@
+# Maintainer: adelmonte
+
+pkgbase=gamin
+pkgname=(gamin gamin-docs)
+pkgver=0.1.10
+pkgrel=1
+pkgdesc="File and directory monitoring system defined to be a subset of the FAM (File Alteration Monitor)"
+arch=(x86_64)
+url="https://gitlab.gnome.org/Archive/gamin"
+license=(LGPL-2.0-only)
+makedepends=(doxygen glib2 gtk-doc)
+source=(
+  "https://download.gnome.org/sources/gamin/0.1/gamin-$pkgver.tar.gz"
+  "gamin_linux-specific_armel-gnueabi.patch::https://gitlab.gnome.org/Archive/gamin/-/commit/05dcfcd69848e119c6a30d363bc41e896029f8af.patch"
+  "gamin_poll_files_on_nfs4.patch::https://gitlab.gnome.org/Archive/gamin/-/commit/b92b17ecced6df463da73d6de566740cf5cd00d4.patch"
+  "gamin_deprecated_g_const_return.patch::https://gitlab.gnome.org/Archive/gamin/-/commit/77fe68f43ce75e920b0a94b0bc572cf3a21714f2.patch"
+  "gamin_server_deadlock_ih_sub_cancel.patch::https://gitlab.gnome.org/Archive/gamin/-/commit/f9c67a13af33f389429e4e760f2023a23a9ac19f.patch"
+)
+sha512sums=(
+  '21bfe6fcf8fb3117cd5a08c8ce3b8d0d1dd23e478e60a95b76c20d02cc29b050dde086578d81037990484ff891c3e104d2cbbf3d294b4a79346b14a0cae075bb'
+  '915a8d9fc8254da0707e928c5c4578dada8d95e40893c1e0ccf275cd190016d3ccc223589c04d7da06999627b72722b2e9259e23f740091587afe4ecbc48b4a3'
+  '59b78ca12c31661ea85a213cb7dc79c1bf35a53639f073fdc7618200e0d5c0c15c50b3670f1f31c156640a85a2bad8eba5e7622c7eab9dff5124a9c5c8d1775f'
+  '4c339bb91ea8b930b95bbfb4cbb71bb1e1a9e7d41f22639e8eca3719089a9110d8538087751c16f8259f1834e84b07a968f95b1a79c06b6bb5516c5638722c18'
+  '69e6a0cbaffacde809d7be6839269d61d29fa8fcec4b7fa8c4c69cf41eb612c5f03cba5cb3e6b58fc25b63158a3d71f8895be96213edbb5a9d9150057a6d58c2'
+)
+
+prepare() {
+  cd "gamin-$pkgver"
+  patch -Np1 -i "$srcdir/gamin_linux-specific_armel-gnueabi.patch"
+  patch -Np1 -i "$srcdir/gamin_poll_files_on_nfs4.patch"
+  patch -Np1 -i "$srcdir/gamin_deprecated_g_const_return.patch"
+  patch -Np1 -i "$srcdir/gamin_server_deadlock_ih_sub_cancel.patch"
+}
+
+build() {
+  export CFLAGS=' -Wno-error=implicit-function-declaration                    -Wno-error=return-mismatch'
+  cd "$srcdir/gamin-$pkgver"
+  autoreconf -vfi
+  ./configure --prefix=/usr --libexecdir=/usr/lib/gamin --with-threads --without-python \
+    --disable-static --disable-debug --disable-debug-api --enable-docs
+  make
+}
+
+check() {
+  export CFLAGS=' -Wno-error=implicit-function-declaration                    -Wno-error=return-mismatch'
+  cd "gamin-$pkgver"
+  make check
+}
+
+package_gamin() {
+  depends=(glib2 glibc)
+  provides=(fam libgamin-1.so libfam.so)
+  conflicts=(fam)
+  cd "gamin-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -Dm644 README "$pkgdir/usr/share/doc/gamin/README"
+  install -Dm644 ChangeLog "$pkgdir/usr/share/doc/gamin/CHANGELOG"
+  install -Dm644 AUTHORS "$pkgdir/usr/share/doc/gamin/AUTHORS"
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/gamin/COPYING"
+}
+
+package_gamin-docs() {
+  pkgdesc="File and directory monitoring system defined to be a subset of the FAM (File Alteration Monitor) (documentation)"
+  arch=(any)
+  cd "gamin-$pkgver/doc"
+  find . -type f \( -name '*.html' -o -name '*.fig' -o -name '*.gif' \) -exec install -vDm644 {} \
+    "$pkgdir/usr/share/doc/gamin/html/$(basename {})" \;
+}

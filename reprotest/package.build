@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=reprotest
+pkgver=0.7.33
+pkgrel=1
+pkgdesc="Run a process twice and check the output for reproducibility"
+arch=(any)
+url="https://salsa.debian.org/reproducible-builds/reprotest"
+license=(GPL-3.0-or-later)
+depends=(
+  python-setuptools
+  python
+  python-rstr
+  diffoscope
+  fakeroot
+  python-distro
+  python-wheel
+  libfaketime
+)
+makedepends=(help2man python-build python-docutils python-installer git)
+optdepends=(
+  'disorderfs: to enable the shuffle-dirents option'
+  'python-progressbar: to show a progress bar during diffoscope'
+)
+source=("https://files.pythonhosted.org/packages/source/r/reprotest/reprotest-$pkgver.tar.gz")
+sha256sums=('8428bebeb6f7508e02b3b552837097c11437345ef6f5e56e12889c74dee4a023')
+
+build() {
+  cd reprotest-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd reprotest-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=jack_capture
+pkgver=0.9.73post1
+pkgrel=1
+pkgdesc="Simple command line tool to record JACK audio output to a file"
+arch=(x86_64)
+url="https://github.com/kmatheussen/jack_capture"
+license=(GPL-2.0-or-later)
+depends=(glibc jack libjack.so liblo.so libmp3lame.so libsndfile.so)
+makedepends=(git lame liblo libsndfile)
+optdepends=('meterbridge: levels monitor' 'bash: GUI wrapper' 'zenity: GUI wrapper')
+source=(
+  "jack_capture-0.9.73.tar.gz::https://github.com/kmatheussen/jack_capture/archive/0.9.73.tar.gz"
+  "jack_capture-post-release-fixes.patch::https://github.com/kmatheussen/jack_capture/compare/0.9.73...a539d444d388c4cfed7279e385830e7767d59c41.patch"
+  "jack_capture-file-rotation.patch::https://github.com/kmatheussen/jack_capture/pull/57.patch"
+)
+sha256sums=(
+  '21afb0257ed7437708cc9e5bec2f6299599461b7eec8bf66967d8ecadb0751de'
+  '23989ea8507a2a0097eb7c4a68c54b2709c4221839955469d218b6e0925818ab'
+  '78226e3bda39fbea478dfa2895f87612f33a9d5d1a57f5b0fd81fb478bbb56e5'
+)
+
+prepare() {
+  cd jack_capture-0.9.73
+  git apply "$srcdir/jack_capture-post-release-fixes.patch"
+  git apply "$srcdir/jack_capture-file-rotation.patch"
+}
+
+build() {
+  cd jack_capture-0.9.73
+  make
+}
+
+package() {
+  cd jack_capture-0.9.73
+  make PREFIX=/usr DESTDIR="$pkgdir" install
+  install -Dm755 jack_capture_gui "$pkgdir/usr/bin/jack_capture_gui"
+  install -Dm644 README -t "$pkgdir/usr/share/doc/jack_capture"
+}

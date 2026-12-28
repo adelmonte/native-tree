@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=osl
+pkgver=0.9.7
+pkgrel=1
+pkgdesc="OpenScop Library"
+arch=(x86_64)
+url="http://icps.u-strasbg.fr/people/bastoul/public_html/development/openscop/index.html"
+license=(BSD)
+depends=(gmp)
+source=("https://github.com/periscop/openscop/releases/download/$pkgver/osl-$pkgver.tar.gz")
+sha256sums=('56b4f4053e8d27a74049436a69a679054070e6b7d5cff6954d64bf31d46cd7c7')
+
+build() {
+  cd "osl-$pkgver"
+  ./configure --prefix=/usr --with-gmp=system
+  make
+}
+
+check() {
+  cd "osl-$pkgver"
+  make check
+}
+
+package() {
+  cd "osl-$pkgver"
+  make DESTDIR="$pkgdir/" install
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/osl/LICENSE"
+}

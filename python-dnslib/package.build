@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-dnslib
+pkgver=0.9.26
+pkgrel=1
+pkgdesc="Simple library to encode/decode DNS wire-format packets"
+arch=(any)
+url="https://github.com/paulc/dnslib"
+license=(BSD-2-Clause)
+depends=(python)
+makedepends=(git python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/d/dnslib/dnslib-$pkgver.tar.gz")
+sha256sums=('be56857534390b2fbd02935270019bacc5e6b411d156cb3921ac55a7fb51f1a8')
+
+build() {
+  cd dnslib-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd dnslib-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

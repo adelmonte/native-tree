@@ -1,0 +1,44 @@
+# Maintainer: adelmonte
+
+pkgname=blend2d
+pkgver=0.21.2
+pkgrel=1
+pkgdesc="A high-performance 2D vector graphics engine written in C++"
+arch=(x86_64)
+url="https://blend2d.com"
+license=(Zlib)
+depends=(glibc)
+makedepends=(clang 'cmake>=3.19')
+provides=(libblend2d.so)
+source=("blend2d-$pkgver.tar.gz::https://blend2d.com/download/blend2d-$pkgver.tar.gz")
+b2sums=('284c819c87abcba340d2ff9b3f9ca3103270ccddeeb081b18f1381d33d7ae114d43cecd1f4b8fc99ffae9750b973b6d4b45f9be344122218fb6f5e093b1ebf32')
+
+prepare() {
+  cd blend2d
+  sed -i /-O2/d CMakeLists.txt
+}
+
+build() {
+  export CC=clang
+  export CXX=clang++
+  cd "$srcdir"
+  cmake -G 'Unix Makefiles' -B blend2d/build -S blend2d -W no-dev -D CMAKE_BUILD_TYPE:STRING=None \
+    -D CMAKE_INSTALL_PREFIX:PATH=/usr -D BLEND2D_TEST:BOOL=TRUE -D BLEND2D_EMBED:BOOL=FALSE -D \
+    BLEND2D_STATIC:BOOL=FALSE -D BLEND2D_EXTERNAL_ASMJIT:BOOL=FALSE
+  cmake --build blend2d/build
+}
+
+check() {
+  export CC=clang
+  export CXX=clang++
+  ctest --test-dir blend2d/build --output-on-failure --parallel "$(nproc)" --exclude-regex ''
+}
+
+package() {
+  export CC=clang
+  export CXX=clang++
+  DESTDIR="$pkgdir" cmake --install blend2d/build
+  cd blend2d
+  install -Dm644 README.md "$pkgdir/usr/share/doc/blend2d/README.md"
+  install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/blend2d/LICENSE.md"
+}

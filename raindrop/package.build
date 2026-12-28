@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=raindrop
+pkgver=5.8.7
+pkgrel=1
+pkgdesc="All-in-one bookmark manager"
+arch=(x86_64)
+url="https://raindrop.io"
+license=(MIT)
+source=(
+  "raindrop-amd64.deb::https://github.com/raindropio/desktop/releases/download/v$pkgver/Raindrop-amd64.deb"
+  "raindrop.desktop"
+)
+sha256sums=(
+  '5371e8d0bb6722fef42e89f58dbb7a4c278f1fba0079d4dd444a02b5c65a9b1d'
+  '0f4a42fb7774ed5883f347f1c42a6aa56d474e6e3bbeabc73ebbf84511d034e5'
+)
+
+prepare() {
+  mkdir -p raindrop-data
+  tar -xf data.tar.xz -C raindrop-data
+}
+
+package() {
+  cd raindrop-data
+  install -d "$pkgdir/opt/raindrop"
+  cp -r opt/Raindrop.io/. "$pkgdir/opt/raindrop"
+  install -Dm644 ../raindrop.desktop "$pkgdir/usr/share/applications/raindrop.desktop"
+  for _icons in 16 32 48 64 128 256 512; do
+    install -Dm644 "usr/share/icons/hicolor/${_icons}x$_icons/apps/raindrop.png" \
+      "$pkgdir/usr/share/icons/hicolor/${_icons}x$_icons/apps/raindrop.png"
+  done
+}

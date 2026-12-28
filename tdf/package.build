@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=tdf
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="A TUI-based PDF viewer"
+arch=(x86_64)
+url="https://github.com/itsjunetime/tdf"
+license=(MPL-2.0)
+depends=(fontconfig glib2 glibc libgcc mupdf)
+makedepends=(cargo clang python unzip rust git)
+source=("git+https://github.com/itsjunetime/tdf.git#commit=7b9e1462da6d75d65cd1a3f5f263fda1046bed7e")
+sha256sums=('SKIP')
+
+prepare() {
+  cd $pkgname
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd $pkgname
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd $pkgname
+  cargo test --locked --offline
+}
+
+package() {
+  cd $pkgname
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

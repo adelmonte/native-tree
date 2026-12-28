@@ -1,0 +1,51 @@
+# Maintainer: adelmonte
+
+pkgname=proton-pass-cli
+pkgver=2.8.2
+pkgrel=1
+pkgdesc="A command-line interface for Proton Pass"
+arch=(x86_64)
+url="https://protonpass.github.io/pass-cli"
+license=(GPL-3.0-or-later)
+depends=(glibc libgcc sqlcipher)
+makedepends=(cargo git)
+source=("proton-pass-cli::git+https://github.com/protonpass/pass-cli.git#tag=$pkgver")
+b2sums=('3929d1313a2c9c72a22907ef8453b6217d9cfd9e136ec28564aed7cf3e80c0358d80dfaf2fd427d027ff7cbe4935970cfcec119343db975b30d196528ace86b0')
+
+prepare() {
+  cd proton-pass-cli
+  sed -i /uniffi-bindgen/d Cargo.toml
+  cargo fetch --target host-tuple
+}
+
+build() {
+  cd proton-pass-cli
+  export CFLAGS=' -ffat-lto-objects'
+  export CXXFLAGS=' -ffat-lto-objects'
+  export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
+  export CARGO_TARGET_DIR=target
+  export CARGO_PROFILE_RELEASE_DEBUG=true
+  cargo build --frozen --release
+  for sh in bash zsh fish; do
+    target/release/pass-cli completions "$sh" > "pass-cli.$sh"
+  done
+}
+
+check() {
+  export CFLAGS=' -ffat-lto-objects'
+  export CXXFLAGS=' -ffat-lto-objects'
+  export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
+  export CARGO_TARGET_DIR=target
+  export CARGO_PROFILE_RELEASE_DEBUG=true
+  cd proton-pass-cli
+  cargo test --frozen
+}
+
+package() {
+  cd proton-pass-cli
+  install -Dm755 target/release/pass-cli -t "$pkgdir/usr/bin/"
+  install -Dm644 CHANGELOG.md -t "$pkgdir/usr/share/doc/proton-pass-cli"
+  install -Dm644 pass-cli.bash "$pkgdir/usr/share/bash-completion/completions/pass-cli"
+  install -Dm644 pass-cli.zsh "$pkgdir/usr/share/zsh/site-functions/_pass-cli"
+  install -Dm644 pass-cli.fish "$pkgdir/usr/share/fish/vendor_completions.d/pass-cli.fish"
+}

@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=gerbv
+pkgver=2.10.0
+pkgrel=1
+pkgdesc="Gerber file (RS-274X only) viewer - w/ fork patches"
+arch=(x86_64)
+url="https://github.com/gerbv/gerbv"
+license=(GPL-2.0-only)
+depends=(gtk2 dconf)
+makedepends=(git)
+optdepends=('cairo: for better graphics')
+source=("gerbv-$pkgver.7c1553da070b4585e45b5550f7ba2f9a0b37450b::git+https://github.com/gerbv/gerbv.git#tag=7c1553da070b4585e45b5550f7ba2f9a0b37450b")
+sha256sums=('e6bf4247d0acbcf712950008dea207405362a97e6824cf305a417fca1cc73a89')
+
+prepare() {
+  cd "gerbv-$pkgver.7c1553da070b4585e45b5550f7ba2f9a0b37450b"
+  sed -i "21 i VERSION=$pkgver" src/Makefile.am
+  sed -i "64 i #define VERSION \"$pkgver\"" src/gerbv.h
+}
+
+build() {
+  cd "gerbv-$pkgver.7c1553da070b4585e45b5550f7ba2f9a0b37450b"
+  ./autogen.sh
+  ./configure --prefix=/usr --disable-update-desktop-database 'CFLAGS=-g -O2 -std=c17 -D_GNU_SOURCE'
+  make
+}
+
+package() {
+  cd "gerbv-$pkgver.7c1553da070b4585e45b5550f7ba2f9a0b37450b"
+  make DESTDIR="$pkgdir" install
+}

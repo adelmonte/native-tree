@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=soapyremote
+_pkgname=SoapyRemote
+pkgver=0.5.4
+_gitver=soapy-remote-$pkgver
+pkgrel=2
+pkgdesc='Use any Soapy SDR remotely'
+arch=(x86_64)
+url='https://github.com/pothosware/SoapyRemote'
+license=('BSL-1.0')
+depends=('glibc' 'libstdc++' 'libgcc' 'soapysdr' 'avahi')
+makedepends=('cmake')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/$_gitver.tar.gz"
+        'SoapySDRServer.toml')
+sha512sums=('bf5bc042486ab215aea071c392ece0c36efd9c000d62940c82fd6591f7d8604c526f2c09176f2bbc7cc8a3b53c832565282decf04f2856700eba95e7864bb655'
+            '7f9209ef37ef814608c5eecd6a73b8299a1acd2cd6e4825ffae6f1b6276b11c19cdbbc0d2c9579aaf0a1ec04999257c7f5e1f024ccf27fa548ead42a826dbdf8')
+
+build() {
+  mkdir -p $_pkgname-$_gitver/build
+  cd $_pkgname-$_gitver/build
+
+  cmake .. \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release
+
+  make
+}
+
+package() {
+  cd $_pkgname-$_gitver/build
+
+  make DESTDIR="$pkgdir" install
+
+  install -Dm 644 "$srcdir"/$_pkgname-$_gitver/LICENSE_1_0.txt "$pkgdir"/usr/share/licenses/$pkgname/LICENSE.txt
+
+  install -Dm644 "$srcdir/SoapySDRServer.toml" -t "$pkgdir/usr/lib/supervisor/"
+}

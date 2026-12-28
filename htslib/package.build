@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=htslib
+pkgver=1.25
+pkgrel=1
+pkgdesc="A C library for high-throughput sequencing data formats"
+arch=(x86_64)
+url="https://github.com/samtools/htslib"
+license=(MIT)
+choices=('+curl: fetch things with curl')
+depends=($(pick curl curl) zlib openssl)
+provides=(tabix)
+conflicts=(tabix)
+options=(staticlibs)
+source=("htslib-$pkgver.tar.bz2::https://github.com/samtools/htslib/releases/download/$pkgver/htslib-$pkgver.tar.bz2")
+sha256sums=('158c271e4e2986bb2dd11283b640edc10c56695b293df77a109ce99480303730')
+
+build() {
+  cd "htslib-$pkgver"
+  CFLAGS=' -ffat-lto-objects' ./configure --prefix=/usr $(pick curl --enable-libcurl --disable-libcurl) --enable-plugins \
+    --with-plugin-dir=/usr/lib/htslib/plugins
+  make
+}
+
+package() {
+  cd "htslib-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/htslib/LICENSE"
+  chmod +x "$pkgdir/usr/lib/libhts.so."*.*
+}

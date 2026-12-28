@@ -1,0 +1,54 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-pgrx
+pkgver=0.20.1
+pkgrel=1
+pkgdesc='Build PostgreSQL extensions with Rust'
+arch=(x86_64)
+url='https://github.com/pgcentralfoundation/pgrx'
+license=(MIT)
+depends=(
+  glibc
+  libgcc
+  openssl
+  clang
+  llvm
+  bzip2
+  xz
+)
+makedepends=(
+  git
+  rust
+)
+optdepends=('postgresql: to compile with system postgresql')
+replaces=(cargo-pgx)
+options=(!lto)
+source=("$pkgname::git+$url.git#tag=v$pkgver")
+sha512sums=('a118f1c77911e892c1aca5025b0558f879fc4a364140846045bf210d72002a8ea4b391b404d43bfa0a1a4ba7f48be2524601c261752af86204b2ac562b7eabf4')
+b2sums=('ef0d71e48de2b509c96275f8199094c7d0d0de454d357b28bab76557c3d290f4f0d04ae72fd15033721c6762e6d6f6f85390306173bb12e8d391a6495233d3e3')
+
+prepare() {
+  cd "$pkgname"
+
+  # download dependencies
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "$pkgname"
+
+  cargo build --release --frozen --package "$pkgname"
+}
+
+package() {
+  cd "$pkgname"
+
+  # binary
+  install -vDm755 -t "$pkgdir/usr/bin" "target/release/$pkgname"
+
+  # documentation
+  install -vDm644 -t "$pkgdir/usr/share/doc/$pkgname" README.md
+
+  # license
+  install -vDm644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSE
+}

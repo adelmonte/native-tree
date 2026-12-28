@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=pipewire-control-center
+pkgver=0.6.3
+pkgrel=1
+pkgdesc="GTK4/libadwaita control center for PipeWire — signal paths routing apps through effect chains to any output, parametric equalizer, live meters, mic cleanup, patchbay, monitoring, virtual devices, filter chains, HRIR surround, drop-in configs"
+arch=(any)
+url="https://github.com/knightinfected/PipeWireController"
+license=(GPL-3.0-or-later)
+depends=(
+  pipewire
+  wireplumber
+  pipewire-pulse
+  gtk4
+  libadwaita
+  python
+  python-gobject
+  python-cairo
+  python-numpy
+  python-soundfile
+)
+optdepends=(
+  'noise-suppression-for-voice: RNNoise noise-cancelling mic template'
+  'lsp-plugins-ladspa: extra LADSPA plugins for chains and effect racks'
+  'lsp-plugins-lv2: extra LV2 plugins for effect racks'
+  'carla: bridge VST3/CLAP plugins into the graph via the patchbay'
+)
+source=("pipewire-control-center-$pkgver.tar.gz::https://github.com/knightinfected/PipeWireController/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('c7f1be9c2f64ad83b6bcb14c10160366724c5209a4610bc5e9ac73eb6c13305b')
+
+package() {
+  cd "PipeWireController-$pkgver"
+  install -d "$pkgdir/usr/share/pipewire-control-center"
+  cp -r pwctl "$pkgdir/usr/share/pipewire-control-center/"
+  install -Dm755 pipewire-control-center "$pkgdir/usr/share/pipewire-control-center/pipewire-control-center"
+  install -d "$pkgdir/usr/bin"
+  ln -s /usr/share/pipewire-control-center/pipewire-control-center "$pkgdir/usr/bin/pipewire-control-center"
+  ln -s /usr/share/pipewire-control-center/pipewire-control-center "$pkgdir/usr/bin/pwcc"
+  install -Dm644 io.github.knightinfected.PipeWireControlCenter.desktop \
+    "$pkgdir/usr/share/applications/io.github.knightinfected.PipeWireControlCenter.desktop"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/pipewire-control-center/LICENSE"
+}

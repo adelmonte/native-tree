@@ -1,0 +1,63 @@
+# Maintainer: adelmonte
+
+pkgname=youtube-viewer
+pkgver=3.11.6
+pkgrel=1
+epoch=1
+pkgdesc="Command line utility for viewing YouTube videos"
+arch=(any)
+url="https://github.com/trizen/youtube-viewer"
+license=(Artistic2.0)
+depends=(
+  perl
+  perl-data-dump
+  perl-file-sharedir
+  perl-json
+  perl-lwp-protocol-https
+  perl-libwww
+  perl-unicode-linebreak
+  yt-dlp
+)
+makedepends=(perl-module-build)
+optdepends=(
+  'mpv: play videos with MPV'
+  'perl-file-sharedir: GTK GUI'
+  'perl-gtk3: GTK3 GUI'
+  'perl-json-xs: faster JSON to HASH conversion'
+  'perl-term-readline-gnu: better STDIN support'
+  'vlc: play videos with VLC'
+  'wget: download videos with wget'
+)
+source=(
+  "youtube-viewer-$pkgver.tar.gz::https://github.com/trizen/youtube-viewer/archive/$pkgver.tar.gz"
+  "https://github.com/trizen/youtube-viewer/releases/download/$pkgver/youtube-viewer-$pkgver.tar.gz.asc"
+)
+b2sums=(
+  '94aebcd0be0fb3fae9b38f272c3ed3e31bb756b8a9cb522a44876ecf6bffd49d5b26e42aaa3ea9d54013d6c9d9fa083837ef4913aa88ba969270de06c9e2cde8'
+  'SKIP'
+)
+validpgpkeys=('89CD05032EDAE45FCB946F1FBD8E555F4A7E19D1')
+
+build() {
+  cd "youtube-viewer-$pkgver"
+  perl Build.PL --installdirs vendor --gtk
+}
+
+check() {
+  cd "youtube-viewer-$pkgver"
+  ./Build test
+}
+
+package() {
+  cd "youtube-viewer-$pkgver"
+  ./Build install --destdir "$pkgdir"
+  rm -r "$pkgdir/usr/lib"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/youtube-viewer/README.md"
+  install -d "$pkgdir/usr/share/applications" "$pkgdir/usr/share/pixmaps"
+  mv \
+    "$pkgdir/usr/share/perl5/vendor_perl/auto/share/dist/WWW-YoutubeViewer/gtk-youtube-viewer.desktop" \
+    "$pkgdir/usr/share/applications/gtk-youtube-viewer.desktop"
+  cp \
+    "$pkgdir/usr/share/perl5/vendor_perl/auto/share/dist/WWW-YoutubeViewer/icons/gtk-youtube-viewer.png" \
+    "$pkgdir/usr/share/pixmaps/gtk-youtube-viewer.png"
+}

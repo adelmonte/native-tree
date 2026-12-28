@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=libredwg
+pkgver=0.15
+pkgrel=1
+pkgdesc="A free C library to handle DWG files"
+arch=(x86_64)
+url="https://gnu.org/software/libredwg/"
+license=(GPL3)
+depends=(python pcre2 perl swig)
+provides=(python-libredwg)
+source=(
+  "libredwg-$pkgver.tar.gz::https://ftp.gnu.org/gnu/libredwg/libredwg-$pkgver.tar.gz"
+  "libredwg-$pkgver.tar.gz.sig::https://ftp.gnu.org/gnu/libredwg/libredwg-$pkgver.tar.gz.sig"
+)
+sha256sums=('5e6ffef2d680079e25029a88058ca8a1ccae735924ce0bc576331107da740fe6' 'SKIP')
+validpgpkeys=('38A4167B0DB69E49C5F7216CB8C28866AB27A7A2')
+
+build() {
+  cd "libredwg-$pkgver"
+  ./configure --disable-werror --prefix=/usr
+  make
+}
+
+check() {
+  cd "libredwg-$pkgver"
+  make check
+}
+
+package() {
+  cd "libredwg-$pkgver"
+  make DESTDIR="$pkgdir/" install
+}

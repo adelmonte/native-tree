@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgname=cargo-sort
+pkgver=2.1.5
+pkgrel=1
+pkgdesc='Check if tables and items in a .toml file are lexically sorted'
+arch=(x86_64)
+url='https://github.com/DevinR528/cargo-sort'
+license=(Apache-2.0 MIT)
+depends=(glibc libgcc)
+makedepends=(git rust)
+source=("$pkgname::git+$url#tag=v$pkgver")
+sha512sums=('8ca06772ecfbc148470e6b2e7009d72cd451c3d76c637ddb0e2697cbaf9124dcac99030500693a08dfa84c61404742c711cf554982e10174cafd49058194de6c')
+b2sums=('d8ccc8fc573b7175eec6fe8fcbcd07deb6832eeb7a43f4116bd05274c8b18b21daabb2390b60d9cb3688120a5c376e5d8660b045ba92757e4cd6d81ac8eb7647')
+
+prepare() {
+  cd "$pkgname"
+
+  # download dependencies
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "$pkgname"
+
+  cargo build --release --frozen
+}
+
+check() {
+  cd "$pkgname"
+
+  cargo test --frozen
+}
+
+package() {
+  cd "$pkgname"
+
+  # binary
+  install -vDm755 -t "$pkgdir/usr/bin" "target/release/$pkgname"
+
+  # licenses
+  install -vd "$pkgdir/usr/share/licenses/$pkgname"
+  sed -n '/^####.*$/,/^<\/sub>$/p' README.md \
+    >"$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+
+  # documentation
+  install -vDm644 -t "$pkgdir/usr/share/doc/$pkgname" README.md
+  cp -vr examp "$pkgdir/usr/share/doc/$pkgname/examples"
+}

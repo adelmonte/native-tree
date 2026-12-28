@@ -1,0 +1,48 @@
+# Maintainer: adelmonte
+
+pkgname=sticky
+pkgver=1.36
+pkgrel=1
+pkgdesc='Sticky notes app for the Linux desktop'
+arch=(any)
+url='https://github.com/linuxmint/sticky'
+license=(GPL-2.0-or-later)
+groups=(x-apps)
+depends=(
+  bash
+  dconf
+  glib2
+  gspell
+  gtk3
+  hicolor-icon-theme
+  pango
+  python
+  python-gobject
+  python-xapp
+  xapp
+)
+makedepends=(
+  git
+  meson
+)
+source=("git+https://github.com/linuxmint/sticky.git#tag=$pkgver")
+b2sums=(a132053bde8fec40d7a98c0ff78493d1334dc9064a70bbe7bbd93b1770d729be84e5e0609381010a52c11a9a70b8145b0221a8e6e224604faf3dabf50d590566)
+
+prepare() {
+  cd $pkgname
+
+  # Set version number
+  sed -i "s/__DEB_VERSION__/$pkgver/" usr/lib/sticky/sticky.py
+}
+
+build() {
+  buildbot-meson $pkgname build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+
+  python -m compileall -d /usr/lib "$pkgdir/usr/lib"
+  python -O -m compileall -d /usr/lib "$pkgdir/usr/lib"
+}

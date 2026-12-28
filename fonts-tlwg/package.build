@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=fonts-tlwg
+pkgver=0.7.4
+pkgrel=1
+pkgdesc="Collection of scalable Thai fonts"
+arch=(any)
+url="https://github.com/tlwg/fonts-tlwg/"
+license=(GPL custom)
+makedepends=(fontforge)
+provides=(ttf-tlwg)
+conflicts=(ttf-tlwg)
+source=("https://github.com/tlwg/fonts-tlwg/releases/download/v$pkgver/fonts-tlwg-$pkgver.tar.xz")
+sha256sums=('2531d3e02de1d293e4a9f8527ac4d3d044a845f49dc2d314c5766b4f68730735')
+
+build() {
+  cd "fonts-tlwg-$pkgver"
+  ./configure --prefix=/usr --sysconfdir=/etc --enable-ttf --disable-otf --with-ttfdir=/usr/share/fonts/TTF
+  make
+}
+
+package() {
+  cd "fonts-tlwg-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -d "$pkgdir/etc/fonts"
+  mv "$pkgdir/usr/share/fontconfig/conf.avail" "$pkgdir/etc/fonts"
+  rm -r "$pkgdir/usr/share/fontconfig"
+  install -Dm644 COPYING "$pkgdir/usr/share/licenses/fonts-tlwg/COPYING"
+}

@@ -1,0 +1,51 @@
+# Maintainer: adelmonte
+
+pkgname=oci-cli
+pkgver=3.99.1
+pkgrel=1
+pkgdesc="Command line interface for Oracle Cloud Infrastructure"
+arch=(any)
+url="https://github.com/oracle/oci-cli"
+license=('Apache-2.0 OR UPL-1.0')
+depends=(
+  python
+  python-oci
+  python-arrow
+  python-certifi
+  python-click
+  python-dateutil
+  python-cryptography
+  python-pyopenssl
+  python-jmespath
+  python-terminaltables3
+  python-idna
+  python-pyjwt
+  python-prompt_toolkit
+  python-pytz
+  python-six
+  python-retrying
+  python-wcwidth
+  python-yaml
+)
+makedepends=(python-setuptools)
+optdepends=('python-cx-oracle: Used by the database service')
+options=('!strip')
+source=("oci-cli-$pkgver.tar.gz::https://github.com/oracle/oci-cli/archive/v$pkgver.tar.gz")
+sha256sums=('93149bf89cde6630f1326c6d07d0021e8a67c037afa53ebf2a73232f2b1e89d8')
+
+prepare() {
+  cd "oci-cli-$pkgver"
+  sed -i -E "s/^([[:space:]]*')([A-Za-z0-9_.-]+)(([><=~!].*|;.*)?)('.*)\$/\\1\\2\\5/" setup.py
+  sed -i s/terminaltables/terminaltables3/g setup.py src/oci_cli/cli_util.py src/oci_cli/formatting.py
+}
+
+build() {
+  cd "oci-cli-$pkgver"
+  python setup.py build
+}
+
+package() {
+  cd "oci-cli-$pkgver"
+  python setup.py install --root="$pkgdir" --optimize=1 --skip-build
+  install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/oci-cli/LICENSE"
+}

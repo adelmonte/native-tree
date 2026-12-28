@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=mod_wsgi
+pkgver=6.0.2
+pkgrel=1
+pkgdesc="Python WSGI adapter module for Apache"
+arch=(x86_64)
+url="http://www.modwsgi.org/"
+license=(APACHE)
+depends=(apache python)
+makedepends=('python>=3.8')
+conflicts=(mod_wsgi2)
+source=("https://github.com/GrahamDumpleton/mod_wsgi/releases/download/mod_wsgi-$pkgver/mod_wsgi-$pkgver.tar.gz")
+sha256sums=('1bb9ee6adc679f80b915066167dc73801af4ed249deb89ec269cd4774ed39658')
+
+build() {
+  cd "mod_wsgi-$pkgver"
+  ./configure --prefix=/usr --with-apxs=/usr/bin/apxs --with-python=/usr/bin/python
+  make
+}
+
+package() {
+  make -C "mod_wsgi-$pkgver" DESTDIR="$pkgdir" install
+}

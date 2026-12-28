@@ -1,0 +1,73 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: dnsdist dnsdist@
+# Needs systemd to be built; whether its project builds without isn't known.
+
+pkgname=dnsdist
+pkgver=2.1.4
+pkgrel=1
+pkgdesc='Highly DNS-, DoS- and abuse-aware loadbalancer'
+arch=(x86_64)
+url='https://dnsdist.org/'
+license=('GPL-2.0-only')
+source=(https://downloads.powerdns.com/releases/${pkgname}-${pkgver}.tar.xz{,.asc}
+        sysusers.conf)
+sha512sums=('0977c00d261dacfa6e37fc5165c0bd8b4c49fc2ace26a2c58ce2745ca8e61820d6cf77e484eade8e3afc86fbe54688b5c29c4249e2e0793172ddc0738173d7ee'
+            'SKIP'
+            'd55ccd612cbe08b353815027d30a3b0f0ec7bf6b0d74a0a634939be53ce6e6b41d23e54c2328946f00738c03e9f306ce4f2dabe5e4b11d9fb28d0abf49917893')
+validpgpkeys=('D6300CABCBF469BBE392E503A208ED4F8AF58446'  # Remi Gacogne
+              'FBAE0323821C7706A5CA151BDCF513FA7EED19F3') # van Dijk, Peter
+choices=('+snmp: SNMP'
+         '+ebpf: eBPF in the kernel')
+makedepends=('boost' 'boost-libs' 'cargo' 'clang' 'meson' 'lld' 'python-yaml' 'systemd') # remove 'boost-libs' once https://github.com/mesonbuild/meson/issues/15470 has been fixed
+depends=('fstrm' 'gnutls' $(pick ebpf 'libbpf') 'libcap' 'libedit' 'libgcc' 'libnghttp2' 'libsodium' 'libstdc++' systemd-libs 'libxdp' 'lmdb<1.0.0' 'luajit' $(pick snmp 'net-snmp') 'openssl' 'quiche>=0.20.1' 're2' 'tinycdb')
+options=(!lto)
+
+build() {
+  # Note that adding RUSTFLAGS="-Z cf-protection=full" does not help with the
+  # "ELF file ('usr/bin/dnsdist') lacks GNU_PROPERTY_X86_FEATURE_1_SHSTK" warning
+  # because Rust's standard library does not ship with CET enabled by default:
+  # https://doc.rust-lang.org/beta/unstable-book/compiler-flags/cf-protection.html
+  CC=clang \
+  CXX=clang++ \
+  CXX_LD=lld \
+  CC_LD=lld \
+  meson setup "${pkgname}-${pkgver}" build \
+    --prefix        /usr \
+    --libexecdir    lib \
+    --sbindir       bin \
+    --auto-features enabled \
+    --wrap-mode     nodownload \
+    -Ddebug=true \
+    -Dhardening-fortify-source=disabled \
+    -Doptimization=3 \
+    -Db_lto=true \
+    -Db_lto_mode=thin \
+    -Db_pie=true \
+    -Dauto-var-init=zero \
+    -Ddns-over-http3=enabled \
+    -Ddns-over-https=enabled \
+    -Ddns-over-tls=enabled \
+    -Ddns-over-quic=enabled \
+    -Ddnscrypt=enabled \
+    -Ddnstap=enabled \
+    $(pick ebpf -Debpf=enabled -Debpf=disabled) \
+    -Dfuzz-targets=true \
+    -Dre2=enabled \
+    -Dreproducible=true \
+    $(pick snmp -Dsnmp=enabled -Dsnmp=disabled) \
+    -Dunit-tests=true \
+    -Dxsk=enabled \
+    -Dyaml=enabled
+  meson compile -C build
+}
+
+check() {
+  meson test -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+
+  cd "${srcdir}"
+  install -D -m644 sysusers.conf "${pkgdir}/usr/lib/sysusers.d/${pkgname}.conf"
+}

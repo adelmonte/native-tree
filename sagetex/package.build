@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=sagetex
+pkgver=3.6.1
+pkgrel=1
+pkgdesc="Allows to embed code, results of computations, and plots from SageMath into LaTeX documents"
+arch=(any)
+url="https://github.com/sagemath/sagetex"
+license=(GPL2)
+depends=(sagemath texlive-latexrecommended)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/s/sagetex/sagetex-$pkgver.tar.gz")
+sha256sums=('03162ec62cb86da13a747f982241af3e4f4cdd4d29fcba8fbb6c6982a9e906d9')
+
+build() {
+  cd sagetex-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd sagetex-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

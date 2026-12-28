@@ -1,0 +1,91 @@
+# Maintainer: adelmonte
+
+pkgname=servo
+pkgver=0.9.0
+pkgrel=1
+pkgdesc='Parallel Browser Project: web browser written in Rust'
+arch=(x86_64)
+url=https://github.com/servo/servo
+license=(MPL-2.0)
+depends=(libglvnd-glx bzip2
+         fontconfig
+         freetype2
+         glibc
+         glu
+         gst-plugins-bad
+         hicolor-icon-theme
+         jemalloc
+         libgl
+         libxcursor
+         libxi
+         libxmu
+         libxrandr
+         mesa
+         python-dbus
+         sqlite
+         ttf-font
+         xcb-util
+         zstd)
+makedepends=(clang
+             cmake
+             curl
+             git
+             gperf
+             llvm
+             python
+             python-distlib
+             python-virtualenv
+             rust
+             uv)
+source=("$pkgname::git+$url.git#tag=v$pkgver")
+sha256sums=('270f8dc627d0c21412c8016c1bb2036047527faf7c9d81d2574234e1bebd6827')
+
+_srcenv() {
+	cd "$pkgname"
+	export CARGO_HOME="$srcdir"
+	export CARGO_PROFILE_RELEASE_DEBUG=2
+	export CARGO_PROFILE_RELEASE_STRIP=false
+	export CARGO_PROFILE_RELEASE_LTO=thin
+	export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
+	export CARGO_PROFILE_RELEASE_OPT_LEVEL=3
+	CFLAGS+=' -fno-lto'
+	CXXFLAGS+=' -fno-lto'
+	export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
+	export JEMALLOC_OVERRIDE=/usr/lib/libjemalloc.so
+	export CARGO_FEATURE_UNPREFIXED_MALLOC_ON_SUPPORTED_PLATFORMS=1
+	export ZSTD_SYS_USE_PKG_CONFIG=1
+	RUSTFLAGS+=" --remap-path-prefix $PWD=/"
+}
+
+prepare() {
+	_srcenv
+	sed -i '/^Exec=/c\Exec=servoshell %u' "resources/org.servo.Servo.desktop"
+	cargo fetch --locked --target host-tuple
+	uv sync
+}
+
+build() {
+	_srcenv
+	./mach build --release --frozen
+}
+
+package() {
+	cd "$pkgname"
+
+	install -Dm0755 -t "$pkgdir/usr/lib/$pkgname/" "target/release/servoshell"
+	cp -a resources "$pkgdir/usr/lib/$pkgname/"
+
+	cd resources
+	install -Dm0644 -t "$pkgdir/usr/share/applications/" "org.servo.Servo.desktop"
+	install -Dm0644 -t "$pkgdir/usr/share/icons/hicolor/scalable/apps/" "${pkgname}.svg"
+	install -Dm0644 "${pkgname}_64.png" "$pkgdir/usr/share/icons/hicolor/64x64/apps/${pkgname}.png"
+	install -Dm0644 "${pkgname}_1024.png" "$pkgdir/usr/share/icons/hicolor/1024x1024/apps/${pkgname}.png"
+
+	# setup executable symlink
+	install -d "${pkgdir}/usr/bin/"
+	ln -s "../lib/$pkgname/servoshell" "$pkgdir/usr/bin/"
+
+	# compatibility to previous package
+	install -d "$pkgdir/opt"
+	ln -s "../usr/lib/$pkgname" "$pkgdir/opt/"
+}

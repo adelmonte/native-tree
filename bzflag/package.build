@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=bzflag
+pkgver=2.4.30
+pkgrel=1
+pkgdesc="Multiplayer 3D tank battle game"
+arch=(x86_64)
+url="https://bzflag.org/"
+license=('MPL-2.0 OR LGPL-2.1-only')
+depends=(curl glew glu sdl2 c-ares)
+source=("https://download.bzflag.org/bzflag/source/$pkgver/bzflag-$pkgver.tar.bz2")
+sha256sums=('bb78b750e7bce7aa7c11bd35906bb08a49acc7c50bf29629af380eecd153894d')
+
+build() {
+  cd "bzflag-$pkgver"
+  ./configure --prefix=/usr
+  make
+  cd misc
+  make
+}
+
+package() {
+  cd "bzflag-$pkgver"
+  make DESTDIR="$pkgdir" install
+  install -Dm644 misc/bzflag.desktop "$pkgdir/usr/share/applications/bzflag.desktop"
+  install -Dm644 data/bzflag-48x48.png "$pkgdir/usr/share/pixmaps/bzflag-48x48.png"
+}

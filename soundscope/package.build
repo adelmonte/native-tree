@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=soundscope
+pkgver=1.12.0
+pkgrel=1
+pkgdesc="A TUI app for analyzing audio data such as frequencies and loudness"
+arch=(x86_64)
+url="https://github.com/bananaofhappiness/soundscope"
+license=('MIT')
+depends=(
+  'libgcc'
+  'alsa-lib'
+)
+makedepends=('cargo')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
+sha512sums=('ceae1f6a49d36b924d07d6016d681b01c249932ea07ae0b486e6fc54b744b0993b863ecdba2c6f97cbe7627d92928697bde01317462a8ce1f8313ea7361efa3f')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  cargo build --release --frozen
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm 755 "target/release/$pkgname" -t "$pkgdir/usr/bin"
+  install -Dm 644 README.md -t "$pkgdir/usr/share/doc/$pkgname"
+  install -Dm 644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}
+
+# vim: ts=2 sw=2 et:

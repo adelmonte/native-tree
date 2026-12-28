@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=photofilmstrip
+pkgver=4.2.0
+pkgrel=1
+pkgdesc="Create video clips from photos"
+arch=(any)
+url="http://www.photofilmstrip.org/en/"
+license=(GPL2)
+depends=(
+  python
+  python-pillow
+  python-wxpython
+  python-sphinx
+  gst-python
+  gst-editing-services
+)
+optdepends=(
+  'gst-plugins-bad: additional rendering formats'
+  'gst-plugins-good: additional rendering formats'
+  'gst-plugins-ugly: additional rendering formats'
+  'gst-libav: additional rendering formats'
+  'python-cairo: slideshow preview'
+)
+source=("https://github.com/PhotoFilmStrip/PFS/archive/v$pkgver.tar.gz")
+sha256sums=('e420433db258006ba63e7bf918039d4eb64ccb2b9d225964cdb3557c5532b500')
+
+build() {
+  cd "PFS-$pkgver"
+  python setup.py build
+}
+
+package() {
+  cd "PFS-$pkgver"
+  python setup.py install --root="$pkgdir" --optimize=1
+  chmod 644 "$pkgdir/usr/share/applications/photofilmstrip.desktop"
+  find "$pkgdir/usr/share/doc/photofilmstrip/" -type f -exec chmod 644 {} \;
+  for size in 32x32 48x48 64x64 192x192; do
+    chmod 644 "$pkgdir/usr/share/icons/hicolor/$size/apps/photofilmstrip.png"
+  done
+}

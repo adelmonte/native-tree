@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=payload-dumper-go
+pkgver=2.0.2
+pkgrel=1
+pkgdesc="An Android OTA payload dumper written in Go."
+arch=(x86_64)
+url="https://github.com/ssut/payload-dumper-go"
+license=(Apache-2.0)
+depends=(glibc xz)
+makedepends=(go)
+source=("payload-dumper-go-$pkgver.tar.gz::https://github.com/ssut/payload-dumper-go/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('76ee9b4798fc6fd270885b15640e794bb5e9fd5739b843d0a68c2637a06e50c8')
+
+prepare() {
+  cd "payload-dumper-go-$pkgver"
+  go mod tidy
+  go mod download
+}
+
+build() {
+  cd "payload-dumper-go-$pkgver"
+  CGO_ENABLED=1 go build -buildmode=pie -trimpath -o ./payload-dumper-go .
+}
+
+package() {
+  install -Dm755 "$srcdir/payload-dumper-go-$pkgver/payload-dumper-go" -t "$pkgdir/usr/bin/"
+  install -Dm644 "$srcdir/payload-dumper-go-$pkgver/LICENSE" -t "$pkgdir/usr/share/payload-dumper-go/"
+}

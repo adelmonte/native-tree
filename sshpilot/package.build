@@ -1,0 +1,86 @@
+# Maintainer: adelmonte
+
+pkgname=sshpilot
+pkgver=6.6.9
+pkgrel=1
+pkgdesc="SSH connection manager with integrated terminal, tunneling, tabbed interface and scp upload support."
+arch=(x86_64)
+url="https://github.com/mfat/sshpilot"
+license=(GPL-3.0-only LGPL-2.1-or-later MIT)
+depends=(
+  libadwaita
+  python
+  gtk4
+  freerdp
+  python-gobject
+  python-cairo
+  python-cryptography
+  python-keyring
+  python-psutil
+  python-yaml
+  openssh
+  libsecret
+  vte4
+  gtksourceview5
+  sshpass
+  webkitgtk-6.0
+  python-fonttools
+)
+makedepends=(
+  meson
+  ninja
+  blueprint-compiler
+  glib2-devel
+  gettext
+  desktop-file-utils
+  appstream
+  gobject-introspection
+  'zig>=0.17'
+  'zig<0.18'
+)
+optdepends=(
+  'inetutils: Telnet protocol support'
+  'mosh: Mosh protocol support'
+  'kubectl: Kubernetes protocol support'
+  'docker: Docker/Podman protocol support'
+  'picocom: Serial console protocol support'
+  'python-pykeepass: KeePass (.kdbx) secret backend'
+)
+source=(
+  "sshpilot-$pkgver.tar.gz::https://github.com/mfat/sshpilot/archive/refs/tags/v$pkgver.tar.gz"
+  "https://release.files.ghostty.org/libghostty-vt/1.0.0/libghostty-vt-1.0.0.tar.gz"
+  "https://release.files.ghostty.org/libghostty-vt/1.0.0/libghostty-vt-1.0.0-deps.tar.gz"
+)
+sha256sums=(
+  '58a01fcc9ffc1ce76411321df79367df421de254cc867092b221e22a5427641c'
+  '4a6ef758be721923e1969e7b81b443dcc92d8dd3fb5a39600c03a8817a753676'
+  '4d5ea5e448e4c7ea8fb55ccbaa8668f2a97d44f438cee831e2b7ecd162d85c29'
+)
+
+build() {
+  (
+    cd libghostty-vt-1.0.0
+    ZIG_GLOBAL_CACHE_DIR="$srcdir/zig-cache" zig build --prefix "$srcdir/ghostty-vt" --system \
+      "$srcdir/libghostty-vt-1.0.0-deps" -Doptimize=ReleaseFast -Dcpu=baseline -Dstrip=true
+  )
+  install -Dm644 libghostty-vt-1.0.0/LICENSE "$srcdir/ghostty-vt/share/licenses/libghostty-vt/LICENSE"
+  install -Dm644 libghostty-vt-1.0.0/deps/libghostty-vt-third-party.json \
+    "$srcdir/ghostty-vt/share/licenses/libghostty-vt/third-party.json"
+  PKG_CONFIG_PATH="$srcdir/ghostty-vt/lib/pkgconfig" buildbot-meson "sshpilot-$pkgver" build \
+    -Drdp_tab=enabled -Dgtkghostty=enabled
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  rm -f "$pkgdir/usr/lib/sshpilot/libgtk4-frdp-4.0.so"
+  install -Dm644 "sshpilot-$pkgver/subprojects/gtk4-frdp/NOTICE" \
+    "$pkgdir/usr/share/licenses/sshpilot/gtk4-frdp-NOTICE"
+  rm -f "$pkgdir/usr/lib/sshpilot/libgtkghostty-1.so"
+  install -Dm644 "sshpilot-$pkgver/subprojects/gtkghostty/NOTICE" \
+    "$pkgdir/usr/share/licenses/sshpilot/gtkghostty-NOTICE"
+}

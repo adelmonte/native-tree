@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=vcsi
+pkgver=7.0.17
+pkgrel=1
+pkgdesc="Create video contact sheets, thumbnails"
+arch=(any)
+url="https://github.com/amietn/vcsi"
+license=(MIT)
+depends=(
+  ffmpeg
+  python
+  python-jinja
+  python-numpy
+  python-parsedatetime
+  python-pillow
+  python-texttable
+)
+makedepends=(python-build python-hatchling python-installer python-wheel)
+source=("https://files.pythonhosted.org/packages/source/v/vcsi/vcsi-$pkgver.tar.gz")
+sha256sums=('007167a8ddbfd1bf0a73b91c661f9a41fddde53f9aa85bff8cb993f2f78fb788')
+
+build() {
+  cd vcsi-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd vcsi-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

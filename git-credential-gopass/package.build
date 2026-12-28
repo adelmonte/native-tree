@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=git-credential-gopass
+pkgver=1.17.8
+pkgrel=1
+pkgdesc="git-credentials helper for gopass"
+arch=(x86_64)
+url="https://github.com/gopasspw/git-credential-gopass"
+license=('MIT')
+depends=('glibc')
+makedepends=('go')
+options=('!lto')
+source=("$url/archive/v$pkgver/$pkgname-$pkgver.tar.gz")
+sha512sums=('81c985b25864905e97be714c1e4f1a58c790b7ddfb5f60f35bbe9c596e67048167d428d1f36836ce3e1e258c8b927db54221bb4b508a2ce39a5535086f31edff')
+
+prepare() {
+  cd $pkgname-$pkgver
+  GOFLAGS="-mod=readonly" go mod vendor -v
+}
+
+build(){
+  cd $pkgname-$pkgver
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -mod=vendor -modcacherw -buildvcs=false"
+  export GOPATH="$srcdir"
+
+  local ld_flags="
+    -compressdwarf=false
+    -linkmode=external
+    -X main.version=$pkgver
+  "
+  go build -v -ldflags="$ld_flags" -o git-credential-gopass
+}
+
+package() {
+  cd $pkgname-$pkgver
+  install -vDm755 -t "$pkgdir/usr/bin" git-credential-gopass
+  install -vDm644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSE
+}

@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=electron19-bin
+pkgver=19.1.9
+pkgrel=1
+pkgdesc="Build cross platform desktop apps with web technologies — prebuilt"
+arch=(x86_64)
+url="https://electronjs.org"
+license=(MIT LicenseRef-custom)
+depends=(alsa-lib gtk3 nss)
+optdepends=(
+  'kde-cli-tools: file deletion support (kioclient5)'
+  'pipewire: WebRTC desktop sharing under Wayland'
+  'qt5-base: enable Qt5 with --enable-features=AllowQt'
+  'trash-cli: file deletion support (trash-put)'
+  'xdg-utils: open URLs with desktop`s default'
+)
+provides=('electron19=19.1.9')
+conflicts=(electron19)
+source=(
+  "electron19-chromedriver-$pkgver-x86_64.zip::https://github.com/electron/electron/releases/download/v$pkgver/chromedriver-v$pkgver-linux-x64.zip"
+  "electron19-$pkgver-x86_64.zip::https://github.com/electron/electron/releases/download/v$pkgver/electron-v$pkgver-linux-x64.zip"
+)
+sha256sums=(
+  '6b066a9784e86e8710ccbf6224ca143b12d0f3b2988c34a4852d0d1002bb08a6'
+  'fd320675f1647e03d96764a906c51c567bf0bcbe0301550e4559d66dd76796df'
+)
+
+package() {
+  install -d "$pkgdir/usr/lib/electron19/"
+  find . -mindepth 1 -maxdepth 1 -type f ! -name '*.zip' ! -name 'LICENSE*' -exec cp -r \
+    --no-preserve=ownership --preserve=mode -t "$pkgdir/usr/lib/electron19/." {} +
+  for _folder in locales resources; do
+    cp -r --no-preserve=ownership --preserve=mode "$_folder/" "$pkgdir/usr/lib/electron19/$_folder/"
+  done
+  chmod u+s "$pkgdir/usr/lib/electron19/chrome-sandbox"
+  install -d "$pkgdir/usr/bin"
+  ln -nfs /usr/lib/electron19/electron "$pkgdir/usr/bin/electron19"
+  for _license in LICENSE LICENSES.chromium.html; do
+    install -Dm644 "$_license" "$pkgdir/usr/share/licenses/electron19-bin/$_license"
+  done
+}

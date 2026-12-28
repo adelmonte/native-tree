@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=msolve
+pkgver=0.12.0
+pkgrel=1
+pkgdesc='Library for polynomial system solving through algebraic methods'
+url='https://msolve.lip6.fr/'
+arch=(x86_64)
+license=(GPL-2.0-or-later)
+depends=(flint
+         glibc
+         gmp
+         libgcc
+         libgomp)
+makedepends=(git)
+source=(git+https://github.com/algebraic-solving/msolve#tag=v$pkgver)
+sha256sums=('3a7c590aa7b40d9e88a5c12835a877fb40f295f88ca2c8e23e1c34d69897b576')
+
+prepare() {
+  cd $pkgname
+  sed -e '/AX_EXT/d' -i configure.ac # Disable CPU autodetection
+  autoreconf -vi
+}
+
+build() {
+  cd $pkgname
+  ./configure \
+    --prefix=/usr
+  sed -i -e 's/ -shared / -Wl,-O1,--as-needed\0/g' libtool # Fix overlinking
+  make
+}
+
+package() {
+  cd $pkgname
+  make DESTDIR="$pkgdir" install
+}

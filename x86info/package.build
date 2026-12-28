@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=x86info
+pkgver=1.30.179
+pkgrel=1
+pkgdesc="A CPU identification utility. Provides more info than /proc/cpuinfo"
+arch=(x86_64)
+url="https://github.com/kernelslacker/x86info"
+license=(GPL)
+depends=(pciutils)
+makedepends=(git python)
+source=("git+https://github.com/kernelslacker/x86info.git#commit=081633bf8f64808340c01effa6f2077f921eb873")
+sha256sums=('SKIP')
+
+build() {
+  cd x86info/
+  make
+  cd lsmsr/
+  make
+}
+
+package() {
+  cd x86info/
+  install -Dm775 x86info "$pkgdir/usr/bin/x86info"
+  install -Dm775 lsmsr/lsmsr "$pkgdir/usr/bin/lsmsr"
+  install -Dm644 x86info.1 "$pkgdir/usr/share/man/man1/x86info.1"
+  install -Dm644 lsmsr/lsmsr.8 "$pkgdir/usr/share/man/man8/lsmsr.8"
+}

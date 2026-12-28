@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=mips64-elf-binutils
+pkgver=2.47
+pkgrel=1
+pkgdesc="A set of programs to assemble and manipulate binary and object files (mips64-elf)"
+arch=(x86_64)
+url="http://www.gnu.org/software/binutils/"
+license=(GPL)
+choices=('nls: other languages than English')
+depends=(libelf)
+makedepends=($(pick nls gettext))
+source=("http://ftp.gnu.org/gnu/binutils/binutils-$pkgver.tar.xz")
+sha256sums=('154ab23b60070e8f27013c22977f1129425d67d1e8acd6e13010e617811e4cff')
+
+prepare() {
+  cd "binutils-$pkgver"
+  sed -i '/ac_cpp=/s/$CPPFLAGS/$CPPFLAGS -O2/' libiberty/configure
+}
+
+build() {
+  cd "binutils-$pkgver"
+  ./configure --target=mips64-elf --prefix=/usr --with-sysroot=/usr/mips64-elf --with-gnu-as \
+    --with-gnu-ld --enable-64-bit-bfd --enable-multilib --enable-plugins --disable-gold \
+    $(pick nls --enable-nls --disable-nls) --disable-shared --disable-werror
+  make
+}
+
+check() {
+  cd "binutils-$pkgver"
+  make LDFLAGS= -k check || true
+}
+
+package() {
+  cd "binutils-$pkgver"
+  make DESTDIR="$pkgdir" install
+  rm "$pkgdir/usr/share/man/man1/mips64-elf-"{dlltool,windres,windmc}*
+  rm "$pkgdir/usr/lib/bfd-plugins/libdep.a"
+  rm -rf "$pkgdir/usr/share/info"
+}

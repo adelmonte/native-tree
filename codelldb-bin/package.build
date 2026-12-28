@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=codelldb-bin
+pkgver=1.12.3
+pkgrel=1
+pkgdesc="A native debugger extension for VSCode based on LLDB. Also known as vscode-lldb (NOT lldb-vscode)"
+arch=(x86_64)
+url="https://github.com/vadimcn/codelldb"
+license=(MIT)
+provides=(codelldb vscode-lldb)
+conflicts=(codelldb)
+source=(
+  "codelldb-$pkgver.tar.gz::https://github.com/vadimcn/codelldb/archive/refs/tags/v$pkgver.tar.gz"
+  "codelldb-$pkgver-x86_64-linux.vsix::https://github.com/vadimcn/codelldb/releases/download/v$pkgver/codelldb-linux-x64.vsix"
+)
+sha256sums=(
+  '8a7d183014766e695d90c14c3a4f24a5e7937eb7b0d4954b074a85bd00f4f841'
+  '1cd7f386598022b51a5b93b9ffa23e812b23f519cfe1833384ec4bef4bfd1be1'
+)
+
+package() {
+  cd "codelldb-$pkgver"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/codelldb/LICENSE"
+  install -d "$pkgdir/usr/lib/codelldb/"
+  cp -a -t "$pkgdir/usr/lib/codelldb" "$srcdir/extension/"*
+  install -d "$pkgdir/usr/bin/"
+  ln -s -t "$pkgdir/usr/bin/" /usr/lib/codelldb/adapter/codelldb
+  ln -s -t "$pkgdir/usr/bin/" /usr/lib/codelldb/bin/codelldb-launch
+}

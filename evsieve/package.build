@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=evsieve
+pkgver=1.4.0
+pkgrel=1
+pkgdesc="A utility for mapping events from Linux event devices."
+arch=(x86_64)
+url="https://github.com/KarsMulder/evsieve"
+license=(GPL2 MIT)
+depends=(libevdev gcc-libs)
+makedepends=(rust)
+source=("evsieve-$pkgver.tar.gz::https://github.com/KarsMulder/evsieve/archive/v$pkgver.tar.gz")
+sha256sums=('c667d1b60f887342653e5816b44b2848c260e44f8583f942fcc451272de4c3b0')
+
+prepare() {
+  cd "evsieve-$pkgver"
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+  cd "evsieve-$pkgver"
+  cargo build --release --frozen --target-dir=target
+}
+
+package() {
+  cd "evsieve-$pkgver"
+  install -Dm755 target/release/evsieve -t "$pkgdir/usr/bin"
+  install -Dm644 COPYING -t "$pkgdir/usr/share/licenses/evsieve"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/evsieve"
+  cp -R licenses "$pkgdir/usr/share/licenses/evsieve"
+  find "$pkgdir/usr/share/licenses/evsieve" -type f -exec chmod 644 -- {} +
+  find "$pkgdir/usr/share/licenses/evsieve" -type d -exec chmod 755 -- {} +
+}

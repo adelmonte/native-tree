@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=fotokilof
+pkgver=5.3.0
+pkgrel=1
+pkgdesc="GUI for ImageMagick"
+arch=(any)
+url="https://github.com/TeaM-TL/FotoKilof"
+license=(MIT)
+depends=(
+  imagemagick
+  tk
+  python-pillow
+  python-wand
+  python-ttkbootstrap
+  python-requests
+  python-findsystemfontsfilename
+  python-pyperclipimg
+  python-darkdetect
+  xclip
+)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=(
+  "https://github.com/TeaM-TL/FotoKilof/archive/refs/tags/$pkgver.tar.gz"
+  "fotokilof.desktop"
+)
+sha256sums=(
+  '01d4ed93fc2ca3c738f32c2de478526774dcad7036ad0d02a32a27fedaea9687'
+  'dd79137f2a031bd938a10f11cefe5eb1d5e781214d690160d78b350a77207e43'
+)
+
+build() {
+  cd "FotoKilof-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "FotoKilof-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 "$srcdir/fotokilof.desktop" "$pkgdir/usr/share/applications/fotokilof.desktop"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/fotokilof/LICENSE"
+}

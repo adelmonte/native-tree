@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=treemd
+pkgver=0.13.0
+pkgrel=1
+pkgdesc="A markdown navigator with tree-based structural navigation"
+arch=(x86_64)
+url="https://github.com/Epistates/treemd"
+license=('MIT')
+depends=(
+  'libgcc'
+  'oniguruma'
+)
+makedepends=('cargo')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
+sha256sums=('8b32c3b25ff1317e4a72f4f5cf5e036c7864db365f51e8e6481ef5d3533329a5')
+options=('!lto')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  export RUSTONIG_SYSTEM_LIBONIG=1
+  cargo build --release --frozen
+}
+
+check() {
+  export RUSTONIG_SYSTEM_LIBONIG=1
+  cd "$pkgname-$pkgver"
+  cargo test --frozen
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm 755 "target/release/$pkgname" "$pkgdir/usr/bin/$pkgname"
+  install -Dm 644 README.md -t "$pkgdir/usr/share/doc/$pkgname"
+  install -Dm 644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

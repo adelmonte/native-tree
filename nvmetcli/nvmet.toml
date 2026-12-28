@@ -1,0 +1,10 @@
+description = "Gives disks to other machines over the network (NVMe), as /etc/nvmet/config.json says"
+type = "oneshot"
+run = ["sh", "-c", '''
+modprobe -q nvmet
+mountpoint -q /sys/kernel/config || mount -t configfs configfs /sys/kernel/config || exit
+exec nvmetcli restore
+''']
+stop = "nvmetcli clear"
+needs = ["early"]
+wants = ["network", "udev-settle"]

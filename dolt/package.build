@@ -1,0 +1,42 @@
+# Maintainer: adelmonte
+
+pkgname=dolt
+epoch=1
+pkgver=2.8.6
+pkgrel=1
+pkgdesc='Git for data! A version controlled relational database'
+arch=(x86_64)
+url=https://www.dolthub.com
+_url="https://github.com/dolthub/$pkgname"
+license=(Apache)
+depends=(glibc)
+makedepends=(go)
+_archive="$pkgname-$pkgver"
+source=("$_url/archive/v$pkgver/$_archive.tar.gz")
+sha256sums=('99b3b1e031a1f2bd0b5aa49b45559761ade44d4835be8a97ffca0b8911a2d9a7')
+
+prepare() {
+	cd "$_archive"/go
+	mkdir -p build
+}
+
+build() {
+	cd "$_archive"/go
+	export CGO_CPPFLAGS="$CPPFLAGS"
+	export CGO_CFLAGS="$CFLAGS"
+	export CGO_CXXFLAGS="$CXXFLAGS"
+	export CGO_LDFLAGS="$LDFLAGS"
+	go build \
+		-trimpath \
+		-buildmode=pie \
+		-mod=readonly \
+		-modcacherw \
+		-ldflags "-extldflags \"$LDFLAGS\"" \
+		-o build \
+		./cmd/...
+}
+
+package() {
+	cd "$_archive"/go
+	install -Dm0755 -t "$pkgdir/usr/bin/" "build/$pkgname"
+}

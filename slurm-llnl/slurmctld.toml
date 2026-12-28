@@ -1,0 +1,10 @@
+description = "Hands out jobs to a cluster (Slurm)"
+run = ["sh", "-c", '''
+[ -r /etc/default/slurmctld ] && . /etc/default/slurmctld
+install -d -o slurm -g slurm /run/slurmctld
+exec setpriv --reuid=slurm --regid=slurm --init-groups slurmctld -D $SLURMCTLD_OPTIONS
+''']
+needs = ["early"]
+after = ["network", "munge", "sssd", "slurmdbd"]
+reload-signal = "HUP"
+max-open-files = 65536

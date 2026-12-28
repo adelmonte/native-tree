@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=tui-journal
+pkgver=0.18.0
+pkgrel=1
+pkgdesc="Write and manage journals/notes from the terminal"
+arch=(x86_64)
+url="https://github.com/AmmarAbouZor/tui-journal"
+license=(MIT)
+depends=(libgcc libgit2 sqlite)
+makedepends=(cargo openssl rust git)
+source=("git+https://github.com/AmmarAbouZor/tui-journal.git#commit=5e9b28289d7b1bcded9a9a114dd57f4806247276")
+sha256sums=('SKIP')
+
+prepare() {
+  cd $pkgname
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd $pkgname
+  cargo build --release --locked --offline
+}
+
+check() {
+  cd $pkgname
+  cargo test --locked --offline
+}
+
+package() {
+  cd $pkgname
+  find target/release -maxdepth 1 -type f -executable ! -name '*.so' \
+    -exec install -Dm755 -t "$pkgdir"/usr/bin {} +
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

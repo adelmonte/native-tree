@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=cglm
+pkgver=0.9.6
+pkgrel=1
+pkgdesc="OpenGL Mathematics (glm) for C"
+arch=(x86_64)
+url="https://github.com/recp/cglm"
+license=(MIT)
+makedepends=(cmake)
+provides=('libcglm.so=0')
+source=("cglm-$pkgver.tar.gz::https://github.com/recp/cglm/archive/v$pkgver.tar.gz")
+sha256sums=('be5e7d384561eb0fca59724a92b7fb44bf03e588a7eae5123a7d796002928184')
+
+build() {
+  cd "cglm-$pkgver"
+  cmake -Bbuild -DCMAKE_INSTALL_PREFIX=/usr/ -DCMAKE_BUILD_TYPE=Release
+  cmake --build build --config release
+}
+
+package() {
+  cd "cglm-$pkgver"
+  make -C build DESTDIR="$pkgdir/" install
+  install -d "$pkgdir/usr/share/licenses/cglm/"
+  install -Dm755 LICENSE -t "$pkgdir/usr/share/licenses/cglm/"
+  install -d "$pkgdir/usr/lib/pkgconfig/"
+  install -Dm755 build/cglm.pc -t "$pkgdir/usr/lib/pkgconfig/"
+}

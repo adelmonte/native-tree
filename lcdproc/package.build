@@ -1,0 +1,56 @@
+# Maintainer: adelmonte
+
+pkgname=lcdproc
+pkgver=0.5.9
+pkgrel=2
+pkgdesc="Utility to drive one or more LCD (and LCD-like) devices"
+arch=(x86_64)
+url="http://lcdproc.omnipotent.net/"
+license=('GPL')
+depends=('libftdi-compat')
+optdepends=(
+    'perl: needed for some lcdproc tools'
+)
+backup=(
+    'etc/LCDd.conf'
+    'etc/lcdexec.conf'
+    'etc/lcdproc.conf'
+    'etc/lcdvc.conf'
+)
+source=(
+    "https://github.com/lcdproc/lcdproc/releases/download/v$pkgver/lcdproc-$pkgver.tar.gz"
+    'lcdproc-0.5.9-fix-fno-common-build.patch'
+    'lcdd.toml'
+    'lcdproc.toml'
+)
+sha512sums=('48e11a587570376b9524591f4c23deace9ac1609b83ba9e17f2a4e950d5598f8f88b580ca01c174ec9c2ef98b1eef7ac274c23ca3541d4d7ff918af0598c6a25'
+            '2a230cf311699f5d30a36d73784e9539c6a018b281282f341a167a0f946212a9d156b23efdf7f921f5ed8941f7dc6f68878ec2d87247727bec78230eb04eda0f'
+            '9e398085fda9a86ff2c779aa171f994f381e95ef50ff49037d0a456fde7733175fb2a8c78de4f4ddd337efccbcf1d87d562b5649f274580163b13ccc9168fd69'
+            '554abf17674c9a29e5134d3bd742545f74b42be776d0d39bfa73de366ec9cf3291a558e927180ae4e9dbdfdc6fa629a9e07b677ab51e6eb4ddf1909d9290193b')
+
+prepare() {
+    cd "$pkgname-$pkgver"
+    patch -p1 -i "$srcdir/lcdproc-0.5.9-fix-fno-common-build.patch"
+    autoreconf -fiv
+}
+
+build() {
+    cd "$pkgname-$pkgver"
+    ./configure \
+        --prefix=/usr \
+        --sbindir=/usr/bin \
+        --sysconfdir=/etc \
+        --enable-libusb \
+        --enable-lcdproc-menus \
+        --enable-stat-smbfs \
+        --enable-drivers=all
+    make
+}
+
+package() {
+    cd "$pkgname-$pkgver"
+    make DESTDIR="$pkgdir" install
+    sed -e "s/server\/drivers\//\/usr\/lib\/lcdproc\//g" -i "$pkgdir/etc/LCDd.conf"
+
+    install -Dm644 "$srcdir/lcdd.toml" "$srcdir/lcdproc.toml" -t "$pkgdir/usr/lib/supervisor/"
+}

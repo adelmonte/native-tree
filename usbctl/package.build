@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+# No service file for init-sv has been written yet for: deny-new-usb
+
+pkgname=usbctl
+pkgver=1.2
+pkgrel=1
+pkgdesc="Linux-hardened deny_new_usb control"
+arch=(any)
+url="https://github.com/anthraxx/usbctl"
+license=(MIT)
+depends=(linux-hardened bash usbutils coreutils diffutils procps-ng grep util-linux)
+optdepends=('sudo: elevate to root when needed')
+source=(
+  "https://github.com/anthraxx/usbctl/archive/$pkgver/usbctl-$pkgver.tar.gz"
+  "https://github.com/anthraxx/usbctl/releases/download/$pkgver/usbctl-$pkgver.tar.gz.sig"
+)
+b2sums=(
+  '4b9c5fb37de2ac363757d9dbd109f4dc7adc159853049def4f5f8bb1d58ef6bc2fa67a206988e5aaccc6a57a74798fb6cf368d766b93cc7d0e8d9df2425c11e2'
+  'SKIP'
+)
+validpgpkeys=('E240B57E2C4630BA768E2F26FC1B547C8D8172C8')
+
+build() {
+  cd usbctl-$pkgver
+  make PREFIX=/usr
+}
+
+package() {
+  cd usbctl-$pkgver
+  make PREFIX=/usr DESTDIR="$pkgdir" install
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

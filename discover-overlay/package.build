@@ -1,0 +1,38 @@
+# Maintainer: adelmonte
+
+pkgname=discover-overlay
+pkgver=0.7.8
+pkgrel=1
+pkgdesc="Yet another Discord overlay for Linux written in Python using GTK3"
+arch=(x86_64)
+url="https://github.com/trigg/Discover"
+license=(GPL-3.0)
+depends=(
+  gtk3
+  libappindicator-gtk3
+  python-gobject
+  python-pyxdg
+  python-requests
+  python-websocket-client
+  python-cairo
+  python-pillow
+  python-xlib
+  python-setuptools
+  python-pulsectl-asyncio
+)
+makedepends=(python-build python-wheel python-installer)
+optdepends=('gtk-layer-shell: Wayland support')
+source=("discover-overlay-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/d/discover-overlay/discover_overlay-$pkgver.tar.gz")
+sha512sums=('623e83d40e5f5dd0e0657c5052af9ab930d2015afa924c4c1276f3fb5897cef92e56d18bdf1c8ae867da6a4e6d96607971b9f43767c00fef120c88f3d484164a')
+
+build() {
+  cd "discover_overlay-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "discover_overlay-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 README.md "$pkgdir/usr/share/doc/discover-overlay/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/discover-overlay/LICENSE"
+}

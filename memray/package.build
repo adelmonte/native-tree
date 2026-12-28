@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=memray
+pkgver=1.21.0
+pkgrel=1
+pkgdesc="A memory profiler for Python"
+arch=(x86_64)
+url="https://github.com/bloomberg/memray"
+license=(Apache-2.0)
+depends=(python libunwind python-rich python-jinja lz4 ipython python-textual libelf)
+makedepends=(
+  git
+  cmake
+  ninja
+  python-scikit-build-core
+  python-build
+  python-installer
+  python-wheel
+  cython
+  npm
+  python-pkgconfig
+)
+source=("https://files.pythonhosted.org/packages/source/m/memray/memray-$pkgver.tar.gz")
+sha256sums=('cd8f6bb76f35b40242e64f69353880d3b6da772f82f715ef218c706534af46da')
+
+build() {
+  cmake -B build -S memray-$pkgver \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd memray-$pkgver
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

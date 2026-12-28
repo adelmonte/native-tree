@@ -1,0 +1,26 @@
+# Maintainer: adelmonte
+
+pkgname=wikicurses
+pkgver=1.4
+pkgrel=1
+pkgdesc="A simple curses interface for accessing Wikipedia"
+arch=(any)
+url="https://github.com/ids1024/wikicurses"
+license=(MIT)
+depends=(python python-urwid python-beautifulsoup4 python-lxml)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("https://files.pythonhosted.org/packages/source/w/Wikicurses/Wikicurses-$pkgver.tar.gz")
+sha256sums=('71c0a770b3d91e5b48ae8a514e3f4780333b8903cdd93d4621d00e4beb729cf8')
+
+build() {
+  cd Wikicurses-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd Wikicurses-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 wikicurses.conf.5 "$pkgdir"/usr/share/man/man5/wikicurses.conf.5
+  install -Dm644 _wikicurses "$pkgdir"/usr/share/zsh/site-functions/_wikicurses
+  install -Dm644 wikicurses.1 "$pkgdir"/usr/share/man/man1/wikicurses.1
+}

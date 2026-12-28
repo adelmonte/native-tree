@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=python-pycrdt-websocket
+pkgver=0.16.9
+pkgrel=1
+pkgdesc="CRDTs based on Yrs"
+arch=(any)
+url="https://github.com/y-crdt/pycrdt-websocket"
+license=(MIT)
+depends=(python python-anyio python-pycrdt python-pycrdt-store)
+makedepends=(git python-build python-hatchling python-installer)
+source=("https://files.pythonhosted.org/packages/source/p/pycrdt-websocket/pycrdt_websocket-$pkgver.tar.gz")
+sha256sums=('ff457e114a75161bb3c8e6f39f4a23cf639743df234616e17a76f1266bb1beb5')
+
+build() {
+  cd pycrdt_websocket-$pkgver
+  python -m build --wheel --no-isolation --skip-dependency-check
+}
+
+package() {
+  cd pycrdt_websocket-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

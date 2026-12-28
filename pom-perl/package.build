@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=pom-perl
+pkgver=1.053
+pkgrel=1
+pkgdesc="Displays the phase of the moon. Perl re-write of bsd-games's 'pom'."
+arch=(any)
+url="https://metacpan.org/dist/PerlPowerTools/view/bin/pom"
+license=(Artistic-1.0-Perl)
+depends=(perl)
+provides=('pom=1.053')
+conflicts=(pom)
+source=(
+  "https://cpan.metacpan.org/authors/id/B/BR/BRIANDFOY/PerlPowerTools-$pkgver.tar.gz"
+  "https://cpan.metacpan.org/authors/id/B/BR/BRIANDFOY/PerlPowerTools-$pkgver.readme"
+)
+sha256sums=(
+  '38bb7598a92b1ecb364478f5945a7926046846b9a34a8032e3dcb8de0662c76a'
+  '03d912cb652f3b9a4f2243af0a35fdb2f9880cb6c94ab59c7a45c944fbc33f92'
+)
+
+build() {
+  cd "PerlPowerTools-$pkgver"
+  perl Makefile.PL INSTALL_BASE=/usr
+  make
+  cd blib/man1
+  gzip -9 -v -c pom.1p > pom.1.gz
+}
+
+package() {
+  cd "PerlPowerTools-$pkgver"
+  install -Dm755 bin/pom "$pkgdir//usr/bin/pom"
+  install -Dm644 "$srcdir/PerlPowerTools-$pkgver.readme" \
+    "$pkgdir//usr/share/doc/pom-perl/PerlPowerTools-$pkgver.readme"
+  install -Dm644 blib/man1/pom.1.gz "$pkgdir//usr/share/man/man1/pom.1.gz"
+}

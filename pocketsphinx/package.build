@@ -1,0 +1,45 @@
+# Maintainer: adelmonte
+
+pkgbase=pocketsphinx
+pkgname=(pocketsphinx python-pocketsphinx)
+pkgver=5.1.1
+pkgrel=1
+pkgdesc="A small speech recognizer"
+arch=(x86_64)
+url="https://cmusphinx.github.io"
+license=(BSD-2-Clause BSD-3-Clause MIT)
+depends=(glibc)
+makedepends=(
+  cmake
+  cython
+  gst-plugins-base-libs
+  libpulse
+  ninja
+  python-build
+  python-installer
+  python-scikit-build-core
+  python-sounddevice
+)
+source=("pocketsphinx-$pkgver.tar.gz::https://github.com/cmusphinx/pocketsphinx/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('e2db414eb66618cd0a98de77507db32517a48f6900b06bfb94c0acc4bef5761d')
+
+build() {
+  cd "pocketsphinx-$pkgver"
+  cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_SHARED_LIBS=ON -DBUILD_GSTREAMER=ON
+  cmake --build build
+  python -m build --wheel --no-isolation -Cinstall.strip=false
+}
+
+package_pocketsphinx() {
+  optdepends=('gst-plugins-base-libs: GStreamer plugin')
+  cd "pocketsphinx-$pkgver"
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/pocketsphinx/"
+}
+
+package_python-pocketsphinx() {
+  depends=(glibc python python-sounddevice)
+  cd "pocketsphinx-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/python-pocketsphinx/"
+}

@@ -1,0 +1,72 @@
+# Maintainer: adelmonte
+
+pkgname=diffnav
+pkgver=0.13.1
+pkgrel=1
+pkgdesc='git diff pager based on delta but with a file tree, à la GitHub'
+url='https://github.com/dlvhdr/diffnav'
+arch=(x86_64)
+license=(MIT)
+depends=(
+  git-delta
+  glibc
+)
+makedepends=(
+  go
+)
+optdepends=(
+  "ttf-font-nerd: Nerd font icons"
+)
+options=(!lto)
+source=(
+  "${url}/archive/refs/tags/v${pkgver}/${pkgname}-${pkgver}.tar.gz"
+)
+sha512sums=('3b70b490a04a2d3b854d3b7cd33f0d2fe48e102c91844e884618aa428fd808a93477dc11317529d54b4810438883477c1a457368bf08c5f23251197b844b56c3')
+b2sums=('e3b382e07cfc473696d591ec22311efe850db78b3d033e0f69204d221ce8a51b013dafde52c7f92d590831610c0ae8cde19e6e3d67c78d27d8c2a79bbec6c5bd')
+
+prepare() {
+  cd "${pkgname}-${pkgver}"
+  mkdir -p build
+  export GOPATH="${srcdir}"
+  go mod download -modcacherw
+}
+
+build() {
+  cd "${pkgname}-${pkgver}"
+  export CGO_CFLAGS="${CFLAGS}"
+  export CGO_CXXFLAGS="${CXXFLAGS}"
+  export CGO_CPPFLAGS="${CPPFLAGS}"
+  export CGO_LDFLAGS="${LDFLAGS}"
+  export GOPATH="${srcdir}"
+  export GOFLAGS="-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw"
+  go build -o "build/${pkgname}"
+}
+
+check() {
+  export GOPATH="${srcdir}"
+  export CGO_CFLAGS="${CFLAGS}"
+  export CGO_CXXFLAGS="${CXXFLAGS}"
+  export CGO_CPPFLAGS="${CPPFLAGS}"
+  export CGO_LDFLAGS="${LDFLAGS}"
+  export GOPATH="${srcdir}"
+  export GOFLAGS="-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw"
+  cd "${pkgname}-${pkgver}"
+  go test ./...
+}
+
+package() {
+  cd "${pkgname}-${pkgver}"
+  install -Dm 755 build/${pkgname} -t "${pkgdir}/usr/bin"
+
+  install -d "${pkgdir}/usr/share/bash-completion/completions" \
+             "${pkgdir}/usr/share/zsh/site-functions" \
+             "${pkgdir}/usr/share/fish/vendor_completions.d"
+  "${pkgdir}/usr/bin/${pkgname}" completion bash > "${pkgdir}/usr/share/bash-completion/completions/${pkgname}"
+  "${pkgdir}/usr/bin/${pkgname}" completion zsh > "${pkgdir}/usr/share/zsh/site-functions/_${pkgname}"
+  "${pkgdir}/usr/bin/${pkgname}" completion fish > "${pkgdir}/usr/share/fish/vendor_completions.d/${pkgname}.fish"
+
+  install -Dm 644 LICENSE.txt -t "${pkgdir}/usr/share/licenses/${pkgname}"
+  install -Dm 644 README.md -t "${pkgdir}/usr/share/doc/${pkgname}"
+}
+
+# vim: ts=2 sw=2 et:

@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=metalog
+pkgver=20260221
+pkgrel=2
+pkgdesc="A modern replacement for syslogd and klogd"
+url="http://metalog.sourceforge.net"
+license=('GPL-2.0-only')
+arch=(x86_64)
+makedepends=('autoconf-archive')
+depends=(
+  'glibc'
+  'pcre2'
+)
+provides=('logger')
+backup=('etc/metalog.conf')
+source=("https://github.com/hvisage/metalog/archive/refs/tags/$pkgver.tar.gz"
+        'metalog.toml')
+sha256sums=('74758d711cf264aa8eb78caf4887998cb7bea0876c34d8ec19bd59fb8991349f'
+            '35a33b3630da24a6317aa0632d9aad06d51aabf1e76b755637dd249a09148c65')
+
+build() {
+  cd $pkgname-${pkgver}
+  ./autogen.sh
+  ./configure --prefix=/usr --sysconfdir=/etc --sbin=/usr/bin
+  make
+}
+
+package() {
+  cd $pkgname-${pkgver}
+  make DESTDIR="$pkgdir" install
+  install -D -m644 metalog.conf "$pkgdir/etc/metalog.conf"
+
+  install -Dm644 "$srcdir/metalog.toml" -t "$pkgdir/usr/lib/supervisor/"
+}

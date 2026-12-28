@@ -1,0 +1,50 @@
+# Maintainer: adelmonte
+
+pkgname=librepo
+pkgver=1.22.1
+pkgrel=1
+pkgdesc="Repodata downloading library"
+arch=(x86_64)
+url="https://github.com/rpm-software-management/$pkgname"
+license=('LGPL-2.1-or-later')
+choices=('selinux: SELinux')
+depends=('curl' 'glib2' 'gpgme' 'libxml2' 'openssl' $(pick selinux libselinux))
+makedepends=('cmake' 'python')
+checkdepends=('check' 'python-gpgme' 'python-pyxattr' 'python-requests')
+optdepends=('python: for python bindings')
+source=("$url/archive/$pkgver/$pkgname-$pkgver.tar.gz")
+sha256sums=('158b78704e09462c58668cd47b2e97678d4e0e1f41b5e6407cdd9d85e54e5619')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+
+  cmake -B build \
+        -DCMAKE_BUILD_TYPE=None \
+        -DCMAKE_C_FLAGS_RELEASE='-DNDEBUG' \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_INSTALL_LIBDIR=lib \
+        -DENABLE_DOCS=OFF \
+        -DENABLE_PYTHON=ON \
+        -DWITH_ZCHUNK=OFF \
+	$(pick selinux -DENABLE_SELINUX=on -DENABLE_SELINUX=off)
+
+  make -C build
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+
+  make -C build ARGS="-V" test
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+
+  make -C build DESTDIR="$pkgdir/" install
+
+  install -Dp -m644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

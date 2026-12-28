@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=triplea
+pkgver=2026.11.16.15918
+pkgrel=1
+pkgdesc="An online multiplayer turn based strategy game and board game engine."
+arch=(any)
+url="https://triplea-game.org/"
+license=(GPL-3.0-or-later)
+depends=(gtk-update-icon-cache java-runtime)
+source=("triplea-2026-11.16.15918.zip::https://github.com/triplea-game/triplea/releases/download/2026-11.16.15918/game-headed.zip")
+sha256sums=('6dfeaf541c3401bb88ab94be66eb77cb25791315f6e1bfa67fed0c97d146b275')
+
+package() {
+  install -d "$pkgdir/usr/share/triplea"
+  install -d "$pkgdir/usr/bin"
+  cp -a "$srcdir/bin" "$pkgdir/usr/share/triplea/"
+  cp -a "$srcdir/assets" "$pkgdir/usr/share/triplea/"
+  install -Dm644 "$srcdir/.triplea-root" "$pkgdir/usr/share/triplea/.triplea-root"
+  printf '%s\n' '#!/usr/bin/bash' 'cd /usr/share/triplea' \
+    'exec java -jar /usr/share/triplea/bin/game-headed-2026-11.16.15918.jar "$@"' > \
+    "$pkgdir/usr/bin/triplea"
+  chmod 755 "$pkgdir/usr/bin/triplea"
+  for size in 16 32 48 64 128 256; do
+    install -Dm644 "$srcdir/assets/icons/triplea_icon_${size}_$size.png" \
+      "$pkgdir/usr/share/icons/hicolor/${size}x$size/apps/triplea.png"
+  done
+  install -d "$pkgdir/usr/share/applications"
+  printf '%s\n' '[Desktop Entry]' Type=Application Name=TripleA \
+    'GenericName=Turn-Based Strategy Game' \
+    'Comment=Online multiplayer turn-based strategy game and board game engine' \
+    Exec=/usr/bin/triplea Icon=triplea Terminal=false 'Categories=Game;StrategyGame;BoardGame;' \
+    'Keywords=triplea;axis;allies;strategy;board;game;' > \
+    "$pkgdir/usr/share/applications/triplea.desktop"
+  chmod 644 "$pkgdir/usr/share/applications/triplea.desktop"
+}

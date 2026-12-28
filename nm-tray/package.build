@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=nm-tray
+pkgver=0.5.1
+pkgrel=1
+pkgdesc="Simple Qt-based frontend for NetworkManager with icon in system tray"
+arch=(x86_64)
+url="https://github.com/palinek/nm-tray"
+license=(GPL-2.0-or-later)
+depends=(networkmanager-qt)
+makedepends=(cmake ninja qt6-tools)
+source=("nm-tray-$pkgver.tar.gz::https://github.com/palinek/nm-tray/archive/$pkgver.tar.gz")
+sha256sums=('482ff25dff752ca5e43e9e475afab95fbb28da88e3c87bc4afa3d789a99d5aac')
+
+build() {
+  cmake -B build -S "nm-tray-$pkgver" -G Ninja -DCMAKE_INSTALL_PREFIX=/usr \
+    -DNM_TRAY_XDG_AUTOSTART_DIR=/etc/xdg/autostart -Wno-dev
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 "nm-tray-$pkgver/COPYING" "$pkgdir/usr/share/licenses/nm-tray/LICENSE"
+}

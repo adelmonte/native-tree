@@ -1,0 +1,41 @@
+# Maintainer: adelmonte
+
+pkgname=oha
+pkgver=1.17.0
+pkgrel=1
+pkgdesc="Ohayou(おはよう), HTTP load generator, inspired by rakyll/hey with tui animation"
+arch=(x86_64)
+url="https://github.com/hatoo/oha"
+license=('MIT')
+depends=('openssl' 'libgcc' 'glibc' 'sqlite' 'jemalloc')
+makedepends=('rust')
+options=('!lto')
+source=($pkgname-$pkgver.tar.gz::https://github.com/hatoo/oha/archive/refs/tags/v${pkgver}.tar.gz)
+sha512sums=('b8b11e6060f7f8e058681d43a35713dacd4d7f5021ef5ba81c3f49336d952373dc41a26a187154185e351d0f3f00a2a219bdbf5d83061f87b408dffac03e9691')
+
+build() {
+  cd "$srcdir/$pkgname-$pkgver"
+
+  export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
+  export JEMALLOC_OVERRIDE=/usr/lib/libjemalloc.so
+  export CARGO_FEATURE_UNPREFIXED_MALLOC_ON_SUPPORTED_PLATFORMS=1
+  cargo build --release --locked
+}
+
+check() {
+  cd "$srcdir/$pkgname-$pkgver"
+
+  export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
+  export JEMALLOC_OVERRIDE=/usr/lib/libjemalloc.so
+  export CARGO_FEATURE_UNPREFIXED_MALLOC_ON_SUPPORTED_PLATFORMS=1
+  cargo test --release --locked
+}
+
+package() {
+  cd "$srcdir/$pkgname-$pkgver"
+
+  install -Dm755 target/release/oha "$pkgdir"/usr/bin/oha
+  install -Dm644 LICENSE "$pkgdir"/usr/share/licenses/$pkgname/LICENSE
+}
+
+# vim:set ts=2 sw=2 et:
