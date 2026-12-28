@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=hyprshade
+pkgver=5.0.0
+pkgrel=1
+pkgdesc="Switches the shaders of Hyprland's screen, such as a warmer one at night"
+arch=(any)
+url="https://github.com/loqusion/hyprshade"
+license=(MIT)
+depends=(hyprland python python-click python-more-itertools)
+makedepends=(python-build python-hatchling python-installer)
+source=("https://files.pythonhosted.org/packages/source/h/hyprshade/hyprshade-$pkgver.tar.gz")
+sha256sums=('4a102c34f1be16f34d7c6271051f298e1b8929f2e6d40e06c5d450bad7439efc')
+
+build() {
+  cd hyprshade-$pkgver
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd hyprshade-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

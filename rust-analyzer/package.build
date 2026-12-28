@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=rust-analyzer
+pkgver=20261221
+pkgrel=1
+pkgdesc="Completion, types, errors and refactoring for Rust, in any editor that speaks LSP"
+arch=(x86_64)
+url="https://rust-analyzer.github.io/"
+license=('MIT OR Apache-2.0')
+depends=(glibc libgcc rust-src)
+makedepends=(git rust)
+# Its releases are dates: 2026-12-21.
+_tag=${pkgver:0:4}-${pkgver:4:2}-${pkgver:6:2}
+source=("git+https://github.com/rust-lang/rust-analyzer.git#tag=$_tag")
+b2sums=('815164995ecfb30897477c601d8729ea08e9ac169fb16adb601d1fd35e1df068af0e67aa38cd4cf47fe784319e35270cb605193db27c868e628090f3d19e9ef5')
+
+prepare() {
+  cd rust-analyzer
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd rust-analyzer
+  export CARGO_PROFILE_RELEASE_LTO=true CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
+  CFG_RELEASE=$_tag cargo build --frozen --release -p rust-analyzer --bin rust-analyzer
+}
+
+check() {
+  cd rust-analyzer
+  cargo test --frozen -p rust-analyzer --lib
+}
+
+package() {
+  cd rust-analyzer
+  install -Dm755 target/release/rust-analyzer -t "$pkgdir/usr/bin/"
+  install -Dm644 LICENSE-APACHE LICENSE-MIT -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=xfce4-clipman-plugin
+pkgver=1.7.0
+pkgrel=1
+pkgdesc="Keeps what you copied, in the Xfce panel"
+arch=(x86_64)
+url="https://docs.xfce.org/panel-plugins/xfce4-clipman-plugin/start"
+license=(GPL-2.0-or-later)
+depends=(glib2 glibc gtk3 libx11 libxfce4ui libxfce4util libxtst qrencode wayland xfce4-panel xfconf)
+makedepends=(git glib2-devel meson xfce4-dev-tools xorgproto)
+source=("git+https://gitlab.xfce.org/panel-plugins/xfce4-clipman-plugin.git#tag=$pkgname-$pkgver"
+        "git+https://gitlab.freedesktop.org/wlroots/wlr-protocols.git")
+sha256sums=('ab9e5ffa5f6922af60c4fb9ad4a08b0bf507f0e34f2ad1120a46eaefca8f73b3'
+            'SKIP')
+
+prepare() {
+  cd $pkgname
+  git submodule init
+  git config submodule.protocols/wlr-protocols.url "$srcdir/wlr-protocols"
+  git -c protocol.file.allow=always submodule update
+}
+
+build() {
+  buildbot-meson $pkgname build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

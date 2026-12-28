@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=(turbostat x86_energy_perf_policy)
+pkgbase=turbostat
+pkgver=7.4
+pkgrel=1
+arch=(x86_64)
+url="https://www.kernel.org"
+license=(GPL-2.0-only)
+makedepends=(libcap)
+source=("https://cdn.kernel.org/pub/linux/kernel/v${pkgver%%.*}.x/linux-$pkgver.tar.xz")
+sha256sums=('59e4a4492710120c2bbbb4308a230137d40e5c3addfda656ef443153f02c5db6')
+
+build() {
+  make -C linux-$pkgver/tools/power/x86/turbostat
+  make -C linux-$pkgver/tools/power/x86/x86_energy_perf_policy
+}
+
+package_turbostat() {
+  pkgdesc="Shows the real clock speeds, sleep states, heat and power use of an Intel or AMD processor"
+  depends=(glibc libcap)
+
+  make -C linux-$pkgver/tools/power/x86/turbostat DESTDIR="$pkgdir" install
+}
+
+package_x86_energy_perf_policy() {
+  pkgdesc="Sets whether an Intel processor goes for speed or for saving power"
+  depends=(glibc)
+
+  make -C linux-$pkgver/tools/power/x86/x86_energy_perf_policy DESTDIR="$pkgdir" install
+}

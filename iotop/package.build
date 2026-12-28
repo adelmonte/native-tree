@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=iotop
+pkgver=0.6
+pkgrel=1
+pkgdesc="Shows which processes read and write the disks, like top does for the processor"
+arch=(any)
+url="http://guichaz.free.fr/iotop/"
+license=(GPL-2.0-or-later)
+depends=(python)
+makedepends=(python-build python-installer python-setuptools python-wheel)
+source=("http://guichaz.free.fr/iotop/files/iotop-$pkgver.tar.bz2"{,.asc})
+sha256sums=('3adea2a24eda49bbbaeb4e6ed2042355b441dbd7161e883067a02bfc8dcef75b'
+            'SKIP')
+validpgpkeys=('72FCCF352015B102B5E60D31959E7A3E4D23A27E') # Guillaume Chazarain
+
+prepare() {
+  # It would move the command to sbin, in the words of Python 2.
+  sed -i -e '/^from distutils.command/d' -e '/^# Dirty hack/,/sbin.$/d' iotop-$pkgver/setup.py
+}
+
+build() {
+  cd iotop-$pkgver
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd iotop-$pkgver
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  chmod 644 "$pkgdir/usr/share/man/man8/iotop.8"
+}

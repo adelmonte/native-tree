@@ -1,0 +1,28 @@
+# Maintainer: adelmonte
+
+pkgname=libfilezilla
+pkgver=0.59.0
+pkgrel=1
+pkgdesc="The parts of FileZilla that other programs can use: networking, files, threads, encryption"
+arch=(x86_64)
+url="https://lib.filezilla-project.org/"
+license=(GPL-2.0-or-later)
+depends=(glibc gmp gnutls libgcc libstdc++ libxcrypt nettle)
+checkdepends=(cppunit)
+# The project's own links to its sources stop working after a while.
+source=("https://snapshot.debian.org/archive/debian/20261226T000000Z/pool/main/libf/libfilezilla/libfilezilla_$pkgver.orig.tar.xz")
+sha256sums=('90ba8583fc6df8ab7dfc06905e6c12a8e9864190f75aa94c25d1da89145bfda9')
+
+build() {
+  cd libfilezilla-$pkgver
+  ./configure --prefix=/usr --disable-static
+  make
+}
+
+check() {
+  LANG=C.UTF-8 make -C libfilezilla-$pkgver check
+}
+
+package() {
+  make -C libfilezilla-$pkgver DESTDIR="$pkgdir" install
+}

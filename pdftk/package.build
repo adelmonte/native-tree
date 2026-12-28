@@ -1,0 +1,34 @@
+# Maintainer: adelmonte
+
+pkgname=pdftk
+pkgver=3.3.3
+pkgrel=1
+pkgdesc="Joins, splits, turns, fills in and encrypts PDF files"
+arch=(any)
+url="https://gitlab.com/pdftk-java/pdftk"
+license=(GPL-2.0-or-later)
+depends=(bash bcprov java-commons-lang 'java-runtime-headless>=8')
+makedepends=(jdk17-openjdk)
+source=("$url/-/archive/v$pkgver/pdftk-v$pkgver.tar.bz2"
+        pdftk.sh)
+sha256sums=('c144e0dd388db2f5e8e0b412c0d9be6c54e4db99a4575b6058a209f3603a333d'
+            '1fe8b921c6c703f3896b17b347e5c5b419dbf0ec307ae9caed591be7bd2f3f41')
+
+# Its Gradle files would fetch the two libraries, which are packages here.
+build() {
+  cd pdftk-v$pkgver
+  export PATH="/usr/lib/jvm/java-17-openjdk/bin:$PATH"
+  mkdir -p classes
+  find java -name '*.java' > sources
+  javac --release 8 -encoding UTF-8 -d classes \
+    -cp /usr/share/java/bcprov/bcprov.jar:/usr/share/java/commons-lang/commons-lang.jar @sources
+  (cd java && find . \( -name '*.afm' -o -name '*.txt' \) -exec cp --parents {} ../classes/ \;)
+  jar --create --file pdftk.jar --main-class com.gitlab.pdftk_java.pdftk -C classes .
+}
+
+package() {
+  install -Dm755 pdftk.sh "$pkgdir/usr/bin/pdftk"
+  cd pdftk-v$pkgver
+  install -Dm644 pdftk.jar -t "$pkgdir/usr/share/java/pdftk/"
+  install -Dm644 pdftk.1 -t "$pkgdir/usr/share/man/man1/"
+}

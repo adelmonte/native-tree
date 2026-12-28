@@ -1,0 +1,35 @@
+# Maintainer: adelmonte
+
+pkgname=dnspyex-wine-bin
+pkgver=6.6.0
+pkgrel=1
+pkgdesc="Unofficial continuation of dnSpy: debugger and .NET assembly editor."
+arch=(x86_64)
+url="https://github.com/dnSpyEx/dnSpy"
+license=(GPL-3.0-or-later)
+depends=(wine wine-mono ttf-ms-fonts)
+makedepends=(unzip icoutils)
+source=("dnspyex-wine-bin-$pkgver.zip::https://github.com/dnSpyEx/dnSpy/releases/download/v$pkgver/dnSpy-net-win64.zip")
+sha256sums=('8ed48f165dc355e869f3a0037ad4f9216147f995a5ae0258b296eeef1f73aab0')
+
+prepare() {
+  wrestool -x --output="$srcdir/dnspyex-wine-bin.ico" -t14 "$srcdir/bin/dnSpy.dll"
+  icotool -x "$srcdir/dnspyex-wine-bin.ico" -o "$srcdir/dnspyex-wine-bin.png"
+}
+
+package() {
+  install -d "$pkgdir/usr/share/dnspyex-wine-bin" "$pkgdir/usr/share/licenses/dnspyex-wine-bin" \
+    "$pkgdir/usr/share/applications" "$pkgdir/usr/share/pixmaps" "$pkgdir/usr/bin"
+  install -Dm644 "$srcdir/dnSpy.exe" "$pkgdir/usr/share/dnspyex-wine-bin"
+  install -Dm644 "$srcdir/dnSpy.Console.exe" "$pkgdir/usr/share/dnspyex-wine-bin"
+  cp -r "$srcdir/bin" "$pkgdir/usr/share/dnspyex-wine-bin"
+  install -Dm644 "$srcdir/dnspyex-wine-bin.png" "$pkgdir/usr/share/pixmaps"
+  install -Dm644 "$srcdir/bin/LicenseInfo/"* -t "$pkgdir/usr/share/licenses/dnspyex-wine-bin"
+  printf '%s\n' '#!/bin/bash' 'wine /usr/share/dnspyex-wine-bin/dnSpy.exe & disown' > "$pkgdir/usr/bin/dnspy"
+  chmod 755 "$pkgdir/usr/bin/dnspy"
+  printf '%s\n' '[Desktop Entry]' Name=dnSpy 'Comment=Debugger and .NET assembly editor.' \
+    Exec=/usr/bin/dnspy Icon=/usr/share/pixmaps/dnspyex-wine-bin.png Type=Application \
+    Terminal=false 'Categories=Development;.NET;Reverse Engineering;' > \
+    "$pkgdir/usr/share/applications/dnspyex-wine-bin.desktop"
+  chmod 644 "$pkgdir/usr/share/applications/dnspyex-wine-bin.desktop"
+}

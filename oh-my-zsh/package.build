@@ -1,0 +1,36 @@
+# Maintainer: adelmonte
+
+pkgname=oh-my-zsh
+pkgver=20261228
+pkgrel=1
+pkgdesc="Themes and plugins for zsh, and a configuration to start from"
+arch=(any)
+url="https://ohmyz.sh"
+license=(MIT)
+depends=(zsh)
+optdepends=('git: most themes show the state of repositories'
+            'python: some plugins'
+            'ruby: some plugins')
+provides=(oh-my-zsh-git)
+# It has no releases: this is its repository on that day.
+_commit=aa66aabd6b64e90c66d9e177bcd0d8e01c0201a5
+source=("$pkgname-$_commit.tar.gz::https://github.com/ohmyzsh/ohmyzsh/archive/$_commit.tar.gz")
+sha256sums=('ee3a643986ede2ccc91252d121b419843468eea36ecd6ab0f3cdfdd99acf1789')
+
+prepare() {
+  cd ohmyzsh-$_commit
+  # Start from this one: cp /usr/share/oh-my-zsh/zshrc ~/.zshrc
+  # The package manager updates it, and what it keeps goes to your own folder.
+  sed -e 's|^export ZSH=.*|export ZSH=/usr/share/oh-my-zsh|' \
+      -e "s|^# \(zstyle ':omz:update' mode disabled\)|\1|" \
+      -e 's|^source $ZSH/oh-my-zsh.sh|ZSH_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/oh-my-zsh"\nmkdir -p "$ZSH_CACHE_DIR"\n\n&|' \
+      templates/zshrc.zsh-template > zshrc
+}
+
+package() {
+  cd ohmyzsh-$_commit
+  install -d "$pkgdir/usr/share/oh-my-zsh"
+  cp -r custom lib oh-my-zsh.sh plugins templates themes tools zshrc "$pkgdir/usr/share/oh-my-zsh/"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/$pkgname/"
+  install -Dm644 LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

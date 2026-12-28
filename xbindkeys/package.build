@@ -1,0 +1,29 @@
+# Maintainer: adelmonte
+
+pkgname=xbindkeys
+pkgver=1.8.7
+pkgrel=1
+pkgdesc="Starts commands with keys and mouse buttons, in an X11 session"
+arch=(x86_64)
+url="https://www.nongnu.org/xbindkeys/"
+license=(GPL-2.0-or-later)
+depends=(glibc guile libx11)
+optdepends=('tk: xbindkeys_show, which shows the keys in use')
+source=("https://www.nongnu.org/xbindkeys/xbindkeys-$pkgver.tar.gz")
+sha256sums=('a29b86a8ec91d4abc83b420e547da27470847d0efe808aa6e75147aa0adb82f2')
+
+prepare() {
+  cd xbindkeys-$pkgver
+  # Its configure doesn't know newer versions of guile.
+  autoreconf -fi
+}
+
+build() {
+  cd xbindkeys-$pkgver
+  ./configure --prefix=/usr
+  make
+}
+
+package() {
+  make -C xbindkeys-$pkgver DESTDIR="$pkgdir" install
+}

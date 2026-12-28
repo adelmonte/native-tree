@@ -1,0 +1,32 @@
+# Maintainer: adelmonte
+
+pkgname=wqy-zenhei
+pkgver=0.9.45
+pkgrel=1
+pkgdesc="WenQuanYi Zen Hei, a Chinese font without serifs"
+arch=(any)
+url="https://sourceforge.net/projects/wqy/"
+license=('GPL-2.0-only WITH Font-exception-2.0')
+source=("https://downloads.sourceforge.net/project/wqy/wqy-zenhei/$pkgver%20%28Fighting-state%20RC1%29/wqy-zenhei-$pkgver.tar.gz")
+sha256sums=('e4b7e306475bf9427d1757578f0e4528930c84c44eaa3f167d4c42f110ee75d6')
+
+prepare() {
+  cd $pkgname
+  # A test takes one name: one test for each.
+  sed -i '/<test qual="any" name="family">/,/<\/test>/{
+    /<string>WenQuanYi Zen Hei</!{/<string>/s/^/        <\/test>\n        <test qual="any" name="family">\n/}
+  }' 44-wqy-zenhei.conf
+  grep -A12 'GPL v2 license with font embedding exception' README > FONT-EXCEPTION
+}
+
+package() {
+  cd $pkgname
+  local conf="$pkgdir/usr/share/fontconfig"
+  install -Dm644 wqy-zenhei.ttc -t "$pkgdir/usr/share/fonts/wenquanyi/wqy-zenhei/"
+  install -Dm644 44-wqy-zenhei.conf "$conf/conf.avail/65-wqy-zenhei.conf"
+  # The sharp bitmaps for small sizes; not on by itself.
+  install -Dm644 43-wqy-zenhei-sharp.conf -t "$conf/conf.avail/"
+  install -d "$conf/conf.default"
+  ln -s ../conf.avail/65-wqy-zenhei.conf "$conf/conf.default/"
+  install -Dm644 FONT-EXCEPTION -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

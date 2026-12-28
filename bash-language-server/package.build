@@ -1,0 +1,40 @@
+# Maintainer: adelmonte
+
+pkgname=bash-language-server
+pkgver=5.6.0
+pkgrel=1
+pkgdesc="Completion, jumping to definitions and checks for shell scripts, in any editor that speaks LSP"
+arch=(any)
+url="https://github.com/bash-lsp/bash-language-server"
+license=(MIT)
+depends=(nodejs)
+makedepends=(npm pnpm)
+optdepends=('bash-completion: completion of what commands take'
+            'man-db: the manual of a command, shown in the editor'
+            'shellcheck: warnings about mistakes'
+            'shfmt: formatting')
+options=(!emptydirs)
+source=("$pkgname-$pkgver.tar.gz::$url/archive/server-$pkgver.tar.gz")
+sha256sums=('54025af2243bcb7a08300662ad919847c084abfa1913dee2151b2ff7ca0cf8c9')
+
+build() {
+  cd $pkgname-server-$pkgver
+  # Its scripts would fetch what the Visual Studio Code extension needs.
+  pnpm install --frozen-lockfile --ignore-scripts
+  pnpm exec tsc -b server
+  cd server
+  rm -r node_modules
+  npm install --omit=dev --ignore-scripts
+}
+
+package() {
+  local to=/usr/lib/node_modules/$pkgname
+  cd $pkgname-server-$pkgver
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+  cd server
+  install -d "$pkgdir/usr/bin" "$pkgdir$to"
+  cp -r node_modules out package.json tree-sitter-bash.wasm "$pkgdir$to/"
+  chmod 755 "$pkgdir$to/out/cli.js"
+  ln -s $to/out/cli.js "$pkgdir/usr/bin/$pkgname"
+  install -Dm644 CHANGELOG.md README.md -t "$pkgdir/usr/share/doc/$pkgname/"
+}

@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=zsh-theme-powerlevel10k
+pkgver=1.21.0
+pkgrel=1
+pkgdesc="A fast prompt for zsh that shows the state of git, the last command and much more"
+arch=(any)
+url="https://github.com/romkatv/powerlevel10k"
+license=(MIT)
+depends=(zsh)
+optdepends=('git: the state of repositories'
+            'ttf-meslo-nerd: a font with its symbols')
+source=("powerlevel10k-$pkgver.tar.gz::$url/archive/v$pkgver/powerlevel10k-$pkgver.tar.gz")
+sha256sums=('352e277a60dbdda0a2005758b0c20b35e04a315b98f06bb8a75ef649e9b8c881')
+
+# In ~/.zshrc: source /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme
+# The program that reads git repositories isn't in here: the first prompt fetches
+# it to ~/.cache/gitstatus, and checks it against the sum in install.info.
+package() {
+  cd powerlevel10k-$pkgver
+  local to="$pkgdir/usr/share/$pkgname"
+  install -d "$to/gitstatus"
+  cp -r config internal *.zsh-theme prompt_* "$to/"
+  cp -r gitstatus/{install,install.info,build.info,usrbin,*.sh,*.zsh} "$to/gitstatus/"
+  install -Dm644 README.md font.md -t "$pkgdir/usr/share/doc/$pkgname/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

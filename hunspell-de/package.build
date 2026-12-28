@@ -1,0 +1,49 @@
+# Maintainer: adelmonte
+
+pkgname=hunspell-de
+pkgver=20161207
+pkgrel=1
+pkgdesc="German spelling for hunspell: Germany, Austria and Switzerland"
+arch=(any)
+url="https://www.j3e.de/ispell/igerman98/"
+license=('GPL-2.0-only OR GPL-3.0-only')
+makedepends=(hunspell ispell qt6-webengine)
+optdepends=('hunspell: checks the spelling with it')
+provides=(hunspell-dictionary)
+source=("https://www.j3e.de/ispell/igerman98/dict/igerman98-$pkgver.tar.bz2")
+sha256sums=('17296f03c5fea62d76ecc530ebe80f6adc430278f58d472dc1842d71612960a8')
+
+build() {
+  cd igerman98-$pkgver
+  make hunspell/de_{AT,CH,DE}.{aff,dic}
+  # Programs expect UTF-8.
+  cd hunspell
+  for f in de_{AT,CH,DE}.{aff,dic} README_de_{AT,CH,DE}.txt; do
+    iconv -f ISO-8859-1 -t UTF-8 $f -o $f.new
+    mv $f.new $f
+  done
+  sed -i 's/ISO8859-1/UTF-8/' de_??.aff
+}
+
+package() {
+  cd igerman98-$pkgver/hunspell
+  local to="$pkgdir/usr/share"
+  install -Dm644 de_??.{aff,dic} -t "$to/hunspell/"
+  for e in aff dic; do
+    ln -s de_DE.$e "$to/hunspell/de_BE.$e"
+    ln -s de_DE.$e "$to/hunspell/de_LU.$e"
+    ln -s de_CH.$e "$to/hunspell/de_LI.$e"
+  done
+  # Older programs look here.
+  install -d "$to/myspell/dicts"
+  for f in "$to"/hunspell/*; do
+    ln -s /usr/share/hunspell/${f##*/} "$to/myspell/dicts/"
+  done
+  # The same for browsers made with Qt.
+  install -d "$to/qt6/qtwebengine_dictionaries"
+  for f in "$to"/hunspell/*.dic; do
+    f=${f##*/}
+    /usr/lib/qt6/qwebengine_convert_dict "$to/hunspell/$f" "$to/qt6/qtwebengine_dictionaries/${f%.dic}.bdic"
+  done
+  install -Dm644 README_de_*.txt -t "$to/doc/$pkgname/"
+}

@@ -1,0 +1,33 @@
+# Maintainer: adelmonte
+
+pkgname=clutter-gst
+pkgver=3.0.27
+pkgrel=1
+pkgdesc="Video from GStreamer as a part of a Clutter scene"
+arch=(x86_64)
+url="https://gitlab.gnome.org/Archive/clutter-gst"
+license=(LGPL-2.1-or-later)
+depends=(clutter gdk-pixbuf2 glib2 glibc gst-plugins-base-libs gstreamer libgudev libxdamage)
+makedepends=(git glib2-devel gobject-introspection gst-plugins-good gtk-doc)
+optdepends=('gst-plugins-good: pictures from a webcam')
+_commit=01a461da1bdb3b29edd2d198b877ec0765af1f39 # 3.0.27
+source=("$pkgname::git+$url.git#commit=$_commit")
+sha256sums=('ad670fdc9a1eb3f10eab5f8c9032a42ae436efde4cc253891dfff303c0a5a556')
+
+prepare() {
+  cd $pkgname
+  # It draws pictures with four bytes and no transparency wrong, so it
+  # mustn't say that it takes them: GStreamer then converts them.
+  sed -i -e '/^  "\(RGBx\|BGRx\),"/d' -e 's/, RGBx, BGRx }/ }/' clutter-gst/clutter-gst-video-sink.c
+  NOCONFIGURE=1 ./autogen.sh
+}
+
+build() {
+  cd $pkgname
+  ./configure --prefix=/usr --sysconfdir=/etc --disable-gtk-doc
+  make
+}
+
+package() {
+  make -C $pkgname DESTDIR="$pkgdir" install
+}

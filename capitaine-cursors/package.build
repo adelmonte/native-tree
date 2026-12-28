@@ -1,0 +1,31 @@
+# Maintainer: adelmonte
+
+pkgname=capitaine-cursors
+pkgver=4
+pkgrel=1
+pkgdesc="Cursors after those of macOS, dark and light"
+arch=(any)
+url="https://github.com/keeferrourke/capitaine-cursors"
+license=(LGPL-3.0-only)
+makedepends=(bc inkscape xorg-xcursorgen)
+source=("$pkgname-$pkgver.tar.gz::$url/archive/r$pkgver/$pkgname-$pkgver.tar.gz")
+sha256sums=('41f66e9f4d41729dc5e9185aab3bc4a719fdcca939e6f3f590b6b811b28dedd2')
+
+prepare() {
+  # Inkscape 1 has other words for the file it writes, and takes whole numbers.
+  sed -i -e 's/-z -e/-o/' -e 's/\(\$SVG_\(DIM\|DPI\)\*\$1\)"/\1\/1"/' $pkgname-r$pkgver/build.sh
+}
+
+build() {
+  cd $pkgname-r$pkgver
+  for type in dark light; do
+    ./build.sh --max-dpi xxxhd --type $type
+  done
+}
+
+package() {
+  cd $pkgname-r$pkgver
+  install -d "$pkgdir/usr/share/icons"
+  cp -r --no-preserve=ownership dist/dark "$pkgdir/usr/share/icons/capitaine-cursors"
+  cp -r --no-preserve=ownership dist/light "$pkgdir/usr/share/icons/capitaine-cursors-light"
+}

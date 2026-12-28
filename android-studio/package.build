@@ -1,0 +1,30 @@
+# Maintainer: adelmonte
+
+pkgname=android-studio
+pkgver=2026.2.3.7
+pkgrel=1
+_name=rabbit3-patch1
+pkgdesc="Google's development environment for Android apps"
+arch=(x86_64)
+url="https://developer.android.com/studio"
+license=(LicenseRef-Android-Studio)
+depends=(alsa-lib fontconfig freetype2 glibc libxrender libxtst which)
+optdepends=('libbsd: the emulator'
+            'libglvnd: the emulator'
+            'libxkbcommon: running on Wayland'
+            'libxkbfile: the emulator')
+options=('!strip' '!debug')
+source=("https://dl.google.com/dl/android/studio/ide-zips/$pkgver/android-studio-$_name-linux.tar.gz"
+        android-studio.desktop)
+b2sums=('429a6a4948a17270c4b263459120217cfa84a3412a95d902686e5428cbef0c99e0ae61e2f5a7677daaf6be6338f3c835a14d9029cae75a6d1803126f366b63ac'
+        '7fb23a2d5a8a8f84750827a726b679f6c8be66822bd28f378e7dec846bf0ad148a34bcb4157e47fc3c47d1e423d758dd9696ed26eafcd759e361ad7c1905fb6f')
+
+package() {
+  install -d "$pkgdir/opt" "$pkgdir/usr/bin"
+  cp -r --no-preserve=ownership android-studio "$pkgdir/opt/"
+  chmod -R u+rwX,go+rX,go-w "$pkgdir/opt/android-studio"
+  ln -s /opt/android-studio/bin/studio "$pkgdir/usr/bin/android-studio"
+  install -Dm644 android-studio/bin/studio.png "$pkgdir/usr/share/pixmaps/android-studio.png"
+  install -Dm644 android-studio.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm644 android-studio/LICENSE.txt -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

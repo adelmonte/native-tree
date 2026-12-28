@@ -1,0 +1,24 @@
+# Maintainer: adelmonte
+
+pkgname=zsh-autosuggestions
+pkgver=0.7.1
+pkgrel=1
+pkgdesc="Suggests the rest of a command as you type it in zsh, from your history"
+arch=(any)
+url="https://github.com/zsh-users/zsh-autosuggestions"
+license=(MIT)
+depends=(zsh)
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver/$pkgname-v$pkgver.tar.gz")
+sha256sums=('0df7affff21cd87ed298e6a3970ed08a1dd66a6efa676454ee5b091ad503badf')
+
+build() {
+  make -C $pkgname-$pkgver
+}
+
+package() {
+  cd $pkgname-$pkgver
+  # In ~/.zshrc: source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+  install -Dm644 $pkgname.zsh $pkgname.plugin.zsh -t "$pkgdir/usr/share/zsh/plugins/$pkgname/"
+  install -Dm644 CHANGELOG.md README.md -t "$pkgdir/usr/share/doc/$pkgname/"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

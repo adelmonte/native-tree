@@ -1,0 +1,43 @@
+# Maintainer: adelmonte
+
+pkgname=virt-viewer
+pkgver=11.0
+pkgrel=1
+pkgdesc="Shows the screen of a virtual machine, over SPICE or VNC"
+arch=(x86_64)
+url="https://gitlab.com/virt-viewer/virt-viewer"
+license=(GPL-2.0-or-later)
+depends=(gdk-pixbuf2 glib2 glibc gtk-vnc gtk3 libgovirt librest libvirt libvirt-glib libxml2 spice-gtk vte3)
+makedepends=(bash-completion glib2-devel intltool meson spice-protocol)
+source=("https://snapshot.debian.org/archive/debian/20261226T000000Z/pool/main/v/virt-viewer/virt-viewer_$pkgver.orig.tar.xz"{,.asc})
+sha256sums=('a43fa2325c4c1c77a5c8c98065ac30ef0511a21ac98e590f22340869bad9abd0'
+            'SKIP')
+validpgpkeys=('DAF3A6FDB26B62912D0E8E3FBE86EBB415104FDF') # Daniel P. Berrange
+
+prepare() {
+  cd virt-viewer-$pkgver
+  # The version of librest that libgovirt uses.
+  sed -i "s/'rest-0.7'/'rest-1.0'/" meson.build
+  # Meson takes no name as the first argument of merge_file any more.
+  sed -i -E '/i18n.merge_file/{n;/^ *(desktop|mimetypes|metainfo),$/d}' data/meson.build
+}
+
+build() {
+  buildbot-meson virt-viewer-$pkgver build \
+    -D bash_completion=enabled \
+    -D git_werror=disabled \
+    -D libvirt=enabled \
+    -D ovirt=enabled \
+    -D spice=enabled \
+    -D vnc=enabled \
+    -D vte=enabled
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

@@ -1,0 +1,37 @@
+# Maintainer: adelmonte
+
+pkgname=filezilla
+pkgver=3.72.1
+pkgrel=1
+pkgdesc="FTP, FTPS and SFTP client with the two sides next to each other"
+arch=(x86_64)
+url="https://filezilla-project.org"
+license=(GPL-3.0-or-later)
+depends=(dbus fzssh glibc gtk3 hicolor-icon-theme libfilezilla libgcc libstdc++ nettle sqlite wxwidgets-gtk3 xdg-utils)
+makedepends=(boost gettext gnutls libidn)
+# The project's own links to its sources stop working after a while.
+source=("https://snapshot.debian.org/archive/debian/20261226T000000Z/pool/main/f/filezilla/filezilla_$pkgver.orig.tar.xz"
+        wxwidgets-3.4.patch)
+sha256sums=('e7116a7ae8f6d3e4c9e337a0b042984b7c5b57fca922666ac3d8fcafba817764'
+            'e240395829d393ec845678e584b8bbeaee1cbf67c2b15f6770572e9bd59e1d45')
+
+prepare() {
+  cd filezilla-$pkgver
+  patch -p1 -i ../wxwidgets-3.4.patch
+  autoreconf -fi
+}
+
+build() {
+  cd filezilla-$pkgver
+  # The package manager updates it.
+  ./configure --prefix=/usr \
+    --disable-autoupdatecheck \
+    --disable-manualupdatecheck \
+    --with-pugixml=builtin
+  make
+}
+
+package() {
+  make -C filezilla-$pkgver DESTDIR="$pkgdir" install
+  mv "$pkgdir"/usr/share/{appdata,metainfo}
+}

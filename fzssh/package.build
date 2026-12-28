@@ -1,0 +1,27 @@
+# Maintainer: adelmonte
+
+pkgname=fzssh
+pkgver=1.5.2
+pkgrel=1
+pkgdesc="SSH and SFTP for FileZilla, a library"
+arch=(x86_64)
+url="https://filezilla-project.org"
+license=(GPL-3.0-or-later)
+depends=(argon2 glibc gmp libfilezilla libgcc libstdc++ nettle)
+makedepends=(meson)
+# The project's own links to its sources stop working after a while.
+source=("https://snapshot.debian.org/archive/debian/20261226T000000Z/pool/main/f/fzssh/fzssh_$pkgver.orig.tar.xz")
+sha256sums=('cd6cb4547124b4477fee0dd4d2726c2a059dd50a4668018445c5d2729ec0a845')
+
+build() {
+  buildbot-meson fzssh-$pkgver build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+}

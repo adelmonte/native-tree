@@ -1,0 +1,63 @@
+# Maintainer: adelmonte
+
+pkgname=mplayer
+pkgver=1.5.r38681
+pkgrel=1
+pkgdesc="Plays nearly every kind of video and music from the command line, and converts them with mencoder"
+arch=(x86_64)
+url="http://www.mplayerhq.hu/"
+license=(GPL-2.0-or-later)
+choices=('+mencoder: the program that converts and cuts videos'
+         'smb: play from Windows and Samba shares'
+         'jack: sound through JACK')
+depends=(a52dec alsa-lib faad2 ffmpeg fontconfig freetype2 fribidi giflib glibc libass libbluray libcdio libcdio-paranoia
+  libdca libdvdnav libdvdread libglvnd libjpeg-turbo libmad libpng libpulse libtheora libvorbis libx11 libxext libxinerama
+  libxss libxv libxxf86vm mpg123 ncurses speex xvidcore zlib
+  $(pick mencoder "lame x264" "") $(pick smb smbclient "") $(pick jack jack ""))
+makedepends=(nasm xorgproto)
+provides=($(pick mencoder mencoder ""))
+backup=(etc/mplayer/codecs.conf etc/mplayer/input.conf)
+options=(!lto)
+# The project releases rarely; this is its repository at that revision.
+_rev=${pkgver##*.r}
+source=("mplayer-$_rev.tar.xz::https://snapshot.debian.org/archive/debian/20261226T000000Z/pool/main/m/mplayer/mplayer_1.5+svn$_rev.orig.tar.xz"
+        ffmpeg.patch
+        mplayer.desktop)
+sha256sums=('6c6a8b34be6ce976c49996de6e44143081e514566e3fc87f59adc213c90cc801'
+            '2c184c23de5b825ba713eab50a8d575837767a94adaf761e7d5f38c1f8ab14a0'
+            '135d96346bac527a04c3418d6e12bef2ca1022e641ba6f382c1d68bdbe2cf6d6')
+
+prepare() {
+  cd mplayer-1.5+svn$_rev
+  patch -p1 -i ../ffmpeg.patch
+  echo "1.5-r$_rev" > VERSION
+}
+
+build() {
+  cd mplayer-1.5+svn$_rev
+  export CFLAGS+=" -Wno-incompatible-pointer-types -Wno-implicit-function-declaration -Wno-int-conversion"
+  ./configure --prefix=/usr \
+    --confdir=/etc/mplayer \
+    --disable-arts \
+    --disable-cdparanoia \
+    --disable-esd \
+    --disable-ffmpeg_a \
+    --disable-gui \
+    --disable-vdpau \
+    $(pick mencoder "" --disable-mencoder) \
+    $(pick smb "" --disable-smb) \
+    $(pick jack "" --disable-jack) \
+    --enable-runtime-cpudetection \
+    --language=all \
+    --extra-cflags="$CFLAGS $CPPFLAGS" \
+    --extra-ldflags="$LDFLAGS"
+  make
+}
+
+package() {
+  cd mplayer-1.5+svn$_rev
+  make DESTDIR="$pkgdir" install-mplayer install-mplayer-man $(pick mencoder "install-mencoder install-mencoder-man" "")
+  install -Dm644 etc/{codecs,example,input}.conf -t "$pkgdir/etc/mplayer/"
+  install -Dm644 etc/mplayer256x256.png "$pkgdir/usr/share/pixmaps/mplayer.png"
+  install -Dm644 ../mplayer.desktop -t "$pkgdir/usr/share/applications/"
+}
