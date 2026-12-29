@@ -1,0 +1,19 @@
+# A new sshd-session refuses to work under an sshd started before the
+# upgrade, so a running sshd is restarted. Logged-in sessions stay.
+post_upgrade() {
+	[ "$(stat -c %d:%i / 2>/dev/null)" = "$(stat -c %d:%i /proc/1/root/. 2>/dev/null)" ] || return 0
+	if command -v svctrl >/dev/null 2>&1; then
+		svctrl status sshd 2>/dev/null | head -n1 | grep -qw running && svctrl restart sshd
+	elif command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
+		systemctl try-restart sshd.service
+	elif command -v dinitctl >/dev/null 2>&1; then
+		dinitctl is-started sshd >/dev/null 2>&1 && dinitctl restart sshd
+	elif command -v rc-service >/dev/null 2>&1; then
+		rc-service -q sshd status && rc-service sshd restart
+	elif command -v s6-rc >/dev/null 2>&1; then
+		s6-rc -a list 2>/dev/null | grep -qx sshd && s6-svc -r /run/service/sshd
+	elif command -v sv >/dev/null 2>&1; then
+		sv status sshd 2>/dev/null | grep -q '^run:' && sv restart sshd
+	fi
+	return 0
+}
