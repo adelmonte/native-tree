@@ -4,8 +4,6 @@ Build files to pull into your own buildbot: a text-mode system, a desktop, and a
 
 It is a selection, not everything there is: what isn't here you can package yourself, and it goes in your own tree beside these.
 
-Browse them at <https://native.lan/packages/>.
-
 ```console
 $ buildbot add ./hyperfine       # from a copy of this tree
 $ buildbot build hyperfine
