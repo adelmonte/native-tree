@@ -2,7 +2,7 @@
 
 pkgname=sudo
 _sudover=1.9.17p2
-pkgrel=10
+pkgrel=11
 pkgver=${_sudover/p/.p}
 pkgdesc="Give certain users the ability to run some commands as root"
 arch=('x86_64')
@@ -17,17 +17,21 @@ backup=('etc/pam.d/sudo'
 source=(https://www.sudo.ws/sudo/dist/$pkgname-$_sudover.tar.gz{,.sig}
         sudo.pam
         openssl-4.patch
+        CVE-2026-35535.patch
         'sudo_logsrvd.toml')
 sha256sums=('4a38a1ab3adb1199257edc2a7c4a2bd714665eb605b04368843b06dada2cfcfb'
             'SKIP'
             'd1738818070684a5d2c9b26224906aad69a4fea77aabd960fc2675aee2df1fa2'
             'cc992ceed4268f91656ba5e0071d0e452354cbe64200f3d7eb4d89aa1c5e0022'
+            'a1a5a58ff203b64779c5aeefb213a85ed01191d72f3ebcdf3d3d472cdeb16bdb'
             '6b9f466473195800f3693fe84854932a17babb21c7c771a267329816d9d3fc47')
 validpgpkeys=('59D1E9CCBA2B376704FDD35BA9F4C021CEA470FB')
 
 prepare() {
   cd "${pkgname}-${_sudover}"
   patch -Np1 -i "$srcdir/openssl-4.patch"
+  # A failed privilege drop before running the mailer is fatal (upstream 3e474c2)
+  patch -Np1 -i "$srcdir/CVE-2026-35535.patch"
 }
 
 build() {
