@@ -7,10 +7,7 @@ pkgdesc="A network programming library written in C++"
 arch=(x86_64)
 url="https://github.com/apenwarr/wvstreams/"
 license=('LGPL-2.0-only' 'LGPL-2.1-or-later')
-choices=('qt: a Qt window'
-         'tcl: Tcl in it'
-         '+pam: log in through PAM')
-depends=('zlib' $(pick pam 'pam') 'openssl' 'readline' $(pick qt qt6-base) $(pick tcl tcl))
+depends=('zlib' 'pam' 'openssl' 'readline')
 source=(https://storage.googleapis.com/google-code-archive-downloads/v2/code.google.com/wvstreams/wvstreams-$pkgver.tar.gz
         wvstreams-4.6.1-glibc212.patch # Debian patch
         wvstreams-4.6.1-gcc47.patch # Fedora patch
@@ -57,10 +54,10 @@ build() {
      --sysconfdir=/etc \
      --localstatedir=/var \
      --without-dbus \
-     $(pick pam --with-pam --without-pam) \
+     --with-pam \
      --with-openssl \
-     $(pick tcl --with-tcl --without-tcl) \
-     $(pick qt --with-qt --without-qt)
+     --without-tcl \
+     --without-qt
   make CPPOPTS="$CPPFLAGS -D_DEFAULT_SOURCE"  COPTS="$CFLAGS -ffat-lto-objects -fPIC" CXXOPTS="$CXXFLAGS -ffat-lto-objects -fPIC -fpermissive -fno-tree-dce -fno-optimize-sibling-calls" VERBOSE=1
 }
 

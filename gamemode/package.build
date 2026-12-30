@@ -8,7 +8,6 @@ pkgdesc='A daemon/lib combo that allows games to request a set of optimisations 
 arch=(x86_64)
 url=https://github.com/FeralInteractive/gamemode
 license=(BSD-3-Clause)
-choices=('systemd: work with systemd instead of elogind')
 depends=(
   bash
   dbus
@@ -16,12 +15,11 @@ depends=(
   libgcc
   libinih
   polkit
-  $(pick systemd systemd-libs elogind)
+  elogind
 )
 makedepends=(
   git
   meson
-  $(pick systemd systemd)
 )
 checkdepends=(appstream)
 provides=(
@@ -32,7 +30,7 @@ source=(git+https://github.com/FeralInteractive/gamemode.git#tag=${pkgver})
 b2sums=('4be672cdc658341d5911e45289883fd8466648752ba7c30ba9428a214319383d4058e282614be8d82d2af310fc99b276950e31bc1d26b60da74bc7af3774cc93')
 
 build() {
-  buildbot-meson -D with-sd-bus-provider=$(pick systemd systemd elogind) gamemode build \
+  buildbot-meson -D with-sd-bus-provider=elogind gamemode build \
     --libexecdir /usr/lib/gamemode \
     -Dwith-examples=false
   meson compile -C build

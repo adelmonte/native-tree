@@ -7,8 +7,6 @@ pkgdesc='Software framework for implementing USB device authorization policies'
 url='https://github.com/USBGuard/usbguard'
 arch=(x86_64)
 license=(GPL-2.0-or-later)
-choices=('systemd: report to systemd and its log'
-         "+polkit: ask for root's rights through polkit")
 depends=(
   abseil-cpp
   audit libaudit.so
@@ -21,8 +19,8 @@ depends=(
   libseccomp libseccomp.so
   libsodium
   libstdc++
-  $(pick polkit polkit)
-  protobuf libprotobuf.so $(pick systemd systemd-libs)
+  polkit
+  protobuf libprotobuf.so
 )
 makedepends=(
   asciidoc
@@ -67,11 +65,11 @@ build() {
     --sys=/etc \
     --sbindir=/usr/bin \
     --libdir=/usr/lib \
-    $(pick systemd --enable-systemd --disable-systemd) \
+    --disable-systemd \
     --without-bundled-catch \
     --without-bundled-pegtl \
     --with-dbus \
-    $(pick polkit --with-polkit --without-polkit) \
+    --with-polkit \
     --with-crypto-library=sodium
   sed -i -e 's/ -shared / -Wl,-O1,--as-needed\0/g' libtool
   make

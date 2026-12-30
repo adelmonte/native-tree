@@ -1,18 +1,13 @@
 # Maintainer: adelmonte
 
 pkgbase=mesa
-choices=('+amd: drivers for AMD graphics (radeonsi, r600, r300, RADV)'
-         '+intel: drivers for Intel graphics (iris, crocus, i915, ANV)'
-         '+nouveau: drivers for NVIDIA graphics (nouveau, NVK)'
-         '+virtio: drivers for the screen of a virtual machine (virgl, svga, Venus)'
-         '+vaapi: decode and encode video on AMD and NVIDIA graphics through VA-API')
 pkgname=(
   mesa
-  $(pick intel vulkan-intel)
-  $(pick nouveau vulkan-nouveau)
-  $(pick amd vulkan-radeon)
+  vulkan-intel
+  vulkan-nouveau
+  vulkan-radeon
   vulkan-swrast
-  $(pick virtio vulkan-virtio)
+  vulkan-virtio
   vulkan-mesa-implicit-layers
 )
 pkgver=26.3.3
@@ -228,10 +223,10 @@ prepare() {
 
 build() {
   local gallium=llvmpipe,zink vulkan=swrast
-  if with amd; then gallium+=,radeonsi,r600,r300 vulkan+=,amd; fi
-  if with intel; then gallium+=,iris,crocus,i915 vulkan+=,intel; fi
-  if with nouveau; then gallium+=,nouveau vulkan+=,nouveau; fi
-  if with virtio; then gallium+=,virgl,svga vulkan+=,virtio; fi
+  gallium+=,radeonsi,r600,r300 vulkan+=,amd
+  gallium+=,iris,crocus,i915 vulkan+=,intel
+  gallium+=,nouveau vulkan+=,nouveau
+  gallium+=,virgl,svga vulkan+=,virtio
 
   # shellcheck disable=SC2054
   local meson_options=(
@@ -245,9 +240,9 @@ build() {
     -D gallium-extra-hud=true
     -D gallium-mediafoundation=disabled
     -D gallium-rusticl=false
-    -D $(pick vaapi gallium-va=enabled gallium-va=disabled)
+    -D gallium-va=enabled
     -D html-docs=disabled
-    -D $(pick intel intel-rt=enabled intel-rt=disabled)
+    -D intel-rt=enabled
     -D libunwind=disabled
     -D microsoft-clc=disabled
     -D valgrind=disabled
@@ -312,26 +307,18 @@ package_mesa() {
 
     cd "$pkgdir"
 
-    if with intel; then
-      _pick vkintel $libdir/libvulkan_intel.so
-      _pick vkintel usr/share/vulkan/icd.d/intel_icd.json
-    fi
+    _pick vkintel $libdir/libvulkan_intel.so
+    _pick vkintel usr/share/vulkan/icd.d/intel_icd.json
 
-    if with nouveau; then
-      _pick vknouveau $libdir/libvulkan_nouveau.so
-      _pick vknouveau usr/share/vulkan/icd.d/nouveau_icd.json
-    fi
+    _pick vknouveau $libdir/libvulkan_nouveau.so
+    _pick vknouveau usr/share/vulkan/icd.d/nouveau_icd.json
 
-    if with virtio; then
-      _pick vkvirtio $libdir/libvulkan_virtio.so
-      _pick vkvirtio usr/share/vulkan/icd.d/virtio_icd.json
-    fi
+    _pick vkvirtio $libdir/libvulkan_virtio.so
+    _pick vkvirtio usr/share/vulkan/icd.d/virtio_icd.json
 
-    if with amd; then
-      _pick vkradeon $libdir/libvulkan_radeon.so
-      _pick vkradeon usr/share/vulkan/icd.d/radeon_icd.json
-      [ ! -e usr/share/drirc.d/00-radv-defaults.conf ] || _pick vkradeon usr/share/drirc.d/00-radv-defaults.conf
-    fi
+    _pick vkradeon $libdir/libvulkan_radeon.so
+    _pick vkradeon usr/share/vulkan/icd.d/radeon_icd.json
+    [ ! -e usr/share/drirc.d/00-radv-defaults.conf ] || _pick vkradeon usr/share/drirc.d/00-radv-defaults.conf
 
     _pick vkswrast $libdir/libvulkan_lvp.so
     _pick vkswrast usr/share/vulkan/icd.d/lvp_icd.json

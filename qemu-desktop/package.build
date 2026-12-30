@@ -7,13 +7,10 @@ pkgdesc="Virtual machines with a window, SPICE and faster graphics, and other pr
 arch=(x86_64)
 url="https://www.qemu.org/"
 license=(GPL-2.0-only)
-choices=('targets: every processor it can emulate, not only x86, ARM and RISC-V'
-         'doc: its documentation')
 depends=(alsa-lib bzip2 cairo curl dtc gdk-pixbuf2 glib2 glibc gnutls gtk3 keyutils libaio libcacard libcap-ng libepoxy libgcc
          libpipewire libpulse libpng libseccomp libslirp libssh liburing libusb libx11 libxkbcommon lzo mesa ncurses
          numactl pam pixman snappy spice usbredir vde2 virglrenderer vte3 zlib zstd)
-makedepends=(bison flex meson ninja pkgconf python python-distlib python-setuptools spice-protocol
-             $(pick doc 'python-sphinx python-sphinx_rtd_theme'))
+makedepends=(bison flex meson ninja pkgconf python python-distlib python-setuptools spice-protocol)
 optdepends=('virt-manager: sets up and runs virtual machines'
             'swtpm: a TPM for the machine')
 provides=("qemu=$pkgver" qemu-base qemu-img qemu-audio-spice qemu-chardev-spice qemu-hw-display-virtio-gpu qemu-hw-display-virtio-vga
@@ -34,12 +31,12 @@ build() {
   cd build
   ../qemu-$pkgver/configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var \
     --libexecdir=/usr/lib/qemu \
-    $(pick targets '' --target-list=x86_64-softmmu,i386-softmmu,aarch64-softmmu,arm-softmmu,riscv64-softmmu) \
+    --target-list=x86_64-softmmu,i386-softmmu,aarch64-softmmu,arm-softmmu,riscv64-softmmu \
     --enable-kvm --enable-tools --enable-gtk --enable-vte --enable-opengl --enable-virglrenderer \
     --enable-spice --enable-spice-protocol --enable-usb-redir --enable-smartcard --enable-libusb --enable-slirp \
     --enable-pipewire --enable-pa --enable-alsa --enable-linux-io-uring --enable-linux-aio --enable-seccomp \
     --enable-vnc --enable-curl --enable-libssh --disable-sdl --disable-brlapi --disable-xen \
-    $(pick doc --enable-docs --disable-docs) --disable-werror
+    --disable-docs --disable-werror
   ninja
 }
 

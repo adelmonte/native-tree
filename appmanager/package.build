@@ -7,7 +7,6 @@ pkgdesc="MacOS style AppImage installer and management application"
 arch=(x86_64)
 url="https://github.com/kem-a/AppManager"
 license=(GPL-3.0-or-later)
-choices=('+seccomp: limit its own system calls')
 depends=(
   bubblewrap
   ca-certificates-utils
@@ -19,7 +18,7 @@ depends=(
   json-glib
   libadwaita
   libgee
-  $(pick seccomp libseccomp)
+  libseccomp
   libsecret
   libsoup3
   squashfs-tools
@@ -52,7 +51,7 @@ build() {
   cargo build --frozen --release --bin zsync
   popd > /dev/null
   buildbot-meson "AppManager-$pkgver" build -Dbundle_dwarfs=false -Dbundle_zsync=false \
-    -Dbundle_unsquashfs=false -Dbundle_squashfuse=false $(pick seccomp -Dseccomp=enabled -Dseccomp=disabled) \
+    -Dbundle_unsquashfs=false -Dbundle_squashfuse=false -Dseccomp=enabled \
     -Dwayland_security_context=enabled
   meson compile -C build
 }

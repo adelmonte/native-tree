@@ -7,16 +7,14 @@ pkgdesc="Screen recorder for wlroots-based compositors such as sway"
 arch=(x86_64)
 url="https://github.com/ammen99/wf-recorder"
 license=('MIT')
-choices=('+pulse: sound through PulseAudio'
-         '+pipewire: sound and video through PipeWire')
 depends=(
 	ffmpeg 'libavcodec.so'
 	'libavdevice.so'
 	'libavfilter.so'
 	'libavformat.so'
 	'libavutil.so'
-	$(pick pipewire 'libpipewire-0.3.so')
-	$(pick pulse 'libpulse.so')
+	'libpipewire-0.3.so'
+	'libpulse.so'
 	'libpulse-simple.so'
 	'libswresample.so'
 	'libwayland-client.so'
@@ -41,8 +39,8 @@ prepare() {
 
 build() {
 	meson "$pkgname-$pkgver" build \
-		$(pick pulse -Dpulse=enabled -Dpulse=disabled) \
-		$(pick pipewire -Dpipewire=enabled -Dpipewire=disabled) \
+		-Dpulse=enabled \
+		-Dpipewire=enabled \
 		--prefix=/usr \
 		--buildtype=plain
 	ninja -C build

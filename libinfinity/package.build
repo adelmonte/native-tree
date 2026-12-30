@@ -7,8 +7,6 @@ pkgdesc='Library to build collaborative text editors. Includes the infinoted ser
 arch=(x86_64)
 url="https://gobby.github.io/"
 license=(LGPL-2.0-or-later)
-choices=('systemd: report to systemd and its log'
-         '+doc: its documentation')
 depends=(
   avahi
   cairo
@@ -21,12 +19,11 @@ depends=(
   libdaemon
   libxml2
   pam
-  $(pick systemd systemd-libs)
 )
 makedepends=(
   git
   gobject-introspection
-  $(pick doc gtk-doc)
+  gtk-doc
 )
 source=("git+https://github.com/gobby/libinfinity.git?signed#tag=$pkgver")
 b2sums=(4262c085b37318aae720e8985999248cb60f021e035fc7c63bea86dc3d75d9c0be2b87f7608258c7d55ef18ac5631e2e3102fc1eceb2abbe7b8bea2c48697a11)
@@ -40,11 +37,11 @@ prepare() {
 
 build() {
   cd $pkgname
-  ./configure $(pick systemd --with-libsystemd --without-libsystemd) \
+  ./configure --without-libsystemd \
     --prefix=/usr \
     --sysconfdir=/etc \
     --localstatedir=/var \
-    $(pick doc --enable-gtk-doc --disable-gtk-doc)
+    --enable-gtk-doc
   make
 }
 

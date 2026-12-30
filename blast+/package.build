@@ -7,27 +7,21 @@ pkgdesc="BLAST tool suite from NCBI (blastn, blastp, blastx, psiblast, etc)"
 arch=(x86_64)
 url="http://blast.ncbi.nlm.nih.gov/"
 license=(NCBI-PD)
-choices=('+perl: Perl in it'
-         '+zstd: Zstandard compression'
-         '+lzo: LZO compression'
-         '+sqlite: SQLite databases'
-         '+http2: HTTP/2'
-         "+pcre: Perl's regular expressions")
 depends=(
   bash
   bzip2
   gcc-libs
   glibc
-  $(pick http2 libnghttp2)
+  libnghttp2
   libuv
   lmdb
-  $(pick lzo lzo)
-  $(pick pcre pcre2)
-  $(pick perl perl)
+  lzo
+  pcre2
+  perl
   python
-  $(pick sqlite sqlite)
+  sqlite
   zlib
-  $(pick zstd zstd)
+  zstd
 )
 makedepends=(cpio gcc)
 provides=(blast)
@@ -38,8 +32,8 @@ sha256sums=('502057a88e9990e34e62758be21ea474cc0ad68d6a63a2e37b2372af1e5ea147')
 prepare() {
   cd "ncbi-blast-$pkgver+-src/c++"
   ./configure --prefix=/usr --with-dll --with-bin-release --with-mt --with-libuv --with-lmdb \
-    $(pick lzo --with-lzo --without-lzo) $(pick http2 --with-nghttp2 --without-nghttp2) $(pick pcre --with-pcre2 --without-pcre2) $(pick perl --with-perl --without-perl) --with-python $(pick sqlite --with-sqlite3 --without-sqlite3) --with-z \
-    $(pick zstd --with-zstd --without-zstd)
+    --with-lzo --with-nghttp2 --with-pcre2 --with-perl --with-python --with-sqlite3 --with-z \
+    --with-zstd
 }
 
 build() {

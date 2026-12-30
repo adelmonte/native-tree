@@ -12,13 +12,10 @@ pkgdesc="Sophisticated object-relational DBMS"
 url="https://www.postgresql.org/"
 arch=(x86_64)
 license=(PostgreSQL)
-choices=('systemd: report to systemd and its log'
-         '+numa: place memory near its CPU'
-         '+icu: Unicode through ICU')
 depends=(
   bash
   glibc
-  $(pick icu icu) libicui18n.so $(pick icu libicuuc.so)
+  icu libicui18n.so libicuuc.so
   krb5 libgssapi_krb5.so
   libgcc libgcc_s.so
   libldap
@@ -28,13 +25,13 @@ depends=(
   libxslt
   llvm-libs
   lz4 liblz4.so
-  $(pick numa numactl) libnuma.so
+  numactl libnuma.so
   openssl libcrypto.so libssl.so
   pam libpam.so
 
   util-linux-libs
   zlib libz.so
-  zstd libzstd.so $(pick systemd systemd-libs)
+  zstd libzstd.so
 )
 makedepends=(
   clang
@@ -102,10 +99,10 @@ build() {
     --enable-nls
     --enable-tap-tests
     --with-gssapi
-    $(pick icu --with-icu --without-icu)
+    --with-icu
     --with-ldap
     --with-libcurl
-    $(pick numa --with-libnuma --without-libnuma)
+    --with-libnuma
     --with-liburing
     --with-libxml
     --with-libxslt
@@ -117,7 +114,7 @@ build() {
     --with-python
     --with-readline
     --with-system-tzdata=/usr/share/zoneinfo
-    $(pick systemd --with-systemd --without-systemd)
+    --without-systemd
     --with-tcl
     --with-uuid=e2fs
     --with-zstd

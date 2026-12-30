@@ -7,15 +7,12 @@ pkgdesc="Plays nearly every kind of video and music from the command line, and c
 arch=(x86_64)
 url="http://www.mplayerhq.hu/"
 license=(GPL-2.0-or-later)
-choices=('+mencoder: the program that converts and cuts videos'
-         'smb: play from Windows and Samba shares'
-         'jack: sound through JACK')
 depends=(a52dec alsa-lib faad2 ffmpeg fontconfig freetype2 fribidi giflib glibc libass libbluray libcdio libcdio-paranoia
   libdca libdvdnav libdvdread libglvnd libjpeg-turbo libmad libpng libpulse libtheora libvorbis libx11 libxext libxinerama
   libxss libxv libxxf86vm mpg123 ncurses speex xvidcore zlib
-  $(pick mencoder "lame x264" "") $(pick smb smbclient "") $(pick jack jack ""))
+  "lame x264" "" "")
 makedepends=(nasm xorgproto)
-provides=($(pick mencoder mencoder ""))
+provides=(mencoder)
 backup=(etc/mplayer/codecs.conf etc/mplayer/input.conf)
 options=(!lto)
 # The project releases rarely; this is its repository at that revision.
@@ -44,9 +41,9 @@ build() {
     --disable-ffmpeg_a \
     --disable-gui \
     --disable-vdpau \
-    $(pick mencoder "" --disable-mencoder) \
-    $(pick smb "" --disable-smb) \
-    $(pick jack "" --disable-jack) \
+    "" \
+    --disable-smb \
+    --disable-jack \
     --enable-runtime-cpudetection \
     --language=all \
     --extra-cflags="$CFLAGS $CPPFLAGS" \
@@ -56,7 +53,7 @@ build() {
 
 package() {
   cd mplayer-1.5+svn$_rev
-  make DESTDIR="$pkgdir" install-mplayer install-mplayer-man $(pick mencoder "install-mencoder install-mencoder-man" "")
+  make DESTDIR="$pkgdir" install-mplayer install-mplayer-man "install-mencoder install-mencoder-man"
   install -Dm644 etc/{codecs,example,input}.conf -t "$pkgdir/etc/mplayer/"
   install -Dm644 etc/mplayer256x256.png "$pkgdir/usr/share/pixmaps/mplayer.png"
   install -Dm644 ../mplayer.desktop -t "$pkgdir/usr/share/applications/"

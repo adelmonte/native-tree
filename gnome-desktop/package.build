@@ -16,8 +16,6 @@ license=(
   GPL-2.0-or-later
   LGPL-2.0-or-later
 )
-choices=('systemd: report to systemd and its log'
-         'doc: its documentation')
 depends=(
   bubblewrap
   cairo
@@ -31,7 +29,6 @@ depends=(
   libxkbcommon
   libudev
   xkeyboard-config
-  $(pick systemd systemd-libs)
 )
 makedepends=(
   git
@@ -42,7 +39,6 @@ makedepends=(
   meson
   libudev
   yelp-tools
-  $(pick doc gtk-doc)
 )
 source=(
   "git+https://gitlab.gnome.org/GNOME/gnome-desktop.git#tag=${pkgver/[a-z]/.&}"
@@ -60,13 +56,13 @@ prepare() {
 build() {
   local meson_options=(
     -D debug_tools=false
-    -D $(pick doc gtk_doc=true gtk_doc=false)
+    -D gtk_doc=false
   )
 
   # Inject subprojects
   export MESON_PACKAGE_CACHE_DIR="$srcdir"
 
-  buildbot-meson -D $(pick systemd systemd=enabled systemd=disabled) $pkgbase build "${meson_options[@]}"
+  buildbot-meson -D systemd=disabled $pkgbase build "${meson_options[@]}"
   meson compile -C build
 }
 

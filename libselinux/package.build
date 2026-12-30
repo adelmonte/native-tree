@@ -7,9 +7,8 @@ pkgdesc="SELinux's library and small tools"
 arch=('x86_64')
 url="https://github.com/SELinuxProject/selinux"
 license=('LicenseRef-libselinux')
-choices=('+python: use from Python')
 depends=('glibc' 'libsepol' 'pcre2')
-makedepends=($(pick python python) $(pick python python-build) $(pick python python-pip) $(pick python python-setuptools) $(pick python swig))
+makedepends=(python python-build python-pip python-setuptools swig)
 optdepends=('python: use from Python')
 provides=('libselinux.so')
 source=("https://github.com/SELinuxProject/selinux/releases/download/$pkgver/libselinux-$pkgver.tar.gz"{,.asc})
@@ -22,17 +21,13 @@ build() {
   cd "libselinux-$pkgver"
   # No labels for X servers and RPM.
   make DISABLE_X11=y DISABLE_RPM=y all
-  if with python; then
-    make DISABLE_X11=y DISABLE_RPM=y pywrap
-  fi
+  make DISABLE_X11=y DISABLE_RPM=y pywrap
 }
 
 package() {
   cd "libselinux-$pkgver"
   local to=(DISABLE_X11=y DISABLE_RPM=y DESTDIR="$pkgdir" SHLIBDIR=/usr/lib SBINDIR=/usr/bin)
   make "${to[@]}" install
-  if with python; then
-    make "${to[@]}" install-pywrap
-  fi
+  make "${to[@]}" install-pywrap
   install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
 }

@@ -8,20 +8,6 @@ pkgdesc='Jellyfin fork of ffmpeg'
 arch=(x86_64)
 url='https://github.com/jellyfin/jellyfin-ffmpeg'
 license=(GPL-3.0-only)
-choices=('x11: run on an X server'
-         '+vaapi: video decoding on the GPU through VA-API'
-         '+vulkan: draw with Vulkan'
-         '+opencl: compute with OpenCL'
-         '+cuda: compute with CUDA on Nvidia GPUs'
-         'doc: its documentation'
-         '+webp: WebP pictures'
-         '+vorbis: Vorbis sound'
-         '+opus: Opus sound'
-         '+mp3: MP3 sound'
-         '+bluray: Blu-ray discs'
-         '+x264: write H.264 video'
-         '+x265: write H.265 video'
-         'sdl: SDL')
 depends=(
   glibc
   alsa-lib
@@ -30,9 +16,9 @@ depends=(
   fribidi
   gmp
   gnutls
-  $(pick mp3 lame)
+  lame
   libass.so
-  $(pick bluray libbluray.so)
+  libbluray.so
   libchromaprint.so
   libdav1d.so
   libdrm
@@ -41,41 +27,39 @@ depends=(
   libopenmpt.so
   libplacebo.so
   libtheora
-  $(pick vaapi libva.so)
-  $(pick vaapi libva-drm.so)
+  libva.so
+  libva-drm.so
   libvdpau
   libvorbisenc.so
-  $(pick vorbis libvorbis.so)
+  libvorbis.so
   libvpx.so
-  $(pick webp libwebp)
+  libwebp
   libx11
-  $(pick x264 libx264.so)
-  $(pick x265 libx265.so)
+  libx264.so
+  libx265.so
   libxext
   libxml2
   libzimg.so
-  $(pick opencl ocl-icd)
+  ocl-icd
   onevpl
-  $(pick opus opus)
-  $(pick vulkan shaderc)
+  opus
+  shaderc
   sndio
   srt
   svt-av1
-  $(pick vulkan vulkan-icd-loader)
+  vulkan-icd-loader
   xz
   zlib
   zvbi
-  $(pick sdl sdl2)
 )
 makedepends=(
   git
   nasm
   clang
-  $(pick cuda ffnvcodec-headers)
+  ffnvcodec-headers
   amf-headers
-  $(pick opencl opencl-headers)
-  $(pick vulkan vulkan-headers)
-  $(pick doc gtk-doc)
+  opencl-headers
+  vulkan-headers
 )
 optdepends=(
   'intel-media-driver: for Intel VAAPI support (Broadwell and newer)'
@@ -110,12 +94,12 @@ build() {
     --prefix="/usr/lib/jellyfin-ffmpeg" \
     --target-os=linux \
     --extra-version=Jellyfin \
-    $(pick doc --enable-doc --disable-doc) \
+    --disable-doc \
     --disable-ffplay \
     --disable-shared \
     --disable-libxcb \
-    $(pick sdl --enable-sdl2 --disable-sdl2) \
-    $(pick x11 --enable-xlib --disable-xlib) \
+    --disable-sdl2 \
+    --disable-xlib \
     --enable-gpl \
     --enable-version3 \
     --enable-static \
@@ -124,36 +108,36 @@ build() {
     --enable-chromaprint \
     --enable-libfontconfig \
     --enable-libass \
-    $(pick bluray --enable-libbluray --disable-libbluray) \
+    --enable-libbluray \
     --enable-libdrm \
     --enable-libfreetype \
     --enable-libfribidi \
-    $(pick mp3 --enable-libmp3lame --disable-libmp3lame) \
-    $(pick opus --enable-libopus --disable-libopus) \
+    --enable-libmp3lame \
+    --enable-libopus \
     --enable-libopenmpt \
     --enable-libtheora \
-    $(pick vorbis --enable-libvorbis --disable-libvorbis) \
+    --enable-libvorbis \
     --enable-libdav1d \
     --enable-libsvtav1 \
-    $(pick webp --enable-libwebp --disable-libwebp) \
+    --enable-libwebp \
     --enable-libvpx \
-    $(pick x264 --enable-libx264 --disable-libx264) \
-    $(pick x265 --enable-libx265 --disable-libx265) \
+    --enable-libx264 \
+    --enable-libx265 \
     --enable-libzvbi \
     --enable-libzimg \
     --enable-libshaderc \
     --enable-libplacebo \
-    $(pick vulkan --enable-vulkan --disable-vulkan) \
-    $(pick opencl --enable-opencl --disable-opencl) \
-    $(pick vaapi --enable-vaapi --disable-vaapi) \
+    --enable-vulkan \
+    --enable-opencl \
+    --enable-vaapi \
     --enable-amf \
     --enable-libvpl \
     --enable-ffnvcodec \
-    $(pick cuda --enable-cuda --disable-cuda) \
+    --enable-cuda \
     --enable-cuda-llvm \
-    $(pick cuda --enable-cuvid --disable-cuvid) \
-    $(pick cuda --enable-nvdec --disable-nvdec) \
-    $(pick cuda --enable-nvenc --disable-nvenc)
+    --enable-cuvid \
+    --enable-nvdec \
+    --enable-nvenc
 
   make
 }

@@ -23,9 +23,9 @@ Where `index.toml` says `system = true`, the package does more than put a progra
 
 `x11 = true` means that the program uses X11. Most build files that could go without it are made without; a few, such as `gtk3-x11` and `mesa-x11`, are a second build with it, in place of the plain one, for the desktops that need that. Nothing in base or desktop needs those. A `note` says what else a package needs.
 
-## Choices
+## Changing what a package is built with
 
-Some build files let you say what to build in: `choices` in `index.toml`, with `+` before those that are on unless you turn them off. A name means the same in every build file: `x11`, `doc`, `vaapi`, `systemd`.
+There are no switches to set: a build file is a short shell script, and you change what it builds with by editing it on your build server. A new upstream release changes only its version and checksum lines. [Cutting features from a package](https://wiki.nativelinux.io/tailoring/choices/) has examples.
 
 ## Bundles
 

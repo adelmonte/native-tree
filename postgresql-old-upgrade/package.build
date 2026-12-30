@@ -10,31 +10,22 @@ pkgdesc="Older PostgreSQL for migrating major versions with pg_upgrade"
 url="https://www.postgresql.org/"
 arch=(x86_64)
 license=(PostgreSQL)
-choices=('systemd: report to systemd and its log'
-         'nls: other languages than English'
-         '+ldap: LDAP directories'
-         '+kerberos: Kerberos'
-         '+pam: log in through PAM'
-         '+zstd: Zstandard compression'
-         '+lz4: LZ4 compression'
-         'readline: edit its prompt with readline'
-         '+icu: Unicode through ICU')
 depends=(
   glibc
-  $(pick icu icu) libicui18n.so $(pick icu libicuuc.so)
-  $(pick kerberos krb5) $(pick kerberos libgssapi_krb5.so)
+  icu libicui18n.so libicuuc.so
+  krb5 libgssapi_krb5.so
   libgcc libgcc_s.so
-  $(pick ldap libldap)
+  libldap
   libstdc++ libstdc++.so
   libxml2 libxml2.so
   llvm-libs
-  $(pick lz4 lz4) $(pick lz4 liblz4.so)
+  lz4 liblz4.so
   openssl libcrypto.so libssl.so
-  $(pick pam pam) $(pick pam libpam.so)
+  pam libpam.so
 
   util-linux-libs
   zlib libz.so
-  $(pick zstd zstd) $(pick zstd libzstd.so) $(pick systemd systemd-libs) $(pick readline readline)
+  zstd libzstd.so
 )
 makedepends=(
   clang
@@ -43,7 +34,6 @@ makedepends=(
   python
   tcl
   util-linux
-  $(pick nls gettext)
 )
 source=(
   https://ftp.postgresql.org/pub/source/v${pkgver}/postgresql-${pkgver}.tar.bz2
@@ -62,25 +52,25 @@ build() {
   local configure_options=(
     --prefix=/opt/pgsql-${pkgver%%.*}
     --disable-rpath
-    $(pick nls --enable-nls --disable-nls)
+    --disable-nls
     --disable-tap-tests
-    $(pick kerberos --with-gssapi --without-gssapi)
-    $(pick icu --with-icu --without-icu)
-    $(pick ldap --with-ldap --without-ldap)
+    --with-gssapi
+    --with-icu
+    --with-ldap
     --with-libxml
     --without-libxslt
     --with-llvm
-    $(pick lz4 --with-lz4 --without-lz4)
+    --with-lz4
     --with-openssl
-    $(pick pam --with-pam --without-pam)
+    --with-pam
     --with-perl
     --with-python
-    $(pick readline --with-readline --without-readline)
+    --without-readline
     --with-system-tzdata=/usr/share/zoneinfo
-    $(pick systemd --with-systemd --without-systemd)
+    --without-systemd
     --with-tcl
     --with-uuid=e2fs
-    $(pick zstd --with-zstd --without-zstd)
+    --with-zstd
   )
 
   # use fat LTO objects for static libraries

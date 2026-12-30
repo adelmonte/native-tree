@@ -7,7 +7,6 @@ pkgdesc='Mail, calendar and news reader from Mozilla'
 url='https://www.thunderbird.net/'
 arch=(x86_64)
 license=(MPL-2.0)
-choices=('x11: run on an X server too')
 depends=(
   alsa-lib
   botan
@@ -20,8 +19,7 @@ depends=(
   gdk-pixbuf2
   glib2
   glibc
-  $(pick x11 gtk3-x11 gtk3)
-  $(pick x11 'libx11 libxcomposite libxdamage libxext libxfixes libxrender')
+  gtk3
   hunspell
   json-c
   libevent
@@ -109,7 +107,7 @@ prepare() {
   sed -i "s|crypto_backend_version = CONFIG\[\"BOTAN_VERSION\"\]|& or \"$botan\"|" comm/third_party/rnp/moz.build
 
   # Its header comes only with the X11 ones
-  if ! with x11 && ! grep -q '"WidgetUtilsGtk.h"' widget/gtk/BufferSurface.cpp; then
+  if ! grep -q '"WidgetUtilsGtk.h"' widget/gtk/BufferSurface.cpp; then
     sed -i '/^#include "BufferSurface.h"/a #include "WidgetUtilsGtk.h"' widget/gtk/BufferSurface.cpp
   fi
 
@@ -118,7 +116,7 @@ prepare() {
 
   cat > .mozconfig <<END
 ac_add_options --enable-application=comm/mail
-ac_add_options --enable-default-toolkit=$(pick x11 cairo-gtk3-x11-wayland cairo-gtk3-wayland-only)
+ac_add_options --enable-default-toolkit=cairo-gtk3-wayland-only
 ac_add_options --prefix=/usr
 ac_add_options --enable-release
 ac_add_options --enable-hardening

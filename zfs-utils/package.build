@@ -8,10 +8,8 @@ pkgdesc="ZFS: a file system and volume manager with checksums, snapshots and enc
 arch=('x86_64')
 url="https://openzfs.org/"
 license=('CDDL-1.0')
-choices=('systemd: units and a generator for systemd'
-         'pam: open encrypted home datasets at login')
 depends=('glibc')
-makedepends=('curl' 'gettext' 'libtirpc' 'libudev' 'openssl' 'python' 'util-linux-libs' 'zlib' $(pick systemd systemd-libs) $(pick pam pam))
+makedepends=('curl' 'gettext' 'libtirpc' 'libudev' 'openssl' 'python' 'util-linux-libs' 'zlib')
 source=("https://github.com/openzfs/zfs/releases/download/zfs-$pkgver/zfs-$pkgver.tar.gz"{,.asc}
         'zfs-import.toml'
         'zfs-mount.toml'
@@ -41,13 +39,13 @@ build() {
     --with-python=3 \
     --disable-pyzfs \
     --disable-static \
-    $(pick systemd --enable-systemd --disable-systemd) \
-    $(pick pam --enable-pam --disable-pam)
+    --disable-systemd \
+    --disable-pam
   make
 }
 
 package_zfs-utils() {
-  depends=('glibc' 'libtirpc' 'libudev' 'openssl' 'util-linux-libs' 'zlib' $(pick systemd systemd-libs) $(pick pam pam))
+  depends=('glibc' 'libtirpc' 'libudev' 'openssl' 'util-linux-libs' 'zlib')
   optdepends=('zfs-dkms: the kernel modules'
               'curl: keys for encrypted datasets from an address'
               'python: arcstat, arc_summary and dbufstat')

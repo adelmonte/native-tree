@@ -7,8 +7,6 @@ pkgdesc="GNOME Remote Desktop server"
 url="https://gitlab.gnome.org/GNOME/gnome-remote-desktop"
 arch=(x86_64)
 license=(GPL-2.0-or-later)
-choices=('systemd: report to systemd and its log'
-         '+vnc: VNC screens')
 depends=(
   cairo
   dconf
@@ -26,14 +24,13 @@ depends=(
   libpipewire
   libsecret
   libva
-  $(pick vnc libvncserver)
+  libvncserver
   libxkbcommon
   opus
   pipewire
   polkit
   tpm2-tss
   vulkan-icd-loader
-  $(pick systemd systemd-libs)
 )
 makedepends=(
   asciidoc
@@ -65,10 +62,10 @@ prepare() {
 build() {
   local meson_options=(
     -D tests=false
-    -D $(pick systemd systemd=true systemd=false)
+    -D systemd=false
     -D systemd_sysusers_dir=/usr/lib/sysusers.d
     -D systemd_tmpfiles_dir=/usr/lib/tmpfiles.d
-    -D $(pick vnc vnc=true vnc=false)
+    -D vnc=true
   )
 
   buildbot-meson $pkgname build "${meson_options[@]}"

@@ -9,9 +9,7 @@ arch=(x86_64)
 url="https://github.com/linuxdeepin/dtklog"
 license=('LGPL-2.1-or-later')
 groups=('deepin')
-choices=('systemd: report to systemd and its log')
 makedepends=('git' 'cmake' 'ninja' 'qt5-base' 'qt6-base' 'spdlog' 'fmt')
-depends=($(pick systemd systemd-libs))
 source=("git+https://github.com/linuxdeepin/dtklog.git#tag=$pkgver")
 sha512sums=('b8b4fd7fe38eb1ae8a7e9de3c77c913348e147a974a7c458c042263ea45d19c216112bb1181393ae31953fdf93079bddf5b54e6b05d73137c1d0d26f5c4a7357')
 
@@ -21,7 +19,7 @@ build() {
   # Build Qt5 variant (dtklog)
   cmake . -Bbuild-qt5 -GNinja \
     -DDTK5=ON \
-    $(pick systemd -DBUILD_WITH_SYSTEMD=ON -DBUILD_WITH_SYSTEMD=OFF) \
+    -DBUILD_WITH_SYSTEMD=OFF \
     -DMKSPECS_INSTALL_DIR=lib/qt/mkspecs/modules \
     -DCMAKE_INSTALL_LIBDIR=lib \
     -DCMAKE_INSTALL_PREFIX=/usr
@@ -30,7 +28,7 @@ build() {
   # Build Qt6 variant (dtk6log)
   cmake . -Bbuild-qt6 -GNinja \
     -DDTK5=OFF \
-    $(pick systemd -DBUILD_WITH_SYSTEMD=ON -DBUILD_WITH_SYSTEMD=OFF) \
+    -DBUILD_WITH_SYSTEMD=OFF \
     -DCMAKE_INSTALL_LIBDIR=lib \
     -DCMAKE_INSTALL_PREFIX=/usr
   cmake --build build-qt6

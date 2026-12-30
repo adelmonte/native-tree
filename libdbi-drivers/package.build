@@ -7,15 +7,13 @@ pkgdesc="Database drivers for libdbi (MySQL, PostgreSQL, and SQLite)"
 arch=(x86_64)
 url="http://libdbi-drivers.sourceforge.net/"
 license=('LGPL-2.1-or-later')
-choices=('+postgres: PostgreSQL databases'
-         '+mysql: MariaDB and MySQL databases')
 depends=(
   'glibc'
   'libdbi'
 )
 makedepends=(
-  $(pick mysql 'mariadb-libs')
-  $(pick postgres 'postgresql-libs')
+  'mariadb-libs'
+  'postgresql-libs'
   'sqlite'
 )
 optdepends=(
@@ -44,7 +42,7 @@ prepare() {
 build() {
   cd $pkgname-$pkgver
   ./configure --prefix=/usr --localstatedir=/var \
-              $(pick mysql --with-mysql --without-mysql) $(pick postgres --with-pgsql --without-pgsql) --with-sqlite3
+              --with-mysql --with-pgsql --with-sqlite3
   sed -i -e 's/ -shared / -Wl,-O1,--as-needed\0/g' libtool
   make
 }
