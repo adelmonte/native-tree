@@ -31,12 +31,14 @@ validpgpkeys=('B19964FBBA09664CC81027ED5BBD4992C116573F') # Daniel Eklöf (@dnkl
 
 build() {
 	cd "$pkgbase"
-	./pgo/pgo.sh \
-		full-headless-sway \
-		. build \
-		-Dterminfo-base-name=foot-extra \
-		--prefix=/usr \
-		--wrap-mode=nodownload
+	local _opts=(-Dterminfo-base-name=foot-extra --prefix=/usr --wrap-mode=nodownload)
+	# Profile-guided unless buildbot's pgo setting is off
+	if [ "${NATIVE_PGO:-1}" = 1 ]; then
+		./pgo/pgo.sh full-headless-sway . build "${_opts[@]}"
+	else
+		meson setup --buildtype=release -Db_lto=true build . "${_opts[@]}"
+		ninja -C build
+	fi
 }
 
 check() {

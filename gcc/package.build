@@ -117,11 +117,16 @@ build() {
     --enable-bootstrap \
     "${_confflags[@]:?_confflags unset}"
 
+  # Profile-guided unless buildbot's pgo setting is off: a faster compiler (the code
+  # it makes is the same), in about twice the build time
+  local _bootstrap=bootstrap
+  [ "${NATIVE_PGO:-1}" = 1 ] && _bootstrap=profiledbootstrap
+
   make -O STAGE1_CFLAGS="-O2" \
           BOOT_CFLAGS="$CFLAGS" \
           BOOT_LDFLAGS="$LDFLAGS" \
           LDFLAGS_FOR_TARGET="$LDFLAGS" \
-          bootstrap
+          $_bootstrap
 }
 
 _pick() {

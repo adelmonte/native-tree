@@ -207,6 +207,16 @@ build() {
   # LTO needs more open files
   ulimit -n 4096
 
+  # Without buildbot's pgo setting: one build, no profile
+  if [ "${NATIVE_PGO:-1}" != 1 ]; then
+    echo "Building browser..."
+    cat >.mozconfig ../mozconfig - <<END
+ac_add_options --enable-lto=cross
+END
+    ./mach build --priority normal
+    return
+  fi
+
   # 3-tier PGO, but the profile is kept for the whole major version: only
   # the first build of a major version compiles twice.
   local _kept="$SRCDEST/$pkgname-pgo-wl-${pkgver%%.*}"

@@ -44,12 +44,16 @@ build() {
   # PGO should be done with -O3
   CFLAGS="${CFLAGS/-O2/-O3} -ffat-lto-objects"
 
+  # Profile-guided unless buildbot's pgo setting is off
+  local _pgo=
+  [ "${NATIVE_PGO:-1}" = 1 ] && _pgo=--enable-optimizations
+
   # Disable bundled pip & setuptools
   PKG_CONFIG_PATH=/usr/lib/openssl-3/pkgconfig \
   ./configure --prefix=/usr \
               --enable-shared \
               --with-computed-gotos \
-              --enable-optimizations \
+              $_pgo \
               --with-lto \
               --enable-ipv6 \
               --with-system-expat \
